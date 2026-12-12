@@ -43,6 +43,7 @@ Each line is one script and one table. A step starts only when the gate before i
 | Week 3 | **G4**: recall at k on a clean KB; `tw.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
 | Later | **E7**: the KB at scale: YAGO 4.6 (143 million wires, already built), then Wikidata in a triple store; recall at k again at each size | recall does not fall | Spark, NVMe |
 | Later | **E8**: small WMem capacity with the memory plugin; macro TWires from frequent sub-traces | | Spark |
+| Alongside | **Menu in stages**: choose the TWire, then each parameter; offer only relevant TWires | 256 TWires and 40 wires under 5 ms per step | CPU |
 | Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
 | Alongside | **Checks**: units through multiplication and division; a second derivation; then consolidation only of what a check confirmed | confident answers stay above 97% right; consolidation does not lower the first choice | CPU |
 | Alongside | **Context**: route turns by their semantic-goal type; preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](11-context.md) extended to learned calls | CPU |
@@ -64,6 +65,7 @@ python3 experiments/e1_toy/walkthrough.py                       # training and s
 python3 experiments/e1_toy/table_size.py                        # the model's table size against results
 python3 experiments/e1_toy/why.py                               # why one call wins, fact by fact
 python3 experiments/e1_toy/structure.py                         # structure against words alone
+python3 experiments/e1_toy/scaling.py                           # cost of a step against tools and wires
 python3 experiments/e5_think/run.py                             # 45 seconds
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math

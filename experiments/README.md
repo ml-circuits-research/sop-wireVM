@@ -118,6 +118,20 @@ for the learned choice on this micro-world, structure adds little over words. **
 structure on real sentences, and the needs of engines and checks, which read structure exactly
 ([Why it works](../docs/vision/17-why-it-works.md#6-does-formalising-text-into-wires-help-or-hinder)).
 
+## E1e. The cost of a step against tools and wires
+
+`e1_toy/scaling.py`, result `e1_toy/scaling.json`. About 10 seconds. Copies of a two-parameter TWire; working
+memory with n numbers; the time to build and score the menu once, on one CPU core.
+
+| TWires | 5 numbers | 10 | 20 | 40 |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 65 calls, 0.6 ms | 280, 0.7 ms | 1,160, 1.2 ms | 4,720, 3.5 ms |
+| 16 | 185, 1.8 ms | 820, 2.3 ms | 3,440, 3.9 ms | 14,080, 10.9 ms |
+| 64 | 665, 6.5 ms | 2,980, 8.6 ms | 12,560, 15.7 ms | 51,520, 49.3 ms |
+| 256 | 2,585, 26.8 ms | 11,620, 33.1 ms | 49,040, 64.6 ms | 201,280, 235 ms |
+
+The cost follows the menu, about TWires × wires². Remedies: [Scale](../docs/vision/18-scale-and-kinds-of-thinking.md#3-more-tools-and-more-wires-make-a-step-slower-by-how-much).
+
 ## E2. Traces on GSM8K
 
 `e2_gsm8k_traces/analyze.py` and `exprsearch.c`, results `e2_gsm8k_traces/results/`. About 5 seconds.

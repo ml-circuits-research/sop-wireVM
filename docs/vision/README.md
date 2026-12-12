@@ -62,6 +62,7 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [15 The model in SOP terms](15-model-in-sop-terms.md) | Step by step: from types, keys, values and references to integers, to a score, back to a call with wire ids; the model's size |
 | [16 Why this call](16-why-this-call.md) | The components that choose a call, and the exact basis of one decision, fact by fact |
 | [17 Why it works, and how far](17-why-it-works.md) | First-principles argument, a rule for generalisation, errors along chains; formalisation against text; general understanding; System 2; rules or models |
+| [18 Scale and kinds of thinking](18-scale-and-kinds-of-thinking.md) | Tools against GPT-2/3; tools for kinds of reasoning; cost of a step against tools and wires (measured); engines that reason step by step |
 
 ## What was run
 
