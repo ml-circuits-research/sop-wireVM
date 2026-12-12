@@ -41,6 +41,8 @@ controlled problem classes and a small clean KB, before any work at scale.
 
 ## Pages
 
+New to the project and a programmer? Read [12](12-training.md) and [13](13-solving.md) first, then [01](01-machine.md).
+
 | Page | What it answers |
 | --- | --- |
 | [01 The machine](01-machine.md) | The three memories, the loop, provenance, what the run time does by itself |
@@ -54,6 +56,9 @@ controlled problem classes and a small clean KB, before any work at scale.
 | [09 Engines](09-engines.md) | A rule engine, a solver or a query engine as one instruction; composition inside the engine |
 | [10 Thinking](10-thinking.md) | Trying variants, checking them, deciding or abstaining, consolidating what held |
 | [11 Context](11-context.md) | Statements, constraints and preferences of a session; how they act; context against the KB |
+| [12 How training works](12-training.md) | For programmers: inputs, discovery, training examples, features, the learning rule, the model file |
+| [13 How solving works](13-solving.md) | For programmers: inputs, how the model is asked at every step, who decides what, outputs |
+| [14 SOP Lang and the model](14-sop-and-the-model.md) | What is SOP Lang in the system and what is not |
 
 ## What was run
 

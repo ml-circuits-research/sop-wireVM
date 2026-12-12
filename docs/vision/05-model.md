@@ -3,7 +3,8 @@
 # The next-TWire model
 
 This page: what the model must do, the baseline that exists, and what to train on the DGX Spark.
-Code: `wirevm/policy.py`.
+Code: `wirevm/policy.py`. A step-by-step account for programmers: [How training works](12-training.md),
+[How solving works](13-solving.md).
 
 ## The task
 

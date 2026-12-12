@@ -11,6 +11,8 @@ seconds. It fixes the interface the larger model keeps (docs/vision/04-model.md)
 Features describe a number wire by the words around it in the circuit (the head it counts, the verb of its
 clause, the markers and neighbours), the question, and the step so far; never the problem's identity.
 """
+import json
+
 import numpy as np
 
 from .twires import TWIRES
@@ -309,3 +311,23 @@ class Policy:
 
     def solve(self, vm, max_steps=10, abstain_below=0.0):
         return vm.run(lambda m: self.choose(m, abstain_below), max_steps)
+
+    # ---- the model file ------------------------------------------------------------------------------------
+    def save(self, path):
+        """One .npz file: the weights, and what is needed to compute the same feature numbers again: the
+        vocabulary (a word's number is the order in which it was first seen) and the featurizer settings."""
+        f = self.f
+        settings = {'bits': int(np.log2(f.dim)), 'ops': f.ops, 'kb': f.kb, 'width': f.width, 'extra': f.extra,
+                    'facts': f.facts}
+        np.savez_compressed(path, weights=self.w, vocab=json.dumps(f.vocab), settings=json.dumps(settings))
+
+    @classmethod
+    def load(cls, path):
+        data = np.load(path)
+        settings = json.loads(str(data['settings']))
+        f = Featurizer(settings['bits'], tuple(settings['ops']), settings['kb'], settings['width'],
+                       tuple(settings['extra']), settings['facts'])
+        f.vocab = json.loads(str(data['vocab']))
+        policy = cls(f)
+        policy.w = data['weights']
+        return policy

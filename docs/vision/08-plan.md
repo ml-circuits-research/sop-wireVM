@@ -60,6 +60,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'            # 22 tests, 6 se
 python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 80 seconds, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
 python3 experiments/e1_toy/show_choice.py                       # one problem, step by step
+python3 experiments/e1_toy/walkthrough.py                       # training and solving, every input and output
 python3 experiments/e5_think/run.py                             # 45 seconds
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math
@@ -91,7 +92,7 @@ wirevm/
                       engine.py (an engine behind a TWire; the sopworld rule engine)
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
-  policy.py           candidates, features, the baseline model M0
+  policy.py           candidates, features, the baseline model M0, the model file (save, load)
   think.py            variants, checks, vote, abstention, consolidation
   toy.py              the micro-worlds: word problems, family relations
 worlds/kin/           rules and words of the family-relation world, in SOP Lang
