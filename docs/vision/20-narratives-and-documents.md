@@ -132,17 +132,70 @@ in `position` order. Two ways, and both can exist:
 The second is where "style" lives. The check by reading back is the same idea as everywhere in this project:
 what is produced is verified against the wires it should express.
 
-## 8. What would be learned, and what would not
+## 8. Writing a book or an article: granular, disciplined, trainable
+
+**The position.** The aim is not to beat language models at writing. It is to complement them: the machine
+keeps the **plan, the structure and the grounding** (every sentence rests on a wire, the structure follows the
+spec, nothing contradicts the KB), and a language model may give the **fluency**, inside that frame and checked
+against it. A single "write a book" tool would be exactly the kind of opaque step this design avoids; writing
+is a sequence of small, checkable decisions.
+
+**The steps of an article with a given structure:**
+
+| # | Step | Made by | Checked by |
+| --- | --- | --- | --- |
+| 1 | the request becomes a `doc.spec` (kind, audience, length, outline) | semantic-goal layer, or a form | the spec's schema |
+| 2 | material is gathered: facts, events, claims | `tw.kb-find`, `tw.ctx-find`, engines; the model chooses | provenance of every wire |
+| 3 | material is selected under the length | the learned choice, among scored candidates | length budget |
+| 4 | the outline: material grouped into sections | the spec's outline, or grouping by shared entities and topics (rules); the model chooses among groupings | every section has material; every chosen wire is placed once |
+| 5 | order inside a section: chronological (`ev.before`) or argumentative (claim, support, example) | rules; the model chooses the order type | no `ev.before` is broken |
+| 6 | paragraphs: a main point and its supporting wires | rules for grouping; the model chooses the main point | each support rests on a wire |
+| 7 | sentences: which facts share one; how an entity is named the second time | microplanning rules | every fact is said exactly once |
+| 8 | words | templates and a realiser; a language model for style | read back with soplang-nlu and compared with the wires |
+| 9 | revision | thinking: variants on forks of the machine; the failing ones are dropped | all the checks above |
+
+A book is the same, recursively: book, chapters, scenes, paragraphs, with the plan (characters, places, events,
+their order) kept as wires and checked at every level.
+
+**Where the training signal comes from.** A text has no single right answer, so the loop of arithmetic
+(discover the steps that reach the answer) needs another source. Existing documents provide it, **read
+backwards**:
+
+1. Read a well-written document of the wanted kind into wires: its `doc.*` tree; the events, facts and claims
+   of each paragraph (`tw.events`, reading rules).
+2. Its content wires are the material; its tree is the outline; its order is the order. That is the
+   "solution".
+3. **Discovery**, as for problems: given this material and a spec with this kind, length and outline, which
+   choices of selection, grouping and order reproduce this document's plan? A search over the choices of
+   steps 3 to 7, on CPU, checked against the document.
+4. The model is trained on those choices. It learns how documents of that kind are organised, not their
+   words.
+
+**What can be checked exactly, and what cannot.** Structure against the spec, grounding of every sentence,
+length, absence of contradictions, coverage of the material: exactly, by rules. Whether the text is
+interesting or reads well: by people, or by a large language model used as a judge, kept apart from the exact
+checks.
+
+| Kind of text | Fits? | Why |
+| --- | --- | --- |
+| reports, technical articles, documentation, summaries of existing knowledge | yes | the content already exists as wires; the machine's strengths are structure, consistency, and a checkable source for every sentence |
+| argumentative articles | partly | the structure of an argument can be modelled; the ideas must come from somewhere |
+| fiction, a book | as a skeleton | the machine keeps characters, chronology and plot consistent as checkable wires; inventing a good story and living prose do not come from rules: a language model writes, bound by the plan and checked against it (as Re3 does with a plan, see [Related work](21-related-work.md#4-writing-text-from-structured-content)) |
+
+None of this is built or measured; it is the proposal.
+
+## 9. What would be learned, and what would not
 
 The model would learn **when** to call these TWires and **about which wire**: summarise this chapter, then follow
 down; build the timeline of the person the question names. The events, orders, summaries and documents are made
 by rules and engines, and can be checked. The hard part is the same as in the rest of the project: reading
 rules that turn real sentences into correct events.
 
-## Order of work, when this is taken up
+## 10. Order of work, when this is taken up
 
 1. `doc.*` wires for ingestion, and text output by templates: smallest, no reading needed.
 2. `tw.events` with text order and a few markers, on simple stories; measure against a temporal-order dataset.
 3. `tw.summarize` extractive, then aggregate; measure on a long-document question set.
 4. `tw.compose` for summaries and reports; stories later.
 5. A style layer by a small model, with the read-back check.
+6. Training of composition on documents read backwards (section 8).

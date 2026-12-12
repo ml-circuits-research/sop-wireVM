@@ -66,6 +66,8 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [19 Memory in practice](19-memory-in-practice.md) | How WMem is filled from context and KB; irrelevant wires; going back (forks, layers); searches as tools; order in time; ingesting a document |
 | [20 Narratives and documents](20-narratives-and-documents.md) | Proposed: events and their order, symbolic summaries, composition from content and instructions, text output, document wires |
 | [21 Related work](21-related-work.md) | RAPTOR, GraphRAG, MemGPT, QuALITY, NarrativeQA, BookSum, MATRES, Logic-LM, Re3, SimpleNLG and more: what they did and what to take |
+| [22 Training across tasks](22-training-across-tasks.md) | One recipe for any task whose solutions give steps; how each kind fits; combinations of tasks; where language models may help and how they are kept honest |
+| [23 Step-by-step datasets](23-step-datasets.md) | Datasets with programs, proofs, decompositions, supporting facts or step labels, and how each maps to TWires |
 
 ## What was run
 
