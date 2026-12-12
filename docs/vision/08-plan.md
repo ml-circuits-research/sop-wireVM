@@ -46,6 +46,7 @@ Each line is one script and one table. A step starts only when the gate before i
 | Later | **E7**: the KB at scale: YAGO 4.6 (143 million wires, already built), then Wikidata in a triple store; recall at k again at each size | recall does not fall | Spark, NVMe |
 | Later | **E8**: small WMem capacity with the memory plugin; macro TWires from frequent sub-traces | | Spark |
 | Alongside | **Menu in stages**: choose the TWire, then each parameter; offer only relevant TWires | 256 TWires and 40 wires under 5 ms per step | CPU |
+| Early | **Decomposition** ([strategy](24-decomposition.md#5-what-to-do-first)): a nestable machine, `tw.split` and `tw.solve`, long composed problems, flat against decomposed with local checks | decomposed with checks clearly above flat at 8 to 16 steps | CPU |
 | Later | **Narratives and documents** ([proposal](20-narratives-and-documents.md#10-order-of-work-when-this-is-taken-up)): document wires and text by templates; events and order; symbolic summaries; composition | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
 | Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
 | Alongside | **Checks**: units through multiplication and division; a second derivation; then consolidation only of what a check confirmed | confident answers stay above 97% right; consolidation does not lower the first choice | CPU |
@@ -69,6 +70,7 @@ python3 experiments/e1_toy/table_size.py                        # the model's ta
 python3 experiments/e1_toy/why.py                               # why one call wins, fact by fact
 python3 experiments/e1_toy/structure.py                         # structure against words alone
 python3 experiments/e1_toy/scaling.py                           # cost of a step against tools and wires
+python3 experiments/e1_toy/decomposition_math.py                # reliability and search cost: flat against decomposed (a model)
 python3 experiments/e5_think/run.py                             # 45 seconds
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math
@@ -92,7 +94,7 @@ Python 3.10 or later with numpy; Node 22 for the tools; no other dependency.
 ```text
 docs/vision/          this documentation
 schemas/wirevm.sop    the machine's wires and the TWire contracts, in SOP Lang
-schemas/proposed/     contracts proposed and not built (narrative.sop), with an example run
+schemas/proposed/     contracts proposed and not built (narrative.sop, decomposition.sop), each with an example run
 wirevm/
   sop.py              read and write wires
   schema.py           the TWire contracts, read from the schema's tw.param wires

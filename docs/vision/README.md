@@ -68,6 +68,7 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [21 Related work](21-related-work.md) | RAPTOR, GraphRAG, MemGPT, QuALITY, NarrativeQA, BookSum, MATRES, Logic-LM, Re3, SimpleNLG and more: what they did and what to take |
 | [22 Training across tasks](22-training-across-tasks.md) | One recipe for any task whose solutions give steps; how each kind fits; combinations of tasks; where language models may help and how they are kept honest |
 | [23 Step-by-step datasets](23-step-datasets.md) | Datasets with programs, proofs, decompositions, supporting facts or step labels, and how each maps to TWires |
+| [24 Decomposition](24-decomposition.md) | Long tasks: split, solve each part in its own machine, check locally, compose; why checks, not splitting, give reliability; general skill or domain knowledge |
 
 ## What was run
 
