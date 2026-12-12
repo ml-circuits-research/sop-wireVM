@@ -1,0 +1,24 @@
+# How wires of sop-knowledge-worlds become k.number wires of this machine's KB (wirevm/importers/skw.py).
+# One kb.map wire per source type. The importer has no knowledge of the sources: everything it does is said here.
+#
+#   from      the source wire type
+#   label     the source key whose value is the word a lookup finds
+#   value     the source key(s) whose value is the number (the first present is taken)
+#   unit      the source key whose value is the unit of that number
+#   mode      value: one k.number per source wire
+#             ratio: within each group, for two units with factors, one k.number per pair whose ratio is a
+#                    small whole number (12 inches in a foot), labelled with both unit names
+#   group     for ratio: the source key that groups units (a quantity: length, mass)
+#   max       for ratio: the largest ratio kept
+@kb.map core.type of=kb.map closed=true
+@kb.map.from core.slot of=kb.map key=from kind=string required=true
+@kb.map.label core.slot of=kb.map key=label kind=string required=true
+@kb.map.value core.slot of=kb.map key=value kind=string many=true
+@kb.map.unit core.slot of=kb.map key=unit kind=string
+@kb.map.mode core.slot of=kb.map key=mode enum=value enum=ratio required=true
+@kb.map.group core.slot of=kb.map key=group kind=string
+@kb.map.max core.slot of=kb.map key=max kind=number
+
+@map.numbers kb.map from="w.lang.en.number" label="text" value="value" mode=value
+@map.durations kb.map from="k.time.duration" label="name" value="count" value="count_about" unit="unit" mode=value
+@map.units kb.map from="k.units.unit" label="name" value="factor" group="quantity" mode=ratio max=10000

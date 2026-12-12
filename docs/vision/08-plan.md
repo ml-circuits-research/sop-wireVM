@@ -36,6 +36,7 @@ Each line is one script and one table. A step starts only when the gate before i
 | Step | What | Gate | Where |
 | --- | --- | --- | --- |
 | Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; G1 script with the stand-in reader | | this repository, a 2-core CPU |
+| Day 0 | **Unblock** ([blockers](26-blockers.md)): soplang-nlu's readers runnable outside one machine; the KB adapter over existing stores | — | — |
 | Day 1 | **G1**: read GSM8K and the micro-world texts with brainVSS; coverage | G1 | Spark CPU; needs soplang-nlu's models |
 | Days 2-3 | **G2**: discovery with steps on real circuits; lexicon from sop-knowledge-worlds as the KB | G2 | Spark CPU, problems in parallel |
 | Days 3-5 | **G3**: train M0 on G2's traces; closed loop on held-out problems; micro-world through the real reader | G3 | CPU |
@@ -60,7 +61,7 @@ Spark's GPU; a YAGO-size SQLite store fits the NVMe and its hot index pages fit 
 ## Running what exists
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'            # 26 tests, 6 seconds; 3 need SOPWORLD_ROOT
+python3 -m unittest discover -s tests -p 'test_*.py'            # 27 tests, 6 seconds; 3 need SOPWORLD_ROOT
 
 python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 80 seconds, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
@@ -103,6 +104,7 @@ wirevm/
   plugins/            optional TWires: percent.py (an example), memory.py (tw.drop, tw.save),
                       engine.py (an engine behind a TWire; the sopworld rule engine)
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
+  importers/skw.py    knowledge worlds into k.number wires, by kb.map wires (schemas/import/)
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
   policy.py           candidates, features, the baseline model M0, the model file (save, load)
   think.py            variants, checks, vote, abstention, consolidation

@@ -1,5 +1,11 @@
 [Vision](README.md) › Decomposition
 
+> **Revision, 2026-12-13.** Decomposition by methods already exists in the project family: methods with steps,
+> preconditions, effects and alternatives are knowledge (`k.procedures`), and the SOP Lang library's `std.plan` is
+> a hierarchical task network planner over them. The work here becomes `tw.plan` over `std.plan`, the child
+> machine of `tw.solve` with its local checks, and the learned ranking of methods. See
+> [What blocks an iteration](26-blockers.md#a-correction-reuse-do-not-rebuild).
+
 # Hierarchical decomposition: split, solve apart, check, compose
 
 **Status: a strategy and proposed contracts, not built.** The contracts are SOP Lang schema,

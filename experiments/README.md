@@ -188,6 +188,11 @@ four operations, every functionally distinct expression of at most that size tha
 | Problems whose whole trace is determined, up to such constants | 73.0% |
 | Problems with at most four candidate traces | 90.7% |
 
+**With an imported KB** (`--kb`, result `results/gsm8k-train-skw-kb.json`): 360 `k.number` wires projected from
+sop-knowledge-worlds at `bd6f83a` by `wirevm/importers/skw.py`. Problems grounded: 61.7% from the imported KB
+alone (35.0% without constants, 72.3% with the hand lexicon, 73.6% with both). Most often missing: 2 ("half" is
+held as 0.5), 100 and 0.01 ("percent"). The measure compares literal values, so ×0.5 for ÷2 counts as missing.
+
 The test split (1,319 problems) agrees: 38.6% / 65.1% / 75.1% grounded; smallest trace is the reference 35.1%;
 determined up to constants 68.6%.
 
@@ -324,7 +329,7 @@ it. This is what the gate is for.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 23 tests pass, 3 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 26 pass |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 24 tests pass, 3 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 27 pass |
 | `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 arithmetic and 600 of 600 family-relation circuits valid (soplang-nlu at cebe683) |
 | `node tools/check-schemas.mjs <soplang-words-lib> schemas/wirevm.sop schemas/proposed/narrative.sop -- schemas/proposed/narrative-example.sop` | the proposed narrative contracts load, and an example run with events, order, a summary point, a composed document and its text is accepted |
 | the same with `decomposition.sop` and `decomposition-example.sop` | the proposed decomposition contracts load; a goal split into two checked subgoals is accepted |

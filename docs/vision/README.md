@@ -26,7 +26,7 @@ solutions, then trains the model on them, so that it solves new problems of the 
 
 | Question | Answer |
 | --- | --- |
-| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 26 tests), and its wires load in the SOP Lang engine sopworld. |
+| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 27 tests), and its wires load in the SOP Lang engine sopworld. |
 | Does the self-learning loop work end to end? | Yes, on a micro-world: with worked steps and one twin problem, 99.8% of unseen problems of the trained families are solved (*measured*, E1). |
 | Is the naive version feasible (final answer only, forward search)? | No. On GSM8K the smallest trace that reaches the answer is the reference computation for 38% of the easiest quarter of problems, and for 7% of those with four operations (*measured*, E2). The rest are shortcuts. |
 | What fixes it? | Using what a solution gives beyond the answer: its steps (the trace is then determined for 73% of GSM8K problems, up to constants) and a twin problem with other numbers (*measured*, E1 and E2). |
@@ -69,6 +69,8 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [22 Training across tasks](22-training-across-tasks.md) | One recipe for any task whose solutions give steps; how each kind fits; combinations of tasks; where language models may help and how they are kept honest |
 | [23 Step-by-step datasets](23-step-datasets.md) | Datasets with programs, proofs, decompositions, supporting facts or step labels, and how each maps to TWires |
 | [24 Decomposition](24-decomposition.md) | Long tasks: split, solve each part in its own machine, check locally, compose; why checks, not splitting, give reliability; general skill or domain knowledge |
+| [25 Knowledge](25-knowledge.md) | What the project family already has (46 knowledge worlds, YAGO imported in full); a measured import; complex facts as wires; semantic-web standards; importers as mappings |
+| [26 What blocks an iteration](26-blockers.md) | The blockers, most blocking first, and what removes each; a correction: reuse the library's planner and composer |
 
 ## What was run
 
