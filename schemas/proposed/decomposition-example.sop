@@ -1,0 +1,20 @@
+# An example under schemas/proposed/decomposition.sop: "Ben has 8 shelves. There are 13 stickers in each shelf.
+# Ben gives 56 stickers to Sam. How many stickers does Ben have left?" split into two subgoals, each solved in
+# its own machine and checked. Written by hand to check the contracts.
+@q1 vm.num value=8 unit="shelves"
+@q2 vm.num value=13 unit="stickers"
+@q3 vm.num value=56 unit="stickers"
+@m1 goal.method name="total, then remove" for="how many left" shape=sequence
+@g0 goal.goal asks="how many stickers left" input=$q1 input=$q2 input=$q3 method=$m1 budget=8
+@b1 vm.bound unit="stickers" minimum=0
+@g1 goal.goal asks="how many stickers in all" input=$q1 input=$q2 parent=$g0 check=$b1 budget=3
+@g2 goal.goal asks="how many stickers after giving" input=$q3 parent=$g0 check=$b1 budget=3
+@n1 goal.needs goal=$g2 result-of=$g1
+@t1 tw.split goal=$g0 method=$m1
+@t2 tw.solve goal=$g1
+@r1 vm.num value=104 unit="stickers"
+@x1 goal.result goal=$g1 value=$r1 by=$t2 checked=true attempts=1
+@t3 tw.solve goal=$g2
+@r2 vm.num value=48 unit="stickers"
+@x2 goal.result goal=$g2 value=$r2 by=$t3 checked=true attempts=1
+@t4 tw.halt answer=$r2

@@ -49,11 +49,12 @@ class Engine(unittest.TestCase):
 
     def test_the_proposed_contracts_load_in_sopworld(self):
         import subprocess
-        out = subprocess.run(['node', os.path.join(ROOT, 'tools', 'check-schemas.mjs'), SOPWORLD,
-                              os.path.join(ROOT, 'schemas', 'wirevm.sop'), os.path.join(ROOT, 'schemas', 'proposed', 'narrative.sop'),
-                              '--', os.path.join(ROOT, 'schemas', 'proposed', 'narrative-example.sop')],
-                             capture_output=True, text=True, timeout=60)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        for name in ('narrative', 'decomposition'):
+            out = subprocess.run(['node', os.path.join(ROOT, 'tools', 'check-schemas.mjs'), SOPWORLD,
+                                  os.path.join(ROOT, 'schemas', 'wirevm.sop'), os.path.join(ROOT, 'schemas', 'proposed', f'{name}.sop'),
+                                  '--', os.path.join(ROOT, 'schemas', 'proposed', f'{name}-example.sop')],
+                                 capture_output=True, text=True, timeout=60)
+            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
     def test_a_fact_from_an_earlier_turn_is_found_and_used(self):
         session = {}

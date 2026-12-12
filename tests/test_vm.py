@@ -148,6 +148,8 @@ class Registry(unittest.TestCase):
         self.assertEqual(names, ['tw.at', 'tw.compose', 'tw.events', 'tw.realize', 'tw.summarize', 'tw.timeline'])
         self.assertEqual(schema.PARAMS['tw.compose'], [('content', 'wire'), ('spec', 'wire')])
         self.assertNotIn('tw.compose', TWIRES)                       # declared, not built
+        root = os.path.join(os.path.dirname(__file__), '..', 'schemas', 'proposed', 'decomposition.sop')
+        self.assertEqual(schema.add_file(root), ['tw.solve', 'tw.split'])
 
     def test_minimal_set(self):
         core = sorted(n for n, t in TWIRES.items() if t.tier <= 2)
