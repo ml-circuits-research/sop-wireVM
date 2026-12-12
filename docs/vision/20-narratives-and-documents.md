@@ -1,5 +1,11 @@
 [Vision](README.md) › Narratives and documents
 
+> **Revision, 2026-12-13.** Much of this proposal already exists in the project family: document genres and
+> their parts (`k.genres`, `w.document`), story elements (`k.story`), and composition, summarisation and
+> realisation of text from knowledge in the SOP Lang library (`std.compose`, `summarize`, `realise`, after
+> Reiter and Dale). The work here becomes engine TWires around them; the contracts below remain the machine-side
+> view. See [What blocks an iteration](26-blockers.md#a-correction-reuse-do-not-rebuild).
+
 # Proposal: stories, symbolic summaries, composition and text output
 
 **Status: proposed, not built.** The contracts exist as SOP Lang schema, `schemas/proposed/narrative.sop`, and

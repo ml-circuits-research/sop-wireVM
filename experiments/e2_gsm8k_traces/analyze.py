@@ -17,11 +17,15 @@ model and no parser:
 stand-ins for the question's numbers (exprsearch.c). Two traces that only happen to agree on this instance
 get different fingerprints.
 
-Usage:  python3 analyze.py <gsm8k train.jsonl> <exprsearch binary> [--out results.json] [--limit N]
+Usage:  python3 analyze.py <gsm8k train.jsonl> <exprsearch binary> [--out results.json] [--limit N] [--kb k-numbers.sop]
+
+With --kb, M1 also reports how many problems are grounded when the constants come from a KB of k.number wires
+(made by wirevm/importers/skw.py from sop-knowledge-worlds) instead of, or as well as, the hand-written lexicon.
 """
 import ast
 import collections
 import json
+import os
 import random
 import re
 import statistics
@@ -68,6 +72,31 @@ def numbers_of(text):
 def words_of(text):
     return re.findall(r"[a-z]+|%", text.lower())
 
+
+def load_kb(path):
+    """word (lower case) -> values, from k.number wires."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    from wirevm.sop import parse as sop_parse
+    out = {}
+    for w in sop_parse(open(path, encoding='utf-8').read()):
+        if w.type == 'k.number':
+            out.setdefault(w.get('word').lower(), set()).add(float(w.get('value')))
+    return out
+
+
+def kb_values(question, kb):
+    """Values of the KB words that occur in the question: single words in any inflection (the KB lookup's
+    normal form), phrases as written."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    from wirevm.kb import normal
+    text = question.lower()
+    tokens = set(re.findall(r"[a-z]+(?:-[a-z]+)?", text))
+    forms = tokens | {normal(t) for t in tokens}
+    found = set()
+    for word, values in kb.items():
+        if (' ' in word and re.search(r'\b' + re.escape(word) + r'\b', text)) or word in forms:
+            found |= values
+    return found
 
 class Bad(Exception):
     pass
@@ -180,7 +209,7 @@ def load(path, limit):
     return rows
 
 
-def analyse(row, rng):
+def analyse(row, rng, kb=None):
     """Reference computation of one problem: steps, grounding of every literal, fingerprints."""
     qnums, occurrences = [], numbers_of(row['question'])
     for v in occurrences:
@@ -192,7 +221,8 @@ def analyse(row, rng):
     leaf = {v: rng.randrange(2, P) for v in qnums}           # the question's numbers are variables
     steps, results = [], []                                   # results: (value, fp, tree size)
     info = {'row': row, 'qnums': qnums, 'leaf': leaf, 'steps': steps, 'parsed': True, 'kinds': collections.Counter(),
-            'implicit': [], 'lexicon': lexicon, 'world': world}
+            'implicit': [], 'lexicon': lexicon, 'world': world,
+            'kb': kb_values(row['question'], kb) if kb is not None else set()}
     for src, val in NOTE.findall(row['solution']):
         try:
             tree = parse_expr(src)
@@ -263,10 +293,13 @@ def main():
         k = args.index('--out'); out_path = args[k + 1]; del args[k:k + 2]
     if '--limit' in args:
         k = args.index('--limit'); limit = int(args[k + 1]); del args[k:k + 2]
+    kb = None
+    if '--kb' in args:
+        k = args.index('--kb'); kb = load_kb(args[k + 1]); del args[k:k + 2]
     data_path, binary = args
     rng = random.Random(20261212)
     rows = load(data_path, limit)
-    infos = [analyse(r, rng) for r in rows]
+    infos = [analyse(r, rng, kb) for r in rows]
     R = {'problems': len(rows)}
 
     # ---- M1 grounding ---------------------------------------------------------------------------------
@@ -300,6 +333,20 @@ def main():
         'plus_number_words': pct(len(with_lex), len(good)),
         'plus_unit_and_calendar_constants': pct(len(with_world), len(good)),
     }
+    if kb is not None:
+        with_kb = [x for x in good if all(member(v, x['kb']) for v in x['implicit'])]
+        with_both = [x for x in good if all(member(v, x['kb'] | x['lexicon'] | x['world']) for v in x['implicit'])]
+        missing = collections.Counter()
+        for x in good:
+            for v in set(x['implicit']):
+                if not member(v, x['kb']):
+                    missing[int(v) if float(v).is_integer() else v] += 1
+        m1['problems_grounded_kb'] = {
+            'kb_wires_words': len(kb),
+            'digits_plus_kb': pct(len(with_kb), len(good)),
+            'digits_plus_kb_plus_hand_lexicon': pct(len(with_both), len(good)),
+            'constants_most_often_not_in_kb': [[k, pct(v, len(good))] for k, v in missing.most_common(10)],
+        }
     imp = collections.Counter()
     for x in good:
         for v in set(x['implicit']):
