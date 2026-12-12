@@ -1,2 +1,37 @@
 # sop-wireVM
-Neuro-symbolic experiment
+
+A virtual machine over SOP Lang wires that learns to solve problems stated in natural language.
+
+[soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu) reads a text into wires. The machine takes
+them into working memory and executes **TWires**: instructions that are themselves wires, with typed
+references to wires in working memory and code that carries out their meaning. A model predicts the next
+TWire; the machine executes it; the run ends with `tw.halt`. From problems with solutions the system discovers
+the TWire sequences that lead to the solutions and trains the model on them.
+
+```sop
+@t1 tw.kb-find about=$w6        # "half as many clips": the KB brings @k.half value=0.5
+@t2 tw.mul a=$q1 b=$k.half      # 48 * 0.5  ->  @r1 vm.num value=24 by=$t2
+@t3 tw.add a=$q1 b=$r1          # 48 + 24   ->  @r2 vm.num value=72 by=$t3
+@t4 tw.halt answer=$r2
+```
+
+**Start here: [docs/vision](docs/vision/README.md)**: the design, what was measured, the risks and the
+fail-fast gates, the plan.
+
+## State (2026-12-12)
+
+- The machine, a minimal set of seven TWires, a plugin registry, a tolerant KB interface, trace discovery with
+  an anti-shortcut check, and a baseline model: `wirevm/`, 16 tests.
+- Three experiments and one gate script with results: [experiments](experiments/README.md).
+- Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a neural
+  model, a real knowledge base.
+
+## Run
+
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py'
+python3 experiments/e1_toy/run.py
+```
+
+Python 3.10 or later with numpy. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and
+soplang-words-lib. Every command: [the plan](docs/vision/08-plan.md#running-what-exists).

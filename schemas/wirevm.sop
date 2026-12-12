@@ -1,0 +1,42 @@
+# The wires of the machine, declared in SOP Lang (soplang-words-lib docs/reference.md: core.type, core.slot).
+# A run of the machine is one circuit: the wires of the problem (module syntax, from soplang-nlu), the numbers
+# lifted from them (vm.num), the wires brought from the knowledge base (k.*), the calls (tw.*) and what the calls
+# derived (vm.num with by=). tools/check-with-sopworld.mjs loads this file into sopworld and tells it a run.
+
+# ---- vm: what the machine itself writes -------------------------------------------------------------------
+# A number in working memory. Either lifted from a nominal of the problem (of=) or computed by a call (by=).
+@vm.num core.type of=vm.num closed=true
+@vm.num.value core.slot of=vm.num key=value kind=number required=true
+@vm.num.unit core.slot of=vm.num key=unit kind=string
+# ordinal: written "3rd". time: a clock time, in hours ("10:45" is 10.75).
+@vm.num.form core.slot of=vm.num key=form enum=ordinal enum=time
+@vm.num.of core.slot of=vm.num key=of kind=ref to=syntax.nominal
+@vm.num.by core.slot of=vm.num key=by kind=ref to=tw.call
+
+# ---- tw: the TWires. A call is a wire of one of these types; every parameter refers to a wire of working memory.
+@tw.call core.type of=tw.call
+
+# Tier 0: compute and stop. a and b refer to wires that carry a number under `value`.
+@tw.add core.type of=tw.add extends=tw.call closed=true
+@tw.add.a core.slot of=tw.add key=a kind=ref required=true
+@tw.add.b core.slot of=tw.add key=b kind=ref required=true
+@tw.sub core.type of=tw.sub extends=tw.call closed=true
+@tw.sub.a core.slot of=tw.sub key=a kind=ref required=true
+@tw.sub.b core.slot of=tw.sub key=b kind=ref required=true
+@tw.mul core.type of=tw.mul extends=tw.call closed=true
+@tw.mul.a core.slot of=tw.mul key=a kind=ref required=true
+@tw.mul.b core.slot of=tw.mul key=b kind=ref required=true
+@tw.div core.type of=tw.div extends=tw.call closed=true
+@tw.div.a core.slot of=tw.div key=a kind=ref required=true
+@tw.div.b core.slot of=tw.div key=b kind=ref required=true
+# Ends the run. The answer is the referred wire: its number, or its head word.
+@tw.halt core.type of=tw.halt extends=tw.call closed=true
+@tw.halt.answer core.slot of=tw.halt key=answer kind=ref required=true
+
+# Tier 1: the knowledge base. Brings at most k wires about the words of the referred wire into working memory.
+@tw.kb-find core.type of=tw.kb-find extends=tw.call closed=true
+@tw.kb-find.about core.slot of=tw.kb-find key=about kind=ref required=true
+
+# Tier 2: the context memory of the session. Brings at most k wires about the referred wire into working memory.
+@tw.ctx-find core.type of=tw.ctx-find extends=tw.call closed=true
+@tw.ctx-find.about core.slot of=tw.ctx-find key=about kind=ref required=true
