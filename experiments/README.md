@@ -82,6 +82,24 @@ examples of it are enough. The limit is on the first choice at zero examples, no
 ([How training works](../docs/vision/12-training.md)). `e1_toy/show_choice.py` prints, for one unseen problem, the valid calls of every step and the model's
 probabilities ([The model](../docs/vision/05-model.md#how-the-parameters-of-a-call-are-chosen)).
 
+## E1c. The size of the model's table
+
+`e1_toy/table_size.py`, result `e1_toy/table-size-seed1.json`. About 1 minute. The same 600 problems with
+reference traces, tables of 2^b weights, 400 unseen problems.
+
+| Weights | Not zero after training | Unseen problems solved |
+| ---: | ---: | ---: |
+| 256 | 256 | 83.0% |
+| 1,024 | 1,024 | 100.0% |
+| 4,096 | 3,337 | 99.8% |
+| 16,384 | 5,584 | 100.0% |
+| 65,536 | 6,288 | 100.0% |
+| 262,144 (default) | 6,599 | 100.0% |
+| 4,194,304 | 6,654 | 99.8% |
+
+About 6,650 distinct facts occur; the micro-world does not need more than about a thousand weights. (This run
+uses all 600 training problems; E1 drops one that repeats a test text, hence 100.0% here and 99.8% there.)
+
 ## E2. Traces on GSM8K
 
 `e2_gsm8k_traces/analyze.py` and `exprsearch.c`, results `e2_gsm8k_traces/results/`. About 5 seconds.
@@ -268,6 +286,6 @@ it. This is what the gate is for.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 20 tests pass, 2 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 22 pass |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 21 tests pass, 2 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 23 pass |
 | `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 arithmetic and 600 of 600 family-relation circuits valid (soplang-nlu at cebe683) |
 | `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tw.mul` and `tw.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |

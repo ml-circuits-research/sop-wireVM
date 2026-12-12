@@ -58,6 +58,9 @@ What happened, step by step:
 Two things to notice. The multiplication 8 × 13 = 104 is done by the code of `tw.mul`, not by the model; the
 model only chose it. And the list grows (30, 49, 74) because each result is a new wire that can be a parameter.
 
+How a row of scores turns back into a call with wire ids, step by step:
+[The model in SOP terms](15-model-in-sop-terms.md#7-step-f-from-the-row-back-to-a-wire).
+
 ## Who decides what
 
 | Decision | Made by |

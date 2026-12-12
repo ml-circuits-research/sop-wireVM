@@ -54,6 +54,27 @@ class Learns(unittest.TestCase):
             for name, params in calls:
                 self.assertIsNone(vm.check(vm.call(name, **params)))
 
+    def test_wires_brought_from_context_are_described(self):
+        session = {}
+        vm = VM(ctxt=session)
+        vm.load('@w1 syntax.clause form=declarative verb="has" subject=$w2 complement=$w3\n'
+                '@w2 syntax.nominal head="Ana"\n@w3 syntax.nominal dependent="5" head="boxes"')
+        vm.step(vm.call('tw.add', a='q1', b='q1'))
+        vm.step(vm.call('tw.halt', answer='r1'))
+        later = VM(ctxt=session, name='p2')
+        later.load('@w1 syntax.clause form=interrogative verb="have" subject=$w2 complement=$w3\n@w2 syntax.nominal head="Ana"\n'
+                   '@w3 syntax.nominal dependent="How" dependent="many" head="boxes"\n@w4 syntax.nominal dependent="3" head="boxes"')
+        f = Featurizer(extra=('tw.ctx-find',))
+        before, _ = f.featurize(later)
+        later.step(later.call('tw.ctx-find', about='w3'))           # brings p1.q1 (5 boxes), p1.r1 (10), their wires
+        calls, M = f.featurize(later)
+        self.assertEqual(len(calls), M.shape[0])
+        self.assertIn(('tw.add', {'a': 'q1', 'b': 'p1.r1'}), calls)
+        self.assertIn(('tw.ctx-find', {'about': 'p1.w3'}), calls)   # the earlier nominal can be a parameter too
+        self.assertGreater(len(calls), len(before))
+        for name, params in calls:
+            self.assertIsNone(later.check(later.call(name, **params)))
+
     def test_abstention(self):
         vm = machine(toy.dataset(1, 5)[0], MemoryKB(toy.KB))
         self.assertIsNone(Policy(Featurizer()).solve(vm, abstain_below=0.5))    # an untrained model is never sure

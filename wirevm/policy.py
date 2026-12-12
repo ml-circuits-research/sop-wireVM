@@ -45,10 +45,10 @@ class Featurizer:
 
     # ---- what does not change during a run: the circuit of the problem ---------------------------------
     def static(self, vm):
-        cache = getattr(vm, '_static', None)
-        if cache is not None:
-            return cache
         wires = [w for w in vm.wmem.values() if w.type.startswith('syntax.')]
+        cache = getattr(vm, '_static', None)
+        if cache is not None and cache['size'] == len(wires):
+            return cache                                 # rebuilt only when syntax wires came (e.g. from CTXT)
         clauses = [w for w in wires if w.type == 'syntax.clause']
         relations = [w for w in wires if w.type == 'syntax.relation']
         # sentences: wires tied by references
@@ -122,7 +122,7 @@ class Featurizer:
                     to = vm.wmem[r.get('to')]
                     q += [f'qr:{lower(r.get("marker", "none"))}', f'qt:{lower(to.get("head", ""))}'] + [f'qtd:{d}' for d in deps(to)]
         cache = vm._static = {
-            'ctx': ctx, 'verb': {k: self.tok('v:' + v) for k, v in verb.items()}, 'unit': unit, 'sentence': sentence,
+            'size': len(wires), 'ctx': ctx, 'verb': {k: self.tok('v:' + v) for k, v in verb.items()}, 'unit': unit, 'sentence': sentence,
             'q': np.array([self.tok(x) for x in dict.fromkeys(q)][:self.width] or [PAD], dtype=np.int64), 'qhead': qhead,
             'nominals': [n.id for n in wires if n.type == 'syntax.nominal'], 'dynamic': {},
             'qwords': {lower(v) for w in wires if sentence[w.id] == qsent for _, v in w.strings()},
@@ -136,16 +136,23 @@ class Featurizer:
         got = st['dynamic'].get(wire.id)
         if got:
             return got
-        of = wire.get('of')
-        if wire.type == 'vm.num' and of in st['ctx']:                       # a number of the problem
-            got = (st['ctx'][of] + [self.tok('k:q')], st['unit'][of], st['verb'].get(of, 0), st['sentence'][of], 0)
-        elif wire.type == 'vm.num':                                         # a derived number
-            call = next(t for t in vm.trace if t.id == wire.get('by'))
-            parts = [self.describe(vm, vm.wmem[ref], st) for _, ref in call.refs()]
+        of, by = wire.get('of'), wire.get('by')
+        call = None
+        if by:                                       # the call that made it: this run's, or one brought from CTXT
+            call = next((t for t in vm.trace if t.id == by), None) or vm.wmem.get(by)
+        via = vm.origin.get(wire.id)
+        from_ctx = any(t.id == via and t.type == 'tw.ctx-find' for t in vm.trace)
+        if wire.type == 'vm.num' and of in st['ctx']:                       # a number of a text (this turn's or earlier)
+            toks = st['ctx'][of] + [self.tok('k:q')] + ([self.tok('k:ctx')] if from_ctx else [])
+            got = (toks[:self.width], st['unit'][of], st['verb'].get(of, 0), st['sentence'][of], 0)
+        elif wire.type == 'vm.num' and call is not None and call.type.startswith('tw.'):   # a derived number
+            parts = [self.describe(vm, vm.wmem[ref], st) for _, ref in call.refs() if vm.value(ref) is not None]
             toks = [self.tok('k:r'), self.tok('by:' + call.type)]
             toks += [self.tok(f'au:{p[1]}') for p in parts if p[1]]
             unit = parts[0][1] if parts and all(p[1] == parts[0][1] for p in parts) else 0
-            got = (toks[:self.width], unit, 0, max(p[3] for p in parts), 2)
+            got = (toks[:self.width], unit, 0, max([p[3] for p in parts] or [-1]), 2)
+        elif wire.type == 'vm.num':                                         # a number whose origin is not here
+            got = ([self.tok('k:ctx')], 0, 0, -1, 1)
         else:                                                               # a number of the knowledge base
             toks = [self.tok('k:kb')] + [self.tok('w:' + v.lower()) for _, v in wire.strings()]
             got = (toks[:self.width], 0, 0, -1, 1)
