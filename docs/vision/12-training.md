@@ -93,6 +93,9 @@ So one problem gives three examples. The 600 training problems give 1,747.
 
 ### What the integers are: features
 
+The exact path from a wire's type, keys, values and references to these integers, and back from a
+score to a call: [The model in SOP terms](15-model-in-sop-terms.md).
+
 The model cannot read wires. Each candidate call is described by a list of **features**: small facts about the
 call, each turned into an integer. For `tw.mul a=$q1 b=$q2` at step 1, the facts come from the circuit:
 
