@@ -1,0 +1,113 @@
+# PROPOSED, not built: TWires for stories, symbolic summaries, composition and text output, and the document
+# wires they share. docs/vision/20-narratives-and-documents.md explains them. The contracts follow the rules of
+# schemas/wirevm.sop: every parameter is a reference to a wire of working memory (core.slot kind=ref) with a
+# tw.param wire saying what the referred wire must be. tools/check-schemas.mjs loads this file into sopworld.
+#
+# Instructions such as style, length or structure are wires too (a doc.spec), never free arguments: the model
+# still only points at wires, and a spec can come from the user's request, from CTXT or from the KB.
+
+# ==== documents: one set of wires for what is read in and for what is written out ============================
+# A document is a tree. Every part refers to its parent with part= and has its place among siblings in position=.
+@doc.node core.type of=doc.node
+@doc.node.part core.slot of=doc.node key=part kind=ref to=doc.node
+@doc.node.position core.slot of=doc.node key=position kind=number
+@doc.node.source core.slot of=doc.node key=source kind=ref
+
+@doc.document core.type of=doc.document extends=doc.node
+@doc.document.title core.slot of=doc.document key=title kind=string
+@doc.document.language core.slot of=doc.document key=language kind=string
+@doc.chapter core.type of=doc.chapter extends=doc.node
+@doc.chapter.title core.slot of=doc.chapter key=title kind=string
+@doc.section core.type of=doc.section extends=doc.node
+@doc.section.title core.slot of=doc.section key=title kind=string
+@doc.paragraph core.type of=doc.paragraph extends=doc.node
+# A sentence: read in, it refers to its syntax circuit (circuit=); written out, to its content (says=) and
+# holds its text once realised.
+@doc.sentence core.type of=doc.sentence extends=doc.node
+@doc.sentence.circuit core.slot of=doc.sentence key=circuit kind=ref to=syntax.clause
+@doc.sentence.says core.slot of=doc.sentence key=says kind=ref
+@doc.sentence.text core.slot of=doc.sentence key=text kind=string
+@doc.list core.type of=doc.list extends=doc.node
+@doc.item core.type of=doc.item extends=doc.node
+@doc.item.text core.slot of=doc.item key=text kind=string
+
+# What a composition must look like: from the request, the session or the KB.
+@doc.spec core.type of=doc.spec closed=true
+@doc.spec.kind core.slot of=doc.spec key=kind enum=story enum=summary enum=report enum=answer
+@doc.spec.audience core.slot of=doc.spec key=audience kind=string
+@doc.spec.tone core.slot of=doc.spec key=tone kind=string
+@doc.spec.person core.slot of=doc.spec key=person enum=first enum=third
+@doc.spec.tense core.slot of=doc.spec key=tense enum=past enum=present
+@doc.spec.words core.slot of=doc.spec key=words kind=number
+@doc.spec.parts core.slot of=doc.spec key=parts kind=number
+@doc.spec.outline core.slot of=doc.spec key=outline kind=ref to=doc.node
+@doc.spec.language core.slot of=doc.spec key=language kind=string
+
+# ==== events and their order ==================================================================================
+@ev.event core.type of=ev.event closed=true
+@ev.event.verb core.slot of=ev.event key=verb kind=string required=true
+@ev.event.agent core.slot of=ev.event key=agent kind=ref
+@ev.event.object core.slot of=ev.event key=object kind=ref
+@ev.event.place core.slot of=ev.event key=place kind=ref
+@ev.event.negated core.slot of=ev.event key=negated kind=boolean
+@ev.event.source core.slot of=ev.event key=source kind=ref to=syntax.clause required=true
+# The basis says why the order is believed: the text order, a marker word, a date, a rule.
+@ev.before core.type of=ev.before closed=true
+@ev.before.a core.slot of=ev.before key=a kind=ref to=ev.event required=true
+@ev.before.b core.slot of=ev.before key=b kind=ref to=ev.event required=true
+@ev.before.basis core.slot of=ev.before key=basis enum=text-order enum=marker enum=date enum=rule required=true
+@ev.before.marker core.slot of=ev.before key=marker kind=string
+# A state that holds between two events (from may be absent: since the start; until absent: still holds).
+@ev.holds core.type of=ev.holds closed=true
+@ev.holds.fact core.slot of=ev.holds key=fact kind=ref required=true
+@ev.holds.from core.slot of=ev.holds key=from kind=ref to=ev.event
+@ev.holds.until core.slot of=ev.holds key=until kind=ref to=ev.event
+# The events of one participant, in order: a collection with ordered members.
+@ev.timeline core.type of=ev.timeline closed=true
+@ev.timeline.of core.slot of=ev.timeline key=of kind=ref required=true
+@ev.timeline.event core.slot of=ev.timeline key=event kind=ref to=ev.event many=true
+
+# ==== summaries ================================================================================================
+# A summary point says something about a part of a document and refers to what it rests on.
+@sum.point core.type of=sum.point closed=true
+@sum.point.about core.slot of=sum.point key=about kind=ref required=true
+@sum.point.kind core.slot of=sum.point key=kind enum=extract enum=aggregate enum=generated required=true
+@sum.point.rests core.slot of=sum.point key=rests kind=ref many=true
+@sum.point.text core.slot of=sum.point key=text kind=string
+@sum.point.weight core.slot of=sum.point key=weight kind=number
+
+# ==== the TWires ===============================================================================================
+# Write the events of a part of a document (a sentence, a paragraph, a chapter) and the order between them.
+@tw.events core.type of=tw.events extends=tw.call closed=true
+@tw.events.about core.slot of=tw.events key=about kind=ref required=true
+@tw.events.about.accepts tw.param twire="tw.events" key="about" position=1 accepts=wire
+
+# Gather the events of one participant into an ordered timeline.
+@tw.timeline core.type of=tw.timeline extends=tw.call closed=true
+@tw.timeline.of core.slot of=tw.timeline key=of kind=ref required=true
+@tw.timeline.of.accepts tw.param twire="tw.timeline" key="of" position=1 accepts=nominal
+
+# Which state holds at an event: the facts whose ev.holds interval contains it.
+@tw.at core.type of=tw.at extends=tw.call closed=true
+@tw.at.event core.slot of=tw.at key=event kind=ref required=true
+@tw.at.event.accepts tw.param twire="tw.at" key="event" position=1 accepts=wire
+
+# Summarise a part of a document symbolically: sum.point wires that extract or aggregate, each resting on wires.
+@tw.summarize core.type of=tw.summarize extends=tw.call closed=true
+@tw.summarize.about core.slot of=tw.summarize key=about kind=ref required=true
+@tw.summarize.spec core.slot of=tw.summarize key=spec kind=ref required=true
+@tw.summarize.about.accepts tw.param twire="tw.summarize" key="about" position=1 accepts=wire
+@tw.summarize.spec.accepts tw.param twire="tw.summarize" key="spec" position=2 accepts=wire
+
+# Compose: from content wires (facts, events, summary points) and a doc.spec, a document tree whose sentences
+# say=$ their content. No text yet.
+@tw.compose core.type of=tw.compose extends=tw.call closed=true
+@tw.compose.content core.slot of=tw.compose key=content kind=ref required=true
+@tw.compose.spec core.slot of=tw.compose key=spec kind=ref required=true
+@tw.compose.content.accepts tw.param twire="tw.compose" key="content" position=1 accepts=wire
+@tw.compose.spec.accepts tw.param twire="tw.compose" key="spec" position=2 accepts=wire
+
+# Realise: give every doc.sentence of a document its text, from what it says, in the spec's language.
+@tw.realize core.type of=tw.realize extends=tw.call closed=true
+@tw.realize.doc core.slot of=tw.realize key=doc kind=ref required=true
+@tw.realize.doc.accepts tw.param twire="tw.realize" key="doc" position=1 accepts=wire

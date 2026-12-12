@@ -324,6 +324,7 @@ it. This is what the gate is for.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 22 tests pass, 2 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 24 pass |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 23 tests pass, 3 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 26 pass |
 | `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 arithmetic and 600 of 600 family-relation circuits valid (soplang-nlu at cebe683) |
+| `node tools/check-schemas.mjs <soplang-words-lib> schemas/wirevm.sop schemas/proposed/narrative.sop -- schemas/proposed/narrative-example.sop` | the proposed narrative contracts load, and an example run with events, order, a summary point, a composed document and its text is accepted |
 | `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tw.mul` and `tw.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |

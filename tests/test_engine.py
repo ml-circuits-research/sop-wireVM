@@ -47,6 +47,14 @@ class Engine(unittest.TestCase):
         bad.step(bad.call('tw.halt', answer='d2'))
         self.assertEqual(think.fact_fits_question(bad), 'the fact is not of the kind the question asks for')
 
+    def test_the_proposed_contracts_load_in_sopworld(self):
+        import subprocess
+        out = subprocess.run(['node', os.path.join(ROOT, 'tools', 'check-schemas.mjs'), SOPWORLD,
+                              os.path.join(ROOT, 'schemas', 'wirevm.sop'), os.path.join(ROOT, 'schemas', 'proposed', 'narrative.sop'),
+                              '--', os.path.join(ROOT, 'schemas', 'proposed', 'narrative-example.sop')],
+                             capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
     def test_a_fact_from_an_earlier_turn_is_found_and_used(self):
         session = {}
         VM(ctxt=session, name='t1').remember(FACT1)                     # turn 1 only states something

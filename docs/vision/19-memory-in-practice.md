@@ -160,4 +160,5 @@ extractive levels would carry exact references down to sentences.
 **Retrieval top-down**, as TWires: find at the level of chapter summaries (`tw.kb-find` restricted to a level),
 then follow `part-of` downward to the paragraphs and sentences (`tw.kb-follow`). WMem then holds a few
 summaries and the few sentences that matter, not the book. None of this is built; it is the natural use of the
-KB interface and of the tools above.
+KB interface and of the tools above. The wires and TWires are proposed in
+[Narratives and documents](20-narratives-and-documents.md).
