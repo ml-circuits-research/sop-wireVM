@@ -26,7 +26,7 @@ solutions, then trains the model on them, so that it solves new problems of the 
 
 | Question | Answer |
 | --- | --- |
-| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 23 tests), and its wires load in the SOP Lang engine sopworld. |
+| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 24 tests), and its wires load in the SOP Lang engine sopworld. |
 | Does the self-learning loop work end to end? | Yes, on a micro-world: with worked steps and one twin problem, 99.8% of unseen problems of the trained families are solved (*measured*, E1). |
 | Is the naive version feasible (final answer only, forward search)? | No. On GSM8K the smallest trace that reaches the answer is the reference computation for 38% of the easiest quarter of problems, and for 7% of those with four operations (*measured*, E2). The rest are shortcuts. |
 | What fixes it? | Using what a solution gives beyond the answer: its steps (the trace is then determined for 73% of GSM8K problems, up to constants) and a twin problem with other numbers (*measured*, E1 and E2). |
@@ -41,7 +41,7 @@ controlled problem classes and a small clean KB, before any work at scale.
 
 ## Pages
 
-New to the project and a programmer? Read [15](15-model-in-sop-terms.md), [12](12-training.md) and [13](13-solving.md) first, then [01](01-machine.md).
+New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-model-in-sop-terms.md), [12](12-training.md) and [13](13-solving.md) first, then [01](01-machine.md).
 
 | Page | What it answers |
 | --- | --- |
@@ -60,6 +60,7 @@ New to the project and a programmer? Read [15](15-model-in-sop-terms.md), [12](1
 | [13 How solving works](13-solving.md) | For programmers: inputs, how the model is asked at every step, who decides what, outputs |
 | [14 SOP Lang and the model](14-sop-and-the-model.md) | What is SOP Lang in the system and what is not |
 | [15 The model in SOP terms](15-model-in-sop-terms.md) | Step by step: from types, keys, values and references to integers, to a score, back to a call with wire ids; the model's size |
+| [16 Why this call](16-why-this-call.md) | The components that choose a call, and the exact basis of one decision, fact by fact |
 
 ## What was run
 

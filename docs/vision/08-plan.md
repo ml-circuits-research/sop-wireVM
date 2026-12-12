@@ -55,13 +55,14 @@ Spark's GPU; a YAGO-size SQLite store fits the NVMe and its hot index pages fit 
 ## Running what exists
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'            # 23 tests, 6 seconds; 2 need SOPWORLD_ROOT
+python3 -m unittest discover -s tests -p 'test_*.py'            # 24 tests, 6 seconds; 2 need SOPWORLD_ROOT
 
 python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 80 seconds, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
 python3 experiments/e1_toy/show_choice.py                       # one problem, step by step
 python3 experiments/e1_toy/walkthrough.py                       # training and solving, every input and output
 python3 experiments/e1_toy/table_size.py                        # the model's table size against results
+python3 experiments/e1_toy/why.py                               # why one call wins, fact by fact
 python3 experiments/e5_think/run.py                             # 45 seconds
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math
@@ -87,7 +88,8 @@ docs/vision/          this documentation
 schemas/wirevm.sop    the machine's wires and the TWire contracts, in SOP Lang
 wirevm/
   sop.py              read and write wires
-  vm.py               the machine: memories, loop, provenance, promotion
+  schema.py           the TWire contracts, read from the schema's tw.param wires
+  vm.py               the machine: memories, loop, provenance, promotion, the menu of calls
   twires.py           the registry and the minimal TWire set
   plugins/            optional TWires: percent.py (an example), memory.py (tw.drop, tw.save),
                       engine.py (an engine behind a TWire; the sopworld rule engine)

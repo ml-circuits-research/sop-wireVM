@@ -319,6 +319,77 @@ class Policy:
     def solve(self, vm, max_steps=10, abstain_below=0.0):
         return vm.run(lambda m: self.choose(m, abstain_below), max_steps)
 
+    # ---- why: a call's score, fact by fact -----------------------------------------------------------------
+    def explain(self, vm, name, params):
+        """The score of one candidate call, as [(fact, feature index, weight)], in the order of its row. The
+        weights add up to the score. Facts are named for the arithmetic TWires and tw.halt; for the others
+        they are numbered."""
+        calls, M = self.f.featurize(vm)
+        row = M[calls.index((name, params))]
+        labels = self._labels(vm, name, params, len(row))
+        out = []
+        for label, index in zip(labels, row.tolist()):
+            if index != self.f.dim:
+                out.append((label, index, float(self.w[index])))
+        return out
+
+    def _labels(self, vm, name, params, width):
+        f = self.f
+        st = f.static(vm)
+        back = {v: k for k, v in f.vocab.items()}
+        W, t = f.width, min(len(vm.trace), 6)
+        q = [back.get(x, '?') for x in st['q'].tolist() if x > 0] or ['(none)']
+        used_ids = {ref for c in vm.trace for _, ref in c.refs()}
+        derived = [w.id for w in vm.numbers() if f.describe(vm, w, st)[4] == 2]
+        latest = derived[-1] if derived else None
+        kinds = {0: 'text', 1: 'KB', 2: 'computed'}
+
+        def words(wire_id):
+            d = f.describe(vm, vm.wmem[wire_id], st)
+            return [back.get(x, '?') for x in d[0]] + [''] * (W - len(d[0])), d
+
+        if name in f.ops:
+            (wa, da), (wb, db) = words(params['a']), words(params['b'])
+            va, vb = vm.value(params['a']), vm.value(params['b'])
+            unit = lambda d: back.get(d[1], '-')                                             # noqa: E731
+            verb = lambda d: back.get(d[2], '-')                                             # noqa: E731
+            fits = lambda d: d[1] == st['qhead'] and d[1] != 0                               # noqa: E731
+            order = {i: n for n, i in enumerate(x.id for x in vm.numbers())}
+            labels = [f'{name}: the TWire itself', f'{name}: step {t}']
+            labels += [f'{name}: a has {x}' if x else '' for x in wa] + [f'{name}: b has {x}' if x else '' for x in wb]
+            labels += [f'{name}: question has {x}' for x in q]
+            labels += [
+                f'{name}: a and b count the same thing = {da[1] == db[1] and da[1] != 0}',
+                f'{name}: a comes before b = {order[params["a"]] < order[params["b"]]}',
+                f'{name}: a > b = {va > vb}',
+                f'{name}: b divides a = {vb != 0 and abs(va % vb) < 1e-9}',
+                f'{name}: a is {kinds[da[4]]}, b is {kinds[db[4]]}',
+                f'{name}: already used: a {params["a"] in used_ids}, b {params["b"] in used_ids}',
+                f'{name}: same sentence = {da[3] == db[3]}',
+                f'{name}: counts what the question asks: a {fits(da)}, b {fits(db)}',
+                f'{name}: verbs a {verb(da)}, b {verb(db)}',
+                f'{name}: units a {unit(da)}, b {unit(db)}',
+                f'{name}: sentences apart = {min(abs(da[3] - db[3]), 3)}',
+                f'{name}: latest result: a {params["a"] == latest}, b {params["b"] == latest}',
+            ]
+            labels += [f'{name}: question has {x}, verb of a is {verb(da)}' for x in q]
+            labels += [f'{name}: question has {x}, verb of b is {verb(db)}' for x in q]
+        elif name == 'tw.halt' and vm.value(params['answer']) is not None:
+            wa, da = words(params['answer'])
+            idle = min(sum(1 for w in vm.numbers() if f.describe(vm, w, st)[4] == 0 and w.id not in used_ids
+                           and f.describe(vm, w, st)[1] == st['qhead']), 3)
+            labels = [f'{name}: the TWire itself', f'{name}: step {t}']
+            labels += [f'{name}: answer has {x}' if x else '' for x in wa]
+            labels += [f'{name}: question has {x}' for x in q]
+            labels += [f'{name}: answer is {kinds[da[4]]}', f'{name}: answer already used = {params["answer"] in used_ids}',
+                       f'{name}: answer counts what the question asks = {da[1] == st["qhead"] and da[1] != 0}',
+                       f'{name}: answer is the latest result = {params["answer"] == latest}',
+                       f'{name}: numbers of the text that count the asked thing and are not used yet = {idle}',
+                       f'{name}: the same, with "latest result"']
+        else:
+            labels = []
+        return labels + [f'{name}: fact {n + 1}' for n in range(len(labels), width)]
+
     # ---- the model file ------------------------------------------------------------------------------------
     def save(self, path):
         """One .npz file: the weights, and what is needed to compute the same feature numbers again: the

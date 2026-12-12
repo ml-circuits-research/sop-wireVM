@@ -188,6 +188,29 @@ class VM:
                 return f'{call.type}: {key} must be a {kind} wire'
         return None
 
+    def candidates(self, names):
+        """The menu: every call of these TWires that the machine accepts now, built from the parameters the
+        schema declares. For each parameter, the wires of working memory whose kind it accepts; then every
+        combination, one wire per parameter. A call never passes one wire twice; for a commutative TWire
+        (a + b = b + a) one order is kept, the one in working-memory order. Returns [(name, {key: id})]."""
+        from itertools import product
+
+        from .twires import KINDS, TWIRES
+        order = {i: n for n, i in enumerate(self.wmem)}
+        out = []
+        for name in names:
+            spec = TWIRES[name]
+            pools = [[i for i in self.wmem if KINDS[kind](self, i)] for _, kind in spec.params]
+            for ids in product(*pools):
+                if len(set(ids)) < len(ids):
+                    continue
+                if spec.commutative and [order[i] for i in ids] != sorted(order[i] for i in ids):
+                    continue
+                params = {key: i for (key, _), i in zip(spec.params, ids)}
+                if self.check(self.call(name, **params)) is None:
+                    out.append((name, params))
+        return out
+
     def step(self, call):
         from .twires import TWIRES
         why = self.check(call)

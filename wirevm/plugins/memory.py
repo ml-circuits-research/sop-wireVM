@@ -22,5 +22,5 @@ def _save(vm, call):
     return []
 
 
-register('tw.drop', [('wire', 'wire')], _drop, tier=3)
-register('tw.save', [('wire', 'wire')], _save, tier=3)
+register('tw.drop', None, _drop, tier=3)
+register('tw.save', None, _save, tier=3)

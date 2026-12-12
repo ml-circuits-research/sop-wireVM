@@ -14,6 +14,7 @@ The minimal set for validation (docs/vision/02-twires.md; contracts as wires in 
 import importlib
 from dataclasses import dataclass
 
+from .schema import PARAMS as SCHEMA
 from .sop import ATOM, REF, Wire
 from .vm import Refused, fmt
 
@@ -45,8 +46,17 @@ class TWire:
 TWIRES = {}
 
 
-def register(name, params, run=None, **options):
-    """Add a TWire. With pure= and no run=, the TWire derives a vm.num wire from its two number wires."""
+def register(name, params=None, run=None, **options):
+    """Add a TWire. Its parameters come from the schema (schemas/wirevm.sop, wirevm.schema): a TWire the
+    schema declares is registered with the schema's parameters, and params, if given, must agree. A TWire
+    the schema does not declare must give params. With pure= and no run=, the TWire derives a vm.num wire
+    from its two number wires."""
+    declared = SCHEMA.get(name)
+    if declared is not None and params is not None and list(params) != declared:
+        raise ValueError(f'{name}: the code says {list(params)}, the schema says {declared}')
+    if declared is None and params is None:
+        raise ValueError(f'{name}: not declared in a schema; declare it (tw.param wires) or give params')
+    params = declared if declared is not None else list(params)
     if run is None:
         pure = options['pure']
 
@@ -109,12 +119,12 @@ def _ctx_find(vm, call):
 
 
 NUM2 = [('a', 'num'), ('b', 'num')]
-register('tw.add', NUM2, pure=lambda a, b: a + b, fp=lambda a, b: (a + b) % P, solve=lambda a, t: t - a, commutative=True)
-register('tw.sub', NUM2, pure=lambda a, b: a - b, fp=lambda a, b: (a - b) % P, solve=lambda a, t: a - t)
-register('tw.mul', NUM2, pure=lambda a, b: a * b, fp=lambda a, b: a * b % P, solve=lambda a, t: t / a if a else None,
+register('tw.add', None, pure=lambda a, b: a + b, fp=lambda a, b: (a + b) % P, solve=lambda a, t: t - a, commutative=True)
+register('tw.sub', None, pure=lambda a, b: a - b, fp=lambda a, b: (a - b) % P, solve=lambda a, t: a - t)
+register('tw.mul', None, pure=lambda a, b: a * b, fp=lambda a, b: a * b % P, solve=lambda a, t: t / a if a else None,
          commutative=True)
-register('tw.div', NUM2, pure=lambda a, b: a / b if b else None, fp=lambda a, b: a * pow(b, P - 2, P) % P if b else None,
+register('tw.div', None, pure=lambda a, b: a / b if b else None, fp=lambda a, b: a * pow(b, P - 2, P) % P if b else None,
          solve=lambda a, t: a / t if t else None)
-register('tw.halt', [('answer', 'wire')], _halt)
-register('tw.kb-find', [('about', 'wire')], _kb_find, tier=1)
-register('tw.ctx-find', [('about', 'wire')], _ctx_find, tier=2)
+register('tw.halt', None, _halt)
+register('tw.kb-find', None, _kb_find, tier=1)
+register('tw.ctx-find', None, _ctx_find, tier=2)

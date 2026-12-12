@@ -12,7 +12,7 @@ A TWire is an instruction written as a wire. It has:
 | Part | Meaning |
 | --- | --- |
 | A type name | `tw.mul`. The name the model predicts. |
-| Typed parameters | Each is a reference to a wire of WMem, with a kind the wire must have: `num` (carries a number under `value`), `nominal`, `fact` (states something, carries no number), or `wire` (any). New kinds are added in `KINDS`. |
+| Typed parameters | Declared in the schema: `core.slot` says the key holds a reference, a `tw.param` wire says what the referred wire must be (`schemas/wirevm.sop`; read by `wirevm/schema.py`; the registry takes them from there). Each is a reference to a wire of WMem, with a kind the wire must have: `num` (carries a number under `value`), `nominal`, `fact` (states something, carries no number), or `wire` (any). New kinds are added in `KINDS`. |
 | A function | `run(vm, call)`: deterministic code that may add wires to WMem, read KB or CTXT, or end the run. It raises `Refused` when it cannot act; the machine then stays as it was. |
 | Optional, for a TWire that only computes | `pure(a, b)`, the same computation in a finite field `fp(a, b)`, and `solve(a, target)`. The trace search uses them ([Self-learning](04-self-learning.md)). |
 
@@ -47,13 +47,21 @@ sopworld behind one instruction ([Engines](09-engines.md)).
 
 ## Adding a TWire
 
-One call to `register`, in a module of your own. Nothing in the core changes.
+Its contract in a schema, and one call to `register` in a module of your own. Nothing in the core changes.
+
+```sop
+@tw.pct core.type of=tw.pct extends=tw.call closed=true
+@tw.pct.a core.slot of=tw.pct key=a kind=ref required=true
+@tw.pct.b core.slot of=tw.pct key=b kind=ref required=true
+@tw.pct.a.accepts tw.param twire="tw.pct" key="a" position=1 accepts=num
+@tw.pct.b.accepts tw.param twire="tw.pct" key="b" position=2 accepts=num
+```
 
 ```python
 # wirevm/plugins/percent.py: a percent of b
-from ..twires import NUM2, P, register
+from ..twires import P, register
 INV100 = pow(100, P - 2, P)
-register('tw.pct', NUM2, pure=lambda a, b: a * b / 100.0, fp=lambda a, b: a * b % P * INV100 % P,
+register('tw.pct', None, pure=lambda a, b: a * b / 100.0, fp=lambda a, b: a * b % P * INV100 % P,
          solve=lambda a, t: 100.0 * t / a if a else None, commutative=True, tier=3)
 ```
 
@@ -68,8 +76,9 @@ and the machine pick the new TWire up the same way.
 
 Checklist for a new TWire:
 
-1. Declare its type and slots in a `.sop` schema (as in `schemas/wirevm.sop`).
-2. Register it: name, parameter kinds, `run`. Raise `Refused` instead of acting partly.
+1. Declare its type, its slots and a `tw.param` wire per parameter in a `.sop` schema (as in
+   `schemas/wirevm.sop`; another file is added with `wirevm.schema.add_file`).
+2. Register it: name and `run`; the parameters come from the schema. Raise `Refused` instead of acting partly.
 3. If it computes a value, give `pure` and `fp`, so that the search can use it and the anti-shortcut check
    can tell its traces apart; give `solve` when the computation can be inverted.
 4. Keep its output bounded: at most k wires per call.
