@@ -1,0 +1,148 @@
+[Vision](README.md) › Narratives and documents
+
+# Proposal: stories, symbolic summaries, composition and text output
+
+**Status: proposed, not built.** The contracts exist as SOP Lang schema, `schemas/proposed/narrative.sop`, and
+an example run under them is accepted by sopworld (`schemas/proposed/narrative-example.sop`,
+`tools/check-schemas.mjs`, tested). No TWire of this page has code yet.
+
+This page: the wires and TWires that would let the machine read a story as events in order, summarise it
+symbolically at several levels, compose a new text from content and instructions, and give text back.
+Related work to learn from: [Related work](21-related-work.md).
+
+## Why these are needed
+
+| Today | Missing |
+| --- | --- |
+| an answer is a number, a head word or one fact wire | a text as an answer, and its structure |
+| WMem keeps text order through ids, nothing more | events, their order, and states that change over time |
+| summaries were only discussed ([Memory in practice](19-memory-in-practice.md#6-a-large-document-ingestion-and-a-hierarchy)) | wires for them, and a TWire that writes them |
+
+## 1. One set of document wires, for reading in and for writing out
+
+A document is a tree of `doc.*` wires. Every part refers to its parent (`part=`) and has its place among its
+siblings (`position=`). The same types serve a book being ingested and a text being composed.
+
+| Type | Holds |
+| --- | --- |
+| `doc.document` | `title`, `language` |
+| `doc.chapter`, `doc.section` | `title`, `part`, `position` |
+| `doc.paragraph`, `doc.list`, `doc.item` | `part`, `position` (an item may hold `text`) |
+| `doc.sentence` | read in: `circuit=` its syntax circuit. Written out: `says=` its content, then `text` once realised |
+
+```sop
+@out doc.document title="Summary"
+@out.c1 doc.chapter part=$out position=1 title="The market"
+@out.c1.p1 doc.paragraph part=$out.c1 position=1
+@out.c1.p1.s1 doc.sentence part=$out.c1.p1 position=1 says=$p1 text="Natalia sold 48 clips, then bought a book."
+```
+
+Order among siblings is explicit (`position`), so a document is never a bag of wires.
+
+## 2. Instructions are wires too: `doc.spec`
+
+Style, length and structure are not free arguments: the model still only points at wires. A `doc.spec` holds
+them, and can come from the user's request (through the semantic-goal layer), from CTXT (a preference in force)
+or from the KB (a house style):
+
+```sop
+@spec doc.spec kind=summary audience="a child" tense=past person=third words=20 parts=1 language="en"
+```
+
+Its keys: `kind` (story, summary, report, answer), `audience`, `tone`, `person`, `tense`, `words`, `parts`,
+`outline` (a `doc.*` tree to follow), `language`.
+
+## 3. Events and their order
+
+```sop
+@e1 ev.event verb="sell" agent=$w2 object=$w3 source=$w1
+@e2 ev.event verb="buy" agent=$w5 object=$w6 source=$w4
+@o1 ev.before a=$e1 b=$e2 basis=marker marker="then"
+@tl ev.timeline of=$w2 event=$e1 event=$e2
+@h1 ev.holds fact=$k7 from=$e1 until=$e2
+```
+
+| Wire | Meaning |
+| --- | --- |
+| `ev.event` | something happened: a verb, its participants (references to nominals), the clause it was read from |
+| `ev.before` | one event starts before another, with the reason: `text-order`, `marker` ("then", "after"), `date`, `rule` |
+| `ev.holds` | a state (a fact wire) is true from one event until another |
+| `ev.timeline` | the events of one participant, in order (a key that repeats: `many=true`) |
+
+Order is explicit and has a basis, so it can be checked and corrected: a `marker` overrides `text-order` ("Before
+he left, he had paid" puts paying first).
+
+## 4. The proposed TWires
+
+| TWire | Parameters | Writes into WMem | Implementation, first version |
+| --- | --- | --- | --- |
+| `tw.events about=$part` | a sentence, paragraph or chapter | `ev.event` per clause, `ev.before` between them | reading rules in sopworld over syntax wires; text order by default, markers and dates override |
+| `tw.timeline of=$who` | a nominal | `ev.timeline` of that participant's events, ordered | a rule: events whose agent or object refers to the same entity, sorted by `ev.before` |
+| `tw.at event=$e` | an event | the facts that hold at it | event-calculus rules in sopworld over `ev.holds` |
+| `tw.summarize about=$part spec=$spec` | a document part, a spec | `sum.point` wires that extract or aggregate | see section 5 |
+| `tw.compose content=$c spec=$spec` | content wires, a spec | a `doc.*` tree whose sentences `say=` their content; no text yet | see section 6 |
+| `tw.realize doc=$d` | a document | `text` on each `doc.sentence` | see section 7 |
+
+Each follows the rules of every TWire: references only, bounded output, a refused call changes nothing.
+
+## 5. Symbolic summaries
+
+A summary point says something about a part and **refers to what it rests on**:
+
+```sop
+@p1 sum.point about=$chapter3 kind=aggregate rests=$e4 rests=$e7 rests=$e9 weight=0.8
+```
+
+| `kind` | Made by | Exact? |
+| --- | --- | --- |
+| `extract` | choosing the sentences of the part that best represent it: centrality in the graph of shared entities, TF-IDF | yes: the text's own sentences |
+| `aggregate` | rules over events: the participants that occur most, the chain of events of the main participant, the states at the end of the part, counts | where the reading was right |
+| `generated` | a language model's text for the part, kept apart, marked as generated | no |
+
+Applied level by level (paragraphs, then chapters, then the book), the points form a tree: the large picture
+on top, each point pointing down to the points and events below it. A question is answered top-down:
+`tw.summarize` or `tw.kb-find` at chapter level, then down along `rests` and `part`.
+
+## 6. Composition from content and instructions
+
+`tw.compose` follows the classical pipeline of natural-language generation (Reiter and Dale; see
+[Related work](21-related-work.md#4-writing-text-from-structured-content)):
+
+| Stage | What it decides | Here |
+| --- | --- | --- |
+| content selection | what to say | the content wires passed in, plus what lookups bring (the model decides the lookups) |
+| document planning | the order and grouping: chapters, paragraphs | from `spec.kind`, `spec.parts`, `spec.outline`; events in `ev.before` order for a story |
+| microplanning | sentences: which facts share one, how entities are referred to ("Natalia", then "she") | rules |
+| realisation | the words | `tw.realize`, section 7 |
+
+For a story from scratch, the content comes first: a plan of characters, places and events as wires (from the
+KB, the context, or the user), then composition. The plan is checkable: every sentence says which wire it
+expresses.
+
+## 7. Text output
+
+`tw.realize doc=$d` gives every `doc.sentence` its `text`, then the document can be printed by walking the tree
+in `position` order. Two ways, and both can exist:
+
+| Way | How | Trust |
+| --- | --- | --- |
+| Templates and grammar | per wire type, a sentence pattern; a realiser for agreement, tense and word order (SimpleNLG does this for English) | exact: the text says what the wire says |
+| A small language model | rewrites the template sentence in the spec's style | the text may drift from the wire; mark it, check it by reading it back with soplang-nlu and comparing |
+
+The second is where "style" lives. The check by reading back is the same idea as everywhere in this project:
+what is produced is verified against the wires it should express.
+
+## 8. What would be learned, and what would not
+
+The model would learn **when** to call these TWires and **about which wire**: summarise this chapter, then follow
+down; build the timeline of the person the question names. The events, orders, summaries and documents are made
+by rules and engines, and can be checked. The hard part is the same as in the rest of the project: reading
+rules that turn real sentences into correct events.
+
+## Order of work, when this is taken up
+
+1. `doc.*` wires for ingestion, and text output by templates: smallest, no reading needed.
+2. `tw.events` with text order and a few markers, on simple stories; measure against a temporal-order dataset.
+3. `tw.summarize` extractive, then aggregate; measure on a long-document question set.
+4. `tw.compose` for summaries and reports; stories later.
+5. A style layer by a small model, with the read-back check.

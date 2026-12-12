@@ -26,7 +26,7 @@ solutions, then trains the model on them, so that it solves new problems of the 
 
 | Question | Answer |
 | --- | --- |
-| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 24 tests), and its wires load in the SOP Lang engine sopworld. |
+| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 26 tests), and its wires load in the SOP Lang engine sopworld. |
 | Does the self-learning loop work end to end? | Yes, on a micro-world: with worked steps and one twin problem, 99.8% of unseen problems of the trained families are solved (*measured*, E1). |
 | Is the naive version feasible (final answer only, forward search)? | No. On GSM8K the smallest trace that reaches the answer is the reference computation for 38% of the easiest quarter of problems, and for 7% of those with four operations (*measured*, E2). The rest are shortcuts. |
 | What fixes it? | Using what a solution gives beyond the answer: its steps (the trace is then determined for 73% of GSM8K problems, up to constants) and a twin problem with other numbers (*measured*, E1 and E2). |
@@ -64,6 +64,8 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [17 Why it works, and how far](17-why-it-works.md) | First-principles argument, a rule for generalisation, errors along chains; formalisation against text; general understanding; System 2; rules or models |
 | [18 Scale and kinds of thinking](18-scale-and-kinds-of-thinking.md) | Tools against GPT-2/3; tools for kinds of reasoning; cost of a step against tools and wires (measured); engines that reason step by step |
 | [19 Memory in practice](19-memory-in-practice.md) | How WMem is filled from context and KB; irrelevant wires; going back (forks, layers); searches as tools; order in time; ingesting a document |
+| [20 Narratives and documents](20-narratives-and-documents.md) | Proposed: events and their order, symbolic summaries, composition from content and instructions, text output, document wires |
+| [21 Related work](21-related-work.md) | RAPTOR, GraphRAG, MemGPT, QuALITY, NarrativeQA, BookSum, MATRES, Logic-LM, Re3, SimpleNLG and more: what they did and what to take |
 
 ## What was run
 

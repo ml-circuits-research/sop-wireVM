@@ -141,6 +141,14 @@ class Machine(unittest.TestCase):
 
 
 class Registry(unittest.TestCase):
+    def test_proposed_contracts_are_valid_schema(self):
+        from wirevm import schema
+        root = os.path.join(os.path.dirname(__file__), '..', 'schemas', 'proposed', 'narrative.sop')
+        names = schema.add_file(root)
+        self.assertEqual(names, ['tw.at', 'tw.compose', 'tw.events', 'tw.realize', 'tw.summarize', 'tw.timeline'])
+        self.assertEqual(schema.PARAMS['tw.compose'], [('content', 'wire'), ('spec', 'wire')])
+        self.assertNotIn('tw.compose', TWIRES)                       # declared, not built
+
     def test_minimal_set(self):
         core = sorted(n for n, t in TWIRES.items() if t.tier <= 2)
         self.assertEqual(core, ['tw.add', 'tw.ctx-find', 'tw.div', 'tw.halt', 'tw.kb-find', 'tw.mul', 'tw.sub'])
