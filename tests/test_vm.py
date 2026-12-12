@@ -91,8 +91,24 @@ class Machine(unittest.TestCase):
         # a later problem of the same session finds it again
         vm2 = VM(ctxt=session, name='p2')
         vm2.load('@w1 syntax.clause form=interrogative verb="sell" complement=$w2\n@w2 syntax.nominal dependent="How" dependent="many" head="clips"')
-        self.assertEqual(vm2.step(vm2.call('tw.ctx-find', about='w2')), ['p1.q1', 'p1.w3'])
-        self.assertEqual(vm2.value('p1.q1'), 48)
+        # the whole earlier chain comes, as one statement: the number, its nominal, the call and the result
+        self.assertEqual(sorted(vm2.step(vm2.call('tw.ctx-find', about='w2'))), ['p1.q1', 'p1.r1', 'p1.t1', 'p1.w3'])
+        self.assertEqual(vm2.value('p1.r1'), 96)
+
+    def test_context_statements_and_what_is_in_force(self):
+        session = {}
+        t1 = VM(ctxt=session, name='t1')
+        t1.remember('@w1 syntax.clause form=declarative verb="has" subject=$w2 complement=$w3\n'
+                    '@w2 syntax.nominal head="Ana"\n@w3 syntax.nominal dependent="5" head="boxes"')
+        t1.remember('@c1 vm.bound unit="pencils" maximum=100')
+        t2 = VM(ctxt=session, name='t2')
+        t2.load('@w1 syntax.clause form=interrogative verb="have" subject=$w2 complement=$w3\n'
+                '@w2 syntax.nominal head="Ana"\n@w3 syntax.nominal dependent="How" dependent="many" head="pencils"')
+        # the limit in force came by itself; the earlier statement comes only when it is asked for
+        self.assertEqual(t2.origin['t1.c1'], 'context')
+        self.assertNotIn('t1.w1', t2.wmem)
+        self.assertEqual(t2.step(t2.call('tw.ctx-find', about='w2')), ['t1.w1', 't1.w2', 't1.w3'])
+        self.assertEqual(str(t2.wmem['t1.w1']), '@t1.w1 syntax.clause form=declarative verb="has" subject=$t1.w2 complement=$t1.w3')
 
     def test_tolerant_lookup(self):
         self.assertEqual([normal(w) for w in ('dozens', 'berries', 'boxes', 'glass', 'walking')], ['dozen', 'berry', 'box', 'glass', 'walk'])
@@ -121,6 +137,7 @@ class Machine(unittest.TestCase):
             vm.step(vm.call('tw.kb-find', about='w1'))
             vm.step(vm.call('tw.mul', a='q1', b='k.dozen'))
             self.assertEqual(vm.value('r1'), 36)
+            kb.db.close()
 
 
 class Registry(unittest.TestCase):

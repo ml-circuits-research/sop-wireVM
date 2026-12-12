@@ -18,6 +18,33 @@ choose           the best candidate; none if its probability is below a threshol
 The model never generates text. It ranks a finite list: a TWire and one WMem wire per parameter. This is the
 interface every model below keeps, so models can be exchanged without touching the machine or the traces.
 
+## How the parameters of a call are chosen
+
+They are chosen, not generated. The machine lists every call it would accept, each TWire with each fitting
+combination of wires; the model gives every call a score; the best one is executed. An unseen problem, as
+`experiments/e1_toy/show_choice.py` prints it:
+
+> Ben has 8 shelves. There are 13 stickers in each shelf. Ben gives 56 stickers to Sam. How many stickers does
+> Ben have left?
+
+| Step | Valid calls | The model's choice | Probability |
+| --- | ---: | --- | ---: |
+| 1 | 30 | `tw.mul a=$q1 b=$q2` (8 shelves, 13 stickers) → 104 | 99.4% |
+| 2 | 49 | `tw.sub a=$r1 b=$q3` (104, 56 stickers) → 48 | 99.6% |
+| 3 | 74 | `tw.halt answer=$r2` | 99.9% |
+
+The 30 calls of step 1 are 3 additions, 6 subtractions, 3 multiplications, 6 divisions, 3 halts and 9 lookups.
+The list grows with the wires (30, 49, 74). With hundreds of TWires the choice should be made in two stages,
+the TWire first and then each parameter, so that the numbers of variants add instead of multiplying. That is
+not built.
+
+A value that is not a wire cannot be a parameter. A constant, a relation or a fact that the text does not hold
+is brought first, by a lookup or an engine.
+
+Which TWires the model may use is a setting, not code: `Featurizer(ops=…, extra=('tw.deduce',), facts=True)`
+takes any registered TWire with two number parameters (`ops`) or with one parameter that refers to a nominal
+(`extra`), and lets `tw.halt` answer with a fact.
+
 ## M0: the baseline that exists
 
 A linear ranker over hashed symbolic features (2^18 weights), trained by softmax regression in seconds on a
@@ -37,10 +64,53 @@ between the two operands (same head, same sentence, which is larger). No feature
 What this shows and what it does not:
 
 - The interface works and the loop closes: a model trained only on discovered traces solves new problems.
-- **It does not compose.** A combination of steps never seen in training is solved only when it is close to a
-  seen one. A better model may narrow this; the plan must not rely on it. Each problem class needs examples.
+- **It does not compose from nothing, and it needs little.** A combination of steps never seen in training is
+  solved only when it is close to a seen one. But a few solved examples are enough (*measured*, E1b, seed 1 /
+  seed 2):
+
+  | New family | 0 examples | 2 | 5 | 10 | 20 |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | `add_div` | 0% / 0% | 11% / 11% | 100% / 100% | 100% / 100% | 100% / 100% |
+  | `two_mul_add` | 0% / 0% | 32% / 37% | 100% / 100% | 100% / 100% | 100% / 100% |
+  | `sub_mul` | 0% / 0% | 11% / 14% | 72% / 71% | 89% / 96% | 100% / 100% |
+
+  Discovery does not have this limit: the search finds the trace of a new combination as soon as a problem of
+  that kind comes with a solution. What is missing at zero examples is only the model's first choice. Where
+  an engine does the chaining, no example is needed at all ([Engines](09-engines.md)).
 - The damage test is weak evidence: the micro-world is simple and words are never lost. It says that wrong
   structure alone does not break the loop here; it says nothing yet about real readings of real text.
+
+## Which student
+
+The model ranks calls; it does not write text. So it need not be a generative language model. What it needs
+is knowledge of words: M0 knows only the words of its training problems, and an unseen word has weight zero.
+That knowledge can sit in three places: in pretrained weights, in word vectors given as input, or in the KB
+(synonyms and kinds brought as wires). The smaller the model, the more must sit in the KB and the more
+examples each class needs.
+
+| Student | Size | Knowledge of words | State |
+| --- | --- | --- | --- |
+| M0, linear | 0.26 million weights | the training words only | built, measured |
+| M1, a transformer over wires, from scratch | 5 to 30 million | the training words only | not built |
+| M1 with word vectors or a small pretrained encoder | tens of millions | synonyms, related words | not built |
+| M2, a small language model | 270 million to 1 billion | the most, with some common sense | not built |
+
+The third line is the first to try for "small, fast, known problems": it is of the size of soplang-nlu's own
+readers and runs on a CPU. The rule for choosing: train all four on the same traces and keep the smallest that
+passes gate G3. The test that separates them uses problems worded with words unseen in training.
+
+**A large model as teacher, never as solver.** For a new TWire or a new class, a large language model can write
+problems, steps and twins; the machine executes them and keeps only the traces that verify, so the teacher may
+be wrong without harm. The student is then trained on verified traces. Small models specialised for tool calls
+exist in this form: Google's [FunctionGemma](https://ai.google.dev/gemma/docs/functiongemma/model_card) is a
+270-million-weight model meant to be fine-tuned per task, and its
+[tuning guide](https://developers.googleblog.com/en/a-guide-to-fine-tuning-functiongemma/) names distillation
+from a large model through synthetic data. Their known weakness is several steps in a row: a
+[study of models under 3 billion weights](https://arxiv.org/abs/2511.22138) reports about 56% at best on
+multi-turn tasks, and [another](https://arxiv.org/abs/2603.06713) names tool definitions that fill the context
+and errors that add up across steps. This design removes those causes by construction (the model picks among
+valid calls and existing wires; the state is wires, not a growing transcript; each step is executed and
+checked), which is an argument, not a measurement.
 
 ## What to train on the DGX Spark
 

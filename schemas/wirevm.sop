@@ -40,3 +40,15 @@
 # Tier 2: the context memory of the session. Brings at most k wires about the referred wire into working memory.
 @tw.ctx-find core.type of=tw.ctx-find extends=tw.call closed=true
 @tw.ctx-find.about core.slot of=tw.ctx-find key=about kind=ref required=true
+
+# ---- beyond the minimal set ---------------------------------------------------------------------------------
+# An engine behind a TWire (wirevm/plugins/engine.py): brings at most k wires the engine derived about the
+# referred nominal; each keeps its proof.
+@tw.deduce core.type of=tw.deduce extends=tw.call closed=true
+@tw.deduce.about core.slot of=tw.deduce key=about kind=ref to=syntax.nominal required=true
+
+# A limit in force in a session (wirevm/think.py): an answer that counts `unit` stays within the bounds.
+@vm.bound core.type of=vm.bound closed=true
+@vm.bound.unit core.slot of=vm.bound key=unit kind=string
+@vm.bound.minimum core.slot of=vm.bound key=minimum kind=number
+@vm.bound.maximum core.slot of=vm.bound key=maximum kind=number

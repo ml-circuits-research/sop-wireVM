@@ -10,7 +10,7 @@ Code: `wirevm/vm.py`.
 | Memory | Holds | Size | Who writes it |
 | --- | --- | --- | --- |
 | **KB**, long-term | General and domain knowledge as wires, imported from ontologies and databases | Thousands to billions | Importers, offline. Read-only during a problem. |
-| **CTXT**, context | Facts validated earlier in the session: answers and what they rest on | Hundreds to thousands | The run time, by a fixed rule |
+| **CTXT**, context | What the session established: answers with what they rest on, statements, and what is in force (constraints, preferences) | Hundreds to thousands | The run time, by fixed rules ([Context](11-context.md)) |
 | **WMem**, working | The wires of the problem (from soplang-nlu), wires brought from KB and CTXT, wires derived by TWires | Tens to a few hundred | TWires |
 
 The model sees WMem only. KB and CTXT reach it through TWires that bring a bounded number of wires.
@@ -18,7 +18,8 @@ The model sees WMem only. KB and CTXT reach it through TWires that bring a bound
 ## The loop
 
 ```text
-load      the circuit of the problem enters WMem; every number word of a nominal also becomes a vm.num wire
+load      the circuit of the problem enters WMem; every number word of a nominal also becomes a vm.num wire;
+          what is in force in the session (constraints, preferences) is copied from CTXT into WMem
 repeat    the model picks one call among those the machine would accept:  (TWire, references into WMem)
           the machine executes it: wires are added to WMem; the call is appended to the trace
 until     tw.halt, or the step limit, or the model abstains (no call is likely enough)
@@ -36,7 +37,7 @@ valid calls can be listed from the typed signatures (`VM.check`), and the model 
 | **WMem only grows during a problem.** No TWire of the minimal set removes a wire. | The model should learn to reason before it learns to manage memory. A removal has no effect on the answer, so nothing in a solution says when to remove: no training signal. The step limit and the bound k on every lookup keep WMem small. |
 | **The run time promotes into CTXT, not the model.** After `tw.halt`, the answer wire and the wires and calls it was derived from go to CTXT, with the problem's name in front of their ids (`p1.r2`). | Same reason; and a fixed rule makes CTXT hold only validated chains. A later problem of the session reaches them with `tw.ctx-find`. |
 | **Every wire keeps where it came from.** A derived wire names its call (`by=$t3`); the machine records for every wire the call that brought it (`VM.origin`); `VM.support(id)` gives the whole chain. | A trace can be checked, replayed and shown. Promotion and later credit assignment both need it. |
-| **A refused call changes nothing.** | The model, the search and a host can try a call safely. |
+| **A refused call changes nothing, and a machine can be forked.** | The model, the search and the thinking loop try calls and variants safely (`VM.fork`). |
 | **The numbers of the text are lifted at load**, by rule: `@q1 vm.num value=48 of=$w3 unit="clips"`. | Finding number words is perception, not a decision. The unit is the head of the nominal. |
 | **Manual memory TWires exist as a plugin** (`tw.drop`, `tw.save`), off by default. | For the later experiment with a small WMem capacity; see [TWires](02-twires.md#left-out-on-purpose). |
 
@@ -80,5 +81,7 @@ The problem, the trace and the derived wires are one circuit (`VM.circuit()`). T
 ## Limits of this version
 
 - One problem at a time; the session is the shared `ctxt` dictionary passed to `VM`.
-- An answer is a number or a head word. Structured answers (a list, a circuit) are later work.
-- No rules run inside the machine. A rule engine would be a TWire (or the sopworld host).
+- An answer is a number, a head word or one fact wire. Lists and circuits as answers are later work.
+- No rules run inside the machine. A rule engine is a TWire ([Engines](09-engines.md)).
+- The model's one-call-per-step run is the fast path; trying variants and checking them is
+  [Thinking](10-thinking.md).

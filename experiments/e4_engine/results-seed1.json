@@ -1,0 +1,90 @@
+{
+  "seed": 1,
+  "discovery_order": "from the question",
+  "train": 700,
+  "test": 600,
+  "training_steps": 1960,
+  "kin_training_problems": 56,
+  "kin_traces_found": 56,
+  "unseen_solved": {
+    "arithmetic, 13 families": {
+      "problems": 487,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    },
+    "kin_grand": {
+      "problems": 36,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    },
+    "kin_sibling": {
+      "problems": 36,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    },
+    "kin_uncle": {
+      "problems": 41,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    }
+  },
+  "engine_calls": 339,
+  "seconds": 10.0,
+  "training_seconds": 5.8,
+  "example": {
+    "text": "Tom is the father of Dan. Ivy is the parent of Ben. Mia is the father of Eva. Mia is the parent of Tom. Who is the uncle of Dan?",
+    "expected": "kin.uncle who=\"Eva\" of=\"Dan\"",
+    "answer": "kin.uncle who=\"Eva\" of=\"Dan\"",
+    "trace": [
+      "@t1 tw.deduce about=$w25",
+      "@t2 tw.halt answer=$d3"
+    ],
+    "proof": {
+      "via": "uncle",
+      "from": [
+        {
+          "sop": "@_sb_yez9zd kin.sibling who=\"Eva\" of=\"Tom\"",
+          "via": "sibling",
+          "from": [
+            {
+              "sop": "@_t_17u03eo kin.parent who=\"Mia\" of=\"Eva\"",
+              "via": "read",
+              "from": [
+                "kin.w2",
+                "w12",
+                "w13",
+                "w15",
+                "w11",
+                "w14"
+              ]
+            },
+            {
+              "sop": "@_t_swmlz kin.parent who=\"Mia\" of=\"Tom\"",
+              "via": "read",
+              "from": [
+                "kin.w3",
+                "w17",
+                "w18",
+                "w20",
+                "w16",
+                "w19"
+              ]
+            }
+          ]
+        },
+        {
+          "sop": "@_t_1qi6tob kin.parent who=\"Tom\" of=\"Dan\"",
+          "via": "read",
+          "from": [
+            "kin.w2",
+            "w2",
+            "w3",
+            "w5",
+            "w1",
+            "w4"
+          ]
+        }
+      ]
+    }
+  }
+}

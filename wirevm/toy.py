@@ -340,6 +340,48 @@ def problem(rng, name=None, distractor=0.5, twins=3):
     return first
 
 
+# ---- a second micro-world: family relations, solved by a rule engine (worlds/kin/rules.sop) -----------------
+LOGIC = ['kin_grand', 'kin_sibling', 'kin_uncle']
+PARENT_WORDS = ['mother', 'father', 'parent']
+
+
+def s_parent(rng, a, b):
+    word = rng.choice(PARENT_WORDS)
+    return f'{a} is the {word} of {b}.', [
+        clause('c', 'declarative', 'is', subject='$s', complement='$m'), nom('s', a), nom('m', word, 'the'),
+        rel('r', 'of', '$m', '$o'), nom('o', b)]
+
+
+def q_who(relation, c):
+    return f'Who is the {relation} of {c}?', [
+        clause('c', 'interrogative', 'is', subject='$w', complement='$m'), nom('w', 'Who'), nom('m', relation, 'the'),
+        rel('r', 'of', '$m', '$o'), nom('o', c)]
+
+
+def kin_problem(rng, name, distractor=0.5):
+    """A problem whose answer is a fact: `kin.grandparent who="Ana" of="Mia"`."""
+    a, b, c, d, e = rng.sample(NAMES, 5)
+    if name == 'kin_grand':
+        facts, relation, answer = [(a, b), (b, c)], 'grandparent', (a, c)
+    elif name == 'kin_sibling':
+        facts, relation, answer = [(a, b), (a, c)], 'sibling', (b, c)
+    elif name == 'kin_uncle':
+        facts, relation, answer = [(a, b), (a, d), (d, c)], 'uncle', (b, c)
+    else:
+        raise ValueError(name)
+    if rng.random() < distractor:
+        facts.append((e, rng.choice([x for x in NAMES if x not in (a, b, c, d, e)])))
+    rng.shuffle(facts)
+    sentences = [s_parent(rng, x, y) for x, y in facts] + [q_who(relation, c)]
+    text, sop = assemble(sentences)
+    return {'family': name, 'text': text, 'sop': sop, 'numbers': [], 'program': None, 'twins': [],
+            'answer': f'kin.{relation} who="{answer[0]}" of="{answer[1]}"'}
+
+
 def dataset(n, seed, families=None, distractor=0.5):
     rng = random.Random(seed)
-    return [problem(rng, rng.choice(families or FAMILIES), distractor) for _ in range(n)]
+    out = []
+    for _ in range(n):
+        name = rng.choice(families or FAMILIES)
+        out.append(kin_problem(rng, name, distractor) if name in LOGIC else problem(rng, name, distractor))
+    return out

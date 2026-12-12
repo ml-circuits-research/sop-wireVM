@@ -31,6 +31,49 @@ def close(a, b):
     return abs(a - b) <= 1e-6 * max(1.0, abs(a), abs(b))
 
 
+def same_answer(got, expected):
+    """Answers are numbers, or text (a head word, a fact)."""
+    if got is None or expected is None:
+        return False
+    if isinstance(got, (int, float)) and isinstance(expected, (int, float)):
+        return close(got, expected)
+    return str(got) == str(expected)
+
+
+def find_calls(vm, expected, names, max_depth=2, from_question=True):
+    """Discovery for TWires that do not compute a number (an engine, a lookup): breadth-first over their
+    calls, each on a nominal of the problem, until some wire of working memory is the expected answer.
+    Returns [(twire name, {param: wire id})] ending in tw.halt, or None. The search is small because a call
+    that brings nothing is dropped and every call is bounded; the answer is checked exactly. Nominals are
+    tried from the last one back (from_question), so that among equal traces the one that starts from the
+    question is found first: the same arrangement for every problem of a kind."""
+    frontier = [(vm, [])]
+    for depth in range(max_depth + 1):
+        grown = []
+        for machine, calls in frontier:
+            for w in machine.numbers() + machine.facts():
+                if same_answer(machine.read_answer(w.id), expected):
+                    return calls + [('tw.halt', {'answer': w.id})]
+            if depth == max_depth:
+                continue
+            for name in names:
+                key = TWIRES[name].params[0][0]
+                asked = {c.get(key) for c in machine.trace if c.type == name}
+                wires = list(machine.wmem.values())
+                for w in (reversed(wires) if from_question else wires):
+                    if w.type != 'syntax.nominal' or w.id in asked:
+                        continue
+                    fork = machine.fork()
+                    try:
+                        made = fork.step(fork.call(name, **{key: w.id}))
+                    except Exception:
+                        continue
+                    if made:
+                        grown.append((fork, calls + [(name, {key: w.id})]))
+        frontier = grown
+    return None
+
+
 def leaves_of(vm, rng):
     """The numbers a trace may start from: [(wire id, value, fingerprint, about)]. A number of the problem
     is a variable (a random fingerprint); a number of the knowledge base is a constant. `about` is the
@@ -249,7 +292,7 @@ def replay(vm, calls, on_step=None):
     results = {}
     for name, params in calls:
         bound = {k: (results[v[1]] if isinstance(v, tuple) else v) for k, v in params.items()}
-        if TWIRES[name].commutative:
+        if TWIRES[name].commutative and TWIRES[name].pure:
             position = {i: n for n, i in enumerate(vm.wmem)}
             a, b = sorted((bound['a'], bound['b']), key=lambda i: position[i])
             bound = {'a': a, 'b': b}

@@ -33,7 +33,7 @@ Each line is one script and one table. A step starts only when the gate before i
 
 | Step | What | Gate | Where |
 | --- | --- | --- | --- |
-| Done | E1 micro-world loop; E2 GSM8K traces; E3 KB lookup; G1 script with the stand-in reader | | this repository, a 2-core CPU |
+| Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; G1 script with the stand-in reader | | this repository, a 2-core CPU |
 | Day 1 | **G1**: read GSM8K and the micro-world texts with brainVSS; coverage | G1 | Spark CPU; needs soplang-nlu's models |
 | Days 2-3 | **G2**: discovery with steps on real circuits; lexicon from sop-knowledge-worlds as the KB | G2 | Spark CPU, problems in parallel |
 | Days 3-5 | **G3**: train M0 on G2's traces; closed loop on held-out problems; micro-world through the real reader | G3 | CPU |
@@ -43,6 +43,9 @@ Each line is one script and one table. A step starts only when the gate before i
 | Week 3 | **G4**: recall at k on a clean KB; `tw.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
 | Later | **E7**: the KB at scale: YAGO 4.6 (143 million wires, already built), then Wikidata in a triple store; recall at k again at each size | recall does not fall | Spark, NVMe |
 | Later | **E8**: small WMem capacity with the memory plugin; macro TWires from frequent sub-traces | | Spark |
+| Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
+| Alongside | **Checks**: units through multiplication and division; a second derivation; then consolidation only of what a check confirmed | confident answers stay above 97% right; consolidation does not lower the first choice | CPU |
+| Alongside | **Context**: route turns by their semantic-goal type; preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](11-context.md) extended to learned calls | CPU |
 
 Sizing, as estimates to check on the machine: reading 7,473 questions with brainVSS at its measured median of
 654 ms per text is about an hour and a half on one thread, less with workers; discovery for GSM8K is seconds;
@@ -52,9 +55,12 @@ Spark's GPU; a YAGO-size SQLite store fits the NVMe and its hot index pages fit 
 ## Running what exists
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'            # 16 tests, 2 seconds
+python3 -m unittest discover -s tests -p 'test_*.py'            # 22 tests, 6 seconds; 2 need SOPWORLD_ROOT
 
 python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 80 seconds, one core
+python3 experiments/e1_toy/fewshot.py                           # 2 minutes
+python3 experiments/e1_toy/show_choice.py                       # one problem, step by step
+python3 experiments/e5_think/run.py                             # 45 seconds
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math
 gcc -O3 -march=native -o /tmp/exprsearch experiments/e2_gsm8k_traces/exprsearch.c -lm
@@ -64,6 +70,8 @@ python3 experiments/e3_kb_lookup/run.py                         # 40 seconds, 40
 
 # with checkouts of soplang-nlu and soplang-words-lib beside this one
 node tools/check-with-sopworld.mjs ../soplang-words-lib
+SOPWORLD_ROOT=../soplang-words-lib python3 -m unittest discover -s tests -p 'test_*.py'
+python3 experiments/e4_engine/run.py --sopworld ../soplang-words-lib                 # 10 seconds
 node tools/read-problems.mjs --nlu ../soplang-nlu --in problems.jsonl --out circuits.jsonl --strategy brainvss
 python3 experiments/g1_reader/coverage.py circuits.jsonl
 ```
@@ -79,15 +87,19 @@ wirevm/
   sop.py              read and write wires
   vm.py               the machine: memories, loop, provenance, promotion
   twires.py           the registry and the minimal TWire set
-  plugins/            optional TWires: percent.py (an example), memory.py (tw.drop, tw.save)
+  plugins/            optional TWires: percent.py (an example), memory.py (tw.drop, tw.save),
+                      engine.py (an engine behind a TWire; the sopworld rule engine)
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
   policy.py           candidates, features, the baseline model M0
-  toy.py              the micro-world generator
+  think.py            variants, checks, vote, abstention, consolidation
+  toy.py              the micro-worlds: word problems, family relations
+worlds/kin/           rules and words of the family-relation world, in SOP Lang
 tools/
   read-problems.mjs   the adapter: texts through soplang-nlu's reader to circuits
   flat-reader.mjs     a stand-in reader and fallback
+  sopworld-engine.mjs sopworld as a line server for the engine TWire
   check-toy-circuits.mjs, check-with-sopworld.mjs
-experiments/          E1, E2, E3 and the G1 script, with their results
+experiments/          E1 to E5 and the G1 script, with their results
 tests/
 ```
