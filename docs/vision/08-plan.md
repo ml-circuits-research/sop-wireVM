@@ -20,7 +20,9 @@ What matters about a dataset is what its solutions give beyond the answer ([Self
 | ProofWriter | generated rules and facts | proofs | Rule TWires | confirm at intake |
 | KQA Pro, MetaQA | about 118,000; about 400,000 | step programs; hop paths | KB TWires with several hops | confirm at intake |
 
-Sizes in the last five rows are from memory. Texts used for evaluation must stay out of training, as
+Sizes in the last five rows are from memory. A fuller list, with what each dataset's steps map to and a proposed
+order of intake: [Step-by-step datasets](23-step-datasets.md); the recipe that trains on them:
+[Training across tasks](22-training-across-tasks.md). Texts used for evaluation must stay out of training, as
 soplang-nlu already enforces for its own data.
 
 **Synthetic bootstrap.** The first traces should come from generated problems, where programs and twins are
@@ -44,7 +46,7 @@ Each line is one script and one table. A step starts only when the gate before i
 | Later | **E7**: the KB at scale: YAGO 4.6 (143 million wires, already built), then Wikidata in a triple store; recall at k again at each size | recall does not fall | Spark, NVMe |
 | Later | **E8**: small WMem capacity with the memory plugin; macro TWires from frequent sub-traces | | Spark |
 | Alongside | **Menu in stages**: choose the TWire, then each parameter; offer only relevant TWires | 256 TWires and 40 wires under 5 ms per step | CPU |
-| Later | **Narratives and documents** ([proposal](20-narratives-and-documents.md#order-of-work-when-this-is-taken-up)): document wires and text by templates; events and order; symbolic summaries; composition | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
+| Later | **Narratives and documents** ([proposal](20-narratives-and-documents.md#10-order-of-work-when-this-is-taken-up)): document wires and text by templates; events and order; symbolic summaries; composition | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
 | Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
 | Alongside | **Checks**: units through multiplication and division; a second derivation; then consolidation only of what a check confirmed | confident answers stay above 97% right; consolidation does not lower the first choice | CPU |
 | Alongside | **Context**: route turns by their semantic-goal type; preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](11-context.md) extended to learned calls | CPU |
