@@ -37,6 +37,15 @@ class Learns(unittest.TestCase):
         policy.fit(examples)
         right = sum(search.close(policy.solve(machine(p, kb)) or -1.0, p['answer']) for p in data[200:])
         self.assertGreaterEqual(right, 54)                                   # 90% of 60
+        # why: a call's facts and weights add up to its score
+        vm = machine(data[200], kb)
+        calls, M = policy.f.featurize(vm)
+        scores = policy.w[M].sum(axis=1)
+        for k in range(len(calls)):
+            facts = policy.explain(vm, *calls[k])
+            self.assertAlmostEqual(sum(w for _, _, w in facts), scores[k])
+            if calls[k][0] in policy.f.ops:
+                self.assertFalse(any(label.endswith(('fact 1', 'fact 2')) for label, _, _ in facts))
         # the model file: saved, loaded, the same answers
         with tempfile.TemporaryDirectory() as d:
             policy.save(os.path.join(d, 'model.npz'))
@@ -53,6 +62,28 @@ class Learns(unittest.TestCase):
             self.assertEqual(len(calls), M.shape[0])
             for name, params in calls:
                 self.assertIsNone(vm.check(vm.call(name, **params)))
+
+    def test_the_menu_comes_from_the_schema(self):
+        from wirevm.twires import register
+        with self.assertRaises(ValueError):                          # code and schema disagree
+            register('tw.mul', [('a', 'num'), ('b', 'nominal')], pure=lambda a, b: a * b)
+        with self.assertRaises(ValueError):                          # neither declares it
+            register('tw.nowhere', None, lambda vm, call: [])
+        kb = MemoryKB(toy.KB)
+        f = Featurizer()
+        for p in toy.dataset(40, 6):
+            vm = machine(p, kb)
+            for step in range(3):
+                calls, _ = f.featurize(vm)
+                menu = vm.candidates(f.ops + ['tw.halt', 'tw.kb-find'])
+                offered = {(n, tuple(sorted(x.items()))) for n, x in calls}
+                allowed = {(n, tuple(sorted(x.items()))) for n, x in menu}
+                self.assertLessEqual(offered, allowed)               # the model is offered only calls of the menu
+                arithmetic = {c for c in allowed if c[0] in f.ops}
+                self.assertEqual({c for c in offered if c[0] in f.ops}, arithmetic)   # and all arithmetic ones
+                name, params = calls[step % len(calls)]
+                if name != 'tw.halt':
+                    vm.step(vm.call(name, **params))
 
     def test_wires_brought_from_context_are_described(self):
         session = {}

@@ -50,7 +50,7 @@ def register_engine(name, engine, tier=3):
             if len(made) == vm.k:
                 break
         return made
-    return register(name, [('about', 'nominal')], run, tier=tier)
+    return register(name, [('about', 'nominal')], run, tier=tier)   # checked against the schema if it declares the name
 
 
 class SopworldEngine:

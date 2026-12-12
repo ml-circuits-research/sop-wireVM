@@ -78,7 +78,8 @@ traces and solves the unseen problems of that family alone. Seed 1 / seed 2.
 **What it shows.** The model does not solve a combination it has never seen, and five to twenty solved
 examples of it are enough. The limit is on the first choice at zero examples, not on learning.
 
-`e1_toy/walkthrough.py` prints every input and output of training and solving for one problem
+`e1_toy/why.py` prints why one call beats another, fact by fact, with training counts
+([Why this call](../docs/vision/16-why-this-call.md)). `e1_toy/walkthrough.py` prints every input and output of training and solving for one problem
 ([How training works](../docs/vision/12-training.md)). `e1_toy/show_choice.py` prints, for one unseen problem, the valid calls of every step and the model's
 probabilities ([The model](../docs/vision/05-model.md#how-the-parameters-of-a-call-are-chosen)).
 
@@ -286,6 +287,6 @@ it. This is what the gate is for.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 21 tests pass, 2 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 23 pass |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 22 tests pass, 2 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 24 pass |
 | `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 arithmetic and 600 of 600 family-relation circuits valid (soplang-nlu at cebe683) |
 | `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tw.mul` and `tw.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |

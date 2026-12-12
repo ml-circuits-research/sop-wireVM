@@ -32,8 +32,10 @@ use them, the model's features do not.)
 
 ## 2. Step A: list the candidate calls
 
-Before anything is scored, the machine's side lists every call that is allowed now. For each TWire the model
-was configured with, every combination of WMem wires whose kind fits the TWire's typed parameters:
+Before anything is scored, the machine's side lists every call that is allowed now (`VM.candidates`). What a
+parameter accepts is read from the schema, from `tw.param` wires
+([Why this call](16-why-this-call.md#1-contracts-what-the-menu-is-built-from)). For each TWire the model was
+configured with, every combination of WMem wires whose kind fits the TWire's typed parameters:
 
 | TWire | Parameters | Candidates |
 | --- | --- | --- |

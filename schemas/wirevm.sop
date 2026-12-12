@@ -16,39 +16,78 @@
 # ---- tw: the TWires. A call is a wire of one of these types; every parameter refers to a wire of working memory.
 @tw.call core.type of=tw.call
 
+# What a parameter accepts. core.slot says that the key holds a reference; a tw.param wire says what the
+# referred wire must be. The machine reads these wires (wirevm/schema.py) and builds the list of calls it
+# offers from them; a TWire registered in code with other parameters is refused.
+#   num      a wire that carries a number under `value` (vm.num, k.number, ...)
+#   nominal  a syntax.nominal wire
+#   fact     a wire that states something and carries no number (k.*, kin.*, a derived fact)
+#   wire     any wire of working memory
+# commutative=true on the first parameter: the order of a and b does not matter (a + b = b + a).
+@tw.param core.type of=tw.param closed=true
+@tw.param.twire core.slot of=tw.param key=twire kind=string required=true
+@tw.param.key core.slot of=tw.param key=key kind=string required=true
+@tw.param.position core.slot of=tw.param key=position kind=number required=true
+@tw.param.accepts core.slot of=tw.param key=accepts enum=num enum=nominal enum=fact enum=wire required=true
+
 # Tier 0: compute and stop. a and b refer to wires that carry a number under `value`.
 @tw.add core.type of=tw.add extends=tw.call closed=true
 @tw.add.a core.slot of=tw.add key=a kind=ref required=true
 @tw.add.b core.slot of=tw.add key=b kind=ref required=true
+@tw.add.a.accepts tw.param twire="tw.add" key="a" position=1 accepts=num
+@tw.add.b.accepts tw.param twire="tw.add" key="b" position=2 accepts=num
 @tw.sub core.type of=tw.sub extends=tw.call closed=true
 @tw.sub.a core.slot of=tw.sub key=a kind=ref required=true
 @tw.sub.b core.slot of=tw.sub key=b kind=ref required=true
+@tw.sub.a.accepts tw.param twire="tw.sub" key="a" position=1 accepts=num
+@tw.sub.b.accepts tw.param twire="tw.sub" key="b" position=2 accepts=num
 @tw.mul core.type of=tw.mul extends=tw.call closed=true
 @tw.mul.a core.slot of=tw.mul key=a kind=ref required=true
 @tw.mul.b core.slot of=tw.mul key=b kind=ref required=true
+@tw.mul.a.accepts tw.param twire="tw.mul" key="a" position=1 accepts=num
+@tw.mul.b.accepts tw.param twire="tw.mul" key="b" position=2 accepts=num
 @tw.div core.type of=tw.div extends=tw.call closed=true
 @tw.div.a core.slot of=tw.div key=a kind=ref required=true
 @tw.div.b core.slot of=tw.div key=b kind=ref required=true
+@tw.div.a.accepts tw.param twire="tw.div" key="a" position=1 accepts=num
+@tw.div.b.accepts tw.param twire="tw.div" key="b" position=2 accepts=num
 # Ends the run. The answer is the referred wire: its number, or its head word.
 @tw.halt core.type of=tw.halt extends=tw.call closed=true
 @tw.halt.answer core.slot of=tw.halt key=answer kind=ref required=true
+@tw.halt.answer.accepts tw.param twire="tw.halt" key="answer" position=1 accepts=wire
 
 # Tier 1: the knowledge base. Brings at most k wires about the words of the referred wire into working memory.
 @tw.kb-find core.type of=tw.kb-find extends=tw.call closed=true
 @tw.kb-find.about core.slot of=tw.kb-find key=about kind=ref required=true
+@tw.kb-find.about.accepts tw.param twire="tw.kb-find" key="about" position=1 accepts=wire
 
 # Tier 2: the context memory of the session. Brings at most k wires about the referred wire into working memory.
 @tw.ctx-find core.type of=tw.ctx-find extends=tw.call closed=true
 @tw.ctx-find.about core.slot of=tw.ctx-find key=about kind=ref required=true
+@tw.ctx-find.about.accepts tw.param twire="tw.ctx-find" key="about" position=1 accepts=wire
 
 # ---- beyond the minimal set ---------------------------------------------------------------------------------
 # An engine behind a TWire (wirevm/plugins/engine.py): brings at most k wires the engine derived about the
 # referred nominal; each keeps its proof.
 @tw.deduce core.type of=tw.deduce extends=tw.call closed=true
 @tw.deduce.about core.slot of=tw.deduce key=about kind=ref to=syntax.nominal required=true
+@tw.deduce.about.accepts tw.param twire="tw.deduce" key="about" position=1 accepts=nominal
 
 # A limit in force in a session (wirevm/think.py): an answer that counts `unit` stays within the bounds.
 @vm.bound core.type of=vm.bound closed=true
 @vm.bound.unit core.slot of=vm.bound key=unit kind=string
 @vm.bound.minimum core.slot of=vm.bound key=minimum kind=number
 @vm.bound.maximum core.slot of=vm.bound key=maximum kind=number
+
+# ---- the plugins' TWires (wirevm/plugins/) ---------------------------------------------------------------------
+@tw.pct core.type of=tw.pct extends=tw.call closed=true
+@tw.pct.a core.slot of=tw.pct key=a kind=ref required=true
+@tw.pct.b core.slot of=tw.pct key=b kind=ref required=true
+@tw.pct.a.accepts tw.param twire="tw.pct" key="a" position=1 accepts=num
+@tw.pct.b.accepts tw.param twire="tw.pct" key="b" position=2 accepts=num
+@tw.drop core.type of=tw.drop extends=tw.call closed=true
+@tw.drop.wire core.slot of=tw.drop key=wire kind=ref required=true
+@tw.drop.wire.accepts tw.param twire="tw.drop" key="wire" position=1 accepts=wire
+@tw.save core.type of=tw.save extends=tw.call closed=true
+@tw.save.wire core.slot of=tw.save key=wire kind=ref required=true
+@tw.save.wire.accepts tw.param twire="tw.save" key="wire" position=1 accepts=wire
