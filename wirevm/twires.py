@@ -9,7 +9,7 @@ The minimal set for validation (docs/vision/02-twires.md; contracts as wires in 
   tier 0  tw.add tw.sub tw.mul tw.div   make a new vm.num wire from two wires that carry numbers
           tw.halt                       end the run; the answer is the referred wire
   tier 1  tw.kb-find                    bring KB wires about the referred wire into WMem (tolerant, at most k)
-  tier 2  tw.ctx-find                   bring CTXT wires about the referred wire into WMem (at most k)
+  tier 2  tw.ctx-find                   bring CTXT statements about the referred wire into WMem (at most k)
 """
 import importlib
 from dataclasses import dataclass
@@ -23,6 +23,7 @@ KINDS = {
     'wire': lambda vm, ref: True,
     'num': lambda vm, ref: vm.value(ref) is not None,
     'nominal': lambda vm, ref: vm.wmem[ref].type == 'syntax.nominal',
+    'fact': lambda vm, ref: vm.is_fact(ref),
 }
 
 
@@ -67,12 +68,7 @@ def load_plugin(module):
 
 def _halt(vm, call):
     ref = call.get('answer')
-    v = vm.value(ref)
-    if v is not None:
-        vm.answer = v
-    else:
-        w = vm.wmem[ref]
-        vm.answer = w.get('head') or w.get('name') or w.get('verb') or ref
+    vm.answer = vm.read_answer(ref)
     vm.answer_wire = ref
     vm.halted = True
     return []
@@ -91,22 +87,24 @@ def _kb_find(vm, call):
 
 
 def _ctx_find(vm, call):
-    """CTXT wires, not in WMem, that share a word with the referred wire or are tied to it by a reference;
-    the most recent first; at most k."""
+    """Statements of CTXT that share a word with the referred wire: the most recent first, at most k
+    statements, each brought whole (a statement is the wires that hang together through references)."""
     if vm.room() <= 0:
         raise Refused('working memory is full')
-    about = call.get('about')
-    words = {x.lower() for x in vm.words_of(about)}
-    made = []
+    words = {x.lower() for x in vm.words_of(call.get('about'))}
+    made, statements = [], 0
     for w in reversed(list(vm.ctxt.values())):
-        if w.id in vm.wmem:
+        if w.id in vm.wmem or not words & {v.lower() for _, v in w.strings()}:
             continue
-        tied = any(ref == about for _, ref in w.refs()) or any(ref == w.id for _, ref in vm.wmem[about].refs())
-        if tied or words & {v.lower() for _, v in w.strings()}:
-            vm.into_wmem(w, call.id)
-            made.append(w.id)
-            if len(made) == vm.k or vm.room() <= 0:
-                break
+        group = [x for x in vm.statement(w.id) if x.id not in vm.wmem]
+        if len(group) > vm.room():
+            break
+        for x in group:
+            vm.into_wmem(x, call.id)
+            made.append(x.id)
+        statements += 1
+        if statements == vm.k:
+            break
     return made
 
 

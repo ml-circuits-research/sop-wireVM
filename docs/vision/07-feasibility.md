@@ -28,6 +28,9 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 | The reader keeps every word: with soplang-nlu's own tokeniser and checker, all 7,473 GSM8K training questions get a valid (flat) circuit, and in 99.7% of them every operand that the question writes in digits becomes a `vm.num` wire, after the lifting rule was fitted to how the tokeniser cuts "20,000", "22kg", "3rd", "10:45" | G1 script with the stand-in reader, *measured* |
 | KB lookup cost is flat in size: 32 µs at 10^5 and at 5·10^6 wires | E3, *measured* |
 | The wires and contracts are valid SOP Lang; TWires run as sopworld actions | checks, *measured* |
+| A new combination of steps needs few examples: 71% to 100% with five, 100% with twenty | E1b, *measured* |
+| A rule engine works as one instruction: its rules read the syntax wires and reason; questions that need rules never seen in training are solved 100%, with proofs; arithmetic is undisturbed | E4, *measured*, a micro-world with one sentence shape |
+| Thinking (variants, checks, a vote) adds 2 to 7 points for imperfect models, and its answers with support of 0.8 or more are right 97% to 100% of the time | E5, *measured* |
 
 ## Evidence against
 
@@ -36,7 +39,8 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 | Answer-only traces are mostly shortcuts: the smallest trace is the reference for 38% of the easiest quarter of GSM8K, 7% at four operations | E2, *measured* | Solutions must give steps or twins; an anti-shortcut check is part of discovery |
 | 65% of GSM8K solutions use a number the question does not show in digits | E2, *measured* | The KB lookup is needed from the first real experiment, not later |
 | A lexicon of number words and units covers these for 72% of problems at best. The rest need something else: counting or common sense ("Sam and his 3 friends" are 4), a step the solution does in the head, or a word the hand-written lexicon lacks | E2, *measured*, an upper bound: it checks only that a fitting word occurs | A ceiling near 70% on GSM8K for the minimal TWire set, before any reader or model error |
-| No composition: a class left out of training is solved 0 to 2% in three of five cases | E1, *measured* | Every class needs its examples; do not promise transfer |
+| No composition by first choice: a class left out of training is solved 0 to 2% in three of five cases | E1, *measured* | Every class needs a few examples, or an engine that chains; do not promise transfer |
+| Learning from its own decisions without a real check mostly fails: on a new combination the model is confidently wrong, and consolidation teaches it its mistakes (two of three families in seed 1, all three flat or small in seed 2) | E5, *measured* | Consolidate only what a twin, a step, a proof or a constraint confirmed |
 | Right traces are not yet consistent traces: 100% right functions, 94% solved | E1, *measured* | Canonical arrangement of traces is part of the method |
 | The reader is weaker on long pieces: 63.6% accepted at 41 words or more; the semantic layer is right for an agent in 56% of goals | soplang-nlu's own figures | Feed the machine from syntax; expect wrong structure in a share of sentences |
 | A learned planner of the same family, goal-to-tool's learned-obligations, verified 0 of 40 held-out requests before that experiment was closed | soplang-nlu `docs/handoffs/goal-to-tool-knowledge.md` | Held-out, closed-loop measurement from the first day; small steps |
@@ -50,6 +54,8 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 | Does a learned model (M1) beat the hand-made features, and compose better? | Not built | E5 in the [plan](08-plan.md) |
 | Does retrieval find the needed wire in a real KB? | Only string stages on a tiny lexicon were measured | G4 |
 | Does refinement carry beyond exhaustive search? | Measured only in the answer-only setting | E6 |
+| Can reading rules cover real sentences for an engine? | One sentence shape was shown | a wider reading rule set on real circuits, after G1 |
+| Which check makes arithmetic answers verifiable? | The present checks catch nonsense only | units through multiplication, a second derivation, stated constraints ([Thinking](10-thinking.md#what-follows)) |
 
 ## Risks
 

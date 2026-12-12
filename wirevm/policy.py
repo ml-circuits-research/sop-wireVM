@@ -20,11 +20,14 @@ SKIP_QUESTION_WORDS = {'how', 'many', 'much'}
 
 
 class Featurizer:
-    def __init__(self, bits=18, ops=('tw.add', 'tw.sub', 'tw.mul', 'tw.div'), kb=True, width=14):
+    def __init__(self, bits=18, ops=('tw.add', 'tw.sub', 'tw.mul', 'tw.div'), kb=True, width=14, extra=(), facts=False):
+        """ops: the computing TWires (two number wires). kb: offer tw.kb-find. extra: more TWires with one
+        parameter that refers to a nominal (an engine, tw.ctx-find, ...), taken from the registry by name.
+        facts: tw.halt may also answer with a fact wire."""
         self.dim = 1 << bits
-        self.ops, self.kb, self.width = list(ops), kb, width
+        self.ops, self.kb, self.width, self.extra, self.facts = list(ops), kb, width, list(extra), facts
         self.vocab = {}
-        self.codes = {name: n + 1 for n, name in enumerate(self.ops + ['tw.halt', 'tw.kb-find'])}
+        self.codes = {name: n + 1 for n, name in enumerate(self.ops + ['tw.halt', 'tw.kb-find'] + self.extra)}
 
     def tok(self, s):
         t = self.vocab.get(s)
@@ -120,6 +123,7 @@ class Featurizer:
             'ctx': ctx, 'verb': {k: self.tok('v:' + v) for k, v in verb.items()}, 'unit': unit, 'sentence': sentence,
             'q': np.array([self.tok(x) for x in dict.fromkeys(q)][:self.width] or [PAD], dtype=np.int64), 'qhead': qhead,
             'nominals': [n.id for n in wires if n.type == 'syntax.nominal'], 'dynamic': {},
+            'qwords': {lower(v) for w in wires if sentence[w.id] == qsent for _, v in w.strings()},
             'words': {n.id: [self.tok('w:' + lower(v)) for _, v in n.strings() if not v[0].isdigit()][:self.width]
                       for n in wires if n.type == 'syntax.nominal'},
         }
@@ -226,6 +230,37 @@ class Featurizer:
                 ], axis=1)
                 rows.append(block)
                 calls += [('tw.kb-find', {'about': i}) for i in noms]
+        for name in self.extra:                      # a TWire with one parameter that refers to a nominal
+            key = TWIRES[name].params[0][0]
+            asked = {c.get(key) for c in vm.trace if c.type == name}
+            noms = [i for i in st['nominals'] if i not in asked]
+            if not noms:
+                continue
+            code, k = self.codes[name], len(noms)
+            words = np.full((k, W), PAD, dtype=np.int64)
+            around = np.full((k, W), PAD, dtype=np.int64)
+            for r, i in enumerate(noms):
+                words[r, :len(st['words'][i])] = st['words'][i]
+                around[r, :len(st['ctx'][i])] = st['ctx'][i]
+            block = np.concatenate([
+                np.broadcast_to(self.h(code, 0), (k, 1)), np.broadcast_to(self.h(code, 1, t), (k, 1)),
+                self.h(code, 2, words), self.h(code, 3, around), np.broadcast_to(self.h(code, 4, q), (k, len(q))),
+                np.broadcast_to(self.h(code, 21, int(bool(vm.facts()))), (k, 1)),
+            ], axis=1)
+            rows.append(block)
+            calls += [(name, {key: i}) for i in noms]
+        if self.facts:                               # tw.halt on a fact: what kind it is and how it fits the question
+            code = self.codes['tw.halt']
+            for w in vm.facts():
+                via = vm.origin.get(w.id, 'problem')
+                by = next((c.type for c in vm.trace if c.id == via), 'problem')
+                feats = [self.h(code, 30), self.h(code, 1, t), self.h(code, 31, self.tok('ft:' + w.type)),
+                         self.h(code, 32, self.tok('by:' + by)),
+                         self.h(code, 33, int(w.type.rsplit('.', 1)[-1].lower() in st['qwords']))]
+                for key, _, value in w.slots:
+                    feats.append(self.h(code, 34, self.tok('fk:' + key), int(str(value).lower() in st['qwords'])))
+                rows.append(np.array([int(x) for x in feats], dtype=np.int64).reshape(1, -1))
+                calls.append(('tw.halt', {'answer': w.id}))
         if not rows:
             return [], np.zeros((0, 1), dtype=np.int64)
         widest = max(r.shape[1] for r in rows)

@@ -21,8 +21,10 @@ fail-fast gates, the plan.
 ## State (2026-12-12)
 
 - The machine, a minimal set of seven TWires, a plugin registry, a tolerant KB interface, trace discovery with
-  an anti-shortcut check, and a baseline model: `wirevm/`, 16 tests.
-- Three experiments and one gate script with results: [experiments](experiments/README.md).
+  an anti-shortcut check, and a baseline model: `wirevm/`, 22 tests.
+- An engine behind a TWire (the SOP Lang rule engine sopworld, with proofs), a thinking loop (variants, checks,
+  vote, abstention, consolidation), and context memory with statements and constraints in force.
+- Six experiments and one gate script with results: [experiments](experiments/README.md).
 - Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a neural
   model, a real knowledge base.
 

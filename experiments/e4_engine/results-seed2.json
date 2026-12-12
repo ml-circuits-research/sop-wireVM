@@ -1,0 +1,90 @@
+{
+  "seed": 2,
+  "discovery_order": "from the question",
+  "train": 700,
+  "test": 600,
+  "training_steps": 1977,
+  "kin_training_problems": 50,
+  "kin_traces_found": 50,
+  "unseen_solved": {
+    "arithmetic, 13 families": {
+      "problems": 512,
+      "first_choice": 99.6,
+      "thinking": 99.6
+    },
+    "kin_grand": {
+      "problems": 36,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    },
+    "kin_sibling": {
+      "problems": 25,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    },
+    "kin_uncle": {
+      "problems": 27,
+      "first_choice": 100.0,
+      "thinking": 100.0
+    }
+  },
+  "engine_calls": 259,
+  "seconds": 9.7,
+  "training_seconds": 5.8,
+  "example": {
+    "text": "Ben is the mother of Ivy. Ben is the mother of Sam. Sam is the father of Ana. Who is the uncle of Ana?",
+    "expected": "kin.uncle who=\"Ivy\" of=\"Ana\"",
+    "answer": "kin.uncle who=\"Ivy\" of=\"Ana\"",
+    "trace": [
+      "@t1 tw.deduce about=$w20",
+      "@t2 tw.halt answer=$d3"
+    ],
+    "proof": {
+      "via": "uncle",
+      "from": [
+        {
+          "sop": "@_sb_wn4kd1 kin.sibling who=\"Ivy\" of=\"Sam\"",
+          "via": "sibling",
+          "from": [
+            {
+              "sop": "@_t_16r5blb kin.parent who=\"Ben\" of=\"Ivy\"",
+              "via": "read",
+              "from": [
+                "kin.w1",
+                "w2",
+                "w3",
+                "w5",
+                "w1",
+                "w4"
+              ]
+            },
+            {
+              "sop": "@_t_11cfjja kin.parent who=\"Ben\" of=\"Sam\"",
+              "via": "read",
+              "from": [
+                "kin.w1",
+                "w7",
+                "w8",
+                "w10",
+                "w6",
+                "w9"
+              ]
+            }
+          ]
+        },
+        {
+          "sop": "@_t_1buq492 kin.parent who=\"Sam\" of=\"Ana\"",
+          "via": "read",
+          "from": [
+            "kin.w2",
+            "w12",
+            "w13",
+            "w15",
+            "w11",
+            "w14"
+          ]
+        }
+      ]
+    }
+  }
+}

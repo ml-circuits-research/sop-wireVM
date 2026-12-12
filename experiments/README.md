@@ -1,7 +1,7 @@
 # Experiments
 
 Run on 2026-12-12 on a 2-core CPU without a GPU. Each experiment writes a JSON file that is kept here; every
-number below is copied from one. Commands: [the plan](../docs/vision/08-plan.md#running-what-exists).
+number below is copied from one. E1 was run again after the later additions and gave the same results. Commands: [the plan](../docs/vision/08-plan.md#running-what-exists).
 
 ## E1. The self-learning loop on a micro-world
 
@@ -59,6 +59,27 @@ has not seen together.
 
 **What it does not show.** Anything about real text. The circuits come from templates, not from the reader;
 the language is tiny; the damage test is mild.
+
+## E1b. How many examples a new combination needs
+
+`e1_toy/fewshot.py`, results `e1_toy/fewshot-seed1.json`, `fewshot-seed2.json`. About 2 minutes per seed.
+
+A family is taken out of training, then k of its problems are put back. The model is trained on reference
+traces and solves the unseen problems of that family alone. Seed 1 / seed 2.
+
+| New family | Its problems in full training | 0 examples | 2 | 5 | 10 | 20 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `sub_mul` | 43 / 43 | 0.0% / 0.0% | 11.1% / 14.3% | 72.2% / 71.4% | 88.9% / 96.4% | 100.0% / 100.0% |
+| `add_div` | 46 / 37 | 0.0% / 0.0% | 11.4% / 10.7% | 100.0% / 100.0% | 100.0% / 100.0% | 100.0% / 100.0% |
+| `two_mul_add` | 46 / 53 | 0.0% / 0.0% | 32.0% / 36.7% | 100.0% / 100.0% | 100.0% / 100.0% | 100.0% / 100.0% |
+| `mul_sub` | 33 / 55 | 62.5% / 76.9% | 75.0% / 84.6% | 79.2% / 92.3% | 79.2% / 96.2% | 87.5% / 96.2% |
+| `dozen_sub` | 43 / 47 | 78.6% / 80.0% | 82.1% / 93.3% | 96.4% / 100.0% | 100.0% / 100.0% | 100.0% / 100.0% |
+
+**What it shows.** The model does not solve a combination it has never seen, and five to twenty solved
+examples of it are enough. The limit is on the first choice at zero examples, not on learning.
+
+`e1_toy/show_choice.py` prints, for one unseen problem, the valid calls of every step and the model's
+probabilities ([The model](../docs/vision/05-model.md#how-the-parameters-of-a-call-are-chosen)).
 
 ## E2. Traces on GSM8K
 
@@ -145,6 +166,85 @@ and synonyms need the semantic stage, which is not built.
 **What it does not show.** Whether the right wire is among the k returned in a real knowledge base. That is
 gate G4.
 
+## E4. A rule engine behind one TWire
+
+`e4_engine/run.py --sopworld <soplang-words-lib>`, results `e4_engine/results-seed1.json`, `results-seed2.json`,
+`results-seed1-text-order.json`. About 10 seconds. Needs Node and a checkout of soplang-words-lib.
+
+**Question.** Can an engine be an instruction that the model learns to call, and does the engine then do the
+chaining the model cannot?
+
+**Setup.** Family-relation problems ("Ana is the mother of Dan. Dan is the father of Mia. Who is the grandparent
+of Mia?"), 600 circuits checked with soplang-nlu's `validateSyntax`: all valid. The rules are SOP Lang wires
+(`worlds/kin/rules.sop`) run by sopworld behind `tw.deduce`: one rule reads the syntax wires into
+`kin.parent` facts, three rules reason (grandparent, sibling, uncle). The model is trained on 700 problems:
+the 13 arithmetic families and grandparent questions only (56 / 50 of them; a trace was discovered for every
+one). The answer is a fact wire.
+
+| Unseen problems | Seen in training | Solved, first choice (seed 1 / seed 2) | Solved, thinking |
+| --- | --- | ---: | ---: |
+| Arithmetic, 13 families | yes | 100.0% of 487 / 99.6% of 512 | 100.0% / 99.6% |
+| Who is the grandparent of … | yes | 100.0% of 36 / 100.0% of 36 | 100.0% / 100.0% |
+| Who is the sibling of … | never | 100.0% of 36 / 100.0% of 25 | 100.0% / 100.0% |
+| Who is the uncle of … | never | 100.0% of 41 / 100.0% of 27 | 100.0% / 100.0% |
+
+With `--text-order` (seed 1), discovery tries the nominals in text order, not from the question back. The
+traces are as right, but they start from different wires in different problems:
+
+| Unseen problems | First choice | Thinking |
+| --- | ---: | ---: |
+| Arithmetic, 13 families | 100.0% | 100.0% |
+| grandparent | 63.9% | 88.9% |
+| sibling (never seen) | 66.7% | 97.2% |
+| uncle (never seen) | 34.1% | 78.0% |
+
+**What it shows.** An engine is one more TWire; it does not disturb the rest; rules added to the engine
+(sibling, uncle, a chain of two) are used without any example, because the call keeps its shape. Rules can
+read the syntax wires directly. Consistent traces matter here as in E1, and thinking wins back most of what
+inconsistent ones lose.
+
+**What it does not show.** More than one sentence shape, real text, or a rule base of real size.
+
+## E5. Thinking
+
+`e5_think/run.py`, results `e5_think/results-seed1.json`, `results-seed2.json`. About 45 seconds per seed.
+
+**Question.** When the first choice is not enough, do variants, checks and a vote help? Can the system learn
+from what it found that way, without answers?
+
+**Thinking against the first choice.** Five models by what their training traces were discovered from; 400
+unseen problems; a beam of 6, 3 calls tried per step. Support is the probability of the runs that pass the
+checks and give the winning answer, over the probability of all finished runs. Seed 1 / seed 2.
+
+| Traces from | First choice | Thinking | Answered at support ≥ 0.5 | … right | Answered at support ≥ 0.8 | … right | Finished runs per problem |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| the answer only | 71.5% / 62.5% | 76.8% / 67.5% | 69.8% / 63.5% | 93.9% / 88.6% | 53.2% / 44.5% | 100.0% / 98.3% | 9.5 / 10.1 |
+| the answer and one twin | 88.0% / 87.5% | 95.0% / 93.0% | 90.2% / 89.5% | 98.6% / 96.1% | 80.5% / 78.5% | 99.4% / 97.1% | 4.1 / 5.1 |
+| intermediate values | 85.0% / 80.0% | 91.5% / 87.2% | 85.0% / 77.5% | 96.5% / 95.8% | 68.8% / 53.5% | 100.0% / 97.7% | 8.8 / 8.1 |
+| steps | 96.0% / 95.8% | 98.5% / 97.8% | 97.5% / 97.0% | 99.0% / 99.0% | 88.5% / 82.8% | 99.7% / 99.7% | 6.4 / 7.2 |
+| reference traces | 100.0% / 99.8% | 100.0% / 99.8% | 100.0% / 99.8% | 100.0% / 100.0% | 99.8% / 99.5% | 100.0% / 100.0% | 1.6 / 1.6 |
+
+Time per problem: first choice 1.7 to 3.0 ms, thinking 2.6 to 10.6 ms.
+
+**Consolidation without answers.** A new family: two solved examples and a pool of its problems without
+answers. Two rounds of: think about the pool, keep decisions with support ≥ 0.5 as training examples, train
+again. "Right" is known to the experiment, not to the system. Seed 1 / seed 2.
+
+| New family | Pool | First choice before | Round 1: kept, right | First choice | Round 2: kept, right | First choice |
+| --- | ---: | ---: | --- | ---: | --- | ---: |
+| `two_mul_add` | 44 / 51 | 32.0% / 36.7% | 16, 10 / 15, 10 | 68.0% / 46.7% | 31, 24 / 33, 16 | 84.0% / 46.7% |
+| `sub_mul` | 41 / 41 | 11.1% / 14.3% | 27, 7 / 19, 6 | 11.1% / 17.9% | 41, 11 / 40, 10 | 5.6% / 17.9% |
+| `add_div` | 44 / 35 | 11.4% / 10.7% | 42, 8 / 35, 6 | 11.4% / 10.7% | 44, 8 / 35, 6 | 11.4% / 10.7% |
+
+**What it shows.** Thinking adds 2 to 7 points over the first choice for imperfect models, and its confident
+answers are right 97% to 100% of the time whatever the model. Learning from its own unverified decisions
+works only where thinking is right more often than wrong (one family in one seed went from 32% to 84%); on
+the other new combinations the model is confidently wrong, the arithmetic checks pass, and it learns its own
+mistakes.
+
+**What it does not show.** A strong check for arithmetic. The checks here catch nonsense, not a plausible
+wrong computation.
+
 ## G1 script, with the stand-in reader
 
 `g1_reader/coverage.py`, result `g1_reader/results-flat-reader-gsm8k-train.json`.
@@ -167,6 +267,6 @@ it. This is what the gate is for.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 16 tests pass |
-| `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 micro-world circuits valid (soplang-nlu at cebe683) |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 20 tests pass, 2 skipped; with `SOPWORLD_ROOT=<soplang-words-lib>` all 22 pass |
+| `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 arithmetic and 600 of 600 family-relation circuits valid (soplang-nlu at cebe683) |
 | `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tw.mul` and `tw.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |

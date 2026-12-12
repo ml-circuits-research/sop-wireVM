@@ -66,14 +66,18 @@ def fmt(value):
 
 
 class VM:
-    def __init__(self, kb=None, k=4, capacity=512, ctxt=None, name='p1'):
+    IN_FORCE = ('semantic-goal.constraint', 'semantic-goal.preference', 'vm.bound')
+
+    def __init__(self, kb=None, k=4, capacity=512, ctxt=None, name='p1', in_force=None):
         self.kb, self.k, self.capacity, self.name = kb, k, capacity, name
+        self.in_force = self.IN_FORCE if in_force is None else tuple(in_force)
         self.ctxt = ctxt if ctxt is not None else {}    # id -> Wire; shared by the problems of a session
         self.wmem = {}          # id -> Wire, in the order they came
         self.origin = {}        # wire id -> 'problem', or the id of the call that brought or made it
         self.trace = []         # the executed calls
         self.halted, self.answer, self.answer_wire = False, None, None
-        self._n = {'q': 0, 'r': 0, 't': 0}
+        self.proof = {}         # wire id -> how an engine derived it: {'via': rule, 'from': [premises]}
+        self._n = {'q': 0, 'r': 0, 't': 0, 'd': 0}
 
     # ---- memories ---------------------------------------------------------------------------------
     def new_id(self, prefix):
@@ -99,6 +103,10 @@ class VM:
         wires = parse(sop) if isinstance(sop, str) else list(sop)
         for w in wires:
             self.into_wmem(w, 'problem')
+        for c in list(self.ctxt.values()):               # what is in force in this session comes by itself
+            if c.type in self.in_force:
+                for w in self.statement(c.id):
+                    self.into_wmem(w, 'context')
         for w in wires:
             if w.type != 'syntax.nominal':
                 continue
@@ -122,6 +130,36 @@ class VM:
             return float(w.get('value'))
         except (TypeError, ValueError):
             return None
+
+    def is_fact(self, wire_id):
+        """A wire that states something and carries no number: a KB wire or one an engine derived."""
+        w = self.wmem[wire_id]
+        return not w.type.startswith(('syntax.', 'vm.', 'tw.')) and self.value(wire_id) is None
+
+    def facts(self):
+        return [w for w in self.wmem.values() if self.is_fact(w.id)]
+
+    def read_answer(self, wire_id):
+        """What tw.halt would give for this wire: its number, the head word of a nominal, or, for a fact,
+        the wire without its id (`kin.grandparent who="Ana" of="Mia"`)."""
+        v = self.value(wire_id)
+        if v is not None:
+            return v
+        w = self.wmem[wire_id]
+        if w.type.startswith('syntax.'):
+            return w.get('head') or w.get('verb') or wire_id
+        return str(w).split(' ', 1)[1]
+
+    def fork(self):
+        """A copy that can go on by itself: the search and the thinking loop try calls on forks."""
+        new = VM(self.kb, self.k, self.capacity, self.ctxt, self.name, self.in_force)
+        new.wmem, new.origin, new.proof = dict(self.wmem), dict(self.origin), dict(self.proof)
+        new.trace, new._n = list(self.trace), dict(self._n)
+        new.halted, new.answer, new.answer_wire = self.halted, self.answer, self.answer_wire
+        static = getattr(self, '_static', None)
+        if static is not None:                           # the model's cache: shared for the problem's wires
+            new._static = dict(static, dynamic=dict(static['dynamic']))
+        return new
 
     def numbers(self):
         return [w for w in self.wmem.values() if self.value(w.id) is not None]
@@ -155,13 +193,13 @@ class VM:
         why = self.check(call)
         if why:
             raise Refused(why)
-        before = (dict(self.wmem), dict(self.origin), dict(self._n))
+        before = (dict(self.wmem), dict(self.origin), dict(self._n), dict(self.proof))
         self._n['t'] += 1
         call.id = f"t{self._n['t']}"
         try:
             made = TWIRES[call.type].run(self, call) or []
         except Refused:                                  # a refused call leaves the machine as it was
-            self.wmem, self.origin, self._n = before
+            self.wmem, self.origin, self._n, self.proof = before
             raise
         self.trace.append(call)
         if self.halted:
@@ -204,6 +242,35 @@ class VM:
             order.append(w)
         visit(wire_id)
         return order
+
+    def statement(self, wire_id):
+        """The wires of CTXT that hang together with this one through references: one statement."""
+        ties = {}
+        for w in self.ctxt.values():
+            for _, ref in w.refs():
+                if ref in self.ctxt:
+                    ties.setdefault(w.id, set()).add(ref)
+                    ties.setdefault(ref, set()).add(w.id)
+        seen, todo = {wire_id}, [wire_id]
+        while todo:
+            for other in ties.get(todo.pop(), ()):
+                if other not in seen:
+                    seen.add(other)
+                    todo.append(other)
+        return [w for w in self.ctxt.values() if w.id in seen]
+
+    def remember(self, sop):
+        """Put what was said (a statement, a rule in force, a preference) into CTXT without solving
+        anything. Ids get the name of this turn in front."""
+        wires = parse(sop) if isinstance(sop, str) else list(sop)
+        inside = {w.id for w in wires}
+        made = []
+        for w in wires:
+            new = f'{self.name}.{w.id}'
+            slots = [(k, kind, f'{self.name}.{v}' if kind == REF and v in inside else v) for k, kind, v in w.slots]
+            self.ctxt[new] = Wire(new, w.type, slots)
+            made.append(new)
+        return made
 
     def promote(self):
         """Run-time rule, not a TWire: after tw.halt the answer and everything it rests on go to CTXT. Their

@@ -1,0 +1,108 @@
+[Vision](README.md) › Thinking
+
+# Thinking: when the first choice is not enough
+
+This page: how the system tries variants, checks them without an answer key, decides or abstains, and keeps
+what held; what was measured; and where it does not work. Code: `wirevm/think.py`, `experiments/e5_think/`.
+
+## Two paths
+
+| Path | What happens | Cost (E5, micro-world) |
+| --- | --- | --- |
+| **First choice** (`Policy.solve`) | One call per step, the most likely one. No way back. | about 2 ms per problem |
+| **Thinking** (`think.think`) | Several variants are followed, checked and compared. | 3 to 11 ms per problem; 2 to 10 finished runs |
+
+The fast path is the trained model's intuition. The slow path is for when intuition is unsure or wrong.
+
+## The four parts
+
+```text
+explore       at every step the few most likely calls are tried on copies of the machine (a beam);
+              every copy that reaches tw.halt is a finished run with a probability
+check         each finished run is judged by checks that need no answer key
+decide        the runs that pass vote for their answers with their probabilities; the best answer wins;
+              its support = (probability of passing runs with that answer) / (probability of all finished runs);
+              below a support threshold the system abstains
+consolidate   a decision with high support becomes training examples: the slow path teaches the fast one
+```
+
+Copies are cheap because the machine can be forked (`VM.fork`) and a refused call changes nothing.
+
+## Checks
+
+A check looks at a finished run and returns the reason it is implausible, or nothing. The list is open
+(`think.CHECKS`); these exist:
+
+| Check | Rejects a run that |
+| --- | --- |
+| `units_agree` | adds or subtracts numbers that count different things (pencils − boxes) |
+| `count_is_whole` | answers "how many" with a negative or fractional number |
+| `answer_unit_fits` | answers in another unit than the one asked, where the unit is known |
+| `answer_is_computed_or_found` | gives a number of the text back as it stands |
+| `lookups_used` | made a lookup or an engine call and used nothing it brought |
+| `fact_fits_question` | answers with a fact that is not of the asked kind, not about what the question names, or only repeats the question |
+| what is in force | breaks a constraint of the session ([Context](11-context.md)) |
+
+These are weak for arithmetic: they catch nonsense, not a plausible wrong computation. They are strong for
+facts: the kind and the subject of the answer are checked against the question.
+
+## What was measured (E5)
+
+**Thinking against the first choice.** Five models of different quality (by what their training traces were
+discovered from), 400 unseen problems each, seed 1 / seed 2:
+
+| Model trained on traces from | First choice | Thinking | With abstention below support 0.8: answered | … of which right |
+| --- | ---: | ---: | ---: | ---: |
+| the answer only | 71.5% / 62.5% | 76.8% / 67.5% | 53.2% / 44.5% | 100.0% / 98.3% |
+| the answer and one twin | 88.0% / 87.5% | 95.0% / 93.0% | 80.5% / 78.5% | 99.4% / 97.1% |
+| intermediate values | 85.0% / 80.0% | 91.5% / 87.2% | 68.8% / 53.5% | 100.0% / 97.7% |
+| steps | 96.0% / 95.8% | 98.5% / 97.8% | 88.5% / 82.8% | 99.7% / 99.7% |
+| reference traces | 100.0% / 99.8% | 100.0% / 99.8% | 99.8% / 99.5% | 100.0% / 100.0% |
+
+- Thinking solves 2 to 7 points more than the first choice when the model is imperfect, and costs nothing when
+  it is good.
+- **The larger gain is knowing when it knows.** Whatever the model, the answers given with support of at
+  least 0.8 are right 97% to 100% of the time. A weak model answers fewer problems that way, not worse ones.
+- With the engine (E4, traces discovered in text order): first choice 34% to 67%, thinking 78% to 97%. There
+  the check is strong.
+- Where the model is weak because it has seen little, thinking solved about as many problems as the first
+  choice in a quick trial with 15 to 40 training problems (not kept as an experiment); it still separated
+  what it was sure of (`tests/test_think.py`).
+
+(First-choice figures differ a little from E1's for the same kind of traces: ties among traces are drawn anew
+in each run.)
+
+**Consolidation without answers.** A family is new: two solved examples, and a pool of 35 to 51 of its problems
+without answers. The system thinks about the pool, keeps the decisions with support of at least 0.5 as
+training examples, and is trained again; twice. Seed 1 / seed 2:
+
+| New family | First choice before | Kept after round 2, of which right | First choice after round 2 |
+| --- | ---: | ---: | ---: |
+| `two_mul_add` | 32.0% / 36.7% | 31, 24 right / 33, 16 right | 84.0% / 46.7% |
+| `sub_mul` | 11.1% / 14.3% | 41, 11 right / 40, 10 right | 5.6% / 17.9% |
+| `add_div` | 11.4% / 10.7% | 44, 8 right / 35, 6 right | 11.4% / 10.7% |
+
+**It works when thinking is right more often than wrong, and not otherwise.** On a new combination the model is
+confidently wrong: it applies the recipe of a family it knows, the arithmetic checks pass, and consolidation
+then teaches it its own mistakes. Support is reliable for problems like those of training (the table above),
+not for a new kind.
+
+## What follows
+
+1. **Use thinking at solve time**, with abstention. It is cheap and its confident answers are reliable inside
+   the trained classes.
+2. **Consolidate only what a real check confirmed.** For facts, the question check and the engine's proof.
+   For numbers, a twin, a worked step, or a constraint that pins the answer. Not support alone.
+3. **For a new kind of problem, a few solved examples beat any amount of thinking.** The same three families
+   went from 0% to between 71% and 100% with five examples, and to 100% with twenty (E1b,
+   [experiments](../../experiments/README.md#e1b-how-many-examples-a-new-combination-needs)).
+4. **Stronger checks are the lever.** The next ones to build: units carried through multiplication and
+   division (rates: "13 stickers in each shelf"), a second derivation that must agree, and constraints
+   stated in the problem.
+
+## Not built
+
+- Thinking does not yet go back into discovery at training time (the refinement loop of
+  [Self-learning](04-self-learning.md#refinement) uses the model's likelihood, not checks).
+- The beam is fixed; it does not think longer on harder problems.
+- No check uses the KB (is this a plausible price, age, distance?).

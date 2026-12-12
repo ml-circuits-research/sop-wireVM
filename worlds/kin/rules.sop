@@ -1,0 +1,30 @@
+# A small world of family relations, for the engine TWire (docs/vision/09-engines.md).
+# The rules are SOP Lang (soplang-words-lib docs/reference.md, core.rule); sopworld runs them.
+
+# Reading. The rule reads the syntax wires of soplang-nlu directly: "<A> is the <word> of <B>", where the
+# word names a parent (worlds/kin/words.sop), gives  kin.parent who=A of=B.
+@lex kin.word word=?w means=parent
+@s syntax.nominal head=?a
+@m syntax.nominal head=?w
+@o syntax.nominal head=?b
+@c syntax.clause form=declarative verb="is" subject=$s complement=$m
+@r syntax.relation marker="of" from=$m to=$o
+@t kin.parent who=?a of=?b
+@read core.rule when=$lex when=$s when=$m when=$o when=$c when=$r then=$t
+
+# Reasoning.
+@p1 kin.parent who=?x of=?y
+@p2 kin.parent who=?y of=?z
+@g kin.grandparent who=?x of=?z
+@grand core.rule when=$p1 when=$p2 then=$g
+
+@q1 kin.parent who=?x of=?y
+@q2 kin.parent who=?x of=?z
+@ne core.check fn=neq args=?y args=?z
+@sb kin.sibling who=?y of=?z
+@sibling core.rule when=$q1 when=$q2 if=$ne then=$sb
+
+@u1 kin.sibling who=?x of=?y
+@u2 kin.parent who=?y of=?z
+@un kin.uncle who=?x of=?z
+@uncle core.rule when=$u1 when=$u2 then=$un

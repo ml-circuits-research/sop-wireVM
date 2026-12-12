@@ -12,7 +12,7 @@ A TWire is an instruction written as a wire. It has:
 | Part | Meaning |
 | --- | --- |
 | A type name | `tw.mul`. The name the model predicts. |
-| Typed parameters | Each is a reference to a wire of WMem, with a kind the wire must have: `num` (carries a number under `value`), `nominal`, or `wire` (any). New kinds are added in `KINDS`. |
+| Typed parameters | Each is a reference to a wire of WMem, with a kind the wire must have: `num` (carries a number under `value`), `nominal`, `fact` (states something, carries no number), or `wire` (any). New kinds are added in `KINDS`. |
 | A function | `run(vm, call)`: deterministic code that may add wires to WMem, read KB or CTXT, or end the run. It raises `Refused` when it cannot act; the machine then stays as it was. |
 | Optional, for a TWire that only computes | `pure(a, b)`, the same computation in a finite field `fp(a, b)`, and `solve(a, target)`. The trace search uses them ([Self-learning](04-self-learning.md)). |
 
@@ -27,11 +27,14 @@ Seven TWires in three tiers. Each tier adds one mechanism and has its own experi
 | 0 | `tw.add` `tw.sub` `tw.mul` `tw.div` | `a`, `b`: num | Adds `@r vm.num value=… by=$call` | The smallest family that derives new knowledge from two wires. The calculator notes of 98.6% of GSM8K solutions use only these four operations (*measured*, E2). |
 | 0 | `tw.halt` | `answer`: wire | Ends the run; the answer is the wire's number or head word | Termination must be a decision of the model. |
 | 1 | `tw.kb-find` | `about`: wire | Looks the words of the wire up in the KB, tolerantly; brings at most k wires | 65% of GSM8K solutions use a number that is neither written in digits in the question nor an earlier result ("half", "twice", "a dozen", "a week") (*measured*, E2). Without a lookup, about two thirds of real problems have no trace. |
-| 2 | `tw.ctx-find` | `about`: wire | Brings at most k CTXT wires that share a word with the wire or are tied to it | Reaching what earlier problems of the session established. |
+| 2 | `tw.ctx-find` | `about`: wire | Brings at most k CTXT statements that share a word with the wire, each whole | Reaching what earlier turns of the session said or established ([Context](11-context.md)). |
 
 Tier 0 validates the loop and the learning. Tier 1 validates the KB path. Tier 2 validates the session. E1
-exercises tiers 0 and 1 through learning; tier 2 is implemented and tested (`test_wmem_only_grows_and_ctxt_is_promoted`)
-but not yet learned.
+exercises tiers 0 and 1 through learning; tier 2 is implemented and tested (`test_wmem_only_grows_and_ctxt_is_promoted`,
+`test_a_fact_from_an_earlier_turn_is_found_and_used`) but not yet learned.
+
+Beyond the minimal set, one engine TWire exists and was learned in the loop: `tw.deduce`, the rule engine
+sopworld behind one instruction ([Engines](09-engines.md)).
 
 ## Left out on purpose
 
@@ -79,8 +82,8 @@ Checklist for a new TWire:
 | `tw.kb-follow from=$entity rel=$relation` | The KB wires that tie the entity by the relation; the relation is itself a wire in WMem | Multi-hop KB questions |
 | `tw.cmp a=$x b=$y` | A wire that says which is larger | Comparisons, argmax |
 | `tw.unify a=$n1 b=$n2` | A wire that says two nominals name one thing | References across sentences |
-| `tw.rule use=$rule on=$w` | Applies a rule wire to matching wires | Logic problems (ProofWriter) |
-| `tw.solve system=$w` | Calls an external solver (Z3, a linear solver) on wires | Algebra, constraints |
+| `tw.deduce about=$w` | **Built** (`wirevm/plugins/engine.py`): hands WMem to a rule engine, brings back what it derived about the wire, with proofs | Logic problems; any rule base |
+| `tw.solve about=$w` | The same pattern with a solver (Z3, a linear solver) | Algebra, constraints |
 | Macro TWires | A frequent sub-trace named as one TWire | Found by compression of traces ([Self-learning](04-self-learning.md#later-new-twires-from-traces)) |
 
 A TWire with complicated meaning costs the model nothing more than a simple one: it is one more row among the
