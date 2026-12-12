@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -36,6 +37,12 @@ class Learns(unittest.TestCase):
         policy.fit(examples)
         right = sum(search.close(policy.solve(machine(p, kb)) or -1.0, p['answer']) for p in data[200:])
         self.assertGreaterEqual(right, 54)                                   # 90% of 60
+        # the model file: saved, loaded, the same answers
+        with tempfile.TemporaryDirectory() as d:
+            policy.save(os.path.join(d, 'model.npz'))
+            again = Policy.load(os.path.join(d, 'model.npz'))
+        for p in data[200:]:
+            self.assertEqual(again.solve(machine(p, kb)), policy.solve(machine(p, kb)))
 
     def test_every_candidate_is_a_call_the_machine_accepts(self):
         kb = MemoryKB(toy.KB)
