@@ -63,6 +63,7 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [16 Why this call](16-why-this-call.md) | The components that choose a call, and the exact basis of one decision, fact by fact |
 | [17 Why it works, and how far](17-why-it-works.md) | First-principles argument, a rule for generalisation, errors along chains; formalisation against text; general understanding; System 2; rules or models |
 | [18 Scale and kinds of thinking](18-scale-and-kinds-of-thinking.md) | Tools against GPT-2/3; tools for kinds of reasoning; cost of a step against tools and wires (measured); engines that reason step by step |
+| [19 Memory in practice](19-memory-in-practice.md) | How WMem is filled from context and KB; irrelevant wires; going back (forks, layers); searches as tools; order in time; ingesting a document |
 
 ## What was run
 

@@ -132,6 +132,12 @@ memory with n numbers; the time to build and score the menu once, on one CPU cor
 
 The cost follows the menu, about TWires × wires². Remedies: [Scale](../docs/vision/18-scale-and-kinds-of-thinking.md#3-more-tools-and-more-wires-make-a-step-slower-by-how-much).
 
+## E1f. The cost of branching
+
+`e1_toy/fork_cost.py`, result `e1_toy/fork-cost.json`. A few seconds. One `VM.fork` (thinking and discovery
+branch with it) against the size of working memory: 50 wires 1 µs, 500 wires 5 µs, 5,000 wires 48 µs, 50,000
+wires 1.9 ms. Layers instead of copies: [Memory in practice](../docs/vision/19-memory-in-practice.md#3-going-back-to-an-earlier-state).
+
 ## E2. Traces on GSM8K
 
 `e2_gsm8k_traces/analyze.py` and `exprsearch.c`, results `e2_gsm8k_traces/results/`. About 5 seconds.
