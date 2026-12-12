@@ -63,6 +63,7 @@ python3 experiments/e1_toy/show_choice.py                       # one problem, s
 python3 experiments/e1_toy/walkthrough.py                       # training and solving, every input and output
 python3 experiments/e1_toy/table_size.py                        # the model's table size against results
 python3 experiments/e1_toy/why.py                               # why one call wins, fact by fact
+python3 experiments/e1_toy/structure.py                         # structure against words alone
 python3 experiments/e5_think/run.py                             # 45 seconds
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math

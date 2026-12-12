@@ -54,6 +54,7 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 | Does a learned model (M1) beat the hand-made features, and compose better? | Not built | E5 in the [plan](08-plan.md) |
 | Does retrieval find the needed wire in a real KB? | Only string stages on a tiny lexicon were measured | G4 |
 | Does refinement carry beyond exhaustive search? | Measured only in the answer-only setting | E6 |
+| Does syntactic structure help the learned choice on real text? On the micro-world it adds 0.3 to 1 point over flat words (E1d) | The micro-world's cues are single words | G3 with structured and flat circuits side by side |
 | Can reading rules cover real sentences for an engine? | One sentence shape was shown | a wider reading rule set on real circuits, after G1 |
 | Which check makes arithmetic answers verifiable? | The present checks catch nonsense only | units through multiplication, a second derivation, stated constraints ([Thinking](10-thinking.md#what-follows)) |
 

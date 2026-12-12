@@ -101,6 +101,23 @@ reference traces, tables of 2^b weights, 400 unseen problems.
 About 6,650 distinct facts occur; the micro-world does not need more than about a thousand weights. (This run
 uses all 600 training problems; E1 drops one that repeats a test text, hence 100.0% here and 99.8% there.)
 
+## E1d. Structure against words alone
+
+`e1_toy/structure.py`, results `e1_toy/structure-seed1.json`, `structure-seed2.json`. About 1 minute per seed.
+The same problems, reference traces and model; the input is the syntax circuit, each sentence's words flat in
+order, or the same words shuffled (numbers keep their order).
+
+| Input | Unseen problems solved (seed 1 / seed 2) |
+| --- | ---: |
+| Syntax circuits | 100.0% / 99.8% |
+| Flat words, in order | 99.0% / 99.5% |
+| Shuffled words | 97.2% / 98.2% |
+
+The losses are in `mul_sub` and `sub_mul`, where two numbers of one kind must be told apart. **What it shows**:
+for the learned choice on this micro-world, structure adds little over words. **What it does not show**:
+structure on real sentences, and the needs of engines and checks, which read structure exactly
+([Why it works](../docs/vision/17-why-it-works.md#6-does-formalising-text-into-wires-help-or-hinder)).
+
 ## E2. Traces on GSM8K
 
 `e2_gsm8k_traces/analyze.py` and `exprsearch.c`, results `e2_gsm8k_traces/results/`. About 5 seconds.

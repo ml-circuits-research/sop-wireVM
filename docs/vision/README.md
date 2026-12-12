@@ -61,6 +61,7 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [14 SOP Lang and the model](14-sop-and-the-model.md) | What is SOP Lang in the system and what is not |
 | [15 The model in SOP terms](15-model-in-sop-terms.md) | Step by step: from types, keys, values and references to integers, to a score, back to a call with wire ids; the model's size |
 | [16 Why this call](16-why-this-call.md) | The components that choose a call, and the exact basis of one decision, fact by fact |
+| [17 Why it works, and how far](17-why-it-works.md) | First-principles argument, a rule for generalisation, errors along chains; formalisation against text; general understanding; System 2; rules or models |
 
 ## What was run
 
