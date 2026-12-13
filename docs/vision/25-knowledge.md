@@ -20,8 +20,8 @@ sop-knowledge-worlds at `bd6f83a`, goal-to-tool at `9ea294d`, soplang-words-lib 
 
 ### How much real data the knowledge worlds hold
 
-Counted on `bd6f83a` (every wire of every shard, schema wires apart): **514,106 data wires** in 73 world
-directories. They are not evenly useful:
+Counted on `bd6f83a` (every wire of every shard, schema wires apart): **514,106 data wires** in 65 world
+directories (40 `k.*`, 25 `w.*`; the catalog lists 46 worlds and 19 schemas). They are not evenly useful:
 
 | Share | Worlds | Wires | Use to this machine |
 | --- | --- | ---: | --- |

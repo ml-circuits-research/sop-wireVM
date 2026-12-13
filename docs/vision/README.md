@@ -1,8 +1,8 @@
 # sop-wireVM: vision
 
 This folder: what sop-wireVM is meant to be, the design chosen, what was measured before writing it down, and
-what to run next. Written 2026-12-12 from the owner's brief; everything marked *measured* was run on that day
-and can be run again from `experiments/`.
+what to run next. Written from 2026-12-12 from the owner's brief; everything marked *measured* was run then and can be run
+again from `experiments/`. What to decide first, and by which experiment: [the plan](08-plan.md#decide-first-experiments-that-choose-between-alternatives).
 
 ## The idea in short
 
@@ -26,10 +26,11 @@ solutions, then trains the model on them, so that it solves new problems of the 
 
 | Question | Answer |
 | --- | --- |
-| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 27 tests), and its wires load in the SOP Lang engine sopworld. |
+| Is the machine itself feasible? | Yes. It is built and tested here (`wirevm/`, 35 tests), and its wires load in the SOP Lang engine sopworld. |
 | Does the self-learning loop work end to end? | Yes, on a micro-world: with worked steps and one twin problem, 99.8% of unseen problems of the trained families are solved (*measured*, E1). |
 | Is the naive version feasible (final answer only, forward search)? | No. On GSM8K the smallest trace that reaches the answer is the reference computation for 38% of the easiest quarter of problems, and for 7% of those with four operations (*measured*, E2). The rest are shortcuts. |
 | What fixes it? | Using what a solution gives beyond the answer: its steps (the trace is then determined for 73% of GSM8K problems, up to constants) and a twin problem with other numbers (*measured*, E1 and E2). |
+| Can a new TWire be taught cheaply? | Within trained wordings, yes: a plugin, a spec of about 60 lines, two minutes on one CPU core, no language model; 20 to 50 generated problems suffice (*measured*, two TWires). Not across wordings with the baseline model: what counts is how many wordings the templates cover. |
 | Does it solve combinations it has not seen? | Not by its first choice (0% on three of five left-out families). Five to twenty solved examples are enough (71% to 100% with five, 100% with twenty), and where an engine does the chaining no example is needed (*measured*, E1b, E4). |
 | Can sophisticated engines be instructions? | Yes. The rule engine sopworld runs behind one TWire, reads the syntax wires with rules, and returns facts with proofs; questions that need rules never seen in training were solved 100% (*measured*, E4, a micro-world). |
 | Can it think when the first choice fails? | Yes: variants, checks without an answer key, a vote, abstention. It adds 2 to 7 points for imperfect models, and what it answers with high support is right 97% to 100% of the time. Learning from its own unverified decisions is not reliable (*measured*, E5). |
@@ -73,6 +74,7 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [26 What blocks an iteration](26-blockers.md) | The blockers, most blocking first, and what removes each; a correction: reuse the library's planner and composer |
 | [27 Brought over from goal-to-tool](27-from-goal-to-tool.md) | The RDF importer, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit: what came over, how it maps to TWires, what stayed behind, what goal-to-tool's results teach |
 | [28 Meaning in memory](28-meaning.md) | Tying pronouns and connectives, lifting syntax wires to statements, goals and preferences, step by step: what syntax keeps and lacks, the proposed wires and TWires, what semantic-goal contributes, labels, how to judge it |
+| [29 Teaching a TWire](29-teaching-a-twire.md) | The skill `teach-twire` and `wirevm/teach/`: from a plugin and a small spec of templates to verified traces, data gates, a fine-tuned model and benchmark examples, on CPU with no language model; measured on two new TWires; the limits |
 
 ## What was run
 
@@ -84,4 +86,6 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [E4](../../experiments/README.md#e4-a-rule-engine-behind-one-twire) | Can an engine be one instruction, learned in the loop? | Trained on grandparent questions only: sibling and uncle questions, never seen, 100%; arithmetic unchanged. |
 | [E5](../../experiments/README.md#e5-thinking) | Do variants, checks and a vote help? Can it learn from them without answers? | 2 to 7 points over the first choice; answers with support of 0.8 or more are right 97% to 100%; self-training without a real check mostly fails. |
 | [E3](../../experiments/README.md#e3-kb-lookup) | Does a bounded lookup stay fast as the KB grows? Which words does a tolerant lookup find? | 32 microseconds at 100 thousand and at 5 million wires. Inflected forms: 0% exact, 84% with the two string stages. |
+| [E2 with an imported KB](../../experiments/README.md#e2-traces-on-gsm8k) | How many GSM8K problems have all their constants once the knowledge worlds are imported, with nothing written by hand? | 61.7% (35.0% with no constants, 72.3% with a hand lexicon, 73.6% with both). |
+| [Teaching a TWire](29-teaching-a-twire.md#what-was-measured) | How many generated problems does a new TWire need, and does the old model keep what it knew? | 20 to 50 problems with contrast problems: 93% to 100% on other numbers and other words, for two new TWires; old families unchanged with replay (99.8%), down to 92.5% without. A wording never trained on: 74% for one TWire, 0% for the other, and more examples do not help. |
 | Checks | Are the circuits and contracts real SOP Lang? | 3,600 micro-world circuits pass soplang-nlu's `validateSyntax`; `schemas/wirevm.sop` and a run load in sopworld; TWires run as sopworld actions. |

@@ -22,14 +22,27 @@ SKIP_QUESTION_WORDS = {'how', 'many', 'much'}
 
 
 class Featurizer:
-    def __init__(self, bits=18, ops=('tw.add', 'tw.sub', 'tw.mul', 'tw.div'), kb=True, width=14, extra=(), facts=False):
+    def __init__(self, bits=18, ops=('tw.add', 'tw.sub', 'tw.mul', 'tw.div'), kb=True, width=14, extra=(), facts=False,
+                 added=()):
         """ops: the computing TWires (two number wires). kb: offer tw.kb-find. extra: more TWires with one
         parameter that refers to a nominal (an engine, tw.ctx-find, ...), taken from the registry by name.
-        facts: tw.halt may also answer with a fact wire."""
+        facts: tw.halt may also answer with a fact wire. added: computing TWires taught after the model was
+        first trained (add())."""
         self.dim = 1 << bits
         self.ops, self.kb, self.width, self.extra, self.facts = list(ops), kb, width, list(extra), facts
         self.vocab = {}
         self.codes = {name: n + 1 for n, name in enumerate(self.ops + ['tw.halt', 'tw.kb-find'] + self.extra)}
+        self.added = []
+        for name in added:
+            self.add(name)
+
+    def add(self, name):
+        """Offer one more computing TWire to a model that is already trained. It is numbered after every
+        TWire the model knows, so the feature numbers of the old TWires, and with them the trained weights,
+        stay valid (wirevm/teach, fine-tuning)."""
+        if name not in self.codes:
+            self.added.append(name)
+            self.codes[name] = len(self.codes) + 1
 
     def tok(self, s):
         t = self.vocab.get(s)
@@ -187,7 +200,7 @@ class Featurizer:
         rows, calls = [], []
 
         ii, jj = np.meshgrid(np.arange(m), np.arange(m), indexing='ij')
-        for name in self.ops:
+        for name in self.ops + self.added:
             if m < 2:
                 break
             spec, code = TWIRES[name], self.codes[name]
@@ -348,7 +361,7 @@ class Policy:
             d = f.describe(vm, vm.wmem[wire_id], st)
             return [back.get(x, '?') for x in d[0]] + [''] * (W - len(d[0])), d
 
-        if name in f.ops:
+        if name in f.ops or name in f.added:
             (wa, da), (wb, db) = words(params['a']), words(params['b'])
             va, vb = vm.value(params['a']), vm.value(params['b'])
             unit = lambda d: back.get(d[1], '-')                                             # noqa: E731
@@ -396,7 +409,7 @@ class Policy:
         vocabulary (a word's number is the order in which it was first seen) and the featurizer settings."""
         f = self.f
         settings = {'bits': int(np.log2(f.dim)), 'ops': f.ops, 'kb': f.kb, 'width': f.width, 'extra': f.extra,
-                    'facts': f.facts}
+                    'facts': f.facts, 'added': f.added}
         np.savez_compressed(path, weights=self.w, vocab=json.dumps(f.vocab), settings=json.dumps(settings))
 
     @classmethod
@@ -404,7 +417,7 @@ class Policy:
         data = np.load(path)
         settings = json.loads(str(data['settings']))
         f = Featurizer(settings['bits'], tuple(settings['ops']), settings['kb'], settings['width'],
-                       tuple(settings['extra']), settings['facts'])
+                       tuple(settings['extra']), settings['facts'], tuple(settings.get('added', ())))
         f.vocab = json.loads(str(data['vocab']))
         policy = cls(f)
         policy.w = data['weights']

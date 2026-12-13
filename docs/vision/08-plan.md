@@ -29,41 +29,58 @@ soplang-nlu already enforces for its own data.
 free and the anti-shortcut check is exact. Real problems come second, with steps. Problems with only an answer
 come last, through refinement, and their traces are trusted only where a twin or a template confirms them.
 
+## Decide first: experiments that choose between alternatives
+
+Where the design has several options, one experiment decides. They are ordered by what they need: the first
+group runs now, on a CPU, in the micro-world, with no reader and no GPU. Each is one script and one table.
+
+| # | Decision | Options | Experiment | What decides | Needs |
+| --- | --- | --- | --- | --- | --- |
+| D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on |
+| D2 | Ties between mentions | absorbed by the model; explicit steps (`tw.refer`); given (the ceiling) | pronoun families with twins; questions about the text ([Meaning](28-meaning.md#9-first-steps)) | steps at least equal absorbed on end tasks, and answer "what does it refer to" | CPU |
+| D3 | Long problems | flat; decomposed without checks; decomposed with local checks and retry | composed problems of 8 to 16 steps ([Decomposition](24-decomposition.md#6-what-to-do-first)) | decomposed with checks clearly above flat | CPU |
+| D4 | What a child machine starts with | all of the parent's memory; declared inputs; declared and pulls; declared, learned selection and pulls | the same problems as D3 ([context selection](24-decomposition.md#5-what-the-child-gets-choosing-its-initial-working-memory)) | subgoals solved, steps, menu size | CPU, after D3 |
+| D5 | How the menu is built | one stage (every call scored); two stages (the TWire, then each parameter) | accuracy and time per step at 16, 64, 256 TWires and 10 to 40 wires | two stages lose under 1 point and stay under 5 ms per step | CPU |
+| D6 | Engines as instructions | one hand-written plugin per engine; one generic plugin over the 60 reasoning tools' definitions | wrap three tools of different families (a Horn prover, a path search, a constraint solver); teach each with D1's method | the generic plugin teaches each tool with no tool-specific code | CPU, after D1 |
+| D7 | Planning | own `tw.split` with methods; the library's `std.plan` behind `tw.plan` | the problems of D3 through both | the same plans with less code decides for reuse | CPU, soplang-words-lib |
+| D8 | The reader | brainVSS, rVSS, combVSS, the stand-in | G1 below, per reader | coverage of operands and valid circuits | soplang-nlu's models |
+| D9 | The KB store and lookup | this repository's SQLite; the RDF compact store behind an adapter; string stages alone or with a semantic stage | G4 below | recall at k on real questions, time per lookup | the adapter; a built store |
+| D10 | The model | M0 (hashed features); M1 (a small neural model over wires) | the same examples, closed loop; the left-out-family test; D1's learning curve again | M1 at least equal in closed loop, and fewer examples for a new TWire or new words | GPU |
+| D11 | Meaning wires or semantic-goal | meaning steps in the machine; semantic-goal output as extra wires | the same problems through both | decides whether semantic-goal stays in soplang-nlu | soplang-nlu's readers; after D2 |
+
+Decided already, by measurement: supervision (steps and a twin, not the answer alone: E1, E2); structure in the
+model's input (kept: E1d); thinking after the first choice (kept, with abstention: E5); composition of rules
+(inside an engine, not by the model: E4).
+
 ## Experiments, in order
 
-Each line is one script and one table. A step starts only when the gate before it holds.
+A step starts only when the gate before it holds. Experiments done keep their numbers (E1 to E6); later ones
+are named, not numbered.
 
-| Step | What | Gate | Where |
+| When | What | Gate | Where |
 | --- | --- | --- | --- |
-| Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; G1 script with the stand-in reader | | this repository, a 2-core CPU |
-| Day 0 | **Unblock** ([blockers](26-blockers.md)): soplang-nlu's readers runnable outside one machine; the KB adapter over existing stores | — | — |
-| Day 1 | **G1**: read GSM8K and the micro-world texts with brainVSS; coverage | G1 | Spark CPU; needs soplang-nlu's models |
-| Days 2-3 | **G2**: discovery with steps on real circuits; lexicon from sop-knowledge-worlds as the KB | G2 | Spark CPU, problems in parallel |
-| Days 3-5 | **G3**: train M0 on G2's traces; closed loop on held-out problems; micro-world through the real reader | G3 | CPU |
-| Week 2 | **E4**: widen the micro-world (percent, comparison, rates, time), one family and one TWire at a time; twins everywhere | each family at 95% | CPU |
-| Week 2 | **E5**: M1, the wire transformer, against M0 on the same examples; the left-out-family test | M1 at least equal to M0 in closed loop | Spark GPU |
-| Week 3 | **E6**: refinement. Hide the steps of half of GSM8K, discover with the model's help, compare with the hidden steps | traces right at least 80% | Spark |
-| Week 3 | **G4**: recall at k on a clean KB; `tw.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
-| Later | **E7**: the KB at scale: YAGO 4.6 (143 million wires, already built), then Wikidata in a triple store; recall at k again at each size | recall does not fall | Spark, NVMe |
-| Later | **E8**: small WMem capacity with the memory plugin; macro TWires from frequent sub-traces | | Spark |
-| Alongside | **Menu in stages**: choose the TWire, then each parameter; offer only relevant TWires | 256 TWires and 40 wires under 5 ms per step | CPU |
-| Early | **Decomposition** ([strategy](24-decomposition.md#6-what-to-do-first)): a nestable machine, `tw.split` and `tw.solve`, long composed problems, flat against decomposed with local checks | decomposed with checks clearly above flat at 8 to 16 steps | CPU |
-| Early | **Meaning in memory** ([proposal](28-meaning.md#9-first-steps)): sentence numbers and agreement features from the adapter; `tw.refer` with pronoun families and twins; questions about the text; ties absorbed against ties as steps against ties given | ties as steps at least equal the absorbed ones on end tasks | CPU |
-| Later | **semantic-goal in soplang-nlu**: the machine with meaning steps against the machine given semantic-goal output as extra wires; remove the layer from soplang-nlu only if the first is at least as good | — | needs soplang-nlu's readers |
-| Later | **Narratives and documents** ([proposal](20-narratives-and-documents.md#10-order-of-work-when-this-is-taken-up)): document wires and text by templates; events and order; symbolic summaries; composition | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
+| Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 script with the stand-in reader | | this repository, a 2-core CPU |
+| Now | **D1 to D7** above, in that order; none needs the reader or a GPU | each row's own | CPU |
+| Now, in soplang-nlu | **Unblock** ([blockers](26-blockers.md)): its readers runnable outside one machine | — | — |
+| Then | **G1**: read GSM8K and the micro-world texts with the trained readers; coverage (D8) | G1 | Spark CPU; soplang-nlu's models |
+| Then | **G2**: discovery with steps on real circuits; the knowledge worlds as the KB | G2 | Spark CPU, problems in parallel |
+| Then | **G3**: train M0 on G2's traces; closed loop on held-out problems; micro-world through the real reader | G3 | CPU |
+| Then | **Wider micro-world**: percent, comparison, rates, time; each new TWire taught with D1's method; twins everywhere | each family at 95% | CPU |
+| Then | **M1** against M0 (D10) | M1 at least equal to M0 in closed loop | Spark GPU |
+| Then | **Refinement**: hide the steps of half of GSM8K, discover with the model's help, compare with the hidden steps | traces right at least 80% | Spark |
+| Then | **G4**: the KB adapter; recall at k on a clean KB (D9); `tw.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
+| Later | **The KB at scale**: YAGO 4.6 (built: 143 million wires for its facts, 534 million for the full release), then Wikidata; recall at k again at each size | recall does not fall | Spark, NVMe |
+| Later | **Small working memory** with the memory plugin; macro TWires from frequent sub-traces | | Spark |
+| Later | **Narratives and documents** ([proposal](20-narratives-and-documents.md#10-order-of-work-when-this-is-taken-up)): the library's composer behind TWires; events and order; symbolic summaries | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
+| Later | **semantic-goal in soplang-nlu** (D11) | — | soplang-nlu's readers |
 | Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
 | Alongside | **Checks**: units through multiplication and division; a second derivation; then consolidation only of what a check confirmed | confident answers stay above 97% right; consolidation does not lower the first choice | CPU |
-| Alongside | **Context**: route turns by their semantic-goal type; preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](11-context.md) extended to learned calls | CPU |
-
-Sizing, as estimates to check on the machine: reading 7,473 questions with brainVSS at its measured median of
-654 ms per text is about an hour and a half on one thread, less with workers; discovery for GSM8K is seconds;
-M0 trains in seconds; M1 at 5 to 30 million weights on a few hundred thousand steps is minutes to hours on the
-Spark's GPU; a YAGO-size SQLite store fits the NVMe and its hot index pages fit the 128 GB of shared memory.
+| Alongside | **Context**: route a turn into memory by meaning steps (`tw.prefer`, `tw.ask`, [Meaning](28-meaning.md)); preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](11-context.md) extended to learned calls | CPU |
 
 ## Running what exists
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'            # 27 tests, 6 seconds; 3 need SOPWORLD_ROOT
+python3 -m unittest discover -s tests -p 'test_*.py'            # 35 tests, 30 seconds; 3 need SOPWORLD_ROOT
 
 python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 80 seconds, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
@@ -75,6 +92,8 @@ python3 experiments/e1_toy/structure.py                         # structure agai
 python3 experiments/e1_toy/scaling.py                           # cost of a step against tools and wires
 python3 experiments/e1_toy/decomposition_math.py                # reliability and search cost: flat against decomposed (a model)
 python3 experiments/e5_think/run.py                             # 45 seconds
+python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json   # teach a TWire: 2 minutes
+python3 -m wirevm.teach bench-check                             # every benchmark example replays
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math
 gcc -O3 -march=native -o /tmp/exprsearch experiments/e2_gsm8k_traces/exprsearch.c -lm
@@ -90,14 +109,17 @@ node tools/read-problems.mjs --nlu ../soplang-nlu --in problems.jsonl --out circ
 python3 experiments/g1_reader/coverage.py circuits.jsonl
 ```
 
-Python 3.10 or later with numpy; Node 22 for the tools; no other dependency.
+Python 3.10 or later with numpy. Node 22.13 or later for the tools; the importers under `tools/import/` need
+`npm install` (n3, fflate, yauzl).
 
 ## The repository
 
 ```text
 docs/vision/          this documentation
+docs/knowledge/       import rules and procedures (from goal-to-tool); docs/reasoning-tools/ the reasoning tools
 schemas/wirevm.sop    the machine's wires and the TWire contracts, in SOP Lang
-schemas/proposed/     contracts proposed and not built (narrative.sop, decomposition.sop), each with an example run
+schemas/proposed/     contracts proposed and not built (narrative, decomposition, meaning), each with an example
+schemas/import/       mappings and schemas of the importers
 wirevm/
   sop.py              read and write wires
   schema.py           the TWire contracts, read from the schema's tw.param wires
@@ -107,20 +129,21 @@ wirevm/
                       engine.py (an engine behind a TWire; the sopworld rule engine)
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
   importers/skw.py    knowledge worlds into k.number wires, by kb.map wires (schemas/import/)
-tools/import/        RDF importer and its store reader, Wikidata properties, knowledge-world catalog (Node)
-tools/reasoning/     60 reasoning tools (logic, abduction, induction, graphs, constraints, math, decision)
-tools/datasets/      dataset audits (FinQA)
-tests/js/            tests of the Node tools: npm install && npm test
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
   policy.py           candidates, features, the baseline model M0, the model file (save, load)
   think.py            variants, checks, vote, abstention, consolidation
   toy.py              the micro-worlds: word problems, family relations
+  teach/              teaching a new TWire: generate, discover, check, fine-tune, evaluate, add to the benchmark
 worlds/kin/           rules and words of the family-relation world, in SOP Lang
 tools/
   read-problems.mjs   the adapter: texts through soplang-nlu's reader to circuits
   flat-reader.mjs     a stand-in reader and fallback
   sopworld-engine.mjs sopworld as a line server for the engine TWire
   check-toy-circuits.mjs, check-with-sopworld.mjs, check-schemas.mjs
-experiments/          E1 to E5 and the G1 script, with their results
-tests/
+  import/             RDF importer and its store reader, Wikidata properties, knowledge-world catalog (Node)
+  reasoning/          60 reasoning tools (logic, abduction, induction, graphs, constraints, math, decision)
+  datasets/           dataset audits (FinQA)
+experiments/          E1 to E6 and the G1 script, with their results
+benchmarks/           verified examples per TWire, added by the teaching pipeline
+tests/                Python tests; tests/js/ the Node tools' tests (npm install && npm test)
 ```

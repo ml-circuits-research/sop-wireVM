@@ -1,0 +1,361 @@
+{
+  "spec": "experiments/e6_teach/rem-v1-confounded.sop",
+  "seed": 1,
+  "seconds": {
+    "generate": 0.6,
+    "discover": 2.3,
+    "check": 1.1,
+    "base": 0.0,
+    "finetune": 4.4,
+    "evaluate": 6.1,
+    "total": 14.5
+  },
+  "twire": "tw.rem",
+  "spec_sha256": "03294255c0e542ddd40d96aba51a705186ba64fe1e32026bb9e1295928175b8b",
+  "generated": {
+    "train": 600,
+    "test_numbers": 150,
+    "test_words": 150,
+    "test_wording": 150,
+    "probe": 100
+  },
+  "discover": {
+    "train": {
+      "problems": 600,
+      "kept": 597,
+      "dropped": {
+        "the twins leave several cheapest traces": 3
+      },
+      "dropped_by_template": {
+        "rem.bags": 3
+      },
+      "shortcuts_the_twins_removed": 170
+    },
+    "test_numbers": {
+      "problems": 150,
+      "kept": 150,
+      "dropped": {},
+      "dropped_by_template": {},
+      "shortcuts_the_twins_removed": 36
+    },
+    "test_words": {
+      "problems": 150,
+      "kept": 150,
+      "dropped": {},
+      "dropped_by_template": {},
+      "shortcuts_the_twins_removed": 43
+    },
+    "test_wording": {
+      "problems": 150,
+      "kept": 150,
+      "dropped": {},
+      "dropped_by_template": {},
+      "shortcuts_the_twins_removed": 25
+    }
+  },
+  "gates": [
+    {
+      "gate": "seeds_agree",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a seed's written text or hand answer differs from what its template and formula give: fix the template, the formula or the seed (report: seeds)"
+    },
+    {
+      "gate": "seeds_traced",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "the search found no verified trace for a seed: the TWire, max_ops or the twin rule is wrong"
+    },
+    {
+      "gate": "seeds_written",
+      "value": 5,
+      "needs": ">= 3",
+      "pass": true,
+      "if_it_fails": "write at least three seeds by hand"
+    },
+    {
+      "gate": "circuit_in_text",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a sentence's circuit holds a word its text does not: fix the sentence wire"
+    },
+    {
+      "gate": "duplicate_texts",
+      "value": 0,
+      "needs": "== 0",
+      "pass": true,
+      "if_it_fails": "widen the number ranges or add words"
+    },
+    {
+      "gate": "held_out_words_in_train",
+      "value": 0,
+      "needs": "== 0",
+      "pass": true,
+      "if_it_fails": "a test= item is also a training item or a fixed word"
+    },
+    {
+      "gate": "held_out_wording_problems",
+      "value": 73,
+      "needs": ">= 1",
+      "pass": true,
+      "if_it_fails": "add a template with use=true split=test: a wording never trained on"
+    },
+    {
+      "gate": "traces_kept",
+      "value": 0.995,
+      "needs": ">= 0.95",
+      "pass": true,
+      "if_it_fails": "see discover.dropped: no trace means the formula is not reachable in max_ops steps of the core TWires and this one; several cheapest traces mean the twin rule varies too little"
+    },
+    {
+      "gate": "kept_traces_replay",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a kept trace no longer replays: the TWire's code changed since discover; run discover again"
+    },
+    {
+      "gate": "use_problems_solvable_without_the_twire",
+      "value": 0.0,
+      "needs": "<= 0.05",
+      "pass": true,
+      "if_it_fails": "for many problems a trace without the TWire gives every twin's answer: the formula does not need the TWire, or the ranges let one number decide (for max: make each number the larger about half the time)"
+    },
+    {
+      "gate": "contrast_problems_solvable_with_the_twire",
+      "value": 0.0,
+      "needs": "<= 0.05",
+      "pass": true,
+      "if_it_fails": "a contrast template is, on many instances, a problem for the TWire: make its answer differ from what the TWire gives (a require that excludes those numbers)"
+    },
+    {
+      "gate": "twire_in_kept_use_traces",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a bug in wirevm/teach: a kept trace contradicts its template"
+    },
+    {
+      "gate": "twire_in_kept_contrast_traces",
+      "value": 0,
+      "needs": "== 0",
+      "pass": true,
+      "if_it_fails": "a bug in wirevm/teach: a kept trace contradicts its template"
+    },
+    {
+      "gate": "contrast_share_off_by",
+      "value": 0.0121,
+      "needs": "<= 0.1",
+      "pass": true,
+      "if_it_fails": "many contrast problems were dropped, or there are no contrast templates"
+    },
+    {
+      "gate": "smallest_template_share",
+      "value": 0.1106,
+      "needs": ">= 0.0833",
+      "pass": true,
+      "if_it_fails": "a train template has (almost) no kept problems: see discover.dropped by template"
+    },
+    {
+      "gate": "twire_calls_in_train",
+      "value": 351,
+      "needs": ">= 10",
+      "pass": true,
+      "if_it_fails": "too few training problems use the TWire"
+    },
+    {
+      "gate": "top_argument_pattern_share",
+      "value": 0.6182,
+      "needs": "<= 0.8",
+      "pass": true,
+      "if_it_fails": "the TWire is nearly always called on the same positions: add templates or distractors that move its arguments (report: argument_patterns)"
+    },
+    {
+      "gate": "fewest_distinct_values_of_a_parameter",
+      "value": 9,
+      "needs": ">= 5",
+      "pass": true,
+      "if_it_fails": "a parameter takes almost always the same value: widen its number range"
+    },
+    {
+      "gate": "top_value_pair_share",
+      "value": 0.0114,
+      "needs": "<= 0.1",
+      "pass": true,
+      "if_it_fails": "the same arguments recur: widen the number ranges"
+    },
+    {
+      "gate": "answer_at_one_position_share",
+      "value": 0.5952,
+      "needs": "<= 0.75",
+      "pass": true,
+      "if_it_fails": "the answer is mostly the number at one position of the text: the model could learn to halt there. Vary the order of the numbers (a template with the other order, or twins that swap)"
+    }
+  ],
+  "data": {
+    "argument_patterns": {
+      "number 1 of the text / number 2 of the text": 217,
+      "computed / number 3 of the text": 90,
+      "number 2 of the text / number 3 of the text": 20,
+      "computed / number 4 of the text": 19,
+      "number 1 of the text / number 3 of the text": 5
+    },
+    "answer_positions": {
+      "1": 13,
+      "0": 25,
+      "2": 4
+    },
+    "templates_kept": {
+      "rem.box": 106,
+      "rem.share": 136,
+      "rem.bags": 109,
+      "rem.fill": 93,
+      "rem.sell": 87,
+      "rem.each": 66
+    }
+  },
+  "finetune": {
+    "new_problems": 597,
+    "new_steps": 1303,
+    "replay_problems": 597,
+    "replay_steps": 1738,
+    "new_traces_not_offered": 0
+  },
+  "evaluate": {
+    "before": {
+      "test_numbers": {
+        "use": 1.1,
+        "contrast": 25.8,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "test_words": {
+        "use": 0.0,
+        "contrast": 26.3,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "test_wording": {
+        "use": 0.0,
+        "contrast": 0.0,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "probe": {
+        "use": 0.0,
+        "contrast": null,
+        "use_called": 0.0,
+        "contrast_called": null
+      },
+      "old_families": 99.8,
+      "old_families_called": 0.0
+    },
+    "after": {
+      "test_numbers": {
+        "use": 100.0,
+        "contrast": 100.0,
+        "use_called": 100.0,
+        "contrast_called": 0.0,
+        "by_template": {
+          "rem.bags": 100.0,
+          "rem.box": 100.0,
+          "rem.each": 100.0,
+          "rem.fill": 100.0,
+          "rem.sell": 100.0,
+          "rem.share": 100.0
+        }
+      },
+      "test_words": {
+        "use": 100.0,
+        "contrast": 100.0,
+        "use_called": 100.0,
+        "contrast_called": 0.0,
+        "by_template": {
+          "rem.bags": 100.0,
+          "rem.box": 100.0,
+          "rem.each": 100.0,
+          "rem.fill": 100.0,
+          "rem.sell": 100.0,
+          "rem.share": 100.0
+        }
+      },
+      "test_wording": {
+        "use": 97.3,
+        "contrast": 100.0,
+        "use_called": 97.3,
+        "contrast_called": 0.0,
+        "by_template": {
+          "rem.rows": 97.3,
+          "rem.rowsc": 100.0
+        }
+      },
+      "probe": {
+        "use": 48.0,
+        "contrast": null,
+        "use_called": 48.0,
+        "contrast_called": null,
+        "by_template": {
+          "rem.even": 100.0,
+          "rem.rowseven": 0.0
+        }
+      },
+      "old_families": 99.8,
+      "old_families_called": 0.0
+    },
+    "gates": [
+      {
+        "gate": "test_numbers_use_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_numbers_contrast_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_numbers_contrast_called",
+        "value": 0.0,
+        "needs": "<= 5.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_words_use_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_words_contrast_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_words_contrast_called",
+        "value": 0.0,
+        "needs": "<= 5.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "old_families_lost_points",
+        "value": 0.0,
+        "needs": "<= 2.0",
+        "pass": true,
+        "if_it_fails": "old skills were lost: fine-tune with replay (--replay 1) or more of it"
+      }
+    ]
+  },
+  "result": "passed"
+}

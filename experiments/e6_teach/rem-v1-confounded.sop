@@ -1,0 +1,73 @@
+# FIRST VERSION of schemas/teach/rem.sop, kept to reproduce a finding (docs/vision/29-teaching-a-twire.md):
+# every tw.rem problem here has require="x % y != 0" and every division contrast comes out even, so "b divides
+# a" alone separates them. The two probes at the end measure what the model learned instead of the question.
+#   python3 -m wirevm.teach run experiments/e6_teach/rem-v1-confounded.sop --curve-seeds --no-bench \
+#       --report experiments/e6_teach/results/rem-v1-confounded.json
+@rem teach.spec twire="tw.rem" plugin="wirevm.plugins.remainder" max_ops=2 twins=3 contrast=0.4 distractor=0.3
+
+@rem.w.A teach.words of=$rem slot="A" from=NAMES test="Ivy Zoe"
+@rem.w.B teach.words of=$rem slot="B" from=NAMES test="Ivy Zoe"
+@rem.w.things teach.words of=$rem slot="things" from=ITEMS test="shells beads pebbles"
+@rem.w.box teach.words of=$rem slot="box" from=BOXES test="tin/tins basket/baskets"
+
+# ---- problems that need tw.rem ------------------------------------------------------------------------------
+# "Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. How many apples are left over?"
+@rem.box teach.template of=$rem use=true split=train numbers="x=10..99 y=3..9" require="x % y != 0" answer="x - y * floor(x / y)"
+@rem.box.1 teach.sentence of=$rem.box text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
+@rem.box.2 teach.sentence of=$rem.box text="Each {box} holds {y} {things}." verb="holds" subject="Each {box}" complement="{y} {things}"
+@rem.box.3 teach.sentence of=$rem.box text="{A} fills as many {box.2} as possible." verb="fills" subject="{A}" complement="as many {box.2}" modifier="as possible"
+@rem.box.q teach.sentence of=$rem.box text="How many {things} are left over?" verb="are" subject="How many {things}" modifier="left over"
+
+# "Tom shares 31 cookies equally among 4 friends. How many cookies are left over?"
+@rem.share teach.template of=$rem use=true split=train numbers="x=10..99 y=3..9" require="x % y != 0" answer="x - y * floor(x / y)"
+@rem.share.1 teach.sentence of=$rem.share text="{A} shares {x} {things} equally among {y} friends." verb="shares" subject="{A}" complement="{x} {things}" modifier="equally" rel="among: {y} friends"
+@rem.share.q teach.sentence of=$rem.share text="How many {things} are left over?" verb="are" subject="How many {things}" modifier="left over"
+
+# Two steps: "Mia has 3 bags of 7 coins. Each jar holds 4 coins. Mia fills as many jars as possible. How many
+# coins are left over?" (3 * 7 = 21, 21 left over 4 = 1)
+@rem.bags teach.template of=$rem use=true split=train numbers="x=2..9 y=4..15 z=3..11" require="(x * y) % z != 0" answer="x * y - z * floor(x * y / z)"
+@rem.bags.1 teach.sentence of=$rem.bags text="{A} has {x} bags of {y} {things}." verb="has" subject="{A}" complement="{x} bags" crel="of: {y} {things}"
+@rem.bags.2 teach.sentence of=$rem.bags text="Each {box} holds {z} {things}." verb="holds" subject="Each {box}" complement="{z} {things}"
+@rem.bags.3 teach.sentence of=$rem.bags text="{A} fills as many {box.2} as possible." verb="fills" subject="{A}" complement="as many {box.2}" modifier="as possible"
+@rem.bags.q teach.sentence of=$rem.bags text="How many {things} are left over?" verb="are" subject="How many {things}" modifier="left over"
+
+# Held-out wording (split=test): never trained on.
+@rem.rows teach.template of=$rem use=true split=test numbers="x=10..99 y=3..9" require="x % y != 0" answer="x - y * floor(x / y)"
+@rem.rows.1 teach.sentence of=$rem.rows text="{A} arranges {x} {things} in rows." verb="arranges" subject="{A}" complement="{x} {things}" rel="in: rows"
+@rem.rows.2 teach.sentence of=$rem.rows text="Each row has {y} {things}." verb="has" subject="Each row" complement="{y} {things}"
+@rem.rows.q teach.sentence of=$rem.rows text="How many {things} are not in a full row?" verb="are" subject="How many {things}" modifier="not" rel="in: a full row"
+
+# ---- contrast: alike, and tw.rem must not be used --------------------------------------------------------------
+# The same packing, but the question asks for boxes (and they come out even): a division.
+@rem.fill teach.template of=$rem use=false split=train numbers="x=12..99 y=3..9" require="x % y == 0" answer="x / y"
+@rem.fill.1 teach.sentence of=$rem.fill text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
+@rem.fill.2 teach.sentence of=$rem.fill text="Each {box} holds {y} {things}." verb="holds" subject="Each {box}" complement="{y} {things}"
+@rem.fill.q teach.sentence of=$rem.fill text="How many {box.2} does {A} fill?" verb="fill" auxiliary="does" subject="{A}" complement="How many {box.2}"
+
+# "Left over" without groups: a subtraction. x > 2y, or else x - y is also x left over y and the twins cannot tell.
+@rem.sell teach.template of=$rem use=false split=train numbers="x=10..99 y=2..45" require="x > 2 * y" answer="x - y"
+@rem.sell.1 teach.sentence of=$rem.sell text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
+@rem.sell.2 teach.sentence of=$rem.sell text="{A} sells {y} {things}." verb="sells" subject="{A}" complement="{y} {things}"
+@rem.sell.q teach.sentence of=$rem.sell text="How many {things} are left over?" verb="are" subject="How many {things}" modifier="left over"
+
+# Sharing, but the question asks what each friend gets: a division.
+@rem.each teach.template of=$rem use=false split=train numbers="x=12..99 y=3..9" require="x % y == 0" answer="x / y"
+@rem.each.1 teach.sentence of=$rem.each text="{A} shares {x} {things} equally among {y} friends." verb="shares" subject="{A}" complement="{x} {things}" modifier="equally" rel="among: {y} friends"
+@rem.each.q teach.sentence of=$rem.each text="How many {things} does each friend get?" verb="get" auxiliary="does" subject="each friend" complement="How many {things}"
+
+# Held-out wording of a contrast.
+@rem.rowsc teach.template of=$rem use=false split=test numbers="x=12..99 y=3..9" require="x % y == 0" answer="x / y"
+@rem.rowsc.1 teach.sentence of=$rem.rowsc text="{A} arranges {x} {things} in rows." verb="arranges" subject="{A}" complement="{x} {things}" rel="in: rows"
+@rem.rowsc.2 teach.sentence of=$rem.rowsc text="Each row has {y} {things}." verb="has" subject="Each row" complement="{y} {things}"
+@rem.rowsc.q teach.sentence of=$rem.rowsc text="How many rows does {A} make?" verb="make" auxiliary="does" subject="{A}" complement="How many rows"
+
+# ---- seeds: written out and worked by hand ---------------------------------------------------------------------
+@rem.seed.1 teach.seed of=$rem.box words="A=Ana things=apples box=box/boxes" numbers="x=24 y=5" answer=4 text="Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. How many apples are left over?"
+@rem.seed.2 teach.seed of=$rem.share words="A=Tom things=cookies" numbers="x=31 y=4" answer=3 text="Tom shares 31 cookies equally among 4 friends. How many cookies are left over?"
+@rem.seed.3 teach.seed of=$rem.bags words="A=Mia things=coins box=jar/jars" numbers="x=3 y=7 z=4" answer=1 text="Mia has 3 bags of 7 coins. Each jar holds 4 coins. Mia fills as many jars as possible. How many coins are left over?"
+@rem.seed.4 teach.seed of=$rem.fill words="A=Dan things=cards box=pack/packs" numbers="x=30 y=6" answer=5 text="Dan has 30 cards. Each pack holds 6 cards. How many packs does Dan fill?"
+@rem.seed.5 teach.seed of=$rem.sell words="A=Eva things=stamps" numbers="x=40 y=15" answer=25 text="Eva has 40 stamps. Eva sells 15 stamps. How many stamps are left over?"
+
+# ---- probes (added to find the shortcut) -----------------------------------------------------------------------
+@rem.even teach.template of=$rem use=true split=probe like=$rem.box numbers="x=12..99 y=3..9" require="x % y == 0" answer="x - y * floor(x / y)"
+@rem.rowseven teach.template of=$rem use=true split=probe like=$rem.rows numbers="x=12..99 y=3..9" require="x % y == 0" answer="x - y * floor(x / y)"

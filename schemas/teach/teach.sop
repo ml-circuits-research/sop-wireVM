@@ -1,0 +1,75 @@
+# The wires of a teaching spec: what a coding agent writes to teach the machine one new TWire
+# (.claude/skills/teach-twire/SKILL.md; read by wirevm/teach/spec.py; examples: rem.sop, max.sop beside this file).
+# A spec says which problems need the TWire, which look alike but do not, how their answers are computed, and
+# how each problem gets its twins. Everything else (problems, traces, checks, training) is generated from it.
+
+# One per spec. twire: the TWire taught; plugin: the module that registers it; max_ops: the longest trace the
+# search tries; twins: twin problems per problem; contrast: the share of problems that must NOT use the TWire;
+# distractor: the share of problems with one sentence whose number is not needed.
+@teach.spec core.type of=teach.spec closed=true
+@teach.spec.twire core.slot of=teach.spec key=twire kind=string required=true
+@teach.spec.plugin core.slot of=teach.spec key=plugin kind=string required=true
+@teach.spec.max_ops core.slot of=teach.spec key=max_ops kind=number
+@teach.spec.twins core.slot of=teach.spec key=twins kind=number
+@teach.spec.contrast core.slot of=teach.spec key=contrast kind=number required=true
+@teach.spec.distractor core.slot of=teach.spec key=distractor kind=number
+
+# A word slot. {slot} in a sentence is replaced by one item. An item "box/boxes" has forms: {box} is the first,
+# {box.2} the second. from: a list of wirevm/toy.py (NAMES, ITEMS, BOXES); values: items written here, separated
+# by spaces. test: items kept out of training, used only by the held-out split test_words. Slots that draw from
+# the same list get different items in one problem.
+@teach.words core.type of=teach.words closed=true
+@teach.words.of core.slot of=teach.words key=of kind=ref to=teach.spec required=true
+@teach.words.slot core.slot of=teach.words key=slot kind=string required=true
+@teach.words.from core.slot of=teach.words key=from enum=NAMES enum=ITEMS enum=BOXES
+@teach.words.values core.slot of=teach.words key=values kind=string
+@teach.words.test core.slot of=teach.words key=test kind=string
+
+# A template: the sentences of one problem shape. use: true when the TWire must be in the trace, false for a
+# contrast (it must not be). split: train; test for a wording held out of training; probe for problems that
+# are only answered, to find a shortcut the model may have learned (no twins, no trace). like: take the
+# sentences of another template instead of writing them again. numbers: the number slots
+# and their ranges ("x=10..99 y=3..9"). require: a condition every drawn number set meets. answer: the formula of
+# the answer over the number slots, written independently of the TWire's code (wirevm/teach/formula.py).
+# vary: the twin rule, the number slots a twin draws again (default: all); a twin keeps the words, meets
+# `require`, and must have another answer. flip: a condition the first twin must give the other truth value
+# ("x > y" for a maximum: then the twins cannot all agree with one of the numbers by chance).
+@teach.template core.type of=teach.template closed=true
+@teach.template.of core.slot of=teach.template key=of kind=ref to=teach.spec required=true
+@teach.template.use core.slot of=teach.template key=use enum=true enum=false required=true
+@teach.template.split core.slot of=teach.template key=split enum=train enum=test enum=probe required=true
+@teach.template.like core.slot of=teach.template key=like kind=ref to=teach.template
+@teach.template.numbers core.slot of=teach.template key=numbers kind=string required=true
+@teach.template.require core.slot of=teach.template key=require kind=string
+@teach.template.answer core.slot of=teach.template key=answer kind=string required=true
+@teach.template.vary core.slot of=teach.template key=vary kind=string
+@teach.template.flip core.slot of=teach.template key=flip kind=string
+
+# A sentence of a template, in order; the last one is the question. text: the words, with slots. The rest is
+# its circuit in the syntax schema of soplang-nlu, as wirevm/toy.py writes it: one clause (verb, form,
+# before = a modifier in front, auxiliary, modifier) and nominal phrases for subject, complement and complement2
+# (the last word is the head, the words before it are dependents). rel="into: {y} {boxes}": a relation from the
+# clause to a nominal, marker before the colon ("_" for none); crel: the same from the complement.
+@teach.sentence core.type of=teach.sentence closed=true
+@teach.sentence.of core.slot of=teach.sentence key=of kind=ref to=teach.template required=true
+@teach.sentence.text core.slot of=teach.sentence key=text kind=string required=true
+@teach.sentence.verb core.slot of=teach.sentence key=verb kind=string required=true
+@teach.sentence.form core.slot of=teach.sentence key=form enum=declarative enum=interrogative
+@teach.sentence.before core.slot of=teach.sentence key=before kind=string
+@teach.sentence.auxiliary core.slot of=teach.sentence key=auxiliary kind=string
+@teach.sentence.subject core.slot of=teach.sentence key=subject kind=string
+@teach.sentence.complement core.slot of=teach.sentence key=complement kind=string
+@teach.sentence.complement2 core.slot of=teach.sentence key=complement2 kind=string
+@teach.sentence.modifier core.slot of=teach.sentence key=modifier kind=string
+@teach.sentence.rel core.slot of=teach.sentence key=rel kind=string many=true
+@teach.sentence.crel core.slot of=teach.sentence key=crel kind=string many=true
+
+# A seed: one problem written out by hand (text), the words and numbers that fill its template, and its answer
+# worked out by hand. The template must render exactly this text, the formula must give this answer, and the
+# discovered trace must reach it. Seeds open the training set.
+@teach.seed core.type of=teach.seed closed=true
+@teach.seed.of core.slot of=teach.seed key=of kind=ref to=teach.template required=true
+@teach.seed.text core.slot of=teach.seed key=text kind=string required=true
+@teach.seed.words core.slot of=teach.seed key=words kind=string required=true
+@teach.seed.numbers core.slot of=teach.seed key=numbers kind=string required=true
+@teach.seed.answer core.slot of=teach.seed key=answer kind=number required=true

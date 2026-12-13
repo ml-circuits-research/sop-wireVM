@@ -58,6 +58,11 @@ So the two layers have two jobs: **syntax circuits feed the reasoning; the seman
 into memory.** The second is not wired: the adapter reads syntax only. soplang-nlu reports the goal type right
 for 83.9% of its 300 gold turns.
 
+> **Revision, 2026-12-13.** The route now proposed does not depend on the semantic-goal reader: a turn is lifted
+> inside the machine by small steps (`tw.prefer`, `tw.ask`, `tw.fact`), which write `m.prefer`, `m.ask` and `m.fact`
+> wires with the same roles and type names ([Meaning in memory](28-meaning.md)). The table above stays as the
+> mapping of types; the types in force would then include `m.prefer`.
+
 ## CTXT and the KB: the same wires, another scope
 
 | | WMem | CTXT | KB |

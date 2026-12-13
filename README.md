@@ -21,10 +21,13 @@ fail-fast gates, the plan.
 ## State (2026-12-13)
 
 - The machine, a minimal set of seven TWires, a plugin registry, a tolerant KB interface, trace discovery with
-  an anti-shortcut check, and a baseline model: `wirevm/`, 27 tests.
+  an anti-shortcut check, and a baseline model: `wirevm/`, 35 tests.
 - An engine behind a TWire (the SOP Lang rule engine sopworld, with proofs), a thinking loop (variants, checks,
   vote, abstention, consolidation), and context memory with statements and constraints in force.
 - Six experiments and one gate script with results: [experiments](experiments/README.md).
+- Teaching a new TWire as a procedure: the skill `.claude/skills/teach-twire/` and `wirevm/teach/` (generate from
+  templates, discover and verify traces, data gates, fine-tune, evaluate, add to `benchmarks/`), on CPU, no
+  language model: [how, and what was measured](docs/vision/29-teaching-a-twire.md).
 - Knowledge and tools brought over from goal-to-tool (now obsolete): the streaming RDF importer and its store
   reader, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit, and
   the import rules: `tools/`, [docs/knowledge](docs/knowledge/README.md),

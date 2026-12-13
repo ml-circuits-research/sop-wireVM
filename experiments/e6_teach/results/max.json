@@ -1,0 +1,1444 @@
+{
+  "spec": "schemas/teach/max.sop",
+  "seed": 1,
+  "seconds": {
+    "generate": 0.5,
+    "discover": 1.9,
+    "check": 1.1,
+    "base": 2.3,
+    "finetune": 4.3,
+    "evaluate": 5.4,
+    "curve": 109.3,
+    "bench_add": 0.0,
+    "total": 124.8
+  },
+  "twire": "tw.max",
+  "spec_sha256": "3405204fc39179cc3250cd76aff70ef3cdba0e7394c60ff2d328e54f9570a153",
+  "generated": {
+    "train": 600,
+    "test_numbers": 150,
+    "test_words": 150,
+    "test_wording": 150,
+    "probe": 100
+  },
+  "discover": {
+    "train": {
+      "problems": 600,
+      "kept": 598,
+      "dropped": {
+        "the twins leave several cheapest traces": 2
+      },
+      "dropped_by_template": {
+        "max.bags": 2
+      },
+      "shortcuts_the_twins_removed": 374
+    },
+    "test_numbers": {
+      "problems": 150,
+      "kept": 150,
+      "dropped": {},
+      "dropped_by_template": {},
+      "shortcuts_the_twins_removed": 82
+    },
+    "test_words": {
+      "problems": 150,
+      "kept": 148,
+      "dropped": {
+        "the twins leave several cheapest traces": 2
+      },
+      "dropped_by_template": {
+        "max.more": 1,
+        "max.bags": 1
+      },
+      "shortcuts_the_twins_removed": 93
+    },
+    "test_wording": {
+      "problems": 150,
+      "kept": 150,
+      "dropped": {},
+      "dropped_by_template": {},
+      "shortcuts_the_twins_removed": 92
+    }
+  },
+  "gates": [
+    {
+      "gate": "seeds_agree",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a seed's written text or hand answer differs from what its template and formula give: fix the template, the formula or the seed (report: seeds)"
+    },
+    {
+      "gate": "seeds_traced",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "the search found no verified trace for a seed: the TWire, max_ops or the twin rule is wrong"
+    },
+    {
+      "gate": "seeds_written",
+      "value": 5,
+      "needs": ">= 3",
+      "pass": true,
+      "if_it_fails": "write at least three seeds by hand"
+    },
+    {
+      "gate": "circuit_in_text",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a sentence's circuit holds a word its text does not: fix the sentence wire"
+    },
+    {
+      "gate": "duplicate_texts",
+      "value": 0,
+      "needs": "== 0",
+      "pass": true,
+      "if_it_fails": "widen the number ranges or add words"
+    },
+    {
+      "gate": "held_out_words_in_train",
+      "value": 0,
+      "needs": "== 0",
+      "pass": true,
+      "if_it_fails": "a test= item is also a training item or a fixed word"
+    },
+    {
+      "gate": "held_out_wording_problems",
+      "value": 90,
+      "needs": ">= 1",
+      "pass": true,
+      "if_it_fails": "add a template with use=true split=test: a wording never trained on"
+    },
+    {
+      "gate": "traces_kept",
+      "value": 0.9967,
+      "needs": ">= 0.95",
+      "pass": true,
+      "if_it_fails": "see discover.dropped: no trace means the formula is not reachable in max_ops steps of the core TWires and this one; several cheapest traces mean the twin rule varies too little"
+    },
+    {
+      "gate": "kept_traces_replay",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a kept trace no longer replays: the TWire's code changed since discover; run discover again"
+    },
+    {
+      "gate": "use_problems_solvable_without_the_twire",
+      "value": 0.0,
+      "needs": "<= 0.05",
+      "pass": true,
+      "if_it_fails": "for many problems a trace without the TWire gives every twin's answer: the formula does not need the TWire, or the ranges let one number decide (for max: make each number the larger about half the time)"
+    },
+    {
+      "gate": "contrast_problems_solvable_with_the_twire",
+      "value": 0.0,
+      "needs": "<= 0.05",
+      "pass": true,
+      "if_it_fails": "a contrast template is, on many instances, a problem for the TWire: make its answer differ from what the TWire gives (a require that excludes those numbers)"
+    },
+    {
+      "gate": "twire_in_kept_use_traces",
+      "value": 1.0,
+      "needs": "== 1.0",
+      "pass": true,
+      "if_it_fails": "a bug in wirevm/teach: a kept trace contradicts its template"
+    },
+    {
+      "gate": "twire_in_kept_contrast_traces",
+      "value": 0,
+      "needs": "== 0",
+      "pass": true,
+      "if_it_fails": "a bug in wirevm/teach: a kept trace contradicts its template"
+    },
+    {
+      "gate": "contrast_share_off_by",
+      "value": 0.002,
+      "needs": "<= 0.1",
+      "pass": true,
+      "if_it_fails": "many contrast problems were dropped, or there are no contrast templates"
+    },
+    {
+      "gate": "smallest_template_share",
+      "value": 0.1806,
+      "needs": ">= 0.1",
+      "pass": true,
+      "if_it_fails": "a train template has (almost) no kept problems: see discover.dropped by template"
+    },
+    {
+      "gate": "twire_calls_in_train",
+      "value": 360,
+      "needs": ">= 10",
+      "pass": true,
+      "if_it_fails": "too few training problems use the TWire"
+    },
+    {
+      "gate": "top_argument_pattern_share",
+      "value": 0.5167,
+      "needs": "<= 0.8",
+      "pass": true,
+      "if_it_fails": "the TWire is nearly always called on the same positions: add templates or distractors that move its arguments (report: argument_patterns)"
+    },
+    {
+      "gate": "fewest_distinct_values_of_a_parameter",
+      "value": 88,
+      "needs": ">= 5",
+      "pass": true,
+      "if_it_fails": "a parameter takes almost always the same value: widen its number range"
+    },
+    {
+      "gate": "top_value_pair_share",
+      "value": 0.0056,
+      "needs": "<= 0.1",
+      "pass": true,
+      "if_it_fails": "the same arguments recur: widen the number ranges"
+    },
+    {
+      "gate": "answer_at_one_position_share",
+      "value": 0.3719,
+      "needs": "<= 0.75",
+      "pass": true,
+      "if_it_fails": "the answer is mostly the number at one position of the text: the model could learn to halt there. Vary the order of the numbers (a template with the other order, or twins that swap)"
+    }
+  ],
+  "data": {
+    "argument_patterns": {
+      "number 1 of the text / number 2 of the text": 186,
+      "number 3 of the text / computed": 111,
+      "number 2 of the text / number 3 of the text": 22,
+      "number 4 of the text / computed": 22,
+      "number 1 of the text / number 3 of the text": 19
+    },
+    "answer_positions": {
+      "1": 106,
+      "0": 100,
+      "2": 70,
+      "3": 9
+    },
+    "templates_kept": {
+      "max.more": 119,
+      "max.win": 108,
+      "max.bags": 133,
+      "max.diff": 108,
+      "max.total": 130
+    }
+  },
+  "finetune": {
+    "new_problems": 598,
+    "new_steps": 1329,
+    "replay_problems": 598,
+    "replay_steps": 1741,
+    "new_traces_not_offered": 0
+  },
+  "evaluate": {
+    "before": {
+      "test_numbers": {
+        "use": 0.0,
+        "contrast": 78.1,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "test_words": {
+        "use": 0.0,
+        "contrast": 55.0,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "test_wording": {
+        "use": 0.0,
+        "contrast": 100.0,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "probe": {
+        "use": 0.0,
+        "contrast": 0.0,
+        "use_called": 0.0,
+        "contrast_called": 0.0
+      },
+      "old_families": 99.8,
+      "old_families_called": 0.0
+    },
+    "after": {
+      "test_numbers": {
+        "use": 100.0,
+        "contrast": 100.0,
+        "use_called": 100.0,
+        "contrast_called": 0.0,
+        "by_template": {
+          "max.bags": 100.0,
+          "max.diff": 100.0,
+          "max.more": 100.0,
+          "max.total": 100.0,
+          "max.win": 100.0
+        }
+      },
+      "test_words": {
+        "use": 100.0,
+        "contrast": 100.0,
+        "use_called": 100.0,
+        "contrast_called": 0.0,
+        "by_template": {
+          "max.bags": 100.0,
+          "max.diff": 100.0,
+          "max.more": 100.0,
+          "max.total": 100.0,
+          "max.win": 100.0
+        }
+      },
+      "test_wording": {
+        "use": 0.0,
+        "contrast": 100.0,
+        "use_called": 0.0,
+        "contrast_called": 0.0,
+        "by_template": {
+          "max.coll": 0.0,
+          "max.collsum": 100.0
+        }
+      },
+      "probe": {
+        "use": 100.0,
+        "contrast": 0.0,
+        "use_called": 100.0,
+        "contrast_called": 0.0,
+        "by_template": {
+          "max.first": 100.0,
+          "max.named": 0.0,
+          "max.second": 100.0
+        }
+      },
+      "old_families": 99.8,
+      "old_families_called": 0.0
+    },
+    "gates": [
+      {
+        "gate": "test_numbers_use_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_numbers_contrast_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_numbers_contrast_called",
+        "value": 0.0,
+        "needs": "<= 5.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_words_use_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_words_contrast_solved",
+        "value": 100.0,
+        "needs": ">= 90.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "test_words_contrast_called",
+        "value": 0.0,
+        "needs": "<= 5.0",
+        "pass": true,
+        "if_it_fails": "too few examples, or the data teaches something else, or the model cannot see what decides the answer: read the failures (python3 -m wirevm.teach show --split ...) and the skill's \"When a gate fails\""
+      },
+      {
+        "gate": "old_families_lost_points",
+        "value": 0.0,
+        "needs": "<= 2.0",
+        "pass": true,
+        "if_it_fails": "old skills were lost: fine-tune with replay (--replay 1) or more of it"
+      }
+    ]
+  },
+  "curve": {
+    "sizes": [
+      10,
+      20,
+      50,
+      100,
+      200,
+      500
+    ],
+    "replay_ratio": 1.0,
+    "seeds": {
+      "1": {
+        "base_model": {
+          "test_numbers": {
+            "use": 0.0,
+            "contrast": 78.1,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "test_words": {
+            "use": 0.0,
+            "contrast": 55.0,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "test_wording": {
+            "use": 0.0,
+            "contrast": 100.0,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "probe": {
+            "use": 0.0,
+            "contrast": 0.0,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "old_families": 99.8,
+          "old_families_called": 0.0
+        },
+        "full": {
+          "10": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 22.2,
+              "contrast": 100.0,
+              "use_called": 25.6,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 7.7,
+              "use_called": 100.0,
+              "contrast_called": 12.8
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 22
+          },
+          "20": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 22.2,
+              "contrast": 100.0,
+              "use_called": 22.2,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 15.4,
+              "use_called": 100.0,
+              "contrast_called": 17.9
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 44
+          },
+          "50": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 15.6,
+              "contrast": 100.0,
+              "use_called": 15.6,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 2.6,
+              "use_called": 100.0,
+              "contrast_called": 10.3
+            },
+            "old_families": 99.5,
+            "old_families_called": 0.0,
+            "steps": 113
+          },
+          "100": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 0.0,
+              "contrast": 100.0,
+              "use_called": 0.0,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 5.1,
+              "use_called": 100.0,
+              "contrast_called": 5.1
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 221
+          },
+          "200": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 0.0,
+              "contrast": 100.0,
+              "use_called": 0.0,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 449
+          },
+          "500": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 0.0,
+              "contrast": 100.0,
+              "use_called": 0.0,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 1111
+          }
+        },
+        "no_replay": {
+          "10": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 98.9,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 73.3,
+              "contrast": 100.0,
+              "use_called": 77.8,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 98.4,
+              "contrast": 7.7,
+              "use_called": 100.0,
+              "contrast_called": 20.5
+            },
+            "old_families": 97.0,
+            "old_families_called": 0.0,
+            "steps": 22
+          },
+          "20": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 95.9,
+              "use_called": 100.0,
+              "contrast_called": 4.1
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 75.6,
+              "contrast": 90.0,
+              "use_called": 76.7,
+              "contrast_called": 10.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 23.1,
+              "use_called": 100.0,
+              "contrast_called": 46.2
+            },
+            "old_families": 97.2,
+            "old_families_called": 0.0,
+            "steps": 44
+          },
+          "50": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 65.6,
+              "contrast": 100.0,
+              "use_called": 65.6,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 15.4,
+              "use_called": 100.0,
+              "contrast_called": 23.1
+            },
+            "old_families": 98.0,
+            "old_families_called": 0.2,
+            "steps": 113
+          },
+          "100": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 67.8,
+              "contrast": 100.0,
+              "use_called": 67.8,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 5.1
+            },
+            "old_families": 99.0,
+            "old_families_called": 0.0,
+            "steps": 221
+          },
+          "200": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 24.4,
+              "contrast": 100.0,
+              "use_called": 24.4,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 5.1,
+              "use_called": 100.0,
+              "contrast_called": 10.3
+            },
+            "old_families": 99.0,
+            "old_families_called": 0.0,
+            "steps": 449
+          },
+          "500": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 18.9,
+              "contrast": 100.0,
+              "use_called": 18.9,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "old_families": 98.0,
+            "old_families_called": 0.0,
+            "steps": 1111
+          }
+        },
+        "no_contrast": {
+          "10": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 95.9
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 100.0,
+              "contrast": 6.7,
+              "use_called": 100.0,
+              "contrast_called": 93.3
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 33.3,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.0,
+            "old_families_called": 0.0,
+            "steps": 23
+          },
+          "20": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 100.0,
+              "contrast": 85.0,
+              "use_called": 100.0,
+              "contrast_called": 15.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 33.3,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 48
+          },
+          "50": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 1.7,
+              "use_called": 100.0,
+              "contrast_called": 98.3
+            },
+            "test_wording": {
+              "use": 100.0,
+              "contrast": 93.3,
+              "use_called": 100.0,
+              "contrast_called": 6.7
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 33.3,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 117
+          },
+          "100": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 1.4,
+              "use_called": 100.0,
+              "contrast_called": 98.6
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 86.7,
+              "contrast": 100.0,
+              "use_called": 86.7,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 33.3,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 241
+          },
+          "200": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 1.4,
+              "use_called": 100.0,
+              "contrast_called": 98.6
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 75.6,
+              "contrast": 100.0,
+              "use_called": 75.6,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 33.3,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 478
+          }
+        }
+      },
+      "2": {
+        "base_model": {
+          "test_numbers": {
+            "use": 0.0,
+            "contrast": 65.2,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "test_words": {
+            "use": 1.2,
+            "contrast": 50.0,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "test_wording": {
+            "use": 0.0,
+            "contrast": 100.0,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "probe": {
+            "use": 0.0,
+            "contrast": 0.0,
+            "use_called": 0.0,
+            "contrast_called": 0.0
+          },
+          "old_families": 99.8,
+          "old_families_called": 0.0
+        },
+        "full": {
+          "10": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 60.4,
+              "contrast": 100.0,
+              "use_called": 60.4,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 4.3,
+              "use_called": 100.0,
+              "contrast_called": 15.2
+            },
+            "old_families": 99.5,
+            "old_families_called": 0.0,
+            "steps": 22
+          },
+          "20": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 40.7,
+              "contrast": 100.0,
+              "use_called": 40.7,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 17.4,
+              "use_called": 100.0,
+              "contrast_called": 19.6
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 44
+          },
+          "50": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 14.3,
+              "contrast": 100.0,
+              "use_called": 14.3,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 109
+          },
+          "100": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 2.2,
+              "contrast": 100.0,
+              "use_called": 2.2,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 4.3,
+              "use_called": 100.0,
+              "contrast_called": 4.3
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 220
+          },
+          "200": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 0.0,
+              "contrast": 100.0,
+              "use_called": 0.0,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 2.2,
+              "use_called": 100.0,
+              "contrast_called": 2.2
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 439
+          },
+          "500": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 0.0,
+              "contrast": 100.0,
+              "use_called": 0.0,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 1087
+          }
+        },
+        "no_replay": {
+          "10": {
+            "test_numbers": {
+              "use": 98.8,
+              "contrast": 100.0,
+              "use_called": 98.8,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 98.8,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 83.5,
+              "contrast": 81.4,
+              "use_called": 91.2,
+              "contrast_called": 18.6
+            },
+            "probe": {
+              "use": 94.4,
+              "contrast": 10.9,
+              "use_called": 94.4,
+              "contrast_called": 28.3
+            },
+            "old_families": 98.8,
+            "old_families_called": 0.0,
+            "steps": 22
+          },
+          "20": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 92.3,
+              "contrast": 86.4,
+              "use_called": 92.3,
+              "contrast_called": 13.6
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 37.0,
+              "use_called": 100.0,
+              "contrast_called": 71.7
+            },
+            "old_families": 99.2,
+            "old_families_called": 0.0,
+            "steps": 44
+          },
+          "50": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 53.8,
+              "contrast": 100.0,
+              "use_called": 53.8,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 13.0,
+              "use_called": 100.0,
+              "contrast_called": 15.2
+            },
+            "old_families": 97.5,
+            "old_families_called": 0.0,
+            "steps": 109
+          },
+          "100": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 9.9,
+              "contrast": 100.0,
+              "use_called": 9.9,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "old_families": 98.2,
+            "old_families_called": 0.0,
+            "steps": 220
+          },
+          "200": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 19.8,
+              "contrast": 100.0,
+              "use_called": 19.8,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 10.9
+            },
+            "old_families": 98.8,
+            "old_families_called": 0.0,
+            "steps": 439
+          },
+          "500": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 100.0,
+              "use_called": 100.0,
+              "contrast_called": 0.0
+            },
+            "test_wording": {
+              "use": 18.7,
+              "contrast": 100.0,
+              "use_called": 18.7,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 4.3,
+              "use_called": 100.0,
+              "contrast_called": 6.5
+            },
+            "old_families": 94.5,
+            "old_families_called": 0.0,
+            "steps": 1087
+          }
+        },
+        "no_contrast": {
+          "10": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 6.1,
+              "use_called": 100.0,
+              "contrast_called": 93.9
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 100.0,
+              "contrast": 61.0,
+              "use_called": 100.0,
+              "contrast_called": 39.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 50.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 23
+          },
+          "20": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 83.3
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 100.0,
+              "contrast": 33.9,
+              "use_called": 100.0,
+              "contrast_called": 66.1
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 50.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 100.0,
+            "old_families_called": 0.0,
+            "steps": 47
+          },
+          "50": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 98.9,
+              "contrast": 79.7,
+              "use_called": 98.9,
+              "contrast_called": 20.3
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 50.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 100.0,
+            "old_families_called": 0.0,
+            "steps": 116
+          },
+          "100": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 93.9
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 84.6,
+              "contrast": 100.0,
+              "use_called": 84.6,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 50.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 234
+          },
+          "200": {
+            "test_numbers": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_words": {
+              "use": 100.0,
+              "contrast": 0.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "test_wording": {
+              "use": 52.7,
+              "contrast": 100.0,
+              "use_called": 52.7,
+              "contrast_called": 0.0
+            },
+            "probe": {
+              "use": 100.0,
+              "contrast": 50.0,
+              "use_called": 100.0,
+              "contrast_called": 100.0
+            },
+            "old_families": 99.8,
+            "old_families_called": 0.0,
+            "steps": 462
+          }
+        }
+      }
+    }
+  },
+  "bench": {
+    "added": 24,
+    "already_present": 0,
+    "file": "benchmarks/teach/tw-max.jsonl",
+    "examples_now": 24
+  },
+  "result": "passed"
+}
