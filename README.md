@@ -18,13 +18,17 @@ the TWire sequences that lead to the solutions and trains the model on them.
 **Start here: [docs/vision](docs/vision/README.md)**: the design, what was measured, the risks and the
 fail-fast gates, the plan.
 
-## State (2026-12-12)
+## State (2026-12-13)
 
 - The machine, a minimal set of seven TWires, a plugin registry, a tolerant KB interface, trace discovery with
   an anti-shortcut check, and a baseline model: `wirevm/`, 27 tests.
 - An engine behind a TWire (the SOP Lang rule engine sopworld, with proofs), a thinking loop (variants, checks,
   vote, abstention, consolidation), and context memory with statements and constraints in force.
 - Six experiments and one gate script with results: [experiments](experiments/README.md).
+- Knowledge and tools brought over from goal-to-tool (now obsolete): the streaming RDF importer and its store
+  reader, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit, and
+  the import rules: `tools/`, [docs/knowledge](docs/knowledge/README.md),
+  [what and why](docs/vision/27-from-goal-to-tool.md). 85 Node tests.
 - Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a neural
   model, a real knowledge base.
 
@@ -33,6 +37,7 @@ fail-fast gates, the plan.
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 experiments/e1_toy/run.py
+npm install && npm test          # the Node tools
 ```
 
 Python 3.10 or later with numpy. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and

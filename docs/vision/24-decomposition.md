@@ -115,7 +115,38 @@ as wires. A method learned in one domain transfers when its shape and cues recur
 each shelf" share a `for-each`); the subgoals themselves do not transfer. That is testable: train method choice
 on some domains and test it on another.
 
-## 5. What to do first
+## 5. What the child gets: choosing its initial working memory
+
+`tw.solve` isolates a subgoal in a child machine. The decision that matters most is what the child starts
+with. Too little: the wire it needs is missing and the subgoal fails. Too much: the menu grows (the cost per
+step grows with the square of the wires, E1e) and distracting wires get chosen. The child's working memory is
+filled by three mechanisms, from the safest:
+
+| Mechanism | How | Learned? |
+| --- | --- | --- |
+| **Declared** | the method says what each step receives (the roles of a `k.procedures` method, the `in=` wires of a `goal.goal`); the subgoal's input wires and what is in force are always passed | no |
+| **Pulled when needed** | the child starts small and can ask its parent: `tw.parent-find`, a bounded lookup in the parent's working memory, like `tw.ctx-find` against CTXT; each pull is a step in the child's trace | only when to ask |
+| **Selected** | the candidates are the parent's wires; a ranker chooses which to pass, with the same mechanism that ranks calls (features of the wire and of the subgoal) | yes |
+
+**The labels for selection come from traces, symbolically.** When a child solves a subgoal and its checks
+pass, the machine knows which wires its result rests on: `vm.support(result)` follows provenance back to the
+wires the child started with. That set is the context the subgoal needed. It is computed on the CPU from
+verified traces, with no person and no language model, like the other labels of training
+([Training across tasks](22-training-across-tasks.md)). A wire passed but not in the support set is a negative
+example; a wire pulled later is a positive one the selection missed.
+
+**Combined**: push the declared inputs and what the ranker selects; let the child pull the rest, so a selection
+error costs a few steps rather than the subgoal; learn selection from support sets. Structural features
+probably transfer across domains better than method choice, because "relevant" often means "connected by
+references to what is asked": shares an entity with the goal, has the unit the goal asks for, is referenced by
+an input wire, came from the same sentence. That is a hypothesis.
+
+**The experiment** (micro-world, long composed problems of section 6): four ways to fill the child — all of the
+parent's working memory; declared inputs only; declared plus pulls; declared plus learned selection plus pulls.
+Measured: subgoals solved, steps, pulls per subgoal, menu size, and transfer of the selector to held-out
+families.
+
+## 6. What to do first
 
 | # | Step | Size |
 | --- | --- | --- |
@@ -123,7 +154,8 @@ on some domains and test it on another.
 | 2 | `goal.*` wires and `tw.split`, `tw.solve` for two shapes (`sequence`, `parts-then-combine`) in the micro-world | small |
 | 3 | Generate long problems (8 to 16 steps) by composing families, with the decomposition known; compare flat and decomposed, with and without local checks | the experiment that tests section 1 |
 | 4 | Method choice learned from composed problems; test on held-out compositions | after 3 |
-| 5 | Decompositions from Break and MuSiQue; methods from trace compression | after 4 |
+| 5 | Context selection for the child (section 5): `tw.parent-find`, support sets as labels, the four-way comparison | after 3 |
+| 6 | Decompositions from Break and MuSiQue; methods from trace compression | after 4 |
 
 Step 3 decides how much of section 1 survives contact with a real model: whether local checks on these
 subgoals catch errors as often as the model assumes.
