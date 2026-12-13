@@ -72,6 +72,7 @@ New to the project and a programmer? Read [16](16-why-this-call.md), [15](15-mod
 | [25 Knowledge](25-knowledge.md) | What the project family already has (46 knowledge worlds, YAGO imported in full); a measured import; complex facts as wires; semantic-web standards; importers as mappings |
 | [26 What blocks an iteration](26-blockers.md) | The blockers, most blocking first, and what removes each; a correction: reuse the library's planner and composer |
 | [27 Brought over from goal-to-tool](27-from-goal-to-tool.md) | The RDF importer, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit: what came over, how it maps to TWires, what stayed behind, what goal-to-tool's results teach |
+| [28 Meaning in memory](28-meaning.md) | Tying pronouns and connectives, lifting syntax wires to statements, goals and preferences, step by step: what syntax keeps and lacks, the proposed wires and TWires, what semantic-goal contributes, labels, how to judge it |
 
 ## What was run
 

@@ -77,7 +77,7 @@ available here, so no number on this page comes from a real reading of a problem
 | Gap | Size | How it is closed |
 | --- | --- | --- |
 | Number words and implied numbers ("half", "twice", "a dozen", "per week") are words, not numbers | 65% of GSM8K solutions use one (*measured*, E2); the most frequent are 2 (26% of problems), 3, 4, 1, 100, 12, 60, 7 | `tw.kb-find` on a lexicon of number words and units ([KB](06-kb.md)) |
-| Pronouns and repeated mentions are not tied | not measured here | Later: `tw.unify`, or the semantic-goal references as extra wires |
+| Pronouns and repeated mentions are not tied | not measured here | Proposed: `tw.refer` and the other meaning steps ([Meaning in memory](28-meaning.md)) |
 | Sentence boundaries are not marked in the joined circuit | none lost | The model groups wires by their references (`Featurizer.static`) |
 | A sentence read wrongly, or with no valid circuit | The judge rejects 12% of brainVSS's normal-text pieces and 36% of its pieces of 41 words or more (its README); how many of these have no valid circuit at all is not stated there | A wrong but valid circuit still holds every word: the model has to tolerate wrong structure. With no valid circuit, fall back to a flat circuit for that sentence (every word in one nominal): numbers stay usable, structure is lost |
 | Long problems | GSM8K questions are several sentences; each is read alone | The reader already cuts; coverage per problem is what G1 measures |
