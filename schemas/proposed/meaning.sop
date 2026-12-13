@@ -1,0 +1,101 @@
+# PROPOSED, not built: meaning wires lifted step by step from syntax wires, and the TWires that lift them.
+# docs/vision/28-meaning.md explains them. Nothing is rewritten: a meaning wire names the syntax wires it
+# stands for in `from=`, and tw.settle takes those out of the menu. Role and type names follow soplang-nlu's
+# semantic-goal schema where it has one (agent, theme, recipient, possessor, location, time, cause, ...).
+
+# Two mentions of one thing: a pronoun, a repeated noun or a definite description, and what it stands for.
+# Things are the connected groups of m.same wires.
+@m.same core.type of=m.same closed=true
+@m.same.mention core.slot of=m.same key=mention kind=ref required=true
+@m.same.to core.slot of=m.same key=to kind=ref required=true
+@m.same.by core.slot of=m.same key=by kind=ref
+
+# A kind of link between two clauses. Kinds are wires of the KB, so a new kind is a new wire.
+@m.kind core.type of=m.kind closed=true
+@m.kind.name core.slot of=m.kind key=name enum=cause enum=condition enum=purpose enum=result enum=concession enum=contrast enum=sequence enum=addition enum=alternative enum=time required=true
+# A connective word and a kind it can mark; a word with several wires is ambiguous ("since": cause, time).
+@m.marks core.type of=m.marks closed=true
+@m.marks.word core.slot of=m.marks key=word kind=string required=true
+@m.marks.kind core.slot of=m.marks key=kind kind=ref to=m.kind required=true
+
+# How two clauses are tied: what a connective, or their order, means.
+@m.link core.type of=m.link closed=true
+@m.link.from core.slot of=m.link key=from kind=ref required=true
+@m.link.to core.slot of=m.link key=to kind=ref required=true
+@m.link.kind core.slot of=m.link key=kind kind=ref to=m.kind required=true
+@m.link.marker core.slot of=m.link key=marker kind=ref
+@m.link.by core.slot of=m.link key=by kind=ref
+
+# A statement with roles: who does what to whom. `source` names the syntax wires it stands for.
+@m.fact core.type of=m.fact closed=true
+@m.fact.concept core.slot of=m.fact key=concept kind=string required=true
+@m.fact.agent core.slot of=m.fact key=agent kind=ref
+@m.fact.theme core.slot of=m.fact key=theme kind=ref
+@m.fact.recipient core.slot of=m.fact key=recipient kind=ref
+@m.fact.possessor core.slot of=m.fact key=possessor kind=ref
+@m.fact.location core.slot of=m.fact key=location kind=ref
+@m.fact.time core.slot of=m.fact key=time kind=ref
+@m.fact.origin core.slot of=m.fact key=origin kind=ref
+@m.fact.destination core.slot of=m.fact key=destination kind=ref
+@m.fact.amount core.slot of=m.fact key=amount kind=ref
+@m.fact.property core.slot of=m.fact key=property kind=string many=true
+@m.fact.polarity core.slot of=m.fact key=polarity enum=negative
+@m.fact.source core.slot of=m.fact key=source kind=ref many=true required=true
+@m.fact.by core.slot of=m.fact key=by kind=ref
+
+# What is asked: about which thing or statement, what kind of answer, in which unit.
+@m.ask core.type of=m.ask closed=true
+@m.ask.about core.slot of=m.ask key=about kind=ref many=true required=true
+@m.ask.wants core.slot of=m.ask key=wants enum=amount enum=thing enum=yes-no enum=reason enum=time enum=place enum=manner required=true
+@m.ask.unit core.slot of=m.ask key=unit kind=string
+@m.ask.source core.slot of=m.ask key=source kind=ref many=true required=true
+@m.ask.by core.slot of=m.ask key=by kind=ref
+
+# A preference or a rule somebody states: promoted to CTXT and kept in force like other statements.
+@m.prefer core.type of=m.prefer closed=true
+@m.prefer.holder core.slot of=m.prefer key=holder kind=ref
+@m.prefer.what core.slot of=m.prefer key=what kind=ref required=true
+@m.prefer.strength core.slot of=m.prefer key=strength enum=must enum=should enum=likes enum=avoids enum=never required=true
+@m.prefer.source core.slot of=m.prefer key=source kind=ref many=true required=true
+@m.prefer.by core.slot of=m.prefer key=by kind=ref
+
+# ---- the TWires -----------------------------------------------------------------------------------------------
+# Tie a mention to what it stands for. Menu: `mention` is a nominal whose head is a pronoun or a repeated or
+# definite noun; `to` is a nominal earlier in the text that agrees with it where the lexicon knows number and
+# gender. Refused: a nominal tied to itself, or to a later one.
+@tw.refer core.type of=tw.refer extends=tw.call closed=true
+@tw.refer.mention core.slot of=tw.refer key=mention kind=ref required=true
+@tw.refer.to core.slot of=tw.refer key=to kind=ref required=true
+@tw.refer.mention.accepts tw.param twire="tw.refer" key="mention" position=1 accepts=nominal
+@tw.refer.to.accepts tw.param twire="tw.refer" key="to" position=2 accepts=nominal
+
+# Say what a connective means. `marker` is a syntax.relation or syntax.coordination with a connective word (or
+# two clauses in order, with none); `as` is an m.kind that an m.marks wire allows for that word.
+@tw.link core.type of=tw.link extends=tw.call closed=true
+@tw.link.marker core.slot of=tw.link key=marker kind=ref required=true
+@tw.link.as core.slot of=tw.link key=as kind=ref to=m.kind required=true
+@tw.link.marker.accepts tw.param twire="tw.link" key="marker" position=1 accepts=wire
+@tw.link.as.accepts tw.param twire="tw.link" key="as" position=2 accepts=wire
+
+# Lift a clause to a statement with roles. The roles come from the verb's frame (a wire of the KB, where one
+# exists) and from the m.same wires already made; `frame` is given only when the verb has several.
+@tw.fact core.type of=tw.fact extends=tw.call closed=true
+@tw.fact.clause core.slot of=tw.fact key=clause kind=ref required=true
+@tw.fact.frame core.slot of=tw.fact key=frame kind=ref
+@tw.fact.clause.accepts tw.param twire="tw.fact" key="clause" position=1 accepts=wire
+@tw.fact.frame.accepts tw.param twire="tw.fact" key="frame" position=2 accepts=wire
+
+# Lift an interrogative clause to what is asked.
+@tw.ask core.type of=tw.ask extends=tw.call closed=true
+@tw.ask.clause core.slot of=tw.ask key=clause kind=ref required=true
+@tw.ask.clause.accepts tw.param twire="tw.ask" key="clause" position=1 accepts=wire
+
+# Lift a clause to a preference or a rule in force.
+@tw.prefer core.type of=tw.prefer extends=tw.call closed=true
+@tw.prefer.clause core.slot of=tw.prefer key=clause kind=ref required=true
+@tw.prefer.clause.accepts tw.param twire="tw.prefer" key="clause" position=1 accepts=wire
+
+# Take the syntax wires a meaning wire stands for out of the menu (they stay in WMem, with provenance).
+@tw.settle core.type of=tw.settle extends=tw.call closed=true
+@tw.settle.wire core.slot of=tw.settle key=wire kind=ref required=true
+@tw.settle.wire.accepts tw.param twire="tw.settle" key="wire" position=1 accepts=wire

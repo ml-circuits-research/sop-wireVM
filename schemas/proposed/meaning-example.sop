@@ -1,0 +1,41 @@
+# An example under schemas/proposed/meaning.sop: "Ana has 5 apples. She gives 2 to Dan because he is hungry.
+# How many apples does she have?" The syntax wires are what a reader could return (each sentence read alone,
+# joined in text order); the calls after them lift meaning step by step. Written by hand to check the contracts.
+@w1 syntax.clause form=declarative verb="has" subject=$w2 complement=$w3
+@w2 syntax.nominal head="Ana"
+@w3 syntax.nominal head="apples" dependent="5"
+@w4 syntax.clause form=declarative verb="gives" subject=$w5 complement=$w6
+@w5 syntax.nominal head="She"
+@w6 syntax.nominal head="2"
+@w7 syntax.nominal head="Dan"
+@w8 syntax.relation from=$w4 to=$w7 marker="to"
+@w9 syntax.clause form=declarative verb="is" subject=$w10 modifier="hungry"
+@w10 syntax.nominal head="he"
+@w11 syntax.relation from=$w4 to=$w9 marker="because"
+@w12 syntax.clause form=interrogative verb="have" auxiliary="does" subject=$w14 complement=$w13
+@w13 syntax.nominal head="apples" dependent="How" dependent="many"
+@w14 syntax.nominal head="she"
+# From the KB: kinds of link and the words that mark them.
+@k1 m.kind name=cause
+@k2 m.kind name=time
+@k3 m.marks word="because" kind=$k1
+@k4 m.marks word="since" kind=$k1
+@k5 m.marks word="since" kind=$k2
+# The calls and what each one adds.
+@t1 tw.refer mention=$w5 to=$w2
+@m1 m.same mention=$w5 to=$w2 by=$t1
+@t2 tw.refer mention=$w10 to=$w7
+@m2 m.same mention=$w10 to=$w7 by=$t2
+@t3 tw.refer mention=$w14 to=$w2
+@m3 m.same mention=$w14 to=$w2 by=$t3
+@t4 tw.link marker=$w11 as=$k1
+@m4 m.link from=$w4 to=$w9 kind=$k1 marker=$w11 by=$t4
+@t5 tw.fact clause=$w1
+@m5 m.fact concept="have" possessor=$w2 theme=$w3 source=$w1 by=$t5
+@t6 tw.fact clause=$w4
+@m6 m.fact concept="give" agent=$w2 theme=$w6 recipient=$w7 source=$w4 source=$w5 source=$w8 by=$t6
+@t7 tw.fact clause=$w9
+@m7 m.fact concept="be" theme=$w7 property="hungry" source=$w9 source=$w10 by=$t7
+@t8 tw.ask clause=$w12
+@m8 m.ask about=$w2 about=$w13 wants=amount unit="apples" source=$w12 source=$w14 by=$t8
+@t9 tw.settle wire=$m6
