@@ -47,7 +47,7 @@ Labels are made symbolically, by searches, on CPU. LLMs are allowed to help, by 
 | --- | --- |
 | Requirements | [UR-43](UR.md#ur-43-quality-training-data-cheap-and-fast-on-cpu-a-skill-for-teaching-tools), [UR-33](UR.md#ur-33-training-on-as-many-types-of-tasks-as-possible-and-on-their-combination) |
 | Criterion | No LLM call in the data pipeline; every example verified by replay. |
-| Measured | E6: no LLM call; 20 data gates; about four minutes on one core for a new TWire, reading included. |
+| Measured | E6: no LLM call; 20 data gates; about two minutes on one core for a new TWire, and about half a minute more to read its texts the first time. |
 | Design | [DS04](DS/DS04-self-learning.md) Self-learning, [DS22](DS/DS22-training-across-tasks.md) Training across tasks, [DS29](DS/DS29-teaching-a-twire.md) Teaching a TWire |
 
 ## NFS-05 Hundreds of examples for a new tool, not tens of thousands
@@ -58,7 +58,7 @@ From a few examples and templates written by a coding agent, the rest of the dat
 | --- | --- |
 | Requirements | [UR-43](UR.md#ur-43-quality-training-data-cheap-and-fast-on-cpu-a-skill-for-teaching-tools), [UR-15](UR.md#ur-15-discovering-combinations-hundreds-of-tools) |
 | Criterion | 95% of held-out problems of the new tool solved with at most a few hundred examples, and nothing lost on the old tasks. |
-| Measured | E6: 20 to 50 problems reach 95% to 100% on other numbers and other words; on a wording never trained on, 0% for both TWires, and more examples do not help. E1b: 5 to 20 examples for a new combination of known steps. |
+| Measured | E6: 20 to 50 problems reach 92% to 100% on other numbers and other words; on a wording never trained on, 0% and 11% after fine-tuning, and more examples do not help. E1b: 5 to 20 examples for a new combination of known steps. |
 | Design | [DS07](DS/DS07-feasibility.md) Feasibility, [DS29](DS/DS29-teaching-a-twire.md) Teaching a TWire |
 
 ## NFS-06 The TWire set is extensible
@@ -168,7 +168,7 @@ Why it works and how far it generalises is argued from first principles and test
 | --- | --- |
 | Requirements | [UR-24](UR.md#ur-24-why-it-works-and-how-far-it-generalises), [UR-25](UR.md#ur-25-general-understanding-system-2-rules-or-models-typed-wires-or-plain-text) |
 | Criterion | Each claim names the experiment that could refute it. |
-| Measured | Left-out families: 0% on three of five (E1); a wording never trained on: 0% (E6). |
+| Measured | Left-out families: 0% on three of five (E1); a wording never trained on: 0% and 11% (E6). |
 | Design | [DS07](DS/DS07-feasibility.md) Feasibility, [DS17](DS/DS17-why-it-works.md) Why it works, and how far, [DS18](DS/DS18-scale-and-kinds-of-thinking.md) Scale and kinds of thinking |
 
 ## NFS-16 No logic for solving a request in the core; very generic code

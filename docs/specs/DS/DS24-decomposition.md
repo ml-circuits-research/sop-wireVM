@@ -55,15 +55,15 @@ Three kinds of wires and two TWires (contracts in `schemas/proposed/decompositio
 
 | TWire | Does |
 | --- | --- |
-| `tw.split goal=$g method=$m` | applies a method: the SOP Lang library's planner (`std.plan`, a hierarchical task network planner) expands the method's steps, run as an engine behind the TWire like `tw.deduce`; the subgoals and their `goal.needs` are written. The model's choice is the method, where several apply |
-| `tw.solve goal=$sub` | runs a **child machine** that holds only the subgoal's inputs and what is in force; same model or one specialised for that kind of goal; its own budget; thinking and the subgoal's checks; retries within the budget; returns one `goal.result` and its value wire. The child's trace is the result's proof |
+| `tool.split goal=$g method=$m` | applies a method: the SOP Lang library's planner (`std.plan`, a hierarchical task network planner) expands the method's steps, run as an engine behind the TWire like `tool.deduce`; the subgoals and their `goal.needs` are written. The model's choice is the method, where several apply |
+| `tool.solve goal=$sub` | runs a **child machine** that holds only the subgoal's inputs and what is in force; same model or one specialised for that kind of goal; its own budget; thinking and the subgoal's checks; retries within the budget; returns one `goal.result` and its value wire. The child's trace is the result's proof |
 
-The parent's trace shows one `tw.solve` per subgoal and continues from the result wires; the children's traces
+The parent's trace shows one `tool.solve` per subgoal and continues from the result wires; the children's traces
 hang below them. The whole run is a tree of circuits, readable at any depth.
 
 **What is reused.** Methods are knowledge and the planner exists: 29 methods with 75 steps are in `k.procedures`
 today, read by `std.plan`. This design adds the machine side: goals and results as wires, the child machine of
-`tw.solve` with its local checks, and the learned choice among methods. What a goal asks is an `m.ask` wire
+`tool.solve` with its local checks, and the learned choice among methods. What a goal asks is a `meaning.ask` wire
 ([Meaning in memory](DS28-meaning.md)); the contracts load together with the meaning wires and the library's
 `k.procedures` schema.
 
@@ -89,7 +89,7 @@ added there, as knowledge:
 | backtracking stays inside the subgoal | no exponential search over the whole task |
 | results can be cached by the subgoal's signature | the same subgoal is not solved twice |
 | children can run in parallel | independent parts on separate CPU cores |
-| a failed subgoal fails its `tw.solve` call | the parent tries another method: backtracking over methods, not over steps |
+| a failed subgoal fails its `tool.solve` call | the parent tries another method: backtracking over methods, not over steps |
 
 **Where the local checks come from**, in order of strength: an engine's proof; a second derivation by another
 route that must agree; a twin of the subgoal (other numbers, same method); declared bounds and units on the goal
@@ -97,7 +97,7 @@ route that must agree; a twin of the subgoal (other numbers, same method); decla
 
 ## 3. Training it
 
-Choosing a method for a goal is a call like any other (`tw.split goal=$g method=$m`, with the methods on the
+Choosing a method for a goal is a call like any other (`tool.split goal=$g method=$m`, with the methods on the
 menu that fit the goal's kind), so the same pipeline trains it. The decompositions come from four sources:
 
 | Source | Gives | Effort |
@@ -128,7 +128,7 @@ on some domains and test it on another.
 
 ## 5. What the child gets: choosing its initial working memory
 
-`tw.solve` isolates a subgoal in a child machine. The decision that matters most is what the child starts
+`tool.solve` isolates a subgoal in a child machine. The decision that matters most is what the child starts
 with. Too little: the wire it needs is missing and the subgoal fails. Too much: the menu grows (the cost per
 step grows with the square of the wires, E1e) and distracting wires get chosen. The child's working memory is
 filled by three mechanisms, from the safest:
@@ -136,7 +136,7 @@ filled by three mechanisms, from the safest:
 | Mechanism | How | Learned? |
 | --- | --- | --- |
 | **Declared** | the method says what each step receives (the roles of a `k.procedures` method, the `in=` wires of a `goal.goal`); the subgoal's input wires and what is in force are always passed | no |
-| **Pulled when needed** | the child starts small and can ask its parent: `tw.parent-find`, a bounded lookup in the parent's working memory, like `tw.ctx-find` against CTXT; each pull is a step in the child's trace | only when to ask |
+| **Pulled when needed** | the child starts small and can ask its parent: `tool.parent-find`, a bounded lookup in the parent's working memory, like `tool.ctx-find` against CTXT; each pull is a step in the child's trace | only when to ask |
 | **Selected** | the candidates are the parent's wires; a ranker chooses which to pass, with the same mechanism that ranks calls (features of the wire and of the subgoal) | yes |
 
 **The labels for selection come from traces, symbolically.** When a child solves a subgoal and its checks
@@ -162,10 +162,10 @@ families.
 | # | Step | Size |
 | --- | --- | --- |
 | 1 | Make the machine nestable: a child `VM` built from a subgoal's input wires, with its own trace and budget, returning one result wire with its proof | small: `VM.load`, `VM.fork` and promotion already do most of it |
-| 2 | `goal.*` wires; `tw.split` over the library's planner with two methods written in `k.procedures` form (a sequence, parts then a combination); `tw.solve` in the micro-world | small |
+| 2 | `goal.*` wires; `tool.split` over the library's planner with two methods written in `k.procedures` form (a sequence, parts then a combination); `tool.solve` in the micro-world | small |
 | 3 | Generate long problems (8 to 16 steps) by composing families, with the decomposition known; compare flat and decomposed, with and without local checks | the experiment that tests section 1 |
 | 4 | Method choice learned from composed problems; test on held-out compositions | after 3 |
-| 5 | Context selection for the child (section 5): `tw.parent-find`, support sets as labels, the four-way comparison | after 3 |
+| 5 | Context selection for the child (section 5): `tool.parent-find`, support sets as labels, the four-way comparison | after 3 |
 | 6 | Decompositions from Break and MuSiQue; methods from trace compression | after 4 |
 
 Step 3 decides how much of section 1 survives contact with a real model: whether local checks on these

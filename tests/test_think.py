@@ -29,27 +29,27 @@ def run(calls, ctxt=None):
 
 class Checks(unittest.TestCase):
     def test_each_check_names_what_is_wrong(self):
-        good = run([('tw.mul', {'a': 'q1', 'b': 'q2'}), ('tw.halt', {'answer': 'r1'})])
+        good = run([('tool.mul', {'a': 'q1', 'b': 'q2'}), ('tool.halt', {'answer': 'r1'})])
         self.assertEqual([c(good) for c in twires.CHECKS], [None] * len(twires.CHECKS))
-        self.assertEqual(checks.units_agree(run([('tw.sub', {'a': 'q2', 'b': 'q1'}), ('tw.halt', {'answer': 'r1'})])), 'tw.sub of pencils and boxes')
-        self.assertEqual(checks.count_is_whole(run([('tw.sub', {'a': 'q1', 'b': 'q2'}), ('tw.halt', {'answer': 'r1'})])), 'a negative count')
-        self.assertEqual(checks.count_is_whole(run([('tw.div', {'a': 'q2', 'b': 'q1'}), ('tw.halt', {'answer': 'r1'})])), 'a count that is not whole')
-        self.assertEqual(checks.answer_unit_fits(run([('tw.add', {'a': 'q1', 'b': 'q1'}), ('tw.halt', {'answer': 'r1'})])),
+        self.assertEqual(checks.units_agree(run([('tool.sub', {'a': 'q2', 'b': 'q1'}), ('tool.halt', {'answer': 'r1'})])), 'tool.sub of pencils and boxes')
+        self.assertEqual(checks.count_is_whole(run([('tool.sub', {'a': 'q1', 'b': 'q2'}), ('tool.halt', {'answer': 'r1'})])), 'a negative count')
+        self.assertEqual(checks.count_is_whole(run([('tool.div', {'a': 'q2', 'b': 'q1'}), ('tool.halt', {'answer': 'r1'})])), 'a count that is not whole')
+        self.assertEqual(checks.answer_unit_fits(run([('tool.add', {'a': 'q1', 'b': 'q1'}), ('tool.halt', {'answer': 'r1'})])),
                          'the answer counts boxes, the question asks for pencils')
-        self.assertEqual(checks.answer_is_computed_or_found(run([('tw.halt', {'answer': 'q2'})])), 'the answer is a number of the text')
+        self.assertEqual(checks.answer_is_computed_or_found(run([('tool.halt', {'answer': 'q2'})])), 'the answer is a number of the text')
 
     def test_decide_votes_among_runs_that_pass_and_respects_what_is_in_force(self):
-        right = think.Run(run([('tw.mul', {'a': 'q1', 'b': 'q2'}), ('tw.halt', {'answer': 'r1'})]), -0.7)
-        wrong = think.Run(run([('tw.sub', {'a': 'q2', 'b': 'q1'}), ('tw.halt', {'answer': 'r1'})]), -0.1)
+        right = think.Run(run([('tool.mul', {'a': 'q1', 'b': 'q2'}), ('tool.halt', {'answer': 'r1'})]), -0.7)
+        wrong = think.Run(run([('tool.sub', {'a': 'q2', 'b': 'q1'}), ('tool.halt', {'answer': 'r1'})]), -0.1)
         d = think.decide([wrong, right])
         self.assertEqual(d.answer, 104)                                  # the likelier run mixed units and is out
-        self.assertEqual(wrong.reasons, ['tw.sub of pencils and boxes'])
+        self.assertEqual(wrong.reasons, ['tool.sub of pencils and boxes'])
         self.assertAlmostEqual(d.support, 0.354, places=2)
         self.assertIsNone(think.decide([wrong, right], min_support=0.5).answer)      # too little support: abstain
         # a limit stated earlier in the session is in force for this problem
         session = {}
         VM(ctxt=session, name='t1').remember('@c1 vm.bound unit="pencils" maximum=100')
-        limited = think.Run(run([('tw.mul', {'a': 'q1', 'b': 'q2'}), ('tw.halt', {'answer': 'r1'})], session), -0.7)
+        limited = think.Run(run([('tool.mul', {'a': 'q1', 'b': 'q2'}), ('tool.halt', {'answer': 'r1'})], session), -0.7)
         d = think.decide([limited])
         self.assertIsNone(d.answer)
         self.assertEqual(limited.reasons, ['above the limit of 100 in force'])

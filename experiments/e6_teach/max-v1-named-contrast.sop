@@ -2,16 +2,16 @@
 # contrast @max.named is trained on here, and M0 cannot learn it; the run stops at the evaluation gate.
 #   python3 -m wirevm.teach run experiments/e6_teach/max-v1-named-contrast.sop --curve-seeds --no-bench \
 #       --report experiments/e6_teach/results/max-v1-stopped.json
-# The answer of a tw.max problem is always one of the text's numbers, so the shortcut to rule out is "halt on
+# The answer of a tool.max problem is always one of the text's numbers, so the shortcut to rule out is "halt on
 # the first (or second) number". The twins draw both numbers again, and flip= makes the first twin's larger
 # number the other one, so no single number gives all their answers.
-@max teach.spec twire="tw.max" plugin="wirevm.tools.maximum" max_ops=2 twins=3 contrast=0.4 distractor=0.3
+@max teach.spec twire="tool.max" plugin="wirevm.tools.maximum" max_ops=2 twins=3 contrast=0.4 distractor=0.3
 
 @max.w.A teach.words of=$max slot="A" from=NAMES test="Ivy Zoe"
 @max.w.B teach.words of=$max slot="B" from=NAMES test="Ivy Zoe"
 @max.w.things teach.words of=$max slot="things" from=ITEMS test="shells beads pebbles"
 
-# ---- problems that need tw.max -------------------------------------------------------------------------------
+# ---- problems that need tool.max -------------------------------------------------------------------------------
 # "Ana has 17 apples. Ben has 23 apples. How many apples does the one with more have?"
 @max.more teach.template of=$max use=true split=train numbers="x=2..60 y=2..60" require="x != y" flip="x > y" answer="max(x, y)"
 @max.more.1 teach.sentence of=$max.more text="{A} has {x} {things}."
@@ -36,7 +36,7 @@
 @max.coll.2 teach.sentence of=$max.coll text="{B} collects {y} {things}."
 @max.coll.q teach.sentence of=$max.coll text="How many {things} are in the bigger collection?"
 
-# ---- contrast: alike, and tw.max must not be used -------------------------------------------------------------
+# ---- contrast: alike, and tool.max must not be used -------------------------------------------------------------
 # How many more: a subtraction (the first named has more).
 @max.diff teach.template of=$max use=false split=train numbers="x=10..60 y=2..50" require="x > y" answer="x - y"
 @max.diff.1 teach.sentence of=$max.diff text="{A} has {x} {things}."

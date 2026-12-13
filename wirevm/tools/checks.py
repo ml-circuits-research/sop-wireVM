@@ -1,6 +1,6 @@
 """Checks: tools that judge a finished run without an answer key, and what a wire in force demands.
 
-A check takes the machine after tw.halt and returns the reason the run is wrong, or None. The thinking loop
+A check takes the machine after tool.halt and returns the reason the run is wrong, or None. The thinking loop
 (wirevm/think.py) only calls them and counts votes; what makes an answer implausible is said here.
 """
 from ..twires import TWIRES, register_check, register_in_force
@@ -16,7 +16,7 @@ def _unit(vm, wire_id, memo):
     by = w.get('by')
     if unit is None and by:
         call = next(c for c in vm.trace if c.id == by)
-        if call.type in ('tw.add', 'tw.sub'):
+        if call.type in ('tool.add', 'tool.sub'):
             a, b = _unit(vm, call.get('a'), memo), _unit(vm, call.get('b'), memo)
             unit = a if a and a == b else None
     memo[wire_id] = unit.lower() if unit else None
@@ -26,7 +26,7 @@ def _unit(vm, wire_id, memo):
 def units_agree(vm):
     memo = {}
     for c in vm.trace:
-        if c.type in ('tw.add', 'tw.sub'):
+        if c.type in ('tool.add', 'tool.sub'):
             a, b = _unit(vm, c.get('a'), memo), _unit(vm, c.get('b'), memo)
             if a and b and a != b:
                 return f'{c.type} of {a} and {b}'
@@ -70,7 +70,7 @@ def answer_is_computed_or_found(vm):
 def lookups_used(vm):
     used = {ref for c in vm.trace for _, ref in c.refs()}
     for c in vm.trace:
-        if TWIRES[c.type].tier >= 1 and not TWIRES[c.type].pure and c.type != 'tw.halt':
+        if TWIRES[c.type].tier >= 1 and not TWIRES[c.type].pure and c.type != 'tool.halt':
             brought = [i for i, via in vm.origin.items() if via == c.id]
             if brought and not any(i in used for i in brought):
                 return f'{c.type} brought nothing that was used'

@@ -4,8 +4,8 @@ The first versions keep WMem append-only and let the run time promote wires into
 the model learns to reason before it learns to manage memory (docs/specs/DS/DS01-machine.md). These two TWires are
 for the later experiment in which WMem has a small capacity:
 
-  @t1 tw.drop wire=$w4        take a wire out of WMem
-  @t2 tw.save wire=$r1        copy a wire of WMem into CTXT
+  @t1 tool.drop wire=$w4        take a wire out of WMem
+  @t2 tool.save wire=$r1        copy a wire of WMem into CTXT
 """
 from ..twires import register
 
@@ -22,5 +22,5 @@ def _save(vm, call):
     return []
 
 
-register('tw.drop', None, _drop, tier=3)
-register('tw.save', None, _save, tier=3)
+register('tool.drop', None, _drop, tier=3)
+register('tool.save', None, _save, tier=3)

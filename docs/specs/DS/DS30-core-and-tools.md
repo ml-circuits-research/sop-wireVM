@@ -29,13 +29,13 @@ what still departs from them.
 | --- | --- | --- | --- |
 | **Core** | `wirevm/vm.py` | the three memories, loading, the menu of calls the contracts allow, executing a call, forks, provenance, promotion to CTXT | management of the machine |
 | | `wirevm/twires.py` | the registry: TWires, loaders, checks, kinds of parameters; contracts checked against the schema | management of the machine |
-| | `wirevm/schema.py`, `wirevm/sop.py`, `wirevm/kb.py` | contracts read from `tw.param` wires; reading and writing wires; the KB interface and stores | management of the machine |
+| | `wirevm/schema.py`, `wirevm/sop.py`, `wirevm/kb.py` | contracts read from `tool.param` wires; reading and writing wires; the KB interface and stores | management of the machine |
 | | `wirevm/think.py` | variants on forks, the vote, abstention, consolidation; it calls the registered checks and knows none | backtracking |
 | | `wirevm/policy.py` | the model: encoding the candidates, scoring, training, the model file | querying the model |
 | | `wirevm/search.py` | finding the calls of a solved problem (training side): generic over the registered TWires | self-learning, not solving |
 | | `wirevm/reading.py` | carries texts to soplang-nlu and keeps the circuits that come back | carries; does not analyse |
-| **Tools** | `wirevm/tools/core.py` | `tw.add`, `tw.sub`, `tw.mul`, `tw.div`, `tw.halt`, `tw.kb-find`, `tw.ctx-find` | TWires: the model calls them |
-| | `wirevm/tools/percent.py`, `remainder.py`, `maximum.py`, `memory.py`, `engine.py` | more TWires: percent, remainder, maximum, `tw.drop` and `tw.save`, an engine behind `tw.deduce` | TWires |
+| **Tools** | `wirevm/tools/core.py` | `tool.add`, `tool.sub`, `tool.mul`, `tool.div`, `tool.halt`, `tool.kb-find`, `tool.ctx-find` | TWires: the model calls them |
+| | `wirevm/tools/percent.py`, `remainder.py`, `maximum.py`, `memory.py`, `engine.py` | more TWires: percent, remainder, maximum, `tool.drop` and `tool.save`, an engine behind `tool.deduce` | TWires |
 | | `wirevm/tools/perceive.py` | a loader: a `vm.num` wire for every number a nominal states; the parameter kind `nominal` | perception: run by the machine on every circuit, decides nothing |
 | | `wirevm/tools/checks.py` | checks of a finished run without an answer key (units agree, a count is whole, the answer fits the question's unit, …); what a `vm.bound` in force demands | judgement of a run: called by thinking |
 | **Knowledge** | `schemas/wirevm.sop`, `schemas/tools/` | the contracts of the TWires | wires |
@@ -47,7 +47,7 @@ Three kinds of tool, one registry (`wirevm/twires.py`):
 
 | Kind | Registered by | Called by | Example |
 | --- | --- | --- | --- |
-| TWire | `register(name, …)` with a contract in a schema | the model, one call per step | `tw.mul`, `tw.deduce` |
+| TWire | `register(name, …)` with a contract in a schema | the model, one call per step | `tool.mul`, `tool.deduce` |
 | loader | `register_loader(fn)` | the machine, when a circuit is loaded | numbers of nominals |
 | check | `register_check(fn)`, `register_in_force(type, fn)` | thinking, on every finished run | `units_agree`, a bound in force |
 
@@ -94,8 +94,8 @@ Every experiment was run again on circuits read by soplang-nlu (`spacy-direct`),
 | E4, rules never seen in training (sibling, uncle), by the engine | 100% | 100% |
 | E4, arithmetic beside the engine | 100.0% / 99.6% | 99.6% / 99.6% |
 | E5, thinking over the first choice, imperfect models | 2 to 7 points | 2 to 8 points |
-| E6, a new TWire at 20 to 50 problems, other numbers and words | 93% to 100% | 95% to 100% |
-| E6, a wording never trained on, after fine-tuning (tw.rem / tw.max) | 74.4% / 0% | 0% / 0% |
+| E6, a new TWire at 20 to 50 problems, other numbers and words | 93% to 100% | 92% to 100% |
+| E6, a wording never trained on, after fine-tuning (tool.rem / tool.max) | 74.4% / 0% | 0% / 11.1% |
 | G1 on GSM8K: valid circuits; problems with every digit operand lifted | 100%; 99.7% (a reader of our own that put each sentence's words in one nominal) | 7,471 of 7,473; 93.4% |
 
 Two readings of this table. The learning loop does not depend on circuits made to suit it: with a real parse,
@@ -121,5 +121,5 @@ Both were hidden by circuits written next to the templates.
 | Where | What | Why it stays for now | What replaces it |
 | --- | --- | --- | --- |
 | `wirevm/policy.py`, the encoder of M0 | the features name keys of the syntax schema (`subject`, `complement`, `verb`, `marker`), the question's "how many", and number relations (larger, divides) | M0 is the measured baseline; its encoder is its hand-made part. A change of encoder is a change of model, to be measured, not an edit | a schema-agnostic encoder: features by walking references from a candidate's wires, key names taken from the data, relations between numbers offered by tools. It is the first part of the model experiment (D10) |
-| `wirevm/tools/checks.py`, `perceive.py` | they read wires of the syntax schema | allowed: they are tools; they would be rewritten over meaning wires (`m.ask`, `m.fact`) once those exist | [Meaning in memory](DS28-meaning.md) |
-| the parameter kinds `num`, `fact`, `wire` | defined in the registry, not in a schema | they are the typing of contracts, not solving | could become `tw.kind` wires |
+| `wirevm/tools/checks.py`, `perceive.py` | they read wires of the syntax schema | allowed: they are tools; they would be rewritten over meaning wires (`meaning.ask`, `meaning.fact`) once those exist | [Meaning in memory](DS28-meaning.md) |
+| the parameter kinds `num`, `fact`, `wire` | defined in the registry, not in a schema | they are the typing of contracts, not solving | could become `tool.kind` wires |

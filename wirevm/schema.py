@@ -2,10 +2,10 @@
 
 A parameter of a TWire is declared twice in a schema, in two wires:
 
-    @tw.mul.a core.slot of=tw.mul key=a kind=ref required=true                    the key holds a reference
-    @tw.mul.a.accepts tw.param twire="tw.mul" key="a" position=1 accepts=num      the referred wire carries a number
+    @tool.mul.a core.slot of=tool.mul key=a kind=ref required=true                    the key holds a reference
+    @tool.mul.a.accepts tool.param twire="tool.mul" key="a" position=1 accepts=num      the referred wire carries a number
 
-load() returns, for every TWire, its parameters in order: {'tw.mul': [('a', 'num'), ('b', 'num')], ...}.
+load() returns, for every TWire, its parameters in order: {'tool.mul': [('a', 'num'), ('b', 'num')], ...}.
 The registry (twires.register) takes a TWire's parameters from here, and the machine builds the calls it offers
 from them (VM.candidates). schemas/wirevm.sop is read at import; more files are added with add_file().
 """
@@ -21,7 +21,7 @@ PARAMS = {}
 def add_text(text):
     found = {}
     for w in parse(text):
-        if w.type != 'tw.param':
+        if w.type != 'tool.param':
             continue
         accepts = w.get('accepts')
         if accepts not in KINDS:

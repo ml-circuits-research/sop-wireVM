@@ -39,9 +39,9 @@ combination of wires; the model gives every call a score; the best one is execut
 
 | Step | Valid calls | The model's choice | Probability |
 | --- | ---: | --- | ---: |
-| 1 | 31 | `tw.mul a=$q1 b=$q2` (8 shelves, 13 stickers) → 104 | 99.2% |
-| 2 | 50 | `tw.sub a=$r1 b=$q3` (104, 56 stickers) → 48 | 99.5% |
-| 3 | 75 | `tw.halt answer=$r2` | 99.9% |
+| 1 | 31 | `tool.mul a=$q1 b=$q2` (8 shelves, 13 stickers) → 104 | 99.2% |
+| 2 | 50 | `tool.sub a=$r1 b=$q3` (104, 56 stickers) → 48 | 99.5% |
+| 3 | 75 | `tool.halt answer=$r2` | 99.9% |
 
 The 31 calls of step 1 are 3 additions, 6 subtractions, 3 multiplications, 6 divisions, 3 halts and 10 lookups
 (one per nominal of the circuit). The list grows with the wires (31, 50, 75). With hundreds of TWires the choice should be made in two stages,
@@ -51,9 +51,9 @@ not built.
 A value that is not a wire cannot be a parameter. A constant, a relation or a fact that the text does not hold
 is brought first, by a lookup or an engine.
 
-Which TWires the model may use is a setting, not code: `Featurizer(ops=…, extra=('tw.deduce',), facts=True)`
+Which TWires the model may use is a setting, not code: `Featurizer(ops=…, extra=('tool.deduce',), facts=True)`
 takes any registered TWire with two number parameters (`ops`) or with one parameter that refers to a nominal
-(`extra`), and lets `tw.halt` answer with a fact.
+(`extra`), and lets `tool.halt` answer with a fact.
 
 ## M0: the baseline that exists
 
@@ -82,8 +82,8 @@ What this shows and what it does not:
   | New family | 0 examples | 2 | 5 | 10 | 20 |
   | --- | ---: | ---: | ---: | ---: | ---: |
   | `add_div` | 0% / 0% | 11% / 11% | 100% / 100% | 100% / 100% | 100% / 100% |
-  | `two_mul_add` | 0% / 0% | 32% / 37% | 100% / 100% | 100% / 100% | 100% / 100% |
-  | `sub_mul` | 0% / 0% | 11% / 14% | 72% / 71% | 89% / 96% | 100% / 100% |
+  | `two_mul_add` | 0% / 0% | 32% / 30% | 96% / 100% | 100% / 100% | 100% / 100% |
+  | `sub_mul` | 0% / 0% | 14% / 14% | 67% / 71% | 89% / 100% | 100% / 100% |
 
   Discovery does not have this limit: the search finds the trace of a new combination as soon as a problem of
   that kind comes with a solution. What is missing at zero examples is only the model's first choice. Where

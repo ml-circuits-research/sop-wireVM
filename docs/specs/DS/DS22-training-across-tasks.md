@@ -35,17 +35,17 @@ per problem: the DGX Spark's 20 CPU cores do discovery while its GPU trains.
 
 | Kind of task | What a solution gives | TWires | How discovery works | Exact check | State |
 | --- | --- | --- | --- | --- | --- |
-| Arithmetic word problems | steps (GSM8K) or operation programs (MathQA) | arithmetic, `tw.kb-find` | align each step's values with wires; fingerprints and twins for the rest | answer; twins | built; E1, E2 |
-| Numbers in tables and text | reasoning programs (FinQA) | `tw.table-cell` (to build), arithmetic | each program argument is a cell or a number of the text: alignment | answer | proposed |
-| Questions over a KB, several hops | programs (KQA Pro's KoPL), SPARQL | `tw.kb-find`, `tw.kb-follow`, count, compare (to build) | translate each program function into a TWire call: no search | execute against the KB | proposed |
+| Arithmetic word problems | steps (GSM8K) or operation programs (MathQA) | arithmetic, `tool.kb-find` | align each step's values with wires; fingerprints and twins for the rest | answer; twins | built; E1, E2 |
+| Numbers in tables and text | reasoning programs (FinQA) | `tool.table-cell` (to build), arithmetic | each program argument is a cell or a number of the text: alignment | answer | proposed |
+| Questions over a KB, several hops | programs (KQA Pro's KoPL), SPARQL | `tool.kb-find`, `tool.kb-follow`, count, compare (to build) | translate each program function into a TWire call: no search | execute against the KB | proposed |
 | Questions over a scene | functional programs over a scene graph (CLEVR) | the scene graph as KB wires; filter, relate, count, compare | translate the program | execute against the scene graph | proposed; a pure sandbox for composition |
 | Decomposing a question | QDMR steps (Break) | the decomposition as subgoal wires | align each step with an operation | the decomposition's answers, where the source has them | proposed |
-| Multi-hop over text | sub-questions and supporting paragraphs (MuSiQue, HotpotQA) | `tw.ctx-find` over paragraphs, sub-question subgoals | supporting facts fix which statements a lookup must bring | each sub-answer and the final answer | proposed |
-| Rule reasoning | proofs (ProofWriter), rule chains (CLUTRR) | `tw.deduce` over an engine | try the engine call; the proof must use the stated premises | answer and proof | built for one rule set; E4 |
-| Explanations | entailment trees (EntailmentBank) | `tw.deduce`, premises as wires | the tree fixes premises and intermediate conclusions | the tree | proposed |
-| Order of events | relations between events (MATRES) | `tw.events`, `ev.before` | not a trace: labels for the reading rules that write `ev.before` | agreement with the labels | proposed |
-| Summaries by level | human summaries per paragraph, chapter, book (BookSum) | `tw.summarize` | align each reference sentence with the events and sentences it rests on, by overlap | coverage of the aligned wires | proposed |
-| Writing to a structure | documents of the wanted kind, read backwards | `tw.compose`, `tw.realize` | search over selection, grouping, order choices that reproduce the document's plan | structure, grounding, length | proposed ([Narratives](DS20-narratives-and-documents.md#8-writing-a-book-or-an-article-granular-disciplined-trainable)) |
+| Multi-hop over text | sub-questions and supporting paragraphs (MuSiQue, HotpotQA) | `tool.ctx-find` over paragraphs, sub-question subgoals | supporting facts fix which statements a lookup must bring | each sub-answer and the final answer | proposed |
+| Rule reasoning | proofs (ProofWriter), rule chains (CLUTRR) | `tool.deduce` over an engine | try the engine call; the proof must use the stated premises | answer and proof | built for one rule set; E4 |
+| Explanations | entailment trees (EntailmentBank) | `tool.deduce`, premises as wires | the tree fixes premises and intermediate conclusions | the tree | proposed |
+| Order of events | relations between events (MATRES) | `tool.events`, `event.before` | not a trace: labels for the reading rules that write `event.before` | agreement with the labels | proposed |
+| Summaries by level | human summaries per paragraph, chapter, book (BookSum) | `tool.summarize` | align each reference sentence with the events and sentences it rests on, by overlap | coverage of the aligned wires | proposed |
+| Writing to a structure | documents of the wanted kind, read backwards | `tool.compose`, `tool.realize` | search over selection, grouping, order choices that reproduce the document's plan | structure, grounding, length | proposed ([Narratives](DS20-narratives-and-documents.md#8-writing-a-book-or-an-article-granular-disciplined-trainable)) |
 | Judging steps | step-level correct / incorrect labels (PRM800K) | none: they train checks | not traces: examples for a step verifier used by thinking | agreement with the labels | proposed |
 
 For a new kind of task the work is always the same three things: the TWires it needs (contracts in the schema),

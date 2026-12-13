@@ -24,7 +24,7 @@ class Engine(unittest.TestCase):
     def setUpClass(cls):
         from wirevm.tools.engine import SopworldEngine, register_engine
         cls.engine = SopworldEngine(SOPWORLD, os.path.join(ROOT, 'worlds/kin/rules.sop'), [os.path.join(ROOT, 'worlds/kin/words.sop')])
-        register_engine('tw.deduce', cls.engine)
+        register_engine('tool.deduce', cls.engine)
 
     @classmethod
     def tearDownClass(cls):
@@ -33,19 +33,19 @@ class Engine(unittest.TestCase):
     def test_one_call_reads_the_sentences_and_reasons_and_keeps_the_proof(self):
         vm = VM()
         vm.load(FACT1.replace('@w', '@a').replace('$w', '$a') + '\n' + ASK)
-        made = vm.step(vm.call('tw.deduce', about='w10'))
+        made = vm.step(vm.call('tool.deduce', about='w10'))
         self.assertEqual([str(vm.wmem[i]) for i in made],
                          ['@d1 kin.grandparent who="Ana" of="Mia"', '@d2 kin.parent who="Dan" of="Mia"'])
         proof = vm.proof['d1']
         self.assertEqual(proof['via'], 'grand')
         self.assertEqual([p['via'] for p in proof['from']], ['read', 'read'])            # each parent fact was read from the syntax wires
-        vm.step(vm.call('tw.halt', answer='d1'))
+        vm.step(vm.call('tool.halt', answer='d1'))
         self.assertEqual(vm.answer, 'kin.grandparent who="Ana" of="Mia"')
         self.assertIsNone(checks.fact_fits_question(vm))
         bad = VM()
         bad.load(FACT1.replace('@w', '@a').replace('$w', '$a') + '\n' + ASK)
-        bad.step(bad.call('tw.deduce', about='w10'))
-        bad.step(bad.call('tw.halt', answer='d2'))
+        bad.step(bad.call('tool.deduce', about='w10'))
+        bad.step(bad.call('tool.halt', answer='d2'))
         self.assertEqual(checks.fact_fits_question(bad), 'the fact is not of the kind the question asks for')
 
     def test_the_proposed_contracts_load_in_sopworld(self):
@@ -62,9 +62,9 @@ class Engine(unittest.TestCase):
         VM(ctxt=session, name='t1').remember(FACT1)                     # turn 1 only states something
         vm = VM(ctxt=session, name='t2')
         vm.load(ASK)                                                     # turn 2 asks; one parent fact is missing here
-        self.assertEqual(vm.fork().step(vm.call('tw.deduce', about='w10')), ['d1'])     # alone: only Dan is the father of Mia
-        calls = search.find_calls(vm, 'kin.grandparent who="Ana" of="Mia"', ['tw.ctx-find', 'tw.deduce'], 2)
-        self.assertEqual([c[0] for c in calls], ['tw.ctx-find', 'tw.deduce', 'tw.halt'])
+        self.assertEqual(vm.fork().step(vm.call('tool.deduce', about='w10')), ['d1'])     # alone: only Dan is the father of Mia
+        calls = search.find_calls(vm, 'kin.grandparent who="Ana" of="Mia"', ['tool.ctx-find', 'tool.deduce'], 2)
+        self.assertEqual([c[0] for c in calls], ['tool.ctx-find', 'tool.deduce', 'tool.halt'])
         for name, params in calls:
             vm.step(vm.call(name, **params))
         self.assertEqual(vm.answer, 'kin.grandparent who="Ana" of="Mia"')

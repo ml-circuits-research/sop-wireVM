@@ -4,7 +4,8 @@ them all and writes one JSON report.
     generate   spec -> data.json            problems of every split, with twins
     discover   data.json -> data.json       verified traces; discover.json says what was dropped and why
     check      data.json -> gates.json      the data-quality gates; a failure stops here
-    base       -> base.npz                  the existing model (trained once per seed, reused)
+    base       -> base-seed<n>-<key>.npz    the existing model (trained once per seed, reader, circuits and
+                                            TWire set; reused only while all of these are the same)
     finetune   base.npz, data.json -> model.npz
     evaluate   model.npz -> evaluate.json   closed loop, before and after; the evaluation gates
     curve      -> curve.json                solved share against the number of new examples, with ablations
@@ -86,8 +87,22 @@ def check(work):
     return gates, info
 
 
+def base_key(seed):
+    """What the base model depends on: the seed, the reader, the circuits of its training problems, and the
+    TWires it knows. A base model trained under another key is trained again, never reused."""
+    import hashlib
+    from .. import reading
+    from ..twires import TWIRES
+    old, _ = T.old_problems(seed)
+    h = hashlib.sha256()
+    for part in [reading.reader_name(), ' '.join(sorted(TWIRES))] + [p['sop'] or '' for p in old]:
+        h.update(part.encode() + b'\0')
+    return h.hexdigest()[:16]
+
+
 def base(work, seed):
-    path = _path(work, f'base-seed{seed}.npz')
+    """The existing model, trained once per key (base_key) and reused."""
+    path = _path(work, f'base-seed{seed}-{base_key(seed)}.npz')
     if not os.path.exists(path):
         os.makedirs(work, exist_ok=True)
         T.base(seed, path)

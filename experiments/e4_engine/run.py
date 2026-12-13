@@ -3,7 +3,7 @@
 
 The micro-world gets a second kind of problem, family relations ("Ana is the mother of Dan. Dan is the father
 of Mia. Who is the grandparent of Mia?"). Nothing about families is in the model or in the machine: the rules
-are SOP Lang wires (worlds/kin/rules.sop) run by sopworld behind the TWire tw.deduce. The rules read the
+are SOP Lang wires (worlds/kin/rules.sop) run by sopworld behind the TWire tool.deduce. The rules read the
 syntax wires themselves, so the same engine call translates the sentences into facts and reasons over them.
 
 Trained on the 13 arithmetic families and on grandparent questions only. Tested on unseen problems of all of
@@ -41,7 +41,7 @@ def main():
     ap.add_argument('--out')
     args = ap.parse_args()
     engine = SopworldEngine(args.sopworld, os.path.join(ROOT, 'worlds/kin/rules.sop'), [os.path.join(ROOT, 'worlds/kin/words.sop')])
-    register_engine('tw.deduce', engine)
+    register_engine('tool.deduce', engine)
     rng = random.Random(args.seed)
     t0 = time.time()
     train_set = toy.dataset(700, args.seed, toy.FAMILIES + ['kin_grand'])
@@ -49,12 +49,12 @@ def main():
     seen = {p['text'] for p in train_set}
     test_set = [p for p in test_set if p['text'] not in seen]
 
-    policy = Policy(Featurizer(extra=('tw.deduce',), facts=True), args.seed)
+    policy = Policy(Featurizer(extra=('tool.deduce',), facts=True), args.seed)
     examples, found, kin = [], 0, 0
     for p in train_set:
         if p['family'] in toy.LOGIC:                      # discovery through the engine: try, and check the answer
             kin += 1
-            calls = search.find_calls(R.machine(p), p['answer'], ['tw.deduce'], 2, from_question=not args.text_order)
+            calls = search.find_calls(R.machine(p), p['answer'], ['tool.deduce'], 2, from_question=not args.text_order)
             if calls is None:
                 continue
             found += 1

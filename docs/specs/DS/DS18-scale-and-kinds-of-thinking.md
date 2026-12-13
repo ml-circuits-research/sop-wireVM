@@ -47,13 +47,13 @@ A proposal for this machine, as families of TWires (each family has many members
 
 | Kind of reasoning | TWire family | State here |
 | --- | --- | --- |
-| recall | `tw.kb-find`, `tw.ctx-find`, `tw.kb-follow` | first two built |
-| compute | arithmetic, then units, rates, percent | built (core and `tw.pct`) |
-| deduce | `tw.deduce` over a rule engine | built (sopworld) |
-| solve constraints | `tw.solve` over Z3 or a linear solver | not built |
+| recall | `tool.kb-find`, `tool.ctx-find`, `tool.kb-follow` | first two built |
+| compute | arithmetic, then units, rates, percent | built (core and `tool.pct`) |
+| deduce | `tool.deduce` over a rule engine | built (sopworld) |
+| solve constraints | `tool.solve` over Z3 or a linear solver | not built |
 | abduce | an engine's abduction: hypotheses that would explain a fact, marked as hypotheses | not built |
 | induce | rules proposed from many solved traces, reviewed, then added to an engine | not built |
-| compare, check | `tw.cmp`; the checks of thinking | checks built |
+| compare, check | `tool.cmp`; the checks of thinking | checks built |
 | decompose | a subgoal wire; a sub-run of the machine for it | not built |
 | analogy | find a solved problem in CTXT or in a store of traces with a similar circuit, reuse its trace shape | not built |
 | backtrack, verify | thinking: variants, checks, vote, abstention | built |
@@ -88,7 +88,7 @@ With these, the cost of a step grows with the size of the stage being chosen, no
 
 ## 4. One strong tool over an engine that reasons step by step
 
-It is feasible, and the machine already has a small instance: `tw.deduce` over sopworld reads the sentences with
+It is feasible, and the machine already has a small instance: `tool.deduce` over sopworld reads the sentences with
 rules, chains rules, and returns facts with their proofs (E4). A proof is the step-by-step trace of the
 engine's reasoning, kept as data ([Engines](DS09-engines.md)).
 
@@ -109,9 +109,9 @@ KB. A design that follows from this:
 
 | TWire | Engine | Gives back |
 | --- | --- | --- |
-| `tw.deduce about=$w` | sopworld or Prolog | derived facts with proofs (built for sopworld) |
-| `tw.solve about=$w` | Z3 | the values that satisfy the stated constraints, or that none do and which constraints clash |
-| `tw.split goal=$w method=$m` ([DS24](DS24-decomposition.md)) | a planner | a sequence of actions with its preconditions |
+| `tool.deduce about=$w` | sopworld or Prolog | derived facts with proofs (built for sopworld) |
+| `tool.solve about=$w` | Z3 | the values that satisfy the stated constraints, or that none do and which constraints clash |
+| `tool.split goal=$w method=$m` ([DS24](DS24-decomposition.md)) | a planner | a sequence of actions with its preconditions |
 
 Each needs: reading rules from syntax (or semantic) wires into its language, a time budget, at most k results,
 and its proof or model kept as wires. The hard part, measured nowhere yet, is the reading rules on real text.

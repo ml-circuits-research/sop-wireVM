@@ -25,7 +25,7 @@ The fast path is the trained model's intuition. The slow path is for when intuit
 
 ```text
 explore       at every step the few most likely calls are tried on copies of the machine (a beam);
-              every copy that reaches tw.halt is a finished run with a probability
+              every copy that reaches tool.halt is a finished run with a probability
 check         each finished run is judged by checks that need no answer key
 decide        the runs that pass vote for their answers with their probabilities; the best answer wins;
               its support = (probability of passing runs with that answer) / (probability of all finished runs);
@@ -101,7 +101,7 @@ not for a new kind.
 2. **Consolidate only what a real check confirmed.** For facts, the question check and the engine's proof.
    For numbers, a twin, a worked step, or a constraint that pins the answer. Not support alone.
 3. **For a new kind of problem, a few solved examples beat any amount of thinking.** The same three families
-   went from 0% to between 71% and 100% with five examples, and to 100% with twenty (E1b,
+   went from 0% to between 67% and 100% with five examples, and to 100% with twenty (E1b,
    [experiments](../../../experiments/README.md#e1b-how-many-examples-a-new-combination-needs)).
 4. **Stronger checks are the lever.** The next ones to build: units carried through multiplication and
    division (rates: "13 stickers in each shelf"), a second derivation that must agree, and constraints

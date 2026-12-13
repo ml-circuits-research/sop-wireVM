@@ -38,18 +38,18 @@ class Machine(unittest.TestCase):
         vm.load(CLIPS)
         self.assertEqual([w.get('value') for w in vm.numbers()], ['48'])
         self.assertEqual(vm.wmem['q1'].get('unit'), 'clips')
-        self.assertEqual(vm.step(vm.call('tw.kb-find', about='w6')), ['k.half'])
-        self.assertEqual(vm.step(vm.call('tw.mul', a='q1', b='k.half')), ['r1'])
-        self.assertEqual(vm.step(vm.call('tw.add', a='q1', b='r1')), ['r2'])
-        vm.step(vm.call('tw.halt', answer='r2'))
+        self.assertEqual(vm.step(vm.call('tool.kb-find', about='w6')), ['k.half'])
+        self.assertEqual(vm.step(vm.call('tool.mul', a='q1', b='k.half')), ['r1'])
+        self.assertEqual(vm.step(vm.call('tool.add', a='q1', b='r1')), ['r2'])
+        vm.step(vm.call('tool.halt', answer='r2'))
         self.assertTrue(vm.halted)
         self.assertEqual(vm.answer, 72)
         self.assertEqual([str(t) for t in vm.trace], [
-            '@t1 tw.kb-find about=$w6', '@t2 tw.mul a=$q1 b=$k.half', '@t3 tw.add a=$q1 b=$r1', '@t4 tw.halt answer=$r2'])
+            '@t1 tool.kb-find about=$w6', '@t2 tool.mul a=$q1 b=$k.half', '@t3 tool.add a=$q1 b=$r1', '@t4 tool.halt answer=$r2'])
         self.assertEqual(str(vm.wmem['r2']), '@r2 vm.num value=72 by=$t3')
         self.assertEqual(vm.origin['k.half'], 't1')
         with self.assertRaises(Refused):
-            vm.step(vm.call('tw.add', a='q1', b='r1'))
+            vm.step(vm.call('tool.add', a='q1', b='r1'))
         # the whole run is one circuit that parses again
         self.assertEqual(len(parse(serialize(vm.circuit()))), len(vm.wmem) + 4)
 
@@ -67,9 +67,9 @@ class Machine(unittest.TestCase):
         vm = VM()
         vm.load(CLIPS)
         size = len(vm.wmem)
-        for call in (vm.call('tw.add', a='q1', b='w2'), vm.call('tw.add', a='q1', b='nope'), vm.call('tw.nope', a='q1'),
-                     vm.call('tw.add', a='q1'), vm.call('tw.div', a='q1', b='q1')):
-            if call.type == 'tw.div':
+        for call in (vm.call('tool.add', a='q1', b='w2'), vm.call('tool.add', a='q1', b='nope'), vm.call('tool.nope', a='q1'),
+                     vm.call('tool.add', a='q1'), vm.call('tool.div', a='q1', b='q1')):
+            if call.type == 'tool.div':
                 vm.wmem['q1'].slots[0] = ('value', 'atom', '0')
             with self.assertRaises(Refused):
                 vm.step(call)
@@ -80,11 +80,11 @@ class Machine(unittest.TestCase):
         vm = VM(ctxt=session)
         vm.load(CLIPS)
         before = set(vm.wmem)
-        vm.step(vm.call('tw.add', a='q1', b='q1'))
-        vm.step(vm.call('tw.mul', a='q1', b='q1'))        # not used by the answer
+        vm.step(vm.call('tool.add', a='q1', b='q1'))
+        vm.step(vm.call('tool.mul', a='q1', b='q1'))        # not used by the answer
         self.assertTrue(before < set(vm.wmem))
         self.assertEqual(session, {})
-        vm.step(vm.call('tw.halt', answer='r1'))
+        vm.step(vm.call('tool.halt', answer='r1'))
         # promoted: the answer, the call that made it, the number it used and the nominal it stands on
         self.assertEqual(sorted(session), ['p1.q1', 'p1.r1', 'p1.t1', 'p1.w3'])
         self.assertEqual(str(session['p1.r1']), '@p1.r1 vm.num value=96 by=$p1.t1')
@@ -92,7 +92,7 @@ class Machine(unittest.TestCase):
         vm2 = VM(ctxt=session, name='p2')
         vm2.load('@w1 syntax.clause form=interrogative verb="sell" complement=$w2\n@w2 syntax.nominal dependent="How" dependent="many" head="clips"')
         # the whole earlier chain comes, as one statement: the number, its nominal, the call and the result
-        self.assertEqual(sorted(vm2.step(vm2.call('tw.ctx-find', about='w2'))), ['p1.q1', 'p1.r1', 'p1.t1', 'p1.w3'])
+        self.assertEqual(sorted(vm2.step(vm2.call('tool.ctx-find', about='w2'))), ['p1.q1', 'p1.r1', 'p1.t1', 'p1.w3'])
         self.assertEqual(vm2.value('p1.r1'), 96)
 
     def test_context_statements_and_what_is_in_force(self):
@@ -107,7 +107,7 @@ class Machine(unittest.TestCase):
         # the limit in force came by itself; the earlier statement comes only when it is asked for
         self.assertEqual(t2.origin['t1.c1'], 'context')
         self.assertNotIn('t1.w1', t2.wmem)
-        self.assertEqual(t2.step(t2.call('tw.ctx-find', about='w2')), ['t1.w1', 't1.w2', 't1.w3'])
+        self.assertEqual(t2.step(t2.call('tool.ctx-find', about='w2')), ['t1.w1', 't1.w2', 't1.w3'])
         self.assertEqual(str(t2.wmem['t1.w1']), '@t1.w1 syntax.clause form=declarative verb="has" subject=$t1.w2 complement=$t1.w3')
 
     def test_tolerant_lookup(self):
@@ -134,8 +134,8 @@ class Machine(unittest.TestCase):
             self.assertEqual([w.id for w in kb.find(['weeek'], 4)], ['k.week'])
             vm = VM(kb=kb)
             vm.load('@w1 syntax.nominal dependent="3" dependent="dozens" head="eggs"')
-            vm.step(vm.call('tw.kb-find', about='w1'))
-            vm.step(vm.call('tw.mul', a='q1', b='k.dozen'))
+            vm.step(vm.call('tool.kb-find', about='w1'))
+            vm.step(vm.call('tool.mul', a='q1', b='k.dozen'))
             self.assertEqual(vm.value('r1'), 36)
             kb.db.close()
 
@@ -145,25 +145,25 @@ class Registry(unittest.TestCase):
         from wirevm import schema
         root = os.path.join(os.path.dirname(__file__), '..', 'schemas', 'proposed', 'narrative.sop')
         names = schema.add_file(root)
-        self.assertEqual(names, ['tw.at', 'tw.compose', 'tw.events', 'tw.realize', 'tw.summarize', 'tw.timeline'])
-        self.assertEqual(schema.PARAMS['tw.compose'], [('content', 'wire'), ('spec', 'wire')])
-        self.assertNotIn('tw.compose', TWIRES)                       # declared, not built
+        self.assertEqual(names, ['tool.at', 'tool.compose', 'tool.events', 'tool.realize', 'tool.summarize', 'tool.timeline'])
+        self.assertEqual(schema.PARAMS['tool.compose'], [('content', 'wire'), ('spec', 'wire')])
+        self.assertNotIn('tool.compose', TWIRES)                       # declared, not built
         root = os.path.join(os.path.dirname(__file__), '..', 'schemas', 'proposed', 'decomposition.sop')
-        self.assertEqual(schema.add_file(root), ['tw.solve', 'tw.split'])
+        self.assertEqual(schema.add_file(root), ['tool.solve', 'tool.split'])
 
     def test_minimal_set(self):
         core = sorted(n for n, t in TWIRES.items() if t.tier <= 2)
-        self.assertEqual(core, ['tw.add', 'tw.ctx-find', 'tw.div', 'tw.halt', 'tw.kb-find', 'tw.mul', 'tw.sub'])
+        self.assertEqual(core, ['tool.add', 'tool.ctx-find', 'tool.div', 'tool.halt', 'tool.kb-find', 'tool.mul', 'tool.sub'])
 
     def test_plugins(self):
         vm = VM()
         vm.load('@w1 syntax.nominal dependent="20" head="percent"\n@w2 syntax.nominal dependent="50" head="dollars"')
         load_plugin('wirevm.tools.percent')
-        self.assertEqual(vm.step(vm.call('tw.pct', a='q1', b='q2')), ['r1'])
+        self.assertEqual(vm.step(vm.call('tool.pct', a='q1', b='q2')), ['r1'])
         self.assertEqual(vm.value('r1'), 10)
         load_plugin('wirevm.tools.memory')
-        vm.step(vm.call('tw.save', wire='r1'))
-        vm.step(vm.call('tw.drop', wire='w1'))
+        vm.step(vm.call('tool.save', wire='r1'))
+        vm.step(vm.call('tool.drop', wire='w1'))
         self.assertIn('r1', vm.ctxt)
         self.assertNotIn('w1', vm.wmem)
 

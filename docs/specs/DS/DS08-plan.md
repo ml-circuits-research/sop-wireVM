@@ -45,13 +45,13 @@ group runs now, on a CPU, in the micro-world, with the reader that runs here (`s
 
 | # | Decision | Options | Experiment | What decides | Needs |
 | --- | --- | --- | --- | --- | --- |
-| D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](DS29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on (0%) |
-| D2 | Ties between mentions | absorbed by the model; explicit steps (`tw.refer`); given (the ceiling) | pronoun families with twins; questions about the text ([Meaning](DS28-meaning.md#9-first-steps)) | steps at least equal absorbed on end tasks, and answer "what does it refer to" | CPU |
+| D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](DS29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on (0% and 11%) |
+| D2 | Ties between mentions | absorbed by the model; explicit steps (`tool.refer`); given (the ceiling) | pronoun families with twins; questions about the text ([Meaning](DS28-meaning.md#10-first-steps)) | steps at least equal absorbed on end tasks, and answer "what does it refer to" | CPU |
 | D3 | Long problems | flat; decomposed without checks; decomposed with local checks and retry | composed problems of 8 to 16 steps ([Decomposition](DS24-decomposition.md#6-what-to-do-first)) | decomposed with checks clearly above flat | CPU |
 | D4 | What a child machine starts with | all of the parent's memory; declared inputs; declared and pulls; declared, learned selection and pulls | the same problems as D3 ([context selection](DS24-decomposition.md#5-what-the-child-gets-choosing-its-initial-working-memory)) | subgoals solved, steps, menu size | CPU, after D3 |
 | D5 | How the menu is built | one stage (every call scored); two stages (the TWire, then each parameter) | accuracy and time per step at 16, 64, 256 TWires and 10 to 40 wires | two stages lose under 1 point and stay under 5 ms per step | CPU |
 | D6 | Engines as instructions | one hand-written tool module per engine; one generic tool module over the 60 reasoning tools' definitions | wrap three tools of different families (a Horn prover, a path search, a constraint solver); teach each with D1's method | the generic tool module teaches each tool with no tool-specific code | CPU, after D1 |
-| D7 | Planning by the library | does `std.plan` over methods in `k.procedures` form give the splits the problems of D3 need, behind `tw.split` | the problems of D3 | every split the reference solutions use is produced; what is missing is added as methods, not as code | CPU, soplang-words-lib |
+| D7 | Planning by the library | does `std.plan` over methods in `k.procedures` form give the splits the problems of D3 need, behind `tool.split` | the problems of D3 | every split the reference solutions use is produced; what is missing is added as methods, not as code | CPU, soplang-words-lib |
 | D8 | The reader | `spacy-direct` (runs here); brainVSS, rVSS, combVSS (need the library's models) | G1 below, per reader; then E1 and E6 again with each | coverage of operands and valid circuits; problems solved in closed loop | **First result**: `spacy-direct` gives a valid circuit for 7,471 of 7,473 GSM8K questions and every digit operand in 93.4% of problems (95% needed); the others need soplang-nlu's models |
 | D9 | The KB store and lookup | this repository's SQLite; the RDF compact store behind an adapter; string stages alone or with a semantic stage | G4 below | recall at k on real questions, time per lookup | the adapter; a built store |
 | D10 | The model | M0 (hashed features that name keys of the syntax schema); a schema-agnostic encoder (features by walking references, key names from the data, number relations from tools); M1 (a small neural model over wires) | the same examples, closed loop; the left-out-family test; D1's held-out wording; problems with meaning wires | the generic encoder at least equal to M0 in closed loop, then M1 at least equal to it, and fewer examples for a new TWire or new words | the encoder: CPU; M1: GPU |
@@ -77,14 +77,14 @@ are named, not numbered.
 | Then | **Wider micro-world**: percent, comparison, rates, time; each new TWire taught with D1's method; twins everywhere | each family at 95% | CPU |
 | Then | **M1** against M0 (D10) | M1 at least equal to M0 in closed loop | Spark GPU |
 | Then | **Refinement**: hide the steps of half of GSM8K, discover with the model's help, compare with the hidden steps | traces right at least 80% | Spark |
-| Then | **G4**: the KB adapter; recall at k on a clean KB (D9); `tw.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
+| Then | **G4**: the KB adapter; recall at k on a clean KB (D9); `tool.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
 | Later | **The KB at scale**: YAGO 4.6 (built: 143 million wires for its facts, 534 million for the full release), then Wikidata; recall at k again at each size | recall does not fall | Spark, NVMe |
 | Later | **Small working memory** with the memory tool module; macro TWires from frequent sub-traces | | Spark |
 | Later | **Narratives and documents** ([proposal](DS20-narratives-and-documents.md#10-order-of-work-when-this-is-taken-up)): the library's composer behind TWires; events and order; symbolic summaries | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
 | Later | **semantic-goal in soplang-nlu** (D11) | — | soplang-nlu's readers |
 | Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
 | Alongside | **Checks**: units through multiplication and division; a second derivation; then consolidation only of what a check confirmed | confident answers stay above 97% right; consolidation does not lower the first choice | CPU |
-| Alongside | **Context**: route a turn into memory by meaning steps (`tw.prefer`, `tw.ask`, [Meaning](DS28-meaning.md)); preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](DS11-context.md) extended to learned calls | CPU |
+| Alongside | **Context**: route a turn into memory by meaning steps (`tool.prefer`, `tool.ask`, [Meaning](DS28-meaning.md)); preferences as weights; the order WMem, CTXT, KB when wires disagree | the tests of [Context](DS11-context.md) extended to learned calls | CPU |
 
 ## Running what exists
 
@@ -141,7 +141,7 @@ schemas/tools/        contracts of the TWires outside the minimal set
 schemas/teach/        the types of a teaching spec, and the specs
 wirevm/               the core: it manages the machine, searches over variants, queries the model
   sop.py              read and write wires
-  schema.py           the TWire contracts, read from the schema's tw.param wires
+  schema.py           the TWire contracts, read from the schema's tool.param wires
   vm.py               the machine: memories, loop, provenance, promotion, the menu of calls
   twires.py           the registry of tools: TWires, loaders, checks, kinds of parameters
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
@@ -151,7 +151,7 @@ wirevm/               the core: it manages the machine, searches over variants, 
   reading.py          texts to soplang-nlu and back; the store of readings
   tools/              all processing: core.py (the minimal TWire set), perceive.py (numbers of a circuit),
                       checks.py (judging a finished run), percent.py, remainder.py, maximum.py,
-                      memory.py (tw.drop, tw.save), engine.py (an engine behind a TWire)
+                      memory.py (tool.drop, tool.save), engine.py (an engine behind a TWire)
   importers/skw.py    knowledge worlds into k.number wires, by kb.map wires (schemas/import/)
   toy.py              the micro-worlds, as text: word problems, family relations
   teach/              teaching a new TWire: generate, discover, check, fine-tune, evaluate, add to the benchmark

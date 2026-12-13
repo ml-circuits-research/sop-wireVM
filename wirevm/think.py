@@ -1,7 +1,7 @@
 """Thinking: when the first choice may be wrong, try variants, check them, decide, and keep what held.
 
     explore   a beam search over calls: at every step the few most likely calls are tried on forks of the
-              machine; every fork that reaches tw.halt is a finished run
+              machine; every fork that reaches tool.halt is a finished run
     check     each finished run is judged by checks that need no answer key (tools: wirevm/tools/checks.py,
               register_check)
     decide    the runs that pass vote for their answers with their probabilities; the answer with the most

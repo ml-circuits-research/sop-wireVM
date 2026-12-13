@@ -14,7 +14,7 @@ For every training problem the machine is given the circuit of the text and one 
 
 and, as the upper bound, `reference`: the program the generator used. Traces are discovered (wirevm/search.py),
 the next-TWire model is trained on them (wirevm/policy.py), and the model then solves unseen problems of the
-same families by itself: it picks a call, the machine executes it, until tw.halt.
+same families by itself: it picks a call, the machine executes it, until tool.halt.
 
 Reported: how many discovered traces are the reference function, and how many unseen problems are solved.
 Two more measurements use the reference traces: a family of problems left out of training (does the model
@@ -38,7 +38,7 @@ from wirevm.sop import parse as search_parse                      # noqa: E402
 from wirevm.kb import MemoryKB                                    # noqa: E402
 from wirevm.policy import Featurizer, Policy                      # noqa: E402
 
-CORE = ('tw.add', 'tw.sub', 'tw.mul', 'tw.div')
+CORE = ('tool.add', 'tool.sub', 'tool.mul', 'tool.div')
 KB_WIRES = {'dozen': 'k.dozen', 'week': 'k.week', 'pair': 'k.pair'}
 KB = MemoryKB(toy.KB)
 

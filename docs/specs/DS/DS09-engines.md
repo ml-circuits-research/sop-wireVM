@@ -16,8 +16,8 @@ Code: `wirevm/tools/engine.py`, `tools/sopworld-engine.mjs`, `worlds/kin/`, `exp
 ## The pattern
 
 ```sop
-@t1 tw.deduce about=$w15        # hand working memory to the engine; bring back what it derived about w15
-@t2 tw.halt answer=$d1          # d1: kin.grandparent who="Ana" of="Mia"
+@t1 tool.deduce about=$w15        # hand working memory to the engine; bring back what it derived about w15
+@t2 tool.halt answer=$d1          # d1: kin.grandparent who="Ana" of="Mia"
 ```
 
 The model does not learn the engine's rules and does not chain its steps. It learns **when to call the engine
@@ -62,7 +62,7 @@ kin.uncle who="Eva" of="Dan"                          via rule uncle
 ## What was measured (E4)
 
 One model, trained on the 13 arithmetic families and on **grandparent questions only** (56 and 50 problems in
-the two seeds). Discovery for these: try `tw.deduce` on the nominals of the problem, from the question back,
+the two seeds). Discovery for these: try `tool.deduce` on the nominals of the problem, from the question back,
 and check the answer exactly (`search.find_calls`); a trace was found for every one. The 600 family-relation
 circuits were checked with soplang-nlu's `validateSyntax`: all valid.
 
@@ -106,7 +106,7 @@ The pattern is the same for each; none of these was run here.
 | sopworld's other modes | abduction (hypotheses that would explain a fact), induction, completion, search with solvers |
 | Prolog | Horn-clause reasoning with backtracking; soplang-nlu has used it for reading |
 | Z3 or another solver | constraints and equations; sopworld has a bridge to Z3 |
-| A triple store | graph queries over a large KB; a kind of `tw.kb-follow` |
+| A triple store | graph queries over a large KB; a kind of `tool.kb-follow` |
 | A computer-algebra system | symbolic arithmetic beyond the four operations |
 
 Abduction and induction return hypotheses, not conclusions. Their wires must be marked as such and confirmed

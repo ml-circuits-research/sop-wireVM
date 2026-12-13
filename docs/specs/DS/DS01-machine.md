@@ -32,11 +32,11 @@ load      the circuit of the problem enters WMem; every number word of a nominal
           what is in force in the session (constraints, preferences) is copied from CTXT into WMem
 repeat    the model picks one call among those the machine would accept:  (TWire, references into WMem)
           the machine executes it: wires are added to WMem; the call is appended to the trace
-until     tw.halt, or the step limit, or the model abstains (no call is likely enough)
+until     tool.halt, or the step limit, or the model abstains (no call is likely enough)
 promote   the answer and everything it rests on are copied into CTXT
 ```
 
-A call is a wire: `@t3 tw.add a=$q1 b=$r1`. Its parameters are **references only**. The model never writes a
+A call is a wire: `@t3 tool.add a=$q1 b=$r1`. Its parameters are **references only**. The model never writes a
 string or a number: it chooses a TWire and points at wires. This closes the action space: at every step the
 valid calls can be listed from the typed signatures (`VM.check`), and the model ranks that list.
 
@@ -45,11 +45,11 @@ valid calls can be listed from the typed signatures (`VM.check`), and the model 
 | Decision | Reason |
 | --- | --- |
 | **WMem only grows during a problem.** No TWire of the minimal set removes a wire. | The model should learn to reason before it learns to manage memory. A removal has no effect on the answer, so nothing in a solution says when to remove: no training signal. The step limit and the bound k on every lookup keep WMem small. |
-| **The run time promotes into CTXT, not the model.** After `tw.halt`, the answer wire and the wires and calls it was derived from go to CTXT, with the problem's name in front of their ids (`p1.r2`). | Same reason; and a fixed rule makes CTXT hold only validated chains. A later problem of the session reaches them with `tw.ctx-find`. |
+| **The run time promotes into CTXT, not the model.** After `tool.halt`, the answer wire and the wires and calls it was derived from go to CTXT, with the problem's name in front of their ids (`p1.r2`). | Same reason; and a fixed rule makes CTXT hold only validated chains. A later problem of the session reaches them with `tool.ctx-find`. |
 | **Every wire keeps where it came from.** A derived wire names its call (`by=$t3`); the machine records for every wire the call that brought it (`VM.origin`); `VM.support(id)` gives the whole chain. | A trace can be checked, replayed and shown. Promotion and later credit assignment both need it. |
 | **A refused call changes nothing, and a machine can be forked.** | The model, the search and the thinking loop try calls and variants safely (`VM.fork`). |
 | **The numbers of the text are lifted at load**, by a loader (a tool the machine runs on every circuit: `wirevm/tools/perceive.py`): `@q1 vm.num value=48 of=$w3 unit="clips"`. | Finding number words is perception, not a decision. The unit is the head of the nominal. |
-| **Manual memory TWires exist as a tool module** (`tw.drop`, `tw.save`), off by default. | For the later experiment with a small WMem capacity; see [TWires](DS02-twires.md#left-out-on-purpose). |
+| **Manual memory TWires exist as a tool module** (`tool.drop`, `tool.save`), off by default. | For the later experiment with a small WMem capacity; see [TWires](DS02-twires.md#left-out-on-purpose). |
 
 ## One run, in full
 
@@ -66,10 +66,10 @@ The first GSM8K problem, cut to the two facts it needs. The circuit follows the 
 @k.half k.number word="half" value=0.5           # brought by t1 from the KB
 @r1 vm.num value=24 by=$t2
 @r2 vm.num value=72 by=$t3
-@t1 tw.kb-find about=$w6
-@t2 tw.mul a=$q1 b=$k.half
-@t3 tw.add a=$q1 b=$r1
-@t4 tw.halt answer=$r2
+@t1 tool.kb-find about=$w6
+@t2 tool.mul a=$q1 b=$k.half
+@t3 tool.add a=$q1 b=$r1
+@t4 tool.halt answer=$r2
 ```
 
 The problem, the trace and the derived wires are one circuit (`VM.circuit()`). This run is the test
@@ -83,7 +83,7 @@ The problem, the trace and the derived wires are one circuit (`VM.circuit()`). T
   (`unknown-key`): `node tools/check-with-sopworld.mjs <soplang-words-lib>`.
 - A TWire corresponds to a sopworld **action** with a host function (`core.action name=… fn=…`): a named
   operation that reads wires and tells new ones in one transaction. *Checked:* the same script runs
-  `tw.mul` and `tw.add` as actions of a world and gets 72.
+  `tool.mul` and `tool.add` as actions of a world and gets 72.
 - This repository keeps its own small machine in Python because the learning loop needs many thousands of
   short runs per second next to the model. Hosting the machine on sopworld (rules, denies, undo, catalogs)
   is an option once the TWire set is stable; the contracts are written so that it stays possible.

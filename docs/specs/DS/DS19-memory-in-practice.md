@@ -2,7 +2,7 @@
 
 # Memory in practice: filling, relevance, backtracking, search, time, documents
 
-> **DS19.** Partly built (`tw.drop`, `tw.save`, forks; E1f); the rest proposed.
+> **DS19.** Partly built (`tool.drop`, `tool.save`, forks; E1f); the rest proposed.
 > **Requirements:** [UR-27](../UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching), [UR-29](../UR.md#ur-29-ingesting-a-large-document-a-book), [UR-09](../UR.md#ur-09-a-kb-of-millions-or-billions-of-wires), [UR-13](../UR.md#ur-13-tolerant-kb-lookup) · **Functions:** [FS-08](../FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [FS-13](../FS.md#fs-13-working-memory-in-practice), [FS-15](../FS.md#fs-15-ingesting-a-large-document-or-a-book) · **Qualities:** [NFS-02](../NFS.md#nfs-02-a-step-stays-fast-with-more-tools-and-more-working-memory)
 
 ## Abstract: the request, in the owner's words
@@ -23,12 +23,12 @@ Working memory gets wires in exactly four ways. Every wire records how it came (
 | When | What enters | Decided by | Code | Origin |
 | --- | --- | --- | --- | --- |
 | Load | the problem's circuit; one `vm.num` per number word | fixed rule | `VM.load`, the loader in `wirevm/tools/perceive.py` | `problem` |
-| Load | every CTXT statement whose type is in force (`vm.bound`, `m.prefer`), whole | fixed rule | `VM.load`, `VM.IN_FORCE` | `context` |
-| A step | KB wires about one wire of WMem | the model chooses `tw.kb-find about=$w` | `tools/core.py` (`_kb_find`), `kb.py` | the call's id |
-| A step | CTXT statements about one wire of WMem | the model chooses `tw.ctx-find about=$w` | `twires._ctx_find` | the call's id |
+| Load | every CTXT statement whose type is in force (`vm.bound`, `meaning.prefer`), whole | fixed rule | `VM.load`, `VM.IN_FORCE` | `context` |
+| A step | KB wires about one wire of WMem | the model chooses `tool.kb-find about=$w` | `tools/core.py` (`_kb_find`), `kb.py` | the call's id |
+| A step | CTXT statements about one wire of WMem | the model chooses `tool.ctx-find about=$w` | `twires._ctx_find` | the call's id |
 | A step | wires a TWire computes or an engine derives | the model chooses the call | the TWire's code | the call's id |
 
-**`tw.kb-find about=$w`**, step by step:
+**`tool.kb-find about=$w`**, step by step:
 
 1. The words are the string values of wire `w`: for `@w6 syntax.nominal dependent="half" dependent="as" dependent="many" head="clips"`, the words *half, as, many, clips*.
 2. For each word in that order, the lookup tries the stages exact, normal form, near spelling, semantic, and
@@ -37,7 +37,7 @@ Working memory gets wires in exactly four ways. Every wire records how it came (
 4. Wires already in WMem are skipped; the lookup stops at k wires (k = 4 by default) or when WMem is full.
 5. Each wire enters WMem unchanged, with the call as its origin: `@k.half k.number word="half" value=0.5`.
 
-**`tw.ctx-find about=$w`**, step by step:
+**`tool.ctx-find about=$w`**, step by step:
 
 1. The words are again the string values of `w`.
 2. CTXT is scanned from the most recent wire back. A wire matches if one of its string values is one of the
@@ -46,7 +46,7 @@ Working memory gets wires in exactly four ways. Every wire records how it came (
    of an earlier turn, or an earlier answer with the calls and numbers it rests on).
 4. Up to k statements, each whole, if there is room.
 
-What goes **into** CTXT is decided by the run time, not the model: after `tw.halt`, the answer and everything it
+What goes **into** CTXT is decided by the run time, not the model: after `tool.halt`, the answer and everything it
 rests on (`VM.promote`); for a turn that only states something, its circuit (`VM.remember`). Ids get the turn's
 name in front (`p1.r2`).
 
@@ -60,7 +60,7 @@ Irrelevant wires cost in two ways, and each has its own answer:
 | They mislead the model | small so far: half of the micro-world's problems carry an unrelated sentence with a number, and 99.5% are solved (E1) | the model learns to give them low scores; thinking checks catch some misuse |
 | They enlarge the menu | quadratic: 40 number wires give 4,720 arithmetic calls (E1e) | not built: the run time sets aside wires no remaining call can use; lookups bring at most k |
 
-Removal by the model (`tw.drop`) exists as a tool module and is kept for a later experiment with a small capacity:
+Removal by the model (`tool.drop`) exists as a tool module and is kept for a later experiment with a small capacity:
 nothing in a solution says when to drop, so it has no training signal yet.
 
 ## 3. Going back to an earlier state
@@ -100,12 +100,12 @@ at most k wires brought, each with its origin. Inside, any search algorithm fits
 
 | Algorithm | Gives | As a TWire |
 | --- | --- | --- |
-| inverted index by label, ranked (built) | exact and tolerant word lookup | `tw.kb-find` |
-| BM25 or TF-IDF ranking | best wires for several words at once, rare words weigh more | a ranking inside `tw.kb-find`, or `tw.kb-search` |
-| nearest neighbours over embeddings | wires near in meaning | the semantic stage of `tw.kb-find` |
-| graph traversal: breadth-first, bidirectional, shortest path | the relations between two entities, several hops | `tw.kb-follow from=$x rel=$r`, `tw.kb-path a=$x b=$y` |
-| spreading activation | wires strongly connected to several wires at once | `tw.kb-around about=$x` |
-| best-first or A* over the KB | a chain of facts toward a goal | `tw.kb-path` with a cost |
+| inverted index by label, ranked (built) | exact and tolerant word lookup | `tool.kb-find` |
+| BM25 or TF-IDF ranking | best wires for several words at once, rare words weigh more | a ranking inside `tool.kb-find`, or `tool.kb-search` |
+| nearest neighbours over embeddings | wires near in meaning | the semantic stage of `tool.kb-find` |
+| graph traversal: breadth-first, bidirectional, shortest path | the relations between two entities, several hops | `tool.kb-follow from=$x rel=$r`, `tool.kb-path a=$x b=$y` |
+| spreading activation | wires strongly connected to several wires at once | `tool.kb-around about=$x` |
+| best-first or A* over the KB | a chain of facts toward a goal | `tool.kb-path` with a cost |
 
 Two levels of choice: the algorithm ranks candidates inside the tool and returns the top k; the model decides
 when to search, with which tool, about which wire, and which of the brought wires to use. Each new search tool
@@ -124,17 +124,17 @@ Today the machine has no notion of time. What it has:
 A design in wires, not built:
 
 ```sop
-@e3 m.fact concept="sell" agent=$w2 theme=$w5 source=$w1      # an event, tied to its sentence
-@e4 m.fact concept="lose" agent=$w9 theme=$w10 source=$w8
-@o1 ev.before a=$e3 b=$e4 basis="text-order"                   # or basis="then", basis="date"
-@f1 ev.holds fact=$k7 from=$e3 until=$e4                       # a fact true between two events
+@e3 meaning.fact concept="sell" agent=$w2 theme=$w5 source=$w1      # an event, tied to its sentence
+@e4 meaning.fact concept="lose" agent=$w9 theme=$w10 source=$w8
+@o1 event.before a=$e3 b=$e4 basis="text-order"                   # or basis="then", basis="date"
+@f1 event.holds fact=$k7 from=$e3 until=$e4                       # a fact true between two events
 ```
 
 - **Writing** the events and their order: reading rules over the syntax wires (text order by default, changed
   by markers: "then", "after", "before", dates).
 - **Reasoning** over them: an engine with temporal rules (what holds at an event; the event calculus is the
   classical formalism; Allen's interval relations for durations).
-- **Looking up** by time: `tw.ctx-find` restricted to what holds at a given event.
+- **Looking up** by time: `tool.ctx-find` restricted to what holds at a given event.
 
 The hard part, again, is reading: text order is not event order ("Before he left, he had paid").
 
@@ -166,8 +166,8 @@ of text into a tree of summaries, and retrieves from that tree at several levels
 ([Sarthi et al., 2024](https://arxiv.org/abs/2401.18059)). Here the tree would be wires, and the symbolic and
 extractive levels would carry exact references down to sentences.
 
-**Retrieval top-down**, as TWires: find at the level of chapter summaries (`tw.kb-find` restricted to a level),
-then follow `part-of` downward to the paragraphs and sentences (`tw.kb-follow`). WMem then holds a few
+**Retrieval top-down**, as TWires: find at the level of chapter summaries (`tool.kb-find` restricted to a level),
+then follow `part-of` downward to the paragraphs and sentences (`tool.kb-follow`). WMem then holds a few
 summaries and the few sentences that matter, not the book. None of this is built; it is the natural use of the
 KB interface and of the tools above. The wires and TWires are proposed in
 [Narratives and documents](DS20-narratives-and-documents.md).

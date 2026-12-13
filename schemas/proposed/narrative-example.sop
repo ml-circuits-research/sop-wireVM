@@ -9,16 +9,16 @@
 @src doc.document title="Two sentences"
 @s1 doc.sentence part=$src position=1 circuit=$w1
 @s2 doc.sentence part=$src position=2 circuit=$w4
-@e1 m.fact concept="sell" agent=$w2 theme=$w3 source=$w1
-@e2 m.fact concept="buy" agent=$w5 theme=$w6 source=$w4
-@o1 ev.before a=$e1 b=$e2 basis=marker marker="then"
-@tl ev.timeline of=$w2 event=$e1 event=$e2
+@e1 meaning.fact concept="sell" agent=$w2 theme=$w3 source=$w1
+@e2 meaning.fact concept="buy" agent=$w5 theme=$w6 source=$w4
+@o1 event.before a=$e1 b=$e2 basis=marker marker="then"
+@tl event.timeline of=$w2 event=$e1 event=$e2
 @spec doc.spec kind=summary audience="a child" tense=past person=third words=20 parts=1 language="en"
-@p1 sum.point about=$src kind=aggregate rests=$e1 rests=$e2 weight=1
+@p1 summary.point about=$src kind=aggregate rests=$e1 rests=$e2 weight=1
 @out doc.document title="Summary"
 @out.s1 doc.sentence part=$out position=1 says=$p1 text="Natalia sold 48 clips, then bought a book."
-@t1 tw.events about=$src
-@t2 tw.timeline of=$w2
-@t3 tw.summarize about=$src spec=$spec
-@t4 tw.compose content=$p1 spec=$spec
-@t5 tw.realize doc=$out
+@t1 tool.events about=$src
+@t2 tool.timeline of=$w2
+@t3 tool.summarize about=$src spec=$spec
+@t4 tool.compose content=$p1 spec=$spec
+@t5 tool.realize doc=$out

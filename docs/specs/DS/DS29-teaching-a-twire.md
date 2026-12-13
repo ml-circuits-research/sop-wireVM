@@ -11,7 +11,7 @@
 
 This page: how a coding agent teaches the machine one new TWire with the skill `teach-twire` and the package
 `wirevm/teach/`; the pipeline step by step; the spec format, with the real example; the data-quality gates and
-their thresholds; what was measured on two new TWires (`tw.rem`, `tw.max`): learning curves, regression on the
+their thresholds; what was measured on two new TWires (`tool.rem`, `tool.max`): learning curves, regression on the
 old families, ablations; where a language model or an agent is needed and where not; and the limits. Code:
 `wirevm/teach/`; skill: `.claude/skills/teach-twire/SKILL.md`; results: `experiments/e6_teach/results/`.
 
@@ -24,7 +24,8 @@ worked out by hand). One command then generates problems as text, has soplang-nl
 trace with the existing search, keeps only traces that replay to the answer and to the twins' answers, runs
 20 data gates, fine-tunes the existing model with a replay of old examples, evaluates it in closed loop before
 and after, draws a learning curve on two seeds with ablations, and appends verified held-out examples to
-`benchmarks/teach/`. No language model is called; the run takes about four minutes on one CPU core.
+`benchmarks/teach/`. No language model is called; the run takes about two minutes on one CPU core, once its
+texts have been read.
 
 ## The skill
 
@@ -49,11 +50,11 @@ weights stay valid. A TWire with other parameters needs work in `wirevm/policy.p
 | 3 | Generate | `python3 -m wirevm.teach generate schemas/teach/rem.sop` | spec → `data.json`: problems of five splits, each with three twins |
 | 4 | Discover | `python3 -m wirevm.teach discover --work runs/teach/rem` | `data.json` → traces in `data.json`, `discover.json` (kept, dropped by reason and template) |
 | 5 | Check | `python3 -m wirevm.teach check --work runs/teach/rem` | → `gates.json`; a failing gate stops with what to look at |
-| 6 | Base model | `python3 -m wirevm.teach base --work runs/teach/rem` | → `base-seed1.npz`: M0 trained on the 13 micro-world families; stands for "the model that exists" |
+| 6 | Base model | `python3 -m wirevm.teach base --work runs/teach/rem` | → `base-seed1-<key>.npz`: M0 trained on the 13 micro-world families; stands for "the model that exists" |
 | 7 | Fine-tune | `python3 -m wirevm.teach finetune --work runs/teach/rem` | base + new examples + as many old ones (replay) → `model.npz` |
 | 8 | Evaluate | `python3 -m wirevm.teach evaluate --work runs/teach/rem` | → `evaluate.json`: before and after, evaluation gates |
 | 9 | Learning curve | `python3 -m wirevm.teach curve schemas/teach/rem.sop` | → `curve.json`: 10 to 500 new problems, two seeds, three variants |
-| 10 | Benchmark | `python3 -m wirevm.teach bench-add --work runs/teach/rem` | → `benchmarks/teach/tw-rem.jsonl`, `manifest.json` |
+| 10 | Benchmark | `python3 -m wirevm.teach bench-add --work runs/teach/rem` | → `benchmarks/teach/tool-rem.jsonl`, `manifest.json` |
 | all | Run everything | `python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json` | one JSON report; stops at the first failing gate |
 
 `show --split test_wording` lists held-out problems the fine-tuned model gets wrong, with the calls it made;
@@ -76,11 +77,11 @@ contract. SOP was chosen over JSON because the repository's other declarative fi
 and one line per template or sentence stayed readable. Excerpt of `schemas/teach/rem.sop`:
 
 ```sop
-@rem teach.spec twire="tw.rem" plugin="wirevm.tools.remainder" max_ops=2 twins=3 contrast=0.4 distractor=0.3
+@rem teach.spec twire="tool.rem" plugin="wirevm.tools.remainder" max_ops=2 twins=3 contrast=0.4 distractor=0.3
 @rem.w.things teach.words of=$rem slot="things" from=ITEMS test="shells beads pebbles"
 @rem.w.box teach.words of=$rem slot="box" from=BOXES test="tin/tins basket/baskets"
 
-# needs tw.rem: "Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. How many apples are left over?"
+# needs tool.rem: "Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. How many apples are left over?"
 @rem.box teach.template of=$rem use=true split=train numbers="x=10..99 y=3..9" answer="x - y * floor(x / y)"
 @rem.box.1 teach.sentence of=$rem.box text="{A} has {x} {things}."
 @rem.box.2 teach.sentence of=$rem.box text="Each {box} holds {y} {things}."
@@ -105,7 +106,7 @@ and one line per template or sentence stayed readable. Excerpt of `schemas/teach
 **The answer never comes from the TWire's code.** It comes from the template's formula, evaluated by
 `wirevm/teach/formula.py` (numbers, slots, arithmetic, comparisons, `floor`, `max`, …; nothing else). The
 trace comes from the search with the TWire. A bug in either shows up as a mismatch, and the data gates stop:
-`test_a_wrong_twire_cannot_label_its_own_data` registers a wrong `tw.rem` (integer division) and checks that
+`test_a_wrong_twire_cannot_label_its_own_data` registers a wrong `tool.rem` (integer division) and checks that
 the seeds and most problems then have no trace.
 
 Problems are texts in the micro-world's form, with its distractor sentences; the circuit of each text, and
@@ -163,8 +164,8 @@ word no weight, so they measure the model's limits more than the data.
 
 ## What was measured
 
-Commands (each about four minutes on one core; numbers below are from these files, run on 2026-12-13 on
-circuits read by soplang-nlu):
+Commands (about two minutes each on one core once the texts are read; the numbers below are from these files,
+run on 2026-12-13 on circuits read by soplang-nlu):
 
 ```sh
 python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json
@@ -179,69 +180,66 @@ problems; each gives about 2.2 training steps; the first five of any count are t
 
 *Measured* (`rem.json`, `max.json`):
 
-| | tw.rem | tw.max |
+| | tool.rem | tool.max |
 | --- | ---: | ---: |
 | Texts with a valid circuit from soplang-nlu (problems and twins) | all | all |
 | Training problems kept / generated | 590 / 600 | 598 / 600 |
-| Dropped, all for "the twins leave several cheapest traces" | 10 (9 of them the two-step template) | 2 |
+| Dropped, all for "the twins leave several cheapest traces" | 10 | 2 |
 | Problems where another function, no more expensive, reached the answer (removed by the twins) | 163 | 374 |
 | All 20 data gates | pass | pass |
-| Generate (with reading) + discover + check | 41 s | 36 s |
 
 ### Before and after, final model (590 or 598 new problems, as many old ones replayed)
 
 *Measured*, closed loop, solved %:
 
-| Split | tw.rem before | tw.rem after | tw.max before | tw.max after |
+| Split | tool.rem before | tool.rem after | tool.max before | tool.max after |
 | --- | ---: | ---: | ---: | ---: |
-| test_numbers, needs the TWire | 1.2 | 100 | 0 | 100 |
-| test_numbers, contrast | 20.9 | 100 | 74 | 100 |
+| test_numbers, needs the TWire | 2.4 | 100 | 0 | 100 |
+| test_numbers, contrast | 31.3 | 100 | 78.1 | 100 |
 | test_words, needs the TWire | 0 | 100 | 0 | 100 |
-| test_words, contrast | 17.3 | 100 | 46.7 | 100 |
-| test_wording, needs the TWire | 0 | **0** | 0 | **0** |
+| test_words, contrast | 26.9 | 100 | 85 | 100 |
+| test_wording, needs the TWire | 0 | **0** | 0 | **11.1** |
 | test_wording, contrast | 0 | 100 | 100 | 100 |
-| old families (13, 400 problems) | 98.2 | 99.5 | 98.2 | 99.5 |
+| old families (13, 400 problems) | 99.5 | 99.5 | 99.5 | 99.5 |
 | old-family runs that call the new TWire | — | 0 | — | 0 |
-
-The old families gain a little from the replay: the base model of these runs is trained once on 600 problems,
-and the replay shows it as many again.
 
 ### Learning curve
 
 *Measured* (`curve` in the same files), held-out numbers, problems that need the TWire / contrast problems,
 seed 1 · seed 2:
 
-| New problems | tw.rem | tw.max |
+| New problems | tool.rem | tool.max |
 | ---: | --- | --- |
-| 10 | 94 / 92.5 · 96 / 100 | 100 / 100 · 100 / 100 |
-| 20 | 97.6 / 100 · 94.9 / 100 | 100 / 100 · 100 / 100 |
+| 10 | 92.8 / 100 · 91.9 / 100 | 100 / 100 · 100 / 100 |
+| 20 | 96.4 / 98.5 · 93.9 / 100 | 100 / 100 · 100 / 100 |
 | 50 | 100 / 100 · 99 / 100 | 100 / 100 · 100 / 100 |
 | 100 | 100 / 100 · 100 / 100 | 100 / 100 · 100 / 100 |
 | 200 | 100 / 100 · 100 / 100 | 100 / 100 · 100 / 100 |
 | 500 | 100 / 100 · 100 / 100 | 100 / 100 · 100 / 100 |
 
-Held-out word choices follow the same curve (tw.rem: 93.9 to 98.9 at 10, 100 from 50 on; tw.max 100 from 10 on). Held-out wording does not:
+Held-out word choices follow the same curve (tool.rem 91.8 to 95.8 at 10, 100 from 50 on; tool.max 100 from 10
+on). Held-out wording does not:
 
 | New problems | 10 | 20 | 50 | 100 | 200 | 500 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| tw.rem, test_wording, needs the TWire (seed 1 · 2) | 8.9 · 55.2 | 26.7 · 40.2 | 4.4 · 10.3 | 4.4 · 13.8 | 12.2 · 14.9 | 4.4 · 5.7 |
-| tw.max, the same | 92.2 · 40.7 | 68.9 · 70.3 | 14.4 · 14.3 | 34.4 · 14.3 | 5.6 · 11 | 13.3 · 16.5 |
+| tool.rem, test_wording, needs the TWire (seed 1 · 2) | 8.9 · 41.4 | 15.6 · 36.8 | 35.6 · 6.9 | 4.4 · 17.2 | 0 · 14.9 | 4.4 · 23 |
+| tool.max, the same | 93.3 · 78 | 78.9 · 83.5 | 70 · 49.5 | 63.3 · 49.5 | 10 · 52.7 | 28.9 · 18.7 |
 
-After fine-tuning on all the problems the model does not call the new TWire on either held-out wording
-("How many chairs are left over?" in rows; "How many shells are in the bigger collection?"): 0% for both.
-More examples of the trained wordings make it surer of them, not of a new one; the higher figures at 10 and 20
-examples are a model that is still unsure, not one that has learned the wording.
+The held-out wordings are "How many chairs are left over?" in rows, and "How many shells are in the bigger
+collection?". The final models solve 0% and 11.1% of them. The figures move by tens of points between
+sizes and seeds and fall as examples grow: more examples of the trained wordings make the model surer of them,
+not of a new one. What it solves of a new wording it solves by the features that happen to fit.
 
 ### Ablations
 
 *Measured*, same files, held-out numbers:
 
-| Variant | tw.rem | tw.max |
+| Variant | tool.rem | tool.max |
 | --- | --- | --- |
-| Without replay of old examples: old families solved, at 10 → 500 new problems | seed 1: 97.5, 93.2, 91, 92, 88.5, 85; seed 2: 98.2, 94.5, 94.2, 95.8, 90.2, 87.8 | seed 1: 99.2, 99.5, 99.2, 99, 99.2, 90.8; seed 2: 98.8, 96.5, 96.8, 98.5, 95.5, 91.2 |
-| With replay (1 old per new) | 99 to 99.8 at every size, both seeds | 97.8 to 99.8 |
-| Without contrast problems: contrast solved | 1.5 to 51%; the TWire is called in 31.4 to 74.6% of contrast runs | 0 to 66.7%; called in 12.1 to 97.3% |
-| With contrast problems | 92.5 to 100% at 10 problems, 100% from 20 on; called in 0 to 7.5% | 100%, called 0% |
+| Without replay of old examples: old families solved, at 10 → 500 new problems | seed 1: 97.8, 96.8, 93.5, 96, 93.5, 88.8; seed 2: 99.2, 98.2, 97.8, 98, 94.8, 93.5 | seed 1: 99.2, 99.2, 99.2, 98.8, 99.5, 98.2; seed 2: 99, 99.2, 99, 98.8, 98.5, 92.5 |
+| With replay (1 old per new) | 99.2 to 99.8 at every size, both seeds | 99 to 99.8 |
+| Without contrast problems: contrast solved | 3 to 51%; the TWire is called in 39.2 to 88.1% of contrast runs | 0 to 45.2%; called in 39.4 to 100% |
+| With contrast problems | 98.5 to 100%, called in 0% | 100%, called 0% |
 
 Without replay, old problems are lost although the new TWire is never called on them: the loss is drift of
 shared weights, not misuse. Without contrast problems, the model calls the new TWire on much that looks like
@@ -251,8 +249,8 @@ its problems.
 
 | What | How it was found | Change | Files |
 | --- | --- | --- | --- |
-| In the first tw.rem spec every remainder problem had `x % y != 0` and every division contrast came out even; M0 has a "b divides a" feature, so a number pattern alone separated the two roles | a probe: problems of the trained wording whose division comes out even (answer 0), and the same on a held-out wording. On the hand-written circuits used at first, held-out wording was 97.3% solved and the held-out probe 0%: the model had learned the pattern, not the question | the confound removed from the spec; rule 2.4 of the skill; probe templates. On circuits read by soplang-nlu the held-out wording is 0% with either spec, so the two no longer differ there; the trained-wording probe is 100% and the held-out one 0% in both | `rem-v1-confounded.sop`, `rem.sop` |
-| The contrast "How many marbles does Max have?" (halt on the named person's number) is not learned: M0 has no feature that ties a name in the question to a sentence's subject, so both numbers look the same to it | the run stopped at an evaluation gate: contrast problems solved 74.3% (other numbers) and 55.0% (other words), 90% needed | the template became a probe (0% solved), with a comment; rule 2.6 of the skill | `max-v1-named-contrast.sop`, `max.sop` |
+| In the first tool.rem spec every remainder problem had `x % y != 0` and every division contrast came out even; M0 has a "b divides a" feature, so a number pattern alone separated the two roles | a probe: problems of the trained wording whose division comes out even (answer 0), and the same on a held-out wording. On the hand-written circuits used at first, held-out wording was 97.3% solved and the held-out probe 0%: the model had learned the pattern, not the question | the confound removed from the spec; rule 2.4 of the skill; probe templates. On circuits read by soplang-nlu the held-out wording is 0% with either spec, so the two no longer differ there; the trained-wording probe is 100% and the held-out one 0% in both | `rem-v1-confounded.sop`, `rem.sop` |
+| The contrast "How many marbles does Max have?" (halt on the named person's number) is not learned: M0 has no feature that ties a name in the question to a sentence's subject, so both numbers look the same to it | the run stopped at an evaluation gate: contrast problems solved 74.3% (other numbers) and 55% (other words), 90% needed | the template became a probe (0% solved), with a comment; rule 2.6 of the skill | `max-v1-named-contrast.sop`, `max.sop` |
 
 The data gates caught three spec errors while the specs were written, before any training: twins drawn from
 narrow ranges that all agreed with `z - x` (rem, two-step template); a subtraction contrast whose answer
@@ -261,18 +259,18 @@ larger, so "halt on it" fitted every twin (fixed with `flip=`).
 
 ### Time
 
-*Measured* on one core: generation with reading 37 s (the texts are read by soplang-nlu once and
-kept); discovery and gates 4 s; fine-tuning on 590 + 590 problems 6 s; evaluation before and after
-(1,250 closed-loop runs) 8 s; the curve (36 fine-tunings with evaluation) about 180 s. The unit test runs a
-small version of everything in about 30 s, on readings kept in the repository.
+*Measured* on one core, the texts already read: discovery and gates 3.7 s; the base model 2.5 s;
+fine-tuning on 590 + 590 problems 4.5 s; evaluation before and after (1,250 closed-loop runs) 6.1 s; the curve
+(36 fine-tunings with evaluation) 115.1 s; 132.3 s in all. Reading a spec's texts the first time takes soplang-nlu about half
+a minute. The unit test runs a small version of everything in about 30 s, on readings kept in the repository.
 
 ## So: hundreds, not tens of thousands?
 
-On this micro-world, yes, and fewer: 20 to 50 problems (45 to 110 steps) with contrasts reach 95 to 100% on
+On this micro-world, yes, and fewer: 20 to 50 problems (45 to 110 steps) with contrasts reach 94 to 100% on
 held-out numbers and word choices for both TWires. But that answers only "same wording, other numbers and
-words". For a wording the model never saw, more examples of the same templates did not help: after full
-fine-tuning neither TWire is called on its held-out wording. With M0 the count that matters is the number of
-wordings covered, not the number of examples per wording.
+words". For a wording the model never saw, more examples of the same templates did not help: the final models
+solve 0% and 11.1% of their held-out wording. With M0 the count that matters is the number of wordings covered, not the
+number of examples per wording.
 
 ## Where a language model or an agent is needed
 
@@ -293,7 +291,7 @@ its traces verified by replay.
   swapped. The gates check the data's internal consistency (traces, twins, splits, argument variety); they
   cannot check that the frames resemble the problems real users write.
 - **M0 knows only words it saw.** An unseen word has no weight, so a new wording is solved only as far as the
-  remaining features happen to fit (0% for both above). M0 also sees no names: it cannot answer "how many
+  remaining features happen to fit (0% and 11.1% above). M0 also sees no names: it cannot answer "how many
   does Max have?" when two people have numbers.
 - **The circuits are real readings, of template sentences.** Every text is read by soplang-nlu (`spacy-direct`),
   with that reader's own errors. Nothing here was run on text written by anyone but the spec's author, nor with
@@ -316,7 +314,7 @@ The measured limit is wordings, not examples. Three ways to get more wordings, c
 
 And two changes to the model, each an experiment of [the plan](DS08-plan.md#decide-first-experiments-that-choose-between-alternatives): word vectors or a small
 encoder, so that an unseen word is near a seen one (D10, measured by this page's held-out-wording column); and the
-owner of a number as an explicit wire (`tw.refer`, `m.fact`, D2), since M0's features leave out whose number a
+owner of a number as an explicit wire (`tool.refer`, `meaning.fact`, D2), since M0's features leave out whose number a
 quantity is (the 0% on "how many does Max have").
 
 For "hundreds of examples" to hold on real text, these would have to be true: the reader turns real phrasings

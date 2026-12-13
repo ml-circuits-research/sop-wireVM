@@ -23,7 +23,7 @@ to billions of wires, and where the wires come from. Code: `wirevm/kb.py`.
 kb.find(words, k) -> [Wire]        # at most k wires, best first
 ```
 
-One call, bounded output. `tw.kb-find about=$w` passes the words of the referred wire. The model sees only what
+One call, bounded output. `tool.kb-find about=$w` passes the words of the referred wire. The model sees only what
 comes back. Whatever the store behind it, a KB wire in WMem is an ordinary wire:
 
 ```sop
@@ -101,7 +101,7 @@ What the project family already has (soplang-nlu `docs/handoffs/goal-to-tool-kno
 | Source | Size | Use here |
 | --- | --- | --- |
 | sop-knowledge-worlds (46 worlds: `w.lang.en` number words, time frames, arithmetic words; `k.words` WordNet glosses; `k.values.comparative`; …) | small | **The first KB.** It holds the number words and units that E2 shows are needed, already as SOP wires. |
-| Wikidata property vocabulary | 14,127 properties, 452,521 wires | Relation labels and aliases for `tw.kb-follow` |
+| Wikidata property vocabulary | 14,127 properties, 452,521 wires | Relation labels and aliases for `tool.kb-follow` |
 | YAGO 4.6, built | facts: 74.5 million, 143 million wires; the full release with taxonomy, schema, metadata and labels: 534 million wires, 37 GB of SQLite ([RDF import](../../knowledge/rdf-import.md)) | The first large store |
 | Wikidata5M | 21.4 million triples, 828 relations | Medium store with aliases |
 

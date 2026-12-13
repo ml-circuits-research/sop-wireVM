@@ -6,10 +6,10 @@ one register() call, in this file or in a plugin module (wirevm/tools/, load_plu
 
 The minimal set for validation (docs/specs/DS/DS02-twires.md; contracts as wires in schemas/wirevm.sop):
 
-  tier 0  tw.add tw.sub tw.mul tw.div   make a new vm.num wire from two wires that carry numbers
-          tw.halt                       end the run; the answer is the referred wire
-  tier 1  tw.kb-find                    bring KB wires about the referred wire into WMem (tolerant, at most k)
-  tier 2  tw.ctx-find                   bring CTXT statements about the referred wire into WMem (at most k)
+  tier 0  tool.add tool.sub tool.mul tool.div   make a new vm.num wire from two wires that carry numbers
+          tool.halt                       end the run; the answer is the referred wire
+  tier 1  tool.kb-find                    bring KB wires about the referred wire into WMem (tolerant, at most k)
+  tier 2  tool.ctx-find                   bring CTXT statements about the referred wire into WMem (at most k)
 """
 import importlib
 from dataclasses import dataclass
@@ -54,7 +54,7 @@ def register(name, params=None, run=None, **options):
     if declared is not None and params is not None and list(params) != declared:
         raise ValueError(f'{name}: the code says {list(params)}, the schema says {declared}')
     if declared is None and params is None:
-        raise ValueError(f'{name}: not declared in a schema; declare it (tw.param wires) or give params')
+        raise ValueError(f'{name}: not declared in a schema; declare it (tool.param wires) or give params')
     params = declared if declared is not None else list(params)
     if run is None:
         pure = options['pure']
@@ -70,14 +70,14 @@ def register(name, params=None, run=None, **options):
     return TWIRES[name]
 
 
-NOT_FACTS = ['vm.', 'tw.']      # prefixes of wire types that state no fact: the machine's own, and what tools add
+NOT_FACTS = ['vm.', 'tool.']      # prefixes of wire types that state no fact: the machine's own, and what tools add
 LOADERS = []        # (vm, wires) -> None: run by the machine when a circuit is loaded (perception)
 CHECKS = []         # (vm) -> reason or None: judge a finished run without an answer key (wirevm.think)
 IN_FORCE = {}       # wire type -> (vm, wire) -> reason or None: a wire of the session every answer must respect
 
 
 def register_kind(name, accepts, not_a_fact=()):
-    """Add a kind of parameter (the `accepts=` of a tw.param wire): accepts(vm, wire id) -> bool. A tool that
+    """Add a kind of parameter (the `accepts=` of a tool.param wire): accepts(vm, wire id) -> bool. A tool that
     knows a family of wire types (the reader's, say) names here the type prefixes that are not facts."""
     KINDS[name] = accepts
     NOT_FACTS.extend(p for p in not_a_fact if p not in NOT_FACTS)

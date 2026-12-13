@@ -1,10 +1,10 @@
 # PROPOSED, not built: goals, decomposition methods, and TWires that split a goal, solve a subgoal in its own
 # machine, and hand back a checked result. docs/specs/DS/DS24-decomposition.md explains them.
 
-# A goal: what is asked (an m.ask wire of schemas/proposed/meaning.sop), from which wires, and how its result
+# A goal: what is asked (an meaning.ask wire of schemas/proposed/meaning.sop), from which wires, and how its result
 # is checked.
 @goal.goal core.type of=goal.goal closed=true
-@goal.goal.asks core.slot of=goal.goal key=asks kind=ref to=m.ask required=true
+@goal.goal.asks core.slot of=goal.goal key=asks kind=ref to=meaning.ask required=true
 @goal.goal.input core.slot of=goal.goal key=input kind=ref many=true
 @goal.goal.check core.slot of=goal.goal key=check kind=ref many=true
 @goal.goal.parent core.slot of=goal.goal key=parent kind=ref to=goal.goal
@@ -18,7 +18,7 @@
 
 # A decomposition method is knowledge, not a type of this schema: a k.procedures.method wire of the knowledge
 # worlds, with its k.procedures.step wires (order by n= and after=, repetition by each=). The SOP Lang
-# library's planner (std.plan) expands a method into steps; tw.split runs it as an engine behind a TWire.
+# library's planner (std.plan) expands a method into steps; tool.split runs it as an engine behind a TWire.
 # A result: the wire that answers a goal, the call that produced it, and whether its checks passed.
 @goal.result core.type of=goal.result closed=true
 @goal.result.goal core.slot of=goal.result key=goal kind=ref to=goal.goal required=true
@@ -30,14 +30,14 @@
 # ---- the TWires -----------------------------------------------------------------------------------------------
 # Apply a method (a k.procedures.method wire) to a goal: the planner expands it, and the subgoals and their
 # goal.needs are written.
-@tw.split core.type of=tw.split extends=tw.call closed=true
-@tw.split.goal core.slot of=tw.split key=goal kind=ref required=true
-@tw.split.method core.slot of=tw.split key=method kind=ref required=true
-@tw.split.goal.accepts tw.param twire="tw.split" key="goal" position=1 accepts=wire
-@tw.split.method.accepts tw.param twire="tw.split" key="method" position=2 accepts=wire
+@tool.split core.type of=tool.split extends=tool.call closed=true
+@tool.split.goal core.slot of=tool.split key=goal kind=ref required=true
+@tool.split.method core.slot of=tool.split key=method kind=ref required=true
+@tool.split.goal.accepts tool.param twire="tool.split" key="goal" position=1 accepts=wire
+@tool.split.method.accepts tool.param twire="tool.split" key="method" position=2 accepts=wire
 
 # Solve a subgoal in a child machine that holds only its inputs; check, retry within the budget; bring back one
 # goal.result and its value. The child's trace is the result's proof.
-@tw.solve core.type of=tw.solve extends=tw.call closed=true
-@tw.solve.goal core.slot of=tw.solve key=goal kind=ref required=true
-@tw.solve.goal.accepts tw.param twire="tw.solve" key="goal" position=1 accepts=wire
+@tool.solve core.type of=tool.solve extends=tool.call closed=true
+@tool.solve.goal core.slot of=tool.solve key=goal kind=ref required=true
+@tool.solve.goal.accepts tool.param twire="tool.solve" key="goal" position=1 accepts=wire

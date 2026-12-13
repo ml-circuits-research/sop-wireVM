@@ -9,7 +9,7 @@ The search is never blind (docs/specs/DS/DS03-self-learning.md):
   meet        the last operation is not enumerated: for a left operand the right one is solved for and looked
               up by value
   bounded     the knowledge base enters as a few leaves, the numbers a tolerant lookup returns for the
-              problem's own nominals, each at the cost of one tw.kb-find step
+              problem's own nominals, each at the cost of one tool.kb-find step
 
 A found expression is then filtered by what the solution gives (select()): the answer only, the answer of a
 twin problem, the intermediate values, or the steps themselves.
@@ -43,7 +43,7 @@ def same_answer(got, expected):
 def find_calls(vm, expected, names, max_depth=2, from_question=True):
     """Discovery for TWires that do not compute a number (an engine, a lookup): breadth-first over their
     calls, each on a nominal of the problem, until some wire of working memory is the expected answer.
-    Returns [(twire name, {param: wire id})] ending in tw.halt, or None. The search is small because a call
+    Returns [(twire name, {param: wire id})] ending in tool.halt, or None. The search is small because a call
     that brings nothing is dropped and every call is bounded; the answer is checked exactly. Nominals are
     tried from the last one back (from_question), so that among equal traces the one that starts from the
     question is found first: the same arrangement for every problem of a kind."""
@@ -53,7 +53,7 @@ def find_calls(vm, expected, names, max_depth=2, from_question=True):
         for machine, calls in frontier:
             for w in machine.numbers() + machine.facts():
                 if same_answer(machine.read_answer(w.id), expected):
-                    return calls + [('tw.halt', {'answer': w.id})]
+                    return calls + [('tool.halt', {'answer': w.id})]
             if depth == max_depth:
                 continue
             for name in names:
@@ -84,7 +84,7 @@ def leaves_of(vm, rng):
         out.append((w.id, vm.value(w.id), fp, None))
         have.add(w.id)
     if vm.kb is not None:
-        lookup = TWIRES['tw.kb-find']
+        lookup = TWIRES['tool.kb-find']
         for w in list(vm.wmem.values()):
             if not lookup.accepts(vm, lookup.params[0][1], w.id):      # the wires a lookup may be asked about
                 continue
@@ -271,7 +271,7 @@ def compile_trace(expr, leaves, order):
             wire, _, _, about = leaves[e[1]]
             if about and wire not in brought:
                 brought.add(wire)
-                calls.append(('tw.kb-find', {'about': about}))
+                calls.append(('tool.kb-find', {'about': about}))
             return wire
         sides = [e[1], e[2]]
         if first_leaf(sides[1]) < first_leaf(sides[0]):          # compute the earlier operand first
@@ -283,7 +283,7 @@ def compile_trace(expr, leaves, order):
         calls.append((e[0], {'a': nodes[0], 'b': nodes[1]}))
         return ('result', n[0])
     top = walk(expr)
-    calls.append(('tw.halt', {'answer': top}))
+    calls.append(('tool.halt', {'answer': top}))
     return calls
 
 
@@ -309,7 +309,7 @@ def gold_expression(program, leaves, wire_of_kb):
     """A reference program of the toy world (wirevm/toy.py) as an expression over the leaves."""
     index = {wire: i for i, (wire, _, _, _) in enumerate(leaves)}
     q = [i for i, (wire, _, _, about) in enumerate(leaves) if wire.startswith('q')]
-    names = {'+': 'tw.add', '-': 'tw.sub', '*': 'tw.mul', '/': 'tw.div'}
+    names = {'+': 'tool.add', '-': 'tool.sub', '*': 'tool.mul', '/': 'tool.div'}
 
     def walk(p):
         if p[0] == 'q':

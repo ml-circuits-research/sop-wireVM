@@ -1,9 +1,9 @@
 """Engines behind TWires: a rule engine, a solver or a query engine as one instruction.
 
     engine = SopworldEngine(sopworld_root, 'worlds/kin/rules.sop', ['worlds/kin/words.sop'])
-    register_engine('tw.deduce', engine)
+    register_engine('tool.deduce', engine)
 
-    @t1 tw.deduce about=$w12        hand working memory to the engine; bring back what it derived about w12
+    @t1 tool.deduce about=$w12        hand working memory to the engine; bring back what it derived about w12
 
 The model does not learn the engine's rules and does not chain its steps. It learns when to call the engine
 and about which wire. The TWire keeps three promises of every TWire:

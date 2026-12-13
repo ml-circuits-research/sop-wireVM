@@ -22,7 +22,7 @@ sop-knowledge-worlds at `bd6f83a`, goal-to-tool at `9ea294d`, soplang-words-lib 
 | --- | --- | --- | --- |
 | **46 knowledge worlds and 19 world schemas**, all SOP Lang, served as shards, with a catalog (`docs/worlds/index.json`) and a vocabulary index (`docs/worlds/vocab.json`: an English word to the shards where it matters, for lazy loading) | sop-knowledge-worlds | 140 MB | number words with values (`w.lang.en.number`: 226), durations (`k.time.duration`: 35), units with conversion factors (`k.units.unit`: 52), WordNet senses (`k.words`), geography, kinds and parts of things, **document genres** (`k.genres`), **procedures as methods with steps** (`k.procedures`), story elements (`k.story`) |
 | **YAGO 4.6, fully imported**: facts, taxonomy, schema, metadata, multilingual labels | the RDF importer, now `tools/import/rdf/`; built store kept outside git | 534 million wires, 37 GB of SQLite, built in 5 h 49 min | encyclopedic facts with identities, labels for lookup, a taxonomy for kinds |
-| **Wikidata property vocabulary** | builder now in `tools/import/wikidata-property/` | 14,127 properties, 452,521 wires | relation names, aliases, inverses: the vocabulary of `tw.kb-follow` |
+| **Wikidata property vocabulary** | builder now in `tools/import/wikidata-property/` | 14,127 properties, 452,521 wires | relation names, aliases, inverses: the vocabulary of `tool.kb-follow` |
 | **Wikidata5M** | built in goal-to-tool, store outside git | 21 million triples | a medium graph with aliases |
 | **Import rules for RDF, SKOS, OWL, SQL** | [sources](../../knowledge/sources.md), [RDF import](../../knowledge/rdf-import.md), now in this repository | — | keep IRIs and blank-node scope; keep literals' datatype and language; SKOS labels, `broader` and `exactMatch` are not identity; project OWL axiom by axiom; never turn a missing triple into a negative fact |
 | **Reasoning over knowledge** in the SOP Lang library | soplang-words-lib | — | rules, deduction, abduction, induction (`induce`, `learnRules`), evidence tiers (told, derived, forced, default, guessed), a hierarchical planner (`std.plan`), composition of text (`std.compose`, `realise`) |
@@ -61,7 +61,7 @@ own small SQLite format, not those stores.
 `wirevm/importers/skw.py` projects wires of the knowledge worlds into `k.number` wires, driven only by a
 mapping written in SOP (`schemas/import/skw-numbers.sop`, section 5). From the worlds: 313 source wires read, 5
 skipped (no value, or a unit with an offset such as kelvin), **360 `k.number` wires**, each with `from=` its
-source wire. Tested on a fixture (`tests/test_import.py`): the imported KB answers `tw.kb-find` on "3 dozens"
+source wire. Tested on a fixture (`tests/test_import.py`): the imported KB answers `tool.kb-find` on "3 dozens"
 and the machine computes 36.
 
 *Measured* (E2 with `--kb`, `experiments/e2_gsm8k_traces/results/gsm8k-train-skw-kb.json`): the share of GSM8K
@@ -95,14 +95,14 @@ one or more wires with references, and none needs a new mechanism.
 | provenance | the source and the reference of a statement | `source=` and `reference=` on the statement; the library's evidence tiers (told, derived, default) for how a value came |
 | a statement about a statement (RDF-star) | "according to X, …" | a wire that refers to the statement wire; the statement is not asserted unless the source asserts it (as the RDF importer already keeps it) |
 | a quantity with a unit | 3.785 litres | `value=` and `unit=` referring to a `k.units.unit`; conversion by the unit's factor, never by guess |
-| time | an event, an interval, an order | `ev.*` ([Narratives](DS20-narratives-and-documents.md#3-events-and-their-order)); dates as typed values, partial dates kept partial |
+| time | an event, an interval, an order | `event.*` ([Narratives](DS20-narratives-and-documents.md#3-events-and-their-order)); dates as typed values, partial dates kept partial |
 | a class hierarchy | a penguin is a bird | `kind=` chains; the library's `std.know.chain` |
 | a rule | a grandparent is a parent's parent | `core.rule` wires, run by an engine ([Engines](DS09-engines.md)) |
 | a default with exceptions | birds fly; penguins do not | a soft rule or a default tier, with the exception as a told fact |
 | a procedure | how to write an essay | `k.procedures.method` with its steps, read by `std.plan` |
 
 Two consequences for the machine. Lookups must return **statements**, not loose values, so that qualifiers and
-provenance arrive with the value. And `tw.kb-follow` must be able to restrict by a qualifier (at a date, with a
+provenance arrive with the value. And `tool.kb-follow` must be able to restrict by a qualifier (at a date, with a
 rank).
 
 ## 4. Semantic-web standards that bring consistent, annotated data
@@ -151,6 +151,6 @@ constraints the mapping must respect. A mapping is reviewed as data and tested o
 | --- | --- |
 | A `kb.find` adapter over the RDF compact SQLite (its reader is `tools/import/rdf/read-store.mjs`) (term dictionary, label index, forward and reverse statement indexes) | small to medium: read-only queries against a known layout |
 | Lazy loading of knowledge worlds by the vocabulary index (`vocab.json`): load the shards a problem's words point to | small |
-| `kb.statement`-shaped results (qualifiers, rank, source) and `tw.kb-follow` with qualifier filters | medium |
+| `kb.statement`-shaped results (qualifiers, rank, source) and `tool.kb-follow` with qualifier filters | medium |
 | The semantic stage of lookup (an embedding index of labels and aliases) | medium; GPU optional |
 | Recall at k measured on real questions (gate G4) | an experiment, once the above exist |

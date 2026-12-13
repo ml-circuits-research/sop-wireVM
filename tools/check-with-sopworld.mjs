@@ -21,10 +21,10 @@ const run = runFile ? readFileSync(runFile, 'utf8') : `
 @k.half k.number word="half" value=0.5
 @r1 vm.num value=24 by=$t2
 @r2 vm.num value=72 by=$t3
-@t1 tw.kb-find about=$w4
-@t2 tw.mul a=$q1 b=$k.half
-@t3 tw.add a=$q1 b=$r1
-@t4 tw.halt answer=$r2`
+@t1 tool.kb-find about=$w4
+@t2 tool.mul a=$q1 b=$k.half
+@t3 tool.add a=$q1 b=$r1
+@t4 tool.halt answer=$r2`
 let failed = false
 
 // 1. the schema and a run
@@ -33,11 +33,11 @@ w.load(schema)
 const told = w.tell(run)
 console.log(`run: ${told.ok ? 'accepted' : 'refused'}, ${told.added.length} wires`, told.ok ? '' : JSON.stringify(told.violations))
 failed ||= !told.ok
-const bad = w.tell('@t9 tw.add a=$q1')                       // b is required: an open key, not a refusal
-const dangling = w.tell('@t10 tw.add a=$q1 b=$nowhere')      // a reference to no wire
+const bad = w.tell('@t9 tool.add a=$q1')                       // b is required: an open key, not a refusal
+const dangling = w.tell('@t10 tool.add a=$q1 b=$nowhere')      // a reference to no wire
 console.log('a call that refers to no wire:', dangling.ok ? 'accepted (unexpected)' : 'refused: ' + dangling.violations[0].kind)
 failed ||= dangling.ok
-const unknown = w.tell('@t11 tw.add a=$q1 b=$r1 c=$r2')      // a key the contract does not have
+const unknown = w.tell('@t11 tool.add a=$q1 b=$r1 c=$r2')      // a key the contract does not have
 console.log('a call with an undeclared parameter:', unknown.ok ? 'accepted (unexpected)' : 'refused: ' + unknown.violations[0].kind)
 failed ||= unknown.ok
 void bad
