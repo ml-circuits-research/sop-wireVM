@@ -15,8 +15,10 @@ the TWire sequences that lead to the solutions and trains the model on them.
 @t4 tw.halt answer=$r2
 ```
 
-**Start here: [docs/vision](docs/vision/README.md)**: the design, what was measured, the risks and the
-fail-fast gates, the plan.
+**Start here: [docs/specs](docs/specs/README.md)**. The documentation follows the GAMP model:
+[user requirements](docs/specs/UR.md) in the owner's words, the [functional](docs/specs/FS.md) and
+[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS29`
+(the design, what was measured, the risks and the plan), each traced to the requirements it answers.
 
 ## State (2026-12-13)
 
@@ -27,11 +29,11 @@ fail-fast gates, the plan.
 - Six experiments and one gate script with results: [experiments](experiments/README.md).
 - Teaching a new TWire as a procedure: the skill `.claude/skills/teach-twire/` and `wirevm/teach/` (generate from
   templates, discover and verify traces, data gates, fine-tune, evaluate, add to `benchmarks/`), on CPU, no
-  language model: [how, and what was measured](docs/vision/29-teaching-a-twire.md).
+  language model: [how, and what was measured](docs/specs/DS/DS29-teaching-a-twire.md).
 - Knowledge and tools brought over from goal-to-tool (now obsolete): the streaming RDF importer and its store
   reader, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit, and
   the import rules: `tools/`, [docs/knowledge](docs/knowledge/README.md),
-  [what and why](docs/vision/27-from-goal-to-tool.md). 85 Node tests.
+  [what and why](docs/specs/DS/DS27-from-goal-to-tool.md). 85 Node tests.
 - Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a neural
   model, a real knowledge base.
 
@@ -44,4 +46,4 @@ npm install && npm test          # the Node tools
 ```
 
 Python 3.10 or later with numpy. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and
-soplang-words-lib. Every command: [the plan](docs/vision/08-plan.md#running-what-exists).
+soplang-words-lib. Every command: [the plan](docs/specs/DS/DS08-plan.md#running-what-exists).

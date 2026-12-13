@@ -12,7 +12,7 @@
 # "Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. How many apples are left over?"
 # No require="x % y != 0": the division contrasts below always come out even, and if the problems that need
 # tw.rem never did, "b divides a" alone would tell them apart (the probes found that it did; see the page
-# docs/vision/29-teaching-a-twire.md). Some of these come out even and answer 0.
+# docs/specs/DS/DS29-teaching-a-twire.md). Some of these come out even and answer 0.
 @rem.box teach.template of=$rem use=true split=train numbers="x=10..99 y=3..9" answer="x - y * floor(x / y)"
 @rem.box.1 teach.sentence of=$rem.box text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
 @rem.box.2 teach.sentence of=$rem.box text="Each {box} holds {y} {things}." verb="holds" subject="Each {box}" complement="{y} {things}"

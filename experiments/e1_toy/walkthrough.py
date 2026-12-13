@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Training and solving, shown on real data: what goes in, what comes out, at every stage.
-The pages docs/vision/12-training.md and 13-solving.md quote this script's output.
+The pages docs/specs/DS/DS12-training.md and 13-solving.md quote this script's output.
 
     python3 experiments/e1_toy/walkthrough.py [--seed 1]
 """

@@ -1,7 +1,7 @@
 """Manual memory management, off by default.
 
 The first versions keep WMem append-only and let the run time promote wires into CTXT (vm.promote), so that
-the model learns to reason before it learns to manage memory (docs/vision/01-machine.md). These two TWires are
+the model learns to reason before it learns to manage memory (docs/specs/DS/DS01-machine.md). These two TWires are
 for the later experiment in which WMem has a small capacity:
 
   @t1 tw.drop wire=$w4        take a wire out of WMem

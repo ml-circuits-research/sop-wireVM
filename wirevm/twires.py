@@ -4,7 +4,7 @@ A TWire has a type name, typed parameters (each a reference to a wire of working
 carries out its meaning. The core knows no TWire by name: everything goes through TWIRES, so a new TWire is
 one register() call, in this file or in a plugin module (wirevm/plugins/, load_plugin()).
 
-The minimal set for validation (docs/vision/02-twires.md; contracts as wires in schemas/wirevm.sop):
+The minimal set for validation (docs/specs/DS/DS02-twires.md; contracts as wires in schemas/wirevm.sop):
 
   tier 0  tw.add tw.sub tw.mul tw.div   make a new vm.num wire from two wires that carry numbers
           tw.halt                       end the run; the answer is the referred wire

@@ -1,6 +1,6 @@
 # Catalog of 100 default tools
 
-> Brought over from [goal-to-tool](https://github.com/ml-circuits-research/goal-to-tool/blob/9ea294dd70181363d7d95c7817745bc500dcd644/docs/default-tools/catalog-index.md) at `9ea294d`, which is now obsolete. Paths name this repository where the code was brought over; links to what stayed behind point to goal-to-tool at that commit. The machine-side view is in [Knowledge](../vision/25-knowledge.md) and [Brought over from goal-to-tool](../vision/27-from-goal-to-tool.md).
+> Brought over from [goal-to-tool](https://github.com/ml-circuits-research/goal-to-tool/blob/9ea294dd70181363d7d95c7817745bc500dcd644/docs/default-tools/catalog-index.md) at `9ea294d`, which is now obsolete. Paths name this repository where the code was brought over; links to what stayed behind point to goal-to-tool at that commit. The machine-side view is in [Knowledge](../specs/DS/DS25-knowledge.md) and [Brought over from goal-to-tool](../specs/DS/DS27-from-goal-to-tool.md).
 
 This index comes from the tool definitions used at runtime. The [default catalog](https://github.com/ml-circuits-research/goal-to-tool/tree/9ea294dd70181363d7d95c7817745bc500dcd644/catalog/default) contains contracts, bindings, and knowledge. The `tools.sop` file defines each argument schema. The tool family guides explain the algorithms and their limits.
 

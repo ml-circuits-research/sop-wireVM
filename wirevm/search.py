@@ -1,6 +1,6 @@
 """Trace discovery: from a problem and what is known of its solution to a sequence of TWire calls.
 
-The search is never blind (docs/vision/03-self-learning.md):
+The search is never blind (docs/specs/DS/DS03-self-learning.md):
 
   typed       only wires that carry a number are arguments of a computing TWire; the registry says which
               TWires compute
