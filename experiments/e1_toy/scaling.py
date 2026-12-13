@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How the cost of one step grows with the number of TWires and of wires in working memory.
 
-Synthetic working memory: n sentences, each with one number. Synthetic TWires: copies of tw.add under other
+Synthetic working memory: n sentences, each with one number. Synthetic TWires: copies of tool.add under other
 names (same contract, so each adds a full set of pairs to the menu). Reported: calls on the menu, and the time
 to build and score it once (the model's cost per step; executing the chosen call is not included).
 
@@ -33,11 +33,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out')
     args = ap.parse_args()
-    names = ['tw.add', 'tw.sub', 'tw.mul', 'tw.div']
+    names = ['tool.add', 'tool.sub', 'tool.mul', 'tool.div']
     for k in range(4, 256):
-        name = f'tw.x{k}'
-        schema.add_text(f'@p.{k}.a tw.param twire="{name}" key="a" position=1 accepts=num\n'
-                        f'@p.{k}.b tw.param twire="{name}" key="b" position=2 accepts=num')
+        name = f'tool.x{k}'
+        schema.add_text(f'@p.{k}.a tool.param twire="{name}" key="a" position=1 accepts=num\n'
+                        f'@p.{k}.b tool.param twire="{name}" key="b" position=2 accepts=num')
         register(name, None, pure=lambda a, b: a + b, fp=lambda a, b: (a + b) % P, commutative=True)
         names.append(name)
     rows = []

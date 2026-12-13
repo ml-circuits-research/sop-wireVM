@@ -29,7 +29,7 @@ At every step the model is given the machine `vm` and reads only:
 
 | Read | What it is |
 | --- | --- |
-| `vm.wmem` | the wires in working memory: the problem's `syntax.*` wires, the `vm.num` wires of its numbers, KB wires brought by `tw.kb-find`, CTXT wires brought by `tw.ctx-find`, wires derived by calls, and what is in force |
+| `vm.wmem` | the wires in working memory: the problem's `syntax.*` wires, the `vm.num` wires of its numbers, KB wires brought by `tool.kb-find`, CTXT wires brought by `tool.ctx-find`, wires derived by calls, and what is in force |
 | `vm.trace` | the calls made so far in this run |
 
 It does **not** read the KB or CTXT. What is there reaches the model only after a call has copied it into
@@ -40,29 +40,29 @@ use them, the model's features do not.)
 ## 2. Step A: list the candidate calls
 
 Before anything is scored, the machine's side lists every call that is allowed now (`VM.candidates`). What a
-parameter accepts is read from the schema, from `tw.param` wires
+parameter accepts is read from the schema, from `tool.param` wires
 ([Why this call](DS16-why-this-call.md#1-contracts-what-the-menu-is-built-from)). For each TWire the model was
 configured with, every combination of WMem wires whose kind fits the TWire's typed parameters:
 
 | TWire | Parameters | Candidates |
 | --- | --- | --- |
-| `tw.add`, `tw.mul` | `a`, `b`: wires that carry a number | every unordered pair of number wires |
-| `tw.sub`, `tw.div` | the same | every ordered pair |
-| `tw.halt` | `answer`: a number wire (or a fact wire, if configured) | every such wire |
-| `tw.kb-find`, `tw.ctx-find`, `tw.deduce` | `about`: a nominal | every `syntax.nominal` not yet asked about |
+| `tool.add`, `tool.mul` | `a`, `b`: wires that carry a number | every unordered pair of number wires |
+| `tool.sub`, `tool.div` | the same | every ordered pair |
+| `tool.halt` | `answer`: a number wire (or a fact wire, if configured) | every such wire |
+| `tool.kb-find`, `tool.ctx-find`, `tool.deduce` | `about`: a nominal | every `syntax.nominal` not yet asked about |
 
 The result is a Python list. Each entry is a TWire name and a mapping from parameter key to **wire id**:
 
 ```python
 calls = [
-  ('tw.add', {'a': 'q1', 'b': 'q2'}),
-  ('tw.add', {'a': 'q1', 'b': 'q3'}),
+  ('tool.add', {'a': 'q1', 'b': 'q2'}),
+  ('tool.add', {'a': 'q1', 'b': 'q3'}),
   …
-  ('tw.mul', {'a': 'q1', 'b': 'q2'}),
+  ('tool.mul', {'a': 'q1', 'b': 'q2'}),
   …
-  ('tw.halt', {'answer': 'q1'}),
+  ('tool.halt', {'answer': 'q1'}),
   …
-  ('tw.kb-find', {'about': 'w10'}),
+  ('tool.kb-find', {'about': 'w10'}),
 ]                                   # 30 entries at step 1 of the Eva problem
 ```
 
@@ -105,7 +105,7 @@ what is not:
 | reference | followed, not used as such |
 
 A **computed** number (`@r1 vm.num value=9 by=$t1`) is described through its reference `by`: the call `t1`
-gives `by:tw.mul`, and the call's own references `a=`, `b=` lead to the units of its operands. A **KB** number
+gives `by:tool.mul`, and the call's own references `a=`, `b=` lead to the units of its operands. A **KB** number
 (`@k.dozen k.number word="dozen" value=12`) is described by `k:kb` and its words. A number brought **from
 CTXT** keeps the description of its earlier sentence, plus `k:ctx`.
 
@@ -114,20 +114,20 @@ asks about: `[qv:have, qh:buttons]`.
 
 ## 4. Step C: describe each candidate call by facts
 
-A candidate `('tw.mul', {'a': 'q1', 'b': 'q2'})` is described by facts made of the descriptions above. Each
+A candidate `('tool.mul', {'a': 'q1', 'b': 'q2'})` is described by facts made of the descriptions above. Each
 fact is tied to the TWire's name and to the position:
 
-| Fact | Example for `tw.mul a=$q1 b=$q2` |
+| Fact | Example for `tool.mul a=$q1 b=$q2` |
 | --- | --- |
-| each word of `a`'s description, as "parameter a" | `tw.mul` · a · `u:shelves` |
-| each word of `b`'s description, as "parameter b" | `tw.mul` · b · `th:shelf` |
-| each word of the question | `tw.mul` · question · `qh:buttons` |
-| do a and b count the same thing | `tw.mul` · same unit · no |
-| is a's value larger, does b divide a evenly | `tw.mul` · a > b · no |
-| from where: text, KB, computed | `tw.mul` · kinds · text, text |
+| each word of `a`'s description, as "parameter a" | `tool.mul` · a · `u:shelves` |
+| each word of `b`'s description, as "parameter b" | `tool.mul` · b · `th:shelf` |
+| each word of the question | `tool.mul` · question · `qh:buttons` |
+| do a and b count the same thing | `tool.mul` · same unit · no |
+| is a's value larger, does b divide a evenly | `tool.mul` · a > b · no |
+| from where: text, KB, computed | `tool.mul` · kinds · text, text |
 | already used, same sentence, latest result | … |
-| pairs: verb of a with verb of b, unit of a with unit of b, the question with each verb | `tw.mul` · verbs · `has`, `are` |
-| the step number | `tw.mul` · step · 0 |
+| pairs: verb of a with verb of b, unit of a with unit of b, the question with each verb | `tool.mul` · verbs · `has`, `are` |
+| the step number | `tool.mul` · step · 0 |
 
 At most 48 facts per candidate here.
 
@@ -159,9 +159,9 @@ i      = p.argmax()              # the row with the highest score
 There is no decoding. Row `i` was built from `calls[i]`, so:
 
 ```python
-name, params = calls[i]          # ('tw.mul', {'a': 'q1', 'b': 'q2'})
-call = vm.call(name, **params)   # the wire  @t1 tw.mul a=$q1 b=$q2
-vm.step(call)                    # the machine checks it, runs tw.mul's code, adds  @r1 vm.num value=9 by=$t1
+name, params = calls[i]          # ('tool.mul', {'a': 'q1', 'b': 'q2'})
+call = vm.call(name, **params)   # the wire  @t1 tool.mul a=$q1 b=$q2
+vm.step(call)                    # the machine checks it, runs tool.mul's code, adds  @r1 vm.num value=9 by=$t1
 ```
 
 The model's whole output is the number `i`. The TWire, the parameter keys and the referenced ids come from the
@@ -173,7 +173,7 @@ the wrong kind.
 A training example is `(M, the row of the call the trace took)`. Fitting changes `w` so that this row gets the
 highest sum: the indices in that row rise, the indices in rows the model wrongly preferred fall
 ([details](DS12-training.md#stage-3-fitting-the-machine-learning)). After training, a weight belongs to a fact,
-for example "`tw.mul`, and parameter b has `th:shelf` on its path".
+for example "`tool.mul`, and parameter b has `th:shelf` on its path".
 
 ## 9. How large the model is, and what fits in it
 

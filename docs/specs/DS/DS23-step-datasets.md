@@ -19,10 +19,10 @@ project family; only GSM8K was downloaded and used here.
 
 | Dataset | Gives | Size | Maps to | Notes |
 | --- | --- | --- | --- | --- |
-| **GSM8K** ([openai/grade-school-math](https://github.com/openai/grade-school-math)) | worked solutions with calculator notes `<<48/2=24>>` | 7,473 train, 1,319 test *(used here)* | arithmetic TWires, `tw.kb-find` for constants | MIT *(checked)*; E2 measured it |
+| **GSM8K** ([openai/grade-school-math](https://github.com/openai/grade-school-math)) | worked solutions with calculator notes `<<48/2=24>>` | 7,473 train, 1,319 test *(used here)* | arithmetic TWires, `tool.kb-find` for constants | MIT *(checked)*; E2 measured it |
 | **MathQA** ([Amini et al., 2019](https://arxiv.org/abs/1905.13319)) | AQuA problems annotated with operation programs *(checked)* | 37,259 problems; 58 operations in its formal language; 5.3 operations per problem on average *(checked)* | one TWire per operation that is needed; the program fixes the trace | its 58 operations are a ready list of TWire candidates |
 | **FinQA** ([Chen et al., 2021](https://arxiv.org/abs/2109.00122)) | questions over financial reports (tables and text) written by experts, with gold reasoning programs *(checked)* | 8,281 *(checked)* | table-cell lookup plus arithmetic | tables as KB wires |
-| **KQA Pro** ([Cao et al., 2022](https://arxiv.org/abs/2007.03875)) | questions over a knowledge base, each with a program in KoPL and a SPARQL query *(checked)* | about 120,000 questions *(checked)* | `tw.kb-find`, `tw.kb-follow`, filter, count, compare | the best source for KB TWires with several hops |
+| **KQA Pro** ([Cao et al., 2022](https://arxiv.org/abs/2007.03875)) | questions over a knowledge base, each with a program in KoPL and a SPARQL query *(checked)* | about 120,000 questions *(checked)* | `tool.kb-find`, `tool.kb-follow`, filter, count, compare | the best source for KB TWires with several hops |
 | **CLEVR** ([Johnson et al., 2017](https://cs.stanford.edu/people/jcjohns/clevr/)) | questions about synthetic scenes, each as a functional program executable on the scene graph; scene graphs given *(checked)* | 699,989 training questions *(checked)* | the scene graph as KB wires; query, count, compare functions | images not needed: the scene graphs alone are a symbolic world; CoGenT tests new combinations *(checked)* |
 | **Break** ([Wolfson et al., 2020](https://github.com/allenai/Break)) | questions with their decomposition (QDMR): the ordered list of steps needed to answer *(checked)* | 83,978 questions from 10 datasets over text, images and databases *(checked)* | subgoal wires; operations select, project, filter, aggregate, compare | trains the decomposition of questions, not their answers |
 | MAWPS, ASDiv, SVAMP | small word problems with an equation | about 3,300, 2,300, 1,000 *(from memory)* | arithmetic | close to the validation target; SVAMP tests sensitivity to wording |
@@ -32,21 +32,21 @@ project family; only GSM8K was downloaded and used here.
 
 | Dataset | Gives | Size | Maps to | Notes |
 | --- | --- | --- | --- | --- |
-| **ProofWriter** ([Tafjord et al., 2021](https://arxiv.org/abs/2012.13048)) | facts, rules and questions in language, with proofs of the answers; also abductive statements *(checked)* | *(confirm)* | `tw.deduce`; proofs as the engine's proofs | proof depth can be controlled: tests chains longer than in training |
-| **CLUTRR** ([Sinha et al., 2019](https://arxiv.org/abs/1908.06177)) | short stories about families; infer a kinship relation; the logical rules must be induced *(checked)* | *(confirm)* | `tw.deduce` with kinship rules; the E4 world at a larger scale | tests held-out combinations of rules and robustness to noise facts *(checked)* |
-| **EntailmentBank** ([Dalvi et al., 2021](https://arxiv.org/abs/2104.08661)) | multistep entailment trees from known facts through intermediate conclusions to the answer *(checked)* | 1,840 trees, with a corpus of facts *(checked)* | `tw.deduce` over sentence-level premises | explanation as a tree: our proofs in the same shape |
+| **ProofWriter** ([Tafjord et al., 2021](https://arxiv.org/abs/2012.13048)) | facts, rules and questions in language, with proofs of the answers; also abductive statements *(checked)* | *(confirm)* | `tool.deduce`; proofs as the engine's proofs | proof depth can be controlled: tests chains longer than in training |
+| **CLUTRR** ([Sinha et al., 2019](https://arxiv.org/abs/1908.06177)) | short stories about families; infer a kinship relation; the logical rules must be induced *(checked)* | *(confirm)* | `tool.deduce` with kinship rules; the E4 world at a larger scale | tests held-out combinations of rules and robustness to noise facts *(checked)* |
+| **EntailmentBank** ([Dalvi et al., 2021](https://arxiv.org/abs/2104.08661)) | multistep entailment trees from known facts through intermediate conclusions to the answer *(checked)* | 1,840 trees, with a corpus of facts *(checked)* | `tool.deduce` over sentence-level premises | explanation as a tree: our proofs in the same shape |
 | FOLIO, PrOntoQA | first-order logic stories and questions; FOLIO with formulas | *(from memory)* | an engine with first-order rules | used by Logic-LM |
-| bAbI | 20 synthetic tasks with supporting facts | *(from memory)* | `tw.ctx-find`, simple engines | small and old; a unit test for context memory |
+| bAbI | 20 synthetic tasks with supporting facts | *(from memory)* | `tool.ctx-find`, simple engines | small and old; a unit test for context memory |
 
 ## 3. With decompositions or supporting facts: for multi-hop over text
 
 | Dataset | Gives | Size | Maps to | Notes |
 | --- | --- | --- | --- | --- |
-| **MuSiQue** ([Trivedi et al., 2022](https://arxiv.org/abs/2108.00573)) | multi-hop questions built by composing connected single-hop questions; unanswerable contrast versions *(checked)* | 25,000 questions of 2 to 4 hops *(checked)* | sub-question subgoals, `tw.ctx-find` per hop | built to resist shortcuts: a single-hop model loses 30 F1 points *(checked)*; also the model for building combined problems |
-| HotpotQA | two-hop questions with supporting sentences | *(from memory)* | `tw.ctx-find` | MuSiQue reports it is often solvable by shortcuts |
+| **MuSiQue** ([Trivedi et al., 2022](https://arxiv.org/abs/2108.00573)) | multi-hop questions built by composing connected single-hop questions; unanswerable contrast versions *(checked)* | 25,000 questions of 2 to 4 hops *(checked)* | sub-question subgoals, `tool.ctx-find` per hop | built to resist shortcuts: a single-hop model loses 30 F1 points *(checked)*; also the model for building combined problems |
+| HotpotQA | two-hop questions with supporting sentences | *(from memory)* | `tool.ctx-find` | MuSiQue reports it is often solvable by shortcuts |
 | StrategyQA | yes/no questions with a decomposition into steps | *(from memory)* | subgoals plus KB lookups | implicit steps: common sense |
-| 2WikiMultihopQA | multi-hop questions with evidence triples | *(from memory)* | `tw.kb-follow` | evidence as KB facts |
-| MetaQA | questions of 1 to 3 hops over a movie KB | *(from memory)* | `tw.kb-follow` | simple multi-hop KB |
+| 2WikiMultihopQA | multi-hop questions with evidence triples | *(from memory)* | `tool.kb-follow` | evidence as KB facts |
+| MetaQA | questions of 1 to 3 hops over a movie KB | *(from memory)* | `tool.kb-follow` | simple multi-hop KB |
 
 ## 4. With step-level judgements: for checks, not traces
 
@@ -59,8 +59,8 @@ project family; only GSM8K was downloaded and used here.
 
 | Dataset | Gives | Use | Details |
 | --- | --- | --- | --- |
-| MATRES | event pairs labelled by order of start points | reading rules for `ev.before` | [Related work](DS21-related-work.md#2-benchmarks-for-long-texts-and-narratives) |
-| BookSum | human summaries of novels, plays and stories at three levels | `tw.summarize` alignment and evaluation | same |
+| MATRES | event pairs labelled by order of start points | reading rules for `event.before` | [Related work](DS21-related-work.md#2-benchmarks-for-long-texts-and-narratives) |
+| BookSum | human summaries of novels, plays and stories at three levels | `tool.summarize` alignment and evaluation | same |
 | QuALITY, NarrativeQA | questions on long passages and whole books | top-down retrieval and summaries | same |
 
 ## 6. Making datasets ourselves

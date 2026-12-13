@@ -7,19 +7,19 @@
 @m1 k.procedures.method name="total, then remove" about="To know how many are left: find the total, then take away what was given." act=count
 @m1.1 k.procedures.step method="total, then remove" n=1 act=count about="find the total"
 @m1.2 k.procedures.step method="total, then remove" n=2 act=count after=1 about="take away what was given"
-@a0 m.ask about=$q1 about=$q2 about=$q3 wants=amount unit="stickers" source=$q3
+@a0 meaning.ask about=$q1 about=$q2 about=$q3 wants=amount unit="stickers" source=$q3
 @g0 goal.goal asks=$a0 input=$q1 input=$q2 input=$q3 method=$m1 budget=8
 @b1 vm.bound unit="stickers" minimum=0
-@a1 m.ask about=$q1 about=$q2 wants=amount unit="stickers" source=$a0
+@a1 meaning.ask about=$q1 about=$q2 wants=amount unit="stickers" source=$a0
 @g1 goal.goal asks=$a1 input=$q1 input=$q2 parent=$g0 check=$b1 budget=3
-@a2 m.ask about=$q3 wants=amount unit="stickers" source=$a0
+@a2 meaning.ask about=$q3 wants=amount unit="stickers" source=$a0
 @g2 goal.goal asks=$a2 input=$q3 parent=$g0 check=$b1 budget=3
 @n1 goal.needs goal=$g2 result-of=$g1
-@t1 tw.split goal=$g0 method=$m1
-@t2 tw.solve goal=$g1
+@t1 tool.split goal=$g0 method=$m1
+@t2 tool.solve goal=$g1
 @r1 vm.num value=104 unit="stickers"
 @x1 goal.result goal=$g1 value=$r1 by=$t2 checked=true attempts=1
-@t3 tw.solve goal=$g2
+@t3 tool.solve goal=$g2
 @r2 vm.num value=48 unit="stickers"
 @x2 goal.result goal=$g2 value=$r2 by=$t3 checked=true attempts=1
-@t4 tw.halt answer=$r2
+@t4 tool.halt answer=$r2

@@ -17,17 +17,17 @@ fact) needs work in `wirevm/policy.py` first; stop and say so.
 ## 1. Write the TWire (tool module and contract)
 
 1. `schemas/tools/<short>.sop`: the contract, copied from `schemas/tools/rem.sop` with the name changed:
-   `core.type`, one `core.slot` and one `tw.param` wire per parameter (`accepts=num`). `tw.param` is a closed
+   `core.type`, one `core.slot` and one `tool.param` wire per parameter (`accepts=num`). `tool.param` is a closed
    type: no other keys.
 2. `wirevm/tools/<name>.py`, as `wirevm/tools/remainder.py`:
-   - `schema.add_file(...)` on the contract, then `register('tw.<name>', None, pure=..., fp=..., tier=3)`.
+   - `schema.add_file(...)` on the contract, then `register('tool.<name>', None, pure=..., fp=..., tier=3)`.
    - `pure(a, b)`: the value, or `None` where it is undefined (refuse rather than return nonsense; the search
      tries every pair of numbers).
    - `fp(a, b)`: the same in the field Z_P if the operation is a polynomial; otherwise a hash of the two
      arguments (`uninterpreted` in remainder.py), sorted first if the operation is symmetric.
    - `commutative=True` only if `pure(a, b) == pure(b, a)` always. `solve` only if b is unique given a and
      the result.
-3. Check it loads: `python3 -c "from wirevm.twires import load_tools, TWIRES; load_tools('wirevm.tools.<name>'); print(TWIRES['tw.<name>'].params)"`.
+3. Check it loads: `python3 -c "from wirevm.twires import load_tools, TWIRES; load_tools('wirevm.tools.<name>'); print(TWIRES['tool.<name>'].params)"`.
 
 ## 2. Write the teaching spec (`schemas/teach/<short>.sop`)
 
@@ -39,7 +39,7 @@ Copy `schemas/teach/rem.sop` and replace its content. The wire types and every k
 | `teach.spec` | 1 | `twire`, `plugin`, `max_ops=2` (longest trace searched; 3 is slow without `solve`), `twins=3`, `contrast=0.4`, `distractor=0.3` |
 | `teach.words` | one per word slot | `from=NAMES/ITEMS/BOXES` (wirevm/toy.py) or `values=`; `test=` two or three items never used in training (at least for names and things) |
 | `use=true split=train` templates | 2 to 4 | different wordings; at least one with two steps (the TWire applied to a computed number) |
-| `use=false split=train` contrast templates | 2 to 4 | the same sentences with another question, or the TWire's cue words where the TWire is wrong; each must be solvable with `tw.add/sub/mul/div` or by halting on a number |
+| `use=false split=train` contrast templates | 2 to 4 | the same sentences with another question, or the TWire's cue words where the TWire is wrong; each must be solvable with `tool.add/sub/mul/div` or by halting on a number |
 | `split=test` templates | 1 use, 1 contrast | a wording never trained on |
 | `split=probe` templates | 0 to 3 | problems that break a shortcut you suspect (see 2.4); answered only, never trained, never gated |
 | `teach.seed` | 3 to 6 | written out in full by hand, answer worked out by hand; of train templates; cover both roles |
@@ -69,7 +69,7 @@ Rules that the gates will otherwise teach you the hard way:
 ## 3. Run
 
 Use a work directory under `runs/` (ignored by git). The whole pipeline, with the learning curve on two seeds
-and the benchmark update, in about four minutes on one core. Texts are read by soplang-nlu the first time
+and the benchmark update, in about two minutes on one core. Texts are read by soplang-nlu the first time
 (`SOPLANG_NLU_ROOT` must name a checkout; Python needs spaCy and `en_core_web_sm` for the default reader) and
 kept under `runs/readings/`:
 
@@ -119,7 +119,7 @@ If two fixes of the spec do not make a gate pass, stop and report the gate, its 
 ## 5. Finish
 
 1. All tests pass (`python3 -m unittest discover -s tests -p 'test_*.py'`); add the new TWire to
-   `tests/test_teach.py` in the same way as tw.max (a small `run_small` call), and to `forget_plugins`. The tests run on
+   `tests/test_teach.py` in the same way as tool.max (a small `run_small` call), and to `forget_plugins`. The tests run on
    readings kept in the repository: after adding yours, run `python3 -m wirevm.reading` with `SOPLANG_NLU_ROOT`
    set, which runs the tests and keeps the readings they asked for in `readings/tests.jsonl.gz`.
 2. Commit: the tool module, the contract, the spec, the report under `experiments/e6_teach/results/`, and

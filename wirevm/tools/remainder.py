@@ -1,11 +1,11 @@
-"""tw.rem: what is left over when a is split into groups of b (a mod b). Contract: schemas/tools/rem.sop.
+"""tool.rem: what is left over when a is split into groups of b (a mod b). Contract: schemas/tools/rem.sop.
 
-  @t1 tw.rem a=$q1 b=$q2      24 apples, 5 to a box  ->  @r1 vm.num value=4 by=$t1
+  @t1 tool.rem a=$q1 b=$q2      24 apples, 5 to a box  ->  @r1 vm.num value=4 by=$t1
 
 Defined for whole numbers a >= 0 and b >= 2; anything else is refused (no result), so the search and the
 model never see a remainder of 7.5 by 0.3. The remainder is not a polynomial, so it has no exact counterpart in
 the field of the fingerprints: fp treats it as an unknown function of its two arguments (a hash). Two traces
-that apply tw.rem to the same functions get the same fingerprint; algebraic identities through tw.rem are not
+that apply tool.rem to the same functions get the same fingerprint; algebraic identities through tool.rem are not
 seen, which can only make the search keep a few more equal traces, never merge two different ones. There is no
 solve(): b is not determined by a and the remainder.
 """
@@ -36,4 +36,4 @@ def uninterpreted(tag):
     return fp
 
 
-register('tw.rem', None, pure=rem, fp=uninterpreted('tw.rem'), tier=3)
+register('tool.rem', None, pure=rem, fp=uninterpreted('tool.rem'), tier=3)

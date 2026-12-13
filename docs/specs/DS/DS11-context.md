@@ -11,20 +11,20 @@
 
 This page: what the context memory holds, how statements, rules and preferences of a session reach a problem
 and act on it, how that relates to the KB, and what of this is built. Code: `VM.remember`, `VM.load`,
-`VM.statement` in `wirevm/vm.py`; `tw.ctx-find` in `wirevm/tools/core.py`; what a wire in force demands in
+`VM.statement` in `wirevm/vm.py`; `tool.ctx-find` in `wirevm/tools/core.py`; what a wire in force demands in
 `wirevm/tools/checks.py`.
 
 ## Three kinds of content
 
 | In CTXT | Example | How it gets there | How it reaches a later problem |
 | --- | --- | --- | --- |
-| **Validated chains**: an answer and what it rests on | `p1.r2 vm.num value=72` with its calls and numbers | The run time, after `tw.halt` (`VM.promote`) | On request: `tw.ctx-find` |
-| **Statements**: what was said without asking | "Ana is the mother of Dan." | `VM.remember(circuit)` for a turn that only states something | On request: `tw.ctx-find` |
+| **Validated chains**: an answer and what it rests on | `p1.r2 vm.num value=72` with its calls and numbers | The run time, after `tool.halt` (`VM.promote`) | On request: `tool.ctx-find` |
+| **Statements**: what was said without asking | "Ana is the mother of Dan." | `VM.remember(circuit)` for a turn that only states something | On request: `tool.ctx-find` |
 | **What is in force**: constraints, preferences, rules for the requests that follow | "never more than 100 pencils", "I prefer whole boxes" | `VM.remember` | **By itself**: at load, the run time copies every wire in force into WMem |
 
 Ids in CTXT carry the name of their turn (`t1.w3`), so turns do not clash.
 
-**On request** means the model decides: `tw.ctx-find about=$w` brings whole statements that share a word with
+**On request** means the model decides: `tool.ctx-find about=$w` brings whole statements that share a word with
 the referred wire, the most recent first, at most k. A statement is the wires that hang together through
 references: a sentence's circuit, or an answer with its chain. A single wire out of its statement would be
 useless to an engine.
@@ -44,8 +44,8 @@ must not depend on a learned decision.
 
 *Tested* (`tests/test_vm.py`, `tests/test_think.py`, `tests/test_engine.py`): a limit stated in turn 1 arrives in
 turn 2 with origin `context` and rejects a run above it; a statement of turn 1 is not in WMem of turn 2 until
-`tw.ctx-find` asks for it; and with the engine, "Ana is the mother of Dan." in turn 1 and "Dan is the father of
-Mia. Who is the grandparent of Mia?" in turn 2 are solved by `tw.ctx-find`, `tw.deduce`, `tw.halt`, with a
+`tool.ctx-find` asks for it; and with the engine, "Ana is the mother of Dan." in turn 1 and "Dan is the father of
+Mia. Who is the grandparent of Mia?" in turn 2 are solved by `tool.ctx-find`, `tool.deduce`, `tool.halt`, with a
 proof that rests on the wires of turn 1.
 
 ## Which statements are facts, constraints, preferences?
@@ -57,14 +57,14 @@ own, written step by step, not that reader's output.
 
 | What was said | Lifted by | Wire | Where it goes |
 | --- | --- | --- | --- |
-| information to keep in mind | `tw.fact` | `m.fact` | CTXT, a statement |
-| a rule that stays in force | `tw.prefer` | `m.prefer strength=must` or `never` | CTXT, in force, a check |
-| a soft constraint, used to rank, broken if nothing else fits | `tw.prefer` | `m.prefer strength=should`, `likes`, `avoids` | CTXT, in force, a weight |
+| information to keep in mind | `tool.fact` | `meaning.fact` | CTXT, a statement |
+| a rule that stays in force | `tool.prefer` | `meaning.prefer strength=must` or `never` | CTXT, in force, a check |
+| a soft constraint, used to rank, broken if nothing else fits | `tool.prefer` | `meaning.prefer strength=should`, `likes`, `avoids` | CTXT, in force, a weight |
 | a limit on an answer | (written by a tool or a person) | `vm.bound` | CTXT, in force, a check: built |
-| something to find or to do | `tw.ask` | `m.ask` | the problem of this turn |
+| something to find or to do | `tool.ask` | `meaning.ask` | the problem of this turn |
 | a correction of an earlier value | not designed yet | — | would change CTXT |
 
-*Built:* the types in force are `vm.bound` and `m.prefer` (`VM.IN_FORCE`); only `vm.bound` has a check. The
+*Built:* the types in force are `vm.bound` and `meaning.prefer` (`VM.IN_FORCE`); only `vm.bound` has a check. The
 meaning steps are proposed, so today a statement reaches CTXT as syntax wires, by `remember`.
 
 ## CTXT and the KB: the same wires, another scope
@@ -73,7 +73,7 @@ meaning steps are proposed, so today a statement reaches CTXT as syntax wires, b
 | --- | --- | --- | --- |
 | Scope | this problem | this session, this user | everyone |
 | Written by | TWires | the run time | importers |
-| Read by the model | all of it | through `tw.ctx-find`, and what is in force by itself | through `tw.kb-find`, bounded |
+| Read by the model | all of it | through `tool.ctx-find`, and what is in force by itself | through `tool.kb-find`, bounded |
 | When two wires disagree | wins | wins over the KB | gives way |
 
 The same kind of wire can live in either place. A rule or a preference in the KB is general knowledge ("a dozen

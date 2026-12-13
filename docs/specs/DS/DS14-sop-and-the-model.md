@@ -19,7 +19,7 @@ among SOP wires.
 | Numbers of the text | `@q1 vm.num value=8 of=$w3 unit="shelves"` | yes |
 | KB and context memory | wires (`@k.dozen k.number word="dozen" value=12`, `@p1.r2 …`) | yes |
 | A TWire's contract | a type and slots in `schemas/wirevm.sop` | yes |
-| A call | a wire: `@t1 tw.mul a=$q1 b=$q2` | yes |
+| A call | a wire: `@t1 tool.mul a=$q1 b=$q2` | yes |
 | A derived result | a wire with its origin: `@r1 vm.num value=104 by=$t1` | yes |
 | An engine's rules | wires (`worlds/kin/rules.sop`), run by sopworld | yes |
 | A trace, an answer with its proof | a circuit | yes |
@@ -38,7 +38,7 @@ Because of this split:
 
 - **Everything that happened can be read as SOP**: which call, on which wires, with which result, resting on
   which words of the text. The model's part in it is one choice per step, and its probability.
-- **What the model knows cannot be read as SOP.** A weight says "the fact '`tw.mul`, and parameter b is in a
+- **What the model knows cannot be read as SOP.** A weight says "the fact '`tool.mul`, and parameter b is in a
   clause with *each*' adds this much to the score of a call". That is a tendency, not a rule; there is
   no way to turn the table into a rule base that does the same thing.
 - **Hard knowledge belongs in wires, soft preference in the model.** "A dozen is 12", "a grandparent is a

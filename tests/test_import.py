@@ -31,10 +31,10 @@ class SkwImport(unittest.TestCase):
             kb = SqliteKB(db)
             vm = VM(kb=kb)
             vm.load('@w1 syntax.nominal dependent="3" dependent="dozens" head="eggs"')
-            vm.step(vm.call('tw.kb-find', about='w1'))
+            vm.step(vm.call('tool.kb-find', about='w1'))
             brought = [w for w in vm.wmem.values() if w.type == 'k.number']
             self.assertEqual([w.get('word') for w in brought], ['dozen'])
-            vm.step(vm.call('tw.mul', a='q1', b=brought[0].id))
+            vm.step(vm.call('tool.mul', a='q1', b=brought[0].id))
             self.assertEqual(vm.value('r1'), 36)
             kb.db.close()
 

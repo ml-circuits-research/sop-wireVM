@@ -37,7 +37,7 @@ in `discover()`.
 | **Typed arguments** | Only wires that carry a number are arguments of a computing TWire. The registry says which TWires compute (`pure`). |
 | **Bottom-up by size, equal functions kept once** | Expressions are built from the problem's numbers by number of operations. Each carries a *fingerprint*: the same expression evaluated in the field Z_p (p = 2^61 − 1) on random stand-ins for the problem's numbers. Two expressions with one fingerprint are the same function of the numbers, whatever their shape (a·b + a·c and a·(b + c)), and only the first is kept. |
 | **Meet in the middle** | The last operation is not enumerated. For each left operand the needed right operand is solved for (`solve`) and looked up by value. |
-| **The KB as a few leaves** | The numbers a tolerant lookup returns for the problem's own nominals join the leaves, each at the cost of one `tw.kb-find` step. The search never walks the KB. |
+| **The KB as a few leaves** | The numbers a tolerant lookup returns for the problem's own nominals join the leaves, each at the cost of one `tool.kb-find` step. The search never walks the KB. |
 
 *Measured* (E1): all traces of up to three operations for 600 micro-world problems, with KB leaves, in 3.5
 seconds of Python on one core. *Measured* (E2, the C version): the whole analysis of GSM8K train, which
@@ -73,7 +73,7 @@ learn mostly shortcuts.
 | --- | --- | --- | --- |
 | The answer only | cheapest trace | smallest trace is the reference: 38% (easiest quarter) | 60% / 71% |
 | The answer only, then refinement | the model re-ranks the traces that reach the answer, three rounds | — | 78% / 81% |
-| The answer of a **twin** (same problem, other numbers) | keep only traces that also give the twin's answer | — | one twin: 95% / 93%; three twins: 100% / 94% |
+| The answer of a **twin** (same problem, other numbers) | keep only traces that also give the twin's answer | — | one twin: 95% / 93%; three twins: 100% / 93% |
 | Its **intermediate values** | reach each value in turn | per step, the smallest trace is the reference: 71% | 74% / 88% |
 | Its **steps** (operation and operand values) | only which wire holds a value stays open | whole trace determined, up to constants: 73% of problems; at most four candidates: 91% | 89% / 98% |
 | Steps and one twin | the twin settles equal values | — | 99% / 99.5% |
@@ -89,7 +89,7 @@ a few points
    With small numbers one twin still lets about 5% through (measured: 2·x and x + x agree whenever the twin
    also draws 2); three twins left none. Draw twin numbers from a wide range.
 3. **Right is not enough: traces must be consistent.** With three twins every trace is the right function,
-   yet the model solves 94%, not 99.5%. The search keeps one arrangement per function, and not always the
+   yet the model solves 93%, not 99.5%. The search keeps one arrangement per function, and not always the
    same one for the same kind of problem (x·(y/z) here, (x/z)·y there; a constant 12 fetched through "years"
    instead of "dozen"). Steps fix the arrangement, twins fix the function: together they reach the upper
    bound. Without steps, the arrangement should be chosen by the model (refinement inside one function).
@@ -97,8 +97,8 @@ a few points
 ## Compiling and replaying
 
 `compile_trace` turns an expression into calls in a fixed order: the operand that appears earlier in WMem is
-computed first, the operands of a commutative TWire are put in WMem order, a `tw.kb-find` comes just before the
-first step that uses what it brings, `tw.halt` comes last. `replay` executes the calls on a fresh machine; a
+computed first, the operands of a commutative TWire are put in WMem order, a `tool.kb-find` comes just before the
+first step that uses what it brings, `tool.halt` comes last. `replay` executes the calls on a fresh machine; a
 trace is accepted only if the machine halts with the solution's answer. One problem, one sequence: the model
 gets one target per step.
 

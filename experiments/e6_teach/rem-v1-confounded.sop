@@ -1,16 +1,16 @@
 # FIRST VERSION of schemas/teach/rem.sop, kept to reproduce a finding (docs/specs/DS/DS29-teaching-a-twire.md):
-# every tw.rem problem here has require="x % y != 0" and every division contrast comes out even, so "b divides
+# every tool.rem problem here has require="x % y != 0" and every division contrast comes out even, so "b divides
 # a" alone separates them. The two probes at the end measure what the model learned instead of the question.
 #   python3 -m wirevm.teach run experiments/e6_teach/rem-v1-confounded.sop --curve-seeds --no-bench \
 #       --report experiments/e6_teach/results/rem-v1-confounded.json
-@rem teach.spec twire="tw.rem" plugin="wirevm.tools.remainder" max_ops=2 twins=3 contrast=0.4 distractor=0.3
+@rem teach.spec twire="tool.rem" plugin="wirevm.tools.remainder" max_ops=2 twins=3 contrast=0.4 distractor=0.3
 
 @rem.w.A teach.words of=$rem slot="A" from=NAMES test="Ivy Zoe"
 @rem.w.B teach.words of=$rem slot="B" from=NAMES test="Ivy Zoe"
 @rem.w.things teach.words of=$rem slot="things" from=ITEMS test="shells beads pebbles"
 @rem.w.box teach.words of=$rem slot="box" from=BOXES test="tin/tins basket/baskets"
 
-# ---- problems that need tw.rem ------------------------------------------------------------------------------
+# ---- problems that need tool.rem ------------------------------------------------------------------------------
 # "Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. How many apples are left over?"
 @rem.box teach.template of=$rem use=true split=train numbers="x=10..99 y=3..9" require="x % y != 0" answer="x - y * floor(x / y)"
 @rem.box.1 teach.sentence of=$rem.box text="{A} has {x} {things}."
@@ -37,7 +37,7 @@
 @rem.rows.2 teach.sentence of=$rem.rows text="Each row has {y} {things}."
 @rem.rows.q teach.sentence of=$rem.rows text="How many {things} are not in a full row?"
 
-# ---- contrast: alike, and tw.rem must not be used --------------------------------------------------------------
+# ---- contrast: alike, and tool.rem must not be used --------------------------------------------------------------
 # The same packing, but the question asks for boxes (and they come out even): a division.
 @rem.fill teach.template of=$rem use=false split=train numbers="x=12..99 y=3..9" require="x % y == 0" answer="x / y"
 @rem.fill.1 teach.sentence of=$rem.fill text="{A} has {x} {things}."

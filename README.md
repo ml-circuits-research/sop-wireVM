@@ -5,14 +5,14 @@ A virtual machine over SOP Lang wires that learns to solve problems stated in na
 [soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu) reads a text into wires. The machine takes
 them into working memory and executes **TWires**: instructions that are themselves wires, with typed
 references to wires in working memory and code that carries out their meaning. A model predicts the next
-TWire; the machine executes it; the run ends with `tw.halt`. From problems with solutions the system discovers
+TWire; the machine executes it; the run ends with `tool.halt`. From problems with solutions the system discovers
 the TWire sequences that lead to the solutions and trains the model on them.
 
 ```sop
-@t1 tw.kb-find about=$w6        # "half as many clips": the KB brings @k.half value=0.5
-@t2 tw.mul a=$q1 b=$k.half      # 48 * 0.5  ->  @r1 vm.num value=24 by=$t2
-@t3 tw.add a=$q1 b=$r1          # 48 + 24   ->  @r2 vm.num value=72 by=$t3
-@t4 tw.halt answer=$r2
+@t1 tool.kb-find about=$w6        # "half as many clips": the KB brings @k.half value=0.5
+@t2 tool.mul a=$q1 b=$k.half      # 48 * 0.5  ->  @r1 vm.num value=24 by=$t2
+@t3 tool.add a=$q1 b=$r1          # 48 + 24   ->  @r2 vm.num value=72 by=$t3
+@t4 tool.halt answer=$r2
 ```
 
 **Start here: [docs/specs](docs/specs/README.md)**. The documentation follows the GAMP model:

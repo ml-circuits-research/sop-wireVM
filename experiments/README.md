@@ -241,7 +241,7 @@ chaining the model cannot?
 
 **Setup.** Family-relation problems ("Ana is the mother of Dan. Dan is the father of Mia. Who is the grandparent
 of Mia?"), read by soplang-nlu like every other text. The rules are SOP Lang wires
-(`worlds/kin/rules.sop`) run by sopworld behind `tw.deduce`: one rule reads the syntax wires into
+(`worlds/kin/rules.sop`) run by sopworld behind `tool.deduce`: one rule reads the syntax wires into
 `kin.parent` facts, three rules reason (grandparent, sibling, uncle). The model is trained on 700 problems:
 the 13 arithmetic families and grandparent questions only (56 / 50 of them; a trace was discovered for every
 one). The answer is a fact wire.
@@ -313,29 +313,29 @@ wrong computation.
 ## E6. Teaching a new TWire
 
 `python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json` (and
-`max.sop`), about four minutes each on one core. The whole account: [Teaching a TWire](../docs/specs/DS/DS29-teaching-a-twire.md).
+`max.sop`), about two minutes each on one core once the texts are read. The whole account: [Teaching a TWire](../docs/specs/DS/DS29-teaching-a-twire.md).
 
-Two TWires the machine did not have, remainder (`tw.rem`) and maximum (`tw.max`), each taught from a tool module
+Two TWires the machine did not have, remainder (`tool.rem`) and maximum (`tool.max`), each taught from a tool module
 and a spec of text templates (`schemas/teach/`): problems generated with twins and contrast problems, every text
 read by soplang-nlu (all of them got a valid circuit), traces found by the existing search and verified by
 replay, 20 data gates, the base model fine-tuned with replay of old examples. Two seeds in the curve.
 
-| | tw.rem | tw.max |
+| | tool.rem | tool.max |
 | --- | ---: | ---: |
 | Held-out numbers and held-out words, needs the TWire, after fine-tuning on all 590 or 598 problems | 100% | 100% |
-| The same at 20 new problems | 95% to 98% | 100% |
-| The same at 50 new problems | 99% to 100% | 100% |
-| Contrast problems solved (the TWire must not be used), from 20 new problems on | 100% | 100% |
-| Without contrast problems in training: contrast solved | 2% to 51% | 0% to 70% |
-| Old families after fine-tuning with replay (98.2% before) | 99.5% | 99.5% |
-| Old families without replay, at 500 new problems | 85.0%, 87.8% | 90.8%, 91.2% |
-| A wording never trained on, needs the TWire, after fine-tuning | 0% | 0% |
-| The same in the curve, at 50 to 500 new problems | 4% to 15% | 6% to 34% |
+| The same at 20 new problems | 93.9 to 96.4% | 100% |
+| The same at 50 new problems | 99 to 100% | 100% |
+| Contrast problems solved (the TWire must not be used), at 10 to 500 new problems | 98.5 to 100% | 100% |
+| Without contrast problems in training: contrast solved | 3 to 51% | 0 to 45.2% |
+| Old families, before → after fine-tuning with replay | 99.5 → 99.5 | 99.5 → 99.5 |
+| Old families without replay, at 500 new problems | 88.8, 93.5 | 98.2, 92.5 |
+| A wording never trained on, needs the TWire, final model | 0% | 11.1% |
+| The same in the curve, 10 to 500 new problems, two seeds | 0 to 41.4% | 10 to 93.3% |
 
 The first spec of each is kept with its report (`rem-v1-confounded`, `max-v1-stopped`): in one, divisibility
 alone separated the problems that need the TWire from the contrasts, and a probe showed it; in the other, a
 contrast the model cannot learn stopped the run at an evaluation gate (contrast problems solved 74.3% and
-55.0%, where 90% is needed).
+55%, where 90% is needed).
 
 ## G1 with a reader of soplang-nlu
 
@@ -367,6 +367,6 @@ them in nominals. On the micro-world, 2,000 of 2,000 texts are read and every nu
 | `python3 -m unittest discover -s tests -p 'test_*.py'` | 37 tests pass, 3 skipped; with `SOPWORLD_ROOT=<soplang-words-lib>` all 40 pass. They run on the readings kept in `readings/tests.jsonl.gz` (4,354 texts read by soplang-nlu), so they need neither Node nor a parser; 5 of them enforce the two rules of [Core and tools](../docs/specs/DS/DS30-core-and-tools.md) |
 | `wirevm.reading` on 2,000 micro-world texts | 2,000 of 2,000 read by soplang-nlu's `spacy-direct` (soplang-nlu at cebe683, spaCy 3.8.21, `en_core_web_sm` 3.8.0); every number lifted, in the order of the text |
 | `node tools/check-schemas.mjs <soplang-words-lib> schemas/wirevm.sop <soplang-nlu>/schemas/syntax/schema.sop schemas/proposed/meaning.sop -- schemas/proposed/meaning-example.sop` | the proposed meaning contracts load; a text with three pronouns and a connective is accepted with its ties and lifted statements; a value outside an enumeration is refused |
-| the same, adding `schemas/proposed/narrative.sop` and `narrative-example.sop` | the proposed narrative contracts load on top of the meaning wires; an example run with events (`m.fact`), order, a summary point, a composed document and its text is accepted |
-| the same, adding the knowledge worlds' `k.procedures/schema.sop`, `schemas/proposed/decomposition.sop` and `decomposition-example.sop` | the proposed decomposition contracts load; a goal split by a `k.procedures` method into two checked subgoals, each asking an `m.ask`, is accepted |
-| `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tw.mul` and `tw.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |
+| the same, adding `schemas/proposed/narrative.sop` and `narrative-example.sop` | the proposed narrative contracts load on top of the meaning wires; an example run with events (`meaning.fact`), order, a summary point, a composed document and its text is accepted |
+| the same, adding the knowledge worlds' `k.procedures/schema.sop`, `schemas/proposed/decomposition.sop` and `decomposition-example.sop` | the proposed decomposition contracts load; a goal split by a `k.procedures` method into two checked subgoals, each asking a `meaning.ask`, is accepted |
+| `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tool.mul` and `tool.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |

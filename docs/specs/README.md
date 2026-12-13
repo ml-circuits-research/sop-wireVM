@@ -17,6 +17,30 @@ procedures) and [experiments](../../experiments/README.md) (every measurement, w
 Written from 2026-12-12; everything marked *measured* was run and can be run again from `experiments/`. What
 to decide first, and by which experiment: [the plan](DS/DS08-plan.md#decide-first-experiments-that-choose-between-alternatives).
 
+## Namespaces of wire types
+
+A wire's type is `namespace.name`. Names are written in full where this project chose them; two short ones come
+from the knowledge worlds and are kept as they are there.
+
+| Namespace | Holds | Defined by |
+| --- | --- | --- |
+| `core.` | the types of SOP Lang itself: `core.type`, `core.slot`, `core.rule` | SOP Lang |
+| `syntax.` | the syntactic analysis of a text: `syntax.clause`, `syntax.nominal`, `syntax.relation`, `syntax.coordination` | soplang-nlu |
+| `semantic-goal.`, `nlu.` | that library's goal layer and reader metadata (not used by the machine) | soplang-nlu |
+| `std.` | functions of the SOP Lang library: `std.plan`, `std.compose` | soplang-words-lib |
+| `k.` | **knowledge**: facts of one domain (`k.units.unit`, `k.procedures.method`, `k.genres`); 40 worlds | sop-knowledge-worlds |
+| `w.` | **world schemas**: the vocabulary a domain is described in, mostly types without data (`w.lang.en`, `w.document`); 25 | sop-knowledge-worlds |
+| `vm.` | the machine's own wires: `vm.num` (a number in memory), `vm.bound` (a limit in force) | this repository |
+| `tool.` | the TWires: calls (`tool.mul`, `tool.halt`, `tool.kb-find`) and their contracts (`tool.param`, `tool.call`) | this repository |
+| `meaning.` | meaning lifted from syntax, step by step: `meaning.fact`, `meaning.ask`, `meaning.same`, `meaning.link`, `meaning.prefer` (proposed, [DS28](DS/DS28-meaning.md)) | this repository |
+| `event.`, `summary.`, `doc.`, `goal.` | order of events, summary points, document trees, goals and subgoals (proposed: [DS20](DS/DS20-narratives-and-documents.md), [DS24](DS/DS24-decomposition.md)) | this repository |
+| `kb.` | mappings and statements of the KB: `kb.map`, `kb.statement` | this repository |
+| `teach.` | a teaching spec: templates, sentences, twins ([DS29](DS/DS29-teaching-a-twire.md)) | this repository |
+| `kin.` | the family-relation micro-world's facts | `worlds/kin/` |
+
+Long names cost nothing that matters: the type is written once per wire and the keys stay short; a large store
+keeps each type once, in its dictionary.
+
 ## The idea in short
 
 A person states a problem in natural language. [soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu)
@@ -25,13 +49,13 @@ that takes these wires and reaches an answer by executing **TWires**: instructio
 wires, with typed parameters (references to wires in working memory) and code that carries out their meaning.
 
 ```sop
-@t1 tw.kb-find about=$w6        # "half as many clips": look the words up, the KB brings @k.half value=0.5
-@t2 tw.mul a=$q1 b=$k.half      # 48 * 0.5  ->  @r1 vm.num value=24 by=$t2
-@t3 tw.add a=$q1 b=$r1          # 48 + 24   ->  @r2 vm.num value=72 by=$t3
-@t4 tw.halt answer=$r2
+@t1 tool.kb-find about=$w6        # "half as many clips": look the words up, the KB brings @k.half value=0.5
+@t2 tool.mul a=$q1 b=$k.half      # 48 * 0.5  ->  @r1 vm.num value=24 by=$t2
+@t3 tool.add a=$q1 b=$r1          # 48 + 24   ->  @r2 vm.num value=72 by=$t3
+@t4 tool.halt answer=$r2
 ```
 
-A model predicts the next TWire and its references; the machine executes it; this repeats until `tw.halt`.
+A model predicts the next TWire and its references; the machine executes it; this repeats until `tool.halt`.
 The system teaches itself: from problems with solutions it discovers the TWire sequences that lead to the
 solutions, then trains the model on them, so that it solves new problems of the same class.
 
@@ -43,7 +67,7 @@ solutions, then trains the model on them, so that it solves new problems of the 
 | Does the self-learning loop work end to end? | Yes, on a micro-world whose texts are read by soplang-nlu: with worked steps and one twin problem, 99.5% and 99.8% of unseen problems of the trained families are solved (*measured*, E1, two seeds). |
 | Is the naive version feasible (final answer only, forward search)? | No. On GSM8K the smallest trace that reaches the answer is the reference computation for 38% of the easiest quarter of problems, and for 7% of those with four operations (*measured*, E2). The rest are shortcuts. |
 | What fixes it? | Using what a solution gives beyond the answer: its steps (the trace is then determined for 73% of GSM8K problems, up to constants) and a twin problem with other numbers (*measured*, E1 and E2). |
-| Can a new TWire be taught cheaply? | Within trained wordings, yes: a tool module, a spec of about 50 lines of text templates, four minutes on one CPU core, no language model; 20 to 50 generated problems suffice (*measured*, two TWires). Not across wordings with the baseline model: a wording never trained on is not solved, and more examples do not help. |
+| Can a new TWire be taught cheaply? | Within trained wordings, yes: a tool module, a spec of about 50 lines of text templates, two minutes on one CPU core, no language model; 20 to 50 generated problems suffice (*measured*, two TWires). Not across wordings with the baseline model: a wording never trained on is mostly not solved (0% and 11%), and more examples do not help. |
 | Does it solve combinations it has not seen? | Not by its first choice (0% on three of five left-out families). Five to twenty solved examples are enough (67% to 100% with five, 100% with twenty, on those three), and where an engine does the chaining no example is needed (*measured*, E1b, E4). |
 | Can sophisticated engines be instructions? | Yes. The rule engine sopworld runs behind one TWire, reads the syntax wires with rules, and returns facts with proofs; questions that need rules never seen in training were solved 100% (*measured*, E4, a micro-world). |
 | Can it think when the first choice fails? | Yes: variants, checks without an answer key, a vote, abstention. It adds 2 to 8 points for imperfect models, and what it answers with high support is right 97% to 100% of the time. Learning from its own unverified decisions does not work (*measured*, E5). |
@@ -79,7 +103,7 @@ New to the project and a programmer? Read [DS16](DS/DS16-why-this-call.md), [DS1
 | [DS16](DS/DS16-why-this-call.md) Why this call | The components that choose a call, and the exact basis of one decision, fact by fact | [UR-23](UR.md#ur-23-the-why-and-the-basis-of-a-decision-without-metaphors), [UR-17](UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm) | Explains what is built; `Policy.explain` shows the basis of a call. |
 | [DS17](DS/DS17-why-it-works.md) Why it works, and how far | First-principles argument, a rule for generalisation, errors along chains; formalisation against text; general understanding; System 2; rules or models | [UR-24](UR.md#ur-24-why-it-works-and-how-far-it-generalises) | Argument, with the measurements that support or limit it. |
 | [DS18](DS/DS18-scale-and-kinds-of-thinking.md) Scale and kinds of thinking | Tools against GPT-2/3; tools for kinds of reasoning; cost of a step against tools and wires (measured); engines that reason step by step | [UR-25](UR.md#ur-25-general-understanding-system-2-rules-or-models-typed-wires-or-plain-text), [UR-26](UR.md#ur-26-how-many-tools-and-how-fast) | Analysis; the cost of a step is measured (E1e). |
-| [DS19](DS/DS19-memory-in-practice.md) Memory in practice | How WMem is filled from context and KB; irrelevant wires; going back (forks, layers); searches as tools; order in time; ingesting a document | [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching), [UR-29](UR.md#ur-29-ingesting-a-large-document-a-book) | Partly built (`tw.drop`, `tw.save`, forks; E1f); the rest proposed. |
+| [DS19](DS/DS19-memory-in-practice.md) Memory in practice | How WMem is filled from context and KB; irrelevant wires; going back (forks, layers); searches as tools; order in time; ingesting a document | [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching), [UR-29](UR.md#ur-29-ingesting-a-large-document-a-book) | Partly built (`tool.drop`, `tool.save`, forks; E1f); the rest proposed. |
 | [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents | Proposed: events and their order, symbolic summaries, composition from content and instructions, text output, document wires | [UR-28](UR.md#ur-28-sequences-of-facts-in-time), [UR-30](UR.md#ur-30-summaries-stories-text-out-of-wmem-the-structure-of-documents), [UR-32](UR.md#ur-32-writing-a-book-or-an-article-we-complement-the-llms) | Proposed; the contracts are accepted by the SOP Lang engine. |
 | [DS21](DS/DS21-related-work.md) Related work | RAPTOR, GraphRAG, MemGPT, QuALITY, NarrativeQA, BookSum, MATRES, Logic-LM, Re3, SimpleNLG and more: what they did and what to take | [UR-31](UR.md#ur-31-related-work-as-a-separate-page) | Reference. |
 | [DS22](DS/DS22-training-across-tasks.md) Training across tasks | One recipe for any task whose solutions give steps; how each kind fits; combinations of tasks; where language models may help and how they are kept honest | [UR-33](UR.md#ur-33-training-on-as-many-types-of-tasks-as-possible-and-on-their-combination) | The recipe is specified and practised on the micro-world and GSM8K. |
@@ -173,6 +197,6 @@ built but not yet measured where it matters.
 | [E5](../../experiments/README.md#e5-thinking) | Do variants, checks and a vote help? Can it learn from them without answers? | 2 to 8 points over the first choice; answers with support of 0.8 or more are right 97% to 100%; self-training without a real check fails. |
 | [E3](../../experiments/README.md#e3-kb-lookup) | Does a bounded lookup stay fast as the KB grows? Which words does a tolerant lookup find? | 32 microseconds at 100 thousand and at 5 million wires. Inflected forms: 0% exact, 84% with the two string stages. |
 | [E2 with an imported KB](../../experiments/README.md#e2-traces-on-gsm8k) | How many GSM8K problems have all their constants once the knowledge worlds are imported, with nothing written by hand? | 61.7% (35.0% with no constants, 72.3% with a hand lexicon, 73.6% with both). |
-| [Teaching a TWire](DS/DS29-teaching-a-twire.md#what-was-measured) | How many generated problems does a new TWire need, and does the old model keep what it knew? | 20 to 50 problems with contrast problems: 95% to 100% on other numbers and other words, for two new TWires; old families kept with replay (99.5%), down to 85% without. A wording never trained on: 0% for both, and more examples do not help. |
+| [Teaching a TWire](DS/DS29-teaching-a-twire.md#what-was-measured) | How many generated problems does a new TWire need, and does the old model keep what it knew? | 20 to 50 problems with contrast problems: 92% to 100% on other numbers and other words, for two new TWires; old families kept with replay (99.5%), down to 88.8% without. A wording never trained on: 0% and 11% after fine-tuning, and more examples do not help. |
 | [G1](../../experiments/README.md#g1-with-a-reader-of-soplang-nlu) | Do circuits read by soplang-nlu give the machine the numbers the solutions need (GSM8K, 7,473 questions)? | 7,471 valid circuits; 95.3% of digit operands lifted; every operand in 93.4% of problems. |
 | Checks | Are the circuits and contracts real SOP Lang? | Every circuit is a reading by soplang-nlu, accepted by its `validateSyntax`; `schemas/wirevm.sop` and a run load in sopworld; TWires run as sopworld actions; the three proposed vocabularies load together. |

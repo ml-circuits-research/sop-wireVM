@@ -17,7 +17,7 @@ what the model decides and what it does not, and what comes out. The listing is 
 
 Solving is a loop. The machine holds the problem as wires. At every step it lists the calls it would accept,
 the model gives each one a score, the best one is executed by ordinary code, and its result becomes new wires.
-The loop ends when the model chooses `tw.halt`. The model is asked once per step and does nothing else: it
+The loop ends when the model chooses `tool.halt`. The model is asked once per step and does nothing else: it
 reads no text, writes no text, computes no number, and cannot name a call the machine would refuse.
 
 ## What goes in
@@ -28,7 +28,7 @@ reads no text, writes no text, computes no number, and cannot name a call the ma
 | Its circuit | soplang-nlu's reader, as for training |
 | The model file | `Policy.load('model.npz')` |
 | The registered TWires | `wirevm/twires.py` and the tool modules that are loaded; must include those named in the model file's settings |
-| A KB, a session context | optional; what `tw.kb-find`, `tw.ctx-find` and engines read |
+| A KB, a session context | optional; what `tool.kb-find`, `tool.ctx-find` and engines read |
 
 No answer, no steps, no twin: those are training inputs only.
 
@@ -58,11 +58,11 @@ What happened, step by step:
 
 | Step | Candidates | Best three (score, probability) | Executed |
 | ---: | ---: | --- | --- |
-| 1 | 31 | `tw.mul a=$q1 b=$q2` 8.76, 99.2% · `tw.mul a=$q1 b=$q3` 3.09, 0.3% · `tw.sub a=$q1 b=$q3` 1.36, 0.1% | `@r1 vm.num value=104 by=$t1` |
-| 2 | 50 | `tw.sub a=$r1 b=$q3` 11.46, 99.5% · `tw.mul a=$q2 b=$r1` 5.85, 0.4% · `tw.mul a=$q3 b=$r1` 3.69, 0.0% | `@r2 vm.num value=48 by=$t2` |
-| 3 | 75 | `tw.halt answer=$r2` 15.99, 99.9% · `tw.add a=$r1 b=$r2` 8.43 · `tw.sub a=$r1 b=$r2` 8.11 | the run ends; answer 48 |
+| 1 | 31 | `tool.mul a=$q1 b=$q2` 8.76, 99.2% · `tool.mul a=$q1 b=$q3` 3.09, 0.3% · `tool.sub a=$q1 b=$q3` 1.36, 0.1% | `@r1 vm.num value=104 by=$t1` |
+| 2 | 50 | `tool.sub a=$r1 b=$q3` 11.46, 99.5% · `tool.mul a=$q2 b=$r1` 5.85, 0.4% · `tool.mul a=$q3 b=$r1` 3.69, 0.0% | `@r2 vm.num value=48 by=$t2` |
+| 3 | 75 | `tool.halt answer=$r2` 15.99, 99.9% · `tool.add a=$r1 b=$r2` 8.43 · `tool.sub a=$r1 b=$r2` 8.11 | the run ends; answer 48 |
 
-Two things to notice. The multiplication 8 × 13 = 104 is done by the code of `tw.mul`, not by the model; the
+Two things to notice. The multiplication 8 × 13 = 104 is done by the code of `tool.mul`, not by the model; the
 model only chose it. And the list grows (30, 49, 74) because each result is a new wire that can be a parameter.
 
 How a row of scores turns back into a call with wire ids, step by step:
@@ -76,15 +76,15 @@ How a row of scores turns back into a call with wire ids, step by step:
 | Which calls are possible at this step | the machine, from the TWires' typed parameters (`VM.check`) |
 | **Which of those calls to make** | **the model** |
 | What a call computes or brings | the TWire's code, an engine, the KB |
-| Whether the run is over | the model (by choosing `tw.halt`), or the step limit |
+| Whether the run is over | the model (by choosing `tool.halt`), or the step limit |
 | Whether to answer at all | a threshold on the model's probability, or thinking's support |
 
 ## What comes out
 
 ```sop
-@t1 tw.mul a=$q1 b=$q2          @r1 vm.num value=104 by=$t1
-@t2 tw.sub a=$r1 b=$q3          @r2 vm.num value=48 by=$t2
-@t3 tw.halt answer=$r2
+@t1 tool.mul a=$q1 b=$q2          @r1 vm.num value=104 by=$t1
+@t2 tool.sub a=$r1 b=$q3          @r2 vm.num value=48 by=$t2
+@t3 tool.halt answer=$r2
 ```
 
 - **The answer**: 48 (a number, a word, or a fact wire).

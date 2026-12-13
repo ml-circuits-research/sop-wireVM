@@ -46,12 +46,12 @@ def _ctx_find(vm, call):
 
 
 NUM2 = [('a', 'num'), ('b', 'num')]
-register('tw.add', None, pure=lambda a, b: a + b, fp=lambda a, b: (a + b) % P, solve=lambda a, t: t - a, commutative=True)
-register('tw.sub', None, pure=lambda a, b: a - b, fp=lambda a, b: (a - b) % P, solve=lambda a, t: a - t)
-register('tw.mul', None, pure=lambda a, b: a * b, fp=lambda a, b: a * b % P, solve=lambda a, t: t / a if a else None,
+register('tool.add', None, pure=lambda a, b: a + b, fp=lambda a, b: (a + b) % P, solve=lambda a, t: t - a, commutative=True)
+register('tool.sub', None, pure=lambda a, b: a - b, fp=lambda a, b: (a - b) % P, solve=lambda a, t: a - t)
+register('tool.mul', None, pure=lambda a, b: a * b, fp=lambda a, b: a * b % P, solve=lambda a, t: t / a if a else None,
          commutative=True)
-register('tw.div', None, pure=lambda a, b: a / b if b else None, fp=lambda a, b: a * pow(b, P - 2, P) % P if b else None,
+register('tool.div', None, pure=lambda a, b: a / b if b else None, fp=lambda a, b: a * pow(b, P - 2, P) % P if b else None,
          solve=lambda a, t: a / t if t else None)
-register('tw.halt', None, _halt)
-register('tw.kb-find', None, _kb_find, tier=1)
-register('tw.ctx-find', None, _ctx_find, tier=2)
+register('tool.halt', None, _halt)
+register('tool.kb-find', None, _kb_find, tier=1)
+register('tool.ctx-find', None, _ctx_find, tier=2)

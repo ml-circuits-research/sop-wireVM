@@ -66,23 +66,23 @@ class Learns(unittest.TestCase):
     def test_the_menu_comes_from_the_schema(self):
         from wirevm.twires import register
         with self.assertRaises(ValueError):                          # code and schema disagree
-            register('tw.mul', [('a', 'num'), ('b', 'nominal')], pure=lambda a, b: a * b)
+            register('tool.mul', [('a', 'num'), ('b', 'nominal')], pure=lambda a, b: a * b)
         with self.assertRaises(ValueError):                          # neither declares it
-            register('tw.nowhere', None, lambda vm, call: [])
+            register('tool.nowhere', None, lambda vm, call: [])
         kb = MemoryKB(toy.KB)
         f = Featurizer()
         for p in toy.dataset(40, 6):
             vm = machine(p, kb)
             for step in range(3):
                 calls, _ = f.featurize(vm)
-                menu = vm.candidates(f.ops + ['tw.halt', 'tw.kb-find'])
+                menu = vm.candidates(f.ops + ['tool.halt', 'tool.kb-find'])
                 offered = {(n, tuple(sorted(x.items()))) for n, x in calls}
                 allowed = {(n, tuple(sorted(x.items()))) for n, x in menu}
                 self.assertLessEqual(offered, allowed)               # the model is offered only calls of the menu
                 arithmetic = {c for c in allowed if c[0] in f.ops}
                 self.assertEqual({c for c in offered if c[0] in f.ops}, arithmetic)   # and all arithmetic ones
                 name, params = calls[step % len(calls)]
-                if name != 'tw.halt':
+                if name != 'tool.halt':
                     vm.step(vm.call(name, **params))
 
     def test_wires_brought_from_context_are_described(self):
@@ -90,18 +90,18 @@ class Learns(unittest.TestCase):
         vm = VM(ctxt=session)
         vm.load('@w1 syntax.clause form=declarative verb="has" subject=$w2 complement=$w3\n'
                 '@w2 syntax.nominal head="Ana"\n@w3 syntax.nominal dependent="5" head="boxes"')
-        vm.step(vm.call('tw.add', a='q1', b='q1'))
-        vm.step(vm.call('tw.halt', answer='r1'))
+        vm.step(vm.call('tool.add', a='q1', b='q1'))
+        vm.step(vm.call('tool.halt', answer='r1'))
         later = VM(ctxt=session, name='p2')
         later.load('@w1 syntax.clause form=interrogative verb="have" subject=$w2 complement=$w3\n@w2 syntax.nominal head="Ana"\n'
                    '@w3 syntax.nominal dependent="How" dependent="many" head="boxes"\n@w4 syntax.nominal dependent="3" head="boxes"')
-        f = Featurizer(extra=('tw.ctx-find',))
+        f = Featurizer(extra=('tool.ctx-find',))
         before, _ = f.featurize(later)
-        later.step(later.call('tw.ctx-find', about='w3'))           # brings p1.q1 (5 boxes), p1.r1 (10), their wires
+        later.step(later.call('tool.ctx-find', about='w3'))           # brings p1.q1 (5 boxes), p1.r1 (10), their wires
         calls, M = f.featurize(later)
         self.assertEqual(len(calls), M.shape[0])
-        self.assertIn(('tw.add', {'a': 'q1', 'b': 'p1.r1'}), calls)
-        self.assertIn(('tw.ctx-find', {'about': 'p1.w3'}), calls)   # the earlier nominal can be a parameter too
+        self.assertIn(('tool.add', {'a': 'q1', 'b': 'p1.r1'}), calls)
+        self.assertIn(('tool.ctx-find', {'about': 'p1.w3'}), calls)   # the earlier nominal can be a parameter too
         self.assertGreater(len(calls), len(before))
         for name, params in calls:
             self.assertIsNone(later.check(later.call(name, **params)))

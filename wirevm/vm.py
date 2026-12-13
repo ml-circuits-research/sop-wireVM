@@ -6,8 +6,8 @@
   WMem  working memory: the wires of the problem (from soplang-nlu), what TWires bring from KB and CTXT, and
         what TWires derive. It only grows during a problem; every wire keeps where it came from.
 
-A step executes one TWire call, itself a wire: `@t3 tw.mul a=$q1 b=$q2`. Its parameters are references to
-wires of WMem. The call may add wires to WMem; it is appended to the trace. The run ends with tw.halt, at the
+A step executes one TWire call, itself a wire: `@t3 tool.mul a=$q1 b=$q2`. Its parameters are references to
+wires of WMem. The call may add wires to WMem; it is appended to the trace. The run ends with tool.halt, at the
 step limit, or when the chooser abstains. Problem wires, trace and derived wires together are one circuit.
 """
 from .sop import REF, Wire, parse
@@ -23,7 +23,7 @@ def fmt(value):
 
 
 class VM:
-    IN_FORCE = ('vm.bound', 'm.prefer')        # the types of CTXT statements that come into WMem by themselves
+    IN_FORCE = ('vm.bound', 'meaning.prefer')        # the types of CTXT statements that come into WMem by themselves
 
     def __init__(self, kb=None, k=4, capacity=512, ctxt=None, name='p1', in_force=None):
         self.kb, self.k, self.capacity, self.name = kb, k, capacity, name
@@ -90,7 +90,7 @@ class VM:
         return [w for w in self.wmem.values() if self.is_fact(w.id)]
 
     def read_answer(self, wire_id):
-        """What tw.halt would give for this wire: its number, or the wire without its id
+        """What tool.halt would give for this wire: its number, or the wire without its id
         (`kin.grandparent who="Ana" of="Mia"`)."""
         v = self.value(wire_id)
         if v is not None:
@@ -177,7 +177,7 @@ class VM:
         return made
 
     def run(self, choose, max_steps=16):
-        """Run until tw.halt. choose(vm) gives the next call, or None to abstain. Returns the answer, or
+        """Run until tool.halt. choose(vm) gives the next call, or None to abstain. Returns the answer, or
         None when the run abstained, was refused or reached the step limit."""
         for _ in range(max_steps):
             if self.halted:
@@ -243,7 +243,7 @@ class VM:
         return made
 
     def promote(self):
-        """Run-time rule, not a TWire: after tw.halt the answer and everything it rests on go to CTXT. Their
+        """Run-time rule, not a TWire: after tool.halt the answer and everything it rests on go to CTXT. Their
         ids get the name of the problem in front (`p1.r2`), so that the problems of a session do not clash."""
         if self.answer_wire is None:
             return []

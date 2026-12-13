@@ -20,7 +20,7 @@ The machine holds three memories: KB (long-term), CTXT (context) and WMem (worki
 
 ## FS-02 TWires: instructions that are SOP Lang wires
 
-An instruction is a TWire: an SOP Lang wire with attached semantics (code) and with parameters that are references to wires in WMem. Its contract is declared in the schema (`tw.param` wires); a call that does not fit the contract is refused.
+An instruction is a TWire: an SOP Lang wire with attached semantics (code) and with parameters that are references to wires in WMem. Its contract is declared in the schema (`tool.param` wires); a call that does not fit the contract is refused.
 
 | | |
 | --- | --- |
@@ -31,7 +31,7 @@ An instruction is a TWire: an SOP Lang wire with attached semantics (code) and w
 
 ## FS-03 A minimal TWire set that can be extended
 
-Seven TWires validate the loop: `tw.add`, `tw.sub`, `tw.mul`, `tw.div`, `tw.halt`, `tw.kb-find`, `tw.ctx-find`. A new TWire is a contract and one registration in a module of its own; nothing in the core changes.
+Seven TWires validate the loop: `tool.add`, `tool.sub`, `tool.mul`, `tool.div`, `tool.halt`, `tool.kb-find`, `tool.ctx-find`. A new TWire is a contract and one registration in a module of its own; nothing in the core changes.
 
 | | |
 | --- | --- |
@@ -42,7 +42,7 @@ Seven TWires validate the loop: `tw.add`, `tw.sub`, `tw.mul`, `tw.div`, `tw.halt
 
 ## FS-04 The loop: predict the next TWire, execute it, repeat until a termination TWire
 
-At each step the machine lists the calls that its contracts allow (typed parameters, each a reference to a wire in WMem); a model ranks them; the machine executes the first; this repeats until `tw.halt`. The parameters of a call are chosen from this list: no LLM takes part.
+At each step the machine lists the calls that its contracts allow (typed parameters, each a reference to a wire in WMem); a model ranks them; the machine executes the first; this repeats until `tool.halt`. The parameters of a call are chosen from this list: no LLM takes part.
 
 | | |
 | --- | --- |
@@ -86,13 +86,13 @@ Only traces that replay to the solution become training examples. The baseline m
 
 ## FS-08 The KB is read by TWires, and lookup is tolerant
 
-Searches in the KB and in the context are TWires (`tw.kb-find`, `tw.ctx-find`; `tw.kb-follow` proposed). Lookup is tolerant of wording: exact, normal form, near, with a place for a semantic stage.
+Searches in the KB and in the context are TWires (`tool.kb-find`, `tool.ctx-find`; `tool.kb-follow` proposed). Lookup is tolerant of wording: exact, normal form, near, with a place for a semantic stage.
 
 | | |
 | --- | --- |
 | Requirements | [UR-09](UR.md#ur-09-a-kb-of-millions-or-billions-of-wires), [UR-13](UR.md#ur-13-tolerant-kb-lookup), [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
 | Design | [DS06](DS/DS06-kb.md) The knowledge base, [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
-| State | Built, measured (E3); the semantic stage and `tw.kb-follow` proposed |
+| State | Built, measured (E3); the semantic stage and `tool.kb-follow` proposed |
 | Verified by | `experiments/e3_kb_lookup/` |
 
 ## FS-09 Importing knowledge from ontologies and public sources, without LLMs
@@ -103,7 +103,7 @@ Importers turn RDF, the Wikidata property vocabulary and the knowledge worlds in
 | --- | --- |
 | Requirements | [UR-37](UR.md#ur-37-the-kb-analysed-in-depth), [UR-38](UR.md#ur-38-import-tools-that-are-natural-and-simple-to-use), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
 | Design | [DS25](DS/DS25-knowledge.md) Knowledge, [DS27](DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
-| State | Importers built and tested; one mapping measured on GSM8K; not yet connected to `tw.kb-find` at scale |
+| State | Importers built and tested; one mapping measured on GSM8K; not yet connected to `tool.kb-find` at scale |
 | Verified by | `tests/test_import.py`, `tests/js/` |
 
 ## FS-10 Instructions that call an engine
@@ -147,7 +147,7 @@ Populating WMem from the context and from the KB; taking wires that are not rele
 | --- | --- |
 | Requirements | [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
 | Design | [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
-| State | `tw.drop`, `tw.save` and forks built (E1f); layers proposed |
+| State | `tool.drop`, `tool.save` and forks built (E1f); layers proposed |
 | Verified by | `wirevm/tools/memory.py` |
 
 ## FS-14 The order of facts in time

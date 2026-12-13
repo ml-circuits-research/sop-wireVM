@@ -74,9 +74,9 @@ values. Here that is not obvious: two wires hold 3 (3 shelves, 3 buttons). The t
 twin's numbers only one reading gives the twin's answer. Result:
 
 ```sop
-@t1 tw.mul a=$q1 b=$q2
-@t2 tw.sub a=$r1 b=$q3
-@t3 tw.halt answer=$r2
+@t1 tool.mul a=$q1 b=$q2
+@t2 tool.sub a=$r1 b=$q3
+@t3 tool.halt answer=$r2
 ```
 
 The trace is accepted only after it is **replayed on a fresh machine** and halts with 5. A trace that does not
@@ -97,9 +97,9 @@ For this problem:
 
 | Step | Candidates | Integers per candidate (at most) | Index taken |
 | ---: | ---: | ---: | ---: |
-| 1 | 30 | 48 | 9 (`tw.mul a=$q1 b=$q2`) |
-| 2 | 49 | 48 | 17 (`tw.sub a=$r1 b=$q3`) |
-| 3 | 74 | 48 | 64 (`tw.halt answer=$r2`) |
+| 1 | 30 | 48 | 9 (`tool.mul a=$q1 b=$q2`) |
+| 2 | 49 | 48 | 17 (`tool.sub a=$r1 b=$q3`) |
+| 3 | 74 | 48 | 64 (`tool.halt answer=$r2`) |
 
 So one problem gives three examples. The 600 training problems give 1,747.
 
@@ -109,7 +109,7 @@ The exact path from a wire's type, keys, values and references to these integers
 score to a call: [The model in SOP terms](DS15-model-in-sop-terms.md).
 
 The model cannot read wires. Each candidate call is described by a list of **features**: small facts about the
-call, each turned into an integer. For `tw.mul a=$q1 b=$q2` at step 1, the facts come from the circuit:
+call, each turned into an integer. For `tool.mul a=$q1 b=$q2` at step 1, the facts come from the circuit:
 
 ```text
 a = $q1 (3): ['u:shelves', 'v:has', 'role:c', 'k:q']
@@ -120,7 +120,7 @@ the question: ['qv:have', 'qh:buttons']
              verb "have", asks for buttons
 ```
 
-Every fact is combined with the TWire's name, so "`tw.mul` and parameter a counts shelves" and "`tw.sub` and
+Every fact is combined with the TWire's name, so "`tool.mul` and parameter a counts shelves" and "`tool.sub` and
 parameter a counts shelves" are different features. Besides the words, a candidate gets features for: same
 unit or not, same sentence or not, which value is larger, whether a divides evenly, whether a wire is a number
 of the text, from the KB or computed, whether it was used already, whether it is the latest result, and the

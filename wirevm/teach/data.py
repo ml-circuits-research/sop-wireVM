@@ -17,7 +17,7 @@ from .. import VM, search, toy
 from ..kb import MemoryKB
 from .spec import held_out_items
 
-CORE = ('tw.add', 'tw.sub', 'tw.mul', 'tw.div')
+CORE = ('tool.add', 'tool.sub', 'tool.mul', 'tool.div')
 KB = MemoryKB(toy.KB)
 
 

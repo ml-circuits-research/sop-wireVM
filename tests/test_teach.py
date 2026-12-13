@@ -1,4 +1,4 @@
-"""Teaching a TWire (wirevm/teach): a small, fast run of the whole pipeline on tw.rem and tw.max, the gates
+"""Teaching a TWire (wirevm/teach): a small, fast run of the whole pipeline on tool.rem and tool.max, the gates
 stopping a bad spec and a wrong TWire, and the committed benchmark replaying."""
 import os
 import shutil
@@ -22,7 +22,7 @@ PLUGINS = ('wirevm.tools.remainder', 'wirevm.tools.maximum')
 def forget_plugins():
     """The registry is global: take the taught TWires out again, so that tests that count on the core set
     (test_search's plugin test) see it whatever the order."""
-    for name in ('tw.rem', 'tw.max'):
+    for name in ('tool.rem', 'tool.max'):
         TWIRES.pop(name, None)
         schema.PARAMS.pop(name, None)
     for module in PLUGINS:
@@ -73,20 +73,20 @@ class Teach(unittest.TestCase):
         self.assertTrue(all(g['pass'] for g in gates.values()))
         self.assertEqual(gates['kept_traces_replay']['value'], 1.0)
         after, before = report['evaluate']['after'], report['evaluate']['before']
-        self.assertEqual(before['test_numbers']['use_called'], 0.0)              # the old model has no tw.rem
+        self.assertEqual(before['test_numbers']['use_called'], 0.0)              # the old model has no tool.rem
         self.assertGreaterEqual(after['test_numbers']['use'], 90.0)
         self.assertEqual(after['test_numbers']['contrast_called'], 0.0)
         self.assertLessEqual(before['old_families'] - after['old_families'], 2.0)
         # the fine-tuned model file keeps the new TWire and the old numbering
         model = Policy.load(os.path.join(work, 'model.npz'))
-        self.assertEqual(model.f.added, ['tw.rem'])
-        self.assertEqual(model.f.codes['tw.halt'], Featurizer().codes['tw.halt'])
+        self.assertEqual(model.f.added, ['tool.rem'])
+        self.assertEqual(model.f.codes['tool.halt'], Featurizer().codes['tool.halt'])
         # the benchmark: held-out examples only, each replays; a second add adds nothing
         root = os.path.join(self.work, 'bench')
         n, failures = bench.verify(root)
         self.assertGreater(n, 0)
         self.assertEqual(failures, [])
-        examples = bench.read(bench.file_of('tw.rem', root))
+        examples = bench.read(bench.file_of('tool.rem', root))
         self.assertTrue(all(e['split'].startswith('test_') for e in examples))
         self.assertEqual(P.bench_add(work, root=root)['added'], 0)
 
@@ -112,9 +112,9 @@ class Teach(unittest.TestCase):
         name: the answers still come from the spec's formula, so the search finds no trace with it and the
         pipeline stops at the data gates."""
         spec = P.load_spec(REM)
-        right = TWIRES['tw.rem']
+        right = TWIRES['tool.rem']
         try:
-            register('tw.rem', None, pure=lambda a, b: float(a // b) if b else None, fp=right.fp, tier=3)
+            register('tool.rem', None, pure=lambda a, b: float(a // b) if b else None, fp=right.fp, tier=3)
             data = S.generate(spec, {'train': 60}, 2)
             D.discover(spec, data, 2)
             gates, _ = D.check(spec, data)
@@ -122,7 +122,7 @@ class Teach(unittest.TestCase):
             self.assertIn('seeds_traced', failed)
             self.assertIn('traces_kept', failed)
         finally:
-            TWIRES['tw.rem'] = right
+            TWIRES['tool.rem'] = right
 
     def test_the_committed_benchmark_replays(self):
         n, failures = bench.verify()
@@ -133,9 +133,9 @@ class Featurizer_add(unittest.TestCase):
     def test_a_new_twire_leaves_the_old_feature_numbers_alone(self):
         old = Featurizer()
         new = Featurizer()
-        new.add('tw.pct')
-        self.assertEqual({k: v for k, v in new.codes.items() if k != 'tw.pct'}, old.codes)
-        self.assertEqual(new.codes['tw.pct'], max(old.codes.values()) + 1)
+        new.add('tool.pct')
+        self.assertEqual({k: v for k, v in new.codes.items() if k != 'tool.pct'}, old.codes)
+        self.assertEqual(new.codes['tool.pct'], max(old.codes.values()) + 1)
         p = toy.dataset(1, 3)[0]
         from wirevm.twires import load_plugin
         load_plugin('wirevm.tools.percent')
@@ -143,7 +143,7 @@ class Featurizer_add(unittest.TestCase):
         calls_old, M_old = old.featurize(vm)
         new.vocab = dict(old.vocab)
         calls_new, M_new = new.featurize(D.machine(p['sop']))
-        shared = [i for i, c in enumerate(calls_new) if c[0] != 'tw.pct']
+        shared = [i for i, c in enumerate(calls_new) if c[0] != 'tool.pct']
         self.assertEqual([calls_new[i] for i in shared], calls_old)
         self.assertTrue((M_new[shared][:, :M_old.shape[1]] == M_old).all())
 

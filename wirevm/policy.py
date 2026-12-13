@@ -22,16 +22,16 @@ SKIP_QUESTION_WORDS = {'how', 'many', 'much'}
 
 
 class Featurizer:
-    def __init__(self, bits=18, ops=('tw.add', 'tw.sub', 'tw.mul', 'tw.div'), kb=True, width=14, extra=(), facts=False,
+    def __init__(self, bits=18, ops=('tool.add', 'tool.sub', 'tool.mul', 'tool.div'), kb=True, width=14, extra=(), facts=False,
                  added=()):
-        """ops: the computing TWires (two number wires). kb: offer tw.kb-find. extra: more TWires with one
-        parameter that refers to a nominal (an engine, tw.ctx-find, ...), taken from the registry by name.
-        facts: tw.halt may also answer with a fact wire. added: computing TWires taught after the model was
+        """ops: the computing TWires (two number wires). kb: offer tool.kb-find. extra: more TWires with one
+        parameter that refers to a nominal (an engine, tool.ctx-find, ...), taken from the registry by name.
+        facts: tool.halt may also answer with a fact wire. added: computing TWires taught after the model was
         first trained (add())."""
         self.dim = 1 << bits
         self.ops, self.kb, self.width, self.extra, self.facts = list(ops), kb, width, list(extra), facts
         self.vocab = {}
-        self.codes = {name: n + 1 for n, name in enumerate(self.ops + ['tw.halt', 'tw.kb-find'] + self.extra)}
+        self.codes = {name: n + 1 for n, name in enumerate(self.ops + ['tool.halt', 'tool.kb-find'] + self.extra)}
         self.added = []
         for name in added:
             self.add(name)
@@ -154,11 +154,11 @@ class Featurizer:
         if by:                                       # the call that made it: this run's, or one brought from CTXT
             call = next((t for t in vm.trace if t.id == by), None) or vm.wmem.get(by)
         via = vm.origin.get(wire.id)
-        from_ctx = any(t.id == via and t.type == 'tw.ctx-find' for t in vm.trace)
+        from_ctx = any(t.id == via and t.type == 'tool.ctx-find' for t in vm.trace)
         if wire.type == 'vm.num' and of in st['ctx']:                       # a number of a text (this turn's or earlier)
             toks = st['ctx'][of] + [self.tok('k:q')] + ([self.tok('k:ctx')] if from_ctx else [])
             got = (toks[:self.width], st['unit'][of], st['verb'].get(of, 0), st['sentence'][of], 0)
-        elif wire.type == 'vm.num' and call is not None and call.type.startswith('tw.'):   # a derived number
+        elif wire.type == 'vm.num' and call is not None and call.type.startswith('tool.'):   # a derived number
             parts = [self.describe(vm, vm.wmem[ref], st) for _, ref in call.refs() if vm.value(ref) is not None]
             toks = [self.tok('k:r'), self.tok('by:' + call.type)]
             toks += [self.tok(f'au:{p[1]}') for p in parts if p[1]]
@@ -224,7 +224,7 @@ class Featurizer:
             rows.append(block)
             calls += [(name, {'a': nums[x].id, 'b': nums[y].id}) for x, y in zip(a.tolist(), b.tolist())]
         if m:
-            code = self.codes['tw.halt']
+            code = self.codes['tool.halt']
             idle = min(int(((kind == 0) & (used == 0) & fits).sum()), 3)
             col = lambda x: np.asarray(x, dtype=np.int64).reshape(m, 1)          # noqa: E731
             block = np.concatenate([
@@ -234,12 +234,12 @@ class Featurizer:
                 np.broadcast_to(self.h(code, 19, idle), (m, 1)), col(self.h(code, 20, idle, latest[:m])),
             ], axis=1)
             rows.append(block)
-            calls += [('tw.halt', {'answer': w.id}) for w in nums]
+            calls += [('tool.halt', {'answer': w.id}) for w in nums]
         if self.kb and vm.kb is not None:
-            asked = {t.get('about') for t in vm.trace if t.type == 'tw.kb-find'}
+            asked = {t.get('about') for t in vm.trace if t.type == 'tool.kb-find'}
             noms = [i for i in st['nominals'] if i not in asked]
             if noms:
-                code = self.codes['tw.kb-find']
+                code = self.codes['tool.kb-find']
                 words = np.full((len(noms), W), PAD, dtype=np.int64)
                 for r, i in enumerate(noms):
                     words[r, :len(st['words'][i])] = st['words'][i]
@@ -251,7 +251,7 @@ class Featurizer:
                     np.broadcast_to(self.h(code, 21, has), (k, 1)),
                 ], axis=1)
                 rows.append(block)
-                calls += [('tw.kb-find', {'about': i}) for i in noms]
+                calls += [('tool.kb-find', {'about': i}) for i in noms]
         for name in self.extra:                      # a TWire with one parameter that refers to a nominal
             key = TWIRES[name].params[0][0]
             asked = {c.get(key) for c in vm.trace if c.type == name}
@@ -271,8 +271,8 @@ class Featurizer:
             ], axis=1)
             rows.append(block)
             calls += [(name, {key: i}) for i in noms]
-        if self.facts:                               # tw.halt on a fact: what kind it is and how it fits the question
-            code = self.codes['tw.halt']
+        if self.facts:                               # tool.halt on a fact: what kind it is and how it fits the question
+            code = self.codes['tool.halt']
             for w in vm.facts():
                 via = vm.origin.get(w.id, 'problem')
                 by = next((c.type for c in vm.trace if c.id == via), 'problem')
@@ -282,7 +282,7 @@ class Featurizer:
                 for key, _, value in w.slots:
                     feats.append(self.h(code, 34, self.tok('fk:' + key), int(str(value).lower() in st['qwords'])))
                 rows.append(np.array([int(x) for x in feats], dtype=np.int64).reshape(1, -1))
-                calls.append(('tw.halt', {'answer': w.id}))
+                calls.append(('tool.halt', {'answer': w.id}))
         if not rows:
             return [], np.zeros((0, 1), dtype=np.int64)
         widest = max(r.shape[1] for r in rows)
@@ -335,7 +335,7 @@ class Policy:
     # ---- why: a call's score, fact by fact -----------------------------------------------------------------
     def explain(self, vm, name, params):
         """The score of one candidate call, as [(fact, feature index, weight)], in the order of its row. The
-        weights add up to the score. Facts are named for the arithmetic TWires and tw.halt; for the others
+        weights add up to the score. Facts are named for the arithmetic TWires and tool.halt; for the others
         they are numbered."""
         calls, M = self.f.featurize(vm)
         row = M[calls.index((name, params))]
@@ -387,7 +387,7 @@ class Policy:
             ]
             labels += [f'{name}: question has {x}, verb of a is {verb(da)}' for x in q]
             labels += [f'{name}: question has {x}, verb of b is {verb(db)}' for x in q]
-        elif name == 'tw.halt' and vm.value(params['answer']) is not None:
+        elif name == 'tool.halt' and vm.value(params['answer']) is not None:
             wa, da = words(params['answer'])
             idle = min(sum(1 for w in vm.numbers() if f.describe(vm, w, st)[4] == 0 and w.id not in used_ids
                            and f.describe(vm, w, st)[1] == st['qhead']), 3)

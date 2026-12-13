@@ -25,7 +25,7 @@ Generation (write a call) becomes selection (point at one of 30 to 74 calls), a 
 
 | Argument | Why it holds | Evidence |
 | --- | --- | --- |
-| The computation is not learned | `tw.mul` computes; the model only recognises which operation the text asks for | by construction |
+| The computation is not learned | `tool.mul` computes; the model only recognises which operation the text asks for | by construction |
 | The cues are local and carry no ids | a decision depends on the words around each parameter, not on ids, names or the values; what was learned on "Eva, 3 shelves" applies to "Ben, 8 shelves"; an unrelated sentence does not change the facts of the relevant numbers | 99.8% on unseen problems of trained families with new names, numbers and distractors (E1) |
 | Training has one optimum | the score is a sum of weights and the update rule minimises a convex loss (multinomial logistic regression): if some weights rank the taken call first at every recorded step, training finds such weights from any start | standard result |
 | The examples are clean | every trace was verified by execution | with unverified traces (answer only) the result falls to 71% (E1) |
@@ -38,9 +38,9 @@ facts that, in training, also separated the taken calls from theirs.**
 | Situation | Works? | By the rule |
 | --- | --- | --- |
 | Same family; new names, numbers, distractors | yes: 99.5% (E1) | the same facts decide |
-| Structure damaged in half of the sentences | yes: about 99% (E1) | enough correct facts remain; a sum does not fail on one missing fact |
+| Structure damaged in half of the sentences | yes: 99.0% (E1) | enough correct facts remain; a sum does not fail on one missing fact |
 | A combination of steps never seen | no: 0% (E1) | the facts that should win were never on a taken call |
-| The same, with 5 to 20 examples | yes: 71% to 100% (E1b) | the new facts get weight |
+| The same, with 5 to 20 examples | yes: 67% to 100% (E1b) | the new facts get weight |
 | A word never seen ("purchases" for "buys") | weak | an unseen fact has weight 0; the decision rests on the rest |
 | New rules in an engine (sibling, uncle) | yes: 100%, no example (E4) | the call keeps its shape; composition happens in the engine |
 
@@ -64,8 +64,8 @@ limit does not show there.
   texts read by soplang-nlu, it is near perfect.
 - **Not shown**: the micro-world is written from templates, so its cues are regular and nearly deterministic.
   Real text says the same thing in many ways, has unseen words and longer chains. By section 3, the linear
-  model with hand-written facts will weaken there: a wording never trained on is already not solved
-  ([Teaching a TWire](DS29-teaching-a-twire.md#what-was-measured)). By how much on real problems is what gates
+  model with hand-written facts will weaken there: a wording never trained on is already mostly not solved
+  (0% and 11% after teaching a TWire, [Teaching a TWire](DS29-teaching-a-twire.md#what-was-measured)). By how much on real problems is what gates
   G1 to G3 measure on GSM8K ([Feasibility](DS07-feasibility.md#fail-fast-gates)).
 
 ## 6. Does formalising text into wires help or hinder?
@@ -158,7 +158,7 @@ For the learned part, three arrangements, none yet measured against the others:
 
 | Arrangement | Pro | Con |
 | --- | --- | --- |
-| One model for everything | facts shared across domains; simple | weights of one domain may disturb another (in E4 they did not: adding family relations left arithmetic at 99.6% to 100%) |
+| One model for everything | facts shared across domains; simple | weights of one domain may disturb another (in E4 they did not: adding family relations left arithmetic at 99.6%) |
 | One base model, fine-tuned per domain | the base carries general cues; a domain adds its own with few examples | a router must pick the domain (itself a choice, which could be a TWire); keeping the base intact while tuning |
 | Separate small models per domain | isolation, small files, independent updates | nothing is shared; a problem that spans domains |
 

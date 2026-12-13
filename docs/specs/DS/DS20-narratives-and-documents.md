@@ -23,9 +23,9 @@ Related work to learn from: [Related work](DS21-related-work.md).
 
 **What is reused.** The SOP Lang library already composes, summarises and realises text from knowledge
 (`std.compose`, `summarize`, `realise`, after Reiter and Dale; every sentence cites its wire), and the knowledge
-worlds hold document genres with their parts (`k.genres`) and story elements (`k.story`). So `tw.summarize`,
-`tw.compose` and `tw.realize` are engine TWires over the library, in the pattern of `tw.deduce`; the kinds of a
-`doc.spec` are the genres of `k.genres`; an event is an `m.fact` wire of [Meaning in memory](DS28-meaning.md).
+worlds hold document genres with their parts (`k.genres`) and story elements (`k.story`). So `tool.summarize`,
+`tool.compose` and `tool.realize` are engine TWires over the library, in the pattern of `tool.deduce`; the kinds of a
+`doc.spec` are the genres of `k.genres`; an event is a `meaning.fact` wire of [Meaning in memory](DS28-meaning.md).
 What this design adds is the machine side: the document tree as wires in memory, the order of events, the
 contracts of the calls, and what is checked.
 
@@ -74,19 +74,19 @@ Its keys: `kind` (story, summary, report, answer), `audience`, `tone`, `person`,
 ## 3. Events and their order
 
 ```sop
-@e1 m.fact concept="sell" agent=$w2 theme=$w3 source=$w1
-@e2 m.fact concept="buy" agent=$w5 theme=$w6 source=$w4
-@o1 ev.before a=$e1 b=$e2 basis=marker marker="then"
-@tl ev.timeline of=$w2 event=$e1 event=$e2
-@h1 ev.holds fact=$k7 from=$e1 until=$e2
+@e1 meaning.fact concept="sell" agent=$w2 theme=$w3 source=$w1
+@e2 meaning.fact concept="buy" agent=$w5 theme=$w6 source=$w4
+@o1 event.before a=$e1 b=$e2 basis=marker marker="then"
+@tl event.timeline of=$w2 event=$e1 event=$e2
+@h1 event.holds fact=$k7 from=$e1 until=$e2
 ```
 
 | Wire | Meaning |
 | --- | --- |
-| an event | something happened. **Not a type of this design:** an `m.fact` wire of [Meaning in memory](DS28-meaning.md) (concept, agent, theme, location, time, the clause it was read from) |
-| `ev.before` | one event starts before another, with the reason: `text-order`, `marker` ("then", "after"), `date`, `rule` |
-| `ev.holds` | a state (a fact wire) is true from one event until another |
-| `ev.timeline` | the events of one participant, in order (a key that repeats: `many=true`) |
+| an event | something happened. **Not a type of this design:** a `meaning.fact` wire of [Meaning in memory](DS28-meaning.md) (concept, agent, theme, location, time, the clause it was read from) |
+| `event.before` | one event starts before another, with the reason: `text-order`, `marker` ("then", "after"), `date`, `rule` |
+| `event.holds` | a state (a fact wire) is true from one event until another |
+| `event.timeline` | the events of one participant, in order (a key that repeats: `many=true`) |
 
 Order is explicit and has a basis, so it can be checked and corrected: a `marker` overrides `text-order` ("Before
 he left, he had paid" puts paying first).
@@ -95,12 +95,12 @@ he left, he had paid" puts paying first).
 
 | TWire | Parameters | Writes into WMem | Implementation, first version |
 | --- | --- | --- | --- |
-| `tw.events about=$part` | a sentence, paragraph or chapter | an `m.fact` per clause (as `tw.fact` writes it), `ev.before` between them | reading rules in sopworld over syntax wires; text order by default, markers and dates override |
-| `tw.timeline of=$who` | a nominal | `ev.timeline` of that participant's events, ordered | a rule: events whose agent or object refers to the same entity, sorted by `ev.before` |
-| `tw.at event=$e` | an event | the facts that hold at it | event-calculus rules in sopworld over `ev.holds` |
-| `tw.summarize about=$part spec=$spec` | a document part, a spec | `sum.point` wires that extract or aggregate | see section 5 |
-| `tw.compose content=$c spec=$spec` | content wires, a spec | a `doc.*` tree whose sentences `say=` their content; no text yet | see section 6 |
-| `tw.realize doc=$d` | a document | `text` on each `doc.sentence` | see section 7 |
+| `tool.events about=$part` | a sentence, paragraph or chapter | a `meaning.fact` per clause (as `tool.fact` writes it), `event.before` between them | reading rules in sopworld over syntax wires; text order by default, markers and dates override |
+| `tool.timeline of=$who` | a nominal | `event.timeline` of that participant's events, ordered | a rule: events whose agent or object refers to the same entity, sorted by `event.before` |
+| `tool.at event=$e` | an event | the facts that hold at it | event-calculus rules in sopworld over `event.holds` |
+| `tool.summarize about=$part spec=$spec` | a document part, a spec | `summary.point` wires that extract or aggregate | see section 5 |
+| `tool.compose content=$c spec=$spec` | content wires, a spec | a `doc.*` tree whose sentences `say=` their content; no text yet | see section 6 |
+| `tool.realize doc=$d` | a document | `text` on each `doc.sentence` | see section 7 |
 
 Each follows the rules of every TWire: references only, bounded output, a refused call changes nothing.
 
@@ -109,7 +109,7 @@ Each follows the rules of every TWire: references only, bounded output, a refuse
 A summary point says something about a part and **refers to what it rests on**:
 
 ```sop
-@p1 sum.point about=$chapter3 kind=aggregate rests=$e4 rests=$e7 rests=$e9 weight=0.8
+@p1 summary.point about=$chapter3 kind=aggregate rests=$e4 rests=$e7 rests=$e9 weight=0.8
 ```
 
 | `kind` | Made by | Exact? |
@@ -120,19 +120,19 @@ A summary point says something about a part and **refers to what it rests on**:
 
 Applied level by level (paragraphs, then chapters, then the book), the points form a tree: the large picture
 on top, each point pointing down to the points and events below it. A question is answered top-down:
-`tw.summarize` or `tw.kb-find` at chapter level, then down along `rests` and `part`.
+`tool.summarize` or `tool.kb-find` at chapter level, then down along `rests` and `part`.
 
 ## 6. Composition from content and instructions
 
-`tw.compose` follows the classical pipeline of natural-language generation (Reiter and Dale; see
+`tool.compose` follows the classical pipeline of natural-language generation (Reiter and Dale; see
 [Related work](DS21-related-work.md#4-writing-text-from-structured-content)):
 
 | Stage | What it decides | Here |
 | --- | --- | --- |
 | content selection | what to say | the content wires passed in, plus what lookups bring (the model decides the lookups) |
-| document planning | the order and grouping: chapters, paragraphs | from `spec.kind`, `spec.parts`, `spec.outline`; events in `ev.before` order for a story |
+| document planning | the order and grouping: chapters, paragraphs | from `spec.kind`, `spec.parts`, `spec.outline`; events in `event.before` order for a story |
 | microplanning | sentences: which facts share one, how entities are referred to ("Natalia", then "she") | rules |
-| realisation | the words | `tw.realize`, section 7 |
+| realisation | the words | `tool.realize`, section 7 |
 
 For a story from scratch, the content comes first: a plan of characters, places and events as wires (from the
 KB, the context, or the user), then composition. The plan is checkable: every sentence says which wire it
@@ -140,7 +140,7 @@ expresses.
 
 ## 7. Text output
 
-`tw.realize doc=$d` gives every `doc.sentence` its `text`, then the document can be printed by walking the tree
+`tool.realize doc=$d` gives every `doc.sentence` its `text`, then the document can be printed by walking the tree
 in `position` order. Two ways, and both can exist:
 
 | Way | How | Trust |
@@ -163,11 +163,11 @@ is a sequence of small, checkable decisions.
 
 | # | Step | Made by | Checked by |
 | --- | --- | --- | --- |
-| 1 | the request becomes a `doc.spec` (kind, audience, length, outline) | meaning steps (`tw.ask`, [DS28](DS28-meaning.md)), or a form | the spec's schema |
-| 2 | material is gathered: facts, events, claims | `tw.kb-find`, `tw.ctx-find`, engines; the model chooses | provenance of every wire |
+| 1 | the request becomes a `doc.spec` (kind, audience, length, outline) | meaning steps (`tool.ask`, [DS28](DS28-meaning.md)), or a form | the spec's schema |
+| 2 | material is gathered: facts, events, claims | `tool.kb-find`, `tool.ctx-find`, engines; the model chooses | provenance of every wire |
 | 3 | material is selected under the length | the learned choice, among scored candidates | length budget |
 | 4 | the outline: material grouped into sections | the spec's outline, or grouping by shared entities and topics (rules); the model chooses among groupings | every section has material; every chosen wire is placed once |
-| 5 | order inside a section: chronological (`ev.before`) or argumentative (claim, support, example) | rules; the model chooses the order type | no `ev.before` is broken |
+| 5 | order inside a section: chronological (`event.before`) or argumentative (claim, support, example) | rules; the model chooses the order type | no `event.before` is broken |
 | 6 | paragraphs: a main point and its supporting wires | rules for grouping; the model chooses the main point | each support rests on a wire |
 | 7 | sentences: which facts share one; how an entity is named the second time | microplanning rules | every fact is said exactly once |
 | 8 | words | templates and a realiser; a language model for style | read back with soplang-nlu and compared with the wires |
@@ -181,7 +181,7 @@ their order) kept as wires and checked at every level.
 backwards**:
 
 1. Read a well-written document of the wanted kind into wires: its `doc.*` tree; the events, facts and claims
-   of each paragraph (`tw.events`, reading rules).
+   of each paragraph (`tool.events`, reading rules).
 2. Its content wires are the material; its tree is the outline; its order is the order. That is the
    "solution".
 3. **Discovery**, as for problems: given this material and a spec with this kind, length and outline, which
@@ -213,8 +213,8 @@ rules that turn real sentences into correct events.
 ## 10. Order of work, when this is taken up
 
 1. `doc.*` wires for ingestion, and text output by templates: smallest, no reading needed.
-2. `tw.events` with text order and a few markers, on simple stories; measure against a temporal-order dataset.
-3. `tw.summarize` extractive, then aggregate; measure on a long-document question set.
-4. `tw.compose` for summaries and reports; stories later.
+2. `tool.events` with text order and a few markers, on simple stories; measure against a temporal-order dataset.
+3. `tool.summarize` extractive, then aggregate; measure on a long-document question set.
+4. `tool.compose` for summaries and reports; stories later.
 5. A style layer by a small model, with the read-back check.
 6. Training of composition on documents read backwards (section 8).
