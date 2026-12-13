@@ -22,9 +22,9 @@ Working memory gets wires in exactly four ways. Every wire records how it came (
 
 | When | What enters | Decided by | Code | Origin |
 | --- | --- | --- | --- | --- |
-| Load | the problem's circuit; one `vm.num` per number word | fixed rule | `VM.load` | `problem` |
-| Load | every CTXT statement whose type is in force (`semantic-goal.constraint`, `semantic-goal.preference`, `vm.bound`), whole | fixed rule | `VM.load`, `VM.IN_FORCE` | `context` |
-| A step | KB wires about one wire of WMem | the model chooses `tw.kb-find about=$w` | `twires._kb_find`, `kb.py` | the call's id |
+| Load | the problem's circuit; one `vm.num` per number word | fixed rule | `VM.load`, the loader in `wirevm/tools/perceive.py` | `problem` |
+| Load | every CTXT statement whose type is in force (`vm.bound`, `m.prefer`), whole | fixed rule | `VM.load`, `VM.IN_FORCE` | `context` |
+| A step | KB wires about one wire of WMem | the model chooses `tw.kb-find about=$w` | `tools/core.py` (`_kb_find`), `kb.py` | the call's id |
 | A step | CTXT statements about one wire of WMem | the model chooses `tw.ctx-find about=$w` | `twires._ctx_find` | the call's id |
 | A step | wires a TWire computes or an engine derives | the model chooses the call | the TWire's code | the call's id |
 
@@ -57,10 +57,10 @@ Irrelevant wires cost in two ways, and each has its own answer:
 
 | Cost | Size | Answer |
 | --- | --- | --- |
-| They mislead the model | small so far: half of the micro-world's problems carry an unrelated sentence with a number, and 99.8% are solved (E1) | the model learns to give them low scores; thinking checks catch some misuse |
+| They mislead the model | small so far: half of the micro-world's problems carry an unrelated sentence with a number, and 99.5% are solved (E1) | the model learns to give them low scores; thinking checks catch some misuse |
 | They enlarge the menu | quadratic: 40 number wires give 4,720 arithmetic calls (E1e) | not built: the run time sets aside wires no remaining call can use; lookups bring at most k |
 
-Removal by the model (`tw.drop`) exists as a plugin and is kept for a later experiment with a small capacity:
+Removal by the model (`tw.drop`) exists as a tool module and is kept for a later experiment with a small capacity:
 nothing in a solution says when to drop, so it has no training signal yet.
 
 ## 3. Going back to an earlier state
@@ -124,8 +124,8 @@ Today the machine has no notion of time. What it has:
 A design in wires, not built:
 
 ```sop
-@e3 ev.event verb="sold" agent=$w2 object=$w5 source=$w1      # an event, tied to its sentence
-@e4 ev.event verb="lost" agent=$w9 object=$w10 source=$w8
+@e3 m.fact concept="sell" agent=$w2 theme=$w5 source=$w1      # an event, tied to its sentence
+@e4 m.fact concept="lose" agent=$w9 theme=$w10 source=$w8
 @o1 ev.before a=$e3 b=$e4 basis="text-order"                   # or basis="then", basis="date"
 @f1 ev.holds fact=$k7 from=$e3 until=$e4                       # a fact true between two events
 ```

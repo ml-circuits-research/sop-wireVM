@@ -1,11 +1,5 @@
 [Specifications](../README.md) › DS24 Decomposition
 
-> **Revision, 2026-12-13.** Decomposition by methods already exists in the project family: methods with steps,
-> preconditions, effects and alternatives are knowledge (`k.procedures`), and the SOP Lang library's `std.plan` is
-> a hierarchical task network planner over them. The work here becomes `tw.plan` over `std.plan`, the child
-> machine of `tw.solve` with its local checks, and the learned ranking of methods. See
-> [What blocks an iteration](DS26-blockers.md#a-correction-reuse-do-not-rebuild).
-
 # Hierarchical decomposition: split, solve apart, check, compose
 
 > **DS24.** Proposed; the contracts are accepted by the SOP Lang engine; the arithmetic is simulated.
@@ -56,18 +50,26 @@ Three kinds of wires and two TWires (contracts in `schemas/proposed/decompositio
 | --- | --- |
 | `goal.goal` | what is asked (`asks`), the input wires, the check wires, its parent, the method used, a step budget |
 | `goal.needs` | subgoal B needs the result of subgoal A: the order |
-| `goal.method` | a known way to split goals of a kind: its `shape` and, if any, how results combine |
+| a method | a known way to split goals of a kind. **Not a type of this design:** a `k.procedures.method` wire of the knowledge worlds, with its `k.procedures.step` wires (order by `n=` and `after=`, repetition by `each=`) |
 | `goal.result` | the wire that answers a goal, the call that made it, whether its checks passed, attempts used |
 
 | TWire | Does |
 | --- | --- |
-| `tw.split goal=$g method=$m` | applies a method: writes the subgoals and their `goal.needs` |
+| `tw.split goal=$g method=$m` | applies a method: the SOP Lang library's planner (`std.plan`, a hierarchical task network planner) expands the method's steps, run as an engine behind the TWire like `tw.deduce`; the subgoals and their `goal.needs` are written. The model's choice is the method, where several apply |
 | `tw.solve goal=$sub` | runs a **child machine** that holds only the subgoal's inputs and what is in force; same model or one specialised for that kind of goal; its own budget; thinking and the subgoal's checks; retries within the budget; returns one `goal.result` and its value wire. The child's trace is the result's proof |
 
 The parent's trace shows one `tw.solve` per subgoal and continues from the result wires; the children's traces
 hang below them. The whole run is a tree of circuits, readable at any depth.
 
-**Method shapes**, a small fixed vocabulary:
+**What is reused.** Methods are knowledge and the planner exists: 29 methods with 75 steps are in `k.procedures`
+today, read by `std.plan`. This design adds the machine side: goals and results as wires, the child machine of
+`tw.solve` with its local checks, and the learned choice among methods. What a goal asks is an `m.ask` wire
+([Meaning in memory](DS28-meaning.md)); the contracts load together with the meaning wires and the library's
+`k.procedures` schema.
+
+**Method shapes**: how methods differ, as a vocabulary for describing them, not a key of any wire. `sequence`
+and `for-each` are what `k.procedures` steps express today (`after=`, `each=`); a method of another shape is
+added there, as knowledge:
 
 | Shape | Meaning | Example |
 | --- | --- | --- |
@@ -160,7 +162,7 @@ families.
 | # | Step | Size |
 | --- | --- | --- |
 | 1 | Make the machine nestable: a child `VM` built from a subgoal's input wires, with its own trace and budget, returning one result wire with its proof | small: `VM.load`, `VM.fork` and promotion already do most of it |
-| 2 | `goal.*` wires and `tw.split`, `tw.solve` for two shapes (`sequence`, `parts-then-combine`) in the micro-world | small |
+| 2 | `goal.*` wires; `tw.split` over the library's planner with two methods written in `k.procedures` form (a sequence, parts then a combination); `tw.solve` in the micro-world | small |
 | 3 | Generate long problems (8 to 16 steps) by composing families, with the decomposition known; compare flat and decomposed, with and without local checks | the experiment that tests section 1 |
 | 4 | Method choice learned from composed problems; test on held-out compositions | after 3 |
 | 5 | Context selection for the child (section 5): `tw.parent-find`, support sets as labels, the four-way comparison | after 3 |

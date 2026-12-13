@@ -2,8 +2,8 @@
 
 # TWires
 
-> **DS02.** Built: seven core TWires and five plugins.
-> **Requirements:** [UR-04](../UR.md#ur-04-instructions-are-twires), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible) · **Functions:** [FS-02](../FS.md#fs-02-twires-instructions-that-are-sop-lang-wires), [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended) · **Qualities:** [NFS-06](../NFS.md#nfs-06-the-twire-set-is-extensible)
+> **DS02.** Built: seven TWires in the minimal set and five more tool modules.
+> **Requirements:** [UR-04](../UR.md#ur-04-instructions-are-twires), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) · **Functions:** [FS-02](../FS.md#fs-02-twires-instructions-that-are-sop-lang-wires), [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-23](../FS.md#fs-23-the-core-and-the-tools) · **Qualities:** [NFS-06](../NFS.md#nfs-06-the-twire-set-is-extensible)
 
 ## Abstract: the request, in the owner's words
 
@@ -12,7 +12,8 @@
 > "Design the minimal set of TWires; the set must be extensible." ([UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible))
 
 This page: what a TWire is, the minimal set chosen for validation, what was left out and why, and how to add
-one. Code: `wirevm/twires.py`, `wirevm/plugins/`. Contracts as wires: `schemas/wirevm.sop`.
+one. Code: the registry `wirevm/twires.py`; the TWires themselves in `wirevm/tools/` (the minimal set in
+`core.py`), with the two other kinds of tool, loaders and checks ([Core and tools](DS30-core-and-tools.md)). Contracts as wires: `schemas/wirevm.sop`.
 
 ## The contract
 
@@ -34,9 +35,9 @@ Seven TWires in three tiers. Each tier adds one mechanism and has its own experi
 | Tier | TWire | Parameters | What it does | Why it is in the minimal set |
 | --- | --- | --- | --- | --- |
 | 0 | `tw.add` `tw.sub` `tw.mul` `tw.div` | `a`, `b`: num | Adds `@r vm.num value=… by=$call` | The smallest family that derives new knowledge from two wires. The calculator notes of 98.6% of GSM8K solutions use only these four operations (*measured*, E2). |
-| 0 | `tw.halt` | `answer`: wire | Ends the run; the answer is the wire's number or head word | Termination must be a decision of the model. |
-| 1 | `tw.kb-find` | `about`: wire | Looks the words of the wire up in the KB, tolerantly; brings at most k wires | 65% of GSM8K solutions use a number that is neither written in digits in the question nor an earlier result ("half", "twice", "a dozen", "a week") (*measured*, E2). Without a lookup, about two thirds of real problems have no trace. |
-| 2 | `tw.ctx-find` | `about`: wire | Brings at most k CTXT statements that share a word with the wire, each whole | Reaching what earlier turns of the session said or established ([Context](DS11-context.md)). |
+| 0 | `tw.halt` | `answer`: wire | Ends the run; the answer is the wire's number, or the wire itself for a fact | Termination must be a decision of the model. |
+| 1 | `tw.kb-find` | `about`: nominal | Looks the words of the wire up in the KB, tolerantly; brings at most k wires | 65% of GSM8K solutions use a number that is neither written in digits in the question nor an earlier result ("half", "twice", "a dozen", "a week") (*measured*, E2). Without a lookup, about two thirds of real problems have no trace. |
+| 2 | `tw.ctx-find` | `about`: nominal | Brings at most k CTXT statements that share a word with the wire, each whole | Reaching what earlier turns of the session said or established ([Context](DS11-context.md)). |
 
 Tier 0 validates the loop and the learning. Tier 1 validates the KB path. Tier 2 validates the session. E1
 exercises tiers 0 and 1 through learning; tier 2 is implemented and tested (`test_wmem_only_grows_and_ctxt_is_promoted`,
@@ -49,7 +50,7 @@ sopworld behind one instruction ([Engines](DS09-engines.md)).
 
 | Not in the minimal set | Why |
 | --- | --- |
-| `tw.drop`, `tw.save` (remove from WMem, copy to CTXT) | Memory management has no training signal while WMem is large enough, and it doubles the length of traces. They are the plugin `wirevm/plugins/memory.py`, for the experiment with a small WMem capacity. |
+| `tw.drop`, `tw.save` (remove from WMem, copy to CTXT) | Memory management has no training signal while WMem is large enough, and it doubles the length of traces. They are the tool module `wirevm/tools/memory.py`, for the experiment with a small WMem capacity. |
 | Free-text or numeric arguments | The model would have to generate values. Every value a call needs is a wire: a number of the text, a wire brought by a lookup, a derived wire. |
 | A TWire per relation (`tw.capital-of`, …) | Relations are data. A relation is a KB wire brought into WMem and then passed as a parameter (see `tw.kb-follow` below). |
 | Comparison, rounding, counting | Needed by a small share of problems; added when a class needs them, each as one registration. |
@@ -69,7 +70,7 @@ model to use it (data, fine-tuning, evaluation, benchmark examples) is a procedu
 ```
 
 ```python
-# wirevm/plugins/percent.py: a percent of b
+# wirevm/tools/percent.py: a percent of b
 from ..twires import P, register
 INV100 = pow(100, P - 2, P)
 register('tw.pct', None, pure=lambda a, b: a * b / 100.0, fp=lambda a, b: a * b % P * INV100 % P,
@@ -77,11 +78,11 @@ register('tw.pct', None, pure=lambda a, b: a * b / 100.0, fp=lambda a, b: a * b 
 ```
 
 ```python
-from wirevm.twires import load_plugin
-load_plugin('wirevm.plugins.percent')
+from wirevm.twires import load_tools
+load_tools('wirevm.tools.percent')
 ```
 
-*Checked* (`tests/test_search.py`, `test_a_plugin_twire_enters_the_search`): before the plugin is loaded the
+*Checked* (`tests/test_search.py`, `test_a_plugin_twire_enters_the_search`): before the tool module is loaded the
 search finds no one-step trace from 20 and 50 to 10; after it, it finds `tw.pct`. The type mask of the model
 and the machine pick the new TWire up the same way.
 
@@ -102,7 +103,7 @@ Checklist for a new TWire:
 | `tw.kb-follow from=$entity rel=$relation` | The KB wires that tie the entity by the relation; the relation is itself a wire in WMem | Multi-hop KB questions |
 | `tw.cmp a=$x b=$y` | A wire that says which is larger | Comparisons, argmax |
 | `tw.unify a=$n1 b=$n2` | A wire that says two nominals name one thing | References across sentences |
-| `tw.deduce about=$w` | **Built** (`wirevm/plugins/engine.py`): hands WMem to a rule engine, brings back what it derived about the wire, with proofs | Logic problems; any rule base |
+| `tw.deduce about=$w` | **Built** (`wirevm/tools/engine.py`): hands WMem to a rule engine, brings back what it derived about the wire, with proofs | Logic problems; any rule base |
 | `tw.solve about=$w` | The same pattern with a solver (Z3, a linear solver) | Algebra, constraints |
 | Macro TWires | A frequent sub-trace named as one TWire | Found by compression of traces ([Self-learning](DS04-self-learning.md#later-new-twires-from-traces)) |
 

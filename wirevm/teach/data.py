@@ -115,6 +115,9 @@ def discover(spec, data, seed):
         if split == 'probe':                         # answered in closed loop only; no twins, no trace
             continue
         for p in problems:
+            if not p['read']:
+                p['dropped'], p['hits'] = 'not read by soplang-nlu', {'shortcut': 0}
+                continue
             discover_one(p, ops, spec.max_ops, rng, spec.twire)
         kept = sum('trace' in p for p in problems)
         report[split] = {'problems': len(problems), 'kept': kept,
@@ -150,8 +153,9 @@ def check(spec, data):
     gates.append(_gate('seeds_traced', sum('trace' in p for p in seeds) / max(len(seeds), 1), '==', 1.0,
                        'the search found no verified trace for a seed: the TWire, max_ops or the twin rule is wrong'))
     gates.append(_gate('seeds_written', len(seeds), '>=', 3, 'write at least three seeds by hand'))
-    gates.append(_gate('circuit_in_text', sum(p['circuit_in_text'] for p in every) / max(len(every), 1), '==', 1.0,
-                       'a sentence\'s circuit holds a word its text does not: fix the sentence wire'))
+    gates.append(_gate('read_by_soplang_nlu', sum(p['read'] for p in every) / max(len(every), 1), '>=', 0.95,
+                       'soplang-nlu gives no valid circuit for many texts: reword the sentences it cannot read '
+                       '(report: discover, dropped_by_template)'))
     texts = Counter(p['text'] for p in every)
     gates.append(_gate('duplicate_texts', sum(n - 1 for n in texts.values()), '==', 0,
                        'widen the number ranges or add words'))

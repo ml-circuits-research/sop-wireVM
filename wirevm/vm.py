@@ -10,53 +10,10 @@ A step executes one TWire call, itself a wire: `@t3 tw.mul a=$q1 b=$q2`. Its par
 wires of WMem. The call may add wires to WMem; it is appended to the trace. The run ends with tw.halt, at the
 step limit, or when the chooser abstains. Problem wires, trace and derived wires together are one circuit.
 """
-import re
-
-from .sop import ATOM, REF, STR, Wire, parse
-
-NUMBER = re.compile(r'^\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)%?$')
-ORDINAL = re.compile(r'^(\d+)(?:st|nd|rd|th)$', re.I)
-CLOCK = re.compile(r'^(\d{1,2}):(\d{2})$')
-WITH_UNIT = re.compile(r'^(\d+(?:\.\d+)?)([A-Za-z]+)$')
-
+from .sop import REF, Wire, parse
 
 class Refused(Exception):
     """A call the machine does not execute: an unknown TWire, a parameter of the wrong kind, no room."""
-
-
-def number_of(word):
-    m = NUMBER.match(word)
-    return float(m.group(1).replace(',', '')) if m else None
-
-
-def quantities(words):
-    """The numbers among the words of one nominal, in order: [(value, form, unit)]. soplang-nlu's words are
-    the text's own: "20,000" arrives as "20" and "000", "22kg" and "3rd" and "10:45" as one word each.
-      20 000     -> 20000          (a word of three digits after a number of one to three digits)
-      22kg       -> 22, unit "kg"
-      3rd        -> 3, form ordinal
-      10:45      -> 10.75, form time (hours)
-    """
-    out, i = [], 0
-    while i < len(words):
-        word = words[i]
-        value = number_of(word)
-        if value is not None:
-            if re.fullmatch(r'\d{1,3}', word):
-                while i + 1 < len(words) and re.fullmatch(r'\d{3}', words[i + 1]):
-                    i += 1
-                    value = value * 1000 + float(words[i])
-            out.append((value, None, None))
-        elif ORDINAL.match(word):
-            out.append((float(ORDINAL.match(word).group(1)), 'ordinal', None))
-        elif CLOCK.match(word):
-            h, m = CLOCK.match(word).groups()
-            out.append((float(h) + float(m) / 60.0, 'time', None))
-        elif WITH_UNIT.match(word):
-            v, unit = WITH_UNIT.match(word).groups()
-            out.append((float(v), None, unit))
-        i += 1
-    return out
 
 
 def fmt(value):
@@ -66,7 +23,7 @@ def fmt(value):
 
 
 class VM:
-    IN_FORCE = ('semantic-goal.constraint', 'semantic-goal.preference', 'vm.bound')
+    IN_FORCE = ('vm.bound', 'm.prefer')        # the types of CTXT statements that come into WMem by themselves
 
     def __init__(self, kb=None, k=4, capacity=512, ctxt=None, name='p1', in_force=None):
         self.kb, self.k, self.capacity, self.name = kb, k, capacity, name
@@ -97,9 +54,11 @@ class VM:
         return True
 
     def load(self, sop):
-        """Put the circuit of a problem into WMem. Every number word of a nominal also becomes a vm.num
-        wire, `@q1 vm.num value=48 of=$w3 unit="clips"` (quantities()). This is perception, not a decision
-        of the model."""
+        """Put the circuit of a problem into WMem, then what is in force in this session, then let the
+        loaders run (wirevm.twires.LOADERS): tools that add wires for what the circuit states, such as a
+        vm.num wire for every number. Loaders are perception, not decisions of the model, and they are not
+        part of the machine: they live in wirevm/tools."""
+        from .twires import LOADERS
         wires = parse(sop) if isinstance(sop, str) else list(sop)
         for w in wires:
             self.into_wmem(w, 'problem')
@@ -107,18 +66,8 @@ class VM:
             if c.type in self.in_force:
                 for w in self.statement(c.id):
                     self.into_wmem(w, 'context')
-        for w in wires:
-            if w.type != 'syntax.nominal':
-                continue
-            head = w.get('head', '')
-            head_unit = head if not quantities([head]) else None
-            for value, form, unit in quantities([word for _, word in w.strings()]):
-                slots = [('value', ATOM, fmt(value)), ('of', REF, w.id)]
-                if unit or head_unit:
-                    slots.append(('unit', STR, unit or head_unit))
-                if form:
-                    slots.append(('form', ATOM, form))
-                self.into_wmem(Wire(self.new_id('q'), 'vm.num', slots), 'problem')
+        for loader in LOADERS:
+            loader(self, wires)
         return wires
 
     def value(self, wire_id):
@@ -134,21 +83,19 @@ class VM:
     def is_fact(self, wire_id):
         """A wire that states something and carries no number: a KB wire or one an engine derived."""
         w = self.wmem[wire_id]
-        return not w.type.startswith(('syntax.', 'vm.', 'tw.')) and self.value(wire_id) is None
+        from .twires import NOT_FACTS
+        return not w.type.startswith(tuple(NOT_FACTS)) and self.value(wire_id) is None
 
     def facts(self):
         return [w for w in self.wmem.values() if self.is_fact(w.id)]
 
     def read_answer(self, wire_id):
-        """What tw.halt would give for this wire: its number, the head word of a nominal, or, for a fact,
-        the wire without its id (`kin.grandparent who="Ana" of="Mia"`)."""
+        """What tw.halt would give for this wire: its number, or the wire without its id
+        (`kin.grandparent who="Ana" of="Mia"`)."""
         v = self.value(wire_id)
         if v is not None:
             return v
-        w = self.wmem[wire_id]
-        if w.type.startswith('syntax.'):
-            return w.get('head') or w.get('verb') or wire_id
-        return str(w).split(' ', 1)[1]
+        return str(self.wmem[wire_id]).split(' ', 1)[1]
 
     def fork(self):
         """A copy that can go on by itself: the search and the thinking loop try calls on forks."""

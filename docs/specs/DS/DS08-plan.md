@@ -41,20 +41,20 @@ come last, through refinement, and their traces are trusted only where a twin or
 ## Decide first: experiments that choose between alternatives
 
 Where the design has several options, one experiment decides. They are ordered by what they need: the first
-group runs now, on a CPU, in the micro-world, with no reader and no GPU. Each is one script and one table.
+group runs now, on a CPU, in the micro-world, with the reader that runs here (`spacy-direct`) and no GPU. Each is one script and one table.
 
 | # | Decision | Options | Experiment | What decides | Needs |
 | --- | --- | --- | --- | --- | --- |
-| D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](DS29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on |
+| D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](DS29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on (0%) |
 | D2 | Ties between mentions | absorbed by the model; explicit steps (`tw.refer`); given (the ceiling) | pronoun families with twins; questions about the text ([Meaning](DS28-meaning.md#9-first-steps)) | steps at least equal absorbed on end tasks, and answer "what does it refer to" | CPU |
 | D3 | Long problems | flat; decomposed without checks; decomposed with local checks and retry | composed problems of 8 to 16 steps ([Decomposition](DS24-decomposition.md#6-what-to-do-first)) | decomposed with checks clearly above flat | CPU |
 | D4 | What a child machine starts with | all of the parent's memory; declared inputs; declared and pulls; declared, learned selection and pulls | the same problems as D3 ([context selection](DS24-decomposition.md#5-what-the-child-gets-choosing-its-initial-working-memory)) | subgoals solved, steps, menu size | CPU, after D3 |
 | D5 | How the menu is built | one stage (every call scored); two stages (the TWire, then each parameter) | accuracy and time per step at 16, 64, 256 TWires and 10 to 40 wires | two stages lose under 1 point and stay under 5 ms per step | CPU |
-| D6 | Engines as instructions | one hand-written plugin per engine; one generic plugin over the 60 reasoning tools' definitions | wrap three tools of different families (a Horn prover, a path search, a constraint solver); teach each with D1's method | the generic plugin teaches each tool with no tool-specific code | CPU, after D1 |
-| D7 | Planning | own `tw.split` with methods; the library's `std.plan` behind `tw.plan` | the problems of D3 through both | the same plans with less code decides for reuse | CPU, soplang-words-lib |
-| D8 | The reader | brainVSS, rVSS, combVSS, the stand-in | G1 below, per reader | coverage of operands and valid circuits | soplang-nlu's models |
+| D6 | Engines as instructions | one hand-written tool module per engine; one generic tool module over the 60 reasoning tools' definitions | wrap three tools of different families (a Horn prover, a path search, a constraint solver); teach each with D1's method | the generic tool module teaches each tool with no tool-specific code | CPU, after D1 |
+| D7 | Planning by the library | does `std.plan` over methods in `k.procedures` form give the splits the problems of D3 need, behind `tw.split` | the problems of D3 | every split the reference solutions use is produced; what is missing is added as methods, not as code | CPU, soplang-words-lib |
+| D8 | The reader | `spacy-direct` (runs here); brainVSS, rVSS, combVSS (need the library's models) | G1 below, per reader; then E1 and E6 again with each | coverage of operands and valid circuits; problems solved in closed loop | **First result**: `spacy-direct` gives a valid circuit for 7,471 of 7,473 GSM8K questions and every digit operand in 93.4% of problems (95% needed); the others need soplang-nlu's models |
 | D9 | The KB store and lookup | this repository's SQLite; the RDF compact store behind an adapter; string stages alone or with a semantic stage | G4 below | recall at k on real questions, time per lookup | the adapter; a built store |
-| D10 | The model | M0 (hashed features); M1 (a small neural model over wires) | the same examples, closed loop; the left-out-family test; D1's learning curve again | M1 at least equal in closed loop, and fewer examples for a new TWire or new words | GPU |
+| D10 | The model | M0 (hashed features that name keys of the syntax schema); a schema-agnostic encoder (features by walking references, key names from the data, number relations from tools); M1 (a small neural model over wires) | the same examples, closed loop; the left-out-family test; D1's held-out wording; problems with meaning wires | the generic encoder at least equal to M0 in closed loop, then M1 at least equal to it, and fewer examples for a new TWire or new words | the encoder: CPU; M1: GPU |
 | D11 | Meaning wires or semantic-goal | meaning steps in the machine; semantic-goal output as extra wires | the same problems through both | decides whether semantic-goal stays in soplang-nlu | soplang-nlu's readers; after D2 |
 
 Decided already, by measurement: supervision (steps and a twin, not the answer alone: E1, E2); structure in the
@@ -68,18 +68,18 @@ are named, not numbered.
 
 | When | What | Gate | Where |
 | --- | --- | --- | --- |
-| Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 script with the stand-in reader | | this repository, a 2-core CPU |
-| Now | **D1 to D7** above, in that order; none needs the reader or a GPU | each row's own | CPU |
+| Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 with one reader of soplang-nlu (D8, first result). Since 2026-12-13 all of them read their texts through soplang-nlu | | this repository, a 2-core CPU |
+| Now | **D1 to D7** above, in that order, and the schema-agnostic encoder of D10; none needs a trained reader or a GPU | each row's own | CPU |
 | Now, in soplang-nlu | **Unblock** ([blockers](DS26-blockers.md)): its readers runnable outside one machine | — | — |
-| Then | **G1**: read GSM8K and the micro-world texts with the trained readers; coverage (D8) | G1 | Spark CPU; soplang-nlu's models |
+| Then | **G1** again: numbers lifted from wherever a circuit holds them; GSM8K and the micro-world texts with the trained readers (D8) | G1 | Spark CPU; soplang-nlu's models |
 | Then | **G2**: discovery with steps on real circuits; the knowledge worlds as the KB | G2 | Spark CPU, problems in parallel |
-| Then | **G3**: train M0 on G2's traces; closed loop on held-out problems; micro-world through the real reader | G3 | CPU |
+| Then | **G3**: train M0 on G2's traces; closed loop on held-out GSM8K problems (its micro-world half holds: E1 on read circuits) | G3 | CPU |
 | Then | **Wider micro-world**: percent, comparison, rates, time; each new TWire taught with D1's method; twins everywhere | each family at 95% | CPU |
 | Then | **M1** against M0 (D10) | M1 at least equal to M0 in closed loop | Spark GPU |
 | Then | **Refinement**: hide the steps of half of GSM8K, discover with the model's help, compare with the hidden steps | traces right at least 80% | Spark |
 | Then | **G4**: the KB adapter; recall at k on a clean KB (D9); `tw.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
 | Later | **The KB at scale**: YAGO 4.6 (built: 143 million wires for its facts, 534 million for the full release), then Wikidata; recall at k again at each size | recall does not fall | Spark, NVMe |
-| Later | **Small working memory** with the memory plugin; macro TWires from frequent sub-traces | | Spark |
+| Later | **Small working memory** with the memory tool module; macro TWires from frequent sub-traces | | Spark |
 | Later | **Narratives and documents** ([proposal](DS20-narratives-and-documents.md#10-order-of-work-when-this-is-taken-up)): the library's composer behind TWires; events and order; symbolic summaries | MATRES for order, QuALITY for long texts, BookSum for summaries | CPU, Spark for a style model |
 | Later | **semantic-goal in soplang-nlu** (D11) | — | soplang-nlu's readers |
 | Alongside | **Engines**: reading rules for more sentence shapes on real circuits; a second engine (a solver) with the same pattern | each new rule set keeps E4 at 100% | CPU |
@@ -89,9 +89,15 @@ are named, not numbered.
 ## Running what exists
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'            # 35 tests, 30 seconds; 3 need SOPWORLD_ROOT
+python3 -m unittest discover -s tests -p 'test_*.py'            # 40 tests, 35 seconds; 3 need SOPWORLD_ROOT.
+                                                                # They run on readings kept in readings/: no reader needed.
 
-python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 80 seconds, one core
+# Everything below reads texts through soplang-nlu. A text already read on this machine is taken from
+# runs/readings/; a new one needs the checkout and, for the default reader, Python with spaCy and en_core_web_sm.
+export SOPLANG_NLU_ROOT=../soplang-nlu                          # WIREVM_READER=spacy-direct is the default
+pip install spacy && pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+
+python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 2 minutes, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
 python3 experiments/e1_toy/show_choice.py                       # one problem, step by step
 python3 experiments/e1_toy/walkthrough.py                       # training and solving, every input and output
@@ -100,8 +106,8 @@ python3 experiments/e1_toy/why.py                               # why one call w
 python3 experiments/e1_toy/structure.py                         # structure against words alone
 python3 experiments/e1_toy/scaling.py                           # cost of a step against tools and wires
 python3 experiments/e1_toy/decomposition_math.py                # reliability and search cost: flat against decomposed (a model)
-python3 experiments/e5_think/run.py                             # 45 seconds
-python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json   # teach a TWire: 2 minutes
+python3 experiments/e5_think/run.py                             # 75 seconds
+python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json   # teach a TWire: 4 minutes
 python3 -m wirevm.teach bench-check                             # every benchmark example replays
 
 git clone --depth 1 https://github.com/openai/grade-school-math ../grade-school-math
@@ -113,12 +119,14 @@ python3 experiments/e3_kb_lookup/run.py                         # 40 seconds, 40
 # with checkouts of soplang-nlu and soplang-words-lib beside this one
 node tools/check-with-sopworld.mjs ../soplang-words-lib
 SOPWORLD_ROOT=../soplang-words-lib python3 -m unittest discover -s tests -p 'test_*.py'
-python3 experiments/e4_engine/run.py --sopworld ../soplang-words-lib                 # 10 seconds
-node tools/read-problems.mjs --nlu ../soplang-nlu --in problems.jsonl --out circuits.jsonl --strategy brainvss
-python3 experiments/g1_reader/coverage.py circuits.jsonl
+python3 experiments/e4_engine/run.py --sopworld ../soplang-words-lib                 # 35 seconds
+node tools/read-problems.mjs --nlu ../soplang-nlu --in ../grade-school-math/grade_school_math/data/train.jsonl --out runs/g1/gsm8k.jsonl \
+     --strategy-module ../soplang-nlu/strategies/spacy-direct/index.mjs --strategy-export spacyDirect      # G1: 4 minutes
+python3 experiments/g1_reader/coverage.py runs/g1/gsm8k.jsonl --out experiments/g1_reader/results-spacy-direct-gsm8k-train.json
+python3 -m wirevm.reading                                       # after changing tests: keep the readings they need
 ```
 
-Python 3.10 or later with numpy. Node 22.13 or later for the tools; the importers under `tools/import/` need
+Python 3.10 or later with numpy (and spaCy for the default reader). Node 22.13 or later for the tools; the importers under `tools/import/` need
 `npm install` (n3, fflate, yauzl).
 
 ## The repository
@@ -129,26 +137,30 @@ docs/knowledge/       import rules and procedures (from goal-to-tool); docs/reas
 schemas/wirevm.sop    the machine's wires and the TWire contracts, in SOP Lang
 schemas/proposed/     contracts proposed and not built (narrative, decomposition, meaning), each with an example
 schemas/import/       mappings and schemas of the importers
-wirevm/
+schemas/tools/        contracts of the TWires outside the minimal set
+schemas/teach/        the types of a teaching spec, and the specs
+wirevm/               the core: it manages the machine, searches over variants, queries the model
   sop.py              read and write wires
   schema.py           the TWire contracts, read from the schema's tw.param wires
   vm.py               the machine: memories, loop, provenance, promotion, the menu of calls
-  twires.py           the registry and the minimal TWire set
-  plugins/            optional TWires: percent.py (an example), memory.py (tw.drop, tw.save),
-                      engine.py (an engine behind a TWire; the sopworld rule engine)
+  twires.py           the registry of tools: TWires, loaders, checks, kinds of parameters
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
-  importers/skw.py    knowledge worlds into k.number wires, by kb.map wires (schemas/import/)
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
   policy.py           candidates, features, the baseline model M0, the model file (save, load)
-  think.py            variants, checks, vote, abstention, consolidation
-  toy.py              the micro-worlds: word problems, family relations
+  think.py            variants, vote, abstention, consolidation (the checks are tools)
+  reading.py          texts to soplang-nlu and back; the store of readings
+  tools/              all processing: core.py (the minimal TWire set), perceive.py (numbers of a circuit),
+                      checks.py (judging a finished run), percent.py, remainder.py, maximum.py,
+                      memory.py (tw.drop, tw.save), engine.py (an engine behind a TWire)
+  importers/skw.py    knowledge worlds into k.number wires, by kb.map wires (schemas/import/)
+  toy.py              the micro-worlds, as text: word problems, family relations
   teach/              teaching a new TWire: generate, discover, check, fine-tune, evaluate, add to the benchmark
+readings/             circuits read by soplang-nlu for the texts the tests use
 worlds/kin/           rules and words of the family-relation world, in SOP Lang
 tools/
   read-problems.mjs   the adapter: texts through soplang-nlu's reader to circuits
-  flat-reader.mjs     a stand-in reader and fallback
   sopworld-engine.mjs sopworld as a line server for the engine TWire
-  check-toy-circuits.mjs, check-with-sopworld.mjs, check-schemas.mjs
+  check-with-sopworld.mjs, check-schemas.mjs
   import/             RDF importer and its store reader, Wikidata properties, knowledge-world catalog (Node)
   reasoning/          60 reasoning tools (logic, abduction, induction, graphs, constraints, math, decision)
   datasets/           dataset audits (FinQA)

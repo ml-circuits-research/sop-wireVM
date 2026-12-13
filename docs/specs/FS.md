@@ -36,9 +36,9 @@ Seven TWires validate the loop: `tw.add`, `tw.sub`, `tw.mul`, `tw.div`, `tw.halt
 | | |
 | --- | --- |
 | Requirements | [UR-06](UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible) |
-| Design | [DS02](DS/DS02-twires.md) TWires |
+| Design | [DS02](DS/DS02-twires.md) TWires, [DS30](DS/DS30-core-and-tools.md) Core and tools |
 | State | Built |
-| Verified by | plugins `percent`, `memory`, `engine`, `remainder`, `maximum` |
+| Verified by | tool modules `percent`, `memory`, `engine`, `remainder`, `maximum` in `wirevm/tools/` |
 
 ## FS-04 The loop: predict the next TWire, execute it, repeat until a termination TWire
 
@@ -53,14 +53,14 @@ At each step the machine lists the calls that its contracts allow (typed paramet
 
 ## FS-05 Reading natural language into wires
 
-Text is formalised by the syntactic analysis of soplang-nlu into SOP Lang syntax wires; an adapter loads them into WMem, with the quantities found in them.
+Text is formalised by the syntactic analysis of soplang-nlu into SOP Lang syntax wires. `wirevm/reading.py` carries texts to the library and keeps the circuits that come back; nothing in this repository writes syntax wires or analyses text. A loader then adds a wire for every quantity a circuit states.
 
 | | |
 | --- | --- |
-| Requirements | [UR-02](UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu) |
-| Design | [DS03](DS/DS03-adapter.md) The adapter |
-| State | Adapter built; run here only with a stand-in reader, because the trained readers do not run outside one machine |
-| Verified by | `tools/read-problems.mjs`, `experiments/g1_reader/` |
+| Requirements | [UR-02](UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) |
+| Design | [DS03](DS/DS03-adapter.md) The adapter, [DS30](DS/DS30-core-and-tools.md) Core and tools |
+| State | Built. Measured with the `spacy-direct` strategy of soplang-nlu: every micro-world text read (2,000 of 2,000), its numbers in order; on GSM8K, 7,471 of 7,473 questions with a valid circuit and every digit operand lifted in 93.4% of problems (gate G1 asks for 95%). The trained readers of soplang-nlu were not run here |
+| Verified by | `tests/test_architecture.py`, `experiments/g1_reader/` |
 
 ## FS-06 Finding the TWire steps of a solved problem
 
@@ -119,12 +119,12 @@ A rule engine, a solver or a query engine is one instruction: the TWire passes w
 
 ## FS-11 Thinking when the first try is not enough
 
-The machine looks for variants, verifies them without an answer key, votes, abstains when the support is low, and can consolidate what held.
+The machine looks for variants, verifies them without an answer key, votes, abstains when the support is low, and can consolidate what held. The checks are tools; thinking only calls them and counts the votes.
 
 | | |
 | --- | --- |
 | Requirements | [UR-19](UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) |
-| Design | [DS10](DS/DS10-thinking.md) Thinking |
+| Design | [DS10](DS/DS10-thinking.md) Thinking, [DS30](DS/DS30-core-and-tools.md) Core and tools |
 | State | Built, measured (E5) |
 | Verified by | `tests/test_think.py`, `experiments/e5_think/` |
 
@@ -136,7 +136,7 @@ Rules, information and preferences expressed in the context are kept in CTXT, lo
 | --- | --- |
 | Requirements | [UR-20](UR.md#ur-20-context-rules-information-preferences) |
 | Design | [DS11](DS/DS11-context.md) Context |
-| State | Built for statements in force and bounds; routing a turn by learned steps proposed |
+| State | Built for statements in force and bounds; lifting a turn by meaning steps proposed |
 | Verified by | `tests/test_vm.py`, `tests/test_think.py` |
 
 ## FS-13 Working memory in practice
@@ -148,7 +148,7 @@ Populating WMem from the context and from the KB; taking wires that are not rele
 | Requirements | [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
 | Design | [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
 | State | `tw.drop`, `tw.save` and forks built (E1f); layers proposed |
-| Verified by | `wirevm/plugins/memory.py` |
+| Verified by | `wirevm/tools/memory.py` |
 
 ## FS-14 The order of facts in time
 
@@ -246,5 +246,16 @@ Gates G1 to G4 say what would invalidate the idea; a list of experiments (D1 to 
 | --- | --- |
 | Requirements | [UR-10](UR.md#ur-10-invalidate-the-idea-quickly-propose-something-feasible), [UR-14](UR.md#ur-14-validate-small-design-for-large), [UR-08](UR.md#ur-08-feasibility-simulations-an-experiment-for-the-dgx-spark), [UR-42](UR.md#ur-42-the-experiments-to-do-at-the-beginning-where-there-are-several-choices), [UR-39](UR.md#ur-39-what-would-prevent-an-iteration-of-implementation) |
 | Design | [DS07](DS/DS07-feasibility.md) Feasibility, [DS08](DS/DS08-plan.md) Plan, [DS26](DS/DS26-blockers.md) What blocks an iteration |
-| State | E1 to E6 run; G1 to G4 wait for the trained readers and a connected KB |
+| State | E1 to E6 run on circuits read by soplang-nlu; G1 run with one reader; G2 to G4 not run |
 | Verified by | `experiments/` |
+
+## FS-23 The core and the tools
+
+All the processing code is in tools (`wirevm/tools/`): TWires that the model calls, loaders that the machine runs on every circuit, checks that thinking calls. The core only manages the machine, searches over variants (backtracking) and queries the trained model; it holds no logic for solving a kind of request.
+
+| | |
+| --- | --- |
+| Requirements | [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) |
+| Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS02](DS/DS02-twires.md) TWires |
+| State | Built and enforced by a test; one documented departure: the encoder of the baseline model names keys of the syntax schema |
+| Verified by | `tests/test_architecture.py` |

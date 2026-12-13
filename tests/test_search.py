@@ -54,7 +54,7 @@ class Discover(unittest.TestCase):
     def test_a_plugin_twire_enters_the_search(self):
         leaves = [('q1', 20.0, 1234577, None), ('q2', 50.0, 99991234567, None)]
         self.assertEqual(search.discover(leaves, 10.0, 1, search.computing(CORE)), [])
-        load_plugin('wirevm.plugins.percent')
+        load_plugin('wirevm.tools.percent')
         hits = search.discover(leaves, 10.0, 1)
         self.assertEqual([h[2][0] for h in hits], ['tw.pct'])
 

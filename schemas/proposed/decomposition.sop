@@ -1,13 +1,14 @@
 # PROPOSED, not built: goals, decomposition methods, and TWires that split a goal, solve a subgoal in its own
 # machine, and hand back a checked result. docs/specs/DS/DS24-decomposition.md explains them.
 
-# A goal: what is to be obtained, from which wires, and how its result is checked.
+# A goal: what is asked (an m.ask wire of schemas/proposed/meaning.sop), from which wires, and how its result
+# is checked.
 @goal.goal core.type of=goal.goal closed=true
-@goal.goal.asks core.slot of=goal.goal key=asks kind=string required=true
+@goal.goal.asks core.slot of=goal.goal key=asks kind=ref to=m.ask required=true
 @goal.goal.input core.slot of=goal.goal key=input kind=ref many=true
 @goal.goal.check core.slot of=goal.goal key=check kind=ref many=true
 @goal.goal.parent core.slot of=goal.goal key=parent kind=ref to=goal.goal
-@goal.goal.method core.slot of=goal.goal key=method kind=ref to=goal.method
+@goal.goal.method core.slot of=goal.goal key=method kind=ref to=k.procedures.method
 @goal.goal.budget core.slot of=goal.goal key=budget kind=number
 
 # One subgoal needs the result of another: the order in which they can be solved.
@@ -15,14 +16,9 @@
 @goal.needs.goal core.slot of=goal.needs key=goal kind=ref to=goal.goal required=true
 @goal.needs.result-of core.slot of=goal.needs key=result-of kind=ref to=goal.goal required=true
 
-# A decomposition method: a known way to split goals of one kind. Methods are wires: they live in the KB, are
-# written by people, proposed from data, or found by compressing traces.
-@goal.method core.type of=goal.method closed=true
-@goal.method.name core.slot of=goal.method key=name kind=string required=true
-@goal.method.for core.slot of=goal.method key=for kind=string required=true
-@goal.method.shape core.slot of=goal.method key=shape enum=sequence enum=parts-then-combine enum=for-each enum=reduce enum=cases enum=generate-and-test required=true
-@goal.method.combine core.slot of=goal.method key=combine kind=string
-
+# A decomposition method is knowledge, not a type of this schema: a k.procedures.method wire of the knowledge
+# worlds, with its k.procedures.step wires (order by n= and after=, repetition by each=). The SOP Lang
+# library's planner (std.plan) expands a method into steps; tw.split runs it as an engine behind a TWire.
 # A result: the wire that answers a goal, the call that produced it, and whether its checks passed.
 @goal.result core.type of=goal.result closed=true
 @goal.result.goal core.slot of=goal.result key=goal kind=ref to=goal.goal required=true
@@ -32,7 +28,8 @@
 @goal.result.attempts core.slot of=goal.result key=attempts kind=number
 
 # ---- the TWires -----------------------------------------------------------------------------------------------
-# Apply a method to a goal: write its subgoals and their goal.needs.
+# Apply a method (a k.procedures.method wire) to a goal: the planner expands it, and the subgoals and their
+# goal.needs are written.
 @tw.split core.type of=tw.split extends=tw.call closed=true
 @tw.split.goal core.slot of=tw.split key=goal kind=ref required=true
 @tw.split.method core.slot of=tw.split key=method kind=ref required=true

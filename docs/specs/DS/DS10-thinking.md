@@ -10,7 +10,7 @@
 > "Sometimes the solutions do not come out at the first try: you have to think, to look for variants. Will our system be able to do this? Commit the method or methods to verify and to consolidate how it can do this." ([UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating))
 
 This page: how the system tries variants, checks them without an answer key, decides or abstains, and keeps
-what held; what was measured; and where it does not work. Code: `wirevm/think.py`, `experiments/e5_think/`.
+what held; what was measured; and where it does not work. Code: `wirevm/think.py` (variants, vote, abstention), the checks in `wirevm/tools/checks.py`, `experiments/e5_think/`.
 
 ## Two paths
 
@@ -38,7 +38,7 @@ Copies are cheap because the machine can be forked (`VM.fork`) and a refused cal
 ## Checks
 
 A check looks at a finished run and returns the reason it is implausible, or nothing. The list is open
-(`think.CHECKS`); these exist:
+(tools, registered with `register_check`; `wirevm/tools/checks.py`); these exist:
 
 | Check | Rejects a run that |
 | --- | --- |
@@ -60,13 +60,13 @@ discovered from), 400 unseen problems each, seed 1 / seed 2:
 
 | Model trained on traces from | First choice | Thinking | With abstention below support 0.8: answered | … of which right |
 | --- | ---: | ---: | ---: | ---: |
-| the answer only | 71.5% / 62.5% | 76.8% / 67.5% | 53.2% / 44.5% | 100.0% / 98.3% |
-| the answer and one twin | 88.0% / 87.5% | 95.0% / 93.0% | 80.5% / 78.5% | 99.4% / 97.1% |
-| intermediate values | 85.0% / 80.0% | 91.5% / 87.2% | 68.8% / 53.5% | 100.0% / 97.7% |
-| steps | 96.0% / 95.8% | 98.5% / 97.8% | 88.5% / 82.8% | 99.7% / 99.7% |
-| reference traces | 100.0% / 99.8% | 100.0% / 99.8% | 99.8% / 99.5% | 100.0% / 100.0% |
+| the answer only | 72.2% / 62.5% | 75.2% / 68.0% | 51.2% / 43.5% | 99.5% / 99.4% |
+| the answer and one twin | 88.2% / 89.0% | 95.0% / 93.0% | 80.8% / 79.0% | 98.8% / 97.2% |
+| intermediate values | 85.8% / 81.5% | 91.8% / 89.2% | 67.8% / 52.8% | 100.0% / 97.2% |
+| steps | 96.2% / 96.5% | 98.8% / 98.2% | 87.8% / 82.5% | 100.0% / 99.7% |
+| reference traces | 99.8% / 99.5% | 99.8% / 99.8% | 99.2% / 99.0% | 99.7% / 100.0% |
 
-- Thinking solves 2 to 7 points more than the first choice when the model is imperfect, and costs nothing when
+- Thinking solves 2 to 8 points more than the first choice when the model is imperfect, and costs nothing when
   it is good.
 - **The larger gain is knowing when it knows.** Whatever the model, the answers given with support of at
   least 0.8 are right 97% to 100% of the time. A weak model answers fewer problems that way, not worse ones.
@@ -85,12 +85,12 @@ training examples, and is trained again; twice. Seed 1 / seed 2:
 
 | New family | First choice before | Kept after round 2, of which right | First choice after round 2 |
 | --- | ---: | ---: | ---: |
-| `two_mul_add` | 32.0% / 36.7% | 31, 24 right / 33, 16 right | 84.0% / 46.7% |
-| `sub_mul` | 11.1% / 14.3% | 41, 11 right / 40, 10 right | 5.6% / 17.9% |
-| `add_div` | 11.4% / 10.7% | 44, 8 right / 35, 6 right | 11.4% / 10.7% |
+| `two_mul_add` | 32.0% / 30.0% | 31, 15 right / 32, 11 right | 44.0% / 26.7% |
+| `sub_mul` | 13.9% / 14.3% | 41, 9 right / 41, 7 right | 5.6% / 10.7% |
+| `add_div` | 11.4% / 10.7% | 41, 8 right / 35, 6 right | 11.4% / 10.7% |
 
-**It works when thinking is right more often than wrong, and not otherwise.** On a new combination the model is
-confidently wrong: it applies the recipe of a family it knows, the arithmetic checks pass, and consolidation
+**It would work only where thinking is right more often than wrong, and here it is not.** At most half of what
+is kept is right, and the first choice does not improve. On a new combination the model is confidently wrong: it applies the recipe of a family it knows, the arithmetic checks pass, and consolidation
 then teaches it its own mistakes. Support is reliable for problems like those of training (the table above),
 not for a new kind.
 

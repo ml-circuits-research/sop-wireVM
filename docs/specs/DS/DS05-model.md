@@ -3,7 +3,7 @@
 # The next-TWire model
 
 > **DS05.** The baseline M0 is built and measured; the neural student M1 is proposed.
-> **Requirements:** [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps) · **Qualities:** [NFS-03](../NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time)
+> **Requirements:** [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps) · **Qualities:** [NFS-03](../NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time), [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
 
 ## Abstract: the request, in the owner's words
 
@@ -39,12 +39,12 @@ combination of wires; the model gives every call a score; the best one is execut
 
 | Step | Valid calls | The model's choice | Probability |
 | --- | ---: | --- | ---: |
-| 1 | 30 | `tw.mul a=$q1 b=$q2` (8 shelves, 13 stickers) → 104 | 99.4% |
-| 2 | 49 | `tw.sub a=$r1 b=$q3` (104, 56 stickers) → 48 | 99.6% |
-| 3 | 74 | `tw.halt answer=$r2` | 99.9% |
+| 1 | 31 | `tw.mul a=$q1 b=$q2` (8 shelves, 13 stickers) → 104 | 99.2% |
+| 2 | 50 | `tw.sub a=$r1 b=$q3` (104, 56 stickers) → 48 | 99.5% |
+| 3 | 75 | `tw.halt answer=$r2` | 99.9% |
 
-The 30 calls of step 1 are 3 additions, 6 subtractions, 3 multiplications, 6 divisions, 3 halts and 9 lookups.
-The list grows with the wires (30, 49, 74). With hundreds of TWires the choice should be made in two stages,
+The 31 calls of step 1 are 3 additions, 6 subtractions, 3 multiplications, 6 divisions, 3 halts and 10 lookups
+(one per nominal of the circuit). The list grows with the wires (31, 50, 75). With hundreds of TWires the choice should be made in two stages,
 the TWire first and then each parameter, so that the numbers of variants add instead of multiplying. That is
 not built.
 
@@ -62,14 +62,15 @@ CPU. A number wire is described by the words around it in the circuit: the head 
 clause, its role, the markers and neighbours; plus the question's words, the step number, and a few relations
 between the two operands (same head, same sentence, which is larger). No feature names a problem.
 
-*Measured* (E1, trained on reference traces of 599 problems, 400 unseen problems of the same 13 families):
+*Measured* (E1, trained on reference traces of 599 problems, 400 unseen problems of the same 13 families, circuits
+read by soplang-nlu):
 
 | Measure | Value |
 | --- | --- |
-| Unseen problems solved, the model alone in the loop | 99.8% |
-| With abstention below probability 0.5 | answers 93.8%, of which right 99.7% |
-| A family left out of training | `dozen_sub` 82%, `mul_sub` 63%; `sub_mul`, `add_div`, `two_mul_add` 0 to 2% |
-| Circuits damaged in half of the sentences (a lost or wrong attachment, subject and complement exchanged) | 99.5% |
+| Unseen problems solved, the model alone in the loop | 99.5% |
+| With abstention below probability 0.5 | answers 93.8%, of which right 99.5% |
+| A family left out of training | `dozen_sub` 93%, `mul_sub` 71%; `sub_mul`, `add_div`, `two_mul_add` 0% |
+| Circuits damaged in half of the sentences (a lost or wrong attachment, subject and complement exchanged) | 99.0% |
 
 What this shows and what it does not:
 
@@ -100,7 +101,8 @@ examples each class needs.
 
 | Student | Size | Knowledge of words | State |
 | --- | --- | --- | --- |
-| M0, linear | 0.26 million weights | the training words only | built, measured |
+| M0, linear | 0.26 million weights | the training words only | built, measured. Its encoder is hand-made: it names keys of the syntax schema and relations between numbers ([Core and tools](DS30-core-and-tools.md#6-what-still-departs-from-the-rules)) |
+| M0 with a schema-agnostic encoder | the same | the training words only | not built: features by walking references from a candidate's wires, key names taken from the data, number relations offered by tools; the first step of D10 |
 | M1, a transformer over wires, from scratch | 5 to 30 million | the training words only | not built |
 | M1 with word vectors or a small pretrained encoder | tens of millions | synonyms, related words | not built |
 | M2, a small language model | 270 million to 1 billion | the most, with some common sense | not built |

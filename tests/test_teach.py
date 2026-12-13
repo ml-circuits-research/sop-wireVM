@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 REM = os.path.join(ROOT, 'schemas', 'teach', 'rem.sop')
 MAX = os.path.join(ROOT, 'schemas', 'teach', 'max.sop')
 SMALL = {'train': 150, 'test_numbers': 40, 'test_words': 40, 'test_wording': 40, 'probe': 20}
-PLUGINS = ('wirevm.plugins.remainder', 'wirevm.plugins.maximum')
+PLUGINS = ('wirevm.tools.remainder', 'wirevm.tools.maximum')
 
 
 def forget_plugins():
@@ -53,7 +53,7 @@ class Teach(unittest.TestCase):
         p = a['train'][0]                                          # the first seed, as written by hand
         self.assertEqual(p['text'], 'Ana has 24 apples. Each box holds 5 apples. Ana fills as many boxes as possible. '
                                     'How many apples are left over?')
-        self.assertIn('@w1 syntax.clause form=declarative verb="has" subject=$w2 complement=$w3', p['sop'])
+        self.assertIn('@w2 syntax.clause form=declarative verb="has" subject=$w1 complement=$w3', p['sop'])   # as soplang-nlu reads it
         self.assertEqual(len(p['twins']), 3)
         self.assertTrue(all(t['answer'] != p['answer'] for t in p['twins']))
         held = S.held_out_items(spec)
@@ -138,7 +138,7 @@ class Featurizer_add(unittest.TestCase):
         self.assertEqual(new.codes['tw.pct'], max(old.codes.values()) + 1)
         p = toy.dataset(1, 3)[0]
         from wirevm.twires import load_plugin
-        load_plugin('wirevm.plugins.percent')
+        load_plugin('wirevm.tools.percent')
         vm = D.machine(p['sop'])
         calls_old, M_old = old.featurize(vm)
         new.vocab = dict(old.vocab)

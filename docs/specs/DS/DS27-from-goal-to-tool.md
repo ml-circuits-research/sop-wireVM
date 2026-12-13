@@ -42,7 +42,7 @@ node tools/import/rdf/import-rdf.mjs SOURCE_DIR OUTPUT_DIR ../soplang-nlu/lib/sc
 
 | Piece | Becomes |
 | --- | --- |
-| reasoning tools | engine TWires, generated from their definitions: each input field becomes a `tw.param` wire with its kind; the result's status decides whether the call is refused (invalid), accepted (ok) or accepted as partial; `epistemic` (entailed, candidate, summary) goes on the result wire. A generic plugin, like `tw.deduce`, not sixty hand-written ones |
+| reasoning tools | engine TWires, generated from their definitions: each input field becomes a `tw.param` wire with its kind; the result's status decides whether the call is refused (invalid), accepted (ok) or accepted as partial; `epistemic` (entailed, candidate, summary) goes on the result wire. A generic tool module, like `tw.deduce`, not sixty hand-written ones |
 | the compact RDF store and its reader | the `kb.find` and `kb.follow` adapter ([Knowledge](DS25-knowledge.md#6-what-has-to-be-built-to-connect)); results as statement wires with their source |
 | the property vocabulary | the relation names `tw.kb-follow` can take, with aliases for tolerant lookup |
 | the world catalog | a KB of common things with lookup names, small enough for the DGX Spark's memory many times over |

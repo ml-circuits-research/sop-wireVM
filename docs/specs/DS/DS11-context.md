@@ -2,7 +2,7 @@
 
 # Context: what was said before, what is in force, and the KB
 
-> **DS11.** Built for statements in force and bounds; learned routing proposed.
+> **DS11.** Built for statements in force and bounds; lifting a turn by meaning steps proposed.
 > **Requirements:** [UR-20](../UR.md#ur-20-context-rules-information-preferences) · **Functions:** [FS-12](../FS.md#fs-12-context-what-was-said-and-what-is-in-force) · **Qualities:** —
 
 ## Abstract: the request, in the owner's words
@@ -11,7 +11,8 @@
 
 This page: what the context memory holds, how statements, rules and preferences of a session reach a problem
 and act on it, how that relates to the KB, and what of this is built. Code: `VM.remember`, `VM.load`,
-`VM.statement` in `wirevm/vm.py`; `tw.ctx-find` in `wirevm/twires.py`; `IN_FORCE` in `wirevm/think.py`.
+`VM.statement` in `wirevm/vm.py`; `tw.ctx-find` in `wirevm/tools/core.py`; what a wire in force demands in
+`wirevm/tools/checks.py`.
 
 ## Three kinds of content
 
@@ -35,7 +36,7 @@ must not depend on a learned decision.
 
 | Effect | State |
 | --- | --- |
-| **A check in thinking.** A run that breaks a constraint in force is rejected with the reason (`think.IN_FORCE`: wire type → check). | Built and tested for one type, `vm.bound` (a limit on an answer in a unit). New types are one entry each. |
+| **A check in thinking.** A run that breaks a constraint in force is rejected with the reason (`register_in_force`: wire type → check, in `wirevm/tools/checks.py`). | Built and tested for one type, `vm.bound` (a limit on an answer in a unit). New types are one entry each. |
 | **Wires the model sees.** They are in WMem, so they can change what the model chooses. | In WMem; not yet learned from. |
 | **A preference** lowers the weight of a run in the vote instead of rejecting it; it gives way when nothing else fits. | Not built. |
 | **A rule** stated in a session is given to the engine with the facts. | Not built. Rules are files the engine loads. |
@@ -49,26 +50,22 @@ proof that rests on the wires of turn 1.
 
 ## Which statements are facts, constraints, preferences?
 
-The syntax layer does not say. The semantic-goal layer of soplang-nlu does: the type of its wire says what a
-later stage must do with it. The machine is that later stage.
+The syntax wires do not say. The machine decides it by a meaning step ([Meaning in memory](DS28-meaning.md)):
+the step lifts the clause to a wire whose type says what a later turn must do with it. The distinctions are
+those of soplang-nlu's semantic-goal schema (info, constraint, preference, query); the wires are the machine's
+own, written step by step, not that reader's output.
 
-| semantic-goal type | Its own definition | Where it goes here |
-| --- | --- | --- |
-| `info` | to keep in mind | CTXT, a statement |
-| `profile` | a fact about the speaker, kept for the whole session | CTXT, a statement; a candidate for a personal KB |
-| `constraint` | a rule that stays in force until another replaces it | CTXT, in force, a check |
-| `preference` | a soft constraint, used to rank, broken if nothing else fits | CTXT, in force, a weight |
-| `correction` | replaces an earlier value | changes CTXT |
-| `query`, `task` | to find, to do | a problem for the machine |
+| What was said | Lifted by | Wire | Where it goes |
+| --- | --- | --- | --- |
+| information to keep in mind | `tw.fact` | `m.fact` | CTXT, a statement |
+| a rule that stays in force | `tw.prefer` | `m.prefer strength=must` or `never` | CTXT, in force, a check |
+| a soft constraint, used to rank, broken if nothing else fits | `tw.prefer` | `m.prefer strength=should`, `likes`, `avoids` | CTXT, in force, a weight |
+| a limit on an answer | (written by a tool or a person) | `vm.bound` | CTXT, in force, a check: built |
+| something to find or to do | `tw.ask` | `m.ask` | the problem of this turn |
+| a correction of an earlier value | not designed yet | — | would change CTXT |
 
-So the two layers have two jobs: **syntax circuits feed the reasoning; the semantic-goal type routes a turn
-into memory.** The second is not wired: the adapter reads syntax only. soplang-nlu reports the goal type right
-for 83.9% of its 300 gold turns.
-
-> **Revision, 2026-12-13.** The route now proposed does not depend on the semantic-goal reader: a turn is lifted
-> inside the machine by small steps (`tw.prefer`, `tw.ask`, `tw.fact`), which write `m.prefer`, `m.ask` and `m.fact`
-> wires with the same roles and type names ([Meaning in memory](DS28-meaning.md)). The table above stays as the
-> mapping of types; the types in force would then include `m.prefer`.
+*Built:* the types in force are `vm.bound` and `m.prefer` (`VM.IN_FORCE`); only `vm.bound` has a check. The
+meaning steps are proposed, so today a statement reaches CTXT as syntax wires, by `remember`.
 
 ## CTXT and the KB: the same wires, another scope
 

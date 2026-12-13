@@ -12,7 +12,8 @@
 > "WMem is append-only, with provenance; promotion to CTXT is done deterministically by the run time." ([UR-11](../UR.md#ur-11-wmem-append-only-with-provenance))
 
 This page: the state of the virtual machine, its loop, and what the run time does without the model.
-Code: `wirevm/vm.py`.
+Code: `wirevm/vm.py`. The machine holds no processing of its own: what computes, looks up, perceives or
+judges is a tool ([Core and tools](DS30-core-and-tools.md)).
 
 ## State: three memories
 
@@ -47,8 +48,8 @@ valid calls can be listed from the typed signatures (`VM.check`), and the model 
 | **The run time promotes into CTXT, not the model.** After `tw.halt`, the answer wire and the wires and calls it was derived from go to CTXT, with the problem's name in front of their ids (`p1.r2`). | Same reason; and a fixed rule makes CTXT hold only validated chains. A later problem of the session reaches them with `tw.ctx-find`. |
 | **Every wire keeps where it came from.** A derived wire names its call (`by=$t3`); the machine records for every wire the call that brought it (`VM.origin`); `VM.support(id)` gives the whole chain. | A trace can be checked, replayed and shown. Promotion and later credit assignment both need it. |
 | **A refused call changes nothing, and a machine can be forked.** | The model, the search and the thinking loop try calls and variants safely (`VM.fork`). |
-| **The numbers of the text are lifted at load**, by rule: `@q1 vm.num value=48 of=$w3 unit="clips"`. | Finding number words is perception, not a decision. The unit is the head of the nominal. |
-| **Manual memory TWires exist as a plugin** (`tw.drop`, `tw.save`), off by default. | For the later experiment with a small WMem capacity; see [TWires](DS02-twires.md#left-out-on-purpose). |
+| **The numbers of the text are lifted at load**, by a loader (a tool the machine runs on every circuit: `wirevm/tools/perceive.py`): `@q1 vm.num value=48 of=$w3 unit="clips"`. | Finding number words is perception, not a decision. The unit is the head of the nominal. |
+| **Manual memory TWires exist as a tool module** (`tw.drop`, `tw.save`), off by default. | For the later experiment with a small WMem capacity; see [TWires](DS02-twires.md#left-out-on-purpose). |
 
 ## One run, in full
 

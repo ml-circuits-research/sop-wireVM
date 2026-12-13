@@ -165,7 +165,7 @@ problem, so more places to err; the reply is level 1 (most ties cost no step) an
 | # | Step | Size |
 | --- | --- | --- |
 | 1 | The adapter adds sentence numbers and agreement features | small |
-| 2 | `tw.refer` and `m.same` as a plugin; micro-world families with pronouns, each with a twin; questions about the text | small to medium |
+| 2 | `tw.refer` and `m.same` as a tool module; micro-world families with pronouns, each with a twin; questions about the text | small to medium |
 | 3 | The comparison: ties absorbed by the model, ties as steps, ties given (the ceiling) | an experiment |
 | 4 | `tw.link` with `m.marks` from the lexicon's connectives; `tw.ask` feeding the checks that now read the question from syntax | small |
 | 5 | `tw.fact` over frames, `tw.settle`; menu size before and after | medium |

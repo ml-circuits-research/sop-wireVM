@@ -1,4 +1,4 @@
-"""tw.max: the larger of two numbers. Contract: schemas/plugins/max.sop.
+"""tw.max: the larger of two numbers. Contract: schemas/tools/max.sop.
 
   @t1 tw.max a=$q1 b=$q2      Ana has 17, Ben has 23  ->  @r1 vm.num value=23 by=$t1
 
@@ -11,7 +11,7 @@ import os
 from .. import schema
 from ..twires import P, register
 
-schema.add_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'schemas', 'plugins', 'max.sop'))
+schema.add_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'schemas', 'tools', 'max.sop'))
 
 
 def fp(a, b):

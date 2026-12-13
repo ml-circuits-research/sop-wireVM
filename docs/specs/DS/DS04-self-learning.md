@@ -72,14 +72,15 @@ learn mostly shortcuts.
 | The solution gives | Mechanism | GSM8K (E2) | Micro-world (E1): traces right / unseen problems solved |
 | --- | --- | --- | --- |
 | The answer only | cheapest trace | smallest trace is the reference: 38% (easiest quarter) | 60% / 71% |
-| The answer only, then refinement | the model re-ranks the traces that reach the answer, three rounds | — | 76% / 80% |
-| The answer of a **twin** (same problem, other numbers) | keep only traces that also give the twin's answer | — | one twin: 95% / 92%; three twins: 100% / 94% |
-| Its **intermediate values** | reach each value in turn | per step, the smallest trace is the reference: 71% | 74% / 87% |
+| The answer only, then refinement | the model re-ranks the traces that reach the answer, three rounds | — | 78% / 81% |
+| The answer of a **twin** (same problem, other numbers) | keep only traces that also give the twin's answer | — | one twin: 95% / 93%; three twins: 100% / 94% |
+| Its **intermediate values** | reach each value in turn | per step, the smallest trace is the reference: 71% | 74% / 88% |
 | Its **steps** (operation and operand values) | only which wire holds a value stays open | whole trace determined, up to constants: 73% of problems; at most four candidates: 91% | 89% / 98% |
-| Steps and one twin | the twin settles equal values | — | 99% / 99.8% |
-| The reference program (upper bound) | — | — | 100% / 99.8% |
+| Steps and one twin | the twin settles equal values | — | 99% / 99.5% |
+| The reference program (upper bound) | — | — | 100% / 99.5% |
 
-E1 figures are seed 1 (599 training problems, 400 unseen); seed 2 agrees within a few points
+E1 figures are seed 1 (599 training problems, 400 unseen), on circuits read by soplang-nlu; seed 2 agrees within
+a few points
 ([experiments](../../../experiments/README.md)). Three lessons:
 
 1. **Ask for more than the answer.** GSM8K gives steps (`<<48/2=24>>`); MathQA gives operation programs; a
@@ -88,7 +89,7 @@ E1 figures are seed 1 (599 training problems, 400 unseen); seed 2 agrees within 
    With small numbers one twin still lets about 5% through (measured: 2·x and x + x agree whenever the twin
    also draws 2); three twins left none. Draw twin numbers from a wide range.
 3. **Right is not enough: traces must be consistent.** With three twins every trace is the right function,
-   yet the model solves 94%, not 99.8%. The search keeps one arrangement per function, and not always the
+   yet the model solves 94%, not 99.5%. The search keeps one arrangement per function, and not always the
    same one for the same kind of problem (x·(y/z) here, (x/z)·y there; a constant 12 fetched through "years"
    instead of "dozen"). Steps fix the arrangement, twins fix the function: together they reach the upper
    bound. Without steps, the arrangement should be chosen by the model (refinement inside one function).

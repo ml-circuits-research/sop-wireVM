@@ -9,8 +9,8 @@
 @src doc.document title="Two sentences"
 @s1 doc.sentence part=$src position=1 circuit=$w1
 @s2 doc.sentence part=$src position=2 circuit=$w4
-@e1 ev.event verb="sell" agent=$w2 object=$w3 source=$w1
-@e2 ev.event verb="buy" agent=$w5 object=$w6 source=$w4
+@e1 m.fact concept="sell" agent=$w2 theme=$w3 source=$w1
+@e2 m.fact concept="buy" agent=$w5 theme=$w6 source=$w4
 @o1 ev.before a=$e1 b=$e2 basis=marker marker="then"
 @tl ev.timeline of=$w2 event=$e1 event=$e2
 @spec doc.spec kind=summary audience="a child" tense=past person=third words=20 parts=1 language="en"

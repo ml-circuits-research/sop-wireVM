@@ -12,6 +12,7 @@
 This page: what goes into training, what comes out, and every step in between, on one real problem. No
 machine-learning background is assumed. Every listing below is output of
 `python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/search.py` and `wirevm/policy.py`.
+Teaching the model one more TWire with the same steps, as commands: [Teaching a TWire](DS29-teaching-a-twire.md).
 
 ## In one paragraph
 
@@ -39,22 +40,26 @@ One record per problem:
 | Steps of a worked solution | `3 × 3 = 9`, `9 − 4 = 5` | strongly advised ([why](DS04-self-learning.md#what-a-solution-can-give-and-what-each-is-worth)) |
 | Twin problems | the same text with other numbers, and their answers | advised; settles ambiguities |
 
-The circuit, as the machine receives it:
+The circuit, as soplang-nlu reads it from the text and the machine receives it (the reader's own choices
+included: "There" as a subject, "left" as a clause of its own):
 
 ```sop
-@w1 syntax.clause form=declarative verb="has" subject=$w2 complement=$w3
-@w2 syntax.nominal head="Eva"
+@w1 syntax.nominal head="Eva"
+@w2 syntax.clause form=declarative verb="has" subject=$w1 complement=$w3
 @w3 syntax.nominal dependent="3" head="shelves"
-@w4 syntax.clause form=declarative modifier="There" verb="are" complement=$w5
-@w5 syntax.nominal dependent="3" head="buttons"
-@w6 syntax.relation marker="in" from=$w4 to=$w7
-@w7 syntax.nominal dependent="each" head="shelf"
-@w8 syntax.clause form=declarative verb="loses" subject=$w9 complement=$w10
+@w4 syntax.nominal head="There"
+@w5 syntax.clause form=declarative verb="are" subject=$w4 complement=$w6
+@w6 syntax.nominal dependent="3" head="buttons"
+@w7 syntax.relation marker="in" from=$w6 to=$w8
+@w8 syntax.nominal dependent="each" head="shelf"
 @w9 syntax.nominal head="Eva"
-@w10 syntax.nominal dependent="4" head="buttons"
-@w11 syntax.clause form=interrogative auxiliary="does" verb="have" subject=$w13 complement=$w12 modifier="left"
+@w10 syntax.clause form=declarative verb="loses" subject=$w9 complement=$w11
+@w11 syntax.nominal dependent="4" head="buttons"
 @w12 syntax.nominal dependent="How" dependent="many" head="buttons"
-@w13 syntax.nominal head="Eva"
+@w13 syntax.clause form=interrogative auxiliary="does" verb="have" complement=$w12 subject=$w14
+@w14 syntax.nominal head="Eva"
+@w15 syntax.clause form=nonfinite verb="left"
+@w16 syntax.relation from=$w12 to=$w15
 ```
 
 When it is loaded, the machine adds one wire per number word (`q1` = 3 shelves, `q2` = 3 buttons, `q3` = 4
@@ -92,9 +97,9 @@ For this problem:
 
 | Step | Candidates | Integers per candidate (at most) | Index taken |
 | ---: | ---: | ---: | ---: |
-| 1 | 29 | 51 | 9 (`tw.mul a=$q1 b=$q2`) |
-| 2 | 48 | 51 | 17 (`tw.sub a=$r1 b=$q3`) |
-| 3 | 73 | 51 | 64 (`tw.halt answer=$r2`) |
+| 1 | 30 | 48 | 9 (`tw.mul a=$q1 b=$q2`) |
+| 2 | 49 | 48 | 17 (`tw.sub a=$r1 b=$q3`) |
+| 3 | 74 | 48 | 64 (`tw.halt answer=$r2`) |
 
 So one problem gives three examples. The 600 training problems give 1,747.
 
@@ -109,10 +114,10 @@ call, each turned into an integer. For `tw.mul a=$q1 b=$q2` at step 1, the facts
 ```text
 a = $q1 (3): ['u:shelves', 'v:has', 'role:c', 'k:q']
              counts shelves, its clause's verb is "has", it is a complement, it is a number of the text
-b = $q2 (3): ['u:buttons', 'v:are', 'role:c', 'cm:there', 'cr:in', 'ct:shelf', 'ctd:each', 'k:q']
-             counts buttons, verb "are", complement, clause starts with "There", the clause has "in" → "each shelf"
-the question: ['qv:have', 'qm:left', 'qh:buttons']
-             verb "have", modifier "left", asks for buttons
+b = $q2 (3): ['u:buttons', 'v:are', 'role:c', 'mo:in', 'th:shelf', 'k:q']
+             counts buttons, verb "are", complement, a relation "in" leads from it to "shelf"
+the question: ['qv:have', 'qh:buttons']
+             verb "have", asks for buttons
 ```
 
 Every fact is combined with the TWire's name, so "`tw.mul` and parameter a counts shelves" and "`tw.sub` and
@@ -171,8 +176,8 @@ ignores changes almost nothing. This is the whole learning rule (`Policy.fit`, a
 
 | | |
 | --- | --- |
-| The model file | `model.npz`, written by `Policy.save`: the 262,145 weights, the vocabulary (282 words here), the featurizer settings. 74 KB. |
-| Non-zero weights | 6,599. Every one of them belongs to a fact that occurred in a training example. |
+| The model file | `model.npz`, written by `Policy.save`: the 262,145 weights, the vocabulary (323 words here), the featurizer settings. 76 KB. |
+| Non-zero weights | 6,741. Every one of them belongs to a fact that occurred in a training example. |
 | What is not in it | No rules, no text, no copies of the problems. A word never seen in training has no number and therefore no weight. |
 
 The vocabulary must travel with the weights: feature indices are computed from word numbers, and a word's

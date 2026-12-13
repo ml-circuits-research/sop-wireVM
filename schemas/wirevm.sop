@@ -59,15 +59,15 @@
 # Tier 1: the knowledge base. Brings at most k wires about the words of the referred wire into working memory.
 @tw.kb-find core.type of=tw.kb-find extends=tw.call closed=true
 @tw.kb-find.about core.slot of=tw.kb-find key=about kind=ref required=true
-@tw.kb-find.about.accepts tw.param twire="tw.kb-find" key="about" position=1 accepts=wire
+@tw.kb-find.about.accepts tw.param twire="tw.kb-find" key="about" position=1 accepts=nominal
 
 # Tier 2: the context memory of the session. Brings at most k wires about the referred wire into working memory.
 @tw.ctx-find core.type of=tw.ctx-find extends=tw.call closed=true
 @tw.ctx-find.about core.slot of=tw.ctx-find key=about kind=ref required=true
-@tw.ctx-find.about.accepts tw.param twire="tw.ctx-find" key="about" position=1 accepts=wire
+@tw.ctx-find.about.accepts tw.param twire="tw.ctx-find" key="about" position=1 accepts=nominal
 
 # ---- beyond the minimal set ---------------------------------------------------------------------------------
-# An engine behind a TWire (wirevm/plugins/engine.py): brings at most k wires the engine derived about the
+# An engine behind a TWire (wirevm/tools/engine.py): brings at most k wires the engine derived about the
 # referred nominal; each keeps its proof.
 @tw.deduce core.type of=tw.deduce extends=tw.call closed=true
 @tw.deduce.about core.slot of=tw.deduce key=about kind=ref to=syntax.nominal required=true
@@ -79,7 +79,7 @@
 @vm.bound.minimum core.slot of=vm.bound key=minimum kind=number
 @vm.bound.maximum core.slot of=vm.bound key=maximum kind=number
 
-# ---- the plugins' TWires (wirevm/plugins/) ---------------------------------------------------------------------
+# ---- the plugins' TWires (wirevm/tools/) ---------------------------------------------------------------------
 @tw.pct core.type of=tw.pct extends=tw.call closed=true
 @tw.pct.a core.slot of=tw.pct key=a kind=ref required=true
 @tw.pct.b core.slot of=tw.pct key=b kind=ref required=true

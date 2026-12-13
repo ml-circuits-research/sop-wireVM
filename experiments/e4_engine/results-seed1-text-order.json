@@ -9,8 +9,8 @@
   "unseen_solved": {
     "arithmetic, 13 families": {
       "problems": 487,
-      "first_choice": 100.0,
-      "thinking": 100.0
+      "first_choice": 99.6,
+      "thinking": 99.6
     },
     "kin_grand": {
       "problems": 36,
@@ -29,8 +29,8 @@
     }
   },
   "engine_calls": 486,
-  "seconds": 10.7,
-  "training_seconds": 6.0,
+  "seconds": 18.3,
+  "training_seconds": 9.2,
   "example": {
     "text": "Tom is the father of Dan. Ivy is the parent of Ben. Mia is the father of Eva. Mia is the parent of Tom. Who is the uncle of Dan?",
     "expected": "kin.uncle who=\"Eva\" of=\"Dan\"",
@@ -43,44 +43,44 @@
       "via": "uncle",
       "from": [
         {
-          "sop": "@_sb_yez9zd kin.sibling who=\"Eva\" of=\"Tom\"",
+          "sop": "@_sb_ji7d8p kin.sibling who=\"Eva\" of=\"Tom\"",
           "via": "sibling",
           "from": [
             {
-              "sop": "@_t_17u03eo kin.parent who=\"Mia\" of=\"Eva\"",
+              "sop": "@_t_n2afds kin.parent who=\"Mia\" of=\"Eva\"",
               "via": "read",
               "from": [
                 "kin.w2",
-                "w12",
+                "w11",
                 "w13",
                 "w15",
-                "w11",
+                "w12",
                 "w14"
               ]
             },
             {
-              "sop": "@_t_swmlz kin.parent who=\"Mia\" of=\"Tom\"",
+              "sop": "@_t_14r06zb kin.parent who=\"Mia\" of=\"Tom\"",
               "via": "read",
               "from": [
                 "kin.w3",
-                "w17",
+                "w16",
                 "w18",
                 "w20",
-                "w16",
+                "w17",
                 "w19"
               ]
             }
           ]
         },
         {
-          "sop": "@_t_1qi6tob kin.parent who=\"Tom\" of=\"Dan\"",
+          "sop": "@_t_1rc6d0b kin.parent who=\"Tom\" of=\"Dan\"",
           "via": "read",
           "from": [
             "kin.w2",
-            "w2",
+            "w1",
             "w3",
             "w5",
-            "w1",
+            "w2",
             "w4"
           ]
         }
