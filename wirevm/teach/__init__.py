@@ -2,7 +2,7 @@
 check the data, fine-tune the existing model, evaluate it, and keep verified examples in the benchmark.
 
 The procedure a coding agent follows is .claude/skills/teach-twire/SKILL.md; the page for programmers is
-docs/vision/29-teaching-a-twire.md. Command line: python3 -m wirevm.teach --help.
+docs/specs/DS/DS29-teaching-a-twire.md. Command line: python3 -m wirevm.teach --help.
 
   spec.py      the spec (SOP wires, types in schemas/teach/teach.sop) and the problems it generates
   formula.py   the answer formulas of a spec, evaluated without any TWire

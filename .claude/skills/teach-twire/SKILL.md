@@ -7,7 +7,7 @@ description: Teach the wirevm machine a new TWire (a typed tool call) end to end
 
 Your creative work is two files: the TWire (step 1) and its teaching spec (step 2). Everything after is
 commands. Do not write problems, traces or training code by hand; do not edit `wirevm/teach/` to make a gate
-pass; never lower a threshold. Background: `docs/vision/29-teaching-a-twire.md`. Worked examples:
+pass; never lower a threshold. Background: `docs/specs/DS/DS29-teaching-a-twire.md`. Worked examples:
 `schemas/teach/rem.sop` (remainder) and `schemas/teach/max.sop` (maximum).
 
 What the tooling can teach today: a TWire with two number parameters that computes a number (the model M0

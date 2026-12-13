@@ -1,7 +1,7 @@
 # Experiments
 
 Run on 2026-12-12 on a 2-core CPU without a GPU. Each experiment writes a JSON file that is kept here; every
-number below is copied from one. E1 was run again after the later additions and gave the same results. Commands: [the plan](../docs/vision/08-plan.md#running-what-exists).
+number below is copied from one. E1 was run again after the later additions and gave the same results. Commands: [the plan](../docs/specs/DS/DS08-plan.md#running-what-exists).
 
 ## E1. The self-learning loop on a micro-world
 
@@ -79,9 +79,9 @@ traces and solves the unseen problems of that family alone. Seed 1 / seed 2.
 examples of it are enough. The limit is on the first choice at zero examples, not on learning.
 
 `e1_toy/why.py` prints why one call beats another, fact by fact, with training counts
-([Why this call](../docs/vision/16-why-this-call.md)). `e1_toy/walkthrough.py` prints every input and output of training and solving for one problem
-([How training works](../docs/vision/12-training.md)). `e1_toy/show_choice.py` prints, for one unseen problem, the valid calls of every step and the model's
-probabilities ([The model](../docs/vision/05-model.md#how-the-parameters-of-a-call-are-chosen)).
+([Why this call](../docs/specs/DS/DS16-why-this-call.md)). `e1_toy/walkthrough.py` prints every input and output of training and solving for one problem
+([How training works](../docs/specs/DS/DS12-training.md)). `e1_toy/show_choice.py` prints, for one unseen problem, the valid calls of every step and the model's
+probabilities ([The model](../docs/specs/DS/DS05-model.md#how-the-parameters-of-a-call-are-chosen)).
 
 ## E1c. The size of the model's table
 
@@ -116,7 +116,7 @@ order, or the same words shuffled (numbers keep their order).
 The losses are in `mul_sub` and `sub_mul`, where two numbers of one kind must be told apart. **What it shows**:
 for the learned choice on this micro-world, structure adds little over words. **What it does not show**:
 structure on real sentences, and the needs of engines and checks, which read structure exactly
-([Why it works](../docs/vision/17-why-it-works.md#6-does-formalising-text-into-wires-help-or-hinder)).
+([Why it works](../docs/specs/DS/DS17-why-it-works.md#6-does-formalising-text-into-wires-help-or-hinder)).
 
 ## E1e. The cost of a step against tools and wires
 
@@ -130,13 +130,13 @@ memory with n numbers; the time to build and score the menu once, on one CPU cor
 | 64 | 665, 6.5 ms | 2,980, 8.6 ms | 12,560, 15.7 ms | 51,520, 49.3 ms |
 | 256 | 2,585, 26.8 ms | 11,620, 33.1 ms | 49,040, 64.6 ms | 201,280, 235 ms |
 
-The cost follows the menu, about TWires × wires². Remedies: [Scale](../docs/vision/18-scale-and-kinds-of-thinking.md#3-more-tools-and-more-wires-make-a-step-slower-by-how-much).
+The cost follows the menu, about TWires × wires². Remedies: [Scale](../docs/specs/DS/DS18-scale-and-kinds-of-thinking.md#3-more-tools-and-more-wires-make-a-step-slower-by-how-much).
 
 ## E1f. The cost of branching
 
 `e1_toy/fork_cost.py`, result `e1_toy/fork-cost.json`. A few seconds. One `VM.fork` (thinking and discovery
 branch with it) against the size of working memory: 50 wires 1 µs, 500 wires 5 µs, 5,000 wires 48 µs, 50,000
-wires 1.9 ms. Layers instead of copies: [Memory in practice](../docs/vision/19-memory-in-practice.md#3-going-back-to-an-earlier-state).
+wires 1.9 ms. Layers instead of copies: [Memory in practice](../docs/specs/DS/DS19-memory-in-practice.md#3-going-back-to-an-earlier-state).
 
 ## E2. Traces on GSM8K
 
@@ -310,7 +310,7 @@ wrong computation.
 ## E6. Teaching a new TWire
 
 `python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json` (and
-`max.sop`), about two minutes each on one core. The whole account: [Teaching a TWire](../docs/vision/29-teaching-a-twire.md).
+`max.sop`), about two minutes each on one core. The whole account: [Teaching a TWire](../docs/specs/DS/DS29-teaching-a-twire.md).
 
 Two TWires the machine did not have, remainder (`tw.rem`) and maximum (`tw.max`), each taught from a plugin and
 a spec of templates (`schemas/teach/`): problems generated with twins and contrast problems, traces found by the

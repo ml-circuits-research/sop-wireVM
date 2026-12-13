@@ -1,6 +1,6 @@
 # The 60 local reasoning tools
 
-> Brought over from [goal-to-tool](https://github.com/ml-circuits-research/goal-to-tool/blob/9ea294dd70181363d7d95c7817745bc500dcd644/docs/default-tools/reasoning.md) at `9ea294d`, which is now obsolete. Paths name this repository where the code was brought over; links to what stayed behind point to goal-to-tool at that commit. The machine-side view is in [Knowledge](../vision/25-knowledge.md) and [Brought over from goal-to-tool](../vision/27-from-goal-to-tool.md).
+> Brought over from [goal-to-tool](https://github.com/ml-circuits-research/goal-to-tool/blob/9ea294dd70181363d7d95c7817745bc500dcd644/docs/default-tools/reasoning.md) at `9ea294d`, which is now obsolete. Paths name this repository where the code was brought over; links to what stayed behind point to goal-to-tool at that commit. The machine-side view is in [Knowledge](../specs/DS/DS25-knowledge.md) and [Brought over from goal-to-tool](../specs/DS/DS27-from-goal-to-tool.md).
 
 This module brings executable algorithms for deduction, abduction, induction, graphs, constraints, exact computation, and decisions. Each tool has a description, input schema, usage conditions, a run example, and the epistemic status of the result. Definitions are in [reasoning.mjs](../../tools/reasoning/reasoning.mjs); [the full catalog index](https://github.com/ml-circuits-research/goal-to-tool/blob/9ea294dd70181363d7d95c7817745bc500dcd644/docs/default-tools/catalog-index.md) lists all 100 capabilities.
 

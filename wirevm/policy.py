@@ -2,7 +2,7 @@
 
 At every step the model sees working memory and scores each valid call (a TWire and its references); the
 call with the highest score is executed. This baseline uses hashed symbolic features and trains on a CPU in
-seconds. It fixes the interface the larger model keeps (docs/vision/04-model.md):
+seconds. It fixes the interface the larger model keeps (docs/specs/DS/DS04-model.md):
 
     candidates(vm) -> the valid calls, from the registry's typed signatures (the mask)
     featurize(vm)  -> candidates and a feature matrix

@@ -1,7 +1,7 @@
 # Knowledge: sources, import rules, tools
 
-The machine-side view is in [Knowledge](../vision/25-knowledge.md); what came from goal-to-tool, and why, in
-[Brought over from goal-to-tool](../vision/27-from-goal-to-tool.md).
+The machine-side view is in [Knowledge](../specs/DS/DS25-knowledge.md); what came from goal-to-tool, and why, in
+[Brought over from goal-to-tool](../specs/DS/DS27-from-goal-to-tool.md).
 
 | Page | What |
 | --- | --- |

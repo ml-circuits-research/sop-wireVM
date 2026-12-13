@@ -1,0 +1,250 @@
+[Specifications](README.md) › Functional specification
+
+# Functional specification (FS)
+
+What the system does, item by item: each function answers user requirements and is designed in the design
+specifications named. **State** says whether it is built, measured or only proposed; **Verified by** names
+the tests or the experiment. Qualities (scale, speed, cost of data) are in the
+[non-functional specification](NFS.md).
+
+## FS-01 A virtual machine with three memories
+
+The machine holds three memories: KB (long-term), CTXT (context) and WMem (working memory). WMem is append-only and every wire records where it came from; the run time, not the model, promotes results to CTXT.
+
+| | |
+| --- | --- |
+| Requirements | [UR-01](UR.md#ur-01-a-self-learning-problem-solving-system), [UR-03](UR.md#ur-03-three-memories-kb-ctxt-wmem), [UR-11](UR.md#ur-11-wmem-append-only-with-provenance) |
+| Design | [DS01](DS/DS01-machine.md) The machine |
+| State | Built |
+| Verified by | `tests/test_vm.py` |
+
+## FS-02 TWires: instructions that are SOP Lang wires
+
+An instruction is a TWire: an SOP Lang wire with attached semantics (code) and with parameters that are references to wires in WMem. Its contract is declared in the schema (`tw.param` wires); a call that does not fit the contract is refused.
+
+| | |
+| --- | --- |
+| Requirements | [UR-04](UR.md#ur-04-instructions-are-twires) |
+| Design | [DS02](DS/DS02-twires.md) TWires, [DS14](DS/DS14-sop-and-the-model.md) SOP Lang and the model |
+| State | Built |
+| Verified by | `tests/test_vm.py`; `schemas/wirevm.sop` loads in the SOP Lang engine |
+
+## FS-03 A minimal TWire set that can be extended
+
+Seven TWires validate the loop: `tw.add`, `tw.sub`, `tw.mul`, `tw.div`, `tw.halt`, `tw.kb-find`, `tw.ctx-find`. A new TWire is a contract and one registration in a module of its own; nothing in the core changes.
+
+| | |
+| --- | --- |
+| Requirements | [UR-06](UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible) |
+| Design | [DS02](DS/DS02-twires.md) TWires |
+| State | Built |
+| Verified by | plugins `percent`, `memory`, `engine`, `remainder`, `maximum` |
+
+## FS-04 The loop: predict the next TWire, execute it, repeat until a termination TWire
+
+At each step the machine lists the calls that its contracts allow (typed parameters, each a reference to a wire in WMem); a model ranks them; the machine executes the first; this repeats until `tw.halt`. The parameters of a call are chosen from this list: no LLM takes part.
+
+| | |
+| --- | --- |
+| Requirements | [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-17](UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm) |
+| Design | [DS01](DS/DS01-machine.md) The machine, [DS05](DS/DS05-model.md) The model, [DS13](DS/DS13-solving.md) How solving works, [DS16](DS/DS16-why-this-call.md) Why this call |
+| State | Built, measured (E1) |
+| Verified by | `tests/test_policy.py`, `experiments/e1_toy/` |
+
+## FS-05 Reading natural language into wires
+
+Text is formalised by the syntactic analysis of soplang-nlu into SOP Lang syntax wires; an adapter loads them into WMem, with the quantities found in them.
+
+| | |
+| --- | --- |
+| Requirements | [UR-02](UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu) |
+| Design | [DS03](DS/DS03-adapter.md) The adapter |
+| State | Adapter built; run here only with a stand-in reader, because the trained readers do not run outside one machine |
+| Verified by | `tools/read-problems.mjs`, `experiments/g1_reader/` |
+
+## FS-06 Finding the TWire steps of a solved problem
+
+Given (problem, solution), a search finds the TWire steps. It is not blind: arguments are typed, equivalent results are merged, and shortcuts are excluded by the steps of the solution and by twin problems with other numbers.
+
+| | |
+| --- | --- |
+| Requirements | [UR-07](UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-12](UR.md#ur-12-no-blind-search) |
+| Design | [DS04](DS/DS04-self-learning.md) Self-learning |
+| State | Built, measured (E1, E2) |
+| Verified by | `tests/test_search.py`, `experiments/e2_gsm8k_traces/` |
+
+## FS-07 Training the model on verified steps
+
+Only traces that replay to the solution become training examples. The baseline model M0 is small and trains on a CPU in seconds; a neural student, M1, is specified and not built.
+
+| | |
+| --- | --- |
+| Requirements | [UR-07](UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-16](UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm) |
+| Design | [DS05](DS/DS05-model.md) The model, [DS12](DS/DS12-training.md) How training works, [DS15](DS/DS15-model-in-sop-terms.md) The model in SOP terms |
+| State | M0 built and measured; M1 proposed |
+| Verified by | `experiments/e1_toy/` |
+
+## FS-08 The KB is read by TWires, and lookup is tolerant
+
+Searches in the KB and in the context are TWires (`tw.kb-find`, `tw.ctx-find`; `tw.kb-follow` proposed). Lookup is tolerant of wording: exact, normal form, near, with a place for a semantic stage.
+
+| | |
+| --- | --- |
+| Requirements | [UR-09](UR.md#ur-09-a-kb-of-millions-or-billions-of-wires), [UR-13](UR.md#ur-13-tolerant-kb-lookup), [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
+| Design | [DS06](DS/DS06-kb.md) The knowledge base, [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
+| State | Built, measured (E3); the semantic stage and `tw.kb-follow` proposed |
+| Verified by | `experiments/e3_kb_lookup/` |
+
+## FS-09 Importing knowledge from ontologies and public sources, without LLMs
+
+Importers turn RDF, the Wikidata property vocabulary and the knowledge worlds into wires. A source is described by mapping wires (`kb.map`), not by code, so that an import is natural and simple to do.
+
+| | |
+| --- | --- |
+| Requirements | [UR-37](UR.md#ur-37-the-kb-analysed-in-depth), [UR-38](UR.md#ur-38-import-tools-that-are-natural-and-simple-to-use), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
+| Design | [DS25](DS/DS25-knowledge.md) Knowledge, [DS27](DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
+| State | Importers built and tested; one mapping measured on GSM8K; not yet connected to `tw.kb-find` at scale |
+| Verified by | `tests/test_import.py`, `tests/js/` |
+
+## FS-10 Instructions that call an engine
+
+A rule engine, a solver or a query engine is one instruction: the TWire passes wires in and gets facts with proofs back. The composition of rules happens inside the engine, not in the model.
+
+| | |
+| --- | --- |
+| Requirements | [UR-18](UR.md#ur-18-instructions-that-call-an-engine-prolog-z3), [UR-15](UR.md#ur-15-discovering-combinations-hundreds-of-tools) |
+| Design | [DS09](DS/DS09-engines.md) Engines, [DS18](DS/DS18-scale-and-kinds-of-thinking.md) Scale and kinds of thinking, [DS27](DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
+| State | Built and measured for one rule engine (E4); 60 reasoning tools brought over, not yet wired |
+| Verified by | `tests/test_engine.py`, `experiments/e4_engine/` |
+
+## FS-11 Thinking when the first try is not enough
+
+The machine looks for variants, verifies them without an answer key, votes, abstains when the support is low, and can consolidate what held.
+
+| | |
+| --- | --- |
+| Requirements | [UR-19](UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) |
+| Design | [DS10](DS/DS10-thinking.md) Thinking |
+| State | Built, measured (E5) |
+| Verified by | `tests/test_think.py`, `experiments/e5_think/` |
+
+## FS-12 Context: what was said and what is in force
+
+Rules, information and preferences expressed in the context are kept in CTXT, loaded when in force, and applied as bounds and checks; the same kinds of statements can come from the KB.
+
+| | |
+| --- | --- |
+| Requirements | [UR-20](UR.md#ur-20-context-rules-information-preferences) |
+| Design | [DS11](DS/DS11-context.md) Context |
+| State | Built for statements in force and bounds; routing a turn by learned steps proposed |
+| Verified by | `tests/test_vm.py`, `tests/test_think.py` |
+
+## FS-13 Working memory in practice
+
+Populating WMem from the context and from the KB; taking wires that are not relevant out of the menu; going back (forks, layers); saving to the context.
+
+| | |
+| --- | --- |
+| Requirements | [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
+| Design | [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
+| State | `tw.drop`, `tw.save` and forks built (E1f); layers proposed |
+| Verified by | `wirevm/plugins/memory.py` |
+
+## FS-14 The order of facts in time
+
+Events and their order are explicit wires; TWires create them and query them.
+
+| | |
+| --- | --- |
+| Requirements | [UR-28](UR.md#ur-28-sequences-of-facts-in-time) |
+| Design | [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents |
+| State | Proposed; contracts accepted by the SOP Lang engine |
+| Verified by | `schemas/proposed/narrative.sop` |
+
+## FS-15 Ingesting a large document or a book
+
+A document is read in parts, summarised, and kept as a hierarchy that can be searched.
+
+| | |
+| --- | --- |
+| Requirements | [UR-29](UR.md#ur-29-ingesting-a-large-document-a-book) |
+| Design | [DS19](DS/DS19-memory-in-practice.md) Memory in practice, [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents, [DS21](DS/DS21-related-work.md) Related work |
+| State | Proposed |
+| Verified by | — |
+
+## FS-16 Summaries, stories, text out of memory, the structure of documents
+
+TWires summarise, compose stories and documents from wires (document, title, chapter, paragraph) and take text out of WMem. The system is disciplined about plan, structure and grounding; the fluency can be left to an LLM.
+
+| | |
+| --- | --- |
+| Requirements | [UR-30](UR.md#ur-30-summaries-stories-text-out-of-wmem-the-structure-of-documents), [UR-32](UR.md#ur-32-writing-a-book-or-an-article-we-complement-the-llms) |
+| Design | [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents |
+| State | Proposed; to be built over the composer of the SOP Lang library |
+| Verified by | `schemas/proposed/narrative.sop` |
+
+## FS-17 Hierarchical decomposition into subproblems
+
+TWires split a goal, solve each part in an isolated child machine with its own WMem and local checks, and compose the results. The initial WMem of a child is declared, pulled when needed, or selected.
+
+| | |
+| --- | --- |
+| Requirements | [UR-35](UR.md#ur-35-hierarchical-decomposition-into-subproblems-from-the-beginning), [UR-36](UR.md#ur-36-tools-that-isolate-subproblems-and-the-initial-wmem-of-each) |
+| Design | [DS24](DS/DS24-decomposition.md) Decomposition |
+| State | Proposed; contracts accepted by the SOP Lang engine; the arithmetic of reliability simulated |
+| Verified by | `schemas/proposed/decomposition.sop`, `experiments/e1_toy/decomposition_math.py` |
+
+## FS-18 More semantics in memory, step by step
+
+TWires link pronouns and linking words, and lift syntax wires to statements, preferences and goals; the syntax wires they stand for leave the menu. The machine can then answer questions about a text: what something refers to, what is asked.
+
+| | |
+| --- | --- |
+| Requirements | [UR-41](UR.md#ur-41-more-semantics-in-memory-pronouns-linking-words-goals) |
+| Design | [DS28](DS/DS28-meaning.md) Meaning in memory |
+| State | Proposed; contracts accepted by the SOP Lang engine |
+| Verified by | `schemas/proposed/meaning.sop` |
+
+## FS-19 Teaching the system to use a new tool
+
+A skill and a pipeline: a coding agent writes the tool and a small spec of templates; commands generate the data, verify it, fine-tune the existing model and add verified examples to the benchmark.
+
+| | |
+| --- | --- |
+| Requirements | [UR-43](UR.md#ur-43-quality-training-data-cheap-and-fast-on-cpu-a-skill-for-teaching-tools) |
+| Design | [DS29](DS/DS29-teaching-a-twire.md) Teaching a TWire |
+| State | Built, measured (E6), for TWires with two number parameters |
+| Verified by | `tests/test_teach.py`, `experiments/e6_teach/` |
+
+## FS-20 Training on many types of tasks and on their combination
+
+One recipe for any task whose solutions give steps; converters from datasets of step-by-step thinking to TWire traces; labels made symbolically, by search, on CPU.
+
+| | |
+| --- | --- |
+| Requirements | [UR-33](UR.md#ur-33-training-on-as-many-types-of-tasks-as-possible-and-on-their-combination), [UR-34](UR.md#ur-34-datasets-of-step-by-step-thinking), [UR-15](UR.md#ur-15-discovering-combinations-hundreds-of-tools) |
+| Design | [DS22](DS/DS22-training-across-tasks.md) Training across tasks, [DS23](DS/DS23-step-datasets.md) Step-by-step datasets |
+| State | Recipe specified; a converter for GSM8K and an audit of FinQA exist |
+| Verified by | `experiments/e2_gsm8k_traces/`, `tools/datasets/` |
+
+## FS-21 Saying why a call was chosen
+
+For any call the machine can show on what basis it was chosen (the facts and their weights), and for any result what it rests on (provenance).
+
+| | |
+| --- | --- |
+| Requirements | [UR-23](UR.md#ur-23-the-why-and-the-basis-of-a-decision-without-metaphors), [UR-22](UR.md#ur-22-in-sop-lang-terms-wire-types-wire-ids-typed-keys-values), [UR-21](UR.md#ur-21-training-and-operation-explained-for-programmers) |
+| Design | [DS15](DS/DS15-model-in-sop-terms.md) The model in SOP terms, [DS16](DS/DS16-why-this-call.md) Why this call |
+| State | Built |
+| Verified by | `Policy.explain`, `vm.support`; `experiments/e1_toy/why.py` |
+
+## FS-22 Fail-fast gates and the experiments that decide
+
+Gates G1 to G4 say what would invalidate the idea; a list of experiments (D1 to D11) says what to run at the beginning where there are several choices. Each is a script with a result file.
+
+| | |
+| --- | --- |
+| Requirements | [UR-10](UR.md#ur-10-invalidate-the-idea-quickly-propose-something-feasible), [UR-14](UR.md#ur-14-validate-small-design-for-large), [UR-08](UR.md#ur-08-feasibility-simulations-an-experiment-for-the-dgx-spark), [UR-42](UR.md#ur-42-the-experiments-to-do-at-the-beginning-where-there-are-several-choices), [UR-39](UR.md#ur-39-what-would-prevent-an-iteration-of-implementation) |
+| Design | [DS07](DS/DS07-feasibility.md) Feasibility, [DS08](DS/DS08-plan.md) Plan, [DS26](DS/DS26-blockers.md) What blocks an iteration |
+| State | E1 to E6 run; G1 to G4 wait for the trained readers and a connected KB |
+| Verified by | `experiments/` |
