@@ -12,11 +12,36 @@ sop-knowledge-worlds at `bd6f83a`, goal-to-tool at `9ea294d`, soplang-words-lib 
 | Asset | Where | Size | What it gives this machine |
 | --- | --- | --- | --- |
 | **46 knowledge worlds and 19 world schemas**, all SOP Lang, served as shards, with a catalog (`docs/worlds/index.json`) and a vocabulary index (`docs/worlds/vocab.json`: an English word to the shards where it matters, for lazy loading) | sop-knowledge-worlds | 140 MB | number words with values (`w.lang.en.number`: 226), durations (`k.time.duration`: 35), units with conversion factors (`k.units.unit`: 52), WordNet senses (`k.words`), geography, kinds and parts of things, **document genres** (`k.genres`), **procedures as methods with steps** (`k.procedures`), story elements (`k.story`) |
-| **YAGO 4.6, fully imported**: facts, taxonomy, schema, metadata, multilingual labels | goal-to-tool's importer; built store kept outside git | 534 million wires, 37 GB of SQLite, built in 5 h 49 min | encyclopedic facts with identities, labels for lookup, a taxonomy for kinds |
-| **Wikidata property vocabulary** | goal-to-tool | 14,127 properties, 452,521 wires | relation names, aliases, inverses: the vocabulary of `tw.kb-follow` |
-| **Wikidata5M** | goal-to-tool, built store outside git | 21 million triples | a medium graph with aliases |
-| **Import rules for RDF, SKOS, OWL, SQL** | goal-to-tool `docs/knowledge/sources.md`, `rdf-import.md` | — | keep IRIs and blank-node scope; keep literals' datatype and language; SKOS labels, `broader` and `exactMatch` are not identity; project OWL axiom by axiom; never turn a missing triple into a negative fact |
+| **YAGO 4.6, fully imported**: facts, taxonomy, schema, metadata, multilingual labels | the RDF importer, now `tools/import/rdf/`; built store kept outside git | 534 million wires, 37 GB of SQLite, built in 5 h 49 min | encyclopedic facts with identities, labels for lookup, a taxonomy for kinds |
+| **Wikidata property vocabulary** | builder now in `tools/import/wikidata-property/` | 14,127 properties, 452,521 wires | relation names, aliases, inverses: the vocabulary of `tw.kb-follow` |
+| **Wikidata5M** | built in goal-to-tool, store outside git | 21 million triples | a medium graph with aliases |
+| **Import rules for RDF, SKOS, OWL, SQL** | [sources](../knowledge/sources.md), [RDF import](../knowledge/rdf-import.md), now in this repository | — | keep IRIs and blank-node scope; keep literals' datatype and language; SKOS labels, `broader` and `exactMatch` are not identity; project OWL axiom by axiom; never turn a missing triple into a negative fact |
 | **Reasoning over knowledge** in the SOP Lang library | soplang-words-lib | — | rules, deduction, abduction, induction (`induce`, `learnRules`), evidence tiers (told, derived, forced, default, guessed), a hierarchical planner (`std.plan`), composition of text (`std.compose`, `realise`) |
+
+### How much real data the knowledge worlds hold
+
+Counted on `bd6f83a` (every wire of every shard, schema wires apart): **514,106 data wires** in 73 world
+directories. They are not evenly useful:
+
+| Share | Worlds | Wires | Use to this machine |
+| --- | --- | ---: | --- |
+| geometry for drawing | `k.objects` (points and parts of drawings), `k.faces`, `k.layouts` | 316,378 (62%) | none for problem solving |
+| vocabularies | `k.schema-vocabulary` (Schema.org 30.1, complete), `k.words` (WordNet senses, word frequencies) | 87,560 | relation names; word senses for tolerant lookup |
+| imported records | `k.city-records` (34,272 cities), `k.biographies` (11,341 people), `k.geo` (6,162 places), `k.people` (given names) | 55,315 | entities with values: population, dates, places |
+| hand-written common sense | `k.kinds` (14,449 kind links), `k.attributes`, `k.scenes`, `k.parts`, `k.commonsense`, `k.expect`, `k.actions`, `k.animals`, `k.food`, `k.colours`, … | about 45,000 | kinds, parts, usual sizes, weights, materials, uses |
+| language | `w.lang.en` (number words, irregular forms, frames), `w.lang.ro` | 8,914 | numbers, morphology |
+| method knowledge | `k.procedures` (845), `k.genres` (230), `k.story` (64), `k.time` (961), `k.units` (654) | about 2,750 | small but the most structured |
+| world schemas | most `w.*` worlds (document, diagram, calendar, …) | a few to a few dozen each | types, no data |
+
+The impression that it is nearly empty is right for most `w.*` worlds and wrong for the whole: about 200,000
+wires are knowledge rather than drawing. Scale sets its limit: YAGO is a thousand times larger. The worlds are a
+curated core of common things, words and methods, not an encyclopedia. Their coverage report says the same for
+the 1,500 most frequent nouns of physical things: 65% have parts, 57% a weight, 25% a material, 2% a property
+such as sharp or heavy.
+
+The catalog builder brought over from goal-to-tool ([Brought over from goal-to-tool](27-from-goal-to-tool.md))
+keeps only shards licensed CC0 or public domain and projects their scalar values: run on `bd6f83a`, **32,532
+entities, 154,658 values, 21,135 lookup names**, 3.5 MB compressed, in 10 seconds.
 
 **The import of large sources without a language model is already done** in the project family (YAGO in full,
 with hash-checked intake and audits). What this repository lacks is the connection: its KB interface reads its
@@ -59,7 +84,7 @@ one or more wires with references, and none needs a new mechanism.
 | a fact with qualifiers | Ana was mayor of Cluj from 2004 to 2008 | one statement wire with its participants and qualifiers: `@s1 kb.statement subject=$ana relation=$mayor-of object=$cluj from="2004" until="2008"` |
 | several values of one property, ranked | a city's population at several dates; Wikidata's preferred rank | several statement wires, each with `rank=` and `when=`; lookup returns the preferred first |
 | provenance | the source and the reference of a statement | `source=` and `reference=` on the statement; the library's evidence tiers (told, derived, default) for how a value came |
-| a statement about a statement (RDF-star) | "according to X, …" | a wire that refers to the statement wire; the statement is not asserted unless the source asserts it (as goal-to-tool's import already keeps it) |
+| a statement about a statement (RDF-star) | "according to X, …" | a wire that refers to the statement wire; the statement is not asserted unless the source asserts it (as the RDF importer already keeps it) |
 | a quantity with a unit | 3.785 litres | `value=` and `unit=` referring to a `k.units.unit`; conversion by the unit's factor, never by guess |
 | time | an event, an interval, an order | `ev.*` ([Narratives](20-narratives-and-documents.md#3-events-and-their-order)); dates as typed values, partial dates kept partial |
 | a class hierarchy | a penguin is a bird | `kind=` chains; the library's `std.know.chain` |
@@ -75,7 +100,7 @@ rank).
 
 | Standard | What it gives | Into wires |
 | --- | --- | --- |
-| **RDF, RDF-star** (Turtle, N-Triples) | the common format of Wikidata, YAGO, DBpedia and most open data | goal-to-tool's streaming importer: IRIs kept, literals typed, quoted statements kept apart |
+| **RDF, RDF-star** (Turtle, N-Triples) | the common format of Wikidata, YAGO, DBpedia and most open data | the streaming RDF importer (`tools/import/rdf/`): IRIs kept, literals typed, quoted statements kept apart |
 | **SPARQL endpoints** (Wikidata Query Service) | bounded, reproducible extracts: "all properties", "all units with a conversion" | a recorded query, its digest and date in the intake; the result imported like a dump |
 | **SHACL** shapes | declared constraints on data: which properties, which datatypes, how many | close to `core.type` and `core.slot`: a shape can be projected to a schema, so imported data is checked by the same validator as everything else |
 | **SKOS** | labels, alternative labels, broader and narrower concepts, mappings between schemes | labels into the lookup index; `broader` as a directional relation; `exactMatch` as an alignment candidate, never identity |
@@ -98,7 +123,7 @@ which is what makes an import mechanical and checkable.
 
 Adding a source is adding `kb.map` wires: which type, which key is the label, which keys hold the value and the
 unit. The same idea extends to RDF, where `from` is a predicate IRI and the mapping says which statement wire
-it becomes; goal-to-tool's importer is the reader, and its rules (identity, literals, SKOS, OWL) are the
+it becomes; the RDF importer (`tools/import/rdf/`, brought over from goal-to-tool) is the reader, and its rules (identity, literals, SKOS, OWL) are the
 constraints the mapping must respect. A mapping is reviewed as data and tested on a fixture, like
 `tests/fixtures/skw/`.
 
@@ -108,14 +133,14 @@ constraints the mapping must respect. A mapping is reviewed as data and tested o
 | write the mapping (`kb.map` wires) | a person; a language model may propose one | proposal only, reviewed |
 | read and project | the importer | no |
 | validate against the schema | the SOP Lang validator; SHACL shapes where the source has them | no |
-| index for lookup (labels, normal forms, ranks) | `SqliteKB`, or goal-to-tool's compact store | no |
+| index for lookup (labels, normal forms, ranks) | `SqliteKB`, or the RDF compact store (`tools/import/rdf/read-store.mjs`) | no |
 | measure: recall at k for the problems that need the source | an experiment like E2 with `--kb` | no |
 
 ## 6. What has to be built to connect
 
 | Piece | Size |
 | --- | --- |
-| A `kb.find` adapter over goal-to-tool's compact SQLite (term dictionary, label index, forward and reverse statement indexes) | small to medium: read-only queries against a known layout |
+| A `kb.find` adapter over the RDF compact SQLite (its reader is `tools/import/rdf/read-store.mjs`) (term dictionary, label index, forward and reverse statement indexes) | small to medium: read-only queries against a known layout |
 | Lazy loading of knowledge worlds by the vocabulary index (`vocab.json`): load the shards a problem's words point to | small |
 | `kb.statement`-shaped results (qualifiers, rank, source) and `tw.kb-follow` with qualifier filters | medium |
 | The semantic stage of lookup (an embedding index of labels and aliases) | medium; GPU optional |
