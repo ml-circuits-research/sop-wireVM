@@ -45,6 +45,7 @@ group runs now, on a CPU, in the micro-world, with the reader that runs here (`s
 
 | # | Decision | Options | Experiment | What decides | Needs |
 | --- | --- | --- | --- | --- | --- |
+| D0 | **One model: the next VSA point** (first, by the owner's choice, 2026-12-14) | M0's hand-made features; a generic encoder of wires as VSA points with a linear decoder, a small network step by step, or the whole plan from the problem as read | E1's problems, circuits and traces; families left out; then E1b, E6's held-out wording and long composed problems with the VSA model ([DS31](DS31-vsa-points.md)) | the generic model at least equal inside trained kinds, and a few examples close the transfer gap | CPU. **First result**: inside trained kinds 98.5% to 100% against M0's 99.5% to 99.8%, with no hand-made feature; transfer to a left-out family weaker (0% to 50% where M0 gives 71% to 93%) |
 | D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](DS29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on (0% and 11%) |
 | D2 | Ties between mentions | absorbed by the model; explicit steps (`tool.refer`); given (the ceiling) | pronoun families with twins; questions about the text ([Meaning](DS28-meaning.md#10-first-steps)) | steps at least equal absorbed on end tasks, and answer "what does it refer to" | CPU |
 | D3 | Long problems | flat; decomposed without checks; decomposed with local checks and retry | composed problems of 8 to 16 steps ([Decomposition](DS24-decomposition.md#6-what-to-do-first)) | decomposed with checks clearly above flat | CPU |
@@ -68,8 +69,8 @@ are named, not numbered.
 
 | When | What | Gate | Where |
 | --- | --- | --- | --- |
-| Done | E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 with one reader of soplang-nlu (D8, first result). Since 2026-12-13 all of them read their texts through soplang-nlu | | this repository, a 2-core CPU |
-| Now | **D1 to D7** above, in that order, and the schema-agnostic encoder of D10; none needs a trained reader or a GPU | each row's own | CPU |
+| Done | E7 wires as VSA points (D0, first result); E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 with one reader of soplang-nlu (D8, first result). Since 2026-12-13 all of them read their texts through soplang-nlu | | this repository, a 2-core CPU |
+| Now | **D0** first (the VSA model: few-shot, held-out wording, long problems), then **D1 to D7**; none needs a trained reader or a GPU | each row's own | CPU |
 | Now, in soplang-nlu | **Unblock** ([blockers](DS26-blockers.md)): its readers runnable outside one machine | — | — |
 | Then | **G1** again: numbers lifted from wherever a circuit holds them; GSM8K and the micro-world texts with the trained readers (D8) | G1 | Spark CPU; soplang-nlu's models |
 | Then | **G2**: discovery with steps on real circuits; the knowledge worlds as the KB | G2 | Spark CPU, problems in parallel |

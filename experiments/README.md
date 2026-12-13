@@ -337,6 +337,25 @@ alone separated the problems that need the TWire from the contrasts, and a probe
 contrast the model cannot learn stopped the run at an evaluation gate (contrast problems solved 74.3% and
 55%, where 90% is needed).
 
+## E7. Wires as VSA points
+
+`python3 experiments/e7_vsa/run.py --seed 1 --hidden 128 --epochs 10 --out experiments/e7_vsa/results-seed1.json`
+(and `--seed 2`); about 19 minutes per seed. The whole account: [VSA points](../docs/specs/DS/DS31-vsa-points.md).
+
+The micro-world of E1, the same problems, circuits and verified traces. Every wire is turned into a point by a
+generic encoder (no wire type, no key name); the next call is the legal call nearest to a predicted point.
+Unseen problems solved, seed 1 / seed 2:
+
+| Model | Reference traces | Steps and a twin |
+| --- | ---: | ---: |
+| M0 (hand-made features) | 99.5% / 99.5% | 99.5% / 99.8% |
+| VSA, linear | 95.8% / 98.2% | 96.2% / 98.0% |
+| VSA, a small network, step by step | 98.5% / 99.8% | 93.5% / 99.8% |
+| VSA, a small network, the whole plan from the problem as read | 99.8% / 100.0% | 98.5% / 99.5% |
+
+A family left out of training: where M0 transfers (`mul_sub` 70.8% / 84.6%, `dozen_sub` 92.9% / 93.3%), the
+VSA models mostly do not (0% to 50%); the three families M0 does not solve stay at 0% to 14%.
+
 ## G1 with a reader of soplang-nlu
 
 `tools/read-problems.mjs` with the `spacy-direct` strategy of soplang-nlu, then `g1_reader/coverage.py`; result

@@ -249,7 +249,18 @@ Gates G1 to G4 say what would invalidate the idea; a list of experiments (D1 to 
 | State | E1 to E6 run on circuits read by soplang-nlu; G1 run with one reader; G2 to G4 not run |
 | Verified by | `experiments/` |
 
-## FS-23 The core and the tools
+## FS-23 The next call as the nearest legal VSA point
+
+Every wire and every call is turned into a point by a generic encoder that knows no wire type and no key; a learned model predicts a point, step by step or as a whole plan from the problem as read, and the machine executes the legal call nearest to it.
+
+| | |
+| --- | --- |
+| Requirements | [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) |
+| Design | [DS31](DS/DS31-vsa-points.md) VSA points, [DS05](DS/DS05-model.md) The model |
+| State | Experiment built and measured (E7): as good as M0 inside trained kinds; weaker transfer to a left-out family |
+| Verified by | `experiments/e7_vsa/` |
+
+## FS-24 The core and the tools
 
 All the processing code is in tools (`wirevm/tools/`): TWires that the model calls, loaders that the machine runs on every circuit, checks that thinking calls. The core only manages the machine, searches over variants (backtracking) and queries the trained model; it holds no logic for solving a kind of request.
 

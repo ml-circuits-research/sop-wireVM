@@ -3,7 +3,7 @@
 # The next-TWire model
 
 > **DS05.** The baseline M0 is built and measured; the neural student M1 is proposed.
-> **Requirements:** [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps) · **Qualities:** [NFS-03](../NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time), [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
+> **Requirements:** [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-48](../UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps), [FS-23](../FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point) · **Qualities:** [NFS-03](../NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time), [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
 
 ## Abstract: the request, in the owner's words
 
@@ -102,7 +102,7 @@ examples each class needs.
 | Student | Size | Knowledge of words | State |
 | --- | --- | --- | --- |
 | M0, linear | 0.26 million weights | the training words only | built, measured. Its encoder is hand-made: it names keys of the syntax schema and relations between numbers ([Core and tools](DS30-core-and-tools.md#6-what-still-departs-from-the-rules)) |
-| M0 with a schema-agnostic encoder | the same | the training words only | not built: features by walking references from a candidate's wires, key names taken from the data, number relations offered by tools; the first step of D10 |
+| A generic encoder: wires as VSA points | a small network, about 260,000 weights at D = 1,024 | the training words only | built as an experiment ([DS31](DS31-vsa-points.md)): 98.5% to 100% inside trained kinds, weaker transfer |
 | M1, a transformer over wires, from scratch | 5 to 30 million | the training words only | not built |
 | M1 with word vectors or a small pretrained encoder | tens of millions | synonyms, related words | not built |
 | M2, a small language model | 270 million to 1 billion | the most, with some common sense | not built |
