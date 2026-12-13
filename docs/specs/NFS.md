@@ -144,7 +144,7 @@ The answers go into the documentation; every number has a script and a result fi
 
 | | |
 | --- | --- |
-| Requirements | [UR-48](UR.md#ur-48-the-answers-go-into-the-documentation-commit-and-push), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
+| Requirements | [UR-49](UR.md#ur-49-the-answers-go-into-the-documentation-commit-and-push), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
 | Criterion | Tests pass; links resolve; a rerun gives the same numbers. |
 | Measured | 40 Python tests and 85 Node tests; reruns of E1, E4 and E5 give the same numbers. |
 | Design | [DS08](DS/DS08-plan.md) Plan |
@@ -177,7 +177,7 @@ Everything that solves comes from the solving knowledge in the model and from to
 
 | | |
 | --- | --- |
-| Requirements | [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) |
+| Requirements | [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment) |
 | Criterion | The core names no wire type of the reader and registers no tool; the encoder of the model takes its key names from the data. |
-| Measured | The first holds and is enforced (`tests/test_architecture.py`). The second does not yet: the encoder of the baseline model M0 names keys of the syntax schema and relations between numbers; a schema-agnostic encoder is the first part of experiment D10. |
-| Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS05](DS/DS05-model.md) The model |
+| Measured | The first holds and is enforced (`tests/test_architecture.py`). The second does not yet in the default model: the encoder of M0 names keys of the syntax schema. A generic encoder exists as an experiment (E7, wires as VSA points) and solves 98.5% to 100% of unseen problems of trained kinds against 99.5% to 99.8% for M0. |
+| Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS05](DS/DS05-model.md) The model, [DS31](DS/DS31-vsa-points.md) VSA points |

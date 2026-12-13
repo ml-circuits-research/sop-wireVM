@@ -57,7 +57,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md) |
+| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md) |
 
 ## UR-06 A minimal set of TWires, and the set is extensible
 
@@ -457,7 +457,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md) |
+| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md) |
 
 ## UR-46 All the processing code stays in tools; nothing hardcoded
 
@@ -467,7 +467,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-23](FS.md#fs-23-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md) |
+| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-24](FS.md#fs-24-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md) |
 
 ## UR-47 Everything coherent
 
@@ -479,7 +479,17 @@ named under each item.
 | --- | --- |
 | [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
 
-## UR-48 The answers go into the documentation; commit and push
+## UR-48 Everything as the prediction of the next VSA point, as the first experiment
+
+> "Our wires and even our circuits can easily be translated into VSA points. We could simplify the whole system and do everything as the prediction of the next VSA point. The syntactic analysis helps us. We generate tool-call plans with LLMs; the plans are then turned into VSA points. Do we have any chance to learn how this passage is made, that is next wire or next circuit plan and that is all, so as to simplify the architecture? We should perhaps try this as the first experiment; the other architecture seems to me to have become rather complex."
+
+*Follow-up, 2026-12-13 and 2026-12-14.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md) |
+
+## UR-49 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 
