@@ -39,8 +39,11 @@ agreement features from the lexicon). What is missing is not information but a p
 
 ## 3. Why explicit steps, not ties the model absorbs
 
-The present model can absorb a tie: its features follow references from a candidate wire, and it could learn
-that a quantity after "she" belongs with the last woman named. Three reasons to make the tie a step instead:
+A model can absorb a tie: its features follow references from a candidate wire, and it could learn that a
+quantity after "she" belongs with the last woman named. The present model M0 does not: its features leave out
+whose number a quantity is, and a question about a named person's number, with two people in the text, was
+solved 0% (*measured*, [Teaching a TWire](29-teaching-a-twire.md#two-findings-that-changed-the-specs)). Three
+reasons to make the tie a step, rather than widen the features:
 
 | | Absorbed by the model | An explicit step (`tw.refer`) |
 | --- | --- | --- |

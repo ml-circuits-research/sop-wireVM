@@ -1,0 +1,6 @@
+# tw.max (wirevm/plugins/maximum.py): the larger of two numbers.
+@tw.max core.type of=tw.max extends=tw.call closed=true
+@tw.max.a core.slot of=tw.max key=a kind=ref required=true
+@tw.max.b core.slot of=tw.max key=b kind=ref required=true
+@tw.max.a.accepts tw.param twire="tw.max" key="a" position=1 accepts=num
+@tw.max.b.accepts tw.param twire="tw.max" key="b" position=2 accepts=num

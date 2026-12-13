@@ -47,7 +47,9 @@ sopworld behind one instruction ([Engines](09-engines.md)).
 
 ## Adding a TWire
 
-Its contract in a schema, and one call to `register` in a module of your own. Nothing in the core changes.
+Its contract in a schema, and one call to `register` in a module of your own. Nothing in the core changes. Teaching the
+model to use it (data, fine-tuning, evaluation, benchmark examples) is a procedure with commands:
+[Teaching a TWire](29-teaching-a-twire.md).
 
 ```sop
 @tw.pct core.type of=tw.pct extends=tw.call closed=true

@@ -51,9 +51,9 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 | Question | Why it is open | Settled by |
 | --- | --- | --- |
 | Do brainVSS's circuits of real problems carry enough structure for the model? | The models were not available here; nothing on real readings was measured | G1, G3 |
-| Does a learned model (M1) beat the hand-made features, and compose better? | Not built | E5 in the [plan](08-plan.md) |
+| Does a learned model (M1) beat the hand-made features, and compose better? | Not built | M1 against M0 in the [plan](08-plan.md) |
 | Does retrieval find the needed wire in a real KB? | Only string stages on a tiny lexicon were measured | G4 |
-| Does refinement carry beyond exhaustive search? | Measured only in the answer-only setting | E6 |
+| Does refinement carry beyond exhaustive search? | Measured only in the answer-only setting | Refinement in the [plan](08-plan.md) |
 | Does syntactic structure help the learned choice on real text? On the micro-world it adds 0.3 to 1 point over flat words (E1d) | The micro-world's cues are single words | G3 with structured and flat circuits side by side |
 | Can reading rules cover real sentences for an engine? | One sentence shape was shown | a wider reading rule set on real circuits, after G1 |
 | Which check makes arithmetic answers verifiable? | The present checks catch nonsense only | units through multiplication, a second derivation, stated constraints ([Thinking](10-thinking.md#what-follows)) |
@@ -101,7 +101,7 @@ which part to change if it fails. They are ordered: a later gate means nothing i
 | Run | Train M0 on the traces of G2 (training split); the model alone solves held-out problems on the machine |
 | Measures | Problems solved; the same for a baseline that replays the most frequent trace shape; answered and right-among-answered with abstention |
 | Proposed threshold | Micro-world with **real reader circuits**: at least 90% (reference circuits give 99.8%). GSM8K problems of one or two operations: clearly above the trace-shape baseline, and right-among-answered at least 80% at some abstention level |
-| If it fails | On the micro-world: the reader's structure does not carry the signal; change the state the model sees (add semantic-goal wires, add word vectors) before anything else. On GSM8K only: the class is too wide for M0; move to M1 and M2, or narrow the class. |
+| If it fails | On the micro-world: the reader's structure does not carry the signal; change the state the model sees (add meaning wires as in [Meaning in memory](28-meaning.md), add word vectors) before anything else. On GSM8K only: the class is too wide for M0; move to M1 and M2, or narrow the class. |
 
 ### G4. Before the KB grows: recall at k
 

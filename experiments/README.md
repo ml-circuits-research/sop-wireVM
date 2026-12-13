@@ -307,6 +307,29 @@ mistakes.
 **What it does not show.** A strong check for arithmetic. The checks here catch nonsense, not a plausible
 wrong computation.
 
+## E6. Teaching a new TWire
+
+`python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json` (and
+`max.sop`), about two minutes each on one core. The whole account: [Teaching a TWire](../docs/vision/29-teaching-a-twire.md).
+
+Two TWires the machine did not have, remainder (`tw.rem`) and maximum (`tw.max`), each taught from a plugin and
+a spec of templates (`schemas/teach/`): problems generated with twins and contrast problems, traces found by the
+existing search and verified by replay, 20 data gates, the base model fine-tuned with replay of old examples.
+
+| | tw.rem | tw.max |
+| --- | ---: | ---: |
+| Held-out numbers and held-out words, needs the TWire, after fine-tuning | 100% | 100% |
+| The same at 20 new problems (two seeds) | 93% to 94% | 100% |
+| Contrast problems solved (the TWire must not be used) | 100% | 100% |
+| Without contrast problems in training: contrast solved | 0% to 13% | 0% to 6% |
+| Old families, before → after, with replay | 99.8 → 99.8 | 99.8 → 99.8 |
+| Old families without replay, at 500 new problems | 92.5%, 93.5% | 98.0%, 94.5% |
+| A wording never trained on, needs the TWire | 74.4% | 0% |
+
+The first spec of each is kept with its report (`rem-v1-confounded`, `max-v1-stopped`): in one, divisibility
+alone separated the problems that need the TWire from the contrasts, and a probe showed it; in the other, a
+contrast the model cannot learn stopped the run at an evaluation gate.
+
 ## G1 script, with the stand-in reader
 
 `g1_reader/coverage.py`, result `g1_reader/results-flat-reader-gsm8k-train.json`.
@@ -329,7 +352,7 @@ it. This is what the gate is for.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 24 tests pass, 3 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 27 pass |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 32 tests pass, 3 skipped (the model file is saved and loaded with the same answers); with `SOPWORLD_ROOT=<soplang-words-lib>` all 35 pass |
 | `node tools/check-toy-circuits.mjs <soplang-nlu> cases.json` | 3,000 of 3,000 arithmetic and 600 of 600 family-relation circuits valid (soplang-nlu at cebe683) |
 | `node tools/check-schemas.mjs <soplang-words-lib> schemas/wirevm.sop schemas/proposed/narrative.sop -- schemas/proposed/narrative-example.sop` | the proposed narrative contracts load, and an example run with events, order, a summary point, a composed document and its text is accepted |
 | the same with `decomposition.sop` and `decomposition-example.sop` | the proposed decomposition contracts load; a goal split into two checked subgoals is accepted |

@@ -40,9 +40,13 @@ the work they imply becomes **wrapping**, not writing.
 
 ## What a first iteration would be
 
-1. Unblock 1 and 2 (relative imports or the machine with the models; the KB adapter).
-2. G1 on 500 GSM8K questions with brainVSS; G2 with steps; G3 with M0, then M1.
-3. The KB: knowledge worlds by vocabulary, the imported numbers plus a percent wire; G4 on the problems that
-   need a constant.
-4. `tw.plan` over `std.plan` and the nestable machine; the long-problem experiment of
-   [Decomposition](24-decomposition.md#6-what-to-do-first).
+Two tracks, because the first blocker is in another repository:
+
+1. **Here, now, on a CPU** (no reader, no GPU): the experiments D1 to D7 of
+   [the plan](08-plan.md#decide-first-experiments-that-choose-between-alternatives): how a new TWire is taught,
+   ties as steps, decomposition with checks, the child's context, the menu in stages, the reasoning tools behind
+   a generic plugin, the library's planner behind `tw.plan`.
+2. **In soplang-nlu**: its readers runnable outside one machine. Then G1 on 500 GSM8K questions, G2 with
+   steps, G3 with M0.
+3. **The KB**: the adapter over the RDF compact store; knowledge worlds by vocabulary, the imported numbers
+   plus a percent wire; G4 on the problems that need a constant.
