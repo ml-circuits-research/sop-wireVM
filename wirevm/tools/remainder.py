@@ -1,4 +1,4 @@
-"""tw.rem: what is left over when a is split into groups of b (a mod b). Contract: schemas/plugins/rem.sop.
+"""tw.rem: what is left over when a is split into groups of b (a mod b). Contract: schemas/tools/rem.sop.
 
   @t1 tw.rem a=$q1 b=$q2      24 apples, 5 to a box  ->  @r1 vm.num value=4 by=$t1
 
@@ -15,7 +15,7 @@ import os
 from .. import schema
 from ..twires import P, register
 
-schema.add_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'schemas', 'plugins', 'rem.sop'))
+schema.add_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'schemas', 'tools', 'rem.sop'))
 
 
 def whole(v):

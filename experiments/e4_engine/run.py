@@ -29,7 +29,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(HERE, '..', 'e1_toy'))
 import run as R                                                    # noqa: E402
 from wirevm import search, think, toy                              # noqa: E402
-from wirevm.plugins.engine import SopworldEngine, register_engine  # noqa: E402
+from wirevm.tools.engine import SopworldEngine, register_engine  # noqa: E402
 from wirevm.policy import Featurizer, Policy                       # noqa: E402
 
 

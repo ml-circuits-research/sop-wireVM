@@ -45,24 +45,11 @@
 @teach.template.vary core.slot of=teach.template key=vary kind=string
 @teach.template.flip core.slot of=teach.template key=flip kind=string
 
-# A sentence of a template, in order; the last one is the question. text: the words, with slots. The rest is
-# its circuit in the syntax schema of soplang-nlu, as wirevm/toy.py writes it: one clause (verb, form,
-# before = a modifier in front, auxiliary, modifier) and nominal phrases for subject, complement and complement2
-# (the last word is the head, the words before it are dependents). rel="into: {y} {boxes}": a relation from the
-# clause to a nominal, marker before the colon ("_" for none); crel: the same from the complement.
+# A sentence of a template: its text, with {slots} for words and numbers. Text only: the circuit of a problem
+# is what soplang-nlu reads from the text.
 @teach.sentence core.type of=teach.sentence closed=true
 @teach.sentence.of core.slot of=teach.sentence key=of kind=ref to=teach.template required=true
 @teach.sentence.text core.slot of=teach.sentence key=text kind=string required=true
-@teach.sentence.verb core.slot of=teach.sentence key=verb kind=string required=true
-@teach.sentence.form core.slot of=teach.sentence key=form enum=declarative enum=interrogative
-@teach.sentence.before core.slot of=teach.sentence key=before kind=string
-@teach.sentence.auxiliary core.slot of=teach.sentence key=auxiliary kind=string
-@teach.sentence.subject core.slot of=teach.sentence key=subject kind=string
-@teach.sentence.complement core.slot of=teach.sentence key=complement kind=string
-@teach.sentence.complement2 core.slot of=teach.sentence key=complement2 kind=string
-@teach.sentence.modifier core.slot of=teach.sentence key=modifier kind=string
-@teach.sentence.rel core.slot of=teach.sentence key=rel kind=string many=true
-@teach.sentence.crel core.slot of=teach.sentence key=crel kind=string many=true
 
 # A seed: one problem written out by hand (text), the words and numbers that fill its template, and its answer
 # worked out by hand. The template must render exactly this text, the formula must give this answer, and the

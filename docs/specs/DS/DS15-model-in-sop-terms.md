@@ -63,7 +63,7 @@ calls = [
   ('tw.halt', {'answer': 'q1'}),
   …
   ('tw.kb-find', {'about': 'w10'}),
-]                                   # 29 entries at step 1 of the Eva problem
+]                                   # 30 entries at step 1 of the Eva problem
 ```
 
 **The ids are decided here, by enumeration, before the model is involved.** Every entry is a call the machine
@@ -75,25 +75,23 @@ The model never sees an id. A number wire is described by the key–value pairs 
 references. The paths are fixed in code (`Featurizer.static` and `describe`). For `q2` of the Eva problem:
 
 ```sop
-@q2 vm.num value=3 of=$w5 unit="buttons"
-@w5 syntax.nominal dependent="3" head="buttons"
-@w4 syntax.clause modifier="There" verb="are" complement=$w5
-@w6 syntax.relation marker="in" from=$w4 to=$w7
-@w7 syntax.nominal dependent="each" head="shelf"
+@q2 vm.num value=3 of=$w6 unit="buttons"
+@w6 syntax.nominal dependent="3" head="buttons"
+@w5 syntax.clause form=declarative verb="are" subject=$w4 complement=$w6
+@w7 syntax.relation marker="in" from=$w6 to=$w8
+@w8 syntax.nominal dependent="each" head="shelf"
 ```
 
 | Path from `q2` | Reached key = value | Word |
 | --- | --- | --- |
 | the type is `vm.num` and it has `of=` | (a number of the text) | `k:q` |
-| `of` → w5, key `head` | `head="buttons"` | `u:buttons` |
-| a clause that refers to w5 under `complement` | key name `complement` | `role:c` |
+| `of` → w6, key `head` | `head="buttons"` | `u:buttons` |
+| a clause that refers to w6 under `complement` | key name `complement` | `role:c` |
 | that clause, key `verb` | `verb="are"` | `v:are` |
-| that clause, key `modifier` | `modifier="There"` | `cm:there` |
-| a relation whose `from` is that clause, key `marker` | `marker="in"` | `cr:in` |
-| that relation's `to` → w7, key `head` | `head="shelf"` | `ct:shelf` |
-| w7, key `dependent` (words only, not digits) | `dependent="each"` | `ctd:each` |
+| a relation whose `from` is w6, key `marker` | `marker="in"` | `mo:in` |
+| that relation's `to` → w8, key `head` | `head="shelf"` | `th:shelf` |
 
-So the description of `q2` is the list `[u:buttons, v:are, role:c, cm:there, cr:in, ct:shelf, ctd:each, k:q]`,
+So the description of `q2` is the list `[u:buttons, v:are, role:c, mo:in, th:shelf, k:q]`,
 at most 14 words. The prefix records the path and the key; the value is the string after it. What is used and
 what is not:
 
@@ -112,7 +110,7 @@ gives `by:tw.mul`, and the call's own references `a=`, `b=` lead to the units of
 CTXT** keeps the description of its earlier sentence, plus `k:ctx`.
 
 The question gets its own description in the same way: the interrogative clause, its keys and the nominal it
-asks about: `[qv:have, qm:left, qh:buttons]`.
+asks about: `[qv:have, qh:buttons]`.
 
 ## 4. Step C: describe each candidate call by facts
 
@@ -122,7 +120,7 @@ fact is tied to the TWire's name and to the position:
 | Fact | Example for `tw.mul a=$q1 b=$q2` |
 | --- | --- |
 | each word of `a`'s description, as "parameter a" | `tw.mul` · a · `u:shelves` |
-| each word of `b`'s description, as "parameter b" | `tw.mul` · b · `ctd:each` |
+| each word of `b`'s description, as "parameter b" | `tw.mul` · b · `th:shelf` |
 | each word of the question | `tw.mul` · question · `qh:buttons` |
 | do a and b count the same thing | `tw.mul` · same unit · no |
 | is a's value larger, does b divide a evenly | `tw.mul` · a > b · no |
@@ -131,7 +129,7 @@ fact is tied to the TWire's name and to the position:
 | pairs: verb of a with verb of b, unit of a with unit of b, the question with each verb | `tw.mul` · verbs · `has`, `are` |
 | the step number | `tw.mul` · step · 0 |
 
-At most 51 facts per candidate here.
+At most 48 facts per candidate here.
 
 ## 5. Step D: each fact becomes an integer
 
@@ -175,7 +173,7 @@ the wrong kind.
 A training example is `(M, the row of the call the trace took)`. Fitting changes `w` so that this row gets the
 highest sum: the indices in that row rise, the indices in rows the model wrongly preferred fall
 ([details](DS12-training.md#stage-3-fitting-the-machine-learning)). After training, a weight belongs to a fact,
-for example "`tw.mul`, and parameter b has `ctd:each` on its path".
+for example "`tw.mul`, and parameter b has `th:shelf` on its path".
 
 ## 9. How large the model is, and what fits in it
 
@@ -185,16 +183,16 @@ unseen problems):
 
 | Places | Places in use after training | Unseen problems solved |
 | ---: | ---: | ---: |
-| 256 | 256 | 83.0% |
-| 1,024 | 1,024 | 100.0% |
-| 4,096 | 3,337 | 99.8% |
-| 16,384 | 5,584 | 100.0% |
-| 65,536 | 6,288 | 100.0% |
-| 262,144 (the default) | 6,599 | 100.0% |
-| 4,194,304 | 6,654 | 99.8% |
+| 256 | 256 | 77.8% |
+| 1,024 | 1,023 | 99.2% |
+| 4,096 | 3,352 | 99.5% |
+| 16,384 | 5,615 | 99.8% |
+| 65,536 | 6,518 | 99.8% |
+| 262,144 (the default) | 6,741 | 99.8% |
+| 4,194,304 | 6,794 | 99.8% |
 
-About 6,650 distinct facts occur in this micro-world. With fewer places, several facts share one weight; down
-to about a thousand places that did not matter here, because the problems are few and regular. The default
+About 6,800 distinct facts occur in this micro-world. With fewer places, several facts share one weight; down
+to about a thousand places that cost little here (99.2%), because the problems are few and regular. The default
 costs 2 MB of memory and 74 KB on disk; it is far from any limit.
 
 **What limits the model is not its size but its form.** A score is a sum of one weight per fact. So the model

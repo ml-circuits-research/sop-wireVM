@@ -2,18 +2,18 @@
   "spec": "schemas/teach/max.sop",
   "seed": 1,
   "seconds": {
-    "generate": 0.5,
-    "discover": 1.9,
-    "check": 1.1,
-    "base": 2.3,
-    "finetune": 4.3,
-    "evaluate": 5.4,
-    "curve": 109.3,
-    "bench_add": 0.0,
-    "total": 124.8
+    "generate": 31.5,
+    "discover": 2.8,
+    "check": 1.4,
+    "base": 0.0,
+    "finetune": 4.7,
+    "evaluate": 6.4,
+    "curve": 169.0,
+    "bench_add": 0.1,
+    "total": 215.8
   },
   "twire": "tw.max",
-  "spec_sha256": "3405204fc39179cc3250cd76aff70ef3cdba0e7394c60ff2d328e54f9570a153",
+  "spec_sha256": "15099be44b41ed648795cb536c908e56aad01df60b4f8627fb6f7217734c32be",
   "generated": {
     "train": 600,
     "test_numbers": 150,
@@ -83,11 +83,11 @@
       "if_it_fails": "write at least three seeds by hand"
     },
     {
-      "gate": "circuit_in_text",
+      "gate": "read_by_soplang_nlu",
       "value": 1.0,
-      "needs": "== 1.0",
+      "needs": ">= 0.95",
       "pass": true,
-      "if_it_fails": "a sentence's circuit holds a word its text does not: fix the sentence wire"
+      "if_it_fails": "soplang-nlu gives no valid circuit for many texts: reword the sentences it cannot read (report: discover, dropped_by_template)"
     },
     {
       "gate": "duplicate_texts",
@@ -235,13 +235,13 @@
     "before": {
       "test_numbers": {
         "use": 0.0,
-        "contrast": 78.1,
+        "contrast": 74.0,
         "use_called": 0.0,
         "contrast_called": 0.0
       },
       "test_words": {
         "use": 0.0,
-        "contrast": 55.0,
+        "contrast": 46.7,
         "use_called": 0.0,
         "contrast_called": 0.0
       },
@@ -257,7 +257,7 @@
         "use_called": 0.0,
         "contrast_called": 0.0
       },
-      "old_families": 99.8,
+      "old_families": 98.2,
       "old_families_called": 0.0
     },
     "after": {
@@ -308,7 +308,7 @@
           "max.second": 100.0
         }
       },
-      "old_families": 99.8,
+      "old_families": 99.5,
       "old_families_called": 0.0
     },
     "gates": [
@@ -356,7 +356,7 @@
       },
       {
         "gate": "old_families_lost_points",
-        "value": 0.0,
+        "value": -1.3,
         "needs": "<= 2.0",
         "pass": true,
         "if_it_fails": "old skills were lost: fine-tune with replay (--replay 1) or more of it"
@@ -378,13 +378,13 @@
         "base_model": {
           "test_numbers": {
             "use": 0.0,
-            "contrast": 78.1,
+            "contrast": 74.0,
             "use_called": 0.0,
             "contrast_called": 0.0
           },
           "test_words": {
             "use": 0.0,
-            "contrast": 55.0,
+            "contrast": 46.7,
             "use_called": 0.0,
             "contrast_called": 0.0
           },
@@ -400,7 +400,7 @@
             "use_called": 0.0,
             "contrast_called": 0.0
           },
-          "old_families": 99.8,
+          "old_families": 98.2,
           "old_families_called": 0.0
         },
         "full": {
@@ -418,18 +418,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 22.2,
-              "contrast": 100.0,
-              "use_called": 25.6,
-              "contrast_called": 0.0
+              "use": 92.2,
+              "contrast": 93.3,
+              "use_called": 100.0,
+              "contrast_called": 6.7
             },
             "probe": {
               "use": 100.0,
-              "contrast": 7.7,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 12.8
+              "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 22
           },
@@ -447,18 +447,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 22.2,
+              "use": 68.9,
               "contrast": 100.0,
-              "use_called": 22.2,
+              "use_called": 70.0,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 15.4,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 17.9
+              "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 44
           },
@@ -476,16 +476,16 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 15.6,
+              "use": 14.4,
               "contrast": 100.0,
               "use_called": 15.6,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 2.6,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 10.3
+              "contrast_called": 0.0
             },
             "old_families": 99.5,
             "old_families_called": 0.0,
@@ -505,18 +505,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 0.0,
+              "use": 34.4,
               "contrast": 100.0,
-              "use_called": 0.0,
+              "use_called": 34.4,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 5.1,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 5.1
+              "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 221
           },
@@ -534,9 +534,9 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 0.0,
+              "use": 5.6,
               "contrast": 100.0,
-              "use_called": 0.0,
+              "use_called": 5.6,
               "contrast_called": 0.0
             },
             "probe": {
@@ -545,7 +545,7 @@
               "use_called": 100.0,
               "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 449
           },
@@ -563,9 +563,9 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 0.0,
+              "use": 13.3,
               "contrast": 100.0,
-              "use_called": 0.0,
+              "use_called": 13.3,
               "contrast_called": 0.0
             },
             "probe": {
@@ -574,7 +574,7 @@
               "use_called": 100.0,
               "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 1111
           }
@@ -594,27 +594,27 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 73.3,
+              "use": 70.0,
               "contrast": 100.0,
-              "use_called": 77.8,
+              "use_called": 75.6,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 98.4,
-              "contrast": 7.7,
+              "contrast": 2.6,
               "use_called": 100.0,
-              "contrast_called": 20.5
+              "contrast_called": 2.6
             },
-            "old_families": 97.0,
+            "old_families": 99.2,
             "old_families_called": 0.0,
             "steps": 22
           },
           "20": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 95.9,
+              "contrast": 100.0,
               "use_called": 100.0,
-              "contrast_called": 4.1
+              "contrast_called": 0.0
             },
             "test_words": {
               "use": 100.0,
@@ -623,18 +623,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 75.6,
+              "use": 84.4,
               "contrast": 90.0,
-              "use_called": 76.7,
+              "use_called": 85.6,
               "contrast_called": 10.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 23.1,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 46.2
+              "contrast_called": 0.0
             },
-            "old_families": 97.2,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 44
           },
@@ -652,19 +652,19 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 65.6,
+              "use": 96.7,
               "contrast": 100.0,
-              "use_called": 65.6,
+              "use_called": 96.7,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 15.4,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 23.1
+              "contrast_called": 0.0
             },
-            "old_families": 98.0,
-            "old_families_called": 0.2,
+            "old_families": 99.2,
+            "old_families_called": 0.0,
             "steps": 113
           },
           "100": {
@@ -681,16 +681,16 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 67.8,
-              "contrast": 100.0,
-              "use_called": 67.8,
-              "contrast_called": 0.0
+              "use": 100.0,
+              "contrast": 90.0,
+              "use_called": 100.0,
+              "contrast_called": 10.0
             },
             "probe": {
               "use": 100.0,
               "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 5.1
+              "contrast_called": 0.0
             },
             "old_families": 99.0,
             "old_families_called": 0.0,
@@ -710,18 +710,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 24.4,
+              "use": 76.7,
               "contrast": 100.0,
-              "use_called": 24.4,
+              "use_called": 76.7,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 5.1,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 10.3
+              "contrast_called": 0.0
             },
-            "old_families": 99.0,
+            "old_families": 99.2,
             "old_families_called": 0.0,
             "steps": 449
           },
@@ -739,9 +739,9 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 18.9,
+              "use": 52.2,
               "contrast": 100.0,
-              "use_called": 18.9,
+              "use_called": 52.2,
               "contrast_called": 0.0
             },
             "probe": {
@@ -750,7 +750,7 @@
               "use_called": 100.0,
               "contrast_called": 0.0
             },
-            "old_families": 98.0,
+            "old_families": 90.8,
             "old_families_called": 0.0,
             "steps": 1111
           }
@@ -761,19 +761,19 @@
               "use": 100.0,
               "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 95.9
+              "contrast_called": 97.3
             },
             "test_words": {
               "use": 100.0,
               "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 98.3
             },
             "test_wording": {
               "use": 100.0,
-              "contrast": 6.7,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 93.3
+              "contrast_called": 100.0
             },
             "probe": {
               "use": 100.0,
@@ -781,63 +781,63 @@
               "use_called": 100.0,
               "contrast_called": 100.0
             },
-            "old_families": 99.0,
-            "old_families_called": 0.0,
+            "old_families": 98.0,
+            "old_families_called": 0.2,
             "steps": 23
           },
           "20": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 30.1,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 46.6
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 40.0,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 41.7
             },
             "test_wording": {
               "use": 100.0,
-              "contrast": 85.0,
+              "contrast": 68.3,
               "use_called": 100.0,
-              "contrast_called": 15.0
+              "contrast_called": 31.7
             },
             "probe": {
               "use": 100.0,
-              "contrast": 33.3,
+              "contrast": 25.6,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 87.2
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 48
           },
           "50": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 41.1,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 31.5
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 1.7,
-              "use_called": 100.0,
-              "contrast_called": 98.3
-            },
-            "test_wording": {
-              "use": 100.0,
-              "contrast": 93.3,
+              "contrast": 70.0,
               "use_called": 100.0,
               "contrast_called": 6.7
             },
+            "test_wording": {
+              "use": 97.8,
+              "contrast": 83.3,
+              "use_called": 97.8,
+              "contrast_called": 16.7
+            },
             "probe": {
               "use": 100.0,
-              "contrast": 33.3,
+              "contrast": 12.8,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 48.7
             },
             "old_families": 99.8,
             "old_families_called": 0.0,
@@ -846,58 +846,58 @@
           "100": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 1.4,
+              "contrast": 57.5,
               "use_called": 100.0,
-              "contrast_called": 98.6
+              "contrast_called": 21.9
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 70.0,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 8.3
             },
             "test_wording": {
-              "use": 86.7,
-              "contrast": 100.0,
-              "use_called": 86.7,
-              "contrast_called": 0.0
+              "use": 65.6,
+              "contrast": 95.0,
+              "use_called": 65.6,
+              "contrast_called": 5.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 33.3,
+              "contrast": 23.1,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 30.8
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 241
           },
           "200": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 1.4,
+              "contrast": 54.8,
               "use_called": 100.0,
-              "contrast_called": 98.6
+              "contrast_called": 12.3
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 70.0,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 75.6,
+              "use": 54.4,
               "contrast": 100.0,
-              "use_called": 75.6,
+              "use_called": 54.4,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 33.3,
+              "contrast": 10.3,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 12.8
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 478
           }
@@ -929,7 +929,7 @@
             "use_called": 0.0,
             "contrast_called": 0.0
           },
-          "old_families": 99.8,
+          "old_families": 97.2,
           "old_families_called": 0.0
         },
         "full": {
@@ -947,18 +947,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 60.4,
+              "use": 40.7,
               "contrast": 100.0,
-              "use_called": 60.4,
+              "use_called": 41.8,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
               "contrast": 4.3,
               "use_called": 100.0,
-              "contrast_called": 15.2
+              "contrast_called": 4.3
             },
-            "old_families": 99.5,
+            "old_families": 97.8,
             "old_families_called": 0.0,
             "steps": 22
           },
@@ -976,18 +976,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 40.7,
+              "use": 70.3,
               "contrast": 100.0,
-              "use_called": 40.7,
+              "use_called": 70.3,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 17.4,
+              "contrast": 2.2,
               "use_called": 100.0,
-              "contrast_called": 19.6
+              "contrast_called": 2.2
             },
-            "old_families": 99.8,
+            "old_families": 99.2,
             "old_families_called": 0.0,
             "steps": 44
           },
@@ -1034,18 +1034,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 2.2,
+              "use": 14.3,
               "contrast": 100.0,
-              "use_called": 2.2,
+              "use_called": 14.3,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 4.3,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 4.3
+              "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 220
           },
@@ -1063,18 +1063,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 0.0,
+              "use": 11.0,
               "contrast": 100.0,
-              "use_called": 0.0,
+              "use_called": 11.0,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 2.2,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 2.2
+              "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.2,
             "old_families_called": 0.0,
             "steps": 439
           },
@@ -1092,9 +1092,9 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 0.0,
+              "use": 16.5,
               "contrast": 100.0,
-              "use_called": 0.0,
+              "use_called": 16.5,
               "contrast_called": 0.0
             },
             "probe": {
@@ -1103,7 +1103,7 @@
               "use_called": 100.0,
               "contrast_called": 0.0
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 1087
           }
@@ -1111,9 +1111,9 @@
         "no_replay": {
           "10": {
             "test_numbers": {
-              "use": 98.8,
+              "use": 100.0,
               "contrast": 100.0,
-              "use_called": 98.8,
+              "use_called": 100.0,
               "contrast_called": 0.0
             },
             "test_words": {
@@ -1123,16 +1123,16 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 83.5,
-              "contrast": 81.4,
-              "use_called": 91.2,
-              "contrast_called": 18.6
+              "use": 73.6,
+              "contrast": 96.6,
+              "use_called": 79.1,
+              "contrast_called": 3.4
             },
             "probe": {
-              "use": 94.4,
-              "contrast": 10.9,
-              "use_called": 94.4,
-              "contrast_called": 28.3
+              "use": 100.0,
+              "contrast": 4.3,
+              "use_called": 100.0,
+              "contrast_called": 8.7
             },
             "old_families": 98.8,
             "old_families_called": 0.0,
@@ -1152,19 +1152,19 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 92.3,
-              "contrast": 86.4,
-              "use_called": 92.3,
-              "contrast_called": 13.6
+              "use": 98.9,
+              "contrast": 52.5,
+              "use_called": 100.0,
+              "contrast_called": 47.5
             },
             "probe": {
               "use": 100.0,
-              "contrast": 37.0,
+              "contrast": 13.0,
               "use_called": 100.0,
-              "contrast_called": 71.7
+              "contrast_called": 15.2
             },
-            "old_families": 99.2,
-            "old_families_called": 0.0,
+            "old_families": 96.5,
+            "old_families_called": 2.5,
             "steps": 44
           },
           "50": {
@@ -1181,19 +1181,19 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 53.8,
+              "use": 80.2,
               "contrast": 100.0,
-              "use_called": 53.8,
+              "use_called": 80.2,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 13.0,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 15.2
+              "contrast_called": 0.0
             },
-            "old_families": 97.5,
-            "old_families_called": 0.0,
+            "old_families": 96.8,
+            "old_families_called": 1.0,
             "steps": 109
           },
           "100": {
@@ -1210,9 +1210,9 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 9.9,
+              "use": 33.0,
               "contrast": 100.0,
-              "use_called": 9.9,
+              "use_called": 33.0,
               "contrast_called": 0.0
             },
             "probe": {
@@ -1221,7 +1221,7 @@
               "use_called": 100.0,
               "contrast_called": 0.0
             },
-            "old_families": 98.2,
+            "old_families": 98.5,
             "old_families_called": 0.0,
             "steps": 220
           },
@@ -1239,18 +1239,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 19.8,
+              "use": 54.9,
               "contrast": 100.0,
-              "use_called": 19.8,
+              "use_called": 54.9,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
               "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 10.9
+              "contrast_called": 0.0
             },
-            "old_families": 98.8,
+            "old_families": 95.5,
             "old_families_called": 0.0,
             "steps": 439
           },
@@ -1268,18 +1268,18 @@
               "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 18.7,
+              "use": 56.0,
               "contrast": 100.0,
-              "use_called": 18.7,
+              "use_called": 56.0,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 4.3,
+              "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 6.5
+              "contrast_called": 0.0
             },
-            "old_families": 94.5,
+            "old_families": 91.2,
             "old_families_called": 0.0,
             "steps": 1087
           }
@@ -1288,21 +1288,21 @@
           "10": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 6.1,
+              "contrast": 18.2,
               "use_called": 100.0,
-              "contrast_called": 93.9
+              "contrast_called": 68.2
             },
             "test_words": {
               "use": 100.0,
               "contrast": 0.0,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 84.8
             },
             "test_wording": {
-              "use": 100.0,
-              "contrast": 61.0,
-              "use_called": 100.0,
-              "contrast_called": 39.0
+              "use": 98.9,
+              "contrast": 52.5,
+              "use_called": 98.9,
+              "contrast_called": 47.5
             },
             "probe": {
               "use": 100.0,
@@ -1310,123 +1310,123 @@
               "use_called": 100.0,
               "contrast_called": 100.0
             },
-            "old_families": 99.8,
+            "old_families": 99.0,
             "old_families_called": 0.0,
             "steps": 23
           },
           "20": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 19.7,
               "use_called": 100.0,
-              "contrast_called": 83.3
+              "contrast_called": 36.4
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 18.2,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 9.1
             },
             "test_wording": {
               "use": 100.0,
-              "contrast": 33.9,
+              "contrast": 50.8,
               "use_called": 100.0,
-              "contrast_called": 66.1
+              "contrast_called": 49.2
             },
             "probe": {
               "use": 100.0,
-              "contrast": 50.0,
+              "contrast": 39.1,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 78.3
             },
-            "old_families": 100.0,
+            "old_families": 99.0,
             "old_families_called": 0.0,
             "steps": 47
           },
           "50": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 51.5,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 34.8
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 43.9,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 15.2
             },
             "test_wording": {
-              "use": 98.9,
-              "contrast": 79.7,
-              "use_called": 98.9,
-              "contrast_called": 20.3
+              "use": 94.5,
+              "contrast": 69.5,
+              "use_called": 94.5,
+              "contrast_called": 30.5
             },
             "probe": {
               "use": 100.0,
-              "contrast": 50.0,
+              "contrast": 47.8,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 58.7
             },
-            "old_families": 100.0,
+            "old_families": 99.8,
             "old_families_called": 0.0,
             "steps": 116
           },
           "100": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 40.9,
               "use_called": 100.0,
-              "contrast_called": 93.9
+              "contrast_called": 24.2
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 48.5,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 6.1
             },
             "test_wording": {
-              "use": 84.6,
-              "contrast": 100.0,
-              "use_called": 84.6,
-              "contrast_called": 0.0
+              "use": 85.7,
+              "contrast": 96.6,
+              "use_called": 85.7,
+              "contrast_called": 3.4
             },
             "probe": {
               "use": 100.0,
-              "contrast": 50.0,
+              "contrast": 30.4,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 43.5
             },
-            "old_families": 99.8,
+            "old_families": 99.5,
             "old_families_called": 0.0,
             "steps": 234
           },
           "200": {
             "test_numbers": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 66.7,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 12.1
             },
             "test_words": {
               "use": 100.0,
-              "contrast": 0.0,
+              "contrast": 60.6,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 0.0
             },
             "test_wording": {
-              "use": 52.7,
+              "use": 49.5,
               "contrast": 100.0,
-              "use_called": 52.7,
+              "use_called": 49.5,
               "contrast_called": 0.0
             },
             "probe": {
               "use": 100.0,
-              "contrast": 50.0,
+              "contrast": 26.1,
               "use_called": 100.0,
-              "contrast_called": 100.0
+              "contrast_called": 30.4
             },
-            "old_families": 99.8,
+            "old_families": 99.2,
             "old_families_called": 0.0,
             "steps": 462
           }

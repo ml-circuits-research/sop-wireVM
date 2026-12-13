@@ -11,7 +11,7 @@
 
 This page: what goes in when the trained system solves a new problem, how the model is asked at every step,
 what the model decides and what it does not, and what comes out. The listing is output of
-`python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/vm.py` and `wirevm/policy.py`.
+`python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/vm.py`, `wirevm/policy.py` and the tools in `wirevm/tools/`.
 
 ## In one paragraph
 
@@ -27,7 +27,7 @@ reads no text, writes no text, computes no number, and cannot name a call the ma
 | The text of the problem | the user |
 | Its circuit | soplang-nlu's reader, as for training |
 | The model file | `Policy.load('model.npz')` |
-| The registered TWires | `wirevm/twires.py` and the plugins that are loaded; must include those named in the model file's settings |
+| The registered TWires | `wirevm/twires.py` and the tool modules that are loaded; must include those named in the model file's settings |
 | A KB, a session context | optional; what `tw.kb-find`, `tw.ctx-find` and engines read |
 
 No answer, no steps, no twin: those are training inputs only.
@@ -58,9 +58,9 @@ What happened, step by step:
 
 | Step | Candidates | Best three (score, probability) | Executed |
 | ---: | ---: | --- | --- |
-| 1 | 30 | `tw.mul a=$q1 b=$q2` 8.82, 99.4% · `tw.mul a=$q1 b=$q3` 2.68, 0.2% · `tw.kb-find about=$w10` 1.09, 0.0% | `@r1 vm.num value=104 by=$t1` |
-| 2 | 49 | `tw.sub a=$r1 b=$q3` 12.41, 99.6% · `tw.mul a=$q2 b=$r1` 6.64, 0.3% · `tw.halt answer=$r1` 3.93, 0.0% | `@r2 vm.num value=48 by=$t2` |
-| 3 | 74 | `tw.halt answer=$r2` 16.92, 99.9% · `tw.sub a=$r1 b=$r2` 9.09 · `tw.add a=$r1 b=$r2` 7.29 | the run ends; answer 48 |
+| 1 | 31 | `tw.mul a=$q1 b=$q2` 8.76, 99.2% · `tw.mul a=$q1 b=$q3` 3.09, 0.3% · `tw.sub a=$q1 b=$q3` 1.36, 0.1% | `@r1 vm.num value=104 by=$t1` |
+| 2 | 50 | `tw.sub a=$r1 b=$q3` 11.46, 99.5% · `tw.mul a=$q2 b=$r1` 5.85, 0.4% · `tw.mul a=$q3 b=$r1` 3.69, 0.0% | `@r2 vm.num value=48 by=$t2` |
+| 3 | 75 | `tw.halt answer=$r2` 15.99, 99.9% · `tw.add a=$r1 b=$r2` 8.43 · `tw.sub a=$r1 b=$r2` 8.11 | the run ends; answer 48 |
 
 Two things to notice. The multiplication 8 × 13 = 104 is done by the code of `tw.mul`, not by the model; the
 model only chose it. And the list grows (30, 49, 74) because each result is a new wire that can be a parameter.
@@ -97,9 +97,9 @@ How a row of scores turns back into a call with wire ids, step by step:
 
 | Variant | What changes | Cost on the micro-world |
 | --- | --- | --- |
-| First choice (`Policy.solve`) | as above | about 2 ms per problem |
+| First choice (`Policy.solve`) | as above | about 3 ms per problem |
 | With abstention (`abstain_below=0.5`) | the run stops, with no answer, when the best call is not likely enough | the same |
-| Thinking (`think.think`) | the best few calls are tried on copies of the machine, finished runs are checked and vote ([Thinking](DS10-thinking.md)) | 3 to 11 ms per problem |
+| Thinking (`think.think`) | the best few calls are tried on copies of the machine, finished runs are checked and vote ([Thinking](DS10-thinking.md)) | 4 to 14 ms per problem |
 
 All three use the same model file and the same `featurize`; only the loop around them differs.
 

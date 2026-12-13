@@ -61,7 +61,7 @@ def find_calls(vm, expected, names, max_depth=2, from_question=True):
                 asked = {c.get(key) for c in machine.trace if c.type == name}
                 wires = list(machine.wmem.values())
                 for w in (reversed(wires) if from_question else wires):
-                    if w.type != 'syntax.nominal' or w.id in asked:
+                    if w.id in asked or not TWIRES[name].accepts(machine, TWIRES[name].params[0][1], w.id):
                         continue
                     fork = machine.fork()
                     try:
@@ -84,8 +84,9 @@ def leaves_of(vm, rng):
         out.append((w.id, vm.value(w.id), fp, None))
         have.add(w.id)
     if vm.kb is not None:
+        lookup = TWIRES['tw.kb-find']
         for w in list(vm.wmem.values()):
-            if w.type != 'syntax.nominal':
+            if not lookup.accepts(vm, lookup.params[0][1], w.id):      # the wires a lookup may be asked about
                 continue
             for found in vm.kb.find(vm.words_of(w.id), vm.k):
                 try:

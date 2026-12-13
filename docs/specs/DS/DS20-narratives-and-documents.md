@@ -1,11 +1,5 @@
 [Specifications](../README.md) › DS20 Narratives and documents
 
-> **Revision, 2026-12-13.** Much of this proposal already exists in the project family: document genres and
-> their parts (`k.genres`, `w.document`), story elements (`k.story`), and composition, summarisation and
-> realisation of text from knowledge in the SOP Lang library (`std.compose`, `summarize`, `realise`, after
-> Reiter and Dale). The work here becomes engine TWires around them; the contracts below remain the machine-side
-> view. See [What blocks an iteration](DS26-blockers.md#a-correction-reuse-do-not-rebuild).
-
 # Proposal: stories, symbolic summaries, composition and text output
 
 > **DS20.** Proposed; the contracts are accepted by the SOP Lang engine.
@@ -26,6 +20,14 @@ an example run under them is accepted by sopworld (`schemas/proposed/narrative-e
 This page: the wires and TWires that would let the machine read a story as events in order, summarise it
 symbolically at several levels, compose a new text from content and instructions, and give text back.
 Related work to learn from: [Related work](DS21-related-work.md).
+
+**What is reused.** The SOP Lang library already composes, summarises and realises text from knowledge
+(`std.compose`, `summarize`, `realise`, after Reiter and Dale; every sentence cites its wire), and the knowledge
+worlds hold document genres with their parts (`k.genres`) and story elements (`k.story`). So `tw.summarize`,
+`tw.compose` and `tw.realize` are engine TWires over the library, in the pattern of `tw.deduce`; the kinds of a
+`doc.spec` are the genres of `k.genres`; an event is an `m.fact` wire of [Meaning in memory](DS28-meaning.md).
+What this design adds is the machine side: the document tree as wires in memory, the order of events, the
+contracts of the calls, and what is checked.
 
 ## Why these are needed
 
@@ -72,8 +74,8 @@ Its keys: `kind` (story, summary, report, answer), `audience`, `tone`, `person`,
 ## 3. Events and their order
 
 ```sop
-@e1 ev.event verb="sell" agent=$w2 object=$w3 source=$w1
-@e2 ev.event verb="buy" agent=$w5 object=$w6 source=$w4
+@e1 m.fact concept="sell" agent=$w2 theme=$w3 source=$w1
+@e2 m.fact concept="buy" agent=$w5 theme=$w6 source=$w4
 @o1 ev.before a=$e1 b=$e2 basis=marker marker="then"
 @tl ev.timeline of=$w2 event=$e1 event=$e2
 @h1 ev.holds fact=$k7 from=$e1 until=$e2
@@ -81,7 +83,7 @@ Its keys: `kind` (story, summary, report, answer), `audience`, `tone`, `person`,
 
 | Wire | Meaning |
 | --- | --- |
-| `ev.event` | something happened: a verb, its participants (references to nominals), the clause it was read from |
+| an event | something happened. **Not a type of this design:** an `m.fact` wire of [Meaning in memory](DS28-meaning.md) (concept, agent, theme, location, time, the clause it was read from) |
 | `ev.before` | one event starts before another, with the reason: `text-order`, `marker` ("then", "after"), `date`, `rule` |
 | `ev.holds` | a state (a fact wire) is true from one event until another |
 | `ev.timeline` | the events of one participant, in order (a key that repeats: `many=true`) |
@@ -93,7 +95,7 @@ he left, he had paid" puts paying first).
 
 | TWire | Parameters | Writes into WMem | Implementation, first version |
 | --- | --- | --- | --- |
-| `tw.events about=$part` | a sentence, paragraph or chapter | `ev.event` per clause, `ev.before` between them | reading rules in sopworld over syntax wires; text order by default, markers and dates override |
+| `tw.events about=$part` | a sentence, paragraph or chapter | an `m.fact` per clause (as `tw.fact` writes it), `ev.before` between them | reading rules in sopworld over syntax wires; text order by default, markers and dates override |
 | `tw.timeline of=$who` | a nominal | `ev.timeline` of that participant's events, ordered | a rule: events whose agent or object refers to the same entity, sorted by `ev.before` |
 | `tw.at event=$e` | an event | the facts that hold at it | event-calculus rules in sopworld over `ev.holds` |
 | `tw.summarize about=$part spec=$spec` | a document part, a spec | `sum.point` wires that extract or aggregate | see section 5 |
@@ -161,7 +163,7 @@ is a sequence of small, checkable decisions.
 
 | # | Step | Made by | Checked by |
 | --- | --- | --- | --- |
-| 1 | the request becomes a `doc.spec` (kind, audience, length, outline) | semantic-goal layer, or a form | the spec's schema |
+| 1 | the request becomes a `doc.spec` (kind, audience, length, outline) | meaning steps (`tw.ask`, [DS28](DS28-meaning.md)), or a form | the spec's schema |
 | 2 | material is gathered: facts, events, claims | `tw.kb-find`, `tw.ctx-find`, engines; the model chooses | provenance of every wire |
 | 3 | material is selected under the length | the learned choice, among scored candidates | length budget |
 | 4 | the outline: material grouped into sections | the spec's outline, or grouping by shared entities and topics (rules); the model chooses among groupings | every section has material; every chosen wire is placed once |

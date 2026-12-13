@@ -43,29 +43,23 @@
 @doc.spec.outline core.slot of=doc.spec key=outline kind=ref to=doc.node
 @doc.spec.language core.slot of=doc.spec key=language kind=string
 
-# ==== events and their order ==================================================================================
-@ev.event core.type of=ev.event closed=true
-@ev.event.verb core.slot of=ev.event key=verb kind=string required=true
-@ev.event.agent core.slot of=ev.event key=agent kind=ref
-@ev.event.object core.slot of=ev.event key=object kind=ref
-@ev.event.place core.slot of=ev.event key=place kind=ref
-@ev.event.negated core.slot of=ev.event key=negated kind=boolean
-@ev.event.source core.slot of=ev.event key=source kind=ref to=syntax.clause required=true
+# An event is a statement with roles: an m.fact wire of schemas/proposed/meaning.sop (concept, agent, theme,
+# location, time, polarity, source). This schema adds only what orders events and says what holds between them.
 # The basis says why the order is believed: the text order, a marker word, a date, a rule.
 @ev.before core.type of=ev.before closed=true
-@ev.before.a core.slot of=ev.before key=a kind=ref to=ev.event required=true
-@ev.before.b core.slot of=ev.before key=b kind=ref to=ev.event required=true
+@ev.before.a core.slot of=ev.before key=a kind=ref to=m.fact required=true
+@ev.before.b core.slot of=ev.before key=b kind=ref to=m.fact required=true
 @ev.before.basis core.slot of=ev.before key=basis enum=text-order enum=marker enum=date enum=rule required=true
 @ev.before.marker core.slot of=ev.before key=marker kind=string
 # A state that holds between two events (from may be absent: since the start; until absent: still holds).
 @ev.holds core.type of=ev.holds closed=true
 @ev.holds.fact core.slot of=ev.holds key=fact kind=ref required=true
-@ev.holds.from core.slot of=ev.holds key=from kind=ref to=ev.event
-@ev.holds.until core.slot of=ev.holds key=until kind=ref to=ev.event
+@ev.holds.from core.slot of=ev.holds key=from kind=ref to=m.fact
+@ev.holds.until core.slot of=ev.holds key=until kind=ref to=m.fact
 # The events of one participant, in order: a collection with ordered members.
 @ev.timeline core.type of=ev.timeline closed=true
 @ev.timeline.of core.slot of=ev.timeline key=of kind=ref required=true
-@ev.timeline.event core.slot of=ev.timeline key=event kind=ref to=ev.event many=true
+@ev.timeline.event core.slot of=ev.timeline key=event kind=ref to=m.fact many=true
 
 # ==== summaries ================================================================================================
 # A summary point says something about a part of a document and refers to what it rests on.

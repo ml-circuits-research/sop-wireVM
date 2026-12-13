@@ -1,6 +1,6 @@
 ---
 name: teach-twire
-description: Teach the wirevm machine a new TWire (a typed tool call) end to end - write the TWire as a plugin and a small teaching spec of templates, then generate problems, discover and verify traces, check data quality, fine-tune the existing model, evaluate it and add verified examples to the benchmark, all on CPU with no LLM. Use when asked to add a TWire, teach the model a new tool or operation, or make training data for one.
+description: Teach the wirevm machine a new TWire (a typed tool call) end to end - write the TWire as a tool module and a small teaching spec of templates, then generate problems, discover and verify traces, check data quality, fine-tune the existing model, evaluate it and add verified examples to the benchmark, all on CPU with no LLM. Use when asked to add a TWire, teach the model a new tool or operation, or make training data for one.
 ---
 
 # Teach the machine a new TWire
@@ -14,12 +14,12 @@ What the tooling can teach today: a TWire with two number parameters that comput
 offers such TWires on every pair of numbers; `Featurizer.add`). A TWire with other parameters (a nominal, a
 fact) needs work in `wirevm/policy.py` first; stop and say so.
 
-## 1. Write the TWire (plugin and contract)
+## 1. Write the TWire (tool module and contract)
 
-1. `schemas/plugins/<short>.sop`: the contract, copied from `schemas/plugins/rem.sop` with the name changed:
+1. `schemas/tools/<short>.sop`: the contract, copied from `schemas/tools/rem.sop` with the name changed:
    `core.type`, one `core.slot` and one `tw.param` wire per parameter (`accepts=num`). `tw.param` is a closed
    type: no other keys.
-2. `wirevm/plugins/<name>.py`, as `wirevm/plugins/remainder.py`:
+2. `wirevm/tools/<name>.py`, as `wirevm/tools/remainder.py`:
    - `schema.add_file(...)` on the contract, then `register('tw.<name>', None, pure=..., fp=..., tier=3)`.
    - `pure(a, b)`: the value, or `None` where it is undefined (refuse rather than return nonsense; the search
      tries every pair of numbers).
@@ -27,7 +27,7 @@ fact) needs work in `wirevm/policy.py` first; stop and say so.
      arguments (`uninterpreted` in remainder.py), sorted first if the operation is symmetric.
    - `commutative=True` only if `pure(a, b) == pure(b, a)` always. `solve` only if b is unique given a and
      the result.
-3. Check it loads: `python3 -c "from wirevm.twires import load_plugin, TWIRES; load_plugin('wirevm.plugins.<name>'); print(TWIRES['tw.<name>'].params)"`.
+3. Check it loads: `python3 -c "from wirevm.twires import load_tools, TWIRES; load_tools('wirevm.tools.<name>'); print(TWIRES['tw.<name>'].params)"`.
 
 ## 2. Write the teaching spec (`schemas/teach/<short>.sop`)
 
@@ -58,9 +58,10 @@ Rules that the gates will otherwise teach you the hard way:
 4. **Do not let one number property separate the roles.** If every use problem has a property no contrast
    has (rem: "b does not divide a"), the model learns the property, not the question. Let the property vary
    inside each role, and write a probe that holds it fixed.
-5. A sentence's circuit is its text: one clause with `verb`, `subject`, `complement` (a phrase: last word is
-   the head), `modifier`, `rel="marker: phrase"`, `crel` (a relation from the complement). Every word you put
-   in the circuit must be in the text (gate `circuit_in_text`). Numbers must be in a phrase (`{x} {things}`).
+5. A sentence is its text only (`text=`, with slots). Its circuit is what soplang-nlu reads from the text;
+   you write no clause, no nominal. Write plain sentences the reader can read, and put each number next to
+   the thing it counts (`{x} {things}`): the machine lifts numbers from nominals. Texts with no valid circuit
+   are dropped and counted (gate `read_by_soplang_nlu`, at least 95%).
 6. Questions the model cannot answer for reasons unrelated to the TWire do not belong in training. M0 sees no
    names (it cannot tell whose number a question asks for) and gives unseen words no weight. Put such
    templates under `split=probe` with a comment saying why.
@@ -68,7 +69,9 @@ Rules that the gates will otherwise teach you the hard way:
 ## 3. Run
 
 Use a work directory under `runs/` (ignored by git). The whole pipeline, with the learning curve on two seeds
-and the benchmark update, in about two minutes on one core:
+and the benchmark update, in about four minutes on one core. Texts are read by soplang-nlu the first time
+(`SOPLANG_NLU_ROOT` must name a checkout; Python needs spaCy and `en_core_web_sm` for the default reader) and
+kept under `runs/readings/`:
 
 ```sh
 python3 -m wirevm.teach run schemas/teach/<short>.sop --report experiments/e6_teach/results/<short>.json
@@ -116,8 +119,10 @@ If two fixes of the spec do not make a gate pass, stop and report the gate, its 
 ## 5. Finish
 
 1. All tests pass (`python3 -m unittest discover -s tests -p 'test_*.py'`); add the new TWire to
-   `tests/test_teach.py` in the same way as tw.max (a small `run_small` call), and to `forget_plugins`.
-2. Commit: the plugin, the contract, the spec, the report under `experiments/e6_teach/results/`, and
+   `tests/test_teach.py` in the same way as tw.max (a small `run_small` call), and to `forget_plugins`. The tests run on
+   readings kept in the repository: after adding yours, run `python3 -m wirevm.reading` with `SOPLANG_NLU_ROOT`
+   set, which runs the tests and keeps the readings they asked for in `readings/tests.jsonl.gz`.
+2. Commit: the tool module, the contract, the spec, the report under `experiments/e6_teach/results/`, and
    `benchmarks/teach/` (small: at most 60 examples per TWire). Not `runs/`.
 3. Report, from the JSON report: the data gates, `evaluate.after` against `evaluate.before`, the curve at
    10/50/200 for both seeds, the held-out wording and probe numbers (they are the honest limits), and every

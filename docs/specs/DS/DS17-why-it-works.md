@@ -37,7 +37,7 @@ facts that, in training, also separated the taken calls from theirs.**
 
 | Situation | Works? | By the rule |
 | --- | --- | --- |
-| Same family; new names, numbers, distractors | yes: 99.8% (E1) | the same facts decide |
+| Same family; new names, numbers, distractors | yes: 99.5% (E1) | the same facts decide |
 | Structure damaged in half of the sentences | yes: about 99% (E1) | enough correct facts remain; a sum does not fail on one missing fact |
 | A combination of steps never seen | no: 0% (E1) | the facts that should win were never on a taken call |
 | The same, with 5 to 20 examples | yes: 71% to 100% (E1b) | the new facts get weight |
@@ -60,12 +60,13 @@ limit does not show there.
 
 ## 5. Does it really work?
 
-- **Shown**: the mechanism is sound and the loop closes; on generated problems of trained kinds it is near
-  perfect.
+- **Shown**: the mechanism is sound and the loop closes; on generated problems of trained kinds, with their
+  texts read by soplang-nlu, it is near perfect.
 - **Not shown**: the micro-world is written from templates, so its cues are regular and nearly deterministic.
   Real text says the same thing in many ways, has unseen words and longer chains. By section 3, the linear
-  model with hand-written facts will weaken there; by how much is what gates G1 to G3 measure on GSM8K with the
-  real reader ([Feasibility](DS07-feasibility.md#fail-fast-gates)).
+  model with hand-written facts will weaken there: a wording never trained on is already not solved
+  ([Teaching a TWire](DS29-teaching-a-twire.md#what-was-measured)). By how much on real problems is what gates
+  G1 to G3 measure on GSM8K ([Feasibility](DS07-feasibility.md#fail-fast-gates)).
 
 ## 6. Does formalising text into wires help or hinder?
 
@@ -73,11 +74,11 @@ limit does not show there.
 
 | Input to the model | Seed 1 | Seed 2 |
 | --- | ---: | ---: |
-| Syntax circuits (structure) | 100.0% | 99.8% |
+| Syntax circuits, as soplang-nlu reads them (structure) | 99.8% | 99.5% |
 | Each sentence's words, flat, in order (no structure) | 99.0% | 99.5% |
 | The same words shuffled (no structure, no order) | 97.2% | 98.2% |
 
-**For the model that chooses, on this micro-world, structure adds little**: 0.3 to 1 point over flat words.
+**For the model that chooses, on this micro-world, structure adds little**: 0 to 0.8 points over flat words.
 The cues it needs ("each", "gives … to", "left") are words within one sentence; which sentence a number is in
 already carries most of the structure. Where structure should matter more and was not measured: who does what
 to whom ("Ana gives Dan 5" against "Dan gives Ana 5"), several numbers in one long sentence, references across

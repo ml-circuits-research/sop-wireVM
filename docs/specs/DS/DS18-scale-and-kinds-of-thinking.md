@@ -111,7 +111,7 @@ KB. A design that follows from this:
 | --- | --- | --- |
 | `tw.deduce about=$w` | sopworld or Prolog | derived facts with proofs (built for sopworld) |
 | `tw.solve about=$w` | Z3 | the values that satisfy the stated constraints, or that none do and which constraints clash |
-| `tw.plan goal=$w` | a planner | a sequence of actions with its preconditions |
+| `tw.split goal=$w method=$m` ([DS24](DS24-decomposition.md)) | a planner | a sequence of actions with its preconditions |
 
 Each needs: reading rules from syntax (or semantic) wires into its language, a time budget, at most k results,
 and its proof or model kept as wires. The hard part, measured nowhere yet, is the reading rules on real text.

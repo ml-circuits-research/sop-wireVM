@@ -4,11 +4,16 @@
 @q1 vm.num value=8 unit="shelves"
 @q2 vm.num value=13 unit="stickers"
 @q3 vm.num value=56 unit="stickers"
-@m1 goal.method name="total, then remove" for="how many left" shape=sequence
-@g0 goal.goal asks="how many stickers left" input=$q1 input=$q2 input=$q3 method=$m1 budget=8
+@m1 k.procedures.method name="total, then remove" about="To know how many are left: find the total, then take away what was given." act=count
+@m1.1 k.procedures.step method="total, then remove" n=1 act=count about="find the total"
+@m1.2 k.procedures.step method="total, then remove" n=2 act=count after=1 about="take away what was given"
+@a0 m.ask about=$q1 about=$q2 about=$q3 wants=amount unit="stickers" source=$q3
+@g0 goal.goal asks=$a0 input=$q1 input=$q2 input=$q3 method=$m1 budget=8
 @b1 vm.bound unit="stickers" minimum=0
-@g1 goal.goal asks="how many stickers in all" input=$q1 input=$q2 parent=$g0 check=$b1 budget=3
-@g2 goal.goal asks="how many stickers after giving" input=$q3 parent=$g0 check=$b1 budget=3
+@a1 m.ask about=$q1 about=$q2 wants=amount unit="stickers" source=$a0
+@g1 goal.goal asks=$a1 input=$q1 input=$q2 parent=$g0 check=$b1 budget=3
+@a2 m.ask about=$q3 wants=amount unit="stickers" source=$a0
+@g2 goal.goal asks=$a2 input=$q3 parent=$g0 check=$b1 budget=3
 @n1 goal.needs goal=$g2 result-of=$g1
 @t1 tw.split goal=$g0 method=$m1
 @t2 tw.solve goal=$g1

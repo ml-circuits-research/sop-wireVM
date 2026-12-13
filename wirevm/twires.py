@@ -2,7 +2,7 @@
 
 A TWire has a type name, typed parameters (each a reference to a wire of working memory) and a function that
 carries out its meaning. The core knows no TWire by name: everything goes through TWIRES, so a new TWire is
-one register() call, in this file or in a plugin module (wirevm/plugins/, load_plugin()).
+one register() call, in this file or in a plugin module (wirevm/tools/, load_plugin()).
 
 The minimal set for validation (docs/specs/DS/DS02-twires.md; contracts as wires in schemas/wirevm.sop):
 
@@ -23,7 +23,6 @@ P = (1 << 61) - 1          # the field of the fingerprints used by the trace sea
 KINDS = {
     'wire': lambda vm, ref: True,
     'num': lambda vm, ref: vm.value(ref) is not None,
-    'nominal': lambda vm, ref: vm.wmem[ref].type == 'syntax.nominal',
     'fact': lambda vm, ref: vm.is_fact(ref),
 }
 
@@ -71,60 +70,49 @@ def register(name, params=None, run=None, **options):
     return TWIRES[name]
 
 
-def load_plugin(module):
-    """Import a module that registers TWires, for example 'wirevm.plugins.percent'."""
+NOT_FACTS = ['vm.', 'tw.']      # prefixes of wire types that state no fact: the machine's own, and what tools add
+LOADERS = []        # (vm, wires) -> None: run by the machine when a circuit is loaded (perception)
+CHECKS = []         # (vm) -> reason or None: judge a finished run without an answer key (wirevm.think)
+IN_FORCE = {}       # wire type -> (vm, wire) -> reason or None: a wire of the session every answer must respect
+
+
+def register_kind(name, accepts, not_a_fact=()):
+    """Add a kind of parameter (the `accepts=` of a tw.param wire): accepts(vm, wire id) -> bool. A tool that
+    knows a family of wire types (the reader's, say) names here the type prefixes that are not facts."""
+    KINDS[name] = accepts
+    NOT_FACTS.extend(p for p in not_a_fact if p not in NOT_FACTS)
+
+
+def register_loader(fn):
+    """Add a loader: a tool the machine runs on every circuit it loads, to add wires for what the circuit
+    states. It decides nothing."""
+    if fn not in LOADERS:
+        LOADERS.append(fn)
+    return fn
+
+
+def register_check(fn):
+    """Add a check: a tool that judges a finished run and gives the reason it is wrong, or None."""
+    if fn not in CHECKS:
+        CHECKS.append(fn)
+    return fn
+
+
+def register_in_force(wire_type, fn):
+    """Add what a wire of this type, in force in the session, demands of an answer."""
+    IN_FORCE[wire_type] = fn
+
+
+def load_tools(module):
+    """Import a module that registers tools, for example 'wirevm.tools.percent'."""
     return importlib.import_module(module)
 
 
-def _halt(vm, call):
-    ref = call.get('answer')
-    vm.answer = vm.read_answer(ref)
-    vm.answer_wire = ref
-    vm.halted = True
-    return []
+load_plugin = load_tools        # the earlier name
 
 
-def _kb_find(vm, call):
-    if vm.room() <= 0:
-        raise Refused('working memory is full')
-    if vm.kb is None:
-        return []
-    made = []
-    for w in vm.kb.find(vm.words_of(call.get('about')), vm.k):
-        if vm.room() > 0 and vm.into_wmem(w, call.id):
-            made.append(w.id)
-    return made
+# The tools every machine starts with. All processing lives in wirevm/tools; this module only keeps the registry.
+for _module in ('wirevm.tools.core', 'wirevm.tools.perceive', 'wirevm.tools.checks'):
+    load_tools(_module)
 
 
-def _ctx_find(vm, call):
-    """Statements of CTXT that share a word with the referred wire: the most recent first, at most k
-    statements, each brought whole (a statement is the wires that hang together through references)."""
-    if vm.room() <= 0:
-        raise Refused('working memory is full')
-    words = {x.lower() for x in vm.words_of(call.get('about'))}
-    made, statements = [], 0
-    for w in reversed(list(vm.ctxt.values())):
-        if w.id in vm.wmem or not words & {v.lower() for _, v in w.strings()}:
-            continue
-        group = [x for x in vm.statement(w.id) if x.id not in vm.wmem]
-        if len(group) > vm.room():
-            break
-        for x in group:
-            vm.into_wmem(x, call.id)
-            made.append(x.id)
-        statements += 1
-        if statements == vm.k:
-            break
-    return made
-
-
-NUM2 = [('a', 'num'), ('b', 'num')]
-register('tw.add', None, pure=lambda a, b: a + b, fp=lambda a, b: (a + b) % P, solve=lambda a, t: t - a, commutative=True)
-register('tw.sub', None, pure=lambda a, b: a - b, fp=lambda a, b: (a - b) % P, solve=lambda a, t: a - t)
-register('tw.mul', None, pure=lambda a, b: a * b, fp=lambda a, b: a * b % P, solve=lambda a, t: t / a if a else None,
-         commutative=True)
-register('tw.div', None, pure=lambda a, b: a / b if b else None, fp=lambda a, b: a * pow(b, P - 2, P) % P if b else None,
-         solve=lambda a, t: a / t if t else None)
-register('tw.halt', None, _halt)
-register('tw.kb-find', None, _kb_find, tier=1)
-register('tw.ctx-find', None, _ctx_find, tier=2)

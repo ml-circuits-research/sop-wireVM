@@ -11,7 +11,7 @@
 
 This page: how a rule engine, a solver or a query engine becomes one instruction of the machine; what was
 built and measured with the SOP Lang rule engine sopworld; and what must hold for it to work on real problems.
-Code: `wirevm/plugins/engine.py`, `tools/sopworld-engine.mjs`, `worlds/kin/`, `experiments/e4_engine/`.
+Code: `wirevm/tools/engine.py`, `tools/sopworld-engine.mjs`, `worlds/kin/`, `experiments/e4_engine/`.
 
 ## The pattern
 
@@ -68,7 +68,7 @@ circuits were checked with soplang-nlu's `validateSyntax`: all valid.
 
 | Unseen problems | Seen in training | Solved, first choice (seed 1 / seed 2) |
 | --- | --- | ---: |
-| Arithmetic, 13 families | yes | 100.0% of 487 / 99.6% of 512 |
+| Arithmetic, 13 families | yes | 99.6% of 487 / 99.6% of 512 |
 | Who is the grandparent of … | yes | 100% of 36 / 100% of 36 |
 | Who is the sibling of … | **never** | 100% of 36 / 100% of 25 |
 | Who is the uncle of … | **never** | 100% of 41 / 100% of 27 |

@@ -1,14 +1,15 @@
-"""A micro-world of word problems, for the self-learning experiment E1.
+"""A micro-world of word problems, for the self-learning experiments.
 
-Every problem comes with its text, its circuit in the syntax schema of soplang-nlu (what the reader would
-hand to the machine), its answer, its reference program and three twins: the same problem with other numbers.
-The circuits are written by the templates below, not by the reader; tools/check-toy-circuits.mjs checks them
-with soplang-nlu's validateSyntax. E1 measures the learning loop, not the reader.
+Every problem comes with its text, its answer, its reference program and three twins: the same problem with
+other numbers. The templates below write text only. The circuit of a problem is what soplang-nlu reads from
+that text (wirevm.reading); nothing in this repository writes syntax wires.
 
 A program is a nested tuple: ('q', i) is the i-th number of the text, ('k', word) a number the knowledge
 base holds for a word, and (op, left, right) with op one of + - * / a computation.
 """
 import random
+
+from . import reading
 
 NAMES = ['Ana', 'Dan', 'Mia', 'Tom', 'Ivy', 'Leo', 'Zoe', 'Sam', 'Eva', 'Max', 'Noa', 'Ben']
 ITEMS = ['apples', 'pencils', 'books', 'coins', 'cards', 'stickers', 'marbles', 'cookies', 'shells', 'stamps',
@@ -31,147 +32,85 @@ KB = '''
 '''
 
 
-def nom(i, head, *deps):
-    return (i, 'syntax.nominal', [('dependent', d) for d in deps] + [('head', head)])
-
-
-def clause(i, form, verb, **slots):
-    out = [('form', form)]
-    for key in ('modifier_before', 'auxiliary'):
-        if key in slots:
-            out.append((key.split('_')[0], slots[key]))
-    out.append(('verb', verb))
-    for key in ('subject', 'complement', 'complement2', 'modifier'):
-        if key in slots:
-            out.append((key.rstrip('2'), slots[key]))
-    return (i, 'syntax.clause', out)
-
-
-def rel(i, marker, frm, to):
-    return (i, 'syntax.relation', ([('marker', marker)] if marker else []) + [('from', frm), ('to', to)])
-
-
-# ---- sentences: each gives (text, wires). A value that starts with $ is a reference. -----------------------
+# ---- sentences: each gives its text. Nothing here says how a sentence is built: soplang-nlu reads it. --------
 def s_has(a, x, things):
-    return f'{a} has {x} {things}.', [clause('c', 'declarative', 'has', subject='$a', complement='$n'),
-                                      nom('a', a), nom('n', things, str(x))]
+    return f'{a} has {x} {things}.'
 
 
 def s_more(rng, a, b, y, things):
     v = rng.choice(['buys', 'finds', 'gets', 'gives'])
-    if v == 'gives':
-        return f'{b} gives {a} {y} more {things}.', [
-            clause('c', 'declarative', 'gives', subject='$b', complement='$a', complement2='$n'),
-            nom('b', b), nom('a', a), nom('n', things, str(y), 'more')]
-    return f'{a} {v} {y} more {things}.', [clause('c', 'declarative', v, subject='$a', complement='$n'),
-                                           nom('a', a), nom('n', things, str(y), 'more')]
+    return f'{b} gives {a} {y} more {things}.' if v == 'gives' else f'{a} {v} {y} more {things}.'
 
 
 def s_less(rng, a, b, y, things):
     v = rng.choice(['loses', 'eats', 'sells', 'gives'])
-    if v == 'gives':
-        return f'{a} gives {y} {things} to {b}.', [
-            clause('c', 'declarative', 'gives', subject='$a', complement='$n'), nom('a', a), nom('n', things, str(y)),
-            rel('r', 'to', '$c', '$b'), nom('b', b)]
-    return f'{a} {v} {y} {things}.', [clause('c', 'declarative', v, subject='$a', complement='$n'),
-                                      nom('a', a), nom('n', things, str(y))]
+    return f'{a} gives {y} {things} to {b}.' if v == 'gives' else f'{a} {v} {y} {things}.'
 
 
 def s_each(rng, box, y, things):
     if rng.random() < 0.5:
         v = rng.choice(['holds', 'has', 'contains'])
-        return f'Each {box} {v} {y} {things}.', [clause('c', 'declarative', v, subject='$b', complement='$n'),
-                                                 nom('b', box, 'Each'), nom('n', things, str(y))]
-    return f'There are {y} {things} in each {box}.', [
-        clause('c', 'declarative', 'are', modifier_before='There', complement='$n'), nom('n', things, str(y)),
-        rel('r', 'in', '$c', '$b'), nom('b', box, 'each')]
+        return f'Each {box} {v} {y} {things}.'
+    return f'There are {y} {things} in each {box}.'
 
 
 def s_puts(a, y, boxes):
-    return f'{a} puts them equally into {y} {boxes}.', [
-        clause('c', 'declarative', 'puts', subject='$a', complement='$t', modifier='equally'), nom('a', a),
-        nom('t', 'them'), rel('r', 'into', '$c', '$n'), nom('n', boxes, str(y))]
+    return f'{a} puts them equally into {y} {boxes}.'
 
 
 def s_shares(a, things, y):
-    return f'{a} shares the {things} equally among {y} friends.', [
-        clause('c', 'declarative', 'shares', subject='$a', complement='$t', modifier='equally'), nom('a', a),
-        nom('t', things, 'the'), rel('r', 'among', '$c', '$n'), nom('n', 'friends', str(y))]
+    return f'{a} shares the {things} equally among {y} friends.'
 
 
 def s_boxes_of(a, x, boxes, y, things):
-    return f'{a} has {x} {boxes} of {y} {things}.', [
-        clause('c', 'declarative', 'has', subject='$a', complement='$n'), nom('a', a), nom('n', boxes, str(x)),
-        rel('r', 'of', '$n', '$m'), nom('m', things, str(y))]
+    return f'{a} has {x} {boxes} of {y} {things}.'
 
 
 def s_dozen(rng, a, x, things):
     v = rng.choice(['buys', 'has', 'bakes'])
-    return f'{a} {v} {x} dozen {things}.', [clause('c', 'declarative', v, subject='$a', complement='$n'),
-                                            nom('a', a), nom('n', things, str(x), 'dozen')], v
+    return f'{a} {v} {x} dozen {things}.', v
 
 
 def s_every_day(rng, a, x, things):
     v = rng.choice(['reads', 'saves', 'makes'])
-    return f'{a} {v} {x} {things} every day.', [
-        clause('c', 'declarative', v, subject='$a', complement='$n'), nom('a', a), nom('n', things, str(x)),
-        rel('r', None, '$c', '$d'), nom('d', 'day', 'every')], v
+    return f'{a} {v} {x} {things} every day.', v
 
 
 def s_pairs(a, x, things):
-    return f'{a} has {x} pairs of {things}.', [
-        clause('c', 'declarative', 'has', subject='$a', complement='$n'), nom('a', a), nom('n', 'pairs', str(x)),
-        rel('r', 'of', '$n', '$m'), nom('m', things)]
+    return f'{a} has {x} pairs of {things}.'
 
 
 def s_age(b, d):
-    return f'{b} is {d} years old.', [clause('c', 'declarative', 'is', subject='$b', complement='$n', modifier='old'),
-                                      nom('b', b), nom('n', 'years', str(d))]
+    return f'{b} is {d} years old.'
 
 
 def s_weighs(b, d):
-    return f'{b} walks {d} miles every day.', [
-        clause('c', 'declarative', 'walks', subject='$b', complement='$n'), nom('b', b), nom('n', 'miles', str(d)),
-        rel('r', None, '$c', '$d'), nom('d', 'day', 'every')]
+    return f'{b} walks {d} miles every day.'
 
 
 # ---- questions -----------------------------------------------------------------------------------------
 def q_have(things, a, tail=None, verb='have'):
-    text = f'How many {things} does {a} {verb}' + (f' {tail}' if tail else '') + '?'
-    slots = dict(auxiliary='does', complement='$n', subject='$a')
-    if tail:
-        slots['modifier'] = tail
-    return text, [clause('c', 'interrogative', verb, **slots), nom('n', things, 'How', 'many'), nom('a', a)]
+    return f'How many {things} does {a} {verb}' + (f' {tail}' if tail else '') + '?'
 
 
 def q_in_each(things, box):
-    return f'How many {things} are in each {box}?', [
-        clause('c', 'interrogative', 'are', subject='$n'), nom('n', things, 'How', 'many'),
-        rel('r', 'in', '$c', '$b'), nom('b', box, 'each')]
+    return f'How many {things} are in each {box}?'
 
 
 def q_each_get(things):
-    return f'How many {things} does each friend get?', [
-        clause('c', 'interrogative', 'get', auxiliary='does', complement='$n', subject='$f'),
-        nom('n', things, 'How', 'many'), nom('f', 'friend', 'each')]
+    return f'How many {things} does each friend get?'
 
 
 def q_they(things):
-    return f'How many {things} do they have altogether?', [
-        clause('c', 'interrogative', 'have', auxiliary='do', complement='$n', subject='$t', modifier='altogether'),
-        nom('n', things, 'How', 'many'), nom('t', 'they')]
+    return f'How many {things} do they have altogether?'
 
 
 def q_more_than(things, a, b):
-    return f'How many more {things} does {a} have than {b}?', [
-        clause('c', 'interrogative', 'have', auxiliary='does', complement='$n', subject='$a'),
-        nom('n', things, 'How', 'many', 'more'), nom('a', a), rel('r', 'than', '$c', '$b'), nom('b', b)]
+    return f'How many more {things} does {a} have than {b}?'
 
 
 def q_in_a_week(things, a, verb):
-    return f'How many {things} does {a} {verb} in a week?', [
-        clause('c', 'interrogative', verb, auxiliary='does', complement='$n', subject='$a'),
-        nom('n', things, 'How', 'many'), nom('a', a), rel('r', 'in', '$c', '$w'), nom('w', 'week', 'a')]
+    return f'How many {things} does {a} {verb} in a week?'
 
 
 # ---- families ------------------------------------------------------------------------------------------
@@ -238,9 +177,9 @@ def family(rng, name):
                                     ('-', ('*', ('q', 0), ('q', 1)), ('*', ('q', 2), ('q', 3))))), draw
     if name == 'dozen':
         def make(x):
-            text, wires, verb = s_dozen(words(), a, x, things)
+            text, verb = s_dozen(words(), a, x, things)
             ask = {'buys': 'buy', 'has': 'have', 'bakes': 'bake'}[verb]
-            return [(text, wires), q_have(things, a, verb=ask)], ('*', ('q', 0), ('k', 'dozen'))
+            return [text, q_have(things, a, verb=ask)], ('*', ('q', 0), ('k', 'dozen'))
         return make, lambda g: (g.randint(2, 12),)
     if name == 'dozen_sub':
         def draw(g):
@@ -248,15 +187,15 @@ def family(rng, name):
             return x, g.randint(2, 12 * x - 2)
 
         def make(x, y):
-            text, wires, _ = s_dozen(words(), a, x, things)
-            return ([(text, wires), s_less(words(), a, b, y, things), q_have(things, a, 'left')],
+            text, _ = s_dozen(words(), a, x, things)
+            return ([text, s_less(words(), a, b, y, things), q_have(things, a, 'left')],
                     ('-', ('*', ('q', 0), ('k', 'dozen')), ('q', 1)))
         return make, draw
     if name == 'week':
         def make(x):
-            text, wires, verb = s_every_day(words(), a, x, things)
+            text, verb = s_every_day(words(), a, x, things)
             ask = {'reads': 'read', 'saves': 'save', 'makes': 'make'}[verb]
-            return [(text, wires), q_in_a_week(things, a, ask)], ('*', ('q', 0), ('k', 'week'))
+            return [text, q_in_a_week(things, a, ask)], ('*', ('q', 0), ('k', 'week'))
         return make, lambda g: (g.randint(2, 30),)
     if name == 'pairs':
         return (lambda x: ([s_pairs(a, x, things), q_have(things, a)], ('*', ('q', 0), ('k', 'pair')))), \
@@ -268,26 +207,9 @@ FAMILIES = ['add', 'sub', 'mul', 'div', 'mul_sub', 'add_div', 'sub_mul', 'two_mu
             'dozen_sub', 'week', 'pairs']
 
 
-def assemble(sentences):
-    """One circuit for the whole text, wires renamed w1, w2, ... as soplang-nlu's reader does for a text of
-    several sentences."""
-    lines, n = [], 0
-    for _, wires in sentences:
-        name = {}
-        for local, _, _ in wires:
-            n += 1
-            name[local] = f'w{n}'
-        for local, type_, slots in wires:
-            parts = [f'@{name[local]} {type_}']
-            for key, value in slots:
-                if key == 'form':
-                    parts.append(f'form={value}')
-                elif value.startswith('$'):
-                    parts.append(f'{key}=${name[value[1:]]}')
-                else:
-                    parts.append(f'{key}="{value}"')
-            lines.append(' '.join(parts))
-    return ' '.join(t for t, _ in sentences), '\n'.join(lines)
+def numbers_in(sentence):
+    """How many numbers a sentence states (its words that are digits)."""
+    return sum(word.isdigit() for word in sentence.rstrip('.?').split())
 
 
 def evaluate(program, numbers, kb):
@@ -318,8 +240,7 @@ def problem(rng, name=None, distractor=0.5, twins=3):
             extra = s_age(other, d) if kind == 'age' else s_weighs(other, d)
             at = int(where * len(sentences))                 # before the question, anywhere
             sentences.insert(at, extra)
-            before = sum(value.isdigit() for _, wires in sentences[:at] for _, _, slots in wires
-                         for _, value in slots)
+            before = sum(numbers_in(sentence) for sentence in sentences[:at])
             numbers.insert(before, d)
 
             def shift(p):
@@ -329,8 +250,7 @@ def problem(rng, name=None, distractor=0.5, twins=3):
                     return p
                 return (p[0], shift(p[1]), shift(p[2]))
             program = shift(program)
-        text, sop = assemble(sentences)
-        return {'family': name, 'text': text, 'sop': sop, 'numbers': numbers, 'program': program,
+        return {'family': name, 'text': ' '.join(sentences), 'numbers': numbers, 'program': program,
                 'answer': evaluate(program, numbers, KB_VALUES)}
     first = build(draw(rng), rng.randint(5, 40))
     first['twins'] = []
@@ -346,16 +266,11 @@ PARENT_WORDS = ['mother', 'father', 'parent']
 
 
 def s_parent(rng, a, b):
-    word = rng.choice(PARENT_WORDS)
-    return f'{a} is the {word} of {b}.', [
-        clause('c', 'declarative', 'is', subject='$s', complement='$m'), nom('s', a), nom('m', word, 'the'),
-        rel('r', 'of', '$m', '$o'), nom('o', b)]
+    return f'{a} is the {rng.choice(PARENT_WORDS)} of {b}.'
 
 
 def q_who(relation, c):
-    return f'Who is the {relation} of {c}?', [
-        clause('c', 'interrogative', 'is', subject='$w', complement='$m'), nom('w', 'Who'), nom('m', relation, 'the'),
-        rel('r', 'of', '$m', '$o'), nom('o', c)]
+    return f'Who is the {relation} of {c}?'
 
 
 def kin_problem(rng, name, distractor=0.5):
@@ -373,15 +288,18 @@ def kin_problem(rng, name, distractor=0.5):
         facts.append((e, rng.choice([x for x in NAMES if x not in (a, b, c, d, e)])))
     rng.shuffle(facts)
     sentences = [s_parent(rng, x, y) for x, y in facts] + [q_who(relation, c)]
-    text, sop = assemble(sentences)
-    return {'family': name, 'text': text, 'sop': sop, 'numbers': [], 'program': None, 'twins': [],
+    return {'family': name, 'text': ' '.join(sentences), 'numbers': [], 'program': None, 'twins': [],
             'answer': f'kin.{relation} who="{answer[0]}" of="{answer[1]}"'}
 
 
 def dataset(n, seed, families=None, distractor=0.5):
+    """n problems, each with the circuit soplang-nlu reads from its text (`sop`; None when the reader gives no
+    valid circuit: wirevm.reading)."""
     rng = random.Random(seed)
     out = []
     for _ in range(n):
         name = rng.choice(families or FAMILIES)
         out.append(kin_problem(rng, name, distractor) if name in LOGIC else problem(rng, name, distractor))
+    for p, sop in zip(out, reading.read([p['text'] for p in out])):
+        p['sop'] = sop
     return out

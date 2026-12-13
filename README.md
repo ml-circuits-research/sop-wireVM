@@ -17,33 +17,39 @@ the TWire sequences that lead to the solutions and trains the model on them.
 
 **Start here: [docs/specs](docs/specs/README.md)**. The documentation follows the GAMP model:
 [user requirements](docs/specs/UR.md) in the owner's words, the [functional](docs/specs/FS.md) and
-[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS29`
+[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS30`
 (the design, what was measured, the risks and the plan), each traced to the requirements it answers.
 
 ## State (2026-12-13)
 
-- The machine, a minimal set of seven TWires, a plugin registry, a tolerant KB interface, trace discovery with
-  an anti-shortcut check, and a baseline model: `wirevm/`, 35 tests.
+- **Two rules bound the code** ([Core and tools](docs/specs/DS/DS30-core-and-tools.md)), enforced by a test. The
+  syntactic analysis comes from soplang-nlu: nothing here writes syntax wires. All processing is in tools
+  (`wirevm/tools/`): the core manages the machine, searches over variants and queries the model.
+- The machine, a registry of tools, a minimal set of seven TWires, a tolerant KB interface, trace discovery
+  with an anti-shortcut check, and a baseline model: `wirevm/`, 40 tests.
 - An engine behind a TWire (the SOP Lang rule engine sopworld, with proofs), a thinking loop (variants, checks,
   vote, abstention, consolidation), and context memory with statements and constraints in force.
-- Six experiments and one gate script with results: [experiments](experiments/README.md).
-- Teaching a new TWire as a procedure: the skill `.claude/skills/teach-twire/` and `wirevm/teach/` (generate from
-  templates, discover and verify traces, data gates, fine-tune, evaluate, add to `benchmarks/`), on CPU, no
-  language model: [how, and what was measured](docs/specs/DS/DS29-teaching-a-twire.md).
+- Six experiments and gate G1, all on circuits read by soplang-nlu (its `spacy-direct` strategy), with
+  results: [experiments](experiments/README.md).
+- Teaching a new TWire as a procedure: the skill `.claude/skills/teach-twire/` and `wirevm/teach/` (generate
+  texts from templates, read them, discover and verify traces, data gates, fine-tune, evaluate, add to
+  `benchmarks/`), on CPU, no language model: [how, and what was measured](docs/specs/DS/DS29-teaching-a-twire.md).
 - Knowledge and tools brought over from goal-to-tool (now obsolete): the streaming RDF importer and its store
   reader, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit, and
   the import rules: `tools/`, [docs/knowledge](docs/knowledge/README.md),
   [what and why](docs/specs/DS/DS27-from-goal-to-tool.md). 85 Node tests.
-- Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a neural
-  model, a real knowledge base.
+- Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a model whose
+  encoder is generic over wire types (the baseline's names keys of the syntax schema), a neural model, a real
+  knowledge base.
 
 ## Run
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'
-python3 experiments/e1_toy/run.py
-npm install && npm test          # the Node tools
+python3 -m unittest discover -s tests -p 'test_*.py'      # on readings kept in readings/: no reader needed
+SOPLANG_NLU_ROOT=../soplang-nlu python3 experiments/e1_toy/run.py      # reads its texts through soplang-nlu
+npm install && npm test                                   # the Node tools
 ```
 
-Python 3.10 or later with numpy. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and
-soplang-words-lib. Every command: [the plan](docs/specs/DS/DS08-plan.md#running-what-exists).
+Python 3.10 or later with numpy; spaCy and `en_core_web_sm` for the reader that runs without soplang-nlu's
+trained models. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and soplang-words-lib. Every
+command: [the plan](docs/specs/DS/DS08-plan.md#running-what-exists).

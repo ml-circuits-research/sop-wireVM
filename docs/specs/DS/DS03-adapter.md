@@ -2,16 +2,18 @@
 
 # The adapter: from soplang-nlu to working memory
 
-> **DS03.** The adapter is built; the trained readers of soplang-nlu were not run here.
-> **Requirements:** [UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu) · **Functions:** [FS-05](../FS.md#fs-05-reading-natural-language-into-wires) · **Qualities:** —
+> **DS03.** The adapter and the reading client are built; circuits come from the `spacy-direct` strategy of soplang-nlu; its trained readers were not run here.
+> **Requirements:** [UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside) · **Functions:** [FS-05](../FS.md#fs-05-reading-natural-language-into-wires) · **Qualities:** —
 
 ## Abstract: the request, in the owner's words
 
 > "Analyse soplang-nlu. The system uses the syntactic analysis of soplang-nlu to formalise natural language into SOP Lang wires." ([UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu))
 
+> "Do it to the end. Make the syntactic analysis of the text come from outside, from the soplang-nlu library." ([UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside))
+
 This page: what soplang-nlu returns, exactly; how it becomes WMem; what is missing; and what had to be found
 out to run it elsewhere. Read from soplang-nlu at commit cebe683 (2026-12-11). Code: `tools/read-problems.mjs`,
-`VM.load` in `wirevm/vm.py`.
+`VM.load` in `wirevm/vm.py`, `wirevm/reading.py`.
 
 ## What soplang-nlu returns
 
@@ -60,23 +62,33 @@ the step from syntax to operations itself, from traces.
 ## What the adapter does
 
 ```text
-problems.jsonl ──tools/read-problems.mjs──▶ circuits.jsonl ──VM.load──▶ WMem
-   {id, question, ...}        (Node, soplang-nlu's reader)      {..., sop, reader: {valid, error, ms}}
+text ──wirevm/reading.py──▶ tools/read-problems.mjs ──▶ soplang-nlu (a strategy reads, validateSyntax accepts)
+                │                                                   │
+                └──── readings store ◀──── circuit, or none ◀───────┘ ──VM.load──▶ WMem
 ```
 
-- `tools/read-problems.mjs` calls the reader for every text and writes the first valid circuit.
-- `VM.load(sop)` puts the wires into WMem and lifts every number word of a nominal into a `vm.num` wire with
-  the nominal's head as unit.
+- `tools/read-problems.mjs` calls the reader of soplang-nlu for every text and writes the first valid circuit.
+- `wirevm/reading.py` carries texts to it in batches and keeps each circuit with the name of its reader, so a
+  text is read once: `readings/` in the repository for what the tests need, `runs/readings/` on a machine. The
+  reader is chosen by `WIREVM_READER`; the checkout by `SOPLANG_NLU_ROOT`.
+- `VM.load(sop)` puts the wires into WMem; a loader (`wirevm/tools/perceive.py`) then lifts every number word of
+  a nominal into a `vm.num` wire with the nominal's head as unit.
 
-*Checked:* the adapter runs through soplang-nlu's real `createReader` (sentence cutting, renaming,
-`validateSyntax`) with a stand-in strategy that writes a flat circuit from soplang-nlu's own tokeniser
-(`tools/flat-reader.mjs`): all 7,473 GSM8K training questions come back with a valid circuit, and in 99.7% of
-them every operand that the question writes in digits becomes a `vm.num` wire
-([experiments](../../../experiments/README.md#g1-script-with-the-stand-in-reader)). The tokeniser cuts "20,000"
-into two words and keeps "22kg", "3rd" and "10:45" as one; `quantities()` in `wirevm/vm.py` handles these.
+Nothing in this repository writes syntax wires or analyses text: the micro-world and the teaching specs write
+text, and their circuits are readings ([Core and tools](DS30-core-and-tools.md)).
 
-**Not run:** the trained readers. Their models are outside the repository (`SOP_NLU_LOCAL_DATA`) and were not
-available here, so no number on this page comes from a real reading of a problem by brainVSS. That is gate G1
+*Measured* with the `spacy-direct` strategy of soplang-nlu (a dependency parse by spaCy, corrected by the
+library and written as a circuit; it needs none of the library's trained models): 2,000 of 2,000 micro-world
+texts read, every number lifted in the order of the text; 7,471 of 7,473 GSM8K training questions with a valid
+circuit, every digit operand of the reference present in 93.4% of problems
+([experiments](../../../experiments/README.md#g1-with-a-reader-of-soplang-nlu)). The tokeniser cuts "20,000" into
+two words and keeps "22kg", "3rd" and "10:45" as one; `quantities()` in `wirevm/tools/perceive.py` handles these.
+
+What this reader gets wrong is real: in "Dan gives Zoe 4 more cookies" it makes "Zoe" a dependent of "cookies";
+in "There are 7 pencils" it makes "There" the subject. The model is trained on such circuits as they are.
+
+**Not run:** the trained readers (brainVSS, rVSS, combVSS). Their models are outside the repository
+(`SOP_NLU_LOCAL_DATA`) and were not available here. They are selected the same way
 ([Feasibility](DS07-feasibility.md#fail-fast-gates)).
 
 ## What is missing between a circuit and a solvable problem

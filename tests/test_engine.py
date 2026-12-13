@@ -4,7 +4,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from wirevm import VM, search, think                              # noqa: E402
+from wirevm import VM, search                                     # noqa: E402
+from wirevm.tools import checks
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SOPWORLD = os.environ.get('SOPWORLD_ROOT')
@@ -21,7 +22,7 @@ ASK = ('@w1 syntax.clause form=declarative verb="is" subject=$w2 complement=$w3\
 class Engine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from wirevm.plugins.engine import SopworldEngine, register_engine
+        from wirevm.tools.engine import SopworldEngine, register_engine
         cls.engine = SopworldEngine(SOPWORLD, os.path.join(ROOT, 'worlds/kin/rules.sop'), [os.path.join(ROOT, 'worlds/kin/words.sop')])
         register_engine('tw.deduce', cls.engine)
 
@@ -40,12 +41,12 @@ class Engine(unittest.TestCase):
         self.assertEqual([p['via'] for p in proof['from']], ['read', 'read'])            # each parent fact was read from the syntax wires
         vm.step(vm.call('tw.halt', answer='d1'))
         self.assertEqual(vm.answer, 'kin.grandparent who="Ana" of="Mia"')
-        self.assertIsNone(think.fact_fits_question(vm))
+        self.assertIsNone(checks.fact_fits_question(vm))
         bad = VM()
         bad.load(FACT1.replace('@w', '@a').replace('$w', '$a') + '\n' + ASK)
         bad.step(bad.call('tw.deduce', about='w10'))
         bad.step(bad.call('tw.halt', answer='d2'))
-        self.assertEqual(think.fact_fits_question(bad), 'the fact is not of the kind the question asks for')
+        self.assertEqual(checks.fact_fits_question(bad), 'the fact is not of the kind the question asks for')
 
     def test_the_proposed_contracts_load_in_sopworld(self):
         import subprocess

@@ -158,10 +158,10 @@ class Registry(unittest.TestCase):
     def test_plugins(self):
         vm = VM()
         vm.load('@w1 syntax.nominal dependent="20" head="percent"\n@w2 syntax.nominal dependent="50" head="dollars"')
-        load_plugin('wirevm.plugins.percent')
+        load_plugin('wirevm.tools.percent')
         self.assertEqual(vm.step(vm.call('tw.pct', a='q1', b='q2')), ['r1'])
         self.assertEqual(vm.value('r1'), 10)
-        load_plugin('wirevm.plugins.memory')
+        load_plugin('wirevm.tools.memory')
         vm.step(vm.call('tw.save', wire='r1'))
         vm.step(vm.call('tw.drop', wire='w1'))
         self.assertIn('r1', vm.ctxt)

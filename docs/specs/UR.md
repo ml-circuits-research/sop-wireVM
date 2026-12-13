@@ -2,8 +2,8 @@
 
 # User requirements (UR)
 
-What the owner asked for, in the order asked (UR-45 is a standing instruction, given early and repeated). Each item
-keeps the owner's wording: the messages were written in
+What the owner asked for, in the order asked (the last item is a standing instruction, given early and repeated).
+Each item keeps the owner's wording: the messages were written in
 Romanian and are translated here as closely as English allows; the original request and the brief were longer and
 are condensed item by item. Nothing is added to a requirement here: how it is answered is in the
 [functional specification](FS.md), the [non-functional specification](NFS.md) and the design specifications
@@ -27,7 +27,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-05](FS.md#fs-05-reading-natural-language-into-wires) | [DS03](DS/DS03-adapter.md) |
+| [FS-05](FS.md#fs-05-reading-natural-language-into-wires) | [DS03](DS/DS03-adapter.md), [DS30](DS/DS30-core-and-tools.md) |
 
 ## UR-03 Three memories: KB, CTXT, WMem
 
@@ -67,7 +67,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-03](FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [NFS-06](NFS.md#nfs-06-the-twire-set-is-extensible) | [DS02](DS/DS02-twires.md), [DS09](DS/DS09-engines.md) |
+| [FS-03](FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [NFS-06](NFS.md#nfs-06-the-twire-set-is-extensible) | [DS02](DS/DS02-twires.md), [DS09](DS/DS09-engines.md), [DS30](DS/DS30-core-and-tools.md) |
 
 ## UR-07 Self-learning from problems and solutions
 
@@ -197,7 +197,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-11](FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](DS/DS24-decomposition.md) |
+| [FS-11](FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](DS/DS24-decomposition.md), [DS30](DS/DS30-core-and-tools.md) |
 
 ## UR-20 Context: rules, information, preferences
 
@@ -449,7 +449,37 @@ named under each item.
 | --- | --- |
 | [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
 
-## UR-45 The answers go into the documentation; commit and push
+## UR-45 The syntactic analysis comes from outside
+
+> "Do it to the end. Make the syntactic analysis of the text come from outside, from the soplang-nlu library."
+
+*Follow-up, 2026-12-13.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md) |
+
+## UR-46 All the processing code stays in tools; nothing hardcoded
+
+> "Enforce that all the processing code stays in tools, apart from the logic of backtracking and of managing the VM and the querying of the trained model, so that we do not somehow hardcode the logic of solving requests: everything must come from the solving knowledge in the model and from very generic code."
+
+*Follow-up, 2026-12-13.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-23](FS.md#fs-23-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md) |
+
+## UR-47 Everything coherent
+
+> "Is everything completely coherent, or is one more iteration needed? See that everything is coherent. Resolve all the incoherences."
+
+*Follow-up, 2026-12-13.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+
+## UR-48 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 

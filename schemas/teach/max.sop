@@ -1,9 +1,9 @@
-# Teaching spec for tw.max (wirevm/plugins/maximum.py, contract schemas/plugins/max.sop): of two amounts, the
+# Teaching spec for tw.max (wirevm/tools/maximum.py, contract schemas/tools/max.sop): of two amounts, the
 # larger one. Types: schemas/teach/teach.sop. Used by `python3 -m wirevm.teach run schemas/teach/max.sop`.
 # The answer of a tw.max problem is always one of the text's numbers, so the shortcut to rule out is "halt on
 # the first (or second) number". The twins draw both numbers again, and flip= makes the first twin's larger
 # number the other one, so no single number gives all their answers.
-@max teach.spec twire="tw.max" plugin="wirevm.plugins.maximum" max_ops=2 twins=3 contrast=0.4 distractor=0.3
+@max teach.spec twire="tw.max" plugin="wirevm.tools.maximum" max_ops=2 twins=3 contrast=0.4 distractor=0.3
 
 @max.w.A teach.words of=$max slot="A" from=NAMES test="Ivy Zoe"
 @max.w.B teach.words of=$max slot="B" from=NAMES test="Ivy Zoe"
@@ -12,55 +12,55 @@
 # ---- problems that need tw.max -------------------------------------------------------------------------------
 # "Ana has 17 apples. Ben has 23 apples. How many apples does the one with more have?"
 @max.more teach.template of=$max use=true split=train numbers="x=2..60 y=2..60" require="x != y" flip="x > y" answer="max(x, y)"
-@max.more.1 teach.sentence of=$max.more text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
-@max.more.2 teach.sentence of=$max.more text="{B} has {y} {things}." verb="has" subject="{B}" complement="{y} {things}"
-@max.more.q teach.sentence of=$max.more text="How many {things} does the one with more have?" verb="have" auxiliary="does" subject="the one" complement="How many {things}" modifier="with more"
+@max.more.1 teach.sentence of=$max.more text="{A} has {x} {things}."
+@max.more.2 teach.sentence of=$max.more text="{B} has {y} {things}."
+@max.more.q teach.sentence of=$max.more text="How many {things} does the one with more have?"
 
 # "Tom scores 45 points. Mia scores 38 points. How many points does the winner score?"
 @max.win teach.template of=$max use=true split=train numbers="x=10..99 y=10..99" require="x != y" flip="x > y" answer="max(x, y)"
-@max.win.1 teach.sentence of=$max.win text="{A} scores {x} points." verb="scores" subject="{A}" complement="{x} points"
-@max.win.2 teach.sentence of=$max.win text="{B} scores {y} points." verb="scores" subject="{B}" complement="{y} points"
-@max.win.q teach.sentence of=$max.win text="How many points does the winner score?" verb="score" auxiliary="does" subject="the winner" complement="How many points"
+@max.win.1 teach.sentence of=$max.win text="{A} scores {x} points."
+@max.win.2 teach.sentence of=$max.win text="{B} scores {y} points."
+@max.win.q teach.sentence of=$max.win text="How many points does the winner score?"
 
 # Two steps: "Leo has 3 bags of 8 coins. Eva has 20 coins. How many coins does the one with more have?" (24)
 @max.bags teach.template of=$max use=true split=train numbers="x=2..9 y=2..12 z=4..60" require="x * y != z" flip="x * y > z" answer="max(x * y, z)"
-@max.bags.1 teach.sentence of=$max.bags text="{A} has {x} bags of {y} {things}." verb="has" subject="{A}" complement="{x} bags" crel="of: {y} {things}"
-@max.bags.2 teach.sentence of=$max.bags text="{B} has {z} {things}." verb="has" subject="{B}" complement="{z} {things}"
-@max.bags.q teach.sentence of=$max.bags text="How many {things} does the one with more have?" verb="have" auxiliary="does" subject="the one" complement="How many {things}" modifier="with more"
+@max.bags.1 teach.sentence of=$max.bags text="{A} has {x} bags of {y} {things}."
+@max.bags.2 teach.sentence of=$max.bags text="{B} has {z} {things}."
+@max.bags.q teach.sentence of=$max.bags text="How many {things} does the one with more have?"
 
 # Held-out wording.
 @max.coll teach.template of=$max use=true split=test numbers="x=2..60 y=2..60" require="x != y" flip="x > y" answer="max(x, y)"
-@max.coll.1 teach.sentence of=$max.coll text="{A} collects {x} {things}." verb="collects" subject="{A}" complement="{x} {things}"
-@max.coll.2 teach.sentence of=$max.coll text="{B} collects {y} {things}." verb="collects" subject="{B}" complement="{y} {things}"
-@max.coll.q teach.sentence of=$max.coll text="How many {things} are in the bigger collection?" verb="are" subject="How many {things}" rel="in: the bigger collection"
+@max.coll.1 teach.sentence of=$max.coll text="{A} collects {x} {things}."
+@max.coll.2 teach.sentence of=$max.coll text="{B} collects {y} {things}."
+@max.coll.q teach.sentence of=$max.coll text="How many {things} are in the bigger collection?"
 
 # ---- contrast: alike, and tw.max must not be used -------------------------------------------------------------
 # How many more: a subtraction (the first named has more).
 @max.diff teach.template of=$max use=false split=train numbers="x=10..60 y=2..50" require="x > y" answer="x - y"
-@max.diff.1 teach.sentence of=$max.diff text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
-@max.diff.2 teach.sentence of=$max.diff text="{B} has {y} {things}." verb="has" subject="{B}" complement="{y} {things}"
-@max.diff.q teach.sentence of=$max.diff text="How many more {things} does {A} have than {B}?" verb="have" auxiliary="does" subject="{A}" complement="How many more {things}" rel="than: {B}"
+@max.diff.1 teach.sentence of=$max.diff text="{A} has {x} {things}."
+@max.diff.2 teach.sentence of=$max.diff text="{B} has {y} {things}."
+@max.diff.q teach.sentence of=$max.diff text="How many more {things} does {A} have than {B}?"
 
 # Both together: an addition.
 @max.total teach.template of=$max use=false split=train numbers="x=2..60 y=2..60" answer="x + y"
-@max.total.1 teach.sentence of=$max.total text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
-@max.total.2 teach.sentence of=$max.total text="{B} has {y} {things}." verb="has" subject="{B}" complement="{y} {things}"
-@max.total.q teach.sentence of=$max.total text="How many {things} do they have altogether?" verb="have" auxiliary="do" subject="they" complement="How many {things}" modifier="altogether"
+@max.total.1 teach.sentence of=$max.total text="{A} has {x} {things}."
+@max.total.2 teach.sentence of=$max.total text="{B} has {y} {things}."
+@max.total.q teach.sentence of=$max.total text="How many {things} do they have altogether?"
 
 # The question names the person: no computation, halt on that number. A probe, not a training contrast: M0
 # cannot learn it (no feature ties the name in the question to the subject of a sentence, so the two numbers
 # look the same to it). Trained on, it was solved 0% and stopped the run at the evaluation gate:
 # experiments/e6_teach/max-v1-named-contrast.sop, experiments/e6_teach/results/max-v1-stopped.json.
 @max.named teach.template of=$max use=false split=probe numbers="x=2..60 y=2..60" require="x != y" answer="y"
-@max.named.1 teach.sentence of=$max.named text="{A} has {x} {things}." verb="has" subject="{A}" complement="{x} {things}"
-@max.named.2 teach.sentence of=$max.named text="{B} has {y} {things}." verb="has" subject="{B}" complement="{y} {things}"
-@max.named.q teach.sentence of=$max.named text="How many {things} does {B} have?" verb="have" auxiliary="does" subject="{B}" complement="How many {things}"
+@max.named.1 teach.sentence of=$max.named text="{A} has {x} {things}."
+@max.named.2 teach.sentence of=$max.named text="{B} has {y} {things}."
+@max.named.q teach.sentence of=$max.named text="How many {things} does {B} have?"
 
 # Held-out wording of a contrast.
 @max.collsum teach.template of=$max use=false split=test numbers="x=2..60 y=2..60" answer="x + y"
-@max.collsum.1 teach.sentence of=$max.collsum text="{A} collects {x} {things}." verb="collects" subject="{A}" complement="{x} {things}"
-@max.collsum.2 teach.sentence of=$max.collsum text="{B} collects {y} {things}." verb="collects" subject="{B}" complement="{y} {things}"
-@max.collsum.q teach.sentence of=$max.collsum text="How many {things} do they collect altogether?" verb="collect" auxiliary="do" subject="they" complement="How many {things}" modifier="altogether"
+@max.collsum.1 teach.sentence of=$max.collsum text="{A} collects {x} {things}."
+@max.collsum.2 teach.sentence of=$max.collsum text="{B} collects {y} {things}."
+@max.collsum.q teach.sentence of=$max.collsum text="How many {things} do they collect altogether?"
 
 # ---- probes: answered only -----------------------------------------------------------------------------------
 # The larger amount always named second, then always first: does the model go by the question or by position?

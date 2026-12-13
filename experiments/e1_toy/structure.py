@@ -3,8 +3,8 @@
 
 The same problems, the same reference traces, the same model, three inputs:
   structured  the circuits of the syntax schema (as in E1)
-  flat        each sentence as one nominal holding all its words, in order (what tools/flat-reader.mjs
-              writes): the words without structure; for this model, the closest to working on text alone
+  flat        each sentence as one nominal holding all its words, in order: the words without
+              structure; for this model, the closest to working on text alone
   shuffled    the flat sentence with its words in random order: words without structure and without order
 
     python3 experiments/e1_toy/structure.py [--seed 1] [--out structure-seed1.json]

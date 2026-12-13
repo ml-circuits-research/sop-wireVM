@@ -3,8 +3,8 @@
 A spec is the creative part of teaching a TWire: a few templates whose sentences need it, a few contrast
 templates that look alike and must not use it, word slots, number ranges, the formula of each answer and the
 twin rule. generate() turns it into problems in the micro-world's own form (wirevm/toy.py): the text, the
-circuit a reader would hand to the machine (toy.nom, toy.clause, toy.rel, toy.assemble), the answer, and twins
-(the same words with other numbers), deterministically from a seed.
+answer, and twins (the same words with other numbers), deterministically from a seed. A spec writes text only:
+the circuit of each problem is what soplang-nlu reads from its text (wirevm/reading.py).
 
 Splits:
   train          train templates, train words
@@ -19,7 +19,7 @@ import random
 import re
 from dataclasses import dataclass, field
 
-from .. import toy
+from .. import reading, toy
 from ..sop import parse
 from . import formula
 
@@ -144,69 +144,18 @@ def fill(text, words, numbers):
     return SLOT.sub(one, text)
 
 
-def sentence(s, words, numbers):
-    """(text, wires) of one teach.sentence, in the form wirevm/toy.py's sentences have."""
-    f = lambda raw: fill(raw, words, numbers)                                       # noqa: E731
-    text = f(s.get('text'))
-    nominals, n = [], [0]
-
-    def phrase(raw):
-        n[0] += 1
-        local = f'n{n[0]}'
-        parts = f(raw).split()
-        nominals.append(toy.nom(local, parts[-1], *parts[:-1]))
-        return '$' + local
-
-    def relation(spec, frm):
-        marker, _, raw = spec.partition(':')
-        marker = marker.strip()
-        n[0] += 1
-        nominals.append(toy.rel(f'r{n[0]}', None if marker in ('', '_') else marker, frm, f'$n{n[0] + 1}'))
-        phrase(raw)
-
-    slots = {}
-    for key in ('subject', 'complement', 'complement2'):
-        if s.get(key):
-            slots[key] = phrase(s.get(key))
-    for key, as_ in (('before', 'modifier_before'), ('auxiliary', 'auxiliary'), ('modifier', 'modifier')):
-        if s.get(key):
-            slots[as_] = f(s.get(key))
-    for spec in s.all('crel'):
-        if 'complement' not in slots:
-            raise SpecError(f'@{s.id}: crel needs a complement')
-        relation(spec, slots['complement'])
-    for spec in s.all('rel'):
-        relation(spec, '$cl')
-    form = s.get('form') or ('interrogative' if text.endswith('?') else 'declarative')
-    return text, [toy.clause('cl', form, f(s.get('verb')), **slots)] + nominals
-
-
 def words_of_text(text):
     return set(re.findall(r"[\w']+", text.lower()))
 
 
-def circuit_in_text(sentences):
-    """Every word the circuit holds is a word of its sentence: the circuit says nothing the text does not."""
-    for text, wires in sentences:
-        have = words_of_text(text)
-        for _, _, slots in wires:
-            for key, value in slots:
-                if key != 'form' and not value.startswith('$') and not words_of_text(value) <= have:
-                    return False
-    return True
-
-
 def render(t, words, numbers, distractor):
-    """One problem of template t: {'text', 'sop', 'answer', 'circuit_in_text'}. distractor: None or
-    (kind, name, value, position): one more sentence whose number is not needed, before the question."""
-    sentences = [sentence(s, words, numbers) for s in t.sentences]
+    """One problem of template t: {'text', 'answer'}. distractor: None or (kind, name, value, position): one
+    more sentence whose number is not needed, before the question."""
+    sentences = [fill(s.get('text'), words, numbers) for s in t.sentences]
     if distractor:
         kind, name, value, at = distractor
-        extra = toy.s_age(name, value) if kind == 'age' else toy.s_weighs(name, value)
-        sentences.insert(min(at, len(sentences) - 1), extra)
-    text, sop = toy.assemble(sentences)
-    return {'text': text, 'sop': sop, 'answer': float(formula.evaluate(t.answer, numbers)),
-            'circuit_in_text': circuit_in_text(sentences)}
+        sentences.insert(min(at, len(sentences) - 1), toy.s_age(name, value) if kind == 'age' else toy.s_weighs(name, value))
+    return {'text': ' '.join(sentences), 'answer': float(formula.evaluate(t.answer, numbers))}
 
 
 # ---- generation ---------------------------------------------------------------------------------------------
@@ -261,8 +210,7 @@ def make(spec, t, words, numbers, rng, split, pid, distractor_share=None):
                 break
         else:
             raise SpecError(f'@{t.id}: the twin rule (vary={vary}, flip={t.flip}) never gives another answer')
-        p['twins'].append({'numbers': nums, 'distractor': d, 'text': twin['text'], 'sop': twin['sop'],
-                           'answer': twin['answer']})
+        p['twins'].append({'numbers': nums, 'distractor': d, 'text': twin['text'], 'answer': twin['answer']})
     return p
 
 
@@ -307,4 +255,15 @@ def generate(spec, counts, seed):
                 continue
             seen.add(p['text'])
             problems.append(p)
+    attach_readings([p for ps in out.values() for p in ps])
     return out
+
+
+def attach_readings(problems):
+    """The circuit soplang-nlu reads from each text, of the problems and of their twins (`sop`). `read` says
+    whether the reader gave a valid circuit for the problem and for every twin."""
+    items = [x for p in problems for x in [p] + p['twins']]
+    for x, sop in zip(items, reading.read([x['text'] for x in items])):
+        x['sop'] = sop
+    for p in problems:
+        p['read'] = all(x['sop'] for x in [p] + p['twins'])

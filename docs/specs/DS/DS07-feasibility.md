@@ -2,7 +2,7 @@
 
 # Feasibility, risks and the fail-fast gates
 
-> **DS07.** Analysis from measurements; gates G1 to G4 defined, not yet run on real circuits.
+> **DS07.** Analysis from measurements; gates G1 to G4 defined; G1 run with one reader of soplang-nlu.
 > **Requirements:** [UR-10](../UR.md#ur-10-invalidate-the-idea-quickly-propose-something-feasible), [UR-14](../UR.md#ur-14-validate-small-design-for-large), [UR-15](../UR.md#ur-15-discovering-combinations-hundreds-of-tools), [UR-08](../UR.md#ur-08-feasibility-simulations-an-experiment-for-the-dgx-spark), [UR-42](../UR.md#ur-42-the-experiments-to-do-at-the-beginning-where-there-are-several-choices), [UR-39](../UR.md#ur-39-what-would-prevent-an-iteration-of-implementation) · **Functions:** [FS-22](../FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide) · **Qualities:** [NFS-05](../NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands), [NFS-09](../NFS.md#nfs-09-fail-fast-validate-small-design-for-large), [NFS-15](../NFS.md#nfs-15-what-is-claimed-about-generalisation-is-argued-and-measured)
 
 ## Abstract: the request, in the owner's words
@@ -32,11 +32,11 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 
 | Evidence | Source |
 | --- | --- |
-| The loop closes: discover, train, then solve unseen problems alone: 99.8% with steps and a twin, on 13 families | E1, *measured* |
+| The loop closes: discover, train, then solve unseen problems alone: 99.5% and 99.8% (two seeds) with steps and a twin, on 13 families whose texts are read by soplang-nlu | E1, *measured* |
 | Real solutions are simple programs: the calculator notes of 98.6% of GSM8K solutions use only + − × ÷; 3.75 operations on average | E2, *measured* |
 | With the steps of a solution, the trace is determined, up to constants, for 73% of GSM8K problems; at most four candidates for 91% | E2, *measured* |
 | The search is cheap when typed, de-duplicated by function and met in the middle: seconds for thousands of problems | E1, E2, *measured* |
-| The reader keeps every word: with soplang-nlu's own tokeniser and checker, all 7,473 GSM8K training questions get a valid (flat) circuit, and in 99.7% of them every operand that the question writes in digits becomes a `vm.num` wire, after the lifting rule was fitted to how the tokeniser cuts "20,000", "22kg", "3rd", "10:45" | G1 script with the stand-in reader, *measured* |
+| A reader of soplang-nlu runs here and its circuits carry the numbers: with the `spacy-direct` strategy, 7,471 of 7,473 GSM8K training questions get a valid circuit, 95.3% of the digit operands of the reference solutions become `vm.num` wires, and every one of them in 93.4% of problems; on the micro-world, 2,000 of 2,000 texts and every number | G1, *measured* |
 | KB lookup cost is flat in size: 32 µs at 10^5 and at 5·10^6 wires | E3, *measured* |
 | The wires and contracts are valid SOP Lang; TWires run as sopworld actions | checks, *measured* |
 | A new combination of steps needs few examples: 71% to 100% with five, 100% with twenty | E1b, *measured* |
@@ -65,7 +65,7 @@ what result would end the direction. Numbers marked *measured* are in `experimen
 | Does a learned model (M1) beat the hand-made features, and compose better? | Not built | M1 against M0 in the [plan](DS08-plan.md) |
 | Does retrieval find the needed wire in a real KB? | Only string stages on a tiny lexicon were measured | G4 |
 | Does refinement carry beyond exhaustive search? | Measured only in the answer-only setting | Refinement in the [plan](DS08-plan.md) |
-| Does syntactic structure help the learned choice on real text? On the micro-world it adds 0.3 to 1 point over flat words (E1d) | The micro-world's cues are single words | G3 with structured and flat circuits side by side |
+| Does syntactic structure help the learned choice on real text? On the micro-world it adds 0 to 0.8 points over flat words (E1d) | The micro-world's cues are single words | G3 with structured and flat circuits side by side |
 | Can reading rules cover real sentences for an engine? | One sentence shape was shown | a wider reading rule set on real circuits, after G1 |
 | Which check makes arithmetic answers verifiable? | The present checks catch nonsense only | units through multiplication, a second derivation, stated constraints ([Thinking](DS10-thinking.md#what-follows)) |
 
@@ -90,11 +90,11 @@ which part to change if it fails. They are ordered: a later gate means nothing i
 
 | | |
 | --- | --- |
-| Run | `tools/read-problems.mjs --strategy brainvss` on 500 GSM8K training questions and on the 1,000 texts of the micro-world; then `experiments/g1_reader/coverage.py` |
+| Run | `tools/read-problems.mjs` with a strategy of soplang-nlu on GSM8K training questions and on the texts of the micro-world; then `experiments/g1_reader/coverage.py` |
 | Measures | Texts with a valid circuit; problems in which every operand of the reference that the question writes in digits is a `vm.num` wire; milliseconds per text |
 | Proposed threshold | Valid circuit for at least 90% of problems, and every digit operand present in at least 95% of those |
-| Known so far | With the stand-in reader (no structure, soplang-nlu's tokeniser and checker) on all 7,473 training questions: 100% valid, 99.7% of problems complete. The real reader was not run. |
-| If it fails | The adapter changes, not the machine: flat fallback per sentence, another strategy (combVSS, spaCy), shorter sentences. If structure is the problem, G3 will show it, not G1. |
+| Measured, 2026-12-13 | With the `spacy-direct` strategy of soplang-nlu on all 7,473 training questions: a valid circuit for 99.97%; every digit operand present in 93.4%, **under the threshold of 95%**. The numbers missed are small ones that this reader does not put in a nominal. On the micro-world: 100% and 100%. The trained readers were not run. |
+| If it fails | The loader or the reader changes, not the machine: lift numbers from wherever a circuit holds them, or use another strategy (brainVSS, combVSS). If structure is the problem, G3 will show it, not G1. |
 
 ### G2. Traces are found, and they are not shortcuts (days 2 to 3)
 
@@ -111,7 +111,7 @@ which part to change if it fails. They are ordered: a later gate means nothing i
 | --- | --- |
 | Run | Train M0 on the traces of G2 (training split); the model alone solves held-out problems on the machine |
 | Measures | Problems solved; the same for a baseline that replays the most frequent trace shape; answered and right-among-answered with abstention |
-| Proposed threshold | Micro-world with **real reader circuits**: at least 90% (reference circuits give 99.8%). GSM8K problems of one or two operations: clearly above the trace-shape baseline, and right-among-answered at least 80% at some abstention level |
+| Proposed threshold | Micro-world with circuits read by soplang-nlu: at least 90% (*measured*: 99.5% and 99.8% with steps and a twin, E1: this half holds). GSM8K problems of one or two operations: clearly above the trace-shape baseline, and right-among-answered at least 80% at some abstention level |
 | If it fails | On the micro-world: the reader's structure does not carry the signal; change the state the model sees (add meaning wires as in [Meaning in memory](DS28-meaning.md), add word vectors) before anything else. On GSM8K only: the class is too wide for M0; move to M1 and M2, or narrow the class. |
 
 ### G4. Before the KB grows: recall at k
@@ -125,8 +125,9 @@ which part to change if it fails. They are ordered: a later gate means nothing i
 
 ## What would end the direction
 
-- G3 fails on the micro-world with real reader circuits **and** adding word knowledge to the model's input
-  does not repair it. Then syntax circuits are the wrong input for this machine.
+- G3 fails on GSM8K with circuits read by soplang-nlu **and** adding word knowledge to the model's input does
+  not repair it. Then syntax circuits are the wrong input for this machine. (On the micro-world this did not
+  happen: with read circuits the loop solves 99.5% and 99.8%.)
 - On a controlled class with steps and twins, M1 and M2 stay near the trace-shape baseline. Then predicting the
   next call from working memory does not learn what it must.
 - G4 stays low on a clean KB with a semantic stage. Then the reference-only parameters are too tight, and a
