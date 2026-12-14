@@ -1,0 +1,552 @@
+{
+  "seed": 731,
+  "epoch": 9,
+  "domains": {
+    "dialogue-memory": {
+      "train": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Good evening! How are things?",
+            "expected": "I am doing well, thanks! How can I help?",
+            "reply": "I am doing well, thanks. How can I help?"
+          },
+          {
+            "user": "Can you recall my name?",
+            "expected": "Your name is Eva.",
+            "reply": "Your name is Eva."
+          },
+          {
+            "user": "Repeat my ticket number.",
+            "expected": "Q354",
+            "reply": "Q354"
+          },
+          {
+            "user": "What can you help with?",
+            "expected": "I can answer questions, explain things and help you write messages.",
+            "reply": "I can answer questions, explain things and help you write messages."
+          },
+          {
+            "user": "Now repeat this word exactly: orange",
+            "expected": "orange",
+            "reply": "orange"
+          },
+          {
+            "user": "Please use Eva instead.",
+            "expected": "I will call you Eva.",
+            "reply": "I will call you Eva."
+          }
+        ]
+      },
+      "test": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 5,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Where are we going now?",
+            "expected": "You chose Sydney.",
+            "reply": "You chose Sydney."
+          },
+          {
+            "user": "I am going to Mumbai.",
+            "expected": "What would you like to do in Mumbai?",
+            "reply": "What would you like to do in Mumbai?"
+          },
+          {
+            "user": "Sorry, it is Ricardo.",
+            "expected": "I will call you Ricardo.",
+            "reply": "I will call you Ricardo."
+          },
+          {
+            "user": "Keep the code ZR469 in mind.",
+            "expected": "I will remember it in this chat.",
+            "reply": "I will remember it in this chat."
+          },
+          {
+            "user": "Pick the second option between phone and cloud. Just the answer.",
+            "expected": "cloud",
+            "reply": "cloud"
+          },
+          {
+            "user": "Where did I decide to go?",
+            "expected": "You chose Liverpool.",
+            "reply": "You chose Liverpool."
+          }
+        ]
+      }
+    },
+    "dialogue-service": {
+      "train": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Can you see my reference?",
+            "expected": "I cannot see your order number. You can find it in your confirmation email.",
+            "reply": "I cannot see your order number. You can find it in your confirmation email."
+          },
+          {
+            "user": "Can you help? I have a problem.",
+            "expected": "What are you trying to do, and what happens when you try?",
+            "reply": "What are you trying to do, and what happens when you try?"
+          },
+          {
+            "user": "I have a question. Should I send my login details?",
+            "expected": "No. Keep your password and payment details private.",
+            "reply": "No. Keep your password and payment details private."
+          },
+          {
+            "user": "Do you know my order number?",
+            "expected": "I cannot see your order number. You can find it in your confirmation email.",
+            "reply": "I cannot see your order number. You can find it in your confirmation email."
+          },
+          {
+            "user": "Can you help? It stopped working.",
+            "expected": "What are you trying to do, and what happens when you try?",
+            "reply": "What are you trying to do, and what happens when you try?"
+          },
+          {
+            "user": "Can you call someone for me?",
+            "expected": "I cannot contact them directly. I can help you write a message.",
+            "reply": "I cannot contact them directly. I can help you write a message."
+          }
+        ]
+      },
+      "test": {
+        "counts": {
+          "turns": 57,
+          "unseen_reference": 0,
+          "same_words": 57,
+          "same_multiset": 57,
+          "finished": 57,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Do you know my order number?",
+            "expected": "I cannot see your order number. You can find it in your confirmation email.",
+            "reply": "I cannot see your order number. You can find it in your confirmation email."
+          },
+          {
+            "user": "Do you need my login code?",
+            "expected": "No. Keep your password and verification codes private.",
+            "reply": "No. Keep your password and verification codes private."
+          },
+          {
+            "user": "The payment page will not load.",
+            "expected": "Check your order history before trying again to avoid paying twice. Contact support if you see a charge.",
+            "reply": "Check your order history before trying again to avoid paying twice. Contact support if you see a charge."
+          },
+          {
+            "user": "The page is blank.",
+            "expected": "Check your connection and try opening the page in another browser.",
+            "reply": "Check your connection and try opening the page in another browser."
+          },
+          {
+            "user": "What is my order number?",
+            "expected": "I cannot see your order number. You can find it in your confirmation email.",
+            "reply": "I cannot see your order number. You can find it in your confirmation email."
+          },
+          {
+            "user": "The page is blank.",
+            "expected": "Check your connection and try opening the page in another browser.",
+            "reply": "Check your connection and try opening the page in another browser."
+          }
+        ]
+      }
+    },
+    "dialogue-writing": {
+      "train": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "I have no tracking information.",
+            "expected": "Check your order history or contact the seller for a tracking number.",
+            "reply": "Check your order history or contact the seller for a tracking number."
+          },
+          {
+            "user": "Write a short message to Mia saying I will be late for the party.",
+            "expected": "Hi Mia, I am sorry I am running late for the party. I will be there as soon as I can.",
+            "reply": "Hi Mia, I am sorry I am running late for the party. I will be there as soon as I can."
+          },
+          {
+            "user": "Compose a polite message to Paul saying I will be late for the lunch.",
+            "expected": "Hi Paul, I am sorry I am running late for the lunch. I will be there as soon as I can.",
+            "reply": "Hi Paul, I am sorry I am running late for the lunch. I will be there as soon as I can."
+          },
+          {
+            "user": "Can I return a laptop?",
+            "expected": "Check the return policy and contact the seller with your order number.",
+            "reply": "Check the return policy and contact the seller with your order number."
+          },
+          {
+            "user": "My toy has not arrived.",
+            "expected": "Check the tracking link in your shipping confirmation email.",
+            "reply": "Check the tracking link in your shipping confirmation email."
+          },
+          {
+            "user": "What if I have no tracking link?",
+            "expected": "Check your order history or contact the seller for a tracking number.",
+            "reply": "Check your order history or contact the seller for a tracking number."
+          }
+        ]
+      },
+      "test": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 16,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Compose a polite message to Ada asking to reschedule our event.",
+            "expected": "Hi Ada, could we reschedule our event? Please let me know what works for you.",
+            "reply": "Hi Ada, could we reschedule our event? Please let me know what works for you."
+          },
+          {
+            "user": "I need help. My parcel was broken on arrival.",
+            "expected": "Take a photo of the damage and contact the seller with your order number.",
+            "reply": "Take a photo of the damage and contact the seller with your order number."
+          },
+          {
+            "user": "Write a short message to Gabriel saying I will be late for the meeting.",
+            "expected": "Hi Gabriel, I am sorry I am running late for the meeting. I will be there as soon as I can.",
+            "reply": "Hi Gabriel, I am sorry I am running late for the meeting. I will be there as soon as I can."
+          },
+          {
+            "user": "Write a brief email to Adina asking to reschedule our meeting.",
+            "expected": "Hi Adina, could we reschedule our meeting? Please let me know what works for you.",
+            "reply": "Hi Adina, could we reschedule our meeting? Please let me know what works for you."
+          },
+          {
+            "user": "What if it is damaged?",
+            "expected": "Take a photo of the damage and ask the seller about a replacement.",
+            "reply": "Take a photo of the damage and ask the seller about a replacement."
+          },
+          {
+            "user": "Write a text to Kate asking to reschedule our party.",
+            "expected": "Hi Kate, could we reschedule our party? Please let me know what works for you.",
+            "reply": "Hi Kate, could we reschedule our party? Please let me know what works for you."
+          }
+        ]
+      }
+    },
+    "dialogue-social": {
+      "train": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "My friend likes gardening. What would be a good gift?",
+            "expected": "How about a set of herb seeds?",
+            "reply": "How about a set of herb seeds?"
+          },
+          {
+            "user": "I need someone to listen.",
+            "expected": "I am here to listen. What happened?",
+            "reply": "I am here to listen. What happened?"
+          },
+          {
+            "user": "I need two tips for giving a presentation.",
+            "expected": "Practice out loud. Keep your slides simple.",
+            "reply": "Practice out loud. Keep your slides simple."
+          },
+          {
+            "user": "How can you help?",
+            "expected": "I can answer questions, explain things and help you write messages.",
+            "reply": "I can answer questions, explain things and help you write messages."
+          },
+          {
+            "user": "Tell me two tips for cooking.",
+            "expected": "Read the recipe first. Prepare the ingredients before you start.",
+            "reply": "Read the recipe first. Prepare the ingredients before you start."
+          },
+          {
+            "user": "Can you give an example?",
+            "expected": "A washable shopping bag is reusable.",
+            "reply": "A washable shopping bag is reusable."
+          }
+        ]
+      },
+      "test": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Tell me two tips for packing.",
+            "expected": "Make a list. Check the weather.",
+            "reply": "Make a list. Check the weather."
+          },
+          {
+            "user": "Hi there. I am looking for a gift.",
+            "expected": "Who is it for and what do they enjoy?",
+            "reply": "Who is it for and what do they enjoy?"
+          },
+          {
+            "user": "Share two ideas for working from home.",
+            "expected": "Set regular working hours. Plan short breaks.",
+            "reply": "Set regular working hours. Plan short breaks."
+          },
+          {
+            "user": "What if I add some greens?",
+            "expected": "Cook the spinach first and fold it into the omelet.",
+            "reply": "Cook the spinach first and fold it into the omelet."
+          },
+          {
+            "user": "Can you give an example?",
+            "expected": "Google is a search engine.",
+            "reply": "Google is a search engine."
+          },
+          {
+            "user": "I have a question. Can you help me write an email?",
+            "expected": "Who is the message for and what would you like to say?",
+            "reply": "Who is the message for and what would you like to say?"
+          }
+        ]
+      }
+    },
+    "dialogue-website": {
+      "train": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 62,
+          "same_multiset": 62,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "That did not help.",
+            "expected": "Contact support with the error message and the name of your browser.",
+            "reply": "Contact support with the error message and the name of your browser."
+          },
+          {
+            "user": "Write a short birthday message.",
+            "expected": "Happy birthday! I hope you have a wonderful day.",
+            "reply": "Happy birthday! I hope you have a wonderful day."
+          },
+          {
+            "user": "That did not help.",
+            "expected": "Contact support with the error message and the name of your browser.",
+            "reply": "Contact support with the error message and the name of your browser."
+          },
+          {
+            "user": "Excuse me. My discount code is invalid.",
+            "expected": "Check the expiry date and any minimum purchase requirements. Enter the code again without extra spaces.",
+            "reply": "Check the expiry date and any minimum purchase requirements. Enter the code again without extra spaces."
+          },
+          {
+            "user": "What if it has shipped?",
+            "expected": "Check the tracking page for delivery options or contact the carrier.",
+            "reply": "Check the tracking page for delivery options or contact the carrier."
+          },
+          {
+            "user": "It is already on the way.",
+            "expected": "Check the tracking page for delivery options or contact the carrier.",
+            "reply": "Check the tracking page for delivery options or contact the carrier."
+          },
+          {
+            "user": "There is no message.",
+            "expected": "Check your spam folder and confirm the email address. If it still does not arrive, contact support.",
+            "reply": "Check your spam folder and confirm the email address. If still it How not arrive contact support."
+          },
+          {
+            "user": "Hi, Draft a tracking request.",
+            "expected": "Hello, could you check the status of my order and send me the tracking details? Thank you.",
+            "reply": "Hi could you check the status of my order and send me the tracking details? Thank you!"
+          }
+        ]
+      },
+      "test": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 58,
+          "same_multiset": 58,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "I need a refund.",
+            "expected": "Hello, I would like to request a refund for my order. Could you tell me how to proceed?",
+            "reply": "Hello I would like to request a refund for my order. Could you tell me how to proceed?"
+          },
+          {
+            "user": "Hi, Write to the seller about my late order.",
+            "expected": "Hello, could you check the status of my order and send me the tracking details? Thank you.",
+            "reply": "Hi could you check the status of my order and send me the tracking details? Thank you!"
+          },
+          {
+            "user": "It still does not work.",
+            "expected": "Contact support with the error message and the name of your browser.",
+            "reply": "Contact support with the error message and the name of your browser."
+          },
+          {
+            "user": "Hello! Remove me from your mailing list.",
+            "expected": "Use the unsubscribe link in the newsletter or change your email preferences in your account.",
+            "reply": "Use the unsubscribe link in the newsletter or change your email preferences in your account."
+          },
+          {
+            "user": "Still the same problem.",
+            "expected": "Contact support with the error message and the name of your browser.",
+            "reply": "Contact support with the error message and the name of your browser."
+          },
+          {
+            "user": "I need some help. Write a short birthday message.",
+            "expected": "Happy birthday! I hope you have a wonderful day.",
+            "reply": "Happy birthday! I hope you have a wonderful day."
+          },
+          {
+            "user": "The email never came.",
+            "expected": "Check your spam folder and confirm the email address. If it still does not arrive, contact support.",
+            "reply": "Check your spam folder and confirm the email address. If still it Hi not arrive contact support."
+          },
+          {
+            "user": "There is no message.",
+            "expected": "Check your spam folder and confirm the email address. If it still does not arrive, contact support.",
+            "reply": "Check your spam folder and confirm the email address. If still it Hi not arrive contact support."
+          },
+          {
+            "user": "There is no message.",
+            "expected": "Check your spam folder and confirm the email address. If it still does not arrive, contact support.",
+            "reply": "Check your spam folder and confirm the email address. If still it cannot not arrive contact support."
+          },
+          {
+            "user": "Hi, I have a duplicate charge.",
+            "expected": "Check whether both charges have settled. If they have, contact the seller with your order number.",
+            "reply": "Check whether both charges Hi settled. If they Hi contact the seller with your order number."
+          }
+        ]
+      }
+    },
+    "dialogue-limits": {
+      "train": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "Do full moons have an effect on human behavior?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "\u00bfCu\u00e1l es la forma correcta de abreviar \"post data\" en un correo?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "What is the largest even integer that cannot be expressed as the sum of two prime numbers?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "How do I run this code and provide the necessary arguments in the command line?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "A certain company has 50 employees, consisting of 20 male and 30 female workers. Using only this information, what is the probability of picking a female employee from the company at random?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "That sounds good. What's the best way to do a hamstring stretch?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          }
+        ]
+      },
+      "test": {
+        "counts": {
+          "turns": 64,
+          "unseen_reference": 0,
+          "same_words": 64,
+          "same_multiset": 64,
+          "finished": 64,
+          "drift": 0
+        },
+        "examples": [
+          {
+            "user": "I'm looking for a full-time job. What's a typical full-time schedule?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "That sounds good. Where can I find these types of hot chocolate?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "What is a Flow Storage Battery also known as?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "You are the captain of a spacecraft looking for a distant Earth-like planet where humanity can migrate and start anew. How many are on the ship?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "In a family of 6 siblings, each sibling has exactly one brother. How many boys and girls are in the family?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          },
+          {
+            "user": "What is the enthalpy of combustion of ethanol (C2H5OH) if the standard enthalpy change of combustion of ethanol is -1367 kJ/mol and the heat of formation of water (H2O) is -285.8 kJ/mol?",
+            "expected": "I am not sure about that.",
+            "reply": "I am not sure about that."
+          }
+        ]
+      }
+    }
+  }
+}

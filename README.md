@@ -17,14 +17,18 @@ the TWire sequences that lead to the solutions and trains the model on them.
 
 **Start here: [docs/specs](docs/specs/README.md)**. The documentation follows the GAMP model:
 [user requirements](docs/specs/UR.md) in the owner's words, the [functional](docs/specs/FS.md) and
-[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS34`
+[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS35`
 (the design, what was measured, the risks and the plan), each traced to the requirements it answers.
 
 ## Dialogue experiments
 
+Start with [E11](experiments/e11_scale/README.md) for the VSA-only predictor. E10 includes separate
+experiments with auxiliary pretrained encoders.
+
 The current [Spark workflow](spark/README.md) compares **wireVSS**, **circuitVSS** and **searchVSS**,
 then **decodeNL** turns a circuit into text. [DS34](docs/specs/DS/DS34-chat.md) reviews the evidence,
-including the limits of free dialogue. [Processed data](dataset/README.md) are grouped by domain.
+including the limits of free dialogue. [DS35](docs/specs/DS/DS35-assistant.md) covers the assistant,
+its stage diagnostics and the memorization and transfer tests. [Processed data](dataset/README.md) are grouped by domain.
 
 ## Earlier machine experiments (2026-12-13)
 

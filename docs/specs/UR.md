@@ -559,4 +559,8 @@ of up to 1,000 lines. Keep raw data external and distribute milestone models in 
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-29](FS.md#fs-29-dialogue-through-vsa-points) | [DS34](DS/DS34-chat.md) |
+| [FS-29](FS.md#fs-29-dialogue-through-vsa-points) | [DS34](DS/DS34-chat.md), [DS35](DS/DS35-assistant.md) |
+
+*Follow-up, 2026-12-14.* Evaluate meaning and compliance. Accept changes in punctuation and word
+order if the meaning and the requested format survive. Locate the stage responsible for a failure.
+Compare memorization on training turns with transfer to unseen requests.

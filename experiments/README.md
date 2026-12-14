@@ -440,3 +440,15 @@ them in nominals. On the micro-world, 2,000 of 2,000 texts are read and every nu
 | the same, adding `schemas/proposed/narrative.sop` and `narrative-example.sop` | the proposed narrative contracts load on top of the meaning wires; an example run with events (`meaning.fact`), order, a summary point, a composed document and its text is accepted |
 | the same, adding the knowledge worlds' `k.procedures/schema.sop`, `schemas/proposed/decomposition.sop` and `decomposition-example.sop` | the proposed decomposition contracts load; a goal split by a `k.procedures` method into two checked subgoals, each asking a `meaning.ask`, is accepted |
 | `node tools/check-with-sopworld.mjs <soplang-words-lib>` | `schemas/wirevm.sop` loads; a run is accepted; a dangling reference and an undeclared parameter are refused; `tool.mul` and `tool.add` run as sopworld actions and give 72 (soplang-words-lib at 5384940) |
+
+## E10. Assistant turns
+
+[Design, evidence and limitations](../docs/specs/DS/DS35-assistant.md) · [commands](../spark/README.md#e10-assistant)
+· [review results](e10_chat/reviews.json). This includes exploratory models with a pretrained semantic
+encoder. Free generation, exact recall and conditional prediction use different tests.
+
+## E11. VSA-only pretraining
+
+[Scale measurements](e11_scale/) and [commands](../spark/README.md#e11-vsa-only-pretraining).
+The predictor starts from random weights and uses no external semantic features. Frozen-reader
+circuits feed the predictor. Keep the same decoder when measuring changes in free generation.

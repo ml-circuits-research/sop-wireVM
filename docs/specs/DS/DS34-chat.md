@@ -9,6 +9,7 @@
 [Commands](../../../spark/README.md) and [result files](../../../experiments/e9_text/) for the Spark runs on 2026-12-14.
 File names below are relative to that results directory.
 
+For the subsequent assistant experiments see [DS35](DS35-assistant.md).
 The [field decoder](#compositional-decoding) is the current default. The earlier closed-set experiments
 below retain the original measurements for comparison.
 

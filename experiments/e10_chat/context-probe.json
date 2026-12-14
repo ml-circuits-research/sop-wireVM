@@ -1,0 +1,164 @@
+{
+  "dialogue": [
+    {
+      "prompt": "Do you remember what I am called?",
+      "target": "Liora",
+      "old": null,
+      "any_hit": false,
+      "any_old": false,
+      "matches": []
+    },
+    {
+      "prompt": "What is my name now?",
+      "target": "Rowan",
+      "old": "Liora",
+      "any_hit": false,
+      "any_old": true,
+      "matches": [
+        {
+          "call": "@t1 tool.ctx-find about=$u4.s0.n1",
+          "source": [
+            "What"
+          ],
+          "literals": [
+            "Do",
+            "remember",
+            "you",
+            "what",
+            "I",
+            "am",
+            "called"
+          ],
+          "target": false,
+          "stale": false
+        },
+        {
+          "call": "@t1 tool.ctx-find about=$u4.s0.n2",
+          "source": [
+            "my",
+            "name"
+          ],
+          "literals": [
+            "My",
+            "name",
+            "is",
+            "Liora"
+          ],
+          "target": false,
+          "stale": true
+        }
+      ]
+    },
+    {
+      "prompt": "Which city did I finally choose?",
+      "target": "Prague",
+      "old": "Vienna",
+      "any_hit": false,
+      "any_old": true,
+      "matches": [
+        {
+          "call": "@t1 tool.ctx-find about=$u3.s0.n2",
+          "source": [
+            "I"
+          ],
+          "literals": [
+            "I",
+            "changed",
+            "my",
+            "mind",
+            "I",
+            "want",
+            "to",
+            "visit",
+            "Vienna",
+            "next",
+            "month"
+          ],
+          "target": false,
+          "stale": true
+        }
+      ]
+    },
+    {
+      "prompt": "What was that reference? Just the code please.",
+      "target": "ZX834",
+      "old": null,
+      "any_hit": true,
+      "any_old": false,
+      "matches": [
+        {
+          "call": "@t1 tool.ctx-find about=$u2.s0.n2",
+          "source": [
+            "that",
+            "reference"
+          ],
+          "literals": [
+            "My",
+            "reference",
+            "is",
+            "ZX834"
+          ],
+          "target": true,
+          "stale": false
+        }
+      ]
+    }
+  ],
+  "site": [
+    {
+      "prompt": "Remind me which name you are using.",
+      "target": "Ash",
+      "old": "Teo",
+      "any_hit": false,
+      "any_old": true,
+      "matches": [
+        {
+          "call": "@t1 tool.ctx-find about=$u3.s0.n1",
+          "source": [
+            "me"
+          ],
+          "literals": [
+            "Hi",
+            "call",
+            "my",
+            "friends",
+            "me",
+            "Teo"
+          ],
+          "target": false,
+          "stale": true
+        }
+      ]
+    },
+    {
+      "prompt": "Repeat the reference without any other words.",
+      "target": "KX730",
+      "old": null,
+      "any_hit": true,
+      "any_old": false,
+      "matches": [
+        {
+          "call": "@t1 tool.ctx-find about=$u2.s0.n1",
+          "source": [
+            "the",
+            "reference"
+          ],
+          "literals": [
+            "Please",
+            "note",
+            "down",
+            "the",
+            "order",
+            "reference",
+            "KX730",
+            "for",
+            "this",
+            "conversation"
+          ],
+          "target": true,
+          "stale": false
+        }
+      ]
+    }
+  ]
+}

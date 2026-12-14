@@ -36,7 +36,7 @@ The older `datasets/` and `readings/` fixtures are retained for reproducing earl
 
 ## E10 assistant data
 
-All thirteen modules use spacy-direct and the same CSV layout. The [audit](../experiments/e10_chat/audit-data.json)
+All fourteen modules use spacy-direct and the same CSV layout. The [audit](../experiments/e10_chat/audit-data.json)
 counts usable items and round trips. The [reader validation](../experiments/e10_chat/validation.json)
 covers nonempty readings. Source scripts create raw inputs outside this checkout.
 
@@ -63,3 +63,8 @@ covers nonempty readings. Source scripts create raw inputs outside this checkout
 
 The [overlap check](../experiments/e10_chat/overlap.json) reports normalized matches against training
 prompts by one-based row number, excluding headers. This does not detect paraphrases.
+
+[dialogue-follow](../spark/follow-data.py) adds support follow-ups, topic changes and updated
+references using only training inputs from the other exercises. The independent `follow.csv` probe
+has different wording. It was authored before the follow-up data generator, so these are development
+measurements. See [the review summaries](../experiments/e10_chat/reviews.json).

@@ -129,3 +129,83 @@ for mode in wireVSS circuitVSS; do
   python3 spark/package-chat.py --models "$M" --strategy "$mode" --out "$M/chat-$mode.zip" > "experiments/e9_text/fields/package-$mode.json"
 done
 ```
+
+## E10 assistant
+
+[Design and results](../docs/specs/DS/DS35-assistant.md). Run from the repository root after Setup.
+The measured system used PyTorch 2.14.0+cu130, NumPy 2.5.3, PyArrow 26.0.1, Transformers 4.57.6 and
+Tokenizers 0.22.2. To train the semantic variants, point `WIREVM_SENTENCE_ENCODER` to a local snapshot
+of sentence-transformers/all-MiniLM-L6-v2 at `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
+The export includes the tokenizer and frozen weights. Inference loads them from the bundle.
+The reader uses the setup variables above. Training uses the committed CSVs. To regenerate those
+from raw sources run `spark/fetch-chat.sh inventory` and `spark/assistant.sh input` first.
+These commands replace experimental outputs. Preserve previous runs before repeating an experiment.
+
+```sh
+D=${WIREVM_DATA:-../external-data/wirevm}
+E=experiments/e10_chat
+python3 experiments/e9_text/audit.py > "$E/audit-data.json"
+python3 experiments/e9_text/validate.py | node experiments/e9_text/validate.mjs > "$E/validation.json"
+python3 "$E/overlap.py" > "$E/overlap.json"
+python3 "$E/claims.py"
+python3 "$E/open.py"   # regenerates the independent transfer prompts
+for run in first summary meaning fit expanded scope copy context follow; do
+  spark/assistant.sh "$run" all
+done
+```
+
+The phase argument can also be `train` or `eval`. Summary and meaning use the decoder and
+feature export of first. Fit, expanded, scope and copy start at meaning. Context starts at copy.
+Follow starts at context. The directory names are in [assistant.sh](assistant.sh). To reproduce
+`fit40` and `expanded1`, snapshot the model directory and training report at epochs 40 and 1 of
+the full runs. Shortening the schedule changes the learning rate. Run `factors.py` and `recall.py`
+on the fit snapshot with `--data everyday-spacy-v1 --models <directory>`. Run `dialogue.py` with
+and without `--suite experiments/e10_chat/transfer.csv` on the expanded snapshot. Use `audit.py`
+on each output. Check the epoch in the saved report.
+
+```sh
+specialist=dialogue-memory,dialogue-service,dialogue-writing,dialogue-social,dialogue-website,dialogue-limits
+extra=$specialist,dialogue-context,dialogue-current
+python3 "$E/probe.py" --models "$D/models/assistant-site" --out "$E/smooth" --data "$specialist"
+python3 -m wirevm.anchors --models "$D/models/assistant-site" --out "$D/models/assistant-smooth" --data "$specialist"
+python3 -m wirevm.anchors --models "$D/models/assistant-copy" --out "$D/models/assistant-anchor" --data "$specialist"
+python3 -m wirevm.anchors --models "$D/models/assistant-context" --out "$D/models/assistant-blend" --data "$extra"
+python3 -m wirevm.anchors --models "$D/models/assistant-follow" --out "$D/models/assistant-thread" --data "$extra,dialogue-follow"
+for name in anchor blend thread follow; do spark/panels.sh "$name" "assistant-$name"; done
+spark/panels.sh smooth-compact assistant-smooth
+python3 "$E/context_probe.py" > "$E/context-probe.json"
+python3 "$E/inspect_dialogue.py" "$D/inspect.html" "$E/smooth" "$E/meaning" "$E/scope" "$E/expanded1" "$E/expanded" "$E/blend" "$E/thread"
+python3 -m wirevm.converse --models "$D/models/chat-thread.zip"
+```
+
+`/reset` starts another conversation. Use `--ask` repeatedly for a scripted session.
+The diagnostic viewer checks the digest of each reviewed prompt and reply. Review new runs
+independently. The original `smooth` reports use float32 summaries, except the follow-up panel.
+The compact version rounds these features. Keep the two runs separate. A review uses columns
+`session,turn,verdict,sha256` and SHA-256 of UTF-8 user text, LF, then reply. Sessions are keyed
+by panel. To audit any extra suite run `python3 experiments/e10_chat/audit.py <result.json>`.
+Only reviewed examples support reported relevance counts.
+
+```sh
+python3 -m wirevm.distribution "$D/models/assistant-smooth" "$D/models/chat-smooth.zip" > "$E/smooth/package.json"
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=3 WIREVM_CACHE="$(mktemp -d)" python3 "$E/speed.py" "$D/models/chat-smooth.zip" > "$E/smooth/speed-cpu.json"
+WIREVM_CACHE="$(mktemp -d)" python3 "$E/speed.py" "$D/models/chat-smooth.zip" > "$E/smooth/speed-cuda.json"
+```
+
+Run the latency tests with idle compute resources. These Python measurements include user feature
+encoding and decodeNL on pre-read circuits. The single cold input and the subsequent reader batch
+are timed separately. Warm generation excludes reader startup.
+
+For the alternative E10 decoder used in `realize2.json`, run the following from the setup shell.
+
+```sh
+python3 -m wirevm.decode_nl --data soda-spacy-v1,everyday-spacy-v1,dialogue-memory,dialogue-service,dialogue-writing,dialogue-social --epochs 6 --out "$D/models/realize2/decodeNL.zip" > "$E/realize2.json"
+python3 "$E/search_paths.py" --models "$D/models/chat-blend.zip" --out "$E/search"
+python3 "$E/reviews.py" > "$E/reviews.json"
+```
+
+## E11 VSA-only pretraining
+
+Run the setup at the top, then use the [E11 procedure](../experiments/e11_scale/README.md).
+The pretraining and chat commands do not need Transformers, a MiniLM model or a question index.
+Only reading new text requires soplang-nlu. Keep its spaCy settings identical to the dataset.

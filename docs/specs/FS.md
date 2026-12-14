@@ -327,6 +327,6 @@ coverage, model errors and fluency.
 | | |
 | --- | --- |
 | Requirements | UR-45, UR-48, UR-50 through UR-53, [UR-55](UR.md#ur-55-chat-through-points) |
-| Design | [DS34](DS/DS34-chat.md) |
+| Design | [DS34](DS/DS34-chat.md), [DS35](DS/DS35-assistant.md) |
 | State | First experiments measured. Free dialogue remains unreliable. |
-| Verified by | `tests/test_chat.py`, `experiments/e9_text/` and [Spark commands](../../spark/README.md) |
+| Verified by | `tests/test_chat.py`, `tests/test_assistant.py`, `experiments/e9_text/`, `experiments/e10_chat/` and [Spark commands](../../spark/README.md) |

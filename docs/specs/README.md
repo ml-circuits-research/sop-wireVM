@@ -9,7 +9,7 @@ the one before.
 | [UR.md](UR.md) | **User requirements**: what the owner asked for, in the owner's words | UR-01 to UR-55 |
 | [FS.md](FS.md) | **Functional specification**: what the system does, and whether each function is built, measured or proposed | FS-01 to FS-29 |
 | [NFS.md](NFS.md) | **Non-functional specification**: scale, speed, cost of training data, traceability, documentation; each with a criterion and what was measured | NFS-01 to NFS-16 |
-| [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS34 |
+| [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS35 |
 
 Reference material that is not a specification: [docs/knowledge](../knowledge/README.md) (import rules and
 procedures) and [experiments](../../experiments/README.md) (every measurement, with its command).
@@ -122,6 +122,7 @@ New to the project and a programmer? Read [DS16](DS/DS16-why-this-call.md), [DS1
 | [DS32](DS/DS32-three-architectures.md) Three architectures | What was removed because it was written by hand; Search, Step and Plan on one shared dataset of five kinds of task; what was measured | [UR-49](UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data) | Built and measured (E8): no hand-written rule, one shared dataset, three architectures. |
 | [DS33](DS/DS33-text-out.md) Text out | The machine also writes text: syntax wires out, realised back into words; data read by soplang-nlu; the model; the limits; the runs on the DGX Spark | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-53](UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) | Earlier serialized-token experiment. DS34 reports the Spark pilot. |
 | [DS34](DS/DS34-chat.md) Dialogue | wireVSS, circuitVSS, searchVSS, decodeNL, reference and dimension tests | UR-45, UR-48, UR-50 to UR-53, UR-55 | Measured on Spark. Free chat remains open. |
+| [DS35](DS/DS35-assistant.md) Assistant | Factor prediction, memory, instruction following and semantic review | UR-55 | Measured in E10. |
 
 ## Traceability
 
