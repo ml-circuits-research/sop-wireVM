@@ -54,7 +54,7 @@ def check(folder):
         changed=[]
         for j,(a,b) in enumerate(zip(expected,actual['replies'],strict=True)):
             if a['output']!=b['output'] or a['text']!=b['text']:
-                print(mode,j,a['text'],b['text'],flush=True)
+                print(mode,j,repr(a["text"]),repr(b["text"]),a["output"]==b["output"],flush=True)
                 changed.append(j)
         output[mode]=dict(sha256=meta['sha256'],items=len(items),different=changed,
                           empty=sum(not x['text'] for x in expected),wasm_bytes=actual['memory'])

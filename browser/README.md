@@ -43,3 +43,10 @@ points including the new prompt. [Reply decoding](reply.mjs) infers boundaries,
 unbinds wires within each sentence, and accepts a refinement only if it improves
 whole-reply cosine. The browser keeps 63 complete exchanges and limits each input
 to 128 wires in 24 sentences. It has no hardcoded response or fallback model.
+
+At [E29 pass 1](first-pass-parity.json) all 45 outputs matched after preserving
+the space before a second sentence when the first had no text. Four pointVSA
+replies were empty on both implementations. These are failures to generate.
+The browser trial also ran a spelling correction, switched reader and architecture,
+started a new session and downloaded the plain-text transcript. The final demo
+uses a separate release receipt.

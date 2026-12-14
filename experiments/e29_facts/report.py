@@ -55,7 +55,19 @@ def collect():
     plan=read(root.parent/'e31_breadth/final/verified.json')
     assert all((v['epoch'],v['steps'],v['items'],v['targets'])==(i,plan['batches'],plan['items'],plan['targets'])
                for i,v in enumerate(epochs,1))
-    return dict(paired=paired,epochs=epochs,quality=grades,recall=recall,review=review,extra=extension.collect(base,keys,read,grades))
+    development={}
+    angles={}
+    for epoch in [1,4,8]:
+        curve=read(base/f'e29/blend/dev-{epoch}.json')
+        if not curve:continue
+        assert len({x['sessions'] for x in curve.values()})==1 and set(curve)==set(keys)
+        for k,row in curve.items():
+            tag=f'{k}-{epoch}'
+            if tag in grades:assert grades[tag]['sha256']==row['sha256']
+            calibration=read(root.parent/'e34_reversible'/f'angles-{tag}.json')
+            if calibration:angles[tag]=calibration
+        development[str(epoch)]=curve
+    return dict(development=development,angles=angles,paired=paired,epochs=epochs,quality=grades,recall=recall,review=review,extra=extension.collect(base,keys,read,grades))
 
 
 def render(receipts):
@@ -80,6 +92,27 @@ def render(receipts):
                  'Minutes cover the joint optimization loop for all six arms.',
                  table(['Pass','Minutes',*keys],[[v['epoch'],round(v['seconds']/60,1),
                         *[round(v['mean_loss'][k],5) for k in keys]] for v in epochs])]
+    if receipts['development']:
+        rows=[]
+        for epoch,curve in receipts['development'].items():
+            for k,v in curve.items():
+                rows.append([epoch,k,v['sessions'],percent(v['context_win']),
+                             round(v['action_ppl'],3) if 'action_ppl' in v else '—',
+                             round(v['cosine'],4) if 'cosine' in v else '—'])
+        text+=['### Context and prediction on SODA development dialogues',
+               'Each answer is scored with its own history and with a shifted history. A tie contributes half. '
+               'We exclude sessions with missing output labels in either context. Chance preference is 50%. '
+               'Perplexity counts wireVSS field actions including copy costs. Point cosine and reply cosine '
+               'use different targets. Compare rows within one architecture.',
+               table(['Pass','Model','Sessions','True history %','Action perplexity','Cosine'],rows)]
+    if receipts['angles']:
+        text+=['### Confidence on literal values',
+               'Calibrate the smallest cutoff reaching 90% exact precision, with the real prior wires and slot '
+               'address supplied. Precision and coverage below are measured on 256 separate SODA dialogues. '
+               'A low coverage limits the usefulness of a high precision cutoff. No cutoff is used in chat.',
+               table(['Checkpoint','Cutoff','Test fields','Accepted','Precision %','Coverage %'],
+                     [[k,d['cutoff'],d['test']['fields'],d['test']['accepted'],percent(d['test']['precision']),
+                       percent(d['test']['coverage'])] for k,d in receipts['angles'].items()])]
     grades=receipts['quality']
     if grades:
         text += ['### Free generation',

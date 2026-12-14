@@ -125,8 +125,8 @@ export function circuitChat(net,geo,parseCircuit,decode) {
     const result=codec.unbind(vector,extra)
     if(!result)throw new DecodeError('circuitVSS could not decode a complete reply. The conversation is unchanged.')
     const output=result.parts.map(serialize),sentences=result.parts.map(part=>decode(net,part))
-    const text=sentences.join(' ').trim()
-    if(!text)throw new DecodeError('The model produced no text.')
+    const text=sentences.join(' ')
+    if(!text.trim())throw new DecodeError('The model produced no text.')
     const repeated=repeatedAnswer(sentences,previous)
     const trimmed=history.length-retained.length
     history.splice(0,trimmed)
