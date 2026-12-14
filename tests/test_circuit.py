@@ -47,3 +47,20 @@ class TestWholeReply(unittest.TestCase):
         torch.testing.assert_close(pred.norm(dim=1),torch.full((4,),16.))
         with self.assertRaises(ValueError):
             net(torch.randn(1,6,256),torch.zeros(1,6,dtype=torch.bool))
+
+    def test_denoiser_has_only_one_point_as_input(self):
+        from wirevm.point_denoise import Denoise
+        torch.manual_seed(91)
+        net=Denoise(256,width=64)
+        x=torch.randn(4,256)
+        points=net(x)
+        torch.testing.assert_close(points.norm(dim=1),torch.full((4,),16.))
+        torch.testing.assert_close(net(x[:1]),points[:1],atol=1.e-5,rtol=1.e-5)
+        for mode in ('gaussian','bundle'):
+            net.zero_grad()
+            loss=net.objective(x,mode)
+            self.assertTrue(torch.isfinite(loss))
+            loss.backward()
+            self.assertTrue(all(t.grad is not None and torch.isfinite(t.grad).all() for t in net.parameters()))
+        with self.assertRaises(ValueError):
+            net.objective(x,'invalid')

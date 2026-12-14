@@ -53,6 +53,10 @@ def objective(pred,target,mode):
     cos=(a*b).sum(-1)
     if mode=='cosine':
         return 1-cos.mean(),cos
+    if mode=='distance':
+        # Unsquared chord distance on the unit sphere. The cosine loss above is half
+        # the squared chord distance. Only the objective changes between runs.
+        return torch.linalg.vector_norm(a-b,dim=-1).mean(),cos
     if mode=='contrast':
         # Equal targets can be legitimate in multiple dialogues.
         logits=a@b.T/.04
@@ -72,7 +76,7 @@ def plan(epochs,limit):
     yield 'focused',social
 
 
-def run(args):
+def run(args, focused_passes=1):
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)
     rng=np.random.default_rng(args.seed)
@@ -86,6 +90,7 @@ def run(args):
     version=signature(args.dim,reading.declared_schema())
     opt=torch.optim.AdamW(net.parameters(),lr=args.lr,betas=(.9,.98),weight_decay=.04,fused=DEVICE=='cuda')
     schedule=list(plan(args.epochs,args.modules))
+    schedule.extend((f'practice-{i:02d}',social) for i in range(2,focused_passes+1))
     info=dict(arguments=vars(args),version=version,parameters=sum(p.numel() for p in net.parameters()),
               device=DEVICE,stages=[])
     state=output/'resume.pt'
@@ -122,7 +127,7 @@ def run(args):
                 streams.pop(idx)
                 continue
             points,roles,ids=item
-            factor={'mixed':.4,'focused':.2}.get(label,1.)
+            factor=.2 if label.startswith('practice-') else {'mixed':.4,'focused':.2}.get(label,1.)
             opt.param_groups[0]['lr']=args.lr*min(1.,(step+1)/args.warmup)*factor
             opt.zero_grad(set_to_none=True)
             with torch.autocast('cuda',dtype=torch.bfloat16,enabled=DEVICE=='cuda'):
@@ -142,7 +147,7 @@ def run(args):
         tag=dict(stage=label,sources=group,steps=steps,step=step,counts=stats,
                  loss=round(total/seen,6),cosine=round(cos_sum/seen,6),
                  seconds=round(time.monotonic()-t0,2),loading=round(loading,2))
-        if label in ('mixed','focused') or group[-1]==names[args.modules-1] or label.endswith(('-10','-22')):
+        if label in ('mixed','focused','practice-02','practice-04','practice-08','practice-12','practice-16') or group[-1]==names[args.modules-1] or label.endswith(('-10','-22')):
             path=output/(label+'.zip')
             archive.pack(path,net,int8=True,architecture='circuitVSS-reply',config=config,stage=label,step=step)
             tag.update(bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
@@ -162,7 +167,7 @@ if __name__=='__main__':
                             batch=128,lr=.0004,warmup=300,epochs=1,modules=len(names)).items():
         p.add_argument('--'+arg,type=type(default),default=default)
     p.add_argument('--staged',type=int,default=0)
-    p.add_argument('--loss',choices=['cosine','contrast'],default='cosine')
+    p.add_argument('--loss',choices=['cosine','distance','contrast'],default='cosine')
     args=p.parse_args()
     if args.staged and (args.dim==8192 or args.modules!=len(names)):
         p.error('staged projection requires another dimension and the full source plan')

@@ -106,3 +106,100 @@ example IDs, raw source hashes, lengths and volumes against the primary run befo
 use. The 8,192-component cache stays available for reuse. The 16,384-component run
 retains the small indices, digests and reusable practice vectors and releases each
 temporary pretraining block after its optimizer checkpoint is written.
+
+## Effects of training on raw whole-turn points
+
+The [full exposure report](exposure-8192.json) verifies 1,094,661 examples,
+8,183,212 complete turns and 99,397,898 wires. Of 3,895,897 response targets,
+82,427 exceed 40 wires, including 2,813 over the decoder's total wire limit.
+The longest example in pretraining has 25 turns. The model can accept 127
+prior turns plus its initial position. Long-range continuity beyond the training
+examples is untested.
+
+The [direct predictor](direct/train.json) has 27,380,224 parameters. The fourth
+speaker embedding distinguishes system, user, assistant and the empty prefix.
+Its data contain no model-specific action labels. Each prediction is a direction
+of norm √D. The dot product divided by D is cosine for normalized points.
+
+| Stage | SODA preferred / 256 | Practice preferred / 202 | Native validity on 131 free social turns |
+|---|---:|---:|---:|
+| [base-1-10](direct/base-1-10.json) | 170 | 115 | 43 |
+| [base-1-22](direct/base-1-22.json) | 179 | 109 | 28 |
+| [base-1-39](direct/base-1-39.json) | 182 | 121 | 69 |
+| [mixed](direct/mixed.json) | 168 | 142 | 26 |
+| [focused](direct/focused.json) | 171 | 198 | 62 |
+| [practice-02](direct/practice-02.json) | 162 | 198 | 79 |
+| [practice-04](direct/practice-04.json) | 164 | 201 | 70 |
+| [practice-08](direct/practice-08.json) | 155 | 198 | 94 |
+| [practice-12](direct/practice-12.json) | 157 | 199 | 105 |
+
+The [direct diagnostic](evaluate.py) takes the actual prior turns and compares two
+whole vectors from the same dialogue by cosine. These pairs differ from E16.
+Free generation takes only user readings and the model's own reconstructed replies.
+Native syntax validation can pass for an absurd sentence. For instance, an early
+output contained the values “you”, “am” and “cube” before decodeNL rendered it.
+The rising rate of valid syntax does not establish that the model has learned to chat.
+
+The [matched isolation test](direct/isolate.json) takes one turn per dialogue.
+For 202 held-out social exercises, both the real circuits and their exact VSA points
+gave 202/202 normalized text matches through decodeNL. The first focused predictor
+gave 40 exact circuits and 46 exact strings. An alternate valid answer can miss both
+metrics. On 202 SODA examples the same decoder got 187 normalized text matches from
+the original circuits and 146 via the oracle point and limited literal inventory.
+This separates surface errors, unbinding failures and prediction errors.
+
+An [ambiguity count](ambiguity.json) finds 983 exact quantized histories with
+multiple next-turn targets among 139,539 distinct histories in focused practice.
+They account for 21,315 of the 192,379 targets. A deterministic predictor can
+match at most 180,386 of these targets exactly. This count alone cannot explain
+all errors. The lookup is only for this offline audit.
+
+```sh
+L=experiments/e19_circuits
+python "$L/ambiguity.py"
+python "$L/repeat.py" direct 12
+python "$L/evaluate.py" direct practice-02 practice-04 practice-08 practice-12
+python "$L/isolate.py" direct focused practice-04
+bash "$L/distance.sh"
+bash "$L/denoise.sh"
+```
+
+## Whole-point denoising
+
+[The denoiser](../../wirevm/point_denoise.py) has 9,449,472 parameters. It learns a
+mapping from one noisy point to one clean point. It cannot access text, stored examples,
+the context or the predictor's hidden layers. We train on the original VSA targets in
+all 153 modules, then on mixed and focused practice. At inference it receives only the
+predicted point. The standard unbinder and decodeNL follow. The predictor stays frozen.
+
+[Gaussian training](clean-8192/train.json) adds isotropic noise to clean unit vectors.
+The signal coefficient is sampled uniformly in [0,1] and the noise coefficient is the
+square root of one minus the squared signal coefficient. The resulting vector is
+renormalized. A separate trial uses a bundle of two actual response points with a
+uniform relative distractor weight in [0,1) as the noisy input. Another trial applies
+the same network four times with no branching or text scoring.
+
+[Masked review 1](wave-1/comparison.json) used 488 distinct histories, including 20
+exact matches from earlier reviews. One assistant reviewer had seen some examples
+before grading. Natural and generic replies both count as plausible. Each variant
+produces its own conversation history. This is a development panel.
+
+| Focused passes | Denoising | Native validity / 131 | Natural | Generic | Plausible | Clean / 32 |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | none | 62 | 18 | 3 | 21 | 0 |
+| 1 | Gaussian | 98 | 23 | 5 | 28 | 0 |
+| 12 | none | 105 | 27 | 18 | 45 | 1 |
+| 12 | Gaussian | 117 | 35 | 17 | 52 | 0 |
+
+Extra practice increased direct plausibility by 18.32 percentage points (95% paired
+session bootstrap +9.09 to +28.12). The denoiser added 5.34 points at pass 12
+(−0.77 to +10.95). It has not established a reliable gain at this stage.
+Both changes together left almost three in five turns odd. The browser stays on E18.
+
+```sh
+L=experiments/e19_circuits
+python "$L/masked.py" prepare 1
+python "$L/masked.py" report 1
+python "$L/denoise.py" apply clean 4 direct practice-12
+bash "$L/bundle.sh"
+```
