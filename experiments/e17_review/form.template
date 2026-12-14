@@ -1,0 +1,48 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30 de replici · Evaluare oarbă</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f0;color:#193333;font:17px/1.5 system-ui,sans-serif}
+main{max-width:740px;padding:26px 18px;margin:auto}h1{font-size:1.65rem;line-height:1.2;letter-spacing:-.03em}p{margin:.45em 0}
+header,nav{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+progress{width:100%;height:7px;accent-color:#166b61}article{background:white;border:1px solid #d9e1dd;border-radius:16px;padding:18px;margin:16px 0}
+label,small,#count{font-size:.87rem;color:#475d5c}.past{color:#536769;font-size:.92em}.msg{padding:10px 14px;border-radius:12px;background:#eff1ed;margin:6px 0 14px}
+.answer{background:#d9f2ea;font-size:1.1em}button,textarea{color:inherit;font:inherit;padding:10px;border-radius:10px;border:1px solid #b7c7c0;background:white}
+button{cursor:pointer}button:hover,button:focus-visible{border-color:#137167}button[aria-pressed=true],#save{color:white;background:#115f56}button:disabled{opacity:.45;cursor:default}
+#scale{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}textarea{width:100%;resize:vertical}#notice{font-size:.85em;color:#815120}
+</style>
+<main><header><strong>Evaluare oarbă</strong><span id="count"></span></header><progress id="bar" max="30"></progress>
+<h1>Sună firesc ultima replică?</h1>
+<p>Ține cont de conversație. Un răspuns generic poate fi plauzibil. Nu depuncta punctuația sau lipsa unei soluții.</p>
+<article><div id="past" class="past"></div><small>Mesajul utilizatorului</small><div id="ask" class="msg"></div>
+<strong>Replica de evaluat</strong><div id="answer" class="msg answer"></div>
+<div id="scale"></div><label for="note">Observație opțională</label><textarea id="note" rows="2"></textarea></article>
+<nav><button id="back">Înapoi</button><span id="index"></span><button id="next">Înainte</button><button id="save">Descarcă notele CSV</button></nav>
+<p id="notice"></p><p><small>Poți folosi tastele 1–4 și săgețile. Nu se trimite nimic în rețea. Descarcă notele înainte de a închide pagina.</small></p>
+</main>
+<script>
+const rows=PACKET_ROWS, id="PACKET_ID", $=x=>document.getElementById(x)
+const labels=['Firească','Generică, dar plauzibilă','Ciudată','Nu pot decide']
+let a=rows.map(()=>['','']), i=0
+try{const old=JSON.parse(localStorage.getItem(id)); if(old?.length===rows.length)a=old}catch{}
+function persist(){try{localStorage.setItem(id,JSON.stringify(a))}catch{$('notice').textContent='Salvarea în browser e indisponibilă. Descarcă notele CSV.'}}
+function select(n){a[i][0]=labels[n];persist();render()}
+for(let n=0;n<labels.length;n++){let b=document.createElement('button'); b.textContent=(n+1)+' · '+labels[n]; b.onclick=()=>select(n); $('scale').append(b)}
+function render(){
+ const count=a.filter(r=>r[0]).length;$('bar').value=count;$('count').textContent=count+' din 30 notate'
+ $('past').replaceChildren()
+ for(const [user,bot] of rows[i].slice(0,-1)){for(const [who,text] of [['Tu',user],['Chat',bot]]){
+ const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=who+' · ';p.append(strong,text);$('past').append(p)}}
+ const [u,b]=rows[i].at(-1);$('ask').textContent=u;$('answer').textContent=b||'Fără răspuns'
+ Array.from($('scale').children).forEach((b,n)=>b.setAttribute('aria-pressed',String(labels[n]===a[i][0])))
+ $('note').value=a[i][1];$('index').textContent=(i+1)+' / 30';$('back').disabled=i===0;$('next').disabled=i===29
+}
+$('note').oninput=e=>{a[i][1]=e.target.value;persist()}
+$('back').onclick=()=>{if(i>0)i--;render()};$('next').onclick=()=>{if(i<29)i++;render()}
+onkeydown=e=>{if(e.target.tagName==='TEXTAREA')return;if(/^[1-4]$/.test(e.key))select(Number(e.key)-1);if(e.key==='ArrowLeft')$('back').click();if(e.key==='ArrowRight')$('next').click()}
+$('save').onclick=()=>{
+ const quote=x=>'"'+String(x).replace(/[\r\n]/g,' ').replace(/"/g,'""').replace(/^([=+@-])/,"'$1")+'"'
+ const csv=[['set','nr','nota','observatie'],...a.map((r,j)=>[id,j+1,...r])].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n'
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));link.download='note-'+id+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+render()
+</script></html>
