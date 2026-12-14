@@ -19,7 +19,9 @@
   built once, labels verified by replay, checked against its manifest when loaded. Add kinds there, not
   per experiment.
 - Text in, text out (the model also writes syntax wires): `wirevm/wireseq.py`, `wirevm/textdata.py`,
-  `wirevm/wirelm.py` (needs PyTorch); runs at scale: `spark/README.md`; design: `docs/specs/DS/DS33-text-out.md`.
+  `wirevm/wirelm.py` (needs PyTorch); design: `docs/specs/DS/DS33-text-out.md`.
+- **On the DGX Spark** (a machine with an NVIDIA GPU, where the large runs happen): start with the list "For a
+  session started on the Spark" in `spark/README.md` and follow it in order.
 - The design and what was measured: `docs/specs/README.md`. Report only measured numbers, with the command
   and result file that produced them.
 - Generated bulk data and models go under `runs/` (ignored by git), not into the repository.

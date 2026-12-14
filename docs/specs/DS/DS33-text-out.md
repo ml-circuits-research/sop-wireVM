@@ -3,11 +3,13 @@
 # Text in, text out: syntax wires as output
 
 > **DS33.** Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark.
-> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
+> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
 
 ## Abstract: the request, in the owner's words
 
 > "I would train the system to also produce only text, like a pure LLM, so not only planning: practically, syntax wires go in and syntax wires come out, besides the tool wires. Do you see a problem? You can use soplang-nlu to generate the test data from text to text; prepare the specifications and the infrastructure, we will move to my DGX Spark machine. Do you see a limit? From syntax wires back to text one can go easily, even if it will not be as elegant as an LLM. How do you estimate?" ([UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires))
+
+> "Is everything committed; if I start a session there, will it know what it has to do? How big must the dataset be to reach the level of GPT-2 or GPT-3, an estimate? The idea would be that for text, simple talk, I have something decent; for solving specific problems I have the tools. So do not start from TinyStories: take a dataset of general talk, common sense, to have a base, and then train it (a kind of fine-tuning on using tools in a certain domain). The aim is to be able to make, for example, a small assistant on a web page or in a game. It will be limited but far above a classic chatbot, somewhere in the middle. How big will the models be, can they run in a browser?" ([UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser))
 
 > "Do it to the end. Make the syntactic analysis of the text come from outside, from the soplang-nlu library." ([UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside))
 
@@ -45,6 +47,8 @@ hash of the source text; a manifest in `datasets/` with counts, sources, licence
 | realize | the circuit of a sentence | its text | every reading is one example |
 | document | — | the circuits of the sentences of a text, in order; every token learned from those before it | any corpus: what a language model learns, over wires |
 | continue | the circuits of the sentences so far | the circuit of the next sentence | the same texts; test rows only, to measure `document` |
+| dialogue | — | a conversation: each turn is its role (a `doc.turn` wire), then the circuits of its sentences | conversation corpora (SODA, chat data); training rows only |
+| reply | the turns so far | the next turn | the same; test rows only, to measure `dialogue` |
 | explain | a GSM8K question | each sentence of its worked solution: first the tool calls of that sentence, then the sentence's circuit; at the end `tool.halt` with the answer | GSM8K's solutions and their calculator notes (`<<48/2=24>>` becomes `tool.div a="48" b="2"`; a number made by an earlier call is a reference to it) |
 
 Built here (`datasets/text-v1.json`): GSM8K, 8,792 problems, 68,402 texts read by soplang-nlu in 5 minutes on
@@ -152,3 +156,49 @@ Estimates, to be replaced by the first measurements on the Spark (`spark/README.
 | 4 | One position per input wire, its VSA vector (from `wirevm/model.py`), against about nine tokens per wire | shorter sequences; the link to DS31/DS32 |
 | 5 | A copy pointer to the input's words in every task | names and numbers never seen |
 | 6 | `explain` calls in the machine's form, run inside the VM, the text written from their results | text and tools in one run, as the machine works |
+
+## 8. The goal: a small assistant, general talk from the model, the domain from tools
+
+The owner's aim (2026-12-14): a small assistant for a web page or a game. Limited, but far above a classic chatbot:
+it talks simply and sensibly from a general model, and does the work of its domain with tools. The plan:
+
+| Phase | Data | Licence | What it gives |
+| --- | --- | --- | --- |
+| Base | SODA: 1.2 million everyday conversations, each grounded in a common-sense fact | CC-BY-4.0 | talk about everyday situations, feelings, reasons |
+| Base | smol-smoltalk: 460,000 chats made for models under a billion numbers | Apache-2.0 | answering a user as an assistant |
+| Base | TinyStories, later an encyclopedia in simple English | CDLA-Sharing-1.0; to be checked | fluent simple sentences |
+| Domain | conversations of the domain with its tool calls: generated from templates (DS29) and from worked examples (`explain`) | own | the domain's work, done by tools; the domain's facts stay in the KB |
+
+`python3 -m wirevm.textdata build --dialogues` reads conversations; `python3 -m wirevm.wirelm train --init` starts
+the domain model from the base model (its vocabulary kept and extended). `spark/run.sh` runs the phases.
+
+**How much data, against GPT-2 and GPT-3.** GPT-2 small (124 million numbers) was reproduced on 10 billion tokens
+of web text, and a better recipe reached the same quality on about 1 billion; the GPT-3 models were trained on
+300 billion tokens and the largest has 175 billion numbers. The estimates:
+
+| Target | Model | Text | On the DGX Spark, as wires today | Verdict |
+| --- | --- | --- | --- | --- |
+| Simple, fluent talk on everyday topics (TinyStories, SODA level) | 25 to 125 million numbers | 0.3 to 1 billion words | hours to 2 days | reachable |
+| GPT-2 small in general text | 124 million | 1 to 10 billion words | 2 to 17 days (5 times more tokens as wires) | reachable with one position per wire |
+| GPT-2 large (1.5 billion numbers) | 1.5 billion | 10 to 30 billion words | months | not on one Spark |
+| GPT-3 | 175 billion | 300 billion tokens | — | no |
+
+The middle ground asked for is the class of the small chat models that already run in a browser (135 to 360
+million numbers). They owe their quality to a great deal of carefully chosen data; ours will have less, and will
+lean on tools and the KB for what it must get right.
+
+**Size, and the browser.** A model of 25 to 135 million numbers is 25 to 135 MB with one byte per number, half
+that with four bits. Small chat models of this size already run in the browser with WebGPU or WebAssembly
+(Transformers.js, ONNX Runtime Web). What must also run there:
+
+| Part | Today | In the browser |
+| --- | --- | --- |
+| the model that writes wires | PyTorch | exported to ONNX (to do) |
+| the realiser | PyTorch | the same, or the same model with one more task |
+| the reader | soplang-nlu's spacy-direct: Node and Python spaCy | not in a browser as it is. Two ways: a reader of soplang-nlu that runs in JavaScript, or the reader learned by the same kind of model (text -> wires: every reading is a free example), checked against soplang-nlu on a test set |
+| the machine and its tools | Python | a JavaScript port of the core (the VM, the registry, the loop), or Python in the browser (Pyodide) |
+| the KB of the domain | MemoryKB, SqliteKB | in memory, or SQLite in WebAssembly |
+
+Speed: a sentence is about five times more tokens as wires than as text, so one position per wire matters for
+the time to answer as much as for the cost of training.
+
