@@ -1,0 +1,407 @@
+{
+  "wave": 3,
+  "replies": [
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "cadf3d145e0f2165758d",
+      "turn": "1",
+      "user": "I'm feeling unwell and I'm not sure if I should go to the doctor.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. What's your mind?",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"feeling\" modifier=\"unwell\" subject=$n1\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"'m\" negation=\"not\" modifier=\"sure\" subject=$n2\n@r1 syntax.relation marker=\"if\" from=$c2 to=$c3\n@n3 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative auxiliary=\"should\" verb=\"go\" subject=$n3\n@r2 syntax.relation marker=\"to\" from=$c3 to=$n4\n@n4 syntax.nominal dependent=\"the\" head=\"doctor\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"mind\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "What's your mind?"
+      ],
+      "status": "sentence-limit",
+      "wires": 15,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "afce6348c0b0819e44b2",
+      "turn": "1",
+      "user": "I heard it snowed last night. How much snow fell in my area?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. What's your writing?",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"heard\" subject=$n1\n@n2 syntax.nominal head=\"it\"\n@c2 syntax.clause form=nonfinite verb=\"snowed\" subject=$n2 complement=$n3\n@n3 syntax.nominal dependent=\"last\" head=\"night\"\n@r1 syntax.relation from=$c1 to=$c2",
+        "@n1 syntax.nominal dependent=\"How\" dependent=\"much\" head=\"snow\"\n@c1 syntax.clause form=interrogative verb=\"fell\" subject=$n1\n@r1 syntax.relation marker=\"in\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"area\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"writing\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "What's your writing?"
+      ],
+      "status": "complete",
+      "wires": 11,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "2b3892c2d337932e398c",
+      "turn": "1",
+      "user": "I'm worried about my dental health. What's the best way to keep my teeth clean?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. What's your mind?",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"worried\" subject=$n1\n@r1 syntax.relation marker=\"about\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"my\" dependent=\"dental\" head=\"health\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"'s\" complement=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"the\" dependent=\"best\" head=\"way\"\n@r1 syntax.relation marker=\"to\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"keep\" modifier=\"clean\" complement=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"teeth\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"mind\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "What's your mind?"
+      ],
+      "status": "sentence-limit",
+      "wires": 15,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "78c731bf92b8ce536dad",
+      "turn": "1",
+      "user": "I'm looking for some educational resources for my child. What are some good websites for learning?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "The sentence is a revised version of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"looking\" subject=$n1\n@r1 syntax.relation marker=\"for\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"some\" dependent=\"educational\" head=\"resources\"\n@r2 syntax.relation marker=\"for\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"child\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"are\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"websites\"\n@r1 syntax.relation marker=\"for\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"learning\""
+      ],
+      "output": [
+        "@w0 syntax.nominal dependent=\"The\" head=\"sentence\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"revised\" head=\"version\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal head=\"some\"\n@w5 syntax.relation marker=\"of\" from=$w4 to=$w6\n@w6 syntax.nominal head=\"some\"\n@w7 syntax.relation marker=\"of\" from=$w6 to=$w8\n@w8 syntax.nominal head=\"some\"\n@w9 syntax.relation marker=\"of\" from=$w8 to=$w10\n@w10 syntax.nominal head=\"some\"\n@w11 syntax.relation marker=\"of\" from=$w10 to=$w12\n@w12 syntax.nominal head=\"some\"\n@w13 syntax.relation marker=\"of\" from=$w12 to=$w14\n@w14 syntax.nominal head=\"some\"\n@w15 syntax.relation marker=\"of\" from=$w14 to=$w16\n@w16 syntax.nominal head=\"some\"\n@w17 syntax.relation marker=\"of\" from=$w16 to=$w18\n@w18 syntax.nominal head=\"some\"\n@w19 syntax.relation marker=\"of\" from=$w18 to=$w20\n@w20 syntax.nominal head=\"some\"\n@w21 syntax.relation marker=\"of\" from=$w20 to=$w22\n@w22 syntax.nominal head=\"some\"\n@w23 syntax.relation marker=\"of\" from=$w22 to=$w24\n@w24 syntax.nominal head=\"some\"\n@w25 syntax.relation marker=\"of\" from=$w24 to=$w26\n@w26 syntax.nominal head=\"some\"\n@w27 syntax.relation marker=\"of\" from=$w26 to=$w28\n@w28 syntax.nominal head=\"some\"\n@w29 syntax.relation marker=\"of\" from=$w28 to=$w30\n@w30 syntax.nominal head=\"some\"\n@w31 syntax.relation marker=\"of\" from=$w30 to=$w32\n@w32 syntax.nominal head=\"some\"\n@w33 syntax.relation marker=\"of\" from=$w32 to=$w34\n@w34 syntax.nominal head=\"some\"\n@w35 syntax.relation marker=\"of\" from=$w34 to=$w36\n@w36 syntax.nominal head=\"some\"\n@w37 syntax.relation marker=\"of\" from=$w36 to=$w38\n@w38 syntax.nominal head=\"some\"\n@w39 syntax.relation marker=\"of\" from=$w38 to=$w40\n@w40 syntax.nominal head=\"some\"\n@w41 syntax.relation marker=\"of\" from=$w40 to=$w42\n@w42 syntax.nominal head=\"some\"\n@w43 syntax.relation marker=\"of\" from=$w42 to=$w44\n@w44 syntax.nominal head=\"some\"\n@w45 syntax.relation marker=\"of\" from=$w44 to=$w46\n@w46 syntax.nominal head=\"some\"\n@w47 syntax.relation marker=\"of\" from=$w46 to=$w44"
+      ],
+      "realized": [
+        "The sentence is a revised version of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of some of."
+      ],
+      "status": "limit",
+      "wires": 71,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "6bc8aa7a58436458bdbe",
+      "turn": "1",
+      "user": "I'm thinking of buying a bike to ride to work. Are there bike lanes in my city?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help, you'd like me to.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"thinking\" subject=$n1\n@r1 syntax.relation marker=\"of\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"buying\" complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"bike\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"ride\"\n@r3 syntax.relation marker=\"to\" from=$c3 to=$n3\n@n3 syntax.nominal head=\"work\"",
+        "@c1 syntax.clause form=interrogative verb=\"Are\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"there\"\n@n2 syntax.nominal dependent=\"bike\" head=\"lanes\"\n@r1 syntax.relation marker=\"in\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"city\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"me\"\n@w7 syntax.relation marker=\"to\" from=$w5 to=$w8\n@w8 syntax.clause form=nonfinite verb=\"help\"\n@w9 syntax.nominal head=\"you\"\n@w10 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w9 complement=$w11\n@w11 syntax.nominal head=\"me\"\n@w12 syntax.relation marker=\"to\" from=$w10 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"help\"\n@w14 syntax.nominal head=\"you\"\n@w15 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w14 complement=$w16\n@w16 syntax.nominal head=\"me\"\n@w17 syntax.relation marker=\"to\" from=$w15 to=$w18\n@w18 syntax.clause form=nonfinite verb=\"help\"\n@w19 syntax.nominal head=\"you\"\n@w20 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w19 complement=$w21\n@w21 syntax.nominal head=\"me\"\n@w22 syntax.relation marker=\"to\" from=$w20 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"help\"\n@w24 syntax.nominal head=\"you\"\n@w25 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w24 complement=$w26\n@w26 syntax.nominal head=\"me\"\n@w27 syntax.relation marker=\"to\" from=$w25 to=$w28\n@w28 syntax.clause form=nonfinite verb=\"help\"\n@w29 syntax.nominal head=\"you\"\n@w30 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w29 complement=$w31\n@w31 syntax.nominal head=\"me\"\n@w32 syntax.relation marker=\"to\" from=$w30 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"help\"\n@w34 syntax.nominal head=\"you\"\n@w35 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w34 complement=$w36\n@w36 syntax.nominal head=\"me\"\n@w37 syntax.relation marker=\"to\" from=$w35 to=$w38\n@w38 syntax.clause form=nonfinite verb=\"help\"\n@w39 syntax.nominal head=\"you\"\n@w40 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w39 complement=$w41\n@w41 syntax.nominal head=\"me\"\n@w42 syntax.relation marker=\"to\" from=$w40 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"help\"\n@w44 syntax.nominal head=\"you\"\n@w45 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w44 complement=$w46\n@w46 syntax.nominal head=\"me\"\n@w47 syntax.relation marker=\"to\" from=$w45 to=$w44"
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help, you'd like me to."
+      ],
+      "status": "limit",
+      "wires": 70,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "528a332864a3023b5942",
+      "turn": "1",
+      "user": "I'm going to a wedding and I need to know how to keep my suit looking good.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"going\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"wedding\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"need\" subject=$n3\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"know\"\n@c4 syntax.clause form=nonfinite modifier=\"how\" verb=\"keep\" complement=$n4\n@r4 syntax.relation marker=\"to\" from=$c3 to=$c4\n@n4 syntax.nominal dependent=\"my\" head=\"suit\"\n@c5 syntax.clause form=nonfinite verb=\"looking\" modifier=\"good\"\n@r3 syntax.relation from=$c4 to=$c5"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "92bd0cc8af3b6fb8f962",
+      "turn": "1",
+      "user": "I'm trying to manage my debt. Do you have any tips?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help, you'd like me to. What's your mind?",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"trying\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"manage\" complement=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"debt\"",
+        "@c1 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"have\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"any\" head=\"tips\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"me\"\n@w7 syntax.relation marker=\"to\" from=$w5 to=$w8\n@w8 syntax.clause form=nonfinite verb=\"help\"\n@w9 syntax.nominal head=\"you\"\n@w10 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w9 complement=$w11\n@w11 syntax.nominal head=\"me\"\n@w12 syntax.relation marker=\"to\" from=$w10 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"help\"\n@w14 syntax.nominal head=\"you\"\n@w15 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w14 complement=$w16\n@w16 syntax.nominal head=\"me\"\n@w17 syntax.relation marker=\"to\" from=$w15 to=$w18\n@w18 syntax.clause form=nonfinite verb=\"help\"\n@w19 syntax.nominal head=\"you\"\n@w20 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w19 complement=$w21\n@w21 syntax.nominal head=\"me\"\n@w22 syntax.relation marker=\"to\" from=$w20 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"help\"\n@w24 syntax.nominal head=\"you\"\n@w25 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w24 complement=$w26\n@w26 syntax.nominal head=\"me\"\n@w27 syntax.relation marker=\"to\" from=$w25 to=$w28\n@w28 syntax.clause form=nonfinite verb=\"help\"\n@w29 syntax.nominal head=\"you\"\n@w30 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w29 complement=$w31\n@w31 syntax.nominal head=\"me\"\n@w32 syntax.relation marker=\"to\" from=$w30 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"help\"\n@w34 syntax.nominal head=\"you\"\n@w35 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w34 complement=$w36\n@w36 syntax.nominal head=\"me\"\n@w37 syntax.relation marker=\"to\" from=$w35 to=$w38\n@w38 syntax.clause form=nonfinite verb=\"help\"\n@w39 syntax.nominal head=\"you\"\n@w40 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w39 complement=$w41\n@w41 syntax.nominal head=\"me\"\n@w42 syntax.relation marker=\"to\" from=$w40 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"help\"\n@w44 syntax.nominal head=\"you\"\n@w45 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w44 complement=$w46\n@w46 syntax.nominal head=\"me\"\n@w47 syntax.relation marker=\"to\" from=$w45 to=$w44",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"mind\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help, you'd like me to.",
+        "What's your mind?"
+      ],
+      "status": "complete",
+      "wires": 55,
+      "drift": 0
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "3c009bee6bc236b0a2b9",
+      "turn": "1",
+      "user": "I'm interested in learning more about verbal communication. What is verbal communication?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"interested\" subject=$n1\n@r1 syntax.relation marker=\"in\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"learning\" modifier=\"more\"\n@r2 syntax.relation marker=\"about\" from=$c2 to=$n2\n@n2 syntax.nominal dependent=\"verbal\" head=\"communication\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"verbal\" head=\"communication\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "37b0c009adc76006fc0e",
+      "turn": "1",
+      "user": "Hey Dad, I wanted to talk to you about something.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@c1 syntax.clause form=declarative discourse=\"Hey\" verb=\"wanted\" complement=$n1 subject=$n2\n@n1 syntax.nominal head=\"Dad\"\n@n2 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"talk\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$n3\n@n3 syntax.nominal head=\"you\"\n@r3 syntax.relation marker=\"about\" from=$c2 to=$n4\n@n4 syntax.nominal head=\"something\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "fd3350d087123d4848e6",
+      "turn": "1",
+      "user": "Hey, I'm glad I caught you.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. What's your mind?",
+      "input": [
+        "@c1 syntax.clause form=declarative discourse=\"Hey\" verb=\"'m\" modifier=\"glad\" subject=$n1\n@n1 syntax.nominal head=\"I\"\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"caught\" subject=$n2 complement=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"mind\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "What's your mind?"
+      ],
+      "status": "complete",
+      "wires": 7,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "f30fbe7d2e4ecf3871a0",
+      "turn": "1",
+      "user": "Hey, thanks for coming out today. I really appreciate it.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hey\" discourse=\"thanks\"\n@r1 syntax.relation marker=\"for\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"coming\" modifier=\"out\" modifier=\"today\"",
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative modifier=\"really\" verb=\"appreciate\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"it\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "b3f618303e1598eb7e90",
+      "turn": "1",
+      "user": "Hey, where are you going?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. What's your mind?",
+      "input": [
+        "@c1 syntax.clause form=interrogative discourse=\"Hey\" modifier=\"where\" auxiliary=\"are\" verb=\"going\" subject=$n1\n@n1 syntax.nominal head=\"you\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"mind\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "What's your mind?"
+      ],
+      "status": "complete",
+      "wires": 7,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "e267b6131f219c6f5f1a",
+      "turn": "1",
+      "user": "Hi, Mittens. Aren't you a pretty kitty? You must be one of the most well-groomed cats I've ever seen.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hi\" complement=$n1\n@n1 syntax.nominal head=\"Mittens\"",
+        "@c1 syntax.clause form=interrogative verb=\"Are\" negation=\"n't\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"a\" dependent=\"pretty\" head=\"kitty\"",
+        "@n1 syntax.nominal head=\"You\"\n@c1 syntax.clause form=declarative auxiliary=\"must\" verb=\"be\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"one\"\n@r1 syntax.relation marker=\"of\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"the\" dependent=\"most\" dependent=\"well-groomed\" head=\"cats\"\n@n4 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"'ve\" modifier=\"ever\" verb=\"seen\" subject=$n4\n@r2 syntax.relation from=$n3 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "cb2683eb73acd93548ed",
+      "turn": "1",
+      "user": "Canary, what are you doing in my backyard?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@n1 syntax.nominal head=\"Canary\"\n@n2 syntax.nominal head=\"what\"\n@c2 syntax.clause form=interrogative auxiliary=\"are\" verb=\"doing\" complement=$n2 subject=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation marker=\"in\" from=$c2 to=$n4\n@n4 syntax.nominal dependent=\"my\" head=\"backyard\"\n@c1 syntax.clause form=fragment complement=$n1\n@k1 syntax.coordination conjunct=$c1 conjunct=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "cc751d6bc2d190ce7c2c",
+      "turn": "1",
+      "user": "My hand is really bleeding a lot! I can't believe this happened.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help, you'd like me to.",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"hand\"\n@c1 syntax.clause form=declarative auxiliary=\"is\" modifier=\"really\" verb=\"bleeding\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"lot\"",
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"ca\" negation=\"n't\" verb=\"believe\" subject=$n1\n@n2 syntax.nominal head=\"this\"\n@c2 syntax.clause form=declarative verb=\"happened\" subject=$n2\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"me\"\n@w7 syntax.relation marker=\"to\" from=$w5 to=$w8\n@w8 syntax.clause form=nonfinite verb=\"help\"\n@w9 syntax.nominal head=\"you\"\n@w10 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w9 complement=$w11\n@w11 syntax.nominal head=\"me\"\n@w12 syntax.relation marker=\"to\" from=$w10 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"help\"\n@w14 syntax.nominal head=\"you\"\n@w15 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w14 complement=$w16\n@w16 syntax.nominal head=\"me\"\n@w17 syntax.relation marker=\"to\" from=$w15 to=$w18\n@w18 syntax.clause form=nonfinite verb=\"help\"\n@w19 syntax.nominal head=\"you\"\n@w20 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w19 complement=$w21\n@w21 syntax.nominal head=\"me\"\n@w22 syntax.relation marker=\"to\" from=$w20 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"help\"\n@w24 syntax.nominal head=\"you\"\n@w25 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w24 complement=$w26\n@w26 syntax.nominal head=\"me\"\n@w27 syntax.relation marker=\"to\" from=$w25 to=$w28\n@w28 syntax.clause form=nonfinite verb=\"help\"\n@w29 syntax.nominal head=\"you\"\n@w30 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w29 complement=$w31\n@w31 syntax.nominal head=\"me\"\n@w32 syntax.relation marker=\"to\" from=$w30 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"help\"\n@w34 syntax.nominal head=\"you\"\n@w35 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w34 complement=$w36\n@w36 syntax.nominal head=\"me\"\n@w37 syntax.relation marker=\"to\" from=$w35 to=$w38\n@w38 syntax.clause form=nonfinite verb=\"help\"\n@w39 syntax.nominal head=\"you\"\n@w40 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w39 complement=$w41\n@w41 syntax.nominal head=\"me\"\n@w42 syntax.relation marker=\"to\" from=$w40 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"help\"\n@w44 syntax.nominal head=\"you\"\n@w45 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$w44 complement=$w46\n@w46 syntax.nominal head=\"me\"\n@w47 syntax.relation marker=\"to\" from=$w45 to=$w44"
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help you'd like me to help, you'd like me to."
+      ],
+      "status": "complete",
+      "wires": 52,
+      "drift": 0
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "c6b8d6ee1ac9376388e4",
+      "turn": "1",
+      "user": "I'm so sorry, Tanya. I can't believe I almost lost you and our kids. It's just a miracle that you're all alive.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm ready to help. I'm ready to help. I'm ready to help. I'm ready to help.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"sorry\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"Tanya\"",
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"ca\" negation=\"n't\" verb=\"believe\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative modifier=\"almost\" verb=\"lost\" subject=$n2 complement=$k1\n@n3 syntax.nominal head=\"you\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$n3 conjunct=$n4\n@n4 syntax.nominal dependent=\"our\" head=\"kids\"\n@r1 syntax.relation from=$c1 to=$c2",
+        "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative verb=\"'s\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"just\" dependent=\"a\" head=\"miracle\"\n@r1 syntax.relation marker=\"that\" from=$c1 to=$c2\n@n3 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative verb=\"'re\" modifier=\"all\" modifier=\"alive\" subject=$n3"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\""
+      ],
+      "realized": [
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help.",
+        "I'm ready to help."
+      ],
+      "status": "sentence-limit",
+      "wires": 16,
+      "drift": 0
+    }
+  ]
+}

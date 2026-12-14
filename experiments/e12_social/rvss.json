@@ -1,0 +1,570 @@
+[
+  {
+    "session": "morning",
+    "turn": "1",
+    "user": "Good morning. Are you around?",
+    "reply": "I am a virtual assistant. I am here to chat with you.",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Good\" head=\"morning\"\n@x1 syntax.clause form=fragment complement=$x0",
+      "@x0 syntax.clause form=interrogative verb=\"Are\" modifier=\"around\" subject=$x1\n@x1 syntax.nominal head=\"you\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"virtual\" head=\"assistant\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"chat\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+    ],
+    "wires": 9,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 171,
+    "generationMs": 105
+  },
+  {
+    "session": "morning",
+    "turn": "2",
+    "user": "How has your day been so far?",
+    "reply": "I am doing well, thanks. How about you?",
+    "input": [
+      "@x0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"has\" verb=\"been\" modifier=\"so\" modifier=\"far\" subject=$x1\n@x1 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"doing\" modifier=\"well\" discourse=\"thanks\" subject=$w0",
+      "@w0 syntax.clause form=fragment modifier=\"How\"\n@w1 syntax.relation marker=\"about\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\""
+    ],
+    "wires": 5,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 74,
+    "generationMs": 65
+  },
+  {
+    "session": "intro",
+    "turn": "1",
+    "user": "Hi, I'm Nella. Nice to meet you!",
+    "reply": "You are welcome.",
+    "input": [
+      "@x0 syntax.clause form=declarative discourse=\"Hi\" verb=\"'m\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.nominal head=\"Nella\"",
+      "@x0 syntax.clause form=fragment modifier=\"Nice\"\n@x1 syntax.relation marker=\"to\" from=$x0 to=$x2\n@x2 syntax.clause form=nonfinite verb=\"meet\" complement=$x3\n@x3 syntax.nominal head=\"you\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+    ],
+    "wires": 2,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 81,
+    "generationMs": 46
+  },
+  {
+    "session": "intro",
+    "turn": "2",
+    "user": "You can call me Nell if you like.",
+    "reply": "You are welcome.",
+    "input": [
+      "@x0 syntax.nominal head=\"You\"\n@x1 syntax.clause form=declarative auxiliary=\"can\" verb=\"call\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal head=\"Nell\"\n@x4 syntax.relation marker=\"if\" from=$x1 to=$x6\n@x5 syntax.nominal head=\"you\"\n@x6 syntax.clause form=declarative verb=\"like\" subject=$x5"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+    ],
+    "wires": 2,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 68,
+    "generationMs": 44
+  },
+  {
+    "session": "quiet",
+    "turn": "1",
+    "user": "Just looking around for now.",
+    "reply": "No problem. I am here if you want to chat.",
+    "input": [
+      "@x0 syntax.clause form=nonfinite modifier=\"Just\" verb=\"looking\" modifier=\"around\"\n@x1 syntax.relation marker=\"for\" from=$x0 to=$x2\n@x2 syntax.nominal head=\"now\""
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"No\" head=\"problem\"\n@w1 syntax.clause form=fragment complement=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"if\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"want\" subject=$w3\n@w5 syntax.relation marker=\"to\" from=$w4 to=$w6\n@w6 syntax.clause form=nonfinite verb=\"chat\""
+    ],
+    "wires": 9,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 30,
+    "generationMs": 82
+  },
+  {
+    "session": "quiet",
+    "turn": "2",
+    "user": "Thanks for letting me browse.",
+    "reply": "You are welcome.",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"Thanks\"\n@x1 syntax.relation marker=\"for\" from=$x0 to=$x2\n@x2 syntax.clause form=nonfinite verb=\"letting\" complement=$x3\n@x3 syntax.nominal head=\"me\"\n@x5 syntax.clause form=nonfinite verb=\"browse\"\n@x4 syntax.relation from=$x2 to=$x5"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+    ],
+    "wires": 2,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 41,
+    "generationMs": 49
+  },
+  {
+    "session": "joke",
+    "turn": "1",
+    "user": "Do you ever get bored waiting for people to type?",
+    "reply": "I can answer questions, explain things and help you write messages.",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Do\" modifier=\"ever\" verb=\"get\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"bored\" head=\"waiting\"\n@x3 syntax.relation marker=\"for\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"people\"\n@x5 syntax.relation marker=\"to\" from=$x0 to=$x6\n@x6 syntax.clause form=nonfinite verb=\"type\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"can\" verb=\"answer\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"questions\"\n@w3 syntax.clause form=declarative verb=\"explain\" complement=$w4\n@w4 syntax.nominal head=\"things\"\n@w5 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w3 conjunct=$w6\n@w6 syntax.clause form=declarative verb=\"help\"\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.clause form=nonfinite verb=\"write\" subject=$w7 complement=$w9\n@w9 syntax.nominal head=\"messages\"\n@w10 syntax.relation from=$w6 to=$w8"
+    ],
+    "wires": 11,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": false,
+    "readingMs": 72,
+    "generationMs": 105
+  },
+  {
+    "session": "joke",
+    "turn": "2",
+    "user": "I'm a pretty slow typist myself.",
+    "reply": "It takes time. Be kind to yourself and keep practicing.",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"pretty\" dependent=\"slow\" head=\"typist\"\n@x4 syntax.nominal head=\"myself\"\n@x3 syntax.relation from=$x2 to=$x4"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"takes\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"time\"",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "wires": 10,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": false,
+    "readingMs": 46,
+    "generationMs": 93
+  },
+  {
+    "session": "good",
+    "turn": "1",
+    "user": "I finally passed my driving test!",
+    "reply": "That is great news! How are you going to celebrate?",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"finally\" verb=\"passed\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"my\" dependent=\"driving\" head=\"test\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"great\" head=\"news\"",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"are\" verb=\"going\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"celebrate\""
+    ],
+    "wires": 7,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 44,
+    "generationMs": 78
+  },
+  {
+    "session": "good",
+    "turn": "2",
+    "user": "It took me three tries.",
+    "reply": "It sounds like you worked hard. How do you feel now?",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"took\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"three\" head=\"tries\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"sounds\" subject=$w0\n@w2 syntax.relation marker=\"like\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"worked\" modifier=\"hard\" subject=$w3",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"do\" verb=\"feel\" modifier=\"now\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "wires": 7,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 45,
+    "generationMs": 86
+  },
+  {
+    "session": "bad",
+    "turn": "1",
+    "user": "I missed my train and now I'm late.",
+    "reply": "Oh, no! That sounds frustrating. Are you okay?",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"missed\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"my\" head=\"train\"\n@x3 syntax.coordination conjunction=\"and\" conjunct=$x1 conjunct=$x4\n@x4 syntax.clause form=declarative modifier=\"now\" verb=\"'m\" modifier=\"late\" subject=$x5\n@x5 syntax.nominal head=\"I\""
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "wires": 5,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 72,
+    "generationMs": 71
+  },
+  {
+    "session": "bad",
+    "turn": "2",
+    "user": "I just needed to vent a little.",
+    "reply": "I am here to listen. What happened?",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"needed\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"vent\" modifier=\"a\" modifier=\"little\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "wires": 6,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": false,
+    "readingMs": 47,
+    "generationMs": 68
+  },
+  {
+    "session": "weekend",
+    "turn": "1",
+    "user": "It's almost the weekend and I'm excited.",
+    "reply": "That sounds exciting! What do you have planned?",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"'s\" modifier=\"almost\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"weekend\"\n@x3 syntax.coordination conjunction=\"and\" conjunct=$x1 conjunct=$x5\n@x4 syntax.nominal head=\"I\"\n@x5 syntax.clause form=declarative verb=\"'m\" modifier=\"excited\" subject=$x4"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"exciting\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"have\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=nonfinite verb=\"planned\"\n@w4 syntax.relation from=$w0 to=$w3"
+    ],
+    "wires": 7,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 52,
+    "generationMs": 79
+  },
+  {
+    "session": "weekend",
+    "turn": "2",
+    "user": "I'm thinking of taking a walk by the sea.",
+    "reply": "That sounds nice. I hope you enjoy it.",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"thinking\" subject=$x0\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"taking\" complement=$x4\n@x4 syntax.nominal dependent=\"a\" head=\"walk\"\n@x5 syntax.relation marker=\"by\" from=$x3 to=$x6\n@x6 syntax.nominal dependent=\"the\" head=\"sea\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "wires": 8,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 61,
+    "generationMs": 80
+  },
+  {
+    "session": "rain",
+    "turn": "1",
+    "user": "It's pouring outside again.",
+    "reply": "What do you like to do on days like this?",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"'s\" verb=\"pouring\" modifier=\"outside\" modifier=\"again\" subject=$x0"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"do\"\n@w5 syntax.relation marker=\"on\" from=$w4 to=$w6\n@w6 syntax.nominal head=\"days\"\n@w7 syntax.relation marker=\"like\" from=$w6 to=$w8\n@w8 syntax.nominal head=\"this\""
+    ],
+    "wires": 9,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 28,
+    "generationMs": 79
+  },
+  {
+    "session": "rain",
+    "turn": "2",
+    "user": "At least it's a good excuse to stay in and read.",
+    "reply": "That sounds interesting. How did you get started?",
+    "input": [
+      "@x0 syntax.clause form=declarative modifier=\"At\" modifier=\"least\" verb=\"'s\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"it\"\n@x2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"excuse\"\n@x3 syntax.relation marker=\"to\" from=$x2 to=$x6\n@x4 syntax.clause form=nonfinite verb=\"stay\"\n@x5 syntax.relation marker=\"in\" from=$x4 to=$x2\n@x6 syntax.coordination conjunction=\"and\" conjunct=$x4 conjunct=$x7\n@x7 syntax.clause form=nonfinite verb=\"read\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "wires": 4,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": false,
+    "readingMs": 74,
+    "generationMs": 75
+  },
+  {
+    "session": "hobby",
+    "turn": "1",
+    "user": "I started learning the piano last week.",
+    "reply": "That sounds interesting. How did you get started?",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"started\" subject=$x0\n@x3 syntax.clause form=nonfinite verb=\"learning\" complement=$x4 complement=$x5\n@x4 syntax.nominal dependent=\"the\" head=\"piano\"\n@x5 syntax.nominal dependent=\"last\" head=\"week\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "wires": 4,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 42,
+    "generationMs": 70
+  },
+  {
+    "session": "hobby",
+    "turn": "2",
+    "user": "I'm still terrible at it.",
+    "reply": "It takes time. Be kind to yourself and keep practicing.",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" modifier=\"still\" modifier=\"terrible\" subject=$x0\n@x2 syntax.relation marker=\"at\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"it\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"takes\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"time\"",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "wires": 10,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 39,
+    "generationMs": 90
+  },
+  {
+    "session": "feeling",
+    "turn": "1",
+    "user": "I feel a bit lonely this evening.",
+    "reply": "That sounds nice. I hope you enjoy it.",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"feel\" modifier=\"lonely\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal dependent=\"a\" head=\"bit\"\n@x3 syntax.nominal dependent=\"this\" head=\"evening\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "wires": 8,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 39,
+    "generationMs": 75
+  },
+  {
+    "session": "feeling",
+    "turn": "2",
+    "user": "Could we talk for a while?",
+    "reply": "Of course. What do you have planned?",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"talk\" subject=$x1\n@x1 syntax.nominal head=\"we\"\n@x2 syntax.relation marker=\"for\" from=$x0 to=$x3\n@x3 syntax.nominal dependent=\"a\" head=\"while\""
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"have\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=nonfinite verb=\"planned\"\n@w4 syntax.relation from=$w0 to=$w3"
+    ],
+    "wires": 6,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 41,
+    "generationMs": 66
+  },
+  {
+    "session": "pet",
+    "turn": "1",
+    "user": "My cat is asleep on my keyboard again.",
+    "reply": "That sounds cute! What is your pet like?",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"cat\"\n@x1 syntax.clause form=declarative verb=\"is\" modifier=\"asleep\" modifier=\"again\" subject=$x0\n@x2 syntax.relation marker=\"on\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"my\" head=\"keyboard\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"cute\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" modifier=\"like\" complement=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"pet\""
+    ],
+    "wires": 5,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 41,
+    "generationMs": 70
+  },
+  {
+    "session": "pet",
+    "turn": "2",
+    "user": "Her name is Pip.",
+    "reply": "That is a lovely name.",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Her\" head=\"name\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Pip\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"lovely\" head=\"name\""
+    ],
+    "wires": 3,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 28,
+    "generationMs": 44
+  },
+  {
+    "session": "praise",
+    "turn": "1",
+    "user": "That was really kind of you.",
+    "reply": "You are welcome.",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"was\" modifier=\"really\" modifier=\"kind\" subject=$x0\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"you\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+    ],
+    "wires": 2,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 30,
+    "generationMs": 32
+  },
+  {
+    "session": "praise",
+    "turn": "2",
+    "user": "Thanks a lot!",
+    "reply": "You are welcome.",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"Thanks\" complement=$x1\n@x1 syntax.nominal dependent=\"a\" head=\"lot\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+    ],
+    "wires": 2,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 15,
+    "generationMs": 31
+  },
+  {
+    "session": "confusion",
+    "turn": "1",
+    "user": "I'm not sure what to say.",
+    "reply": "Of course. What is on your mind?",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" negation=\"not\" modifier=\"sure\" subject=$x0\n@x2 syntax.nominal head=\"what\"\n@x3 syntax.relation marker=\"to\" from=$x1 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"say\" complement=$x2"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" subject=$w0\n@w2 syntax.relation marker=\"on\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"mind\""
+    ],
+    "wires": 5,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 49,
+    "generationMs": 63
+  },
+  {
+    "session": "confusion",
+    "turn": "2",
+    "user": "Maybe we can start over.",
+    "reply": "It takes time. Be kind to yourself and keep practicing.",
+    "input": [
+      "@x0 syntax.clause form=declarative modifier=\"Maybe\" auxiliary=\"can\" verb=\"start\" modifier=\"over\" subject=$x1\n@x1 syntax.nominal head=\"we\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"takes\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"time\"",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "wires": 10,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 32,
+    "generationMs": 85
+  },
+  {
+    "session": "casual",
+    "turn": "1",
+    "user": "Hey there. What's up?",
+    "reply": "I am doing well, thanks. How about you?",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"Hey\" modifier=\"there\"",
+      "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative verb=\"'s\" modifier=\"up\" subject=$x0"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"doing\" modifier=\"well\" discourse=\"thanks\" subject=$w0",
+      "@w0 syntax.clause form=fragment modifier=\"How\"\n@w1 syntax.relation marker=\"about\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\""
+    ],
+    "wires": 5,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 33,
+    "generationMs": 68
+  },
+  {
+    "session": "casual",
+    "turn": "2",
+    "user": "Nothing much. Just stopped by to say hello.",
+    "reply": "That sounds interesting. How did you get started?",
+    "input": [
+      "@x0 syntax.nominal head=\"Nothing\" dependent=\"much\"\n@x1 syntax.clause form=fragment complement=$x0",
+      "@x0 syntax.clause form=nonfinite modifier=\"Just\" verb=\"stopped\" modifier=\"by\"\n@x1 syntax.relation marker=\"to\" from=$x0 to=$x2\n@x2 syntax.clause form=nonfinite verb=\"say\" complement=$x3\n@x3 syntax.nominal head=\"hello\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "wires": 4,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": false,
+    "readingMs": 52,
+    "generationMs": 70
+  },
+  {
+    "session": "farewell",
+    "turn": "1",
+    "user": "I should get going now.",
+    "reply": "Of course. What is on your mind?",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"should\" auxiliary=\"get\" verb=\"going\" modifier=\"now\" subject=$x0"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" subject=$w0\n@w2 syntax.relation marker=\"on\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"mind\""
+    ],
+    "wires": 5,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 29,
+    "generationMs": 54
+  },
+  {
+    "session": "farewell",
+    "turn": "2",
+    "user": "See you later. Have a nice day!",
+    "reply": "I am here to listen. What happened?",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"See\" modifier=\"later\" complement=$x1\n@x1 syntax.nominal head=\"you\"",
+      "@x0 syntax.clause form=imperative verb=\"Have\" complement=$x1\n@x1 syntax.nominal dependent=\"a\" dependent=\"nice\" head=\"day\""
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "wires": 6,
+    "drift": 0,
+    "sameInput": false,
+    "sameReply": true,
+    "readingMs": 37,
+    "generationMs": 66
+  }
+]

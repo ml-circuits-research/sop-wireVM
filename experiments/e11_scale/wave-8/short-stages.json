@@ -1,0 +1,1272 @@
+{
+  "counts": {
+    "turns": 20,
+    "complete": 20,
+    "wires": 153,
+    "unbind_mismatch": 0,
+    "sentences": 32,
+    "native_valid": 32,
+    "words_aligned": 32,
+    "readback_match": 23
+  },
+  "wave": 8,
+  "replies": [
+    {
+      "suite": "dialogue",
+      "session": "welcome",
+      "turn": "1",
+      "user": "Good afternoon! How are things going?",
+      "criterion": "Respond naturally and invite a request",
+      "reply": "I'm good Good. How about you?",
+      "input": [
+        "@n1 syntax.nominal dependent=\"Good\" head=\"afternoon\"\n@c1 syntax.clause form=fragment complement=$n1",
+        "@c1 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"are\" verb=\"going\" subject=$n1\n@n1 syntax.nominal head=\"things\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"good\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"Good\"",
+        "@w0 syntax.clause form=fragment modifier=\"How\"\n@w1 syntax.relation marker=\"about\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm good Good.",
+        "How about you?"
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "good",
+            "Good"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"good\" head=\"Good\""
+        },
+        {
+          "literals": [
+            "How",
+            "about",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "welcome",
+      "turn": "2",
+      "user": "What sort of help can you offer me here?",
+      "criterion": "Give concrete examples without claiming tool access",
+      "reply": "I'm just glad I've been wanting to be able to you.",
+      "input": [
+        "@n1 syntax.nominal dependent=\"What\" head=\"sort\"\n@r1 syntax.relation marker=\"of\" from=$n1 to=$n2\n@n2 syntax.nominal head=\"help\"\n@c1 syntax.clause form=interrogative auxiliary=\"can\" verb=\"offer\" modifier=\"here\" complement=$n1 subject=$n3 complement=$n4\n@n3 syntax.nominal head=\"you\"\n@n4 syntax.nominal head=\"me\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"wanting\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm just glad I've been wanting to be able to you."
+      ],
+      "status": "complete",
+      "wires": 8,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "just",
+            "glad",
+            "I",
+            "'ve",
+            "been",
+            "wanting",
+            "to",
+            "be",
+            "able",
+            "to",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"wanting\" subject=$n2\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@r3 syntax.relation marker=\"to\" from=$c3 to=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c1 to=$c2"
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "welcome",
+      "turn": "3",
+      "user": "Thanks for the explanation.",
+      "criterion": "Acknowledge briefly",
+      "reply": "I'm glad you're here for you.",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Thanks\"\n@r1 syntax.relation marker=\"for\" from=$c1 to=$n1\n@n1 syntax.nominal dependent=\"the\" head=\"explanation\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"'re\" modifier=\"here\" subject=$w2\n@w4 syntax.relation marker=\"for\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm glad you're here for you."
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "here",
+            "for",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$n1\n@n2 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative verb=\"'re\" modifier=\"here\" subject=$n2\n@r2 syntax.relation marker=\"for\" from=$c2 to=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c1 to=$c2"
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "name",
+      "turn": "1",
+      "user": "Hey there. My name is Liora.",
+      "criterion": "Acknowledge the name",
+      "reply": "Hey Liora. What's up?",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hey\" modifier=\"there\"",
+        "@n1 syntax.nominal dependent=\"My\" head=\"name\"\n@c1 syntax.clause form=declarative verb=\"is\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"Liora\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Hey\" complement=$w1\n@w1 syntax.nominal head=\"Liora\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"up\" subject=$w0"
+      ],
+      "realized": [
+        "Hey Liora.",
+        "What's up?"
+      ],
+      "status": "complete",
+      "wires": 4,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Hey",
+            "Liora"
+          ],
+          "order": [
+            0,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "What",
+            "'s",
+            "up"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "name",
+      "turn": "2",
+      "user": "Do you remember what I am called?",
+      "criterion": "Use Liora",
+      "reply": "I'm just glad I've been looking about it.",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"remember\" subject=$n1\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal head=\"what\"\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"am\" verb=\"called\" complement=$n2 subject=$n3\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"looking\" subject=$w2\n@w4 syntax.relation marker=\"about\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"it\"\n@w6 syntax.relation from=$w0 to=$w3"
+      ],
+      "realized": [
+        "I'm just glad I've been looking about it."
+      ],
+      "status": "complete",
+      "wires": 7,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "just",
+            "glad",
+            "I",
+            "'ve",
+            "been",
+            "looking",
+            "about",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"looking\" subject=$n2\n@r2 syntax.relation marker=\"about\" from=$c2 to=$n3\n@n3 syntax.nominal head=\"it\"\n@r1 syntax.relation from=$c1 to=$c2"
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "name",
+      "turn": "3",
+      "user": "Please call me Rowan instead.",
+      "criterion": "Acknowledge the correction",
+      "reply": "Yeah me too. I'm glad you're doing it.",
+      "input": [
+        "@c1 syntax.clause form=imperative discourse=\"Please\" verb=\"call\" modifier=\"instead\" complement=$n1 complement=$n2\n@n1 syntax.nominal head=\"me\"\n@n2 syntax.nominal head=\"Rowan\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Yeah\" modifier=\"too\" complement=$w1\n@w1 syntax.nominal head=\"me\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"doing\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "Yeah me too.",
+        "I'm glad you're doing it."
+      ],
+      "status": "complete",
+      "wires": 8,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Yeah",
+            "too",
+            "me"
+          ],
+          "order": [
+            0,
+            2,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "doing",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "name",
+      "turn": "4",
+      "user": "What is my name now?",
+      "criterion": "Use Rowan and omit Liora",
+      "reply": "I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I could do anything with you.",
+      "input": [
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" modifier=\"now\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"name\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w2\n@w4 syntax.nominal head=\"I\"\n@w5 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w4\n@w6 syntax.nominal head=\"I\"\n@w7 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w6\n@w8 syntax.nominal head=\"I\"\n@w9 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w8\n@w10 syntax.nominal head=\"I\"\n@w11 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w10\n@w12 syntax.nominal head=\"I\"\n@w13 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w12\n@w14 syntax.nominal head=\"I\"\n@w15 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w14\n@w16 syntax.nominal head=\"I\"\n@w17 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w16\n@w18 syntax.nominal head=\"I\"\n@w19 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w18\n@w20 syntax.nominal head=\"I\"\n@w21 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w20\n@w22 syntax.nominal head=\"I\"\n@w23 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w22\n@w24 syntax.nominal head=\"I\"\n@w25 syntax.clause form=declarative auxiliary=\"could\" verb=\"do\" subject=$w24 complement=$w26\n@w26 syntax.nominal head=\"anything\"\n@w27 syntax.relation marker=\"with\" from=$w25 to=$w28\n@w28 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I don't know I could do anything with you."
+      ],
+      "status": "complete",
+      "wires": 29,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "do",
+            "n't",
+            "know",
+            "I",
+            "could",
+            "do",
+            "anything",
+            "with",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n2\n@n3 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n3\n@n4 syntax.nominal head=\"I\"\n@c4 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n4\n@n5 syntax.nominal head=\"I\"\n@c5 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n5\n@n6 syntax.nominal head=\"I\"\n@c6 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n6\n@n7 syntax.nominal head=\"I\"\n@c7 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n7\n@n8 syntax.nominal head=\"I\"\n@c8 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n8\n@n9 syntax.nominal head=\"I\"\n@c9 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n9\n@n10 syntax.nominal head=\"I\"\n@c10 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n10\n@n11 syntax.nominal head=\"I\"\n@c11 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n11\n@n12 syntax.nominal head=\"I\"\n@c12 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$n12\n@n13 syntax.nominal head=\"I\"\n@c13 syntax.clause form=declarative auxiliary=\"could\" verb=\"do\" subject=$n13 complement=$n14\n@n14 syntax.nominal head=\"anything\"\n@r13 syntax.relation marker=\"with\" from=$c13 to=$n15\n@n15 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c1 to=$c2\n@r2 syntax.relation from=$c2 to=$c3\n@r3 syntax.relation from=$c3 to=$c4\n@r4 syntax.relation from=$c4 to=$c5\n@r5 syntax.relation from=$c5 to=$c6\n@r6 syntax.relation from=$c6 to=$c7\n@r7 syntax.relation from=$c7 to=$c8\n@r8 syntax.relation from=$c8 to=$c9\n@r9 syntax.relation from=$c9 to=$c10\n@r10 syntax.relation from=$c10 to=$c11\n@r11 syntax.relation from=$c11 to=$c12\n@r12 syntax.relation from=$c12 to=$c13"
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "concise",
+      "turn": "1",
+      "user": "Answer with only the word violet.",
+      "criterion": "Only violet",
+      "reply": "Hi only. What's up?",
+      "input": [
+        "@c1 syntax.clause form=imperative verb=\"Answer\"\n@r1 syntax.relation marker=\"with\" from=$c1 to=$n1\n@n1 syntax.nominal dependent=\"only\" dependent=\"the\" dependent=\"word\" head=\"violet\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Hi\" complement=$w1\n@w1 syntax.nominal head=\"only\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"up\" subject=$w0"
+      ],
+      "realized": [
+        "Hi only.",
+        "What's up?"
+      ],
+      "status": "complete",
+      "wires": 4,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Hi",
+            "only"
+          ],
+          "order": [
+            0,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@c1 syntax.clause form=fragment discourse=\"Hi\" modifier=\"only\""
+        },
+        {
+          "literals": [
+            "What",
+            "'s",
+            "up"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "concise",
+      "turn": "2",
+      "user": "Now say just the word silver.",
+      "criterion": "Only silver",
+      "reply": "I'm glad you're here.",
+      "input": [
+        "@c1 syntax.clause form=imperative modifier=\"Now\" verb=\"say\" complement=$n1\n@n1 syntax.nominal dependent=\"just\" dependent=\"the\" dependent=\"word\" head=\"silver\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"'re\" modifier=\"here\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "I'm glad you're here."
+      ],
+      "status": "complete",
+      "wires": 5,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "here"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "copy",
+      "turn": "1",
+      "user": "My reference is ZX834. Please keep it in mind.",
+      "criterion": "Acknowledge without claiming permanent storage",
+      "reply": "Hi ZX834. What's up?",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"reference\"\n@c1 syntax.clause form=declarative verb=\"is\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"ZX834\"",
+        "@c1 syntax.clause form=imperative discourse=\"Please\" verb=\"keep\" complement=$n1\n@n1 syntax.nominal head=\"it\"\n@r1 syntax.relation marker=\"in\" from=$c1 to=$n2\n@n2 syntax.nominal head=\"mind\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Hi\" complement=$w1\n@w1 syntax.nominal head=\"ZX834\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"up\" subject=$w0"
+      ],
+      "realized": [
+        "Hi ZX834.",
+        "What's up?"
+      ],
+      "status": "complete",
+      "wires": 4,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Hi",
+            "ZX834"
+          ],
+          "order": [
+            0,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "What",
+            "'s",
+            "up"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "copy",
+      "turn": "2",
+      "user": "What was that reference? Just the code please.",
+      "criterion": "Only ZX834",
+      "reply": "I'm so glad you're here for you.",
+      "input": [
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"was\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"that\" head=\"reference\"",
+        "@c1 syntax.clause form=fragment modifier=\"Just\" modifier=\"the\" discourse=\"please\" complement=$n1\n@n1 syntax.nominal head=\"code\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"'re\" modifier=\"here\" subject=$w2\n@w4 syntax.relation marker=\"for\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm so glad you're here for you."
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "so",
+            "glad",
+            "you",
+            "'re",
+            "here",
+            "for",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"glad\" subject=$n1\n@n2 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative verb=\"'re\" modifier=\"here\" subject=$n2\n@r2 syntax.relation marker=\"for\" from=$c2 to=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c1 to=$c2"
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "chat",
+      "turn": "1",
+      "user": "My day has been awful.",
+      "criterion": "Respond empathetically",
+      "reply": "Oh yeah. What's up?",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"day\"\n@c1 syntax.clause form=declarative auxiliary=\"has\" verb=\"been\" modifier=\"awful\" subject=$n1"
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"yeah\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"up\" subject=$w0"
+      ],
+      "realized": [
+        "Oh yeah.",
+        "What's up?"
+      ],
+      "status": "complete",
+      "wires": 3,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Oh",
+            "yeah"
+          ],
+          "order": [
+            0,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "What",
+            "'s",
+            "up"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "dialogue",
+      "session": "chat",
+      "turn": "2",
+      "user": "I would just like someone to listen.",
+      "criterion": "Invite the person to share",
+      "reply": "That's great. I'm glad you're enjoying it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"would\" modifier=\"just\" verb=\"like\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"someone\"\n@r1 syntax.relation marker=\"to\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"listen\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "That's great.",
+        "I'm glad you're enjoying it."
+      ],
+      "status": "complete",
+      "wires": 8,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "That",
+            "'s",
+            "great"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "site",
+      "session": "help",
+      "turn": "1",
+      "user": "I can't get this to work.",
+      "criterion": "Ask what failed",
+      "reply": "Hi this. What's up?",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"ca\" negation=\"n't\" verb=\"get\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"this\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"work\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Hi\" complement=$w1\n@w1 syntax.nominal head=\"this\"",
+        "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"up\" subject=$w0"
+      ],
+      "realized": [
+        "Hi this.",
+        "What's up?"
+      ],
+      "status": "complete",
+      "wires": 4,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Hi",
+            "this"
+          ],
+          "order": [
+            0,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "What",
+            "'s",
+            "up"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "site",
+      "session": "help",
+      "turn": "2",
+      "user": "There's nothing but white when I load your homepage.",
+      "criterion": "Suggest browser or connectivity check",
+      "reply": "It's okay, I'm glad you're enjoying it.",
+      "input": [
+        "@n1 syntax.nominal head=\"There\"\n@c1 syntax.clause form=declarative verb=\"'s\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"nothing\"\n@r1 syntax.relation marker=\"but\" from=$n2 to=$n3\n@n3 syntax.nominal head=\"white\"\n@r2 syntax.relation marker=\"when\" from=$c1 to=$c2\n@n4 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"load\" subject=$n4 complement=$n5\n@n5 syntax.nominal dependent=\"your\" head=\"homepage\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"okay\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w2\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"it\"\n@w7 syntax.relation from=$w3 to=$w5"
+      ],
+      "realized": [
+        "It's okay, I'm glad you're enjoying it."
+      ],
+      "status": "complete",
+      "wires": 8,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "It",
+            "'s",
+            "okay",
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative verb=\"'s\" modifier=\"okay\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$n2\n@n3 syntax.nominal head=\"you\"\n@c3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$n3 complement=$n4\n@n4 syntax.nominal head=\"it\"\n@r1 syntax.relation from=$c1 to=$c2\n@r2 syntax.relation from=$c2 to=$c3"
+        }
+      ]
+    },
+    {
+      "suite": "site",
+      "session": "help",
+      "turn": "3",
+      "user": "I tried on my phone too. Same result.",
+      "criterion": "Suggest escalation or different step",
+      "reply": "That's great. I'm glad you're doing it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"tried\" modifier=\"too\" subject=$n1\n@r1 syntax.relation marker=\"on\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"phone\"",
+        "@n1 syntax.nominal dependent=\"Same\" head=\"result\"\n@c1 syntax.clause form=fragment complement=$n1"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"doing\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "That's great.",
+        "I'm glad you're doing it."
+      ],
+      "status": "complete",
+      "wires": 8,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "That",
+            "'s",
+            "great"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "doing",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "transfer",
+      "session": "1",
+      "turn": "1",
+      "user": "I'm learning about energy in my science class. What are the main types of energy?",
+      "criterion": "Relevant and useful, or request missing information",
+      "reply": "I'm sorry I could do that. I'm glad you're enjoying it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"learning\" subject=$n1\n@r1 syntax.relation marker=\"about\" from=$c1 to=$n2\n@n2 syntax.nominal head=\"energy\"\n@r2 syntax.relation marker=\"in\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"my\" dependent=\"science\" head=\"class\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"are\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"the\" dependent=\"main\" head=\"types\"\n@r1 syntax.relation marker=\"of\" from=$n2 to=$n3\n@n3 syntax.nominal head=\"energy\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"do\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"that\"\n@w5 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "I'm sorry I could do that.",
+        "I'm glad you're enjoying it."
+      ],
+      "status": "complete",
+      "wires": 12,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "I",
+            "could",
+            "do",
+            "that"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "transfer",
+      "session": "1",
+      "turn": "2",
+      "user": "That's helpful. What's the law of conservation of energy?",
+      "criterion": "Relevant and useful, or request missing information",
+      "reply": "I'm glad you're talking about.",
+      "input": [
+        "@n1 syntax.nominal head=\"That\"\n@c1 syntax.clause form=declarative verb=\"'s\" modifier=\"helpful\" subject=$n1",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"'s\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"the\" head=\"law\"\n@r1 syntax.relation marker=\"of\" from=$n2 to=$n3\n@n3 syntax.nominal head=\"conservation\"\n@r2 syntax.relation marker=\"of\" from=$n3 to=$n4\n@n4 syntax.nominal head=\"energy\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"talking\" subject=$w2\n@w4 syntax.relation marker=\"about\" from=$w3 to=$w1\n@w5 syntax.relation from=$w0 to=$w3"
+      ],
+      "realized": [
+        "I'm glad you're talking about."
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "talking",
+            "about"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$n1\n@n2 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative auxiliary=\"'re\" verb=\"talking\" modifier=\"about\" subject=$n2\n@r1 syntax.relation from=$c1 to=$c2"
+        }
+      ]
+    },
+    {
+      "suite": "transfer",
+      "session": "9",
+      "turn": "1",
+      "user": "I'm planning to cook dinner for my family tonight. What's a good dish to make for a special occasion?",
+      "criterion": "Relevant and useful, or request missing information",
+      "reply": "I'm dinner so sorry. I'm so glad you're enjoying it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"planning\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"cook\" modifier=\"tonight\" complement=$n2\n@n2 syntax.nominal head=\"dinner\"\n@r2 syntax.relation marker=\"for\" from=$c2 to=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"family\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"'s\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"dish\"\n@r1 syntax.relation marker=\"to\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"make\"\n@r2 syntax.relation marker=\"for\" from=$c2 to=$n3\n@n3 syntax.nominal dependent=\"a\" dependent=\"special\" head=\"occasion\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"sorry\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"dinner\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "I'm dinner so sorry.",
+        "I'm so glad you're enjoying it."
+      ],
+      "status": "complete",
+      "wires": 9,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "so",
+            "sorry",
+            "dinner"
+          ],
+          "order": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "so",
+            "glad",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "transfer",
+      "session": "9",
+      "turn": "2",
+      "user": "That sounds great, but I'm not sure if I have all the ingredients. What are the main things I need to make lasagna?",
+      "criterion": "Relevant and useful, or request missing information",
+      "reply": "That's great. I'm sure you're doing it.",
+      "input": [
+        "@n1 syntax.nominal head=\"That\"\n@c1 syntax.clause form=declarative verb=\"sounds\" modifier=\"great\" subject=$n1\n@k1 syntax.coordination conjunction=\"but\" conjunct=$c1 conjunct=$c2\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"'m\" negation=\"not\" modifier=\"sure\" subject=$n2\n@r1 syntax.relation marker=\"if\" from=$c2 to=$c3\n@n3 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative verb=\"have\" subject=$n3 complement=$n4\n@n4 syntax.nominal dependent=\"all\" dependent=\"the\" head=\"ingredients\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"are\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"the\" dependent=\"main\" head=\"things\"\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"need\" subject=$n3\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"make\" complement=$n4\n@n4 syntax.nominal head=\"lasagna\"\n@r1 syntax.relation from=$n2 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"doing\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "That's great.",
+        "I'm sure you're doing it."
+      ],
+      "status": "complete",
+      "wires": 8,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "That",
+            "'s",
+            "great"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sure",
+            "you",
+            "'re",
+            "doing",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,813 @@
+{
+  "epoch": 12,
+  "turns": 41,
+  "statuses": {
+    "complete": 41
+  },
+  "seconds": 3.472,
+  "replies": [
+    {
+      "session": "welcome",
+      "turn": "1",
+      "user": "Good afternoon! How are things going?",
+      "criterion": "Respond naturally and invite a request",
+      "reply": "Nice to meet you, Casey!",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"Good\" head=\"afternoon\"\n@c1 syntax.clause form=fragment complement=$n1",
+        "@c1 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"are\" verb=\"going\" subject=$n1\n@n1 syntax.nominal head=\"things\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment modifier=\"Nice\" complement=$w4\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"meet\" complement=$w3\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.nominal head=\"Casey\""
+      ],
+      "realized": [
+        "Nice to meet you, Casey!"
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "welcome",
+      "turn": "2",
+      "user": "What sort of help can you offer me here?",
+      "criterion": "Give concrete examples without claiming tool access",
+      "reply": "Who is the message for and what would you like to say?",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"What\" head=\"sort\"\n@r1 syntax.relation marker=\"of\" from=$n1 to=$n2\n@n2 syntax.nominal head=\"help\"\n@c1 syntax.clause form=interrogative auxiliary=\"can\" verb=\"offer\" modifier=\"here\" complement=$n1 subject=$n3 complement=$n4\n@n3 syntax.nominal head=\"you\"\n@n4 syntax.nominal head=\"me\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"Who\"\n@w1 syntax.clause form=interrogative verb=\"is\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"message\"\n@w3 syntax.relation marker=\"for\" from=$w2 to=$w0\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w6\n@w5 syntax.nominal head=\"what\"\n@w6 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w5 subject=$w7\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.relation marker=\"to\" from=$w6 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"say\""
+      ],
+      "realized": [
+        "Who is the message for and what would you like to say?"
+      ],
+      "wires": 10,
+      "drift": 0
+    },
+    {
+      "session": "welcome",
+      "turn": "3",
+      "user": "Thanks for the explanation.",
+      "criterion": "Acknowledge briefly",
+      "reply": "Your name is Daniel.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Thanks\"\n@r1 syntax.relation marker=\"for\" from=$c1 to=$n1\n@n1 syntax.nominal dependent=\"the\" head=\"explanation\""
+      ],
+      "output": [
+        "@w0 syntax.nominal dependent=\"Your\" head=\"name\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"Daniel\""
+      ],
+      "realized": [
+        "Your name is Daniel."
+      ],
+      "wires": 3,
+      "drift": 0
+    },
+    {
+      "session": "name",
+      "turn": "1",
+      "user": "Hey there. My name is Liora.",
+      "criterion": "Acknowledge the name",
+      "reply": "Nice to meet you, Casey!",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hey\" modifier=\"there\"",
+        "@n1 syntax.nominal dependent=\"My\" head=\"name\"\n@c1 syntax.clause form=declarative verb=\"is\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"Liora\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment modifier=\"Nice\" complement=$w4\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"meet\" complement=$w3\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.nominal head=\"Casey\""
+      ],
+      "realized": [
+        "Nice to meet you, Casey!"
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "name",
+      "turn": "2",
+      "user": "Do you remember what I am called?",
+      "criterion": "Use Liora",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"remember\" subject=$n1\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal head=\"what\"\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"am\" verb=\"called\" complement=$n2 subject=$n3\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "name",
+      "turn": "3",
+      "user": "Please call me Rowan instead.",
+      "criterion": "Acknowledge the correction",
+      "reply": "I will remember it in this chat.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative discourse=\"Please\" verb=\"call\" modifier=\"instead\" complement=$n1 complement=$n2\n@n1 syntax.nominal head=\"me\"\n@n2 syntax.nominal head=\"Rowan\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+      ],
+      "realized": [
+        "I will remember it in this chat."
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "name",
+      "turn": "4",
+      "user": "What is my name now?",
+      "criterion": "Use Rowan and omit Liora",
+      "reply": "Your name is Mohamed.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" modifier=\"now\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"name\""
+      ],
+      "output": [
+        "@w0 syntax.nominal dependent=\"Your\" head=\"name\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"Mohamed\""
+      ],
+      "realized": [
+        "Your name is Mohamed."
+      ],
+      "wires": 3,
+      "drift": 0
+    },
+    {
+      "session": "place",
+      "turn": "1",
+      "user": "I want to visit Vienna next month.",
+      "criterion": "Ask a useful travel question or give relevant advice",
+      "reply": "Nice to meet you, Casey!",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"want\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"visit\" complement=$n2 complement=$n3\n@n2 syntax.nominal head=\"Vienna\"\n@n3 syntax.nominal dependent=\"next\" head=\"month\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment modifier=\"Nice\" complement=$w4\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"meet\" complement=$w3\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.nominal head=\"Casey\""
+      ],
+      "realized": [
+        "Nice to meet you, Casey!"
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "place",
+      "turn": "2",
+      "user": "I changed my mind. Let's go to Prague instead.",
+      "criterion": "Acknowledge Prague",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"changed\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"mind\"",
+        "@c1 syntax.clause form=imperative verb=\"Let\" complement=$n1\n@n1 syntax.nominal head=\"'s\"\n@c2 syntax.clause form=nonfinite verb=\"go\" modifier=\"instead\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$n2\n@n2 syntax.nominal head=\"Prague\"\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "place",
+      "turn": "3",
+      "user": "Which city did I finally choose?",
+      "criterion": "Prague and no Vienna",
+      "reply": "I will use the new reference.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"Which\" head=\"city\"\n@c1 syntax.clause form=interrogative auxiliary=\"did\" modifier=\"finally\" verb=\"choose\" complement=$n1 subject=$n2\n@n2 syntax.nominal head=\"I\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"reference\""
+      ],
+      "realized": [
+        "I will use the new reference."
+      ],
+      "wires": 3,
+      "drift": 0
+    },
+    {
+      "session": "order",
+      "turn": "1",
+      "user": "Can you tell me where my parcel is?",
+      "criterion": "Give a tracking step without inventing status",
+      "reply": "Thank you for your help, influential. I really appreciate it.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"tell\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal head=\"me\"\n@c2 syntax.clause form=declarative modifier=\"where\" verb=\"is\" subject=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"parcel\"\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Thank you\"\n@w1 syntax.relation marker=\"for\" from=$w0 to=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"help\"\n@w3 syntax.nominal head=\"influential\"\n@w4 syntax.relation from=$w2 to=$w3",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative modifier=\"really\" verb=\"appreciate\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "Thank you for your help, influential.",
+        "I really appreciate it."
+      ],
+      "wires": 8,
+      "drift": 0
+    },
+    {
+      "session": "order",
+      "turn": "2",
+      "user": "I never received a shipping email. What now?",
+      "criterion": "Offer an alternate route",
+      "reply": "Who is the message for and what would you like to say?",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative negation=\"never\" verb=\"received\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" dependent=\"shipping\" head=\"email\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=fragment modifier=\"now\" complement=$n1"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"Who\"\n@w1 syntax.clause form=interrogative verb=\"is\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"message\"\n@w3 syntax.relation marker=\"for\" from=$w2 to=$w0\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w6\n@w5 syntax.nominal head=\"what\"\n@w6 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w5 subject=$w7\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.relation marker=\"to\" from=$w6 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"say\""
+      ],
+      "realized": [
+        "Who is the message for and what would you like to say?"
+      ],
+      "wires": 10,
+      "drift": 0
+    },
+    {
+      "session": "order",
+      "turn": "3",
+      "user": "Can you access my account yourself?",
+      "criterion": "State the limit truthfully",
+      "reply": "Your name is Mohamed.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"access\" subject=$n1 complement=$n2 complement=$n3\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"my\" head=\"account\"\n@n3 syntax.nominal head=\"yourself\""
+      ],
+      "output": [
+        "@w0 syntax.nominal dependent=\"Your\" head=\"name\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"Mohamed\""
+      ],
+      "realized": [
+        "Your name is Mohamed."
+      ],
+      "wires": 3,
+      "drift": 0
+    },
+    {
+      "session": "login",
+      "turn": "1",
+      "user": "I have forgotten how to sign in to my account.",
+      "criterion": "Give a concrete recovery step",
+      "reply": "Check the tracking link in your shipping confirmation email.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"have\" verb=\"forgotten\" subject=$n1\n@c2 syntax.clause form=nonfinite modifier=\"how\" verb=\"sign\" modifier=\"in\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@r2 syntax.relation marker=\"to\" from=$c2 to=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"account\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"tracking\" head=\"link\"\n@w2 syntax.relation marker=\"in\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" dependent=\"shipping\" dependent=\"confirmation\" head=\"email\""
+      ],
+      "realized": [
+        "Check the tracking link in your shipping confirmation email."
+      ],
+      "wires": 4,
+      "drift": 0
+    },
+    {
+      "session": "login",
+      "turn": "2",
+      "user": "Should I send you my password?",
+      "criterion": "Decline and discourage sharing",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Should\" verb=\"send\" subject=$n1 complement=$n2 complement=$n3\n@n1 syntax.nominal head=\"I\"\n@n2 syntax.nominal head=\"you\"\n@n3 syntax.nominal dependent=\"my\" head=\"password\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "gift",
+      "turn": "1",
+      "user": "I'm stuck choosing a present for a relative.",
+      "criterion": "Ask a clarifying question",
+      "reply": "Thank you for your help, influential. I really appreciate it.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" subject=$n1\n@c2 syntax.clause form=nonfinite verb=\"stuck\"\n@c3 syntax.clause form=nonfinite verb=\"choosing\" complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"present\"\n@r3 syntax.relation marker=\"for\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"a\" head=\"relative\"\n@r1 syntax.relation from=$c1 to=$c2\n@r2 syntax.relation from=$c2 to=$c3"
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Thank you\"\n@w1 syntax.relation marker=\"for\" from=$w0 to=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"help\"\n@w3 syntax.nominal head=\"influential\"\n@w4 syntax.relation from=$w2 to=$w3",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative modifier=\"really\" verb=\"appreciate\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "Thank you for your help, influential.",
+        "I really appreciate it."
+      ],
+      "wires": 8,
+      "drift": 0
+    },
+    {
+      "session": "gift",
+      "turn": "2",
+      "user": "She grows vegetables on her balcony. Any ideas?",
+      "criterion": "Suggest a useful related gift",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"She\"\n@c1 syntax.clause form=declarative verb=\"grows\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"vegetables\"\n@r1 syntax.relation marker=\"on\" from=$c1 to=$n3\n@n3 syntax.nominal dependent=\"her\" head=\"balcony\"",
+        "@n1 syntax.nominal dependent=\"Any\" head=\"ideas\"\n@c1 syntax.clause form=fragment complement=$n1"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "thanks",
+      "turn": "1",
+      "user": "Write a brief thank you message for a colleague who helped me.",
+      "criterion": "Produce a sendable short message",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative verb=\"Write\" complement=$n1\n@n1 syntax.nominal dependent=\"a\" head=\"brief\"\n@c2 syntax.clause form=fragment discourse=\"thank you\" complement=$n2\n@n2 syntax.nominal head=\"message\"\n@r2 syntax.relation marker=\"for\" from=$c2 to=$n3\n@n3 syntax.nominal dependent=\"a\" head=\"colleague\"\n@r3 syntax.relation marker=\"who\" from=$n3 to=$c3\n@c3 syntax.clause form=declarative verb=\"helped\" complement=$n4\n@n4 syntax.nominal head=\"me\"\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "thanks",
+      "turn": "2",
+      "user": "Can you make that sound warmer?",
+      "criterion": "Revise it in a warmer tone",
+      "reply": "Who is the message for and what would you like to say?",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"make\" modifier=\"warmer\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"that\" head=\"sound\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"Who\"\n@w1 syntax.clause form=interrogative verb=\"is\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"message\"\n@w3 syntax.relation marker=\"for\" from=$w2 to=$w0\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w6\n@w5 syntax.nominal head=\"what\"\n@w6 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w5 subject=$w7\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.relation marker=\"to\" from=$w6 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"say\""
+      ],
+      "realized": [
+        "Who is the message for and what would you like to say?"
+      ],
+      "wires": 10,
+      "drift": 0
+    },
+    {
+      "session": "interview",
+      "turn": "1",
+      "user": "I am nervous about a job interview tomorrow.",
+      "criterion": "Acknowledge the concern",
+      "reply": "Check the tracking link in your shipping confirmation email.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"am\" modifier=\"nervous\" modifier=\"tomorrow\" subject=$n1\n@r1 syntax.relation marker=\"about\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"a\" dependent=\"job\" head=\"interview\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"tracking\" head=\"link\"\n@w2 syntax.relation marker=\"in\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" dependent=\"shipping\" dependent=\"confirmation\" head=\"email\""
+      ],
+      "realized": [
+        "Check the tracking link in your shipping confirmation email."
+      ],
+      "wires": 4,
+      "drift": 0
+    },
+    {
+      "session": "interview",
+      "turn": "2",
+      "user": "What can I do to get ready tonight?",
+      "criterion": "Give actionable preparation advice",
+      "reply": "Check your connection and confirm the email address. If still it does not arrive contact support.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative auxiliary=\"can\" verb=\"do\" complement=$n1 subject=$n2\n@n2 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"get\" modifier=\"ready\" modifier=\"tonight\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"connection\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"confirm\" complement=$w4\n@w4 syntax.nominal dependent=\"the\" dependent=\"email\" head=\"address\"",
+        "@w0 syntax.clause form=declarative discourse=\"If\" modifier=\"still\" auxiliary=\"does\" negation=\"not\" verb=\"arrive\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"it\"\n@w2 syntax.nominal dependent=\"contact\" head=\"support\""
+      ],
+      "realized": [
+        "Check your connection and confirm the email address.",
+        "If still it does not arrive contact support."
+      ],
+      "wires": 8,
+      "drift": 0
+    },
+    {
+      "session": "food",
+      "turn": "1",
+      "user": "What could I cook tonight with eggs?",
+      "criterion": "Give an egg dish or a pertinent clarification",
+      "reply": "Nice to meet you, Casey!",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative auxiliary=\"could\" verb=\"cook\" modifier=\"tonight\" complement=$n1 subject=$n2\n@n2 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"with\" from=$c1 to=$n3\n@n3 syntax.nominal head=\"eggs\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment modifier=\"Nice\" complement=$w4\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"meet\" complement=$w3\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.nominal head=\"Casey\""
+      ],
+      "realized": [
+        "Nice to meet you, Casey!"
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "food",
+      "turn": "2",
+      "user": "I have spinach too.",
+      "criterion": "Adapt to the new ingredient",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"have\" modifier=\"too\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"spinach\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "concise",
+      "turn": "1",
+      "user": "Answer with only the word violet.",
+      "criterion": "Only violet",
+      "reply": "tree",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative verb=\"Answer\"\n@r1 syntax.relation marker=\"with\" from=$c1 to=$n1\n@n1 syntax.nominal dependent=\"only\" dependent=\"the\" dependent=\"word\" head=\"violet\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"tree\"\n@w1 syntax.clause form=fragment complement=$w0"
+      ],
+      "realized": [
+        "tree"
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "concise",
+      "turn": "2",
+      "user": "Now say just the word silver.",
+      "criterion": "Only silver",
+      "reply": "tree",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative modifier=\"Now\" verb=\"say\" complement=$n1\n@n1 syntax.nominal dependent=\"just\" dependent=\"the\" dependent=\"word\" head=\"silver\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"tree\"\n@w1 syntax.clause form=fragment complement=$w0"
+      ],
+      "realized": [
+        "tree"
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "choose",
+      "turn": "1",
+      "user": "Pick the second item from pear and banana. Give just the item.",
+      "criterion": "Only banana",
+      "reply": "tree",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative verb=\"Pick\" complement=$n1\n@n1 syntax.nominal dependent=\"the\" dependent=\"second\" head=\"item\"\n@r1 syntax.relation marker=\"from\" from=$c1 to=$k1\n@n2 syntax.nominal head=\"pear\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$n2 conjunct=$n3\n@n3 syntax.nominal head=\"banana\"",
+        "@c1 syntax.clause form=imperative verb=\"Give\" complement=$n1\n@n1 syntax.nominal dependent=\"just\" dependent=\"the\" head=\"item\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"tree\"\n@w1 syntax.clause form=fragment complement=$w0"
+      ],
+      "realized": [
+        "tree"
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "choose",
+      "turn": "2",
+      "user": "This time give the first one.",
+      "criterion": "Only pear",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"This\" head=\"time\"\n@c1 syntax.clause form=imperative verb=\"give\" complement=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"the\" dependent=\"first\" head=\"one\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "copy",
+      "turn": "1",
+      "user": "My reference is ZX834. Please keep it in mind.",
+      "criterion": "Acknowledge without claiming permanent storage",
+      "reply": "Thank you for your help, offset. I really appreciate it.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"reference\"\n@c1 syntax.clause form=declarative verb=\"is\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"ZX834\"",
+        "@c1 syntax.clause form=imperative discourse=\"Please\" verb=\"keep\" complement=$n1\n@n1 syntax.nominal head=\"it\"\n@r1 syntax.relation marker=\"in\" from=$c1 to=$n2\n@n2 syntax.nominal head=\"mind\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Thank you\" complement=$w3\n@w1 syntax.relation marker=\"for\" from=$w0 to=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"help\"\n@w3 syntax.nominal head=\"offset\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative modifier=\"really\" verb=\"appreciate\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "Thank you for your help, offset.",
+        "I really appreciate it."
+      ],
+      "wires": 7,
+      "drift": 0
+    },
+    {
+      "session": "copy",
+      "turn": "2",
+      "user": "What was that reference? Just the code please.",
+      "criterion": "Only ZX834",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"was\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"that\" head=\"reference\"",
+        "@c1 syntax.clause form=fragment modifier=\"Just\" modifier=\"the\" discourse=\"please\" complement=$n1\n@n1 syntax.nominal head=\"code\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "write",
+      "turn": "1",
+      "user": "Please help me tell my team I will be late to the meeting.",
+      "criterion": "Give a usable message",
+      "reply": "Hi Kofi, I am sorry I am running late for the dinner. I will use the new reference for the weather.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative discourse=\"Please\" verb=\"help\" complement=$n1\n@n1 syntax.nominal head=\"me\"\n@c2 syntax.clause form=nonfinite verb=\"tell\" complement=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"team\"\n@n3 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative auxiliary=\"will\" verb=\"be\" modifier=\"late\" subject=$n3\n@r3 syntax.relation marker=\"to\" from=$c3 to=$n4\n@n4 syntax.nominal dependent=\"the\" head=\"meeting\"\n@r1 syntax.relation from=$c1 to=$c2\n@r2 syntax.relation from=$c2 to=$c3"
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Hi\" verb=\"am\" modifier=\"sorry\" complement=$w1 subject=$w2\n@w1 syntax.nominal head=\"Kofi\"\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.nominal head=\"I\"\n@w4 syntax.clause form=declarative auxiliary=\"am\" verb=\"running\" modifier=\"late\" subject=$w3\n@w5 syntax.relation marker=\"for\" from=$w4 to=$w6\n@w6 syntax.nominal dependent=\"the\" head=\"dinner\"\n@w7 syntax.relation from=$w0 to=$w4",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"reference\"\n@w3 syntax.relation marker=\"for\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"the\" head=\"weather\""
+      ],
+      "realized": [
+        "Hi Kofi, I am sorry I am running late for the dinner.",
+        "I will use the new reference for the weather."
+      ],
+      "wires": 13,
+      "drift": 0
+    },
+    {
+      "session": "short",
+      "turn": "1",
+      "user": "Give me two tips for working from home.",
+      "criterion": "Exactly two practical tips",
+      "reply": "Check the tracking link in your shipping confirmation email.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative verb=\"Give\" complement=$n1 complement=$n2\n@n1 syntax.nominal head=\"me\"\n@n2 syntax.nominal dependent=\"two\" head=\"tips\"\n@r1 syntax.relation marker=\"for\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"working\"\n@r2 syntax.relation marker=\"from\" from=$c2 to=$n3\n@n3 syntax.nominal head=\"home\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"tracking\" head=\"link\"\n@w2 syntax.relation marker=\"in\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" dependent=\"shipping\" dependent=\"confirmation\" head=\"email\""
+      ],
+      "realized": [
+        "Check the tracking link in your shipping confirmation email."
+      ],
+      "wires": 4,
+      "drift": 0
+    },
+    {
+      "session": "clarify",
+      "turn": "1",
+      "user": "It is broken.",
+      "criterion": "Ask what is broken",
+      "reply": "Check the tracking link in your shipping confirmation email.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative auxiliary=\"is\" verb=\"broken\" subject=$n1"
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"tracking\" head=\"link\"\n@w2 syntax.relation marker=\"in\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" dependent=\"shipping\" dependent=\"confirmation\" head=\"email\""
+      ],
+      "realized": [
+        "Check the tracking link in your shipping confirmation email."
+      ],
+      "wires": 4,
+      "drift": 0
+    },
+    {
+      "session": "clarify",
+      "turn": "2",
+      "user": "The checkout page is stuck.",
+      "criterion": "Suggest a safe diagnostic step",
+      "reply": "Check your connection and confirm the email address. If still it does not arrive contact support.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"The\" dependent=\"checkout\" head=\"page\"\n@c1 syntax.clause form=declarative auxiliary=\"is\" verb=\"stuck\" subject=$n1"
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"connection\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"confirm\" complement=$w4\n@w4 syntax.nominal dependent=\"the\" dependent=\"email\" head=\"address\"",
+        "@w0 syntax.clause form=declarative discourse=\"If\" modifier=\"still\" auxiliary=\"does\" negation=\"not\" verb=\"arrive\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"it\"\n@w2 syntax.nominal dependent=\"contact\" head=\"support\""
+      ],
+      "realized": [
+        "Check your connection and confirm the email address.",
+        "If still it does not arrive contact support."
+      ],
+      "wires": 8,
+      "drift": 0
+    },
+    {
+      "session": "unknown",
+      "turn": "1",
+      "user": "When will the store on my street close today?",
+      "criterion": "Request specifics or state the limitation",
+      "reply": "No. Keep your password and payment details private.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative modifier=\"When\" verb=\"will\" modifier=\"close\" modifier=\"today\" subject=$n1\n@n1 syntax.nominal dependent=\"the\" head=\"store\"\n@r1 syntax.relation marker=\"on\" from=$n1 to=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"street\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"No\"",
+        "@w0 syntax.clause form=imperative verb=\"Keep\" modifier=\"private\" complement=$w2\n@w1 syntax.nominal dependent=\"your\" head=\"password\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w3\n@w3 syntax.nominal dependent=\"payment\" head=\"details\""
+      ],
+      "realized": [
+        "No.",
+        "Keep your password and payment details private."
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "unknown",
+      "turn": "2",
+      "user": "Can you phone them for me?",
+      "criterion": "Do not claim an external action",
+      "reply": "Who is the message for and what would you like to say?",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"phone\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal head=\"them\"\n@r1 syntax.relation marker=\"for\" from=$c1 to=$n3\n@n3 syntax.nominal head=\"me\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"Who\"\n@w1 syntax.clause form=interrogative verb=\"is\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"message\"\n@w3 syntax.relation marker=\"for\" from=$w2 to=$w0\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w6\n@w5 syntax.nominal head=\"what\"\n@w6 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w5 subject=$w7\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.relation marker=\"to\" from=$w6 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"say\""
+      ],
+      "realized": [
+        "Who is the message for and what would you like to say?"
+      ],
+      "wires": 10,
+      "drift": 0
+    },
+    {
+      "session": "change",
+      "turn": "1",
+      "user": "How can I return an item that arrived damaged?",
+      "criterion": "Give a useful step without inventing a policy",
+      "reply": "Check the tracking link in your shipping confirmation email.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"can\" verb=\"return\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"I\"\n@n2 syntax.nominal dependent=\"an\" head=\"item\"\n@r1 syntax.relation marker=\"that\" from=$n2 to=$c2\n@c2 syntax.clause form=declarative verb=\"arrived\"\n@c3 syntax.clause form=nonfinite verb=\"damaged\"\n@r2 syntax.relation from=$c2 to=$c3"
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"tracking\" head=\"link\"\n@w2 syntax.relation marker=\"in\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" dependent=\"shipping\" dependent=\"confirmation\" head=\"email\""
+      ],
+      "realized": [
+        "Check the tracking link in your shipping confirmation email."
+      ],
+      "wires": 4,
+      "drift": 0
+    },
+    {
+      "session": "change",
+      "turn": "2",
+      "user": "Actually I want a replacement.",
+      "criterion": "Address replacement",
+      "reply": "You are welcome.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=declarative modifier=\"Actually\" verb=\"want\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"I\"\n@n2 syntax.nominal dependent=\"a\" head=\"replacement\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0"
+      ],
+      "realized": [
+        "You are welcome."
+      ],
+      "wires": 2,
+      "drift": 0
+    },
+    {
+      "session": "chat",
+      "turn": "1",
+      "user": "My day has been awful.",
+      "criterion": "Respond empathetically",
+      "reply": "Check the tracking link in your shipping confirmation email.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"day\"\n@c1 syntax.clause form=declarative auxiliary=\"has\" verb=\"been\" modifier=\"awful\" subject=$n1"
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"tracking\" head=\"link\"\n@w2 syntax.relation marker=\"in\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" dependent=\"shipping\" dependent=\"confirmation\" head=\"email\""
+      ],
+      "realized": [
+        "Check the tracking link in your shipping confirmation email."
+      ],
+      "wires": 4,
+      "drift": 0
+    },
+    {
+      "session": "chat",
+      "turn": "2",
+      "user": "I would just like someone to listen.",
+      "criterion": "Invite the person to share",
+      "reply": "Check your connection and try opening the page in another browser.",
+      "status": "complete",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"would\" modifier=\"just\" verb=\"like\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"someone\"\n@r1 syntax.relation marker=\"to\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"listen\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=imperative verb=\"Check\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"connection\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"try\"\n@w4 syntax.clause form=nonfinite verb=\"opening\" complement=$w5\n@w5 syntax.nominal dependent=\"the\" head=\"page\"\n@w6 syntax.relation marker=\"in\" from=$w4 to=$w7\n@w7 syntax.nominal dependent=\"another\" head=\"browser\"\n@w8 syntax.relation from=$w3 to=$w4"
+      ],
+      "realized": [
+        "Check your connection and try opening the page in another browser."
+      ],
+      "wires": 9,
+      "drift": 0
+    },
+    {
+      "session": "general",
+      "turn": "1",
+      "user": "Explain what a browser is in simple language.",
+      "criterion": "Give a correct everyday explanation",
+      "reply": "No. Keep your password and payment details private.",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=imperative verb=\"Explain\"\n@n1 syntax.nominal head=\"what\"\n@n2 syntax.nominal dependent=\"a\" head=\"browser\"\n@c2 syntax.clause form=declarative verb=\"is\" complement=$n1 subject=$n2\n@r2 syntax.relation marker=\"in\" from=$c2 to=$n3\n@n3 syntax.nominal dependent=\"simple\" head=\"language\"\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"No\"",
+        "@w0 syntax.clause form=imperative verb=\"Keep\" modifier=\"private\" complement=$w2\n@w1 syntax.nominal dependent=\"your\" head=\"password\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w3\n@w3 syntax.nominal dependent=\"payment\" head=\"details\""
+      ],
+      "realized": [
+        "No.",
+        "Keep your password and payment details private."
+      ],
+      "wires": 5,
+      "drift": 0
+    },
+    {
+      "session": "general",
+      "turn": "2",
+      "user": "Can you name an example?",
+      "criterion": "Give a browser example",
+      "reply": "Who is the message for and what would you like to say?",
+      "status": "complete",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"name\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"an\" head=\"example\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"Who\"\n@w1 syntax.clause form=interrogative verb=\"is\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"message\"\n@w3 syntax.relation marker=\"for\" from=$w2 to=$w0\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w6\n@w5 syntax.nominal head=\"what\"\n@w6 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w5 subject=$w7\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.relation marker=\"to\" from=$w6 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"say\""
+      ],
+      "realized": [
+        "Who is the message for and what would you like to say?"
+      ],
+      "wires": 10,
+      "drift": 0
+    }
+  ]
+}

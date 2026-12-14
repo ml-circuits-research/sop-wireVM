@@ -71,10 +71,18 @@ measurements. See [the review summaries](../experiments/e10_chat/reviews.json).
 
 ### E11 extended dialogues
 
-`scale-soda-0000` through `scale-soda-0029` continue the same SODA source after the initial
+`scale-soda-0000` through `scale-soda-0031` continue the same SODA source after the initial
 20,000 raw dialogues. [The importer](../spark/scale-data.py) groups complete conversations into
 modules of at most one million whitespace-delimited source words before splitting and validation.
 Every conversation has a stable content-based split. Sources, licences and reader versions are in
 the individual manifests. A blank SOP cell denotes a failed reading. Keep that row for inspection
 and exclude the whole conversation when training wireVSS. The decoder uses aligned sentences
 independently. See [validation counts](../experiments/e11_scale/audit.json) and [procedure](../experiments/e11_scale/README.md).
+
+### E12 social practice
+
+[Social practice](../spark/social-data.py) is an authored English small talk domain. It contains
+variations of conversational prompts and responses, including two-turn exchanges.
+The [audit](../experiments/e12_social/audit.json) checks all saved readings and the absence of
+exact prompt overlap with the development panel under the documented normalization. The split
+does not hold out whole template families. See [limitations](../experiments/e12_social/README.md).

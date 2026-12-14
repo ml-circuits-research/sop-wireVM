@@ -1,0 +1,1643 @@
+{
+  "counts": {
+    "turns": 16,
+    "complete": 16,
+    "wires": 305,
+    "unbind_mismatch": 0,
+    "sentences": 30,
+    "native_valid": 27,
+    "words_aligned": 30,
+    "readback_match": 23
+  },
+  "wave": 9,
+  "replies": [
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "cadf3d145e0f2165758d",
+      "turn": "1",
+      "user": "I'm feeling unwell and I'm not sure if I should go to the doctor.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I know you're enjoying it. You're going to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"feeling\" modifier=\"unwell\" subject=$n1\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"'m\" negation=\"not\" modifier=\"sure\" subject=$n2\n@r1 syntax.relation marker=\"if\" from=$c2 to=$c3\n@n3 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative auxiliary=\"should\" verb=\"go\" subject=$n3\n@r2 syntax.relation marker=\"to\" from=$c3 to=$n4\n@n4 syntax.nominal dependent=\"the\" head=\"doctor\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"know\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative auxiliary=\"'re\" verb=\"going\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w10 syntax.relation marker=\"to\" from=$w9 to=$w11\n@w11 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w12 syntax.relation marker=\"to\" from=$w11 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w14 syntax.relation marker=\"to\" from=$w13 to=$w15\n@w15 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w16 syntax.relation marker=\"to\" from=$w15 to=$w17\n@w17 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w18 syntax.relation marker=\"to\" from=$w17 to=$w19\n@w19 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w20 syntax.relation marker=\"to\" from=$w19 to=$w21\n@w21 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w22 syntax.relation marker=\"to\" from=$w21 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w24 syntax.relation marker=\"to\" from=$w23 to=$w25\n@w25 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w26 syntax.relation marker=\"to\" from=$w25 to=$w27\n@w27 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w28 syntax.relation marker=\"to\" from=$w27 to=$w29\n@w29 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w30 syntax.relation marker=\"to\" from=$w29 to=$w31\n@w31 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w32 syntax.relation marker=\"to\" from=$w31 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w34 syntax.relation marker=\"to\" from=$w33 to=$w35\n@w35 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w36 syntax.relation marker=\"to\" from=$w35 to=$w37\n@w37 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w38 syntax.relation marker=\"to\" from=$w37 to=$w39\n@w39 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w40 syntax.relation marker=\"to\" from=$w39 to=$w41\n@w41 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w42 syntax.relation marker=\"to\" from=$w41 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w44 syntax.relation marker=\"to\" from=$w43 to=$w45\n@w45 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w46 syntax.relation marker=\"to\" from=$w45 to=$w47\n@w47 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\""
+      ],
+      "realized": [
+        "I know you're enjoying it.",
+        "You're going to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able."
+      ],
+      "status": "complete",
+      "wires": 54,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "know",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "You",
+            "'re",
+            "going",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "afce6348c0b0819e44b2",
+      "turn": "1",
+      "user": "I heard it snowed last night. How much snow fell in my area?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "Yeah, 's it really nice, out today. I'm glad you'll do great.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"heard\" subject=$n1\n@n2 syntax.nominal head=\"it\"\n@c2 syntax.clause form=nonfinite verb=\"snowed\" subject=$n2 complement=$n3\n@n3 syntax.nominal dependent=\"last\" head=\"night\"\n@r1 syntax.relation from=$c1 to=$c2",
+        "@n1 syntax.nominal dependent=\"How\" dependent=\"much\" head=\"snow\"\n@c1 syntax.clause form=interrogative verb=\"fell\" subject=$n1\n@r1 syntax.relation marker=\"in\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"area\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"really\" modifier=\"nice\" modifier=\"out\" modifier=\"today\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" modifier=\"great\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "Yeah, 's it really nice, out today.",
+        "I'm glad you'll do great."
+      ],
+      "status": "complete",
+      "wires": 7,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Yeah",
+            "'s",
+            "really",
+            "nice",
+            "out",
+            "today",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            6,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": false
+          },
+          "readback": false,
+          "reread_if_different": "@c1 syntax.clause form=interrogative discourse=\"Yeah\" verb=\"s\" modifier=\"really\" modifier=\"nice\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"it\"\n@n2 syntax.nominal dependent=\"out\" head=\"today\""
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'ll",
+            "do",
+            "great"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "2b3892c2d337932e398c",
+      "turn": "1",
+      "user": "I'm worried about my dental health. What's the best way to keep my teeth clean?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm sorry I could help. I'll try to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"worried\" subject=$n1\n@r1 syntax.relation marker=\"about\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"my\" dependent=\"dental\" head=\"health\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"'s\" complement=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"the\" dependent=\"best\" head=\"way\"\n@r1 syntax.relation marker=\"to\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"keep\" modifier=\"clean\" complement=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"teeth\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"help\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"try\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w10 syntax.relation marker=\"to\" from=$w9 to=$w11\n@w11 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w12 syntax.relation marker=\"to\" from=$w11 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w14 syntax.relation marker=\"to\" from=$w13 to=$w15\n@w15 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w16 syntax.relation marker=\"to\" from=$w15 to=$w17\n@w17 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w18 syntax.relation marker=\"to\" from=$w17 to=$w19\n@w19 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w20 syntax.relation marker=\"to\" from=$w19 to=$w21\n@w21 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w22 syntax.relation marker=\"to\" from=$w21 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w24 syntax.relation marker=\"to\" from=$w23 to=$w25\n@w25 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w26 syntax.relation marker=\"to\" from=$w25 to=$w27\n@w27 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w28 syntax.relation marker=\"to\" from=$w27 to=$w29\n@w29 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w30 syntax.relation marker=\"to\" from=$w29 to=$w31\n@w31 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w32 syntax.relation marker=\"to\" from=$w31 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w34 syntax.relation marker=\"to\" from=$w33 to=$w35\n@w35 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w36 syntax.relation marker=\"to\" from=$w35 to=$w37\n@w37 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w38 syntax.relation marker=\"to\" from=$w37 to=$w39\n@w39 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w40 syntax.relation marker=\"to\" from=$w39 to=$w41\n@w41 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w42 syntax.relation marker=\"to\" from=$w41 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w44 syntax.relation marker=\"to\" from=$w43 to=$w45\n@w45 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w46 syntax.relation marker=\"to\" from=$w45 to=$w47\n@w47 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\""
+      ],
+      "realized": [
+        "I'm sorry I could help.",
+        "I'll try to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able."
+      ],
+      "status": "complete",
+      "wires": 53,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "I",
+            "could",
+            "help"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'ll",
+            "try",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "78c731bf92b8ce536dad",
+      "turn": "1",
+      "user": "I'm looking for some educational resources for my child. What are some good websites for learning?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm sorry I could help. I've been thinking about it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"looking\" subject=$n1\n@r1 syntax.relation marker=\"for\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"some\" dependent=\"educational\" head=\"resources\"\n@r2 syntax.relation marker=\"for\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"child\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"are\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"websites\"\n@r1 syntax.relation marker=\"for\" from=$n2 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"learning\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"help\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"thinking\" subject=$w0\n@w2 syntax.relation marker=\"about\" from=$w1 to=$w3\n@w3 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "I'm sorry I could help.",
+        "I've been thinking about it."
+      ],
+      "status": "complete",
+      "wires": 9,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "I",
+            "could",
+            "help"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'ve",
+            "been",
+            "thinking",
+            "about",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "6bc8aa7a58436458bdbe",
+      "turn": "1",
+      "user": "I'm thinking of buying a bike to ride to work. Are there bike lanes in my city?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "Yeah, 's it really nice, out today. I'm sorry if you'll do great to be able to be more careful.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"thinking\" subject=$n1\n@r1 syntax.relation marker=\"of\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"buying\" complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"bike\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"ride\"\n@r3 syntax.relation marker=\"to\" from=$c3 to=$n3\n@n3 syntax.nominal head=\"work\"",
+        "@c1 syntax.clause form=interrogative verb=\"Are\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"there\"\n@n2 syntax.nominal dependent=\"bike\" head=\"lanes\"\n@r1 syntax.relation marker=\"in\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"city\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"really\" modifier=\"nice\" modifier=\"out\" modifier=\"today\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"if\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" modifier=\"great\" subject=$w3\n@w5 syntax.relation marker=\"to\" from=$w4 to=$w6\n@w6 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w7 syntax.relation marker=\"to\" from=$w6 to=$w8\n@w8 syntax.clause form=nonfinite verb=\"be\" modifier=\"more\" modifier=\"careful\""
+      ],
+      "realized": [
+        "Yeah, 's it really nice, out today.",
+        "I'm sorry if you'll do great to be able to be more careful."
+      ],
+      "status": "complete",
+      "wires": 11,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Yeah",
+            "'s",
+            "really",
+            "nice",
+            "out",
+            "today",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            6,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": false
+          },
+          "readback": false,
+          "reread_if_different": "@c1 syntax.clause form=interrogative discourse=\"Yeah\" verb=\"s\" modifier=\"really\" modifier=\"nice\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"it\"\n@n2 syntax.nominal dependent=\"out\" head=\"today\""
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "if",
+            "you",
+            "'ll",
+            "do",
+            "great",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "more",
+            "careful"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "528a332864a3023b5942",
+      "turn": "1",
+      "user": "I'm going to a wedding and I need to know how to keep my suit looking good.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I know you're enjoying it. You're going to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"going\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"wedding\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"need\" subject=$n3\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"know\"\n@c4 syntax.clause form=nonfinite modifier=\"how\" verb=\"keep\" complement=$n4\n@r4 syntax.relation marker=\"to\" from=$c3 to=$c4\n@n4 syntax.nominal dependent=\"my\" head=\"suit\"\n@c5 syntax.clause form=nonfinite verb=\"looking\" modifier=\"good\"\n@r3 syntax.relation from=$c4 to=$c5"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"know\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative auxiliary=\"'re\" verb=\"going\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w10 syntax.relation marker=\"to\" from=$w9 to=$w11\n@w11 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w12 syntax.relation marker=\"to\" from=$w11 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w14 syntax.relation marker=\"to\" from=$w13 to=$w15\n@w15 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w16 syntax.relation marker=\"to\" from=$w15 to=$w17\n@w17 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w18 syntax.relation marker=\"to\" from=$w17 to=$w19\n@w19 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w20 syntax.relation marker=\"to\" from=$w19 to=$w21\n@w21 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w22 syntax.relation marker=\"to\" from=$w21 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w24 syntax.relation marker=\"to\" from=$w23 to=$w25\n@w25 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w26 syntax.relation marker=\"to\" from=$w25 to=$w27\n@w27 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w28 syntax.relation marker=\"to\" from=$w27 to=$w29\n@w29 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w30 syntax.relation marker=\"to\" from=$w29 to=$w31\n@w31 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w32 syntax.relation marker=\"to\" from=$w31 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w34 syntax.relation marker=\"to\" from=$w33 to=$w35\n@w35 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w36 syntax.relation marker=\"to\" from=$w35 to=$w37\n@w37 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w38 syntax.relation marker=\"to\" from=$w37 to=$w39\n@w39 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w40 syntax.relation marker=\"to\" from=$w39 to=$w41\n@w41 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w42 syntax.relation marker=\"to\" from=$w41 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w44 syntax.relation marker=\"to\" from=$w43 to=$w45\n@w45 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w46 syntax.relation marker=\"to\" from=$w45 to=$w47\n@w47 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\""
+      ],
+      "realized": [
+        "I know you're enjoying it.",
+        "You're going to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able."
+      ],
+      "status": "complete",
+      "wires": 54,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "know",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "You",
+            "'re",
+            "going",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "92bd0cc8af3b6fb8f962",
+      "turn": "1",
+      "user": "I'm trying to manage my debt. Do you have any tips?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "Yeah, 's it really nice, out today. I've been thinking about it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"trying\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"manage\" complement=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"debt\"",
+        "@c1 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"have\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"any\" head=\"tips\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"really\" modifier=\"nice\" modifier=\"out\" modifier=\"today\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"thinking\" subject=$w0\n@w2 syntax.relation marker=\"about\" from=$w1 to=$w3\n@w3 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "Yeah, 's it really nice, out today.",
+        "I've been thinking about it."
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Yeah",
+            "'s",
+            "really",
+            "nice",
+            "out",
+            "today",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            6,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": false
+          },
+          "readback": false,
+          "reread_if_different": "@c1 syntax.clause form=interrogative discourse=\"Yeah\" verb=\"s\" modifier=\"really\" modifier=\"nice\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"it\"\n@n2 syntax.nominal dependent=\"out\" head=\"today\""
+        },
+        {
+          "literals": [
+            "I",
+            "'ve",
+            "been",
+            "thinking",
+            "about",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "everyday-spacy-v1",
+      "session": "3c009bee6bc236b0a2b9",
+      "turn": "1",
+      "user": "I'm interested in learning more about verbal communication. What is verbal communication?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm sorry I could help. I'll try to be able to help.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"interested\" subject=$n1\n@r1 syntax.relation marker=\"in\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"learning\" modifier=\"more\"\n@r2 syntax.relation marker=\"about\" from=$c2 to=$n2\n@n2 syntax.nominal dependent=\"verbal\" head=\"communication\"",
+        "@n1 syntax.nominal head=\"What\"\n@c1 syntax.clause form=interrogative verb=\"is\" complement=$n1 subject=$n2\n@n2 syntax.nominal dependent=\"verbal\" head=\"communication\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"help\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"try\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"help\"\n@w6 syntax.relation from=$w3 to=$w5"
+      ],
+      "realized": [
+        "I'm sorry I could help.",
+        "I'll try to be able to help."
+      ],
+      "status": "complete",
+      "wires": 12,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "I",
+            "could",
+            "help"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'ll",
+            "try",
+            "to",
+            "be",
+            "able",
+            "to",
+            "help"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"try\" subject=$n1\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"help\""
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "37b0c009adc76006fc0e",
+      "turn": "1",
+      "user": "Hey Dad, I wanted to talk to you about something.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm sorry, I didn't mean to see you.",
+      "input": [
+        "@c1 syntax.clause form=declarative discourse=\"Hey\" verb=\"wanted\" complement=$n1 subject=$n2\n@n1 syntax.nominal head=\"Dad\"\n@n2 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"talk\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$n3\n@n3 syntax.nominal head=\"you\"\n@r3 syntax.relation marker=\"about\" from=$c2 to=$n4\n@n4 syntax.nominal head=\"something\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"mean\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"see\" complement=$w6\n@w6 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm sorry, I didn't mean to see you."
+      ],
+      "status": "complete",
+      "wires": 7,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "I",
+            "did",
+            "n't",
+            "mean",
+            "to",
+            "see",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"mean\" subject=$n2\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"see\" complement=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c2 to=$c1"
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "fd3350d087123d4848e6",
+      "turn": "1",
+      "user": "Hey, I'm glad I caught you.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm sorry, I didn't mean to see you too.",
+      "input": [
+        "@c1 syntax.clause form=declarative discourse=\"Hey\" verb=\"'m\" modifier=\"glad\" subject=$n1\n@n1 syntax.nominal head=\"I\"\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"caught\" subject=$n2 complement=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"mean\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"see\" modifier=\"too\" complement=$w6\n@w6 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm sorry, I didn't mean to see you too."
+      ],
+      "status": "complete",
+      "wires": 7,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "sorry",
+            "I",
+            "did",
+            "n't",
+            "mean",
+            "to",
+            "see",
+            "too",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            9
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"mean\" subject=$n2\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"see\" modifier=\"too\" complement=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation from=$c2 to=$c1"
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "f30fbe7d2e4ecf3871a0",
+      "turn": "1",
+      "user": "Hey, thanks for coming out today. I really appreciate it.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "You're welcome, really! I'm glad you're enjoying it.",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hey\" discourse=\"thanks\"\n@r1 syntax.relation marker=\"for\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"coming\" modifier=\"out\" modifier=\"today\"",
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative modifier=\"really\" verb=\"appreciate\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"it\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" modifier=\"welcome\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"really\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "You're welcome, really!",
+        "I'm glad you're enjoying it."
+      ],
+      "status": "complete",
+      "wires": 9,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "You",
+            "'re",
+            "welcome",
+            "really"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": false,
+          "reread_if_different": "@n1 syntax.nominal head=\"You\"\n@c1 syntax.clause form=declarative verb=\"'re\" modifier=\"welcome\" modifier=\"really\" subject=$n1"
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "b3f618303e1598eb7e90",
+      "turn": "1",
+      "user": "Hey, where are you going?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I'm doing well, thank you. How are you?",
+      "input": [
+        "@c1 syntax.clause form=interrogative discourse=\"Hey\" modifier=\"where\" auxiliary=\"are\" verb=\"going\" subject=$n1\n@n1 syntax.nominal head=\"you\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"doing\" modifier=\"well\" subject=$w0\n@w2 syntax.clause form=fragment discourse=\"thank you\"\n@w3 syntax.coordination conjunct=$w1 conjunct=$w2",
+        "@w0 syntax.clause form=interrogative modifier=\"How\" verb=\"are\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+      ],
+      "realized": [
+        "I'm doing well, thank you.",
+        "How are you?"
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "'m",
+            "doing",
+            "well",
+            "thank",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "How",
+            "are",
+            "you"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "e267b6131f219c6f5f1a",
+      "turn": "1",
+      "user": "Hi, Mittens. Aren't you a pretty kitty? You must be one of the most well-groomed cats I've ever seen.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "Oh yeah. I'm glad you'll do great.",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hi\" complement=$n1\n@n1 syntax.nominal head=\"Mittens\"",
+        "@c1 syntax.clause form=interrogative verb=\"Are\" negation=\"n't\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"a\" dependent=\"pretty\" head=\"kitty\"",
+        "@n1 syntax.nominal head=\"You\"\n@c1 syntax.clause form=declarative auxiliary=\"must\" verb=\"be\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"one\"\n@r1 syntax.relation marker=\"of\" from=$n2 to=$n3\n@n3 syntax.nominal dependent=\"the\" dependent=\"most\" dependent=\"well-groomed\" head=\"cats\"\n@n4 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"'ve\" modifier=\"ever\" verb=\"seen\" subject=$n4\n@r2 syntax.relation from=$n3 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"yeah\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" modifier=\"great\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3"
+      ],
+      "realized": [
+        "Oh yeah.",
+        "I'm glad you'll do great."
+      ],
+      "status": "complete",
+      "wires": 6,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Oh",
+            "yeah"
+          ],
+          "order": [
+            0,
+            1
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'m",
+            "glad",
+            "you",
+            "'ll",
+            "do",
+            "great"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "cb2683eb73acd93548ed",
+      "turn": "1",
+      "user": "Canary, what are you doing in my backyard?",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I don't know. I've been thinking it lately.",
+      "input": [
+        "@n1 syntax.nominal head=\"Canary\"\n@n2 syntax.nominal head=\"what\"\n@c2 syntax.clause form=interrogative auxiliary=\"are\" verb=\"doing\" complement=$n2 subject=$n3\n@n3 syntax.nominal head=\"you\"\n@r1 syntax.relation marker=\"in\" from=$c2 to=$n4\n@n4 syntax.nominal dependent=\"my\" head=\"backyard\"\n@c1 syntax.clause form=fragment complement=$n1\n@k1 syntax.coordination conjunct=$c1 conjunct=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"thinking\" modifier=\"lately\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "I don't know.",
+        "I've been thinking it lately."
+      ],
+      "status": "complete",
+      "wires": 5,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "do",
+            "n't",
+            "know"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "'ve",
+            "been",
+            "thinking",
+            "lately",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            4
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "cc751d6bc2d190ce7c2c",
+      "turn": "1",
+      "user": "My hand is really bleeding a lot! I can't believe this happened.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "I know you're enjoying it. You're going to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able.",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"hand\"\n@c1 syntax.clause form=declarative auxiliary=\"is\" modifier=\"really\" verb=\"bleeding\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"lot\"",
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"ca\" negation=\"n't\" verb=\"believe\" subject=$n1\n@n2 syntax.nominal head=\"this\"\n@c2 syntax.clause form=declarative verb=\"happened\" subject=$n2\n@r1 syntax.relation from=$c1 to=$c2"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"know\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3",
+        "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative auxiliary=\"'re\" verb=\"going\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w10 syntax.relation marker=\"to\" from=$w9 to=$w11\n@w11 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w12 syntax.relation marker=\"to\" from=$w11 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w14 syntax.relation marker=\"to\" from=$w13 to=$w15\n@w15 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w16 syntax.relation marker=\"to\" from=$w15 to=$w17\n@w17 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w18 syntax.relation marker=\"to\" from=$w17 to=$w19\n@w19 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w20 syntax.relation marker=\"to\" from=$w19 to=$w21\n@w21 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w22 syntax.relation marker=\"to\" from=$w21 to=$w23\n@w23 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w24 syntax.relation marker=\"to\" from=$w23 to=$w25\n@w25 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w26 syntax.relation marker=\"to\" from=$w25 to=$w27\n@w27 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w28 syntax.relation marker=\"to\" from=$w27 to=$w29\n@w29 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w30 syntax.relation marker=\"to\" from=$w29 to=$w31\n@w31 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w32 syntax.relation marker=\"to\" from=$w31 to=$w33\n@w33 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w34 syntax.relation marker=\"to\" from=$w33 to=$w35\n@w35 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w36 syntax.relation marker=\"to\" from=$w35 to=$w37\n@w37 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w38 syntax.relation marker=\"to\" from=$w37 to=$w39\n@w39 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w40 syntax.relation marker=\"to\" from=$w39 to=$w41\n@w41 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w42 syntax.relation marker=\"to\" from=$w41 to=$w43\n@w43 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w44 syntax.relation marker=\"to\" from=$w43 to=$w45\n@w45 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w46 syntax.relation marker=\"to\" from=$w45 to=$w47\n@w47 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\""
+      ],
+      "realized": [
+        "I know you're enjoying it.",
+        "You're going to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able."
+      ],
+      "status": "complete",
+      "wires": 54,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "I",
+            "know",
+            "you",
+            "'re",
+            "enjoying",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "You",
+            "'re",
+            "going",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able",
+            "to",
+            "be",
+            "able"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    },
+    {
+      "suite": "soda-spacy-v1",
+      "session": "c6b8d6ee1ac9376388e4",
+      "turn": "1",
+      "user": "I'm so sorry, Tanya. I can't believe I almost lost you and our kids. It's just a miracle that you're all alive.",
+      "criterion": "A plausible, relevant and coherent next turn.",
+      "reply": "Thank you Tanya. I appreciate it.",
+      "input": [
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"sorry\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"Tanya\"",
+        "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"ca\" negation=\"n't\" verb=\"believe\" subject=$n1\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative modifier=\"almost\" verb=\"lost\" subject=$n2 complement=$k1\n@n3 syntax.nominal head=\"you\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$n3 conjunct=$n4\n@n4 syntax.nominal dependent=\"our\" head=\"kids\"\n@r1 syntax.relation from=$c1 to=$c2",
+        "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative verb=\"'s\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"just\" dependent=\"a\" head=\"miracle\"\n@r1 syntax.relation marker=\"that\" from=$c1 to=$c2\n@n3 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative verb=\"'re\" modifier=\"all\" modifier=\"alive\" subject=$n3"
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Thank you\" complement=$w1\n@w1 syntax.nominal head=\"Tanya\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"appreciate\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+      ],
+      "realized": [
+        "Thank you Tanya.",
+        "I appreciate it."
+      ],
+      "status": "complete",
+      "wires": 5,
+      "drift": 0,
+      "inspection": [
+        {
+          "literals": [
+            "Thank",
+            "you",
+            "Tanya"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        },
+        {
+          "literals": [
+            "I",
+            "appreciate",
+            "it"
+          ],
+          "order": [
+            0,
+            1,
+            2
+          ],
+          "native": {
+            "valid": true
+          },
+          "readback": true,
+          "reread_if_different": null
+        }
+      ]
+    }
+  ]
+}

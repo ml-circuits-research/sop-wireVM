@@ -1,0 +1,222 @@
+{
+  "seed": 88,
+  "excluded_train_sets": [
+    "soda-spacy-v1",
+    "everyday-spacy-v1",
+    "dialogue-memory",
+    "dialogue-service",
+    "dialogue-writing",
+    "dialogue-social"
+  ],
+  "eligible": 7821,
+  "results": {
+    "assistant": {
+      "sentences": 2048,
+      "all_literals": 2048,
+      "exact": 1074,
+      "alignable": 2039,
+      "same_order": 1629
+    },
+    "realize2": {
+      "sentences": 2048,
+      "all_literals": 2048,
+      "exact": 1523,
+      "alignable": 2039,
+      "same_order": 1855
+    }
+  },
+  "examples": [
+    {
+      "text": "Hmmm, well maybe breaking up would be the best thing then.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"Hmmm\" auxiliary=\"would\" verb=\"be\" modifier=\"then\" complement=$n1\n@c2 syntax.clause form=nonfinite discourse=\"well\" modifier=\"maybe\" verb=\"breaking\" modifier=\"up\"\n@n1 syntax.nominal dependent=\"the\" dependent=\"best\" head=\"thing\"\n@r1 syntax.relation from=$c1 to=$c2",
+      "assistant": "Hmmm, breaking would up be the well, maybe best then thing",
+      "assistant_order": false,
+      "realize2": "Hmmm, maybe breaking up well would the be best thing then.",
+      "realize2_order": false
+    },
+    {
+      "text": "Okay, well maybe we can talk to your coach and see if there's something else you can do at practice that would be more fun for you.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"Okay\" discourse=\"well\" modifier=\"maybe\" auxiliary=\"can\" verb=\"talk\" subject=$n1\n@n1 syntax.nominal head=\"we\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"your\" head=\"coach\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@c2 syntax.clause form=declarative verb=\"see\"\n@r2 syntax.relation marker=\"if\" from=$c2 to=$c3\n@n3 syntax.nominal head=\"there\"\n@c3 syntax.clause form=declarative verb=\"'s\" subject=$n3 complement=$n4\n@n4 syntax.nominal head=\"something\" dependent=\"else\"\n@n5 syntax.nominal head=\"you\"\n@c4 syntax.clause form=declarative auxiliary=\"can\" verb=\"do\" subject=$n5\n@r4 syntax.relation marker=\"at\" from=$c4 to=$n6\n@n6 syntax.nominal head=\"practice\"\n@r5 syntax.relation marker=\"that\" from=$n6 to=$c5\n@c5 syntax.clause form=declarative auxiliary=\"would\" verb=\"be\" modifier=\"more\" modifier=\"fun\"\n@r6 syntax.relation marker=\"for\" from=$c5 to=$n7\n@n7 syntax.nominal head=\"you\"\n@r3 syntax.relation from=$n4 to=$c4",
+      "assistant": "Okay, well we maybe can talk to your coach and see if there's something else you can do at practice that would be more fun for you.",
+      "assistant_order": false,
+      "realize2": "Okay, well maybe we can talk to your coach and see if there's something else you can do at practice that would be more fun for you.",
+      "realize2_order": true
+    },
+    {
+      "text": "Addisyn, you've been such a good friend to me lately.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"Addisyn\" auxiliary=\"'ve\" verb=\"been\" modifier=\"lately\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"such\" dependent=\"a\" dependent=\"good\" head=\"friend\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$n3\n@n3 syntax.nominal head=\"me\"",
+      "assistant": "Addisyn, you've been such a good friend latelyto me.",
+      "assistant_order": false,
+      "realize2": "Addisyn, you've been such a good friend to me lately.",
+      "realize2_order": true
+    },
+    {
+      "text": "It doesn't matter too much which one you use.",
+      "sop": "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative auxiliary=\"does\" negation=\"n't\" verb=\"matter\" modifier=\"too\" modifier=\"much\" subject=$n1\n@n2 syntax.nominal dependent=\"which\" head=\"one\"\n@n3 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative verb=\"use\" complement=$n2 subject=$n3\n@r1 syntax.relation from=$c1 to=$c2",
+      "assistant": "It doesn't matter which too one much you use.",
+      "assistant_order": false,
+      "realize2": "It doesn't matter which one too you much.use.",
+      "realize2_order": false
+    },
+    {
+      "text": "Thank you so much, John!",
+      "sop": "@c1 syntax.clause form=fragment discourse=\"Thank you\" modifier=\"so\" modifier=\"much\" complement=$n1\n@n1 syntax.nominal head=\"John\"",
+      "assistant": "Thank you John so much.",
+      "assistant_order": false,
+      "realize2": "Thank you so much, John!",
+      "realize2_order": true
+    },
+    {
+      "text": "I've been thinking a lot lately about having a baby.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"thinking\" modifier=\"lately\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"lot\"\n@r1 syntax.relation marker=\"about\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"having\" complement=$n3\n@n3 syntax.nominal dependent=\"a\" head=\"baby\"",
+      "assistant": "I've been thinking a lot about having lately a baby.",
+      "assistant_order": false,
+      "realize2": "I've been thinking a lot lately about having a baby.",
+      "realize2_order": true
+    },
+    {
+      "text": "I've been feeling a bit overwhelmed lately.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative auxiliary=\"'ve\" auxiliary=\"been\" verb=\"feeling\" modifier=\"overwhelmed\" modifier=\"lately\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" head=\"bit\"",
+      "assistant": "I've been feeling a overwhelmed bit lately.",
+      "assistant_order": false,
+      "realize2": "I've been feeling a bit overwhelmed lately.",
+      "realize2_order": true
+    },
+    {
+      "text": "I really appreciate how always puts others first and how he always tries to make everyone feel comfortable.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative modifier=\"really\" verb=\"appreciate\" subject=$n1\n@c2 syntax.clause form=declarative modifier=\"how\" modifier=\"always\" verb=\"puts\" modifier=\"first\" complement=$n2\n@n2 syntax.nominal head=\"others\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c2 conjunct=$c3\n@c3 syntax.clause form=declarative modifier=\"how\" modifier=\"always\" verb=\"tries\" subject=$n3\n@n3 syntax.nominal head=\"he\"\n@r2 syntax.relation marker=\"to\" from=$c3 to=$c4\n@c4 syntax.clause form=nonfinite verb=\"make\"\n@n4 syntax.nominal head=\"everyone\"\n@c5 syntax.clause form=nonfinite verb=\"feel\" modifier=\"comfortable\" subject=$n4\n@r1 syntax.relation from=$c1 to=$k1\n@r3 syntax.relation from=$c4 to=$c5",
+      "assistant": "I really appreciate how always puts others first and how always he tries to make everyone feel comfortable.",
+      "assistant_order": false,
+      "realize2": "I really appreciate how always puts others first and how he always tries to make everyone feel comfortable.",
+      "realize2_order": true
+    },
+    {
+      "text": "Hey coach, thanks for coming out to watch my morning practice.",
+      "sop": "@c1 syntax.clause form=fragment discourse=\"Hey\" discourse=\"thanks\" complement=$n1\n@n1 syntax.nominal head=\"coach\"\n@r1 syntax.relation marker=\"for\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"coming\" modifier=\"out\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"watch\" complement=$n2\n@n2 syntax.nominal dependent=\"my\" dependent=\"morning\" head=\"practice\"",
+      "assistant": "Hey, thanks coach for coming out to watch my morning practice.",
+      "assistant_order": false,
+      "realize2": "Hey thanks coach, for coming out to watch my morning practice.",
+      "realize2_order": false
+    },
+    {
+      "text": "I was at the park with my coat on and I must have left it there accidentally.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"was\" modifier=\"on\" subject=$n1\n@r1 syntax.relation marker=\"at\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"the\" head=\"park\"\n@r2 syntax.relation marker=\"with\" from=$c1 to=$n3\n@n3 syntax.nominal dependent=\"my\" head=\"coat\"\n@c2 syntax.clause form=declarative discourse=\"and\" auxiliary=\"must\" auxiliary=\"have\" verb=\"left\" modifier=\"there\" modifier=\"accidentally\" subject=$n4 complement=$n5\n@n4 syntax.nominal head=\"I\"\n@n5 syntax.nominal head=\"it\"",
+      "assistant": "I was on at the park with my coat and must I have it left there accidentally.",
+      "assistant_order": false,
+      "realize2": "I was on at the park with my coat and I must have left it there accidentally.",
+      "realize2_order": false
+    },
+    {
+      "text": "Alright, well I'm going to go for the flush then.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"Alright\" discourse=\"well\" auxiliary=\"'m\" verb=\"going\" subject=$n1\n@n1 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"to\" from=$c1 to=$c2\n@c2 syntax.clause form=nonfinite verb=\"go\" modifier=\"then\"\n@r2 syntax.relation marker=\"for\" from=$c2 to=$n2\n@n2 syntax.nominal dependent=\"the\" head=\"flush\"",
+      "assistant": "Alright, Iwell 'm going to go for the flush then.",
+      "assistant_order": false,
+      "realize2": "Alright, well I'm going to go for the flush then.",
+      "realize2_order": true
+    },
+    {
+      "text": "I feel like I'm learning a lot about different cultures too.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"feel\" subject=$n1\n@r1 syntax.relation marker=\"like\" from=$c1 to=$c2\n@n2 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative auxiliary=\"'m\" verb=\"learning\" modifier=\"too\" subject=$n2 complement=$n3\n@n3 syntax.nominal dependent=\"a\" head=\"lot\"\n@r2 syntax.relation marker=\"about\" from=$c2 to=$n4\n@n4 syntax.nominal dependent=\"different\" head=\"cultures\"",
+      "assistant": "I feel like I'm learning a lot too about different cultures",
+      "assistant_order": false,
+      "realize2": "I feel like I'm learning a lot about different cultures too.",
+      "realize2_order": true
+    },
+    {
+      "text": "You've worked so hard and we know you'll do great things in life no matter where you end up going to school.",
+      "sop": "@n1 syntax.nominal head=\"You\"\n@c1 syntax.clause form=declarative auxiliary=\"'ve\" verb=\"worked\" modifier=\"so\" modifier=\"hard\" subject=$n1\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@n2 syntax.nominal head=\"we\"\n@c2 syntax.clause form=declarative verb=\"know\" subject=$n2\n@n3 syntax.nominal head=\"you\"\n@c3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" modifier=\"no\" modifier=\"matter\" subject=$n3 complement=$n4\n@n4 syntax.nominal dependent=\"great\" head=\"things\"\n@r3 syntax.relation marker=\"in\" from=$c3 to=$n5\n@n5 syntax.nominal head=\"life\"\n@c4 syntax.clause form=declarative modifier=\"where\" verb=\"end\" modifier=\"up\" subject=$n6\n@n6 syntax.nominal head=\"you\"\n@c5 syntax.clause form=nonfinite verb=\"going\"\n@r5 syntax.relation marker=\"to\" from=$c5 to=$n7\n@n7 syntax.nominal head=\"school\"\n@r1 syntax.relation from=$c2 to=$c3\n@r2 syntax.relation from=$c3 to=$c4\n@r4 syntax.relation from=$c4 to=$c5",
+      "assistant": "You've worked so hard, and we know you'll do great things no in life matter where you end up, going to school.",
+      "assistant_order": false,
+      "realize2": "You've worked so hard and we know you'll do great things in no life matter where you end up going to school.",
+      "realize2_order": false
+    },
+    {
+      "text": "Just a little down on my luck, that's all.",
+      "sop": "@c1 syntax.clause form=declarative modifier=\"Just\" modifier=\"a\" modifier=\"little\" modifier=\"down\" verb=\"'s\" subject=$n2 complement=$n3\n@r1 syntax.relation marker=\"on\" from=$c1 to=$n1\n@n1 syntax.nominal dependent=\"my\" head=\"luck\"\n@n2 syntax.nominal head=\"that\"\n@n3 syntax.nominal head=\"all\"",
+      "assistant": "Just on my luck that a little 's down all",
+      "assistant_order": false,
+      "realize2": "Just a little on down my luck, that's all.",
+      "realize2_order": false
+    },
+    {
+      "text": "And even if nothing comes of it immediately, at least you tried and can move on knowing that you did everything you could.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"And\" modifier=\"even\" modifier=\"at\" modifier=\"least\" verb=\"tried\" subject=$n3\n@r1 syntax.relation marker=\"if\" from=$c1 to=$c2\n@n1 syntax.nominal head=\"nothing\"\n@c2 syntax.clause form=declarative verb=\"comes\" modifier=\"immediately\" subject=$n1\n@r2 syntax.relation marker=\"of\" from=$c2 to=$n2\n@n2 syntax.nominal head=\"it\"\n@n3 syntax.nominal head=\"you\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c3\n@c3 syntax.clause form=declarative auxiliary=\"can\" verb=\"move\"\n@r3 syntax.relation marker=\"on\" from=$c3 to=$c4\n@c4 syntax.clause form=nonfinite verb=\"knowing\"\n@r4 syntax.relation marker=\"that\" from=$c4 to=$c5\n@n4 syntax.nominal head=\"you\"\n@c5 syntax.clause form=declarative verb=\"did\" subject=$n4 complement=$n5\n@n5 syntax.nominal head=\"everything\"\n@n6 syntax.nominal head=\"you\"\n@c6 syntax.clause form=declarative verb=\"could\" subject=$n6\n@r5 syntax.relation from=$n5 to=$c6",
+      "assistant": "And if nothing comes immediately of it even you at least tried and can move on knowing that you did everything you could.",
+      "assistant_order": false,
+      "realize2": "And even if nothing comes of immediately, at it, you least tried and can move on knowing that you did everything you could.",
+      "realize2_order": false
+    },
+    {
+      "text": "It made me feel good to know that I could brighten someone's day, even if just for a little while.",
+      "sop": "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative verb=\"made\" subject=$n1 complement=$n2\n@n2 syntax.nominal head=\"me\"\n@c2 syntax.clause form=nonfinite verb=\"feel\" modifier=\"good\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$c3\n@c3 syntax.clause form=nonfinite verb=\"know\"\n@r3 syntax.relation marker=\"that\" from=$c3 to=$c4\n@n3 syntax.nominal head=\"I\"\n@c4 syntax.clause form=declarative auxiliary=\"could\" verb=\"brighten\" modifier=\"even\" modifier=\"if\" modifier=\"just\" subject=$n3 complement=$n5\n@n4 syntax.nominal head=\"someone\"\n@r4 syntax.relation marker=\"'s\" from=$n5 to=$n4\n@n5 syntax.nominal head=\"day\"\n@r5 syntax.relation marker=\"for\" from=$c4 to=$n6\n@n6 syntax.nominal dependent=\"a\" dependent=\"little\" head=\"while\"\n@r1 syntax.relation from=$c1 to=$c2",
+      "assistant": "It made me feel good to know that I could brighten even someone's if day just for a little while.",
+      "assistant_order": false,
+      "realize2": "It made me feel good to know that I could brighten someone's day even for a if little while.just",
+      "realize2_order": false
+    },
+    {
+      "text": "But Maliya, I really am sorry.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"But\" modifier=\"really\" verb=\"am\" modifier=\"sorry\" complement=$n1 subject=$n2\n@n1 syntax.nominal head=\"Maliya\"\n@n2 syntax.nominal head=\"I\"",
+      "assistant": "But Maliya, I really sorry.am",
+      "assistant_order": false,
+      "realize2": "But Maliya, really I am sorry.",
+      "realize2_order": false
+    },
+    {
+      "text": "It's a long way down and I'm not sure if I'm ready to jump yet.",
+      "sop": "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative verb=\"'s\" modifier=\"down\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"a\" dependent=\"long\" head=\"way\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c1 conjunct=$c2\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"'m\" negation=\"not\" modifier=\"sure\" subject=$n3\n@r1 syntax.relation marker=\"if\" from=$c2 to=$c3\n@n4 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$n4\n@r2 syntax.relation marker=\"to\" from=$c3 to=$c4\n@c4 syntax.clause form=nonfinite verb=\"jump\" modifier=\"yet\"",
+      "assistant": "It's down a long way and I'm not sure if I'm ready to jump yet.",
+      "assistant_order": false,
+      "realize2": "It's a down long way and I 'm not sure if I'm ready to jump yet.",
+      "realize2_order": false
+    },
+    {
+      "text": "I'm glad you're enjoying your day off.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$n1\n@n2 syntax.nominal head=\"you\"\n@c2 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" modifier=\"off\" subject=$n2 complement=$n3\n@n3 syntax.nominal dependent=\"your\" head=\"day\"\n@r1 syntax.relation from=$c1 to=$c2",
+      "assistant": "I'm glad you're enjoying your off day",
+      "assistant_order": false,
+      "realize2": "I'm glad you're enjoying your day off",
+      "realize2_order": true
+    },
+    {
+      "text": "Yeah, I'm just chilling at my house too.",
+      "sop": "@c1 syntax.clause form=declarative discourse=\"Yeah\" auxiliary=\"'m\" modifier=\"just\" verb=\"chilling\" modifier=\"too\" subject=$n1\n@n1 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"at\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"my\" head=\"house\"",
+      "assistant": "Yeah, I'm just chilling at my too.house.",
+      "assistant_order": false,
+      "realize2": "Yeah, I'm just chilling at my house too.",
+      "realize2_order": true
+    },
+    {
+      "text": "Let me talk to your mother first and see what she thinks.",
+      "sop": "@c1 syntax.clause form=imperative verb=\"Let\" complement=$n1\n@n1 syntax.nominal head=\"me\"\n@c2 syntax.clause form=nonfinite verb=\"talk\" modifier=\"first\"\n@r2 syntax.relation marker=\"to\" from=$c2 to=$n2\n@n2 syntax.nominal dependent=\"your\" head=\"mother\"\n@k1 syntax.coordination conjunction=\"and\" conjunct=$c2 conjunct=$c3\n@c3 syntax.clause form=nonfinite verb=\"see\"\n@n3 syntax.nominal head=\"what\"\n@n4 syntax.nominal head=\"she\"\n@c4 syntax.clause form=declarative verb=\"thinks\" complement=$n3 subject=$n4\n@r1 syntax.relation from=$c1 to=$k1\n@r3 syntax.relation from=$c3 to=$c4",
+      "assistant": "Let me talk first to your mother and see what she thinks.",
+      "assistant_order": false,
+      "realize2": "Let me talk to your mother first and see what she thinks.",
+      "realize2_order": true
+    },
+    {
+      "text": "You've grown up so much since the last time I saw you.",
+      "sop": "@n1 syntax.nominal head=\"You\"\n@c1 syntax.clause form=declarative auxiliary=\"'ve\" verb=\"grown\" modifier=\"up\" modifier=\"so\" modifier=\"much\" subject=$n1\n@r1 syntax.relation marker=\"since\" from=$c1 to=$n2\n@n2 syntax.nominal dependent=\"the\" dependent=\"last\" head=\"time\"\n@n3 syntax.nominal head=\"I\"\n@c2 syntax.clause form=declarative verb=\"saw\" subject=$n3 complement=$n4\n@n4 syntax.nominal head=\"you\"\n@r2 syntax.relation from=$n2 to=$c2",
+      "assistant": "You've grown up so since much the last time I saw you.",
+      "assistant_order": false,
+      "realize2": "You've grown up so much since the last time I saw you.",
+      "realize2_order": true
+    },
+    {
+      "text": "I know, but sometimes I just feel like I need to get away from everything and start fresh somewhere new.",
+      "sop": "@n1 syntax.nominal head=\"I\"\n@c1 syntax.clause form=declarative verb=\"know\" subject=$n1\n@k1 syntax.coordination conjunction=\"but\" conjunct=$c1 conjunct=$c2\n@c2 syntax.clause form=declarative modifier=\"sometimes\" modifier=\"just\" verb=\"feel\" subject=$n2\n@n2 syntax.nominal head=\"I\"\n@r1 syntax.relation marker=\"like\" from=$c2 to=$c3\n@n3 syntax.nominal head=\"I\"\n@c3 syntax.clause form=declarative verb=\"need\" subject=$n3\n@r2 syntax.relation marker=\"to\" from=$c3 to=$k2\n@c4 syntax.clause form=nonfinite verb=\"get\"\n@r3 syntax.relation marker=\"away from\" from=$c4 to=$n4\n@n4 syntax.nominal head=\"everything\"\n@k2 syntax.coordination conjunction=\"and\" conjunct=$c4 conjunct=$c5\n@c5 syntax.clause form=nonfinite verb=\"start\" modifier=\"fresh\" modifier=\"somewhere\" modifier=\"new\"",
+      "assistant": "I know, but sometimes just I feel like I need to get away from everything and start fresh somewhere new.",
+      "assistant_order": false,
+      "realize2": "I know, but sometimes I just feel like I need to get away from everything and start fresh somewhere new.",
+      "realize2_order": true
+    },
+    {
+      "text": "That maybe people will laugh at me if they see my work before it's done?",
+      "sop": "@c1 syntax.clause form=interrogative discourse=\"That\" modifier=\"maybe\" auxiliary=\"will\" verb=\"laugh\" subject=$n1\n@n1 syntax.nominal head=\"people\"\n@r1 syntax.relation marker=\"at\" from=$c1 to=$n2\n@n2 syntax.nominal head=\"me\"\n@r2 syntax.relation marker=\"if\" from=$c1 to=$c2\n@n3 syntax.nominal head=\"they\"\n@c2 syntax.clause form=declarative verb=\"see\" subject=$n3 complement=$n4\n@n4 syntax.nominal dependent=\"my\" head=\"work\"\n@r3 syntax.relation marker=\"before\" from=$c2 to=$c3\n@n5 syntax.nominal head=\"it\"\n@c3 syntax.clause form=declarative auxiliary=\"'s\" verb=\"done\" subject=$n5",
+      "assistant": "That, maybe will people laugh at me if they see my work before it's done?",
+      "assistant_order": false,
+      "realize2": "That maybe people will laugh at me if they see my work before it's done?",
+      "realize2_order": true
+    }
+  ]
+}
