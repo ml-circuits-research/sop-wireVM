@@ -5,6 +5,54 @@ at the time of the snapshot. Use [verified counts](volume.json) for actual expos
 The [source audits](audit.json) can run ahead of training. Only the completed total in
 volume.json counts towards the current comparison. Long-term transfer results are pending.
 
+## Which model is being trained?
+
+At the [checkpoint-20 snapshot](progress.json), 80 of 153 source modules have contributed
+to one continuous pass through the pretraining plan. Each checkpoint normally covers four
+modules. A checkpoint number is a progress counter. The optimizer, weights, step and
+random number states continue across boundaries. The JSON field `epoch` on the exported
+model stores this counter. The [training log](train.json) records the actual epoch as the
+first part of each episode key, zero for this entire run.
+
+| Pretraining source | Examples | Wires | Response wires |
+|---|---:|---:|---:|
+| SODA | 535,728 | 48,939,597 | 23,100,018 |
+| Everyday | 1,997 | 168,405 | 111,820 |
+| TinyStories | 1,796 | 206,489 | 206,489 |
+| SmolTalk initial sample | 1,774 | 757,105 | 593,363 |
+| Questions | 4,148 | 192,131 | 121,852 |
+| Advice | 15,773 | 1,164,470 | 847,874 |
+| Constraints | 8,355 | 635,721 | 407,302 |
+| Rephrasing | 1,316 | 42,015 | 17,010 |
+| **Total** | **570,887** | **52,105,933** | **25,405,728** |
+
+These are logical wire occurrences across both roles, before overlapping windows or
+control markers. The response column receives the successor loss. A story is a single
+continuation. The source texts total 71,065,958 whitespace-delimited words. Training
+uses spaCy-direct SOP readings. The predictor receives VSA points and uses no external
+semantic encoder. Held-out splits and incomplete dialogues are excluded. Some prompts
+can occur in different dialogues. No global deduplication across all sources is assumed.
+
+The E11 starting checkpoint already included 25,795,125 wires. Episodes 11–20 added
+26,310,808 SODA wires over 17,791 updates in 1,890.28 seconds, about 13,919 wires/s.
+These episode times include the wait for incoming manifests and batch preparation.
+Data reading, independent checks and GPU training overlap. An isolated GPU throughput
+measurement cannot be inferred from these times. Recreate the source breakdown with
+`python experiments/e16_transfer/progress.py` from the repository root.
+
+Three other counts are easy to confuse with the ongoing run.
+
+* The **assistant adaptation** comparison starts from checkpoints 10 and 39 separately.
+  Each gets 189,513 examples (3,665,969 wires) followed by another pass over 73,354
+  practice examples (1,728,473 wires). Some of this material was also in pretraining.
+* The **search scorers** learn to rank candidates produced by that same adapted wireVSS.
+  Their training pairs are tracked separately. The predictor and decodeNL stay fixed
+  during a search comparison.
+* The **131 social turns** in [smalltalk.json](smalltalk.json) are evaluation prompts.
+  The current results compare E12 with checkpoint 10 after adaptation. The 90 plausible
+  replies come from the latter using search with learned relevance. Checkpoint 20
+  has yet to receive the end-of-run adaptation. The public demo still uses E12.
+
 ## Review guide
 
 1. [Continuation](extend.py) resumes the E11 pure-10 optimizer, weights, RNG and step counter
