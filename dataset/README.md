@@ -94,3 +94,12 @@ are English practice modules written for training. Their targets are deliberatel
 Use the [response counts](../experiments/e13_dialogue/diversity.json) alongside wire totals.
 The [experiment](../experiments/e13_dialogue/README.md) also reuses short prefixes from previously
 annotated SODA training shards. This is additional exposure to existing material.
+
+### E14 dialogue pairs
+
+[Social contrasts](../spark/dialogue-pairs.py), [literal recall](../spark/dialogue-recall.py)
+and [adjective contrasts](../spark/dialogue-polarity.py) contain adjacent pairs of English
+practice dialogues. Keep the two arms together. Both have the same content-based split.
+The [pair audit](../experiments/e14_pairs/pairs.json) checks this invariant and reports normalized
+prompt overlap with the development panels. See [E14](../experiments/e14_pairs/README.md)
+for the scope of these template-based tests.
