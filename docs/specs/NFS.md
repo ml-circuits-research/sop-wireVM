@@ -144,7 +144,7 @@ The answers go into the documentation; every number has a script and a result fi
 
 | | |
 | --- | --- |
-| Requirements | [UR-52](UR.md#ur-52-the-answers-go-into-the-documentation-commit-and-push), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
+| Requirements | [UR-53](UR.md#ur-53-the-answers-go-into-the-documentation-commit-and-push), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
 | Criterion | Tests pass; links resolve; a rerun gives the same numbers. |
 | Measured | 40 Python tests and 85 Node tests; reruns of E1, E4 and E5 give the same numbers. |
 | Design | [DS08](DS/DS08-plan.md) Plan |
