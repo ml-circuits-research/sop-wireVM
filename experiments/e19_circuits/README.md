@@ -203,3 +203,25 @@ python "$L/masked.py" report 1
 python "$L/denoise.py" apply clean 4 direct practice-12
 bash "$L/bundle.sh"
 ```
+
+## Repeated point cleanup
+
+At D = 8,192 we compared the Gaussian denoiser to one trained with interference from
+a second real point. Both maps take only a VSA point. Training on a mixture uses the
+stronger component as the target. We applied each learned map either once or four
+times to the same predictor checkpoint after 12 practice passes.
+
+| Variant | Valid / 131 | Natural | Generic | Plausible | Clean / 32 |
+|---|---:|---:|---:|---:|---:|
+| Unmodified prediction | 105 | 27 | 18 | 45 | 1 |
+| Gaussian once | 117 | 35 | 17 | 52 | 0 |
+| Gaussian four times | 125 | 32 | 23 | 55 | 1 |
+| BUNDLE once | 115 | 24 | 21 | 45 | 0 |
+| BUNDLE four times | 112 | 24 | 22 | 46 | 0 |
+
+The [masked comparison](wave-2/comparison.json) found no clear improvement from repeating
+Gaussian cleanup (+2.29 percentage points, 95% session bootstrap −4.64 to +8.80).
+BUNDLE cleanup at four applications was worse than Gaussian at the same depth
+(−6.87 points, −13.56 to −0.76). The large gap between 125 valid and 55 plausible
+answers is why syntactic recovery alone is insufficient. Reproduce the report with
+`python experiments/e19_circuits/masked.py report 2`.

@@ -1,0 +1,1315 @@
+{
+  "arguments": {
+    "name": "distance",
+    "seed": 37,
+    "dim": 8192,
+    "width": 512,
+    "layers": 6,
+    "context": 128,
+    "dropout": 0.1,
+    "batch": 128,
+    "lr": 0.0004,
+    "warmup": 300,
+    "epochs": 1,
+    "modules": 153,
+    "staged": 0,
+    "loss": "distance"
+  },
+  "version": "6123ac2fdc513b7e909c987b49331428539b9905897016b341b8a76f76135f91",
+  "parameters": 27380224,
+  "device": "cuda",
+  "stages": [
+    {
+      "stage": "base-1-01",
+      "sources": [
+        "soda-spacy-v1",
+        "everyday-spacy-v1",
+        "stories-spacy-v1",
+        "smoltalk-spacy-v1"
+      ],
+      "steps": 184,
+      "step": 184,
+      "counts": {
+        "items": 23306,
+        "wires": 2727348,
+        "circuits": 383487,
+        "turns": 155682,
+        "target_wires": 1660042,
+        "target_circuits": 215088,
+        "target_turns": 75261
+      },
+      "loss": 1.165965,
+      "cosine": 0.31332,
+      "seconds": 11.85,
+      "loading": 1.77
+    },
+    {
+      "stage": "base-1-02",
+      "sources": [
+        "scale-soda-0000",
+        "scale-soda-0001",
+        "scale-soda-0002",
+        "instruct-questions"
+      ],
+      "steps": 207,
+      "step": 391,
+      "counts": {
+        "items": 26176,
+        "wires": 2161048,
+        "circuits": 361221,
+        "turns": 170449,
+        "target_wires": 1054863,
+        "target_circuits": 177166,
+        "target_turns": 81294
+      },
+      "loss": 1.107721,
+      "cosine": 0.383241,
+      "seconds": 14.48,
+      "loading": 1.79
+    },
+    {
+      "stage": "base-1-03",
+      "sources": [
+        "scale-soda-0003",
+        "scale-soda-0004",
+        "scale-soda-0005",
+        "instruct-advice"
+      ],
+      "steps": 296,
+      "step": 687,
+      "counts": {
+        "items": 37639,
+        "wires": 3122211,
+        "circuits": 445775,
+        "turns": 192083,
+        "target_wires": 1776925,
+        "target_circuits": 237569,
+        "target_turns": 92181
+      },
+      "loss": 1.108251,
+      "cosine": 0.382034,
+      "seconds": 13.92,
+      "loading": 1.89
+    },
+    {
+      "stage": "base-1-04",
+      "sources": [
+        "scale-soda-0006",
+        "scale-soda-0007",
+        "scale-soda-0008",
+        "scale-soda-0009"
+      ],
+      "steps": 226,
+      "step": 913,
+      "counts": {
+        "items": 28661,
+        "wires": 2642077,
+        "circuits": 472408,
+        "turns": 228502,
+        "target_wires": 1242430,
+        "target_circuits": 227525,
+        "target_turns": 108817
+      },
+      "loss": 1.086753,
+      "cosine": 0.404254,
+      "seconds": 12.1,
+      "loading": 2.63
+    },
+    {
+      "stage": "base-1-05",
+      "sources": [
+        "scale-soda-0010",
+        "scale-soda-0011",
+        "scale-soda-0012",
+        "instruct-constraints"
+      ],
+      "steps": 234,
+      "step": 1147,
+      "counts": {
+        "items": 29649,
+        "wires": 2618085,
+        "circuits": 420103,
+        "turns": 190463,
+        "target_wires": 1340530,
+        "target_circuits": 204295,
+        "target_turns": 91123
+      },
+      "loss": 1.08818,
+      "cosine": 0.402447,
+      "seconds": 10.36,
+      "loading": 1.96
+    },
+    {
+      "stage": "base-1-06",
+      "sources": [
+        "scale-soda-0013",
+        "scale-soda-0014",
+        "scale-soda-0015",
+        "scale-soda-0016"
+      ],
+      "steps": 230,
+      "step": 1377,
+      "counts": {
+        "items": 29159,
+        "wires": 2626567,
+        "circuits": 451841,
+        "turns": 214755,
+        "target_wires": 1241453,
+        "target_circuits": 217915,
+        "target_turns": 102102
+      },
+      "loss": 1.082894,
+      "cosine": 0.4076,
+      "seconds": 13.11,
+      "loading": 2.26
+    },
+    {
+      "stage": "base-1-07",
+      "sources": [
+        "scale-soda-0017",
+        "scale-soda-0018",
+        "scale-soda-0019",
+        "instruct-rephrase"
+      ],
+      "steps": 182,
+      "step": 1559,
+      "counts": {
+        "items": 23082,
+        "wires": 2011180,
+        "circuits": 351818,
+        "turns": 170246,
+        "target_wires": 947229,
+        "target_circuits": 169657,
+        "target_turns": 81039
+      },
+      "loss": 1.077747,
+      "cosine": 0.41268,
+      "seconds": 8.56,
+      "loading": 1.86
+    },
+    {
+      "stage": "base-1-08",
+      "sources": [
+        "scale-soda-0020",
+        "scale-soda-0021",
+        "scale-soda-0022",
+        "scale-soda-0023"
+      ],
+      "steps": 222,
+      "step": 1781,
+      "counts": {
+        "items": 28215,
+        "wires": 2625942,
+        "circuits": 475243,
+        "turns": 231242,
+        "target_wires": 1238372,
+        "target_circuits": 229492,
+        "target_turns": 110191
+      },
+      "loss": 1.072132,
+      "cosine": 0.418068,
+      "seconds": 11.79,
+      "loading": 3.08
+    },
+    {
+      "stage": "base-1-09",
+      "sources": [
+        "scale-soda-0024",
+        "scale-soda-0025",
+        "scale-soda-0026",
+        "scale-soda-0027"
+      ],
+      "steps": 223,
+      "step": 2004,
+      "counts": {
+        "items": 28215,
+        "wires": 2631699,
+        "circuits": 475745,
+        "turns": 230842,
+        "target_wires": 1240599,
+        "target_circuits": 229279,
+        "target_turns": 109957
+      },
+      "loss": 1.07242,
+      "cosine": 0.417792,
+      "seconds": 13.84,
+      "loading": 3.8
+    },
+    {
+      "stage": "base-1-10",
+      "sources": [
+        "scale-soda-0028",
+        "scale-soda-0029",
+        "scale-soda-0030",
+        "scale-soda-0031"
+      ],
+      "steps": 230,
+      "step": 2234,
+      "counts": {
+        "items": 29145,
+        "wires": 2628968,
+        "circuits": 457097,
+        "turns": 217782,
+        "target_wires": 1243656,
+        "target_circuits": 220688,
+        "target_turns": 103549
+      },
+      "loss": 1.074739,
+      "cosine": 0.415124,
+      "seconds": 13.9,
+      "loading": 2.71,
+      "bytes": 25607319,
+      "sha256": "5951df3899e7ea2876fcc4124ac52838b0d8992bd9a215b7385553725f125ac5"
+    },
+    {
+      "stage": "base-1-11",
+      "sources": [
+        "scale-soda-0032",
+        "scale-soda-0033",
+        "scale-soda-0034",
+        "scale-soda-0035"
+      ],
+      "steps": 228,
+      "step": 2462,
+      "counts": {
+        "items": 28898,
+        "wires": 2632651,
+        "circuits": 468478,
+        "turns": 226650,
+        "target_wires": 1240088,
+        "target_circuits": 225532,
+        "target_turns": 107827
+      },
+      "loss": 1.069418,
+      "cosine": 0.420211,
+      "seconds": 12.24,
+      "loading": 3.83
+    },
+    {
+      "stage": "base-1-12",
+      "sources": [
+        "scale-soda-0036",
+        "scale-soda-0037",
+        "scale-soda-0038",
+        "scale-soda-0039"
+      ],
+      "steps": 221,
+      "step": 2683,
+      "counts": {
+        "items": 28166,
+        "wires": 2634474,
+        "circuits": 476012,
+        "turns": 230942,
+        "target_wires": 1241154,
+        "target_circuits": 229320,
+        "target_turns": 110036
+      },
+      "loss": 1.066997,
+      "cosine": 0.4224,
+      "seconds": 11.14,
+      "loading": 2.86
+    },
+    {
+      "stage": "base-1-13",
+      "sources": [
+        "scale-soda-0040",
+        "scale-soda-0041",
+        "scale-soda-0042",
+        "scale-soda-0043"
+      ],
+      "steps": 225,
+      "step": 2908,
+      "counts": {
+        "items": 28635,
+        "wires": 2634115,
+        "circuits": 468103,
+        "turns": 226043,
+        "target_wires": 1244048,
+        "target_circuits": 225806,
+        "target_turns": 107565
+      },
+      "loss": 1.068718,
+      "cosine": 0.420541,
+      "seconds": 11.64,
+      "loading": 3.0
+    },
+    {
+      "stage": "base-1-14",
+      "sources": [
+        "scale-soda-0044",
+        "scale-soda-0045",
+        "scale-soda-0046",
+        "scale-soda-0047"
+      ],
+      "steps": 230,
+      "step": 3138,
+      "counts": {
+        "items": 29216,
+        "wires": 2632072,
+        "circuits": 453184,
+        "turns": 215846,
+        "target_wires": 1247938,
+        "target_circuits": 218712,
+        "target_turns": 102606
+      },
+      "loss": 1.071266,
+      "cosine": 0.417883,
+      "seconds": 10.51,
+      "loading": 2.43
+    },
+    {
+      "stage": "base-1-15",
+      "sources": [
+        "scale-soda-0048",
+        "scale-soda-0049",
+        "scale-soda-0050",
+        "scale-soda-0051"
+      ],
+      "steps": 227,
+      "step": 3365,
+      "counts": {
+        "items": 28762,
+        "wires": 2633241,
+        "circuits": 477898,
+        "turns": 232992,
+        "target_wires": 1239205,
+        "target_circuits": 230164,
+        "target_turns": 110967
+      },
+      "loss": 1.061497,
+      "cosine": 0.427281,
+      "seconds": 13.94,
+      "loading": 2.81
+    },
+    {
+      "stage": "base-1-16",
+      "sources": [
+        "scale-soda-0052",
+        "scale-soda-0053",
+        "scale-soda-0054",
+        "scale-soda-0055"
+      ],
+      "steps": 221,
+      "step": 3586,
+      "counts": {
+        "items": 28062,
+        "wires": 2620682,
+        "circuits": 473164,
+        "turns": 229626,
+        "target_wires": 1232266,
+        "target_circuits": 227753,
+        "target_turns": 109348
+      },
+      "loss": 1.063946,
+      "cosine": 0.425154,
+      "seconds": 10.93,
+      "loading": 2.75
+    },
+    {
+      "stage": "base-1-17",
+      "sources": [
+        "scale-soda-0056",
+        "scale-soda-0057",
+        "scale-soda-0058",
+        "scale-soda-0059"
+      ],
+      "steps": 228,
+      "step": 3814,
+      "counts": {
+        "items": 28855,
+        "wires": 2623253,
+        "circuits": 462044,
+        "turns": 222318,
+        "target_wires": 1239729,
+        "target_circuits": 222927,
+        "target_turns": 105790
+      },
+      "loss": 1.066366,
+      "cosine": 0.422587,
+      "seconds": 16.03,
+      "loading": 3.26
+    },
+    {
+      "stage": "base-1-18",
+      "sources": [
+        "scale-soda-0060",
+        "scale-soda-0061",
+        "scale-soda-0062",
+        "scale-soda-0063"
+      ],
+      "steps": 230,
+      "step": 4044,
+      "counts": {
+        "items": 29081,
+        "wires": 2630963,
+        "circuits": 456508,
+        "turns": 217367,
+        "target_wires": 1243397,
+        "target_circuits": 220031,
+        "target_turns": 103412
+      },
+      "loss": 1.067336,
+      "cosine": 0.421389,
+      "seconds": 17.68,
+      "loading": 3.96
+    },
+    {
+      "stage": "base-1-19",
+      "sources": [
+        "scale-soda-0064",
+        "scale-soda-0065",
+        "scale-soda-0066",
+        "scale-soda-0067"
+      ],
+      "steps": 225,
+      "step": 4269,
+      "counts": {
+        "items": 28596,
+        "wires": 2631034,
+        "circuits": 466541,
+        "turns": 224322,
+        "target_wires": 1240369,
+        "target_circuits": 224580,
+        "target_turns": 106718
+      },
+      "loss": 1.063833,
+      "cosine": 0.424806,
+      "seconds": 17.11,
+      "loading": 3.03
+    },
+    {
+      "stage": "base-1-20",
+      "sources": [
+        "scale-soda-0068",
+        "scale-soda-0069",
+        "scale-soda-0070",
+        "scale-soda-0071"
+      ],
+      "steps": 232,
+      "step": 4501,
+      "counts": {
+        "items": 29369,
+        "wires": 2638323,
+        "circuits": 454242,
+        "turns": 216122,
+        "target_wires": 1247111,
+        "target_circuits": 219217,
+        "target_turns": 102810
+      },
+      "loss": 1.067214,
+      "cosine": 0.421397,
+      "seconds": 16.47,
+      "loading": 4.75
+    },
+    {
+      "stage": "base-1-21",
+      "sources": [
+        "scale-soda-0072",
+        "scale-soda-0073",
+        "scale-soda-0074",
+        "scale-soda-0075"
+      ],
+      "steps": 228,
+      "step": 4729,
+      "counts": {
+        "items": 29110,
+        "wires": 2613417,
+        "circuits": 450686,
+        "turns": 214386,
+        "target_wires": 1237717,
+        "target_circuits": 217756,
+        "target_turns": 101958
+      },
+      "loss": 1.065883,
+      "cosine": 0.422482,
+      "seconds": 14.11,
+      "loading": 2.73
+    },
+    {
+      "stage": "base-1-22",
+      "sources": [
+        "scale-soda-0076",
+        "scale-soda-0077",
+        "scale-soda-0078",
+        "scale-soda-0079"
+      ],
+      "steps": 230,
+      "step": 4959,
+      "counts": {
+        "items": 29216,
+        "wires": 2633946,
+        "circuits": 466622,
+        "turns": 225107,
+        "target_wires": 1240484,
+        "target_circuits": 224620,
+        "target_turns": 107083
+      },
+      "loss": 1.060855,
+      "cosine": 0.427399,
+      "seconds": 14.15,
+      "loading": 2.74,
+      "bytes": 25211703,
+      "sha256": "f49e3c2a743be7c82e7f120f2b3ad46d42fae4cde6b11875a0a132841de48d08"
+    },
+    {
+      "stage": "base-1-23",
+      "sources": [
+        "scale-soda-0080",
+        "scale-soda-0081",
+        "scale-soda-0082",
+        "scale-soda-0083"
+      ],
+      "steps": 225,
+      "step": 5184,
+      "counts": {
+        "items": 28630,
+        "wires": 2628966,
+        "circuits": 466603,
+        "turns": 224730,
+        "target_wires": 1240119,
+        "target_circuits": 224845,
+        "target_turns": 106870
+      },
+      "loss": 1.061927,
+      "cosine": 0.426512,
+      "seconds": 14.01,
+      "loading": 3.05
+    },
+    {
+      "stage": "base-1-24",
+      "sources": [
+        "scale-soda-0084",
+        "scale-soda-0085",
+        "scale-soda-0086",
+        "scale-soda-0087"
+      ],
+      "steps": 231,
+      "step": 5415,
+      "counts": {
+        "items": 29327,
+        "wires": 2620116,
+        "circuits": 452092,
+        "turns": 215198,
+        "target_wires": 1241882,
+        "target_circuits": 218374,
+        "target_turns": 102328
+      },
+      "loss": 1.063703,
+      "cosine": 0.424261,
+      "seconds": 18.69,
+      "loading": 2.88
+    },
+    {
+      "stage": "base-1-25",
+      "sources": [
+        "scale-soda-0088",
+        "scale-soda-0089",
+        "scale-soda-0090",
+        "scale-soda-0091"
+      ],
+      "steps": 232,
+      "step": 5647,
+      "counts": {
+        "items": 29357,
+        "wires": 2624176,
+        "circuits": 451542,
+        "turns": 214967,
+        "target_wires": 1244158,
+        "target_circuits": 218128,
+        "target_turns": 102212
+      },
+      "loss": 1.063538,
+      "cosine": 0.424418,
+      "seconds": 16.14,
+      "loading": 1.19
+    },
+    {
+      "stage": "base-1-26",
+      "sources": [
+        "scale-soda-0092",
+        "scale-soda-0093",
+        "scale-soda-0094",
+        "scale-soda-0095"
+      ],
+      "steps": 225,
+      "step": 5872,
+      "counts": {
+        "items": 28510,
+        "wires": 2634769,
+        "circuits": 471976,
+        "turns": 227982,
+        "target_wires": 1242346,
+        "target_circuits": 227273,
+        "target_turns": 108510
+      },
+      "loss": 1.05957,
+      "cosine": 0.428673,
+      "seconds": 12.84,
+      "loading": 2.5
+    },
+    {
+      "stage": "base-1-27",
+      "sources": [
+        "scale-soda-0096",
+        "scale-soda-0097",
+        "scale-soda-0098",
+        "scale-soda-0099"
+      ],
+      "steps": 230,
+      "step": 6102,
+      "counts": {
+        "items": 29135,
+        "wires": 2613931,
+        "circuits": 451212,
+        "turns": 214242,
+        "target_wires": 1238349,
+        "target_circuits": 218240,
+        "target_turns": 101877
+      },
+      "loss": 1.062965,
+      "cosine": 0.424867,
+      "seconds": 11.37,
+      "loading": 1.07
+    },
+    {
+      "stage": "base-1-28",
+      "sources": [
+        "scale-soda-0100",
+        "scale-soda-0101",
+        "scale-soda-0102",
+        "scale-soda-0103"
+      ],
+      "steps": 232,
+      "step": 6334,
+      "counts": {
+        "items": 29277,
+        "wires": 2626838,
+        "circuits": 452855,
+        "turns": 215340,
+        "target_wires": 1237294,
+        "target_circuits": 218055,
+        "target_turns": 102410
+      },
+      "loss": 1.062331,
+      "cosine": 0.425472,
+      "seconds": 13.31,
+      "loading": 1.92
+    },
+    {
+      "stage": "base-1-29",
+      "sources": [
+        "scale-soda-0104",
+        "scale-soda-0105",
+        "scale-soda-0106",
+        "scale-soda-0107"
+      ],
+      "steps": 229,
+      "step": 6563,
+      "counts": {
+        "items": 29007,
+        "wires": 2626610,
+        "circuits": 457540,
+        "turns": 218541,
+        "target_wires": 1241919,
+        "target_circuits": 220743,
+        "target_turns": 103979
+      },
+      "loss": 1.061421,
+      "cosine": 0.426548,
+      "seconds": 12.1,
+      "loading": 1.42
+    },
+    {
+      "stage": "base-1-30",
+      "sources": [
+        "scale-soda-0108",
+        "scale-soda-0109",
+        "scale-soda-0110",
+        "scale-soda-0111"
+      ],
+      "steps": 228,
+      "step": 6791,
+      "counts": {
+        "items": 28936,
+        "wires": 2626242,
+        "circuits": 460445,
+        "turns": 220701,
+        "target_wires": 1238408,
+        "target_circuits": 222277,
+        "target_turns": 104992
+      },
+      "loss": 1.060056,
+      "cosine": 0.427853,
+      "seconds": 16.91,
+      "loading": 1.8
+    },
+    {
+      "stage": "base-1-31",
+      "sources": [
+        "scale-soda-0112",
+        "scale-soda-0113",
+        "scale-soda-0114",
+        "scale-soda-0115"
+      ],
+      "steps": 231,
+      "step": 7022,
+      "counts": {
+        "items": 29324,
+        "wires": 2615310,
+        "circuits": 452062,
+        "turns": 214756,
+        "target_wires": 1235104,
+        "target_circuits": 218324,
+        "target_turns": 102083
+      },
+      "loss": 1.061055,
+      "cosine": 0.426494,
+      "seconds": 11.36,
+      "loading": 1.25
+    },
+    {
+      "stage": "base-1-32",
+      "sources": [
+        "scale-soda-0116",
+        "scale-soda-0117",
+        "scale-soda-0118",
+        "scale-soda-0119"
+      ],
+      "steps": 232,
+      "step": 7254,
+      "counts": {
+        "items": 29344,
+        "wires": 2628786,
+        "circuits": 453140,
+        "turns": 215087,
+        "target_wires": 1243037,
+        "target_circuits": 218546,
+        "target_turns": 102203
+      },
+      "loss": 1.060653,
+      "cosine": 0.427024,
+      "seconds": 20.41,
+      "loading": 1.49
+    },
+    {
+      "stage": "base-1-33",
+      "sources": [
+        "scale-soda-0120",
+        "scale-soda-0121",
+        "scale-soda-0122",
+        "scale-soda-0123"
+      ],
+      "steps": 228,
+      "step": 7482,
+      "counts": {
+        "items": 28915,
+        "wires": 2638648,
+        "circuits": 470622,
+        "turns": 227758,
+        "target_wires": 1242914,
+        "target_circuits": 226471,
+        "target_turns": 108280
+      },
+      "loss": 1.055912,
+      "cosine": 0.431834,
+      "seconds": 11.95,
+      "loading": 1.87
+    },
+    {
+      "stage": "base-1-34",
+      "sources": [
+        "scale-soda-0124",
+        "scale-soda-0125",
+        "scale-soda-0126",
+        "scale-soda-0127"
+      ],
+      "steps": 228,
+      "step": 7710,
+      "counts": {
+        "items": 28771,
+        "wires": 2625699,
+        "circuits": 465194,
+        "turns": 223703,
+        "target_wires": 1240562,
+        "target_circuits": 224397,
+        "target_turns": 106512
+      },
+      "loss": 1.057514,
+      "cosine": 0.430153,
+      "seconds": 10.87,
+      "loading": 1.49
+    },
+    {
+      "stage": "base-1-35",
+      "sources": [
+        "scale-soda-0128",
+        "scale-soda-0129",
+        "scale-soda-0130",
+        "scale-soda-0131"
+      ],
+      "steps": 230,
+      "step": 7940,
+      "counts": {
+        "items": 29216,
+        "wires": 2627952,
+        "circuits": 452258,
+        "turns": 215068,
+        "target_wires": 1246777,
+        "target_circuits": 218377,
+        "target_turns": 102253
+      },
+      "loss": 1.06084,
+      "cosine": 0.426788,
+      "seconds": 17.41,
+      "loading": 1.83
+    },
+    {
+      "stage": "base-1-36",
+      "sources": [
+        "scale-soda-0132",
+        "scale-soda-0133",
+        "scale-soda-0134",
+        "scale-soda-0135"
+      ],
+      "steps": 229,
+      "step": 8169,
+      "counts": {
+        "items": 29176,
+        "wires": 2628744,
+        "circuits": 452423,
+        "turns": 214640,
+        "target_wires": 1242161,
+        "target_circuits": 218369,
+        "target_turns": 102086
+      },
+      "loss": 1.060368,
+      "cosine": 0.427451,
+      "seconds": 10.31,
+      "loading": 1.06
+    },
+    {
+      "stage": "base-1-37",
+      "sources": [
+        "scale-soda-0136",
+        "scale-soda-0137",
+        "scale-soda-0138",
+        "scale-soda-0139"
+      ],
+      "steps": 229,
+      "step": 8398,
+      "counts": {
+        "items": 28971,
+        "wires": 2620090,
+        "circuits": 457366,
+        "turns": 218250,
+        "target_wires": 1238281,
+        "target_circuits": 220809,
+        "target_turns": 103770
+      },
+      "loss": 1.058922,
+      "cosine": 0.428859,
+      "seconds": 11.55,
+      "loading": 1.21
+    },
+    {
+      "stage": "base-1-38",
+      "sources": [
+        "scale-soda-0140",
+        "scale-soda-0141",
+        "scale-soda-0142",
+        "scale-soda-0143"
+      ],
+      "steps": 229,
+      "step": 8627,
+      "counts": {
+        "items": 29160,
+        "wires": 2622026,
+        "circuits": 453161,
+        "turns": 215628,
+        "target_wires": 1241241,
+        "target_circuits": 218578,
+        "target_turns": 102540
+      },
+      "loss": 1.059089,
+      "cosine": 0.42843,
+      "seconds": 10.85,
+      "loading": 1.14
+    },
+    {
+      "stage": "base-1-39",
+      "sources": [
+        "scale-soda-0144"
+      ],
+      "steps": 4,
+      "step": 8631,
+      "counts": {
+        "items": 392,
+        "wires": 35699,
+        "circuits": 6063,
+        "turns": 2854,
+        "target_wires": 16784,
+        "target_circuits": 2936,
+        "target_turns": 1358
+      },
+      "loss": 1.056013,
+      "cosine": 0.428985,
+      "seconds": 0.16,
+      "loading": 0.02,
+      "bytes": 25039315,
+      "sha256": "d21f364eba7424288d48fc96d2a08b4fa86abc362a78fcf8dccd32f2ffa2a14f"
+    },
+    {
+      "stage": "mixed",
+      "sources": [
+        "selected",
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 1484,
+      "step": 10115,
+      "counts": {
+        "items": 189513,
+        "wires": 3665969,
+        "circuits": 940377,
+        "turns": 617076,
+        "target_wires": 1727357,
+        "target_circuits": 492412,
+        "target_turns": 308538
+      },
+      "loss": 0.855563,
+      "cosine": 0.58545,
+      "seconds": 61.05,
+      "loading": 1.44,
+      "bytes": 25045737,
+      "sha256": "1c4156376d832d7bf674e738791d318ddb47c9438bf70cc444909d861df8df8f"
+    },
+    {
+      "stage": "focused",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 10691,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.597731,
+      "cosine": 0.747957,
+      "seconds": 19.51,
+      "loading": 0.4,
+      "bytes": 25047691,
+      "sha256": "b1c6e88cefc2709da0255f8ec1ae70b7769683e089a2cf3a4509af092cb6f1b9"
+    },
+    {
+      "stage": "practice-02",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 11267,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.518078,
+      "cosine": 0.786345,
+      "seconds": 26.36,
+      "loading": 0.39,
+      "bytes": 25050217,
+      "sha256": "5171d9ec79915af0a226a6ff67d49a5ff9c593d684b38960928e3cb85fd907e7"
+    },
+    {
+      "stage": "practice-03",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 11843,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.477315,
+      "cosine": 0.804192,
+      "seconds": 23.02,
+      "loading": 0.56
+    },
+    {
+      "stage": "practice-04",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 12419,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.444974,
+      "cosine": 0.817993,
+      "seconds": 31.73,
+      "loading": 0.43,
+      "bytes": 25051356,
+      "sha256": "a6b85fef96205db692fc82f56025fca89be5e828987508fb88d271744b06e292"
+    },
+    {
+      "stage": "practice-05",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 12995,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.420151,
+      "cosine": 0.828535,
+      "seconds": 33.52,
+      "loading": 0.91
+    },
+    {
+      "stage": "practice-06",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 13571,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.400752,
+      "cosine": 0.836186,
+      "seconds": 34.01,
+      "loading": 0.8
+    },
+    {
+      "stage": "practice-07",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 14147,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.386912,
+      "cosine": 0.841752,
+      "seconds": 40.59,
+      "loading": 0.68
+    },
+    {
+      "stage": "practice-08",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 14723,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.373784,
+      "cosine": 0.846391,
+      "seconds": 38.21,
+      "loading": 0.61,
+      "bytes": 25048839,
+      "sha256": "e39e1d9ea28fe8f0a23ede16e80e9f406175ddad7a5ce3d95abd5730e5668920"
+    },
+    {
+      "stage": "practice-09",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 15299,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.362971,
+      "cosine": 0.850727,
+      "seconds": 28.59,
+      "loading": 0.71
+    },
+    {
+      "stage": "practice-10",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 15875,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.354229,
+      "cosine": 0.853884,
+      "seconds": 30.27,
+      "loading": 0.44,
+      "bytes": 25045536,
+      "sha256": "b462c44f52e26969c5b575336f5b222d9d202aae4e9f29e6c8975fea3bc67886"
+    },
+    {
+      "stage": "practice-11",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 16451,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.346739,
+      "cosine": 0.856243,
+      "seconds": 23.58,
+      "loading": 0.51
+    },
+    {
+      "stage": "practice-12",
+      "sources": [
+        "paired-social",
+        "paired-recall",
+        "paired-polarity",
+        "social-practice",
+        "practice-values",
+        "practice-continuity"
+      ],
+      "steps": 576,
+      "step": 17027,
+      "counts": {
+        "items": 73354,
+        "wires": 1728473,
+        "circuits": 529167,
+        "turns": 384758,
+        "target_wires": 978798,
+        "target_circuits": 301334,
+        "target_turns": 192379
+      },
+      "loss": 0.341892,
+      "cosine": 0.85785,
+      "seconds": 24.87,
+      "loading": 0.55,
+      "bytes": 25042445,
+      "sha256": "873d8c4f01e8461e7b57910d97a5a23f55bd7fad6d19559e228a5beccd4e189e"
+    }
+  ]
+}

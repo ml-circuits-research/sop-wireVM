@@ -7,7 +7,10 @@ import blind,ab
 
 runs={
     1:['direct/focused','direct/practice-12','direct/focused-clean-focused','direct/practice-12-clean-focused'],
-    2:['direct/focused','distance/focused','wide/focused','distance/practice-04','direct/practice-04']
+    2:['direct/practice-12','direct/practice-12-clean-focused','direct/practice-12-clean-focused-x4',
+       'direct/practice-12-bundle-focused','direct/practice-12-bundle-focused-x4'],
+    3:['direct/focused','distance/focused','wide/focused','direct/practice-12',
+       'distance/practice-12','wide/practice-12','distance/practice-12-clean-focused-x4']
 }
 
 def responses(wave,arm,panel):
@@ -22,7 +25,8 @@ def main():
     ab.arms=runs[wave]
     ab.root=root
     ab.comparisons=[(ab.arms[0],k) for k in ab.arms[1:]]
-    ab.comparisons.append((ab.arms[1],ab.arms[3]) if wave==1 else (ab.arms[4],ab.arms[3]))
+    paired={1:[(1,3)],2:[(1,2),(3,4),(2,4)],3:[(3,4),(3,5),(4,6)]}
+    ab.comparisons.extend((ab.arms[a],ab.arms[b]) for a,b in paired[wave])
     blind.responses=responses
     dest=root/f'wave-{wave}'
     dest.mkdir(exist_ok=True)
@@ -32,7 +36,7 @@ def main():
         if not (dest/'blind.csv').exists():
             prior=[root.parent/f'e17_review/wave-{i}/blind.csv' for i in (10,22,39)]
             prior.extend(root.parent/f'e18_topics/wave-{i}/blind.csv' for i in (22,39))
-            if wave>1:prior.append(root/'wave-1/blind.csv')
+            for i in range(1,wave):prior.append(root/f'wave-{i}/blind.csv')
             grades={}
             for path in prior:
                 with path.open() as f:

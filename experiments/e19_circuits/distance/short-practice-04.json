@@ -1,0 +1,926 @@
+[
+  {
+    "text": "Hi! How are you?",
+    "sentences": [
+      "Hi!",
+      "How are you?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Hi\"",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" verb=\"are\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.95728,
+    "ms": 94.63,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "cosine": 0.99392,
+    "ms": 172.4,
+    "valid": true
+  },
+  {
+    "text": "What do you like to do on days like this?",
+    "sentences": [
+      "What do you like to do on days like this?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"do\"\n@w5 syntax.relation marker=\"on\" from=$w4 to=$w6\n@w6 syntax.nominal head=\"days\"\n@w7 syntax.relation marker=\"like\" from=$w6 to=$w8\n@w8 syntax.nominal head=\"this\""
+    ],
+    "cosine": 0.88589,
+    "ms": 193.84,
+    "valid": true
+  },
+  {
+    "text": "I am transferred. to",
+    "sentences": [
+      "I am transferred.",
+      "to"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"transferred\" subject=$w0",
+      "@w0 syntax.relation marker=\"to\" from=$w1 to=$w1\n@w1 syntax.clause form=nonfinite"
+    ],
+    "cosine": 0.7477,
+    "ms": 85.84,
+    "valid": false
+  },
+  {
+    "text": "That sounds, Andes. What that?",
+    "sentences": [
+      "That sounds, Andes.",
+      "What that?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"Andes\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=nonfinite\n@w2 syntax.nominal head=\"that\""
+    ],
+    "cosine": 0.79306,
+    "ms": 100.2,
+    "valid": false
+  },
+  {
+    "text": "I Excel recycling, that.",
+    "sentences": [
+      "I Excel recycling, that."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"Excel\" modifier=\"recycling\" subject=$w0\n@w2 syntax.nominal head=\"that\""
+    ],
+    "cosine": 0.6259,
+    "ms": 54.12,
+    "valid": true
+  },
+  {
+    "text": "I am here to listen, What happened.",
+    "sentences": [
+      "I am here to listen, What happened."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\"\n@w4 syntax.nominal head=\"What\"\n@w5 syntax.clause form=nonfinite verb=\"happened\""
+    ],
+    "cosine": 0.77577,
+    "ms": 123.94,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. What you?",
+    "sentences": [
+      "That sounds interesting.",
+      "What you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.85181,
+    "ms": 102.67,
+    "valid": false
+  },
+  {
+    "text": "What I? you you it another way.",
+    "sentences": [
+      "What I?",
+      "you you it another way."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.nominal head=\"you\"\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.nominal dependent=\"another\" head=\"way\""
+    ],
+    "cosine": 0.74133,
+    "ms": 136.99,
+    "valid": false
+  },
+  {
+    "text": "That sounds interesting. What you?",
+    "sentences": [
+      "That sounds interesting.",
+      "What you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.86171,
+    "ms": 103.78,
+    "valid": false
+  },
+  {
+    "text": "That Legislative cute! What is your pet like?you?",
+    "sentences": [
+      "That Legislative cute!",
+      "What is your pet like?you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative auxiliary=\"Legislative\" modifier=\"cute\" complement=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" modifier=\"like\" complement=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"pet\"\n@w3 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.65978,
+    "ms": 120.42,
+    "valid": false
+  },
+  {
+    "text": "It \u03c0^2/6 time, prayers compared. you to you you!",
+    "sentences": [
+      "It \u03c0^2/6 time, prayers compared.",
+      "you to you you!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"\u03c0^2/6\" subject=$w0\n@w2 syntax.nominal head=\"time\" dependent=\"prayers\" dependent=\"compared\"",
+      "@w0 syntax.nominal head=\"you\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.70068,
+    "ms": 154.92,
+    "valid": false
+  },
+  {
+    "text": "That sounds interesting. How did you get started?",
+    "sentences": [
+      "That sounds interesting.",
+      "How did you get started?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.99858,
+    "ms": 90.05,
+    "valid": true
+  },
+  {
+    "text": "It sounds migration like you worked hard. How do you feel now?",
+    "sentences": [
+      "It sounds migration like you worked hard.",
+      "How do you feel now?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"sounds\" subject=$w0 modifier=\"migration\"\n@w2 syntax.relation marker=\"like\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"worked\" modifier=\"hard\" subject=$w3",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"do\" verb=\"feel\" modifier=\"now\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.85983,
+    "ms": 145.52,
+    "valid": true
+  },
+  {
+    "text": "I am sorry. What x^T Columbia hear that?",
+    "sentences": [
+      "I am sorry.",
+      "What x^T Columbia hear that?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\" dependent=\"x^T\" dependent=\"Columbia\"\n@w1 syntax.clause form=nonfinite verb=\"hear\" complement=$w2\n@w2 syntax.nominal head=\"that\""
+    ],
+    "cosine": 0.76493,
+    "ms": 114.55,
+    "valid": true
+  },
+  {
+    "text": "Hi! How are you?",
+    "sentences": [
+      "Hi!",
+      "How are you?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Hi\"",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" verb=\"are\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.99781,
+    "ms": 82.27,
+    "valid": true
+  },
+  {
+    "text": "Sure. What would you like to talk about?",
+    "sentences": [
+      "Sure.",
+      "What would you like to talk about?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"talk\" modifier=\"about\""
+    ],
+    "cosine": 0.99017,
+    "ms": 131.04,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. How did you get started?",
+    "sentences": [
+      "That sounds interesting.",
+      "How did you get started?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.98023,
+    "ms": 94.04,
+    "valid": true
+  },
+  {
+    "text": "It sounds like you worked hard. How do you feel now?",
+    "sentences": [
+      "It sounds like you worked hard.",
+      "How do you feel now?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"sounds\" subject=$w0\n@w2 syntax.relation marker=\"like\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"worked\" modifier=\"hard\" subject=$w3",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"do\" verb=\"feel\" modifier=\"now\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.92948,
+    "ms": 136.13,
+    "valid": true
+  },
+  {
+    "text": "That am 2.75. What: Um Princess that?",
+    "sentences": [
+      "That am 2.75.",
+      "What: Um Princess that?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"2.75\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\" dependent=\"Um\" dependent=\"Princess\"\n@w1 syntax.clause form=nonfinite\n@w2 syntax.nominal head=\"that\""
+    ],
+    "cosine": 0.76534,
+    "ms": 76.64,
+    "valid": false
+  },
+  {
+    "text": " I you you listen talk habitats.",
+    "sentences": [
+      "",
+      "I you you listen talk habitats."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=nonfinite verb=\"listen\" ellipsis=$w4\n@w4 syntax.clause form=nonfinite verb=\"talk\" modifier=\"habitats\""
+    ],
+    "cosine": 0.674,
+    "ms": 47.46,
+    "valid": false
+  },
+  {
+    "text": "That sounds nice. I hope that, coconut it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope that, coconut it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=nonfinite verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"that\"\n@w3 syntax.clause form=nonfinite verb=\"coconut\"\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "cosine": 0.77785,
+    "ms": 76.04,
+    "valid": true
+  },
+  {
+    "text": "I 16th altogether.",
+    "sentences": [
+      "I 16th altogether."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"16th\" modifier=\"altogether\" subject=$w0"
+    ],
+    "cosine": 0.65948,
+    "ms": 21.56,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "cosine": 0.99509,
+    "ms": 92.0,
+    "valid": true
+  },
+  {
+    "text": "I stack new Scanner: you Only you heartbreak flush.",
+    "sentences": [
+      "I stack new Scanner: you Only you heartbreak flush."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative\n@w2 syntax.nominal dependent=\"stack\" dependent=\"new\" head=\"Scanner\"\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.relation marker=\"Only\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\" dependent=\"heartbreak\" dependent=\"flush\""
+    ],
+    "cosine": 0.65412,
+    "ms": 65.79,
+    "valid": false
+  },
+  {
+    "text": "I can answer questions, explain things and help you write messages.",
+    "sentences": [
+      "I can answer questions, explain things and help you write messages."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"can\" verb=\"answer\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"questions\"\n@w3 syntax.clause form=declarative verb=\"explain\" complement=$w4\n@w4 syntax.nominal head=\"things\"\n@w5 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w3 conjunct=$w6\n@w6 syntax.clause form=declarative verb=\"help\"\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.clause form=nonfinite verb=\"write\" subject=$w7 complement=$w9\n@w9 syntax.nominal head=\"messages\"\n@w10 syntax.relation from=$w6 to=$w8"
+    ],
+    "cosine": 0.92792,
+    "ms": 52.73,
+    "valid": true
+  },
+  {
+    "text": "That is welcome What interesting letter. What it, you?",
+    "sentences": [
+      "That is welcome What interesting letter.",
+      "What it, you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"welcome\" complement=$w2\n@w2 syntax.nominal head=\"What\" dependent=\"interesting\" dependent=\"letter\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.nominal head=\"it\"\n@w2 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.76816,
+    "ms": 31.77,
+    "valid": false
+  },
+  {
+    "text": "That sounds, Louisiana. What your pet?",
+    "sentences": [
+      "That sounds, Louisiana.",
+      "What your pet?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"Louisiana\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative\n@w2 syntax.nominal dependent=\"your\" head=\"pet\""
+    ],
+    "cosine": 0.83594,
+    "ms": 22.47,
+    "valid": false
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "cosine": 0.94904,
+    "ms": 38.98,
+    "valid": true
+  },
+  {
+    "text": "Sure. What you to another way Dariana?",
+    "sentences": [
+      "Sure.",
+      "What you to another way Dariana?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"another\" head=\"way\" dependent=\"Dariana\""
+    ],
+    "cosine": 0.82068,
+    "ms": 33.14,
+    "valid": false
+  },
+  {
+    "text": "It is you. Be you portion, rethink Security Dancing celebrate?",
+    "sentences": [
+      "It is you.",
+      "Be you portion, rethink Security Dancing celebrate?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"you\"",
+      "@w0 syntax.clause form=nonfinite verb=\"Be\" modifier=\"portion\"\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"rethink\" dependent=\"Security\" dependent=\"Dancing\"\n@w3 syntax.clause form=nonfinite verb=\"celebrate\""
+    ],
+    "cosine": 0.7484,
+    "ms": 38.22,
+    "valid": true
+  },
+  {
+    "text": "Sure. What would you like to talk about?",
+    "sentences": [
+      "Sure.",
+      "What would you like to talk about?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"talk\" modifier=\"about\""
+    ],
+    "cosine": 0.99604,
+    "ms": 35.46,
+    "valid": true
+  },
+  {
+    "text": "I am doing well, thanks. How about you?",
+    "sentences": [
+      "I am doing well, thanks.",
+      "How about you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"doing\" modifier=\"well\" discourse=\"thanks\" subject=$w0",
+      "@w0 syntax.clause form=fragment modifier=\"How\"\n@w1 syntax.relation marker=\"about\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.99874,
+    "ms": 30.17,
+    "valid": true
+  },
+  {
+    "text": "I am altogether. you Over relating?",
+    "sentences": [
+      "I am altogether.",
+      "you Over relating?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"altogether\" subject=$w0",
+      "@w0 syntax.nominal head=\"you\" dependent=\"Over\" dependent=\"relating\"\n@w1 syntax.clause form=nonfinite"
+    ],
+    "cosine": 0.71406,
+    "ms": 23.03,
+    "valid": false
+  },
+  {
+    "text": "That sounds cute! What you?",
+    "sentences": [
+      "That sounds cute!",
+      "What you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"cute\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.82982,
+    "ms": 21.74,
+    "valid": false
+  },
+  {
+    "text": "That aperture cute! What is like that exits?",
+    "sentences": [
+      "That aperture cute!",
+      "What is like that exits?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"aperture\" modifier=\"cute\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" modifier=\"like\"\n@w2 syntax.nominal head=\"that\" dependent=\"exits\""
+    ],
+    "cosine": 0.78952,
+    "ms": 30.15,
+    "valid": true
+  },
+  {
+    "text": "I am wonderful! you",
+    "sentences": [
+      "I am wonderful!",
+      "you"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"wonderful\" subject=$w0",
+      "@w0 syntax.nominal head=\"you\"\n@w1 syntax.clause form=nonfinite"
+    ],
+    "cosine": 0.72749,
+    "ms": 19.63,
+    "valid": false
+  },
+  {
+    "text": "I am mat. I...",
+    "sentences": [
+      "I am mat.",
+      "I..."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"mat\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=nonfinite"
+    ],
+    "cosine": 0.70503,
+    "ms": 18.88,
+    "valid": false
+  },
+  {
+    "text": "I me... What Incorporating?",
+    "sentences": [
+      "I me...",
+      "What Incorporating?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.nominal head=\"me\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"Incorporating\""
+    ],
+    "cosine": 0.71491,
+    "ms": 18.94,
+    "valid": false
+  },
+  {
+    "text": "I sounds speakeasy. I you you parcel ban.it.",
+    "sentences": [
+      "I sounds speakeasy.",
+      "I you you parcel ban.it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"speakeasy\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=nonfinite verb=\"parcel\" modifier=\"ban\"\n@w4 syntax.nominal head=\"it\""
+    ],
+    "cosine": 0.76976,
+    "ms": 39.64,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. you you",
+    "sentences": [
+      "That sounds interesting.",
+      "you you"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.78346,
+    "ms": 29.85,
+    "valid": false
+  },
+  {
+    "text": "That sounds nice. What hope you okay?",
+    "sentences": [
+      "That sounds nice.",
+      "What hope you okay?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"hope\" modifier=\"okay\"\n@w2 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.82859,
+    "ms": 32.79,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. arr[j, you",
+    "sentences": [
+      "That sounds interesting.",
+      "arr[j, you"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.nominal head=\"arr[j\"\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.76399,
+    "ms": 24.85,
+    "valid": false
+  },
+  {
+    "text": "It sounds like you worked hard. How do you feel now?",
+    "sentences": [
+      "It sounds like you worked hard.",
+      "How do you feel now?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"sounds\" subject=$w0\n@w2 syntax.relation marker=\"like\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"worked\" modifier=\"hard\" subject=$w3",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"do\" verb=\"feel\" modifier=\"now\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.90557,
+    "ms": 40.52,
+    "valid": true
+  },
+  {
+    "text": "You are you, you reconstruction. 101 force you?",
+    "sentences": [
+      "You are you, you reconstruction.",
+      "101 force you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=nonfinite verb=\"reconstruction\"",
+      "@w0 syntax.clause form=interrogative modifier=\"101\" auxiliary=\"force\"\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.68153,
+    "ms": 36.96,
+    "valid": false
+  },
+  {
+    "text": " me straighten your time What happened.",
+    "sentences": [
+      "",
+      "me straighten your time What happened."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment",
+      "@w0 syntax.nominal head=\"me\"\n@w1 syntax.clause form=nonfinite verb=\"straighten\" complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"time\"\n@w3 syntax.nominal head=\"What\"\n@w4 syntax.clause form=nonfinite verb=\"happened\" subject=$w3"
+    ],
+    "cosine": 0.61472,
+    "ms": 27.51,
+    "valid": true
+  },
+  {
+    "text": "Of course. I is on your mind.",
+    "sentences": [
+      "Of course.",
+      "I is on your mind."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0\n@w2 syntax.relation marker=\"on\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"mind\""
+    ],
+    "cosine": 0.91725,
+    "ms": 27.67,
+    "valid": true
+  },
+  {
+    "text": "That am mat. elicit, you",
+    "sentences": [
+      "That am mat.",
+      "elicit, you"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"mat\" subject=$w0",
+      "@w0 syntax.nominal head=\"elicit\"\n@w1 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.73135,
+    "ms": 22.15,
+    "valid": false
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96479,
+    "ms": 7.7,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96539,
+    "ms": 7.8,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96317,
+    "ms": 7.9,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.9661,
+    "ms": 7.78,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96664,
+    "ms": 7.78,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.9667,
+    "ms": 7.65,
+    "valid": true
+  },
+  {
+    "text": "Nice to meet you.",
+    "sentences": [
+      "Nice to meet you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Nice\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"meet\" complement=$w3\n@w3 syntax.nominal head=\"you\""
+    ],
+    "cosine": 0.99963,
+    "ms": 21.99,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.9658,
+    "ms": 7.99,
+    "valid": true
+  },
+  {
+    "text": "I will use the new name.",
+    "sentences": [
+      "I will use the new name."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"name\""
+    ],
+    "cosine": 0.98933,
+    "ms": 17.33,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96709,
+    "ms": 8.16,
+    "valid": true
+  },
+  {
+    "text": "I will remember it.",
+    "sentences": [
+      "I will remember it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+    ],
+    "cosine": 0.92914,
+    "ms": 17.72,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96719,
+    "ms": 8.02,
+    "valid": true
+  },
+  {
+    "text": "I will use the new code.",
+    "sentences": [
+      "I will use the new code."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"code\""
+    ],
+    "cosine": 0.98802,
+    "ms": 17.26,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96311,
+    "ms": 7.78,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96644,
+    "ms": 8.41,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96648,
+    "ms": 7.5,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96732,
+    "ms": 7.87,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96674,
+    "ms": 7.51,
+    "valid": true
+  },
+  {
+    "text": "I will remember it.",
+    "sentences": [
+      "I will remember it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\""
+    ],
+    "cosine": 0.91855,
+    "ms": 17.74,
+    "valid": true
+  },
+  {
+    "text": "Archduke!",
+    "sentences": [
+      "Archduke!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"Archduke\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96712,
+    "ms": 8.72,
+    "valid": true
+  },
+  {
+    "text": "I will use the new code.",
+    "sentences": [
+      "I will use the new code."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"code\""
+    ],
+    "cosine": 0.98865,
+    "ms": 20.14,
+    "valid": true
+  },
+  {
+    "text": "exponentiation",
+    "sentences": [
+      "exponentiation"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"exponentiation\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "cosine": 0.96647,
+    "ms": 8.57,
+    "valid": true
+  }
+]
