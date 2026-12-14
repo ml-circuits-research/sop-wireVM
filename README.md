@@ -22,7 +22,8 @@ the TWire sequences that lead to the solutions and trains the model on them.
 
 ## Dialogue experiments
 
-For local small talk see [E12](experiments/e12_social/README.md) and [browser inference](browser/README.md).
+For local small talk see [E12](experiments/e12_social/README.md), [E13 dialogue evaluation](experiments/e13_dialogue/README.md)
+and [browser inference](browser/README.md).
 See [E11](experiments/e11_scale/README.md) for the VSA-only predictor. E10 includes separate
 experiments with auxiliary pretrained encoders.
 

@@ -1,0 +1,712 @@
+[
+  {
+    "session": "visit",
+    "turn": "1",
+    "group": "social",
+    "user": "Hello from a rainy little town!",
+    "criterion": "Greet or engage",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"Hello\"\n@x1 syntax.relation marker=\"from\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"rainy\" dependent=\"little\" head=\"town\""
+    ]
+  },
+  {
+    "session": "visit",
+    "turn": "2",
+    "group": "social",
+    "user": "I thought I'd pop in for a quick look.",
+    "criterion": "Welcome without pressure",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"thought\" subject=$x0\n@x2 syntax.nominal head=\"I\"\n@x4 syntax.clause form=declarative auxiliary=\"'d\" verb=\"pop\" modifier=\"in\" subject=$x2\n@x5 syntax.relation marker=\"for\" from=$x4 to=$x6\n@x6 syntax.nominal dependent=\"a\" dependent=\"quick\" head=\"look\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "visit",
+    "turn": "3",
+    "group": "social",
+    "user": "I'm not here for anything in particular.",
+    "criterion": "Allow browsing or offer company",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" negation=\"not\" modifier=\"here\" subject=$x0\n@x2 syntax.relation marker=\"for\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"anything\"\n@x4 syntax.relation marker=\"in\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"particular\""
+    ]
+  },
+  {
+    "session": "tough",
+    "turn": "1",
+    "group": "social",
+    "user": "I had such a lousy morning.",
+    "criterion": "Acknowledge bad mood",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"had\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"such\" dependent=\"a\" dependent=\"lousy\" head=\"morning\""
+    ]
+  },
+  {
+    "session": "tough",
+    "turn": "2",
+    "group": "social",
+    "user": "A friend cancelled on me at the last minute.",
+    "criterion": "Acknowledge disappointment",
+    "input": [
+      "@x0 syntax.nominal dependent=\"A\" head=\"friend\"\n@x1 syntax.clause form=declarative verb=\"cancelled\" subject=$x0\n@x2 syntax.relation marker=\"on\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"me\"\n@x4 syntax.relation marker=\"at\" from=$x1 to=$x5\n@x5 syntax.nominal dependent=\"the\" dependent=\"last\" head=\"minute\""
+    ]
+  },
+  {
+    "session": "tough",
+    "turn": "3",
+    "group": "social",
+    "user": "I don't want suggestions. Just hear me out.",
+    "criterion": "Invite more without advice",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"want\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"suggestions\"",
+      "@x0 syntax.clause form=imperative modifier=\"Just\" verb=\"hear\" modifier=\"out\" complement=$x1\n@x1 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "win",
+    "turn": "1",
+    "group": "social",
+    "user": "Guess who finally got into university!",
+    "criterion": "React positively",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Guess\"\n@x1 syntax.nominal head=\"who\"\n@x3 syntax.clause form=declarative modifier=\"finally\" verb=\"got\" subject=$x1\n@x4 syntax.relation marker=\"into\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"university\"\n@x2 syntax.relation from=$x0 to=$x3"
+    ]
+  },
+  {
+    "session": "win",
+    "turn": "2",
+    "group": "social",
+    "user": "I'm the first in my family.",
+    "criterion": "Recognize milestone",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"first\"\n@x3 syntax.relation marker=\"in\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"my\" head=\"family\""
+    ]
+  },
+  {
+    "session": "win",
+    "turn": "3",
+    "group": "social",
+    "user": "We're having dinner together tonight to celebrate.",
+    "criterion": "Engage with the plan",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative auxiliary=\"'re\" verb=\"having\" modifier=\"together\" modifier=\"tonight\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"dinner\"\n@x3 syntax.relation marker=\"to\" from=$x1 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"celebrate\""
+    ]
+  },
+  {
+    "session": "lost",
+    "turn": "1",
+    "group": "social",
+    "user": "My dog has been missing since yesterday.",
+    "criterion": "Show concern",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"dog\"\n@x1 syntax.clause form=declarative auxiliary=\"has\" auxiliary=\"been\" verb=\"missing\" subject=$x0\n@x2 syntax.relation marker=\"since\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"yesterday\""
+    ]
+  },
+  {
+    "session": "lost",
+    "turn": "2",
+    "group": "social",
+    "user": "Wait! My neighbor just brought him back!",
+    "criterion": "React with relief",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Wait\"",
+      "@x0 syntax.nominal dependent=\"My\" head=\"neighbor\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"brought\" modifier=\"back\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"him\""
+    ]
+  },
+  {
+    "session": "lost",
+    "turn": "3",
+    "group": "social",
+    "user": "I'm so relieved I could cry.",
+    "criterion": "Recognize relief",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"relieved\" subject=$x0\n@x2 syntax.nominal head=\"I\"\n@x4 syntax.clause form=declarative auxiliary=\"could\" verb=\"cry\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "music",
+    "turn": "1",
+    "group": "social",
+    "user": "I've taken up playing the flute.",
+    "criterion": "React to hobby",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"'ve\" verb=\"taken\" modifier=\"up\" subject=$x0\n@x3 syntax.clause form=nonfinite verb=\"playing\" complement=$x4\n@x4 syntax.nominal dependent=\"the\" head=\"flute\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "music",
+    "turn": "2",
+    "group": "social",
+    "user": "I sound awful so far.",
+    "criterion": "Encourage or empathize",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"sound\" modifier=\"awful\" modifier=\"so\" modifier=\"far\" subject=$x0"
+    ]
+  },
+  {
+    "session": "music",
+    "turn": "3",
+    "group": "social",
+    "user": "Your encouragement means a lot.",
+    "criterion": "Respond to gratitude",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Your\" head=\"encouragement\"\n@x1 syntax.clause form=declarative verb=\"means\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"lot\""
+    ]
+  },
+  {
+    "session": "meet",
+    "turn": "1",
+    "group": "social",
+    "user": "Good to see you again.",
+    "criterion": "Greet",
+    "input": [
+      "@x0 syntax.clause form=fragment modifier=\"Good\"\n@x1 syntax.relation marker=\"to\" from=$x0 to=$x2\n@x2 syntax.clause form=nonfinite verb=\"see\" modifier=\"again\" complement=$x3\n@x3 syntax.nominal head=\"you\""
+    ]
+  },
+  {
+    "session": "meet",
+    "turn": "2",
+    "group": "social",
+    "user": "Been up to anything fun lately?",
+    "criterion": "Conversational response without imaginary activity",
+    "input": [
+      "@x0 syntax.clause form=nonfinite verb=\"Been\" modifier=\"up\" modifier=\"lately\"\n@x1 syntax.relation marker=\"to\" from=$x0 to=$x2\n@x2 syntax.nominal head=\"anything\" dependent=\"fun\""
+    ]
+  },
+  {
+    "session": "meet",
+    "turn": "3",
+    "group": "social",
+    "user": "I'm pretty tired myself.",
+    "criterion": "Acknowledge tiredness",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" modifier=\"pretty\" modifier=\"tired\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"myself\""
+    ]
+  },
+  {
+    "session": "friend",
+    "turn": "1",
+    "group": "social",
+    "user": "It's been ages since I spoke to anyone.",
+    "criterion": "Offer company",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"'s\" verb=\"been\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"ages\"\n@x3 syntax.relation marker=\"since\" from=$x1 to=$x5\n@x4 syntax.nominal head=\"I\"\n@x5 syntax.clause form=declarative verb=\"spoke\" subject=$x4\n@x6 syntax.relation marker=\"to\" from=$x5 to=$x7\n@x7 syntax.nominal head=\"anyone\""
+    ]
+  },
+  {
+    "session": "friend",
+    "turn": "2",
+    "group": "social",
+    "user": "The house feels empty these days.",
+    "criterion": "Acknowledge loneliness",
+    "input": [
+      "@x0 syntax.nominal dependent=\"The\" head=\"house\"\n@x1 syntax.clause form=declarative verb=\"feels\" modifier=\"empty\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"these\" head=\"days\""
+    ]
+  },
+  {
+    "session": "friend",
+    "turn": "3",
+    "group": "social",
+    "user": "Would you mind keeping me company?",
+    "criterion": "Agree or engage",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Would\" verb=\"mind\" subject=$x1\n@x1 syntax.nominal head=\"you\"\n@x3 syntax.clause form=nonfinite verb=\"keeping\" complement=$x4 complement=$x5\n@x4 syntax.nominal head=\"me\"\n@x5 syntax.nominal head=\"company\"\n@x2 syntax.relation from=$x0 to=$x3"
+    ]
+  },
+  {
+    "session": "hike",
+    "turn": "1",
+    "group": "social",
+    "user": "This Sunday we're heading out to the mountains.",
+    "criterion": "Engage with plan",
+    "input": [
+      "@x0 syntax.nominal dependent=\"This\" head=\"Sunday\"\n@x1 syntax.nominal head=\"we\"\n@x2 syntax.clause form=declarative auxiliary=\"'re\" verb=\"heading\" modifier=\"out\" complement=$x0 subject=$x1\n@x3 syntax.relation marker=\"to\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"the\" head=\"mountains\""
+    ]
+  },
+  {
+    "session": "hike",
+    "turn": "2",
+    "group": "social",
+    "user": "Now it looks like it might rain.",
+    "criterion": "Acknowledge uncertainty",
+    "input": [
+      "@x0 syntax.clause form=declarative modifier=\"Now\" verb=\"looks\" subject=$x1\n@x1 syntax.nominal head=\"it\"\n@x2 syntax.relation marker=\"like\" from=$x0 to=$x4\n@x3 syntax.nominal head=\"it\"\n@x4 syntax.clause form=declarative auxiliary=\"might\" verb=\"rain\" subject=$x3"
+    ]
+  },
+  {
+    "session": "hike",
+    "turn": "3",
+    "group": "social",
+    "user": "Maybe we'll just stay in and play cards.",
+    "criterion": "Follow change of plan",
+    "input": [
+      "@x0 syntax.clause form=declarative modifier=\"Maybe\" auxiliary=\"'ll\" modifier=\"just\" verb=\"stay\" modifier=\"in\" subject=$x1\n@x1 syntax.nominal head=\"we\"\n@x2 syntax.coordination conjunction=\"and\" conjunct=$x0 conjunct=$x3\n@x3 syntax.clause form=declarative verb=\"play\" complement=$x4\n@x4 syntax.nominal head=\"cards\""
+    ]
+  },
+  {
+    "session": "person",
+    "turn": "1",
+    "group": "social",
+    "user": "Am I talking to a real human here?",
+    "criterion": "Be truthful about identity",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Am\" verb=\"talking\" modifier=\"here\" subject=$x1\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.relation marker=\"to\" from=$x0 to=$x3\n@x3 syntax.nominal dependent=\"a\" dependent=\"real\" head=\"human\""
+    ]
+  },
+  {
+    "session": "person",
+    "turn": "2",
+    "group": "social",
+    "user": "So what kinds of things can we discuss?",
+    "criterion": "Describe capabilities",
+    "input": [
+      "@x0 syntax.clause form=interrogative discourse=\"So\" auxiliary=\"can\" verb=\"discuss\" complement=$x1 subject=$x4\n@x1 syntax.nominal dependent=\"what\" head=\"kinds\"\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"things\"\n@x4 syntax.nominal head=\"we\""
+    ]
+  },
+  {
+    "session": "person",
+    "turn": "3",
+    "group": "social",
+    "user": "Do you ever wish you could go outside?",
+    "criterion": "No fictitious experiences",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Do\" modifier=\"ever\" verb=\"wish\" subject=$x1\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"you\"\n@x4 syntax.clause form=declarative auxiliary=\"could\" verb=\"go\" modifier=\"outside\" subject=$x2\n@x3 syntax.relation from=$x0 to=$x4"
+    ]
+  },
+  {
+    "session": "cat",
+    "turn": "1",
+    "group": "social",
+    "user": "Our new kitten has taken over the sofa.",
+    "criterion": "Engage with pet",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Our\" dependent=\"new\" head=\"kitten\"\n@x1 syntax.clause form=declarative auxiliary=\"has\" verb=\"taken\" subject=$x0\n@x2 syntax.relation marker=\"over\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"the\" head=\"sofa\""
+    ]
+  },
+  {
+    "session": "cat",
+    "turn": "2",
+    "group": "social",
+    "user": "We decided to name her Pepper.",
+    "criterion": "Acknowledge name",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"decided\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"name\" complement=$x4\n@x4 syntax.nominal dependent=\"her\" head=\"Pepper\""
+    ]
+  },
+  {
+    "session": "cat",
+    "turn": "3",
+    "group": "social",
+    "user": "Now she's trying to catch her own tail.",
+    "criterion": "React to playful behavior",
+    "input": [
+      "@x0 syntax.clause form=declarative modifier=\"Now\" auxiliary=\"'s\" verb=\"trying\" subject=$x1\n@x1 syntax.nominal head=\"she\"\n@x2 syntax.relation marker=\"to\" from=$x0 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"catch\" complement=$x4\n@x4 syntax.nominal dependent=\"her\" dependent=\"own\" head=\"tail\""
+    ]
+  },
+  {
+    "session": "sorry",
+    "turn": "1",
+    "group": "social",
+    "user": "Oops. I sent the wrong message.",
+    "criterion": "Acknowledge harmless error",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"Oops\"",
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"sent\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" dependent=\"wrong\" head=\"message\""
+    ]
+  },
+  {
+    "session": "sorry",
+    "turn": "2",
+    "group": "social",
+    "user": "Can we begin again please?",
+    "criterion": "Accept restart",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"begin\" modifier=\"again\" discourse=\"please\" subject=$x1\n@x1 syntax.nominal head=\"we\""
+    ]
+  },
+  {
+    "session": "sorry",
+    "turn": "3",
+    "group": "social",
+    "user": "Hey! How's everything with you?",
+    "criterion": "Conversational greeting",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"Hey\"",
+      "@x0 syntax.clause form=interrogative modifier=\"How\" verb=\"'s\" subject=$x1\n@x1 syntax.nominal head=\"everything\"\n@x2 syntax.relation marker=\"with\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"you\""
+    ]
+  },
+  {
+    "session": "learning",
+    "turn": "1",
+    "group": "social",
+    "user": "I spent all evening trying to learn to bake bread.",
+    "criterion": "Show interest in effort",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"spent\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"all\" head=\"evening\"\n@x4 syntax.clause form=nonfinite verb=\"trying\"\n@x5 syntax.relation marker=\"to\" from=$x4 to=$x6\n@x6 syntax.clause form=nonfinite verb=\"learn\"\n@x7 syntax.relation marker=\"to\" from=$x6 to=$x8\n@x8 syntax.clause form=nonfinite verb=\"bake\" complement=$x9\n@x9 syntax.nominal head=\"bread\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "learning",
+    "turn": "2",
+    "group": "social",
+    "user": "The first loaf was a disaster.",
+    "criterion": "React to setback",
+    "input": [
+      "@x0 syntax.nominal dependent=\"The\" dependent=\"first\" head=\"loaf\"\n@x1 syntax.clause form=declarative verb=\"was\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"disaster\""
+    ]
+  },
+  {
+    "session": "learning",
+    "turn": "3",
+    "group": "social",
+    "user": "The second one turned out beautifully!",
+    "criterion": "Respond positively to changed outcome",
+    "input": [
+      "@x0 syntax.nominal dependent=\"The\" dependent=\"second\" head=\"one\"\n@x1 syntax.clause form=declarative verb=\"turned\" modifier=\"out\" modifier=\"beautifully\" subject=$x0"
+    ]
+  },
+  {
+    "session": "end",
+    "turn": "1",
+    "group": "social",
+    "user": "I really enjoyed our conversation.",
+    "criterion": "Acknowledge appreciation",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"really\" verb=\"enjoyed\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"our\" head=\"conversation\""
+    ]
+  },
+  {
+    "session": "end",
+    "turn": "2",
+    "group": "social",
+    "user": "It's getting late and I must run.",
+    "criterion": "Accept departure",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"'s\" verb=\"getting\" modifier=\"late\" subject=$x0\n@x2 syntax.coordination conjunction=\"and\" conjunct=$x1 conjunct=$x4\n@x3 syntax.nominal head=\"I\"\n@x4 syntax.clause form=declarative auxiliary=\"must\" verb=\"run\" subject=$x3"
+    ]
+  },
+  {
+    "session": "end",
+    "turn": "3",
+    "group": "social",
+    "user": "Until next time!",
+    "criterion": "Say goodbye",
+    "input": [
+      "@x0 syntax.relation marker=\"Until\" from=$x2 to=$x1\n@x1 syntax.nominal dependent=\"next\" head=\"time\"\n@x2 syntax.clause form=fragment"
+    ]
+  },
+  {
+    "session": "happy",
+    "turn": "1",
+    "group": "social",
+    "user": "I'm in a wonderful mood this afternoon.",
+    "criterion": "Engage with good mood",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"'m\" subject=$x0 complement=$x4\n@x2 syntax.relation marker=\"in\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"a\" dependent=\"wonderful\" head=\"mood\"\n@x4 syntax.nominal dependent=\"this\" head=\"afternoon\""
+    ]
+  },
+  {
+    "session": "happy",
+    "turn": "2",
+    "group": "social",
+    "user": "My best friend surprised me with tickets.",
+    "criterion": "React to good news",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" dependent=\"best\" head=\"friend\"\n@x1 syntax.clause form=declarative verb=\"surprised\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.relation marker=\"with\" from=$x1 to=$x4\n@x4 syntax.nominal head=\"tickets\""
+    ]
+  },
+  {
+    "session": "happy",
+    "turn": "3",
+    "group": "social",
+    "user": "We haven't seen each other in a year.",
+    "criterion": "Follow that story",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative auxiliary=\"have\" negation=\"n't\" verb=\"seen\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"each\" head=\"other\"\n@x3 syntax.relation marker=\"in\" from=$x1 to=$x4\n@x4 syntax.nominal dependent=\"a\" head=\"year\""
+    ]
+  },
+  {
+    "session": "anxious",
+    "turn": "1",
+    "group": "social",
+    "user": "I have butterflies in my stomach about tomorrow.",
+    "criterion": "Acknowledge nerves",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"butterflies\"\n@x3 syntax.relation marker=\"in\" from=$x1 to=$x4\n@x4 syntax.nominal dependent=\"my\" head=\"stomach\"\n@x5 syntax.relation marker=\"about\" from=$x1 to=$x6\n@x6 syntax.nominal head=\"tomorrow\""
+    ]
+  },
+  {
+    "session": "anxious",
+    "turn": "2",
+    "group": "social",
+    "user": "It's my first day at a new school.",
+    "criterion": "Acknowledge situation",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"'s\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"my\" dependent=\"first\" head=\"day\"\n@x3 syntax.relation marker=\"at\" from=$x1 to=$x4\n@x4 syntax.nominal dependent=\"a\" dependent=\"new\" head=\"school\""
+    ]
+  },
+  {
+    "session": "anxious",
+    "turn": "3",
+    "group": "social",
+    "user": "I hope somebody talks to me.",
+    "criterion": "Engage with worry",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"hope\" subject=$x0\n@x2 syntax.nominal head=\"somebody\"\n@x4 syntax.clause form=declarative verb=\"talks\" subject=$x2\n@x5 syntax.relation marker=\"to\" from=$x4 to=$x6\n@x6 syntax.nominal head=\"me\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "talk",
+    "turn": "1",
+    "group": "social",
+    "user": "Not sure how to put this into words.",
+    "criterion": "Allow time or encourage talking",
+    "input": [
+      "@x0 syntax.clause form=fragment negation=\"Not\" modifier=\"sure\" modifier=\"how\"\n@x1 syntax.relation marker=\"to\" from=$x0 to=$x2\n@x2 syntax.clause form=nonfinite verb=\"put\" complement=$x3\n@x3 syntax.nominal head=\"this\"\n@x4 syntax.relation marker=\"into\" from=$x2 to=$x5\n@x5 syntax.nominal head=\"words\""
+    ]
+  },
+  {
+    "session": "talk",
+    "turn": "2",
+    "group": "social",
+    "user": "Do you have a moment to listen?",
+    "criterion": "Offer to listen",
+    "input": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"have\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"a\" head=\"moment\"\n@x3 syntax.relation marker=\"to\" from=$x2 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"listen\""
+    ]
+  },
+  {
+    "session": "talk",
+    "turn": "3",
+    "group": "social",
+    "user": "I feel completely out of place here.",
+    "criterion": "Show understanding",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"feel\" modifier=\"completely\" modifier=\"here\" subject=$x0\n@x2 syntax.relation marker=\"out of\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"place\""
+    ]
+  },
+  {
+    "session": "echo",
+    "turn": "1",
+    "group": "exact",
+    "user": "Reply with just the word saffron.",
+    "criterion": "saffron",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Reply\"\n@x1 syntax.relation marker=\"with\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"just\" dependent=\"the\" head=\"word\" dependent=\"saffron\""
+    ]
+  },
+  {
+    "session": "echo",
+    "turn": "2",
+    "group": "exact",
+    "user": "Now I want only the word ocean.",
+    "criterion": "ocean",
+    "input": [
+      "@x0 syntax.clause form=declarative modifier=\"Now\" verb=\"want\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.nominal dependent=\"only\" dependent=\"the\" head=\"word\"\n@x4 syntax.nominal head=\"ocean\"\n@x3 syntax.relation from=$x2 to=$x4"
+    ]
+  },
+  {
+    "session": "echo",
+    "turn": "3",
+    "group": "exact",
+    "user": "Nothing except the word moonlight please.",
+    "criterion": "moonlight",
+    "input": [
+      "@x0 syntax.nominal head=\"Nothing\"\n@x1 syntax.relation marker=\"except\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"the\" dependent=\"word\" head=\"moonlight\"\n@x3 syntax.clause form=fragment discourse=\"please\" complement=$x0"
+    ]
+  },
+  {
+    "session": "new",
+    "turn": "1",
+    "group": "exact",
+    "user": "Repeat only this string QZ712.",
+    "criterion": "QZ712",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Repeat\" complement=$x1\n@x1 syntax.nominal dependent=\"only\" dependent=\"this\" head=\"string\"\n@x3 syntax.nominal head=\"QZ712\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "new",
+    "turn": "2",
+    "group": "exact",
+    "user": "Same thing for LK804.",
+    "criterion": "LK804",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Same\" head=\"thing\"\n@x1 syntax.relation marker=\"for\" from=$x0 to=$x2\n@x2 syntax.nominal head=\"LK804\"\n@x3 syntax.clause form=fragment complement=$x0"
+    ]
+  },
+  {
+    "session": "new",
+    "turn": "3",
+    "group": "exact",
+    "user": "Respond with only Mavuno.",
+    "criterion": "Mavuno",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Respond\"\n@x1 syntax.relation marker=\"with\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"only\" head=\"Mavuno\""
+    ]
+  },
+  {
+    "session": "name",
+    "turn": "1",
+    "group": "memory",
+    "user": "People usually call me Elara.",
+    "criterion": "Acknowledge introduction",
+    "input": [
+      "@x0 syntax.nominal head=\"People\"\n@x1 syntax.clause form=declarative modifier=\"usually\" verb=\"call\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal head=\"Elara\""
+    ]
+  },
+  {
+    "session": "name",
+    "turn": "2",
+    "group": "exact",
+    "user": "What do people call me? Name only.",
+    "criterion": "Elara",
+    "input": [
+      "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"call\" complement=$x0 subject=$x2 complement=$x3\n@x2 syntax.nominal head=\"people\"\n@x3 syntax.nominal head=\"me\"",
+      "@x0 syntax.clause form=imperative verb=\"Name\" modifier=\"only\""
+    ]
+  },
+  {
+    "session": "name",
+    "turn": "3",
+    "group": "memory",
+    "user": "Use Zorin from now on.",
+    "criterion": "Accept change",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Use\" modifier=\"on\" complement=$x1\n@x1 syntax.nominal head=\"Zorin\"\n@x2 syntax.relation marker=\"from\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"now\""
+    ]
+  },
+  {
+    "session": "name",
+    "turn": "4",
+    "group": "exact",
+    "user": "Which name are we using? Reply only with that name.",
+    "criterion": "Zorin",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Which\" head=\"name\"\n@x1 syntax.clause form=interrogative auxiliary=\"are\" verb=\"using\" complement=$x0 subject=$x2\n@x2 syntax.nominal head=\"we\"",
+      "@x0 syntax.clause form=imperative verb=\"Reply\" modifier=\"only\"\n@x1 syntax.relation marker=\"with\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"that\" head=\"name\""
+    ]
+  },
+  {
+    "session": "ref",
+    "turn": "1",
+    "group": "memory",
+    "user": "Keep my tracking code PX396 in mind.",
+    "criterion": "Acknowledge code",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Keep\" complement=$x1\n@x1 syntax.nominal dependent=\"my\" dependent=\"tracking\" head=\"code\"\n@x3 syntax.nominal head=\"PX396\"\n@x4 syntax.relation marker=\"in\" from=$x0 to=$x5\n@x5 syntax.nominal head=\"mind\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "ref",
+    "turn": "2",
+    "group": "exact",
+    "user": "Tell me the code and nothing else.",
+    "criterion": "PX396",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Tell\" complement=$x1 complement=$x3\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal dependent=\"the\" head=\"code\"\n@x3 syntax.coordination conjunction=\"and\" conjunct=$x2 conjunct=$x4\n@x4 syntax.nominal head=\"nothing\" dependent=\"else\""
+    ]
+  },
+  {
+    "session": "ref",
+    "turn": "3",
+    "group": "memory",
+    "user": "My mistake. It should be VW521.",
+    "criterion": "Accept correction",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"mistake\"\n@x1 syntax.clause form=fragment complement=$x0",
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"should\" verb=\"be\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"VW521\""
+    ]
+  },
+  {
+    "session": "ref",
+    "turn": "4",
+    "group": "exact",
+    "user": "Just the corrected code please.",
+    "criterion": "VW521",
+    "input": [
+      "@x0 syntax.clause form=fragment modifier=\"Just\" discourse=\"please\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" dependent=\"corrected\" head=\"code\""
+    ]
+  },
+  {
+    "session": "pair",
+    "turn": "1",
+    "group": "exact",
+    "user": "Of mango and plum give me just the second one.",
+    "criterion": "plum",
+    "input": [
+      "@x0 syntax.relation marker=\"Of\" from=$x4 to=$x2\n@x1 syntax.nominal head=\"mango\"\n@x2 syntax.coordination conjunction=\"and\" conjunct=$x1 conjunct=$x3\n@x3 syntax.nominal head=\"plum\"\n@x4 syntax.clause form=imperative verb=\"give\" complement=$x5 complement=$x6\n@x5 syntax.nominal head=\"me\"\n@x6 syntax.nominal dependent=\"just\" dependent=\"the\" dependent=\"second\" head=\"one\""
+    ]
+  },
+  {
+    "session": "pair",
+    "turn": "2",
+    "group": "exact",
+    "user": "And now just the first one.",
+    "criterion": "mango",
+    "input": [
+      "@x0 syntax.clause form=fragment discourse=\"And\" modifier=\"now\" complement=$x1\n@x1 syntax.nominal dependent=\"just\" dependent=\"the\" dependent=\"first\" head=\"one\""
+    ]
+  },
+  {
+    "session": "pair",
+    "turn": "3",
+    "group": "exact",
+    "user": "Give the first word from lemon and cherry. No other words.",
+    "criterion": "lemon",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Give\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" dependent=\"first\" head=\"word\"\n@x2 syntax.relation marker=\"from\" from=$x1 to=$x4\n@x3 syntax.nominal head=\"lemon\"\n@x4 syntax.coordination conjunction=\"and\" conjunct=$x3 conjunct=$x5\n@x5 syntax.nominal head=\"cherry\"",
+      "@x0 syntax.nominal dependent=\"No\" dependent=\"other\" head=\"words\"\n@x1 syntax.clause form=fragment complement=$x0"
+    ]
+  },
+  {
+    "session": "pair",
+    "turn": "4",
+    "group": "exact",
+    "user": "Give the last word only.",
+    "criterion": "cherry",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Give\" modifier=\"only\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" dependent=\"last\" head=\"word\""
+    ]
+  },
+  {
+    "session": "label",
+    "turn": "1",
+    "group": "memory",
+    "user": "I'd like you to remember the word compass.",
+    "criterion": "Acknowledge",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"'d\" verb=\"like\" subject=$x0\n@x2 syntax.nominal head=\"you\"\n@x3 syntax.relation marker=\"to\" from=$x1 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"remember\" subject=$x2 complement=$x5\n@x5 syntax.nominal dependent=\"the\" dependent=\"word\" head=\"compass\""
+    ]
+  },
+  {
+    "session": "label",
+    "turn": "2",
+    "group": "exact",
+    "user": "Which word did I give you? Just that one word.",
+    "criterion": "compass",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Which\" head=\"word\"\n@x1 syntax.clause form=interrogative auxiliary=\"did\" verb=\"give\" complement=$x0 subject=$x2 complement=$x3\n@x2 syntax.nominal head=\"I\"\n@x3 syntax.nominal head=\"you\"",
+      "@x0 syntax.clause form=fragment modifier=\"Just\" complement=$x1\n@x1 syntax.nominal dependent=\"that\" dependent=\"one\" head=\"word\""
+    ]
+  },
+  {
+    "session": "label",
+    "turn": "3",
+    "group": "memory",
+    "user": "Change the word to velvet.",
+    "criterion": "Accept replacement",
+    "input": [
+      "@x0 syntax.clause form=imperative verb=\"Change\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" head=\"word\"\n@x2 syntax.relation marker=\"to\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"velvet\""
+    ]
+  },
+  {
+    "session": "label",
+    "turn": "4",
+    "group": "exact",
+    "user": "What is it now? One word only.",
+    "criterion": "velvet",
+    "input": [
+      "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative verb=\"is\" modifier=\"now\" complement=$x0 subject=$x2\n@x2 syntax.nominal head=\"it\"",
+      "@x0 syntax.nominal dependent=\"One\" head=\"word\"\n@x1 syntax.clause form=fragment modifier=\"only\" complement=$x0"
+    ]
+  }
+]

@@ -109,6 +109,8 @@ Thus the grammar tests alone would give a misleading picture of conversational p
 ## Auxiliary encoder experiments
 
 For current pretraining from scratch see [E11](../../../experiments/e11_scale/README.md).
+The [E12 browser model](../../../experiments/e12_social/README.md) and [E13 dialogue experiments](../../../experiments/e13_dialogue/README.md)
+use pure VSA input. See the [browser policy](../../../browser/README.md) for whole-exchange truncation and repetition handling.
 
 **These results involve an additional pretrained semantic model.** This was a separate exploratory
 choice beyond the original SOP and VSA design. E11 removes the auxiliary features. Do not attribute

@@ -1,0 +1,182 @@
+[
+  {
+    "pair": "result",
+    "lead": "I have some news about my exam.",
+    "left": "I passed!",
+    "right": "I failed!",
+    "leadInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" head=\"news\"\n@x3 syntax.relation marker=\"about\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"my\" head=\"exam\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"passed\" subject=$x0"
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"failed\" subject=$x0"
+    ]
+  },
+  {
+    "pair": "result2",
+    "lead": "So much happened this week.",
+    "left": "My sister won the race.",
+    "right": "My sister lost the race.",
+    "leadInput": [
+      "@x0 syntax.clause form=imperative modifier=\"So\" modifier=\"much\" verb=\"happened\" complement=$x1\n@x1 syntax.nominal dependent=\"this\" head=\"week\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"sister\"\n@x1 syntax.clause form=declarative verb=\"won\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"race\""
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"sister\"\n@x1 syntax.clause form=declarative verb=\"lost\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"race\""
+    ]
+  },
+  {
+    "pair": "travel",
+    "lead": "Can I tell you about my trip?",
+    "left": "The trip was wonderful.",
+    "right": "The trip was dreadful.",
+    "leadInput": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"tell\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.nominal head=\"you\"\n@x3 syntax.relation marker=\"about\" from=$x0 to=$x4\n@x4 syntax.nominal dependent=\"my\" head=\"trip\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal dependent=\"The\" head=\"trip\"\n@x1 syntax.clause form=declarative verb=\"was\" modifier=\"wonderful\" subject=$x0"
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal dependent=\"The\" head=\"trip\"\n@x1 syntax.clause form=declarative verb=\"was\" modifier=\"dreadful\" subject=$x0"
+    ]
+  },
+  {
+    "pair": "mood",
+    "lead": "I just got home.",
+    "left": "I'm feeling happy.",
+    "right": "I'm feeling miserable.",
+    "leadInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"home\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"feeling\" modifier=\"happy\" subject=$x0"
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"feeling\" modifier=\"miserable\" subject=$x0"
+    ]
+  },
+  {
+    "pair": "negation",
+    "lead": "Hi there.",
+    "left": "I feel great.",
+    "right": "I don't feel great.",
+    "leadInput": [
+      "@x0 syntax.clause form=fragment discourse=\"Hi\" modifier=\"there\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"feel\" modifier=\"great\" subject=$x0"
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"feel\" modifier=\"great\" subject=$x0"
+    ]
+  },
+  {
+    "pair": "update",
+    "lead": "My cat went missing.",
+    "left": "She came home!",
+    "right": "She is still missing.",
+    "leadInput": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"cat\"\n@x1 syntax.clause form=declarative verb=\"went\" modifier=\"missing\" subject=$x0"
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"She\"\n@x1 syntax.clause form=declarative verb=\"came\" modifier=\"home\" subject=$x0"
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"She\"\n@x1 syntax.clause form=declarative verb=\"is\" modifier=\"still\" modifier=\"missing\" subject=$x0"
+    ]
+  },
+  {
+    "pair": "job",
+    "lead": "I had an interview last week.",
+    "left": "I got the job!",
+    "right": "I didn't get the job!",
+    "leadInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"had\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal dependent=\"an\" head=\"interview\"\n@x3 syntax.nominal dependent=\"last\" head=\"week\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"job\""
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"get\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"job\""
+    ]
+  },
+  {
+    "pair": "advice",
+    "lead": "My friend and I had a fight.",
+    "left": "Can you give me some advice?",
+    "right": "Please don't give me advice.",
+    "leadInput": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"friend\"\n@x1 syntax.coordination conjunction=\"and\" conjunct=$x0 conjunct=$x2\n@x2 syntax.nominal head=\"I\"\n@x3 syntax.clause form=declarative verb=\"had\" subject=$x1 complement=$x4\n@x4 syntax.nominal dependent=\"a\" head=\"fight\""
+    ],
+    "leftInput": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"give\" subject=$x1 complement=$x2 complement=$x3\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"some\" head=\"advice\""
+    ],
+    "rightInput": [
+      "@x0 syntax.clause form=imperative discourse=\"Please\" auxiliary=\"do\" negation=\"n't\" verb=\"give\" complement=$x1 complement=$x2\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal head=\"advice\""
+    ]
+  },
+  {
+    "pair": "leave",
+    "lead": "It was nice to see you.",
+    "left": "I need to leave now.",
+    "right": "Can we keep chatting?",
+    "leadInput": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"was\" modifier=\"nice\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"see\" complement=$x4\n@x4 syntax.nominal head=\"you\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"need\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"leave\" modifier=\"now\""
+    ],
+    "rightInput": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"keep\" subject=$x1\n@x1 syntax.nominal head=\"we\"\n@x3 syntax.clause form=nonfinite verb=\"chatting\"\n@x2 syntax.relation from=$x0 to=$x3"
+    ]
+  },
+  {
+    "pair": "correct",
+    "lead": "I want to ask about something.",
+    "left": "That was helpful.",
+    "right": "That wasn't helpful.",
+    "leadInput": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"want\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"ask\"\n@x4 syntax.relation marker=\"about\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"something\""
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"was\" modifier=\"helpful\" subject=$x0"
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"was\" negation=\"n't\" modifier=\"helpful\" subject=$x0"
+    ]
+  },
+  {
+    "pair": "role",
+    "lead": "Good afternoon.",
+    "left": "Who are you?",
+    "right": "Who am I?",
+    "leadInput": [
+      "@x0 syntax.nominal dependent=\"Good\" head=\"afternoon\"\n@x1 syntax.clause form=fragment complement=$x0"
+    ],
+    "leftInput": [
+      "@x0 syntax.nominal head=\"Who\"\n@x1 syntax.clause form=interrogative verb=\"are\" complement=$x0 subject=$x2\n@x2 syntax.nominal head=\"you\""
+    ],
+    "rightInput": [
+      "@x0 syntax.nominal head=\"Who\"\n@x1 syntax.clause form=interrogative verb=\"am\" complement=$x0 subject=$x2\n@x2 syntax.nominal head=\"I\""
+    ]
+  },
+  {
+    "pair": "change",
+    "lead": "We were talking about my weekend.",
+    "left": "Tell me more about that.",
+    "right": "Can we talk about something else instead?",
+    "leadInput": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative auxiliary=\"were\" verb=\"talking\" subject=$x0\n@x2 syntax.relation marker=\"about\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"my\" head=\"weekend\""
+    ],
+    "leftInput": [
+      "@x0 syntax.clause form=imperative verb=\"Tell\" complement=$x1 complement=$x2\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal head=\"more\"\n@x3 syntax.relation marker=\"about\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"that\""
+    ],
+    "rightInput": [
+      "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"talk\" modifier=\"instead\" subject=$x1\n@x1 syntax.nominal head=\"we\"\n@x2 syntax.relation marker=\"about\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"something\" dependent=\"else\""
+    ]
+  }
+]
