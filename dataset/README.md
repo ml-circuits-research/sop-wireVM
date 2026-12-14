@@ -86,3 +86,11 @@ variations of conversational prompts and responses, including two-turn exchanges
 The [audit](../experiments/e12_social/audit.json) checks all saved readings and the absence of
 exact prompt overlap with the development panel under the documented normalization. The split
 does not hold out whole template families. See [limitations](../experiments/e12_social/README.md).
+
+### E13 dialogue continuity
+
+[Value transfer](../spark/dialogue-values.py) and [longer conversations](../spark/dialogue-continuity.py)
+are English practice modules written for training. Their targets are deliberately concentrated.
+Use the [response counts](../experiments/e13_dialogue/diversity.json) alongside wire totals.
+The [experiment](../experiments/e13_dialogue/README.md) also reuses short prefixes from previously
+annotated SODA training shards. This is additional exposure to existing material.
