@@ -529,7 +529,17 @@ named under each item.
 | --- | --- |
 | [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
 
-## UR-53 The answers go into the documentation; commit and push
+## UR-53 Where a word gets its meaning; keeping fluency when fine-tuning on tools
+
+> "Rename that CLAUDE.md and call it START-GUIDE.md, so that I know how to start the session. I want to analyse this: a random vector says nothing about meaning (cat is no nearer to dog than to tax); it can be solved by binding the word to its kinds, taken from the knowledge base. I did not understand whether this is a real problem, why it does not learn from use when it is trained, what exactly you want to do. If on these general-talk models I do fine-tuning on tool use, do I not risk that it loses its fluency in talking? Can I do something?"
+
+*Follow-up, 2026-12-14.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+
+## UR-54 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 
