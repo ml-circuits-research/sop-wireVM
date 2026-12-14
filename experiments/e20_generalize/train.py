@@ -55,8 +55,8 @@ def train(net,codec,opt,rows,rng,stats):
         stats['total_loss']+=loss.item()
     print(stats['steps'],stats['items'],stats['wires_out'],round(stats['total_loss']/stats['steps'],4),round(time.monotonic()-start,1),flush=True)
 
-def save(net,tag,cfg,steps,stats):
-    folder=models/'e20'/tag
+def save(net,tag,cfg,steps,stats,*,experiment='e20',dest=root):
+    folder=models/experiment/tag
     folder.mkdir(parents=True,exist_ok=True)
     archive.pack(folder/'assistant.zip',net,int8=True,**dict(cfg,steps=cfg['steps']+steps))
     shutil.copy(source/'decodeNL.zip',folder/'decodeNL.zip')
@@ -64,7 +64,7 @@ def save(net,tag,cfg,steps,stats):
     result=json.loads(subprocess.check_output([sys.executable,'browser/export.py',folder/'chat.zip',folder/'browser.zip']))
     report=dict(initial=point_cache.checksum(source/'assistant.zip'),seed=37,stage=tag,stage_volume=dict(stats),
                 new_steps=steps,portable=result,elapsed=round(time.monotonic()-start,2))
-    out=root/tag
+    out=dest/tag
     out.mkdir(exist_ok=True)
     (out/'train.json').write_text(json.dumps(report,indent=2)+'\n')
     print('saved',tag,flush=True)

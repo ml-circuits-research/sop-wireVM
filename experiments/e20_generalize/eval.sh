@@ -1,10 +1,10 @@
 #!/bin/bash
 set -euo pipefail
-N=experiments/e20_generalize
+N=${EXPERIMENT:-experiments/e20_generalize}
 D=${WIREVM_DATA:-../external-data/wirevm}
 I=experiments/e16_transfer
 for tag in "$@";do
-  model="$D/models/e20/$tag/browser.zip"
+  model="$D/models/${MODEL_GROUP:-e20}/$tag/browser.zip"
   dir="$N/$tag"
   for ((s=0;s<1800;s+=5));do
     [[ -s "$dir/train.json" ]] && break
