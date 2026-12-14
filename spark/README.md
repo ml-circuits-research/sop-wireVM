@@ -22,9 +22,29 @@ export SOP_NLU_SYNTAX_MODEL=en_core_web_lg WIREVM_READER=spacy-direct
 
 ## Current default
 
-`spark/run.sh base` trains the ordered model on the committed CSVs. `spark/run.sh eval` runs the
-four-choice comparison, free dialogue and whole-point recovery. `spark/run.sh all` also downloads
+`spark/run.sh base` trains field models on the committed CSVs. `spark/run.sh eval` runs the
+four-choice comparison, free dialogue, composition tests and isolated ZIP checks. `spark/run.sh all` also downloads
 the pinned raw data and rebuilds the CSVs first. Use the commands below for separate comparisons.
+
+The default `fields` run builds from the three spacy-v1 datasets, with D = 2,048 per wire or
+4,096 per circuit. Both use width 512. It packages literal atoms and reconstructs held-out wires
+from slots. The training membership flags in the external model folder are evaluation inputs only.
+Run individual stages from the repository root with the environment above.
+
+```sh
+export RUN=fields
+spark/train-chat.sh all
+spark/train-chat.sh free
+spark/train-chat.sh recovery
+spark/check-composition.sh
+python3 experiments/e9_text/interference.py --models ../external-data/wirevm/models/fields > experiments/e9_text/fields/interference.json
+unset RUN
+```
+
+`recovery` writes membership, composition, single-pass and repeated-key reports. The package check
+loads each distribution in a separate folder, generates replies, then measures their novelty.
+Results are in [fields](../experiments/e9_text/fields). For the original run decodeNL was reused
+from the same SODA training run. The commands above train it from the same inputs and seed.
 
 ## Reproduce the offset baseline
 
@@ -104,8 +124,8 @@ The wireVSS bundle also serves searchVSS. Unpack a bundle in an empty folder and
 as `--models` to `free.py`. The reader environment above is still needed.
 
 ```sh
-M=../external-data/wirevm/models/ordered
+M=../external-data/wirevm/models/fields
 for mode in wireVSS circuitVSS; do
-  python3 spark/package-chat.py --models "$M" --strategy "$mode" --out "$M/chat-$mode.zip" > "experiments/e9_text/ordered/package-$mode.json"
+  python3 spark/package-chat.py --models "$M" --strategy "$mode" --out "$M/chat-$mode.zip" > "experiments/e9_text/fields/package-$mode.json"
 done
 ```

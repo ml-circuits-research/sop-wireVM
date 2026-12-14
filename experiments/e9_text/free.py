@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 import subprocess
 
-from wirevm import decode_nl, reading, textdata, vss
+from wirevm import decode_nl, literals, reading, textdata, vss
+from wirevm.fields import Fields
+from wirevm.compose import Compose
 from wirevm.decode_vsa import DecodeVSA, same
 
 PROBES = [
@@ -22,14 +24,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--models', required=True, type=Path)
     ap.add_argument('--strategy', choices=['wireVSS','circuitVSS','searchVSS'], default='wireVSS')
+    ap.add_argument('--keep-sop', action='store_true', help='retain generated circuits for novelty scoring')
     ap.add_argument('--ask', action='append', help='repeat for subsequent turns')
     a = ap.parse_args()
     mode = 'wireVSS' if a.strategy == 'searchVSS' else a.strategy
     enc, net = vss.load(a.models / (mode+'.zip'))
     decoder = decode_nl.load(a.models / 'decodeNL.zip')
-    dictionary = a.models / 'dictionary.zip'
-    decode = DecodeVSA(enc, net, 'soda-spacy-v1', dictionary if dictionary.exists() else None,
-                       reading.store().cache_key)
+    if isinstance(enc, Fields):
+        decode = Compose(enc, net, literals.load(a.models / 'literals.zip'))
+        inventory = dict(literal_atoms=len(decode.values))
+    else:
+        dictionary = a.models / 'dictionary.zip'
+        decode = DecodeVSA(enc, net, 'soda-spacy-v1', dictionary if dictionary.exists() else None,
+                           reading.store().cache_key)
+        inventory = dict(dictionary=len(decode.entries)-int(mode=='wireVSS'))
     conversations = [a.ask] if a.ask else PROBES
     prompts = [s for conversation in conversations for q in conversation for s in textdata.sentences(q)]
     parsed = dict(zip(prompts, reading.read(prompts)))
@@ -38,10 +46,14 @@ def main():
     rows = []
     for session, conversation in enumerate(conversations):
         history = []
+        available = set()
         for question in conversation:
             texts = textdata.sentences(question)
             history.extend(enc.turn(dict(role='speaker1', texts=texts, circuits=[parsed[t] for t in texts])))
             history.append(enc.atom('role:speaker2'))
+            if isinstance(decode, Compose):
+                available.update(v for t in texts for v in literals.literals(parsed[t]))
+                decode.context(available)
             if a.strategy == 'searchVSS':
                 variants = [c for c in decode.propose(history, 8) if c]
                 back = reading.read([decoder.decode(c)[0] for c in variants])
@@ -71,9 +83,9 @@ for (const {text, sop} of JSON.parse(readFileSync(0, 'utf8'))) {
         row['valid'] = json.loads(flag)
         row['same'] = same(c, row['sop'])
         totals.update(dict(valid=int(row['valid']), same=int(row['same']), stopped=int(bool(row['sop']))))
-        if not a.ask:
+        if not a.ask and not a.keep_sop:
             row.pop('sop')
-    print(json.dumps(dict(strategy=a.strategy, dictionary=len(decode.entries)-int(mode=='wireVSS'), turns=len(rows), distinct=len({r['text'] for r in rows}),
+    print(json.dumps(dict(strategy=a.strategy, **inventory, turns=len(rows), distinct=len({r['text'] for r in rows}),
                           **totals, examples=rows), indent=2))
 
 

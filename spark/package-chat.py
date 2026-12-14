@@ -11,14 +11,15 @@ ap.add_argument('--strategy', choices=['wireVSS', 'searchVSS', 'circuitVSS'], re
 ap.add_argument('--out', type=Path, required=True)
 args = ap.parse_args()
 mode = 'wireVSS' if args.strategy == 'searchVSS' else args.strategy
-names = [mode + '.zip', 'decodeNL.zip', 'dictionary.zip']
-files = [args.models / name for name in names]
-if args.out.resolve() in [file.resolve() for file in files]:
-    ap.error('choose an output distinct from each component')
-with ZipFile(files[0]) as z:
+with ZipFile(args.models / (mode + '.zip')) as z:
     config = json.loads(z.read('config.json'))
     if config['mode'] != mode:
         ap.error('wrong predictor')
+inventory = 'literals.zip' if config['architecture'] == 'vss-fields-v1' else 'dictionary.zip'
+names = [mode + '.zip', 'decodeNL.zip', inventory]
+files = [args.models / name for name in names]
+if args.out.resolve() in [file.resolve() for file in files]:
+    ap.error('choose an output distinct from each component')
 checks = []
 args.out.parent.mkdir(exist_ok=True, parents=True)
 with ZipFile(args.out, 'w') as package:

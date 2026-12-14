@@ -319,7 +319,10 @@ All the processing code is in tools (`wirevm/tools/`): TWires that the model cal
 
 Formalize through soplang-nlu. Train wireVSS and circuitVSS from sequences of points. Compare searchVSS
 using the same wire predictor with several candidate paths. Recover circuits, realize them through decodeNL
-and test subsequent turns. Distinguish representation loss, dictionary coverage, model errors and fluency.
+and test subsequent turns. Decode novel wires and circuits from fields, including ordered repeated keys and typed references.
+The decoder can access schema declarations, literal atoms and the current session. Keep whole-wire
+and whole-circuit retrieval only as historical controls. Distinguish representation loss, literal
+coverage, model errors and fluency.
 
 | | |
 | --- | --- |

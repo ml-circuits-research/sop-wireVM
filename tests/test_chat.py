@@ -194,3 +194,51 @@ class Chat(unittest.TestCase):
             self.assertEqual(list(lexicon.unpack(path, 'release')), [corpus.multiline(sop)])
             with self.assertRaises(ValueError):
                 list(lexicon.unpack(path, 'other'))
+
+@unittest.skipUnless(torch, 'needs PyTorch')
+class FieldDecoding(unittest.TestCase):
+    @staticmethod
+    def schema():
+        def slot(kind, targets=(), options=()):
+            return dict(kinds=[kind], targets=list(targets), options=list(options),
+                        required=True, many=True)
+        return dict(types=dict(a=dict(slots=dict(link=slot('ref', ['b']), x=slot('string'))),
+                               b=dict(slots=dict(y=slot('atom', options=['one', 'two'])))))
+
+    def test_assemble_unseen_repeated_slots_without_wire_inventory(self):
+        from wirevm.fields import Fields
+        from wirevm.compose import Compose, materialize
+        from wirevm.decode_vsa import Prefix
+        from wirevm.sop import ATOM, REF, STR
+        correct = [('a', (('x', STR, 'New Name'), ('link', REF, 2), ('x', STR, 'X'),
+                          ('link', REF, 1), ('x', STR, 'X'), ('link', REF, 2))),
+                   ('b', (('y', ATOM, 'one'), ('y', ATOM, 'two'))),
+                   ('b', (('y', ATOM, 'two'),))]
+        for mode, dim in [('wireVSS', 2048), ('circuitVSS', 4096)]:
+            enc = Fields(mode, dim, self.schema())
+            decoder = Compose(enc, None, ['x', 'X', 'Name'])
+            decoder.context(['New Name'])
+            points = enc.sentence(materialize(correct))
+            if mode == 'wireVSS':
+                state = Prefix(enc)
+                for point, expected in zip(points, correct, strict=True):
+                    entry, proposal = decoder.wire(point, state)
+                    self.assertEqual(entry, expected)
+                    state.append(*entry, proposal)
+                self.assertFalse(state.pending)
+                self.assertTrue(decoder.stopped(enc.atom('end:sentence'), state))
+            else:
+                self.assertEqual(decoder.circuit(points[0]), correct)
+            decoder.context([])
+            self.assertFalse(decoder.extra)
+
+    def test_composed_model_can_generate_a_new_wire(self):
+        from wirevm.fields import Fields
+        from wirevm.compose import Compose
+        from wirevm import vss
+        enc = Fields('wireVSS', 2048, self.schema())
+        points = enc.sentence('@w0 b y=two y=one y=two') + [enc.atom('end:sentence')]
+        def predictor(seq):
+            return torch.as_tensor(points[seq.shape[1]-1], device=vss.DEVICE)[None, None, :]
+        decoder = Compose(enc, predictor, [])
+        self.assertEqual(decoder.propose([enc.atom('start')]), ['@w0 b y=two y=one y=two'])

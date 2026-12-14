@@ -70,7 +70,7 @@ class Positions(Encoder):
                 edges.append(self.role(name, key) * vectors[pos + delta])
         return self.unit(base + self.unit(sum(edges))) if edges else base
 
-    def sentence(self, sop, local_only=False):
+    def wire_points(self, sop, local_only=False):
         wires = parse(sop)
         index = {w.id: i for i, w in enumerate(wires)}
         if len(index) != len(wires):
@@ -91,6 +91,10 @@ class Positions(Encoder):
                         incoming[i+delta].append(self.atom('inverse')*self.role(w.type, key)*vectors[i])
             vectors = [self.linked(w.type, row, vectors[i], i, vectors if whole else vectors[:i], incoming[i])
                        for i, (w, row) in enumerate(zip(wires, slots))]
+        return vectors
+
+    def sentence(self, sop, local_only=False):
+        vectors = self.wire_points(sop, local_only)
         if self.mode == 'circuitVSS':
             return [self.bundle_circuit(vectors)]
         return vectors
@@ -165,7 +169,9 @@ def train(enc, data, epochs, path, seed, layers, int8=False, width=512):
             count += len(pred)
         losses.append(round(total/count, 4))
         print(enc.mode, len(losses), losses[-1], file=sys.stderr, flush=True)
-    archive.pack(path, net, int8=int8, architecture='vss-v1', schema=enc.contract.schema if enc.contract else None,
+    from .fields import Fields
+    architecture = 'vss-fields-v1' if isinstance(enc, Fields) else 'vss-v1'
+    archive.pack(path, net, int8=int8, architecture=architecture, schema=enc.contract.schema if enc.contract else None,
                  mode=enc.mode, width=width, dim=enc.dim, layers=layers,
                  ordered=enc.ordered, position_only=enc.position_only)
     return dict(loss=losses, positions=count, parameters=sum(p.numel() for p in net.parameters()))
@@ -176,6 +182,9 @@ def load(path):
     dim = config.get('dim', config['width'])
     net = Predictor(config['width'], config['layers'], dim)
     net.load_state_dict(weights)
+    if config.get('architecture') == 'vss-fields-v1':
+        from .fields import Fields
+        return Fields(config['mode'], dim, config['schema']), net.to(DEVICE).eval()
     return Positions(config['mode'], dim, config.get('schema'), config.get('ordered', False),
                      config.get('position_only', False)), net.to(DEVICE).eval()
 
@@ -239,6 +248,7 @@ def main():
     ap.add_argument('--data', required=True, help='comma-separated domains, SODA first for evaluation')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--modes', default='wireVSS,circuitVSS,text')
+    ap.add_argument('--fields', action='store_true', help='compose wires from schema roles and atomic values')
     ap.add_argument('--ordered', action='store_true', help='bind exact slot values to their positions')
     ap.add_argument('--position-only', action='store_true', help='omit the unbound sum in circuit points')
     ap.add_argument('--offset-only', action='store_true', help='reproduce the initial representation')
@@ -249,6 +259,8 @@ def main():
     ap.add_argument('--dim', type=int, help='VSA components, defaults to network width')
     ap.add_argument('--layers', type=int, default=8)
     args = ap.parse_args()
+    if args.fields and (args.ordered or args.offset_only or args.position_only):
+        ap.error('--fields defines its own bindings')
     dim = args.width if args.dim is None else args.dim
     names = args.data.split(',')
     first = complete(names[0])
@@ -257,12 +269,16 @@ def main():
     report = dict(dim=dim, width=args.width, layers=args.layers, seed=args.seed, epochs=args.epochs, data=names, device=DEVICE, int8=args.int8,
                   training_items=sum(s == 'train' for _, s, _ in data))
     schema = None if args.offset_only else reading.declared_schema()
-    report.update(ordered=args.ordered, position_only=args.position_only)
+    report.update(fields=args.fields, ordered=args.ordered, position_only=args.position_only)
     report['schema'] = schema['header'] if schema else None
     for mode in args.modes.split(','):
         started = time.monotonic()
         path = args.out / (mode + '.zip')
-        encoder = Positions(mode, dim, schema, args.ordered, args.position_only)
+        if args.fields and mode != 'text':
+            from .fields import Fields
+            encoder = Fields(mode, dim, schema)
+        else:
+            encoder = Positions(mode, dim, schema, args.ordered, args.position_only)
         fit = train(encoder, data, args.epochs, path, args.seed, args.layers, args.int8, args.width)
         fit['train_and_pack_seconds'] = round(time.monotonic()-started, 2)
         enc, net = load(path)

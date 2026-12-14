@@ -1,4 +1,4 @@
-"""Decode predicted VSA points with the training dictionary. No hand-authored syntax."""
+"""Incremental schema state and the legacy closed-set control. Field models use wirevm.compose."""
 import numpy as np
 import torch
 from torch.nn import functional as F
@@ -115,6 +115,9 @@ def generate(net, prefix, entries, vectors, max_wires=24, branch=0, enc=None):
 
 class DecodeVSA:
     def __init__(self, enc, net, name, path=None, release=None):
+        from .fields import Fields
+        if isinstance(enc, Fields):
+            raise ValueError('field models require Compose with literal atoms')
         self.enc, self.net = enc, net
         self.entries, vectors = dictionary(enc, name, path, release)
         self.vectors = F.normalize(vectors, dim=-1) * enc.dim**.5

@@ -9,6 +9,9 @@
 [Commands](../../../spark/README.md) and [result files](../../../experiments/e9_text/) for the Spark runs on 2026-12-14.
 File names below are relative to that results directory.
 
+The [field decoder](#compositional-decoding) is the current default. The earlier closed-set experiments
+below retain the original measurements for comparison.
+
 ## Review and scope
 
 * E1 through E7 refer to archived M0. The tool model in DS31 and DS32 uses a generic encoder
@@ -58,7 +61,7 @@ The larger run prepared 20,000 SODA dialogues, 2,000 assistant conversations and
 3,560,770 whitespace words and 2,558,943 wires. Roles and end markers bring wireVSS to 3,174,647
 predicted positions. circuitVSS has 972,289. The 20,000 figure counts source dialogues in one domain.
 
-## B. What a point denotes
+## B. First experiments with whole-entry lookup
 
 * **wireVSS** predicts one point per wire plus role and boundary points. **searchVSS** uses the same
   trained predictor. In free generation it branches on up to eight first wires, follows greedy paths
@@ -157,7 +160,7 @@ index, role and exact value. For a string the exact component represents the com
 literal. The coefficient is an experimental choice. Relative offsets remain invariant to ID renaming.
 At D = 512 the ordered code recovered every known wire on this sample, with all wires correct for
 584 sentences given the true points. The remaining 217 wire occurrences have no dictionary entry.
-This is the default in `spark/run.sh`. Its generation quality still requires work.
+This was the last closed-set control. Its generation quality still requires work.
 
 Across the full SODA test partition (`linked/refs.json`), the dictionary has all individual wires
 for 20,063 of 30,463 sentences and the whole circuit for 11,634. The 24-wire generation cap also
@@ -215,9 +218,9 @@ Counts out of 12 prompts per strategy, in the order **finished / valid / same on
 | linked-2048 | 12 / 3 / 0 | 12 / 12 / 12 | 0 / 0 / 0 |
 | ordered | 5 / 1 / 0 | 12 / 12 / 12 | 0 / 0 / 0 |
 
-## Distribution and next decisions
+## Earlier distribution and plan
 
-The Python release candidate uses rowwise int8 matrices and FP16 for remaining floating-point weights.
+The earlier prototype uses rowwise int8 matrices and FP16 for remaining floating-point weights.
 decodeNL uses FP16. `dictionary.zip` contains the shared symbolic entries and source attribution.
 Points are rebuilt at load time. The two `ordered/package-*.json` files record sizes and SHA-256.
 The wire/search bundle is 35,292,983 bytes and the circuit bundle 35,597,775 bytes, excluding the
@@ -239,3 +242,108 @@ outside Git. Pin a complete compact bundle at a successful milestone.
 4. Once unscripted chat is useful, prepare a JavaScript port with parity tests and replace the
    previous demo attempts. Teach tool selection and plans with session and external KB references,
    keeping dialogue replay and regression tests.
+
+## Compositional decoding
+
+[Reproduction commands](../../../spark/README.md#current-default) and [field run reports](../../../experiments/e9_text/fields/).
+The new default builds each wire from its parts. A model archive with architecture `vss-fields-v1` must
+use `Compose`. The older whole-entry decoder rejects it. The training procedure and split are unchanged,
+and the new representation requires new predictor weights.
+
+### How repeated slots work
+
+In `wirevm/fields.py`, let ⊙ mean coordinatewise multiplication and U rescale a sum to norm √D.
+For slot i, the tag is position(i) ⊙ owner type ⊙ key ⊙ declared domain. All factors are bipolar.
+The local wire point is
+
+```
+U(type + arity + Σᵢ (tagᵢ + tagᵢ ⊙ valueᵢ))
+```
+
+The position is the slot's index in the wire, including other keys in between. Two occurrences of
+the same key have different tags, even when their values are identical. The count and order survive
+the commutative sum because each value is bound before summation. The value is an exact literal,
+enum or signed relative wire address. A separate neighbor bundle has weight 0.35, with the same
+causal rule for forward references as before. The owner, domain and multiplicity constraints come
+from the actual schema. Weight and dimensions are experimental choices.
+
+`wirevm/compose.py` infers type and arity, unbinds the slot position to select each permitted key,
+then multiplies by its tag and scores permitted values. The decoder respects required keys, `many`,
+known target types and pending constraints. Each output uses fresh IDs. A circuit includes a length
+atom plus position-bound linked wire points. A second pass subtracts the estimated contributions
+of the other wires and retains the proposal with higher cosine to the original point. This directly
+addresses interference among positions. The limits are 24 wires and 32 slots per wire.
+
+No complete wire or circuit is stored in this decoder. It enumerates 58,580 exact string values from
+the eligible training items across all three domains. A value can be a multiword literal. A literal
+from a user turn can be added for the duration of that conversation. A string absent from both
+sources cannot be recovered by inverting a hash. Unit tests cover a new multiword name, interleaved
+keys, identical literals, repeated forward references and order. The free probe stores the user's
+literal atoms per session and clears them between sessions.
+
+### Recovering unseen combinations
+
+`novelty.py` scores membership after canonicalizing IDs to relative offsets. It compares the same
+768 held-out first replies as before with all complete training items in all three domains. Adding
+assistant and story data reduced the number of unseen wire occurrences from 217 to 201.
+These membership flags affect only scoring. The model receives no target length, key or type.
+
+| Exact input, see compose-*.json | Wires / 2,640 | New wires / 201 | Repeated groups / 323 | New circuits / 354 |
+| --- | ---: | ---: | ---: | ---: |
+| wireVSS, D = 2,048, decoded prefix | 2,591 | 152 | 322 | — |
+| circuitVSS, D = 4,096, first pass | 2,555 | 137 | 310 | 290 |
+| circuitVSS, second pass | 2,591 | 152 | 322 | 306 |
+
+All 49 remaining wire failures involved unavailable literals. The 322 available groups were exactly
+recovered, including all 91 reference groups. A group is one repeated key in one wire. A match requires
+the entire ordered list of typed values with duplicates. The second pass recovered 720 of 768
+circuits exactly. These are representation tests on real held-out readings. Exact next-point
+prediction remains weak. With the correct preceding wires, wireVSS recovered 315 of 2,640 reference
+wires and 27 of 323 repeated groups from predicted points, with 234 premature stop preferences
+scored separately. circuitVSS recovered 21 of 323 repeated groups and zero complete reference
+circuits. Neither predictor exactly matched any of the 201 new wire occurrences. Many continuations
+are possible. This metric alone does not establish conversational quality.
+
+`repeat-*.json` stresses repetitions beyond first replies. We selected three disjoint strata of distinct
+held-out SODA readings, up to 256 sentences with pairs, 256 with longer lists, and all 97 with at least
+one duplicate value. Three exceeded 24 wires. Of 1,073 repeated groups in the remaining 606 sentences,
+wireVSS recovered 1,069 and circuitVSS 1,067. Both recovered the count for every group and the ordered
+addresses in all 316 reference groups. Of 95 groups with identical repeated values, 94 and 93 matched
+respectively. No target strings were supplied here. The two tests can overlap and should be reported
+separately.
+
+### Prediction and distribution
+
+The one-epoch, one-seed four-choice scores are 506 (wireVSS), 459 (circuitVSS) and 498 (searchVSS)
+of 1,576. See `wireVSS.json`, `circuitVSS.json` and `search.json`. In the 12 free prompts, wireVSS
+finished 9 sentences. Eight passed native validation and zero survived the round trip. circuitVSS
+finished 12 with zero valid. searchVSS tried up to eight first-wire alternatives, changing a field
+value before continuing greedily. It accepted one answer. That reply, “Benzene.”, illustrates why
+a successful round trip is insufficient. `generated.json` checks outputs generated from the unpacked
+ZIPs against training membership. Six distinct new wires occurred in valid wireVSS outputs.
+The current prediction and search objectives still fail the free chat requirement.
+
+Each distribution includes one predictor, decodeNL, SHA-256 checksums and `literals.zip`
+(265,768 bytes). See `package-*.json`. The wire/search package takes 29,667,392 bytes, the circuit
+package 32,038,696 bytes. The reader is separate. The runtime currently expands literal atoms to a
+dense matrix. Test memory and loading time before considering a browser port. The next prediction
+experiment should measure type, number of fields, stop decisions, references and lexical choice
+separately and compare their errors against the representation tests.
+
+### Sensitivity to interference
+
+`interference.json` uses the same 323 repeated groups and the true prefix. At each dimension we
+project a seeded Gaussian vector onto the orthogonal complement of the correct wire point, normalize
+it, and mix the two to achieve the specified cosine. The decoder sees only the perturbed point and
+prefix. The maximum possible score here is 322 because one group has an unavailable literal.
+
+| Wire dimension | Cosine 1.0 | 0.9 | 0.7 | 0.5 |
+| ---: | ---: | ---: | ---: | ---: |
+| 512 | 301 | 278 | 183 | 75 |
+| 1,024 | 322 | 322 | 303 | 187 |
+| 2,048 | 322 | 322 | 322 | 297 |
+| 4,096 | 322 | 322 | 322 | 322 |
+
+This tests tolerance to unstructured noise with one draw per wire. A wrong predicted type, offset,
+slot count or value can cause structured errors even at high cosine. Only the actual predictor test
+can estimate those errors.
