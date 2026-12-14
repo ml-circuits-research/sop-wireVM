@@ -166,7 +166,7 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
       rewind()
       const reply=await generate(path)
       return {reply,rows:history.slice(end)}
-    },turns)
+    },turns,search.relevance?.bind(history,controls))
     rewind()
     history.push(...chosen.rows)
     return chosen.reply

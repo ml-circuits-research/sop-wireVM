@@ -46,3 +46,37 @@ test('Search respects the branch budget and leaves explicit copies alone',async(
   })
   assert.equal(called,1)
 })
+
+import {prompt,summarize} from '../../browser/relevance.mjs'
+function point(index) {
+  const v=new Float32Array(2432)
+  v[index]=1
+  return v
+}
+test('VSA summaries retain prior speaker roles, current message and complete sentence markers',()=>{
+  const controls=new Map(['role:user','role:assistant','end:sentence','end:turn'].map((s,i)=>[s,point(i)]))
+  const u=controls.get('role:user'),a=controls.get('role:assistant'),s=controls.get('end:sentence'),e=controls.get('end:turn')
+  const rows=[u,point(2050),s,e,a,point(2051),s,e,u,point(2049),s,e,a,point(2052),s,e,u,point(2048),s,e,a].map(point=>({point}))
+  const x=prompt(rows,controls)
+  assert.equal(x.length,3200)
+  assert.deepEqual(x.slice(0,2432),summarize(rows.slice(-4,-2)))
+  assert.equal(x[2048],1)
+  assert.equal(x[2],.5)
+  assert.ok(Math.abs(x[2432+1]-.4)<1e-6)
+  assert.ok(Math.abs(x[2432+2]-.12)<1e-6)
+  assert.ok(Math.abs(x[2816+3]-.12)<1e-6)
+  assert.ok(Math.abs(x[2816+4]-.4)<1e-6)
+  assert.throws(()=>prompt(rows.slice(0,-5),controls))
+})
+test('A separate relevance score can change ranking without changing the available paths',async()=>{
+  const generate=async path=>branch(path)===2?proposal('A',[1,0]):proposal('B',[1,0])
+  const winner=await searchVSS({diagnostics:true}).run(context,neutral,null,generate,[],rows=>rows[0].point[2048])
+  assert.equal(winner.reply.text,'A')
+  const preferred=await searchVSS({diagnostics:true}).run(context,neutral,null,async path=>{
+    const result=await generate(path)
+    result.rows[0].id=result.reply.text
+    return result
+  },[],rows=>Number(rows[0].id==='B'))
+  assert.equal(preferred.reply.text,'B')
+  assert.deepEqual(preferred.reply.search.options.map(o=>o.text),winner.reply.search.options.map(o=>o.text))
+})

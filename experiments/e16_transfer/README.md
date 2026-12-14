@@ -70,10 +70,86 @@ python "$I/lexicon.py"
 CUDA_VISIBLE_DEVICES='' python "$I/prepare.py"
 bash "$I/endpoints.sh"
 bash "$I/evaluate.sh" "$D/models/e14/polarity-100/browser.zip" "$I/polarity"
-node "$I/rescore.mjs" > "$I/polarity/ranking.json"
 ```
 
 The comparison script verifies each stored judgment against the input and answer text. A
 different candidate pool requires new ratings. For vocabulary-assisted generation pass
 `lexical` as the mode to panel.mjs. Use `single` to compare the one-path implementation
 against `greedy`. The published ZIP is independent of these experimental runs.
+
+## Transfer and conversation quality
+
+[Tracking](track.py) reuses the E11 panels of 192 test conversations per source. Its
+[learning curve](curve.json) includes mean negative log likelihood (NLL) per supervised
+decision with the reference prefix supplied. A second probe uses 512 held-out SODA
+dialogues. For two prompts from the same speaker in one dialogue, score each of two
+actual continuations under each prompt in isolation. The correct assignment wins if
+the sum of its two losses is lower than the swapped sum. Both continuations have known
+literal actions. The copy preference is disabled for this probe so each continuation
+has identical actions under the two prompts. [Paired comparisons](paired.json) count
+changes on the same dialogues. The sign tests are exploratory, with repeated looks.
+The probes do not measure whether a generated reply sounds plausible.
+
+At 25,795,125 versus 44,205,613 pretraining wires, SODA NLL fell from 0.86448 to
+0.79865, Everyday from 1.78996 to 1.71210 and assignments improved from 396 to
+419 of 512. The gain included 66 recoveries and 43 regressions. On the smaller
+checkpoint, subsequent mixed then focused adaptation gave 417 then 355 assignments.
+[Recall exercises](wave-10/focused/recall.json) improved from 66 to 91 of 100 between
+those adaptation stages. Exercise prompts share families with training.
+
+### Primary small-talk measure
+
+[Results](results.json) count plausible answers on 41 social turns with rVSS and free
+history. A natural response or a generic but credible reaction passes. Clarification
+and deflection are fine. We count abrupt topic changes, contradictory reactions, loops
+and broken text separately. Punctuation and task completion have no weight here. We
+also report the ten entirely social sessions of four turns each, omitting the isolated
+social turn inside a memory exercise from that denominator. The E12 baseline uses the
+published ZIP with the current repetition guard. These are subjective ratings by a
+single reviewer who has seen the variants. The panel is small and used for development.
+
+| Browser run | Plausible / 41 | Generic among plausible | Entire sessions / 10 |
+|---|---:|---:|---:|
+| E12 social | 18 | 11 | 1 |
+| Wave 10 focused, direct | 19 | 7 | 1 |
+| Wave 10 focused, searchVSS | 21 | 8 | 1 |
+| Same search with learned relevance | 28 | 9 | 2 |
+
+For the last row we also reviewed every generated candidate with its actual preceding
+transcript. On 39 turns there was at least one plausible option, including 11 of the
+13 misses. This is an upper bound conditional on those particular histories. Changing
+an earlier choice can change later candidates. The [rating file](plausibility-fresh.csv)
+keys judgments by the entire transcript through the candidate. The older exercise
+criteria in [judge.py](judge.py) remain separate diagnostic results.
+
+The optional [relevance model](relevance.py) uses two projections of VSA summaries,
+one for the message with recency-weighted user and assistant history and one for the
+reply. It was trained on 304,175 [aligned examples](vectors.py) with in-batch negatives.
+Its [gzip distribution](relevance.json) is 961,862 bytes. The browser adds four times
+the cosine score to the existing search score in rerank mode. [Parity](parity.json)
+checks the quantized projections on 64 combinations against Python. The fixed E14
+candidate sets still yield only 15 natural choices using this term.
+
+### Reproduce the added checks
+
+Run from the repository root after the earlier setup. The tracking and browser loops
+can run alongside training in separate shells. The relevance model needs the prepared
+batch cache. Run rescore.mjs after rerank.sh has written polarity/shadow.json.
+
+```sh
+python "$I/track.py" "$D/models" --watch
+python "$I/paired.py" > "$I/paired.json"
+bash "$I/base.sh"
+CUDA_VISIBLE_DEVICES='' python "$I/vectors.py"
+python "$I/relevance.py"
+bash "$I/rerank.sh"
+node "$I/rescore.mjs" > "$I/polarity/ranking.json"
+mkdir -p "$I/social"
+node "$I/panel.mjs" ../nlu-demo/docs/build/wire/social.zip rvss "$I" greedy "$I/social/fresh-greedy.json"
+python "$I/plausible.py" fresh full --options wave-10/focused/fresh-rerank
+python "$I/report.py" 10 > "$I/results.json"
+```
+
+Use the same command with `rate` followed by one code per displayed item to record
+additional judgments. The codes are n (natural), g (generic), t (off topic), c
+(contradiction), r (loop), b (broken). Use `report.py 10 39` for both endpoints.

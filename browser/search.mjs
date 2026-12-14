@@ -41,10 +41,11 @@ export function rank(path,result,actual,neutral,last) {
   return {score,cost,alignment,gain,reused}
 }
 
-export function searchVSS({width=4,validate,diagnostics=false,graph=null,lexical=0}={}) {
+export function searchVSS({width=4,validate,diagnostics=false,graph=null,lexical=0,relevance=null,weight=4}={}) {
   if(!Number.isInteger(width)||width<1||width>8)throw Error('Search width must be between 1 and 8')
   return {
-    async run(actual,neutral,previous,generate,turns) {
+    relevance,
+    async run(actual,neutral,previous,generate,turns,compare) {
       const tried=[],seen=new Set(),root=route()
       async function attempt(path,fork) {
         const result=await generate(path)
@@ -58,6 +59,10 @@ export function searchVSS({width=4,validate,diagnostics=false,graph=null,lexical
           const {overlap,related}=evidence(graph,turns,reply.sentences)
           Object.assign(meta,{overlap,related,base:meta.score})
           meta.score+=lexical*(.35*overlap+.6*related)
+        }
+        if(compare){
+          meta.relevance=compare(result.rows)
+          meta.score+=weight*meta.relevance
         }
         tried.push({result,meta})
       }
