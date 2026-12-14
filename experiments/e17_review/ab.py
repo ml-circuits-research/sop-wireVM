@@ -69,9 +69,9 @@ def lines(packet,start,stop):
     for i,session in enumerate(packet[start:stop],start+1):
         yield i,session
 
-def review(wave,cmd,start,stop,codes=''):
+def review(wave,cmd,start,stop,codes='',*,ratings=None):
     packet=json.loads((private/f'blind-{wave}.json').read_text())
-    path=root/f'wave-{wave}/blind.csv'
+    path=ratings or root/f'wave-{wave}/blind.csv'
     if path.exists():
         with path.open() as f:grades={r['key']:r['label'] for r in csv.DictReader(f)}
     else:grades={}
