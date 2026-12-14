@@ -288,9 +288,9 @@ Any corpus is cut into sentences and read by soplang-nlu; rows of four tasks (re
 
 | | |
 | --- | --- |
-| Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) |
+| Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser) |
 | Design | [DS33](DS/DS33-text-out.md) Text out |
-| State | Built (`datasets/text-v1`, 78,368 rows from GSM8K); TinyStories on the DGX Spark |
+| State | Built (`datasets/text-v1`, 78,368 rows from GSM8K; conversations: SODA, smol-smoltalk on the DGX Spark) |
 | Verified by | `tests/test_wireseq.py`, `wirevm/textdata.py` |
 
 ## FS-27 A model that writes syntax wires and text
@@ -299,9 +299,9 @@ A sequence model reads the input wires and writes output wires (syntax wires and
 
 | | |
 | --- | --- |
-| Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire) |
+| Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser) |
 | Design | [DS33](DS/DS33-text-out.md) Text out, [DS31](DS/DS31-vsa-points.md) VSA points |
-| State | Built; smoke-tested on the CPU (E9); to be trained on the DGX Spark |
+| State | Built, with fine-tuning from a base model; smoke-tested on the CPU (E9); to be trained on the DGX Spark |
 | Verified by | `wirevm/wirelm.py`, `spark/` |
 
 ## FS-28 The core and the tools

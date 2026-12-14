@@ -11,6 +11,9 @@ from plain text with no labelling by hand:
              TinyStories and other corpora). Training rows only.
   continue   the circuits of the sentences so far -> the circuit of the next sentence: the same skill, measured.
              Test rows only.
+  dialogue   a conversation: every turn is its role (a doc.turn wire), then the circuits of its sentences.
+             Training rows of conversation corpora (SODA, chat data).
+  reply      the turns so far -> the next turn. Test rows only.
   explain    a GSM8K question -> its worked solution, sentence by sentence: the tool calls of each sentence
              (from the calculator notes <<48/2=24>> the solution already has), then the sentence's circuit, and
              tool.halt with the answer. Text out and tool calls in one sequence.
@@ -203,6 +206,42 @@ def build_corpus(path, field, name, licence, limit=None, jobs=1):
                                      'skipped': {'a text with a sentence with no valid circuit': unread}})
 
 
+def build_dialogues(path, name, licence, limit=None, jobs=1, window=6):
+    """A corpus of conversations, one JSON object per line: {"turns": [{"role": ..., "text": ...}, ...]}
+    (spark/prepare-corpus.py writes this from SODA or chat datasets). Train rows are whole conversations
+    (task dialogue: every turn is its role, then the circuits of its sentences); test rows ask for the next
+    turn from the turns before it (task reply). Realize rows come from every sentence read."""
+    with open(path) as fh:
+        convs = [json.loads(l)['turns'] for l in fh]
+    convs = convs[:limit] if limit else convs
+    cut = [[(t['role'], sentences(re.sub(r'\s+', ' ', t['text']))) for t in turns if t['text'].strip()] for turns in convs]
+    read = _read_all(sorted({s for turns in cut for _, ss in turns for s in ss}), jobs)
+    out, counts, unread = [], {}, 0
+
+    def add(row):
+        out.append(row)
+        counts[(row['task'], row['split'])] = counts.get((row['task'], row['split']), 0) + 1
+
+    for turns in cut:
+        key = json.dumps(turns)
+        split = split_of(key)
+        circ = [{'role': role, 'circuits': [read.get(s) for s in ss], 'text': ' '.join(ss)} for role, ss in turns]
+        for role, ss in turns:
+            for s in ss:
+                if read.get(s):
+                    add({'task': 'realize', 'split': split, 'source': name, 'input': read[s], 'text': s})
+        if not all(all(t['circuits']) for t in circ) or len(circ) < 2:
+            unread += 1
+            continue
+        if split == 'train':
+            add({'task': 'dialogue', 'split': split, 'source': name, 'turns': circ})
+        else:
+            for k in range(1, len(circ)):
+                add({'task': 'reply', 'split': split, 'source': name, 'context': circ[max(0, k - window):k], 'turn': circ[k]})
+    return write(name, out, counts, {'sources': {name: {'licence': licence, 'file': os.path.basename(path), 'conversations': len(convs)}},
+                                     'skipped': {'a conversation with a sentence with no valid circuit': unread}})
+
+
 def write(name, rows, counts, meta):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name + '.jsonl.gz')
@@ -237,6 +276,7 @@ def main():
     ap.add_argument('--name', required=True)
     ap.add_argument('--gsm8k', help='the folder with train.jsonl and test.jsonl of GSM8K')
     ap.add_argument('--corpus', help='a JSON-lines file of texts')
+    ap.add_argument('--dialogues', help='a JSON-lines file of conversations: {"turns": [{"role", "text"}]}')
     ap.add_argument('--field', default='text')
     ap.add_argument('--licence', default='unknown')
     ap.add_argument('--limit', type=int)
@@ -244,10 +284,12 @@ def main():
     a = ap.parse_args()
     if a.gsm8k:
         m = build_gsm8k(a.gsm8k, a.name, a.limit, a.jobs)
+    elif a.dialogues:
+        m = build_dialogues(a.dialogues, a.name, a.licence, a.limit, a.jobs)
     elif a.corpus:
         m = build_corpus(a.corpus, a.field, a.name, a.licence, a.limit, a.jobs)
     else:
-        raise SystemExit('give --gsm8k or --corpus')
+        raise SystemExit('give --gsm8k, --corpus or --dialogues')
     print(json.dumps({k: m[k] for k in ('rows', 'counts', 'skipped')}, indent=1))
 
 

@@ -21,7 +21,7 @@ import time
 from collections import Counter
 
 from . import wireseq
-from .sop import REF, STR, Wire, parse
+from .sop import ATOM, REF, STR, Wire, parse
 
 try:
     import torch
@@ -61,6 +61,21 @@ def pair(row):
             out += wireseq.wires_to_tokens(ws, n, index)
             n += len(ws)
         return ['<doc>'], out, 0
+    if row['task'] in ('dialogue', 'reply'):
+        turns = row['turns'] if row['task'] == 'dialogue' else row['context'] + [row['turn']]
+        toks, n, cut = [], 0, 0
+        for k, turn in enumerate(turns):
+            if row['task'] == 'reply' and k == len(turns) - 1:
+                cut = len(toks)
+            ws = [Wire(f't{k}', 'doc.turn', [('role', ATOM, turn['role'])])]
+            for j, sop in enumerate(turn['circuits']):
+                ws += _wires(sop, f't{k}.{j}.')
+            toks += wireseq.wires_to_tokens(ws, n, index)
+            n += len(ws)
+        if row['task'] == 'dialogue':
+            return ['<doc>'], toks, 0
+        offset = sum(1 + sum(len(parse(c)) for c in t['circuits']) for t in turns[:-1])
+        return ['<doc>'] + toks[:cut], toks[cut:], offset
     if row['task'] == 'continue':
         src, n = [], 0
         for k, sop in enumerate(row['context']):
@@ -173,17 +188,37 @@ def _tensor(batch, device):
     return x.to(device), mask.to(device)
 
 
-def train(data, tasks, size, out, epochs=10, rate=None, tokens_per_batch=None, seed=1, limit=None, log=print):
+def train(data, tasks, size, out, epochs=10, rate=None, tokens_per_batch=None, seed=1, limit=None, init=None, log=print):
+    """Train a model on the training rows of these tasks. init: a trained model's folder to start from (fine-tuning,
+    for example a general model taught the tool calls of one domain); its vocabulary is kept and extended, and the
+    size is its size. data may name several datasets, joined by commas."""
     from . import textdata
     torch.manual_seed(seed)
     rng = random.Random(seed)
-    layers, width, heads, longest = SIZES[size]
-    rows = [r for r in textdata.load(data, split='train') if r['task'] in tasks]
+    rows = [r for name in data.split(',') for r in textdata.load(name, split='train') if r['task'] in tasks]
+    rng.shuffle(rows)
     rows = rows[:limit] if limit else rows
-    vocab = wireseq.Vocabulary(tok for r in rows for part in pair(r)[:2] for tok in part)
-    examples, dropped = _examples(rows, vocab, longest)
     device = _device()
-    model = WireLM(len(vocab), layers, width, heads, longest).to(device)
+    if init:
+        base, vocab, config = load(init)
+        size = config['size']
+        known = len(vocab)
+        vocab = wireseq.Vocabulary(vocab.itos[len(wireseq.Vocabulary()):] + [t for r in rows for part in pair(r)[:2] for t in part])
+        layers, width, heads, longest = SIZES[size]
+        model = WireLM(len(vocab), layers, width, heads, longest).to(device)
+        state = base.state_dict()
+        with torch.no_grad():
+            for key, value in model.state_dict().items():
+                if key in ('tok.weight', 'head.weight'):
+                    value[:known] = state[key][:known]
+                else:
+                    value.copy_(state[key])
+        log(f'starting from {init} ({known} tokens; {len(vocab) - known} new)')
+    else:
+        layers, width, heads, longest = SIZES[size]
+        vocab = wireseq.Vocabulary(tok for r in rows for part in pair(r)[:2] for tok in part)
+        model = WireLM(len(vocab), layers, width, heads, longest).to(device)
+    examples, dropped = _examples(rows, vocab, longest)
     params = sum(p.numel() for p in model.parameters())
     rate = rate or (3e-4 if width >= 768 else 1e-3)
     tokens_per_batch = tokens_per_batch or (65536 if device == 'cuda' else 8192)
@@ -300,9 +335,10 @@ def evaluate(data, folder, limit=300, split='test'):
     from . import textdata
     model, vocab, config = load(folder)
     report = {}
-    for task in sorted(set(config['tasks']) | ({'continue'} if 'document' in config['tasks'] else set())):
+    for task in sorted(set(config['tasks']) | ({'continue'} if 'document' in config['tasks'] else set())
+                       | ({'reply'} if 'dialogue' in config['tasks'] else set())):
         rows = textdata.load(data, task=task, split=split)[:limit]
-        if task == 'document':
+        if task in ('document', 'dialogue'):
             continue
         m = {'rows': len(rows), 'exact': 0, 'valid': 0, 'literal_f1': 0.0, 'answer_right': 0, 'by_calls': 0, 'ms': 0.0,
              'order': 0}
@@ -356,13 +392,14 @@ def main():
     ap.add_argument('--epochs', type=int, default=10)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--limit', type=int)
+    ap.add_argument('--init', help='a trained model to start from (fine-tuning)')
     a = ap.parse_args()
     if torch is None:
         raise SystemExit('PyTorch is needed: pip install torch')
     if a.command == 'train':
-        train(a.data, set(a.tasks.split(',')), a.size, a.out, epochs=a.epochs, seed=a.seed, limit=a.limit)
+        train(a.data, set(a.tasks.split(',')), a.size, a.out, epochs=a.epochs, seed=a.seed, limit=a.limit, init=a.init)
     else:
-        print(json.dumps(evaluate(a.data, a.model, limit=a.limit or 300), indent=1))
+        print(json.dumps({name: evaluate(name, a.model, limit=a.limit or 300) for name in a.data.split(',')}, indent=1))
 
 
 if __name__ == '__main__':

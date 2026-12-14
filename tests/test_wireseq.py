@@ -85,6 +85,18 @@ class Rows(unittest.TestCase):
         self.assertEqual([w.type for w in wires][0], 'tool.add')
         self.assertEqual(wires[-1].type, 'tool.halt')
 
+    def test_a_reply_is_the_next_turn_with_pointers_into_the_conversation(self):
+        a, b = [r['sop'] for r in kept_readings(2)]
+        turns = [{'role': 'user', 'circuits': [a]}, {'role': 'assistant', 'circuits': [b, a]}]
+        whole = wirelm.pair({'task': 'dialogue', 'turns': turns})[1]
+        src, tgt, offset = wirelm.pair({'task': 'reply', 'context': turns[:1], 'turn': turns[1]})
+        self.assertEqual(src[1:] + tgt, whole)
+        self.assertEqual(offset, 1 + len(parse(a)))
+        wires, problems = wireseq.tokens_to_wires(tgt, offset)
+        self.assertEqual(problems, [])
+        self.assertEqual((wires[0].type, wires[0].get('role')), ('doc.turn', 'assistant'))
+        self.assertEqual(len(wires), 1 + len(parse(b)) + len(parse(a)))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -509,7 +509,17 @@ named under each item.
 | --- | --- |
 | [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
 
-## UR-51 The answers go into the documentation; commit and push
+## UR-51 A small assistant: general simple talk from a base model, the domain from tools, in a browser
+
+> "Is everything committed; if I start a session there, will it know what it has to do? How big must the dataset be to reach the level of GPT-2 or GPT-3, an estimate? The idea would be that for text, simple talk, I have something decent; for solving specific problems I have the tools. So do not start from TinyStories: take a dataset of general talk, common sense, to have a base, and then train it (a kind of fine-tuning on using tools in a certain domain). The aim is to be able to make, for example, a small assistant on a web page or in a game. It will be limited but far above a classic chatbot, somewhere in the middle. How big will the models be, can they run in a browser?"
+
+*Follow-up, 2026-12-14.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+
+## UR-52 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 
