@@ -23,6 +23,8 @@ def run(wave,cmd,start=0,stop=200,marks=''):
         if i<wave or (i==wave and short):
             old=previous/f'wave-{i}/topic.csv'
             if old.exists():prior_codes.update(read(old))
+    if wave==39:
+        prior_codes.update(read(previous.parent/'e18_topics/wave-22/topic.csv'))
     data=examples(wave,arms)
     rng=randomizer(('brief-topic-' if short else 'topic-')+str(wave))
     labels={'d':'detail','s':'situation','g':'generic'}

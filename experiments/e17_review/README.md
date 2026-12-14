@@ -13,7 +13,9 @@ practice. The BPE model has 12,900,480 parameters and wireVSS has 12,900,672.
 Both have six layers of width 384. BPE uses 5,355 byte-level codes and 512 positions.
 Each direct run explores a single path, with repetition guards and up to four sentences.
 The context units, output caps, losses and number of updates differ. This matches
-example exposure and direct search width. It does not equalize computation.
+example exposure and direct search width. Compute budgets differ. An [E19 role audit](../e19_circuits/verify.py)
+found that wireVSS also scored the 291 SmolTalk system turns (4,324 wires) as
+targets, while BPE used those messages only as context.
 
 | Reader | Response mode | Natural | Generic but plausible | Odd | Sessions without odd replies |
 |---|---|---:|---:|---:|---:|

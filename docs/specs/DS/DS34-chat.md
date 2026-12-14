@@ -67,8 +67,12 @@ predicted positions. circuitVSS has 972,289. The 20,000 figure counts source dia
 * **wireVSS** predicts one point per wire plus role and boundary points. **searchVSS** uses the same
   trained predictor. In free generation it branches on up to eight first wires, follows greedy paths
   and accepts the first circuit recovered by reading its own realization. It can abstain.
-* **circuitVSS** predicts one point for all wires of one sentence. Its present decoder chooses an
-  entire training circuit. It has no way to synthesize a new sentence circuit from its fields.
+* The original **circuitVSS** pilot predicted one point for all wires of one sentence and chose an
+  entire training circuit. That closed-set pilot is archived. In [E19](../../../experiments/e19_circuits/README.md)
+  the prediction unit is the **complete assistant reply**. One point binds all wire positions,
+  including the boundaries between sentences. Only previous turn points and speaker IDs enter
+  prediction. Schema-based unbinding recovers fields, ordered repeated keys and local references.
+  A literal inventory supplies value atoms. No stored reply or sentence catalog is used.
 * A prediction is a direction in a real vector space. The exact SOP identifier and values come from
   the selected symbolic entry. A nearest neighbor always exists for a nonempty dictionary. Its proximity
   alone does not guarantee relevance. There is no calibrated uncertainty threshold in this pilot.

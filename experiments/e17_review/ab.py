@@ -49,9 +49,14 @@ def prepare(wave):
     if wave>10 and not path.exists():
         ids={key(history) for group in packet for turn in group for history in turn}
         inherited={}
-        for prior in (10,22):
-            if prior>wave or (prior==wave and not short):continue
-            with (previous/f'wave-{prior}/blind.csv').open() as f:
+        prior_files=[previous/f'wave-{i}/blind.csv' for i in (10,22)
+                     if i<wave or (i==wave and short)]
+        if wave==39:
+            prior_files.append(previous.parent/'e18_topics/wave-22/blind.csv')
+            if short:
+                prior_files.append(previous/'wave-39/blind.csv')
+        for prior in prior_files:
+            with prior.open() as f:
                 for row in csv.DictReader(f):
                     if row['key'] in ids:inherited[row['key']]=row['label']
         with path.open('w') as f:
