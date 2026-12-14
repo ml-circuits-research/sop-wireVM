@@ -71,6 +71,7 @@ are named, not numbered.
 | --- | --- | --- | --- |
 | Done | E8 three architectures on one shared dataset (D0); E7 wires as VSA points (D0); E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 with one reader of soplang-nlu (D8, first result). Since 2026-12-13 all of them read their texts through soplang-nlu | | this repository, a 2-core CPU |
 | Now | **The next steps of [DS32](DS32-three-architectures.md#6-next)** (identifiers seen as words, more ways of asking from real problems, a check not written by hand, long problems), then **D1 to D7**; none needs a trained reader or a GPU | each row's own | CPU |
+| Now, on the DGX Spark | **Text out** ([DS33](DS33-text-out.md)): `spark/run.sh` with `small`, then `base`: the realiser, stories over wires, worked solutions with tool calls | the realiser's exact share; valid circuits; read back the same | Spark GPU; 16 reader processes |
 | Now, in soplang-nlu | **Unblock** ([blockers](DS26-blockers.md)): its readers runnable outside one machine | — | — |
 | Then | **G1** again: numbers lifted from wherever a circuit holds them; GSM8K and the micro-world texts with the trained readers (D8) | G1 | Spark CPU; soplang-nlu's models |
 | Then | **G2**: discovery with steps on real circuits; the knowledge worlds as the KB | G2 | Spark CPU, problems in parallel |
@@ -100,6 +101,8 @@ pip install spacy && pip install https://github.com/explosion/spacy-models/relea
 
 python3 -m wirevm.datasets build --name mix-v1                  # the shared dataset: 2 minutes
 python3 experiments/e8_architectures/run.py --seed 1            # Search, Step, Plan: 6 minutes
+python3 -m wirevm.textdata build --name text-v1 --gsm8k ../grade-school-math/grade_school_math/data   # text to text: 5 minutes
+python3 -m wirevm.wirelm train --data text-v1 --tasks realize --size tiny --epochs 4 --out runs/wirelm/realize-tiny   # 44 minutes; needs PyTorch
 python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # with M0: 2 minutes, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
 python3 experiments/e1_toy/show_choice.py                       # one problem, step by step
@@ -151,6 +154,9 @@ wirevm/               the core: it manages the machine, searches over variants, 
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
   model.py            the model: wires as vectors, scores of the legal calls, training, the model file
   datasets.py         the shared dataset: build, verify by replay, load against its manifest
+  wireseq.py          wires and texts as tokens, and back
+  textdata.py         text-to-text datasets read by soplang-nlu
+  wirelm.py           the sequence model that writes wires or text (PyTorch)
   think.py            variants, vote, abstention, consolidation (Search)
   reading.py          texts to soplang-nlu and back; the store of readings
   tools/              all processing: core.py (the minimal TWire set), perceive.py (numbers of a circuit),
@@ -160,7 +166,8 @@ wirevm/               the core: it manages the machine, searches over variants, 
   toy.py              the micro-worlds, as text: word problems, family relations
   teach/              teaching a new TWire: generate, discover, check, fine-tune, evaluate, add to the benchmark
 readings/             circuits read by soplang-nlu for the texts the tests use
-datasets/             the shared dataset mix-v1 and its manifest
+datasets/             the shared dataset mix-v1, and the manifests of the text-to-text datasets
+spark/                running text out on the DGX Spark: setup, corpus, run.sh
 worlds/kin/           rules and words of the family-relation world, in SOP Lang
 tools/
   read-problems.mjs   the adapter: texts through soplang-nlu's reader to circuits

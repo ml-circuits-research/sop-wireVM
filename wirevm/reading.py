@@ -21,6 +21,8 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEPT = os.path.join(ROOT, 'readings')
@@ -49,6 +51,7 @@ class Readings:
         self.known = {}
         self.fresh = 0
         self.asked = set()
+        self.lock = threading.Lock()
         for path in sorted(glob.glob(os.path.join(KEPT, '*.jsonl.gz'))) + sorted(glob.glob(os.path.join(LOCAL, '*.jsonl'))):
             with (gzip.open(path, 'rt') if path.endswith('.gz') else open(path)) as fh:
                 for line in fh:
@@ -56,12 +59,17 @@ class Readings:
                     if row['reader'] == self.reader:
                         self.known[row['text']] = row['sop']
 
-    def read(self, texts):
-        """Circuits for the texts, in order. Texts not stored are read by soplang-nlu in one batch."""
+    def read(self, texts, jobs=1, chunk=2000):
+        """Circuits for the texts, in order. Texts not stored are read by soplang-nlu, in one batch, or with
+        jobs > 1 in chunks by that many reader processes at once (for corpora, on a machine with many cores)."""
         self.asked.update(texts)
         missing = [t for t in dict.fromkeys(texts) if t not in self.known]
-        if missing:
+        if missing and jobs <= 1:
             self._ask(missing)
+        elif missing:
+            parts = [missing[i:i + chunk] for i in range(0, len(missing), chunk)]
+            with ThreadPoolExecutor(jobs) as pool:
+                list(pool.map(self._ask, parts))
         return [self.known[t] for t in texts]
 
     def _ask(self, texts):
@@ -82,12 +90,13 @@ class Readings:
             if done.returncode != 0:
                 raise ReaderUnavailable(f'soplang-nlu ({self.reader}) failed: {done.stderr.strip()[-400:]}')
             rows = [json.loads(line) for line in open(dst)]
-        os.makedirs(LOCAL, exist_ok=True)
-        with open(os.path.join(LOCAL, self.reader + '.jsonl'), 'a') as fh:
-            for row in rows:
-                self.known[row['text']] = row['sop']
-                fh.write(json.dumps({'reader': self.reader, 'text': row['text'], 'sop': row['sop']}) + '\n')
-        self.fresh += len(rows)
+        with self.lock:
+            os.makedirs(LOCAL, exist_ok=True)
+            with open(os.path.join(LOCAL, self.reader + '.jsonl'), 'a') as fh:
+                for row in rows:
+                    self.known[row['text']] = row['sop']
+                    fh.write(json.dumps({'reader': self.reader, 'text': row['text'], 'sop': row['sop']}) + '\n')
+            self.fresh += len(rows)
 
     def keep(self, texts, name):
         """Write the readings of these texts to readings/<name>.jsonl.gz, to be kept in the repository."""
@@ -100,12 +109,12 @@ class Readings:
 _STORES = {}
 
 
-def read(texts):
-    """Circuits (or None) for the texts, by the current reader."""
+def read(texts, jobs=1):
+    """Circuits (or None) for the texts, by the current reader; jobs: reader processes at once."""
     name = reader_name()
     if name not in _STORES:
         _STORES[name] = Readings(name)
-    return _STORES[name].read(texts)
+    return _STORES[name].read(texts, jobs=jobs)
 
 
 def store():
