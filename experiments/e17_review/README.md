@@ -1,8 +1,8 @@
 # E17 · Matched comparisons and blind review
 
 We tested six configurations on 131 social turns with model identities masked.<br>
-Direct wireVSS gave 70 plausible replies, the archived formula 75, learned searchVSS 79 and direct BPE 91.<br>
-Keep E17 as a [user trial](https://ml-circuits-research.github.io/nlu-demo/?v=e17) and measure topical continuity separately from plausibility.
+After 99.4 million wires, direct wireVSS gave 77 plausible replies, the archived formula 78, learned searchVSS 78 and direct BPE 96.<br>
+Stop scaling this one-pass curriculum for now. Compare shorter practice targets in [E18](../e18_topics/README.md) and whole replies in [E19](../e19_circuits/README.md).
 
 ## What was compared
 
@@ -207,4 +207,44 @@ python "$J/context.py" report 22
 python "$J/ab.py" report 22
 python "$J/topic.py" report 22
 python "$J/transfer.py" 10 22
+```
+
+
+## Final pretraining endpoint
+
+[The matched data check](wave-39/matched.json) verified 153 source modules and 1,094,661
+complete training examples. WireVSS used 50,861 updates and BPE 41,494 before adaptation.
+Both saw the same 189,513 mixed and 73,354 focused examples. Batch size increased from
+20 to 48 after checkpoint 22 for the rest of the base pass. The comparison cannot
+attribute changes to data volume alone.
+
+| Configuration | Plausible / 131 | Natural | Clean / 32 | Situation or detail / 77 | Detail / 77 | Change of situation / 15 |
+|---|---:|---:|---:|---:|---:|---:|
+| rVSS direct | 77 | 48 | 4 | 32 | 0 | 6 |
+| rVSS archived formula | 78 | 56 | 7 | 37 | 0 | 7 |
+| rVSS learned selector | 78 | 47 | 6 | 33 | 1 | 7 |
+| spaCy-direct direct | 77 | 49 | 3 | 29 | 1 | 5 |
+| spaCy-direct learned selector | 75 | 46 | 4 | 34 | 1 | 6 |
+| BPE direct | 96 | 74 | 6 | 42 | 5 | 7 |
+
+[Masked grading](wave-39/comparison.json) used 523 distinct conversation histories,
+137 with identical previously rated histories. One assistant reviewer graded the rest.
+Direct wireVSS gained 5.34 percentage points [over checkpoint 10](wave-39/vs-10.json)
+with a paired session bootstrap interval of −3.17 to +13.64. Its change [since
+checkpoint 22](wave-39/vs-22.json) was −1.53 points (−9.60 to +5.67). The learned
+selector gained 20 turns and lost 19 against direct generation. BPE led direct wireVSS
+by 14.50 points (+4.65 to +25.21). Changing the reader gave no clear gain.
+[Topic scores](wave-39/topic.json) count a fitting emotional response as linked even
+when generic. [Context probes](wave-39/context.json) recovered both desired tones for
+0/16 pairs with direct wireVSS, 0/16 with learned search and 1/16 with BPE. Better
+continuation likelihood did not reliably predict better free conversation here.
+
+```sh
+J=experiments/e17_review
+python "$J/matched.py" 39
+python "$J/context.py" report 39
+python "$J/ab.py" report 39
+python "$J/topic.py" report 39
+python "$J/transfer.py" 10 39
+python "$J/transfer.py" 22 39
 ```
