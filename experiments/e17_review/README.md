@@ -169,3 +169,40 @@ with and without it, including 91 correct. These checks cannot rule out all fals
 node experiments/e14_pairs/recall.mjs models/chat-e17-10.zip experiments/e17_review/wave-10/recall-guard.json --copy-guard
 cmp experiments/e16_transfer/wave-10/focused/recall.json experiments/e17_review/wave-10/recall-guard.json
 ```
+
+## Matched midpoint
+
+The [midpoint](wave-22/matched.json) covers 629,213 examples in 88 modules and
+57,353,296 input and response wires. The two adaptation passes repeat the procedure above.
+[Masked judgments](wave-22/comparison.json) carry over 80 of 533 exact full histories,
+and the remainder were graded in a new randomized order. Each condition uses rVSS
+unless a different input reader is stated.
+
+| Mode | Plausible / 131 | Clean / 32 | Situation or detail / 77 | Detail / 77 |
+|---|---:|---:|---:|---:|
+| wireVSS | 79 | 4 | 40 | 1 |
+| E16 formula | 79 | 6 | 40 | 2 |
+| searchVSS | 79 | 5 | 35 | 0 |
+| spaCy-direct wireVSS | 81 | 5 | 38 | 2 |
+| spaCy-direct searchVSS | 83 | 7 | 35 | 0 |
+| BPE | 97 | 10 | 47 | 4 |
+
+The [change in direct wireVSS](wave-22/vs-10.json) is +6.87 points with paired session
+bootstrap interval −1.59 to 15.57. The searchVSS change is zero. [Specific uptake](wave-22/topic.json)
+remains rare. In the [same last message test](wave-22/context.json) the models matched
+both tone directions on 0, 0 and 2 pairs out of 16 for direct wireVSS, searchVSS and BPE.
+Use the midpoint for diagnosis and continue the matched full run. The [question experiment](../e18_topics/README.md)
+tests a separate change to the focused targets.
+
+```sh
+J=experiments/e17_review
+bash "$J/midpoint.sh"
+python "$J/bpe_adapt.py" 22
+python "$J/bpe_chat.py" 22
+bash "$J/context.sh" 22
+python "$J/context.py" bpe 22
+python "$J/context.py" report 22
+python "$J/ab.py" report 22
+python "$J/topic.py" report 22
+python "$J/transfer.py" 10 22
+```

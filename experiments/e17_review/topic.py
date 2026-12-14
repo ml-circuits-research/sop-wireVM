@@ -1,5 +1,5 @@
 """Secondary review. Reuse masked judgments for contextual failures, grade topicality separately."""
-from ab import arms,key
+from ab import arms,key,previous,short
 from blind import examples,root,randomizer,write
 from collections import defaultdict,Counter
 import csv,sys
@@ -18,8 +18,13 @@ def run(wave,cmd,start=0,stop=200,marks=''):
         with path.open() as f:return {r['key']:r['label'] for r in csv.DictReader(f)}
     main=read(dest/'blind.csv')
     codes=read(file) if file.exists() else {}
+    prior_codes={}
+    for i in (10,22,39):
+        if i<wave or (i==wave and short):
+            old=previous/f'wave-{i}/topic.csv'
+            if old.exists():prior_codes.update(read(old))
     data=examples(wave,arms)
-    rng=randomizer('topic-'+str(wave))
+    rng=randomizer(('brief-topic-' if short else 'topic-')+str(wave))
     labels={'d':'detail','s':'situation','g':'generic'}
     tasks=[]
     counts=defaultdict(lambda:defaultdict(Counter))
@@ -34,7 +39,8 @@ def run(wave,cmd,start=0,stop=200,marks=''):
             uid=key([prompts,text])
             if main[key(history)]=='odd':label='odd'
             else:
-                rows[uid]=text
+                if uid in prior_codes:codes[uid]=prior_codes[uid]
+                else:rows[uid]=text
                 label=codes.get(uid)
             if cmd=='report':
                 assert label

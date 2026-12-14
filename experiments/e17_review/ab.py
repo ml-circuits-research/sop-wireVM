@@ -6,11 +6,25 @@ import csv,json,random,sys
 import numpy as np
 from blind import examples,private,randomizer,root,write
 from panels import panels,inputs
-arms=['greedy','search','selector','spacy-greedy','spacy-selector','bpe']
+import blind
+previous=root
+short='--brief' in sys.argv
+if short:
+    sys.argv.remove('--brief')
+    root=previous.parent/'e18_topics'
+    blind.root=root
+    private=private/'brief'
+    private.mkdir(parents=True,exist_ok=True)
+    arms=['control-greedy','control-selector','brief-greedy','brief-selector']
+    comparisons=[(arms[0],arms[2]),(arms[1],arms[3]),(arms[2],arms[3]),(arms[0],arms[1])]
+else:
+    comparisons=[('greedy','search'),('greedy','selector'),('search','selector'),('greedy','bpe'),
+                 ('greedy','spacy-greedy'),('selector','spacy-selector')]
+    arms=['greedy','search','selector','spacy-greedy','spacy-selector','bpe']
 
 def key(turns):return sha256(json.dumps(turns,ensure_ascii=False).encode()).hexdigest()
 def prepare(wave):
-    rng=randomizer('blind-'+str(wave))
+    rng=randomizer(('brief-' if short else 'blind-')+str(wave))
     runs=examples(wave,arms)
     sessions=list(dict.fromkeys(k[:2] for k in runs))
     rng.shuffle(sessions)
@@ -30,6 +44,21 @@ def prepare(wave):
     target=private/f'blind-{wave}.json'
     if target.exists():assert json.loads(target.read_text())==packet
     else:write(target,packet)
+    # Reuse only exact full-history matches. Labels never enter model selection during generation.
+    path=root/f'wave-{wave}/blind.csv'
+    if wave>10 and not path.exists():
+        ids={key(history) for group in packet for turn in group for history in turn}
+        inherited={}
+        for prior in (10,22):
+            if prior>wave or (prior==wave and not short):continue
+            with (previous/f'wave-{prior}/blind.csv').open() as f:
+                for row in csv.DictReader(f):
+                    if row['key'] in ids:inherited[row['key']]=row['label']
+        with path.open('w') as f:
+            wr=csv.writer(f,lineterminator='\n')
+            wr.writerow(['key','label'])
+            wr.writerows(sorted(inherited.items()))
+        print(len(inherited),'identical contexts of',len(ids))
     print(len(packet),'sessions')
 def lines(packet,start,stop):
     for i,session in enumerate(packet[start:stop],start+1):
@@ -55,12 +84,12 @@ def review(wave,cmd,start,stop,codes=''):
                     pending[uid]=text
                     if cmd=='show':
                         parent=prior.get(key(history[:-1]),'-')
-                        if parent=='-' and len(history)>1: print('prior',history[:-1])
+                        if parent in ('-','seen') and len(history)>1: print('prior', ' / '.join(r for u,r in history[:-1]))
                         repeat=any(r==text for _,r in history[:-1])
                         print(len(pending),parent,'*' if repeat else '',text or '[missing]')
                 prior[uid]=list(pending).index(uid)+1 if uid in pending else 'seen'
         if cmd=='rate':
-            block=codes[i-start-1]
+            block=codes[i-start-1].replace('-','')
             for uid,label in zip(pending,block,strict=True):
                 grades[uid]={'n':'natural','g':'generic','x':'odd'}[label]
     if cmd=='rate':
@@ -91,8 +120,7 @@ def review(wave,cmd,start,stop,codes=''):
             result[arm]=dict(totals,turns=sum(totals.values()),plausible=totals['natural']+totals['generic'],
                              sessions=len(full),clean=sum(all(v) for v in full))
         pairs={}
-        for base,candidate in [('greedy','search'),('greedy','selector'),('search','selector'),('greedy','bpe'),
-                               ('greedy','spacy-greedy'),('selector','spacy-selector')]:
+        for base,candidate in comparisons:
             changes=[]
             for k,v in values[base].items():
                 changes.append([b-a for a,b in zip(v,values[candidate][k],strict=True)])

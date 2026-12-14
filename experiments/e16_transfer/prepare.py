@@ -20,7 +20,7 @@ def collect(name):
             domain,uid,j,u,t=json.loads(line)
             if domain==name:yield uid+'-'+str(j),'train',[u,t]
 
-def prepare(name):
+def prepare(name, *, transform=None, output=cache):
     blocked=panels()
     rng=random.Random(501)
     vocab=json.loads((base.parent/'models/vsa-scale/vocab.json').read_text())
@@ -34,6 +34,7 @@ def prepare(name):
         if block[0][1]!='train':continue
         if any(not all(t['circuits']) or (t['role']=='user' and norm(t['text']) in blocked) for _,_,ts in block for t in ts):continue
         keep.extend(block)
+    if transform is not None:keep=transform(keep)
     encoded={s[0]:s for s in examples(codec,name,True,keep)}
     assert len(encoded)==len(keep)
     units=[]
@@ -61,7 +62,7 @@ def prepare(name):
     assert sum(len(g[1]) for g in groups)==counts['target_wires']+counts['target_circuits']+counts['turn_ends']
     counts['aligned_turns']=sum(len(g[5]) for g in groups)
     counts['batches']=len(groups)
-    target=cache/name
+    target=output/name
     target.mkdir(parents=True,exist_ok=True)
     for i in range(0,len(groups),24):
         path=target/f'{i//24:04d}.pt'

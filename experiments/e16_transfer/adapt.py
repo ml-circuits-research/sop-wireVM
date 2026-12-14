@@ -7,7 +7,7 @@ from prepare import root,base,cache,social
 from wirevm import archive,assistant as a,distribution
 from alignment import Aligned
 
-def blocks(manifest,include_natural,rng):
+def blocks(manifest,include_natural,rng,cache=cache):
     order=[]
     for name,src in manifest['sources'].items():
         if not include_natural and name not in social:continue
