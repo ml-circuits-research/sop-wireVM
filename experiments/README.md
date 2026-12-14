@@ -5,6 +5,10 @@ copied from one. On 2026-12-13 every experiment that reads text (E1 and its part
 on circuits read by soplang-nlu, after the hand-written circuits were removed; E2 and E3 read no text and stand
 as run on 2026-12-12. Commands: [the plan](../docs/specs/DS/DS08-plan.md#running-what-exists).
 
+E1 to E7 were measured with M0, the first model, which looked at a list of hints written by hand, and E5 with
+checks written by hand. Both are archived in `experiments/baseline_m0/` so these experiments still run; the
+machine itself no longer has them. E8 is the first measurement of the machine as it is now.
+
 ## E1. The self-learning loop on a micro-world
 
 `e1_toy/run.py`, results `e1_toy/results-seed1.json`, `results-seed2.json`. About two minutes per seed.
@@ -355,6 +359,30 @@ Unseen problems solved, seed 1 / seed 2:
 
 A family left out of training: where M0 transfers (`mul_sub` 70.8% / 84.6%, `dozen_sub` 92.9% / 93.3%), the
 VSA models mostly do not (0% to 50%); the three families M0 does not solve stay at 0% to 14%.
+
+## E8. Three architectures on one shared dataset
+
+`python3 -m wirevm.datasets build --name mix-v1` (once), then
+`python3 experiments/e8_architectures/run.py --seed 1` (and `--seed 2`); about six minutes per seed. The whole
+account: [Three architectures](../docs/specs/DS/DS32-three-architectures.md).
+
+No rule written by hand: the model knows no key and no wire type, and no check judges an answer. One dataset of
+2,837 problems of five kinds (arithmetic, lookups, remainders, comparisons, deductions), every label verified by
+running it. **Search** chooses the next call and can go back; **Step** chooses the next call and never goes
+back (the same model); **Plan** decides every call from the problem as read. Problems solved, seed 1 / seed 2:
+
+| Kind / part | Search | Step | Plan |
+| --- | ---: | ---: | ---: |
+| trained families, new problems (five kinds) | 96.6% to 100% | 96.1% to 100% | 98.0% to 100% |
+| remainder, other words | 89.2% / 89.9% | 89.2% / 89.9% | 87.8% / 90.5% |
+| comparison, other words | 92.6% / 91.9% | 92.6% / 91.9% | 98.0% / 95.3% |
+| remainder, a way of asking never trained on | 23.3% / 29.3% | 24.0% / 29.3% | 64.0% / 34.7% |
+| comparison, a way of asking never trained on | 28.7% / 40.0% | 28.7% / 40.0% | 44.0% / 56.0% |
+| arithmetic, a family never trained on (`mul_sub`) | 22.0% / 50.0% | 23.0% / 53.0% | 1.0% / 1.0% |
+| deduction, a relation never trained on (`uncle`) | 0% / 0% | 0% / 0% | 4.0% / 2.0% |
+
+Time per problem: Search 35 to 38 ms, Step 17 ms, Plan 18 ms. Without a check, going back changes nothing and
+costs twice the time. Plan is better on a new way of asking and fails a new combination of operations.
 
 ## G1 with a reader of soplang-nlu
 

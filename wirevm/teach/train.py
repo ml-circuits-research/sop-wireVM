@@ -1,23 +1,23 @@
 """The existing model, fine-tuning it on a new TWire, and the closed-loop evaluation.
 
-base()      trains model M0 (wirevm/policy.py) on reference traces of the micro-world's 13 families
+base()      trains the model (wirevm/model.py) on reference traces of the micro-world's 13 families
             (wirevm/toy.py) and saves it: it stands for "the model that exists before the new TWire".
-finetune()  loads that model, offers the new TWire (Featurizer.add: the old feature numbers, and with them the
-            old weights, stay valid) and continues the same SGD on the new examples mixed with a replay sample
-            of old examples, so that what the model knew is trained again beside what is new.
+finetune()  loads that model, adds the new TWire to the calls it may choose, and continues training on the
+            new examples mixed with a replay sample of old examples, so that what the model knew is trained
+            again beside what is new. A new TWire needs no new parameter: its symbol is one more point.
 solved()    the model alone, in the loop on the machine, on problems it never saw: the share it answers right.
 
-Fine-tuning M0 is honest continued training: the weights are loaded, not reset, and every old feature keeps
-its number. What it is not: M0 has no shared representation of words, so a word first seen in the new
-examples starts from weight zero; the new TWire's features are all new and start from zero too.
+Experiment E6 was measured with the earlier model M0 (experiments/baseline_m0/); its numbers are from that model.
 """
 import random
 
 import numpy as np
 
 from .. import search, toy
-from ..policy import Featurizer, Policy
+from ..model import Model
 from .data import CORE, calls_from_json, machine
+
+MENU = list(CORE) + ['tool.halt', 'tool.kb-find']
 
 KB_WIRES = {'dozen': 'k.dozen', 'week': 'k.week', 'pair': 'k.pair'}
 
@@ -40,19 +40,13 @@ def old_problems(seed, n_train=600, n_test=400):
     return train, test
 
 
-def examples_of(featurizer, problems):
-    """(feature matrix, index of the call taken) at every step of every trace. Returns (examples, problems
+def examples_of(model, problems):
+    """What the model sees and the call taken, at every step of every trace. Returns (examples, problems
     whose trace the model's menu does not offer)."""
     out, missing = [], 0
     for p in problems:
-        steps = []
-
-        def on_step(vm, name, params):
-            calls, M = featurizer.featurize(vm)
-            steps.append((M, calls.index((name, params))))
-        try:
-            search.replay(machine(p['sop']), calls_from_json(p['trace']), on_step)
-        except ValueError:
+        steps = model.examples(machine(p['sop']), calls_from_json(p['trace']))
+        if steps is None:
             missing += 1
             continue
         out += steps
@@ -60,29 +54,30 @@ def examples_of(featurizer, problems):
 
 
 def base(seed, path=None):
-    """The existing model: M0 trained on the micro-world's reference traces."""
+    """The existing model, trained on the micro-world's reference traces."""
     train, _ = old_problems(seed)
-    policy = Policy(Featurizer(ops=CORE), seed)
-    examples, _ = examples_of(policy.f, train)
-    policy.fit(examples)
+    model = Model(names=list(MENU), seed=seed)
+    examples, _ = examples_of(model, train)
+    model.fit(examples)
     if path:
-        policy.save(path)
-    return policy
+        model.save(path)
+    return model
 
 
 def finetune(base_path, twire, new, old, seed, replay=1.0):
     """Continue training the saved model on the new problems, with round(replay * len(new)) old problems
-    drawn at random beside them. Returns (policy, info)."""
-    policy = Policy.load(base_path)
-    policy.f.add(twire)
-    policy.rng = np.random.default_rng(seed)
+    drawn at random beside them. Returns (model, info)."""
+    model = Model.load(base_path)
+    if twire not in model.names:
+        model.names.append(twire)
+    model.rng = np.random.default_rng(seed)
     k = min(len(old), int(round(replay * len(new))))
     sample = random.Random(seed).sample(old, k) if k else []
-    examples, missing = examples_of(policy.f, new)
-    old_examples, _ = examples_of(policy.f, sample)
-    policy.fit(examples + old_examples)
-    return policy, {'new_problems': len(new), 'new_steps': len(examples), 'replay_problems': k,
-                    'replay_steps': len(old_examples), 'new_traces_not_offered': missing}
+    examples, missing = examples_of(model, new)
+    old_examples, _ = examples_of(model, sample)
+    model.fit(examples + old_examples)
+    return model, {'new_problems': len(new), 'new_steps': len(examples), 'replay_problems': k,
+                   'replay_steps': len(old_examples), 'new_traces_not_offered': missing}
 
 
 def solved(policy, problems, twire=None):

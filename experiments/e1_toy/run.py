@@ -13,7 +13,7 @@ For every training problem the machine is given the circuit of the text and one 
   steps+twin  the steps, and the twin's answer to settle which of two equal numbers a step means
 
 and, as the upper bound, `reference`: the program the generator used. Traces are discovered (wirevm/search.py),
-the next-TWire model is trained on them (wirevm/policy.py), and the model then solves unseen problems of the
+the next-TWire model is trained on them (M0, experiments/baseline_m0/policy_m0.py), and the model then solves unseen problems of the
 same families by itself: it picks a call, the machine executes it, until tool.halt.
 
 Reported: how many discovered traces are the reference function, and how many unseen problems are solved.
@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from wirevm import VM, search, toy                                # noqa: E402
 from wirevm.sop import parse as search_parse                      # noqa: E402
 from wirevm.kb import MemoryKB                                    # noqa: E402
-from wirevm.policy import Featurizer, Policy                      # noqa: E402
+from experiments.baseline_m0.policy_m0 import Featurizer, Policy                     # noqa: E402
 
 CORE = ('tool.add', 'tool.sub', 'tool.mul', 'tool.div')
 KB_WIRES = {'dozen': 'k.dozen', 'week': 'k.week', 'pair': 'k.pair'}

@@ -2,7 +2,7 @@
 
 # Why this call and not another: components and the basis of a decision
 
-> **DS16.** Explains what is built; `Policy.explain` shows the basis of a call.
+> **DS16.** Explains M0, now archived: how the basis of its choice was shown.
 > **Requirements:** [UR-23](../UR.md#ur-23-the-why-and-the-basis-of-a-decision-without-metaphors), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-22](../UR.md#ur-22-in-sop-lang-terms-wire-types-wire-ids-typed-keys-values), [UR-21](../UR.md#ur-21-training-and-operation-explained-for-programmers) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-21](../FS.md#fs-21-saying-why-a-call-was-chosen) · **Qualities:** [NFS-03](../NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time), [NFS-12](../NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model)
 
 ## Abstract: the request, in the owner's words
@@ -11,9 +11,11 @@
 
 > "Without an LLM, how is the decision made about which parameters must be given to a TWire call?" ([UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm))
 
+> **About the model on this page.** This page explains M0, the first model, which looked at a list of hints written by hand. M0 is no longer part of the machine: it is kept in `experiments/baseline_m0/policy_m0.py` only to reproduce experiments E1 to E7. The machine's model is now `wirevm/model.py`, which looks at whole wires as vectors and knows no key or wire type ([Three architectures](DS32-three-architectures.md)). What this page says about the machine, the list of legal calls and training on verified steps still holds; what it says about features and hints describes M0.
+
 This page: the components that take part in choosing one call, what each one gets and gives, and, on a real
 case, the exact basis on which one call wins. No metaphors. Code: `wirevm/schema.py`, `VM.candidates`,
-`wirevm/policy.py` (`Featurizer`, `Policy.explain`). Run `python3 experiments/e1_toy/why.py` to see the case
+`experiments/baseline_m0/policy_m0.py` (`Featurizer`, `Policy.explain`). Run `python3 experiments/e1_toy/why.py` to see the case
 below; `--step 2` for the next step.
 
 ## The components

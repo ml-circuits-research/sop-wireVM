@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'e1_toy'))
 import run as R                                                    # noqa: E402
 from wirevm import search, think, toy                              # noqa: E402
 from wirevm.tools.engine import SopworldEngine, register_engine  # noqa: E402
-from wirevm.policy import Featurizer, Policy                       # noqa: E402
+from experiments.baseline_m0.policy_m0 import Featurizer, Policy                      # noqa: E402
 
 
 def main():
@@ -40,7 +40,7 @@ def main():
     ap.add_argument('--text-order', action='store_true', help='discovery tries nominals in text order, not from the question back')
     ap.add_argument('--out')
     args = ap.parse_args()
-    engine = SopworldEngine(args.sopworld, os.path.join(ROOT, 'worlds/kin/rules.sop'), [os.path.join(ROOT, 'worlds/kin/words.sop')])
+    engine = SopworldEngine(args.sopworld, os.path.join(ROOT, 'worlds/kin/rules.sop'), [os.path.join(ROOT, 'worlds/kin/words.sop'), os.path.join(ROOT, 'experiments/e4_engine/reading.sop')])
     register_engine('tool.deduce', engine)
     rng = random.Random(args.seed)
     t0 = time.time()

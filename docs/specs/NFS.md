@@ -36,7 +36,7 @@ The model that chooses the next TWire is small; it need not be an LLM, and the p
 | --- | --- |
 | Requirements | [UR-16](UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-17](UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm) |
 | Criterion | The model trains and runs on a CPU. |
-| Measured | M0: 2^18 weights (1,024 are enough on the micro-world, E1c); trains in seconds. |
+| Measured | The generic model: about 260,000 numbers (1,024 components, 128 hidden units); trains in about two minutes on 3,463 steps, solves a problem in 17 ms (E8). |
 | Design | [DS05](DS/DS05-model.md) The model, [DS16](DS/DS16-why-this-call.md) Why this call |
 
 ## NFS-04 Training data of quality, cheap and fast, on CPU
@@ -144,7 +144,7 @@ The answers go into the documentation; every number has a script and a result fi
 
 | | |
 | --- | --- |
-| Requirements | [UR-49](UR.md#ur-49-the-answers-go-into-the-documentation-commit-and-push), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
+| Requirements | [UR-50](UR.md#ur-50-the-answers-go-into-the-documentation-commit-and-push), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
 | Criterion | Tests pass; links resolve; a rerun gives the same numbers. |
 | Measured | 40 Python tests and 85 Node tests; reruns of E1, E4 and E5 give the same numbers. |
 | Design | [DS08](DS/DS08-plan.md) Plan |
@@ -177,7 +177,7 @@ Everything that solves comes from the solving knowledge in the model and from to
 
 | | |
 | --- | --- |
-| Requirements | [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment) |
+| Requirements | [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-49](UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data) |
 | Criterion | The core names no wire type of the reader and registers no tool; the encoder of the model takes its key names from the data. |
-| Measured | The first holds and is enforced (`tests/test_architecture.py`). The second does not yet in the default model: the encoder of M0 names keys of the syntax schema. A generic encoder exists as an experiment (E7, wires as VSA points) and solves 98.5% to 100% of unseen problems of trained kinds against 99.5% to 99.8% for M0. |
-| Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS05](DS/DS05-model.md) The model, [DS31](DS/DS31-vsa-points.md) VSA points |
+| Measured | Both hold and are enforced (`tests/test_architecture.py`): the model names no key and no wire type, and no check is registered. With no hand-written rule, the three architectures solve 96% to 100% of new problems of five trained kinds of task (E8). |
+| Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS05](DS/DS05-model.md) The model, [DS31](DS/DS31-vsa-points.md) VSA points, [DS32](DS/DS32-three-architectures.md) Three architectures |

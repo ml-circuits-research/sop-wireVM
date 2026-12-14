@@ -3,7 +3,7 @@
 # Thinking: when the first choice is not enough
 
 > **DS10.** Built and measured (E5).
-> **Requirements:** [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) · **Functions:** [FS-11](../FS.md#fs-11-thinking-when-the-first-try-is-not-enough) · **Qualities:** [NFS-08](../NFS.md#nfs-08-reliability-does-not-drop-on-long-problems)
+> **Requirements:** [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating), [UR-49](../UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data), [UR-48](../UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-11](../FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-25](../FS.md#fs-25-three-architectures-search-step-plan) · **Qualities:** [NFS-08](../NFS.md#nfs-08-reliability-does-not-drop-on-long-problems)
 
 ## Abstract: the request, in the owner's words
 
@@ -12,11 +12,19 @@
 This page: how the system tries variants, checks them without an answer key, decides or abstains, and keeps
 what held; what was measured; and where it does not work. Code: `wirevm/think.py` (variants, vote, abstention), the checks in `wirevm/tools/checks.py`, `experiments/e5_think/`.
 
+
+> **Since 2026-12-14.** The checks described below were written by hand, so they are no longer registered: they
+> are kept in `experiments/baseline_m0/checks_m0.py` only to reproduce E5, which measured them with M0. Without
+> them, going back adds nothing: in E8 the thinking loop (called Search there) solves the same problems as the
+> first choice, in twice the time ([Three architectures](DS32-three-architectures.md#5-what-it-shows)). Going back
+> needs something other than the model to say an answer is wrong; what can do that without a hand-written rule
+> is the next step of that page.
+
 ## Two paths
 
 | Path | What happens | Cost (E5, micro-world) |
 | --- | --- | --- |
-| **First choice** (`Policy.solve`) | One call per step, the most likely one. No way back. | about 2 ms per problem |
+| **First choice** (`Model.solve`) | One call per step, the most likely one. No way back. | about 17 ms per problem (E8) |
 | **Thinking** (`think.think`) | Several variants are followed, checked and compared. | 3 to 11 ms per problem; 2 to 10 finished runs |
 
 The fast path is the trained model's intuition. The slow path is for when intuition is unsure or wrong.

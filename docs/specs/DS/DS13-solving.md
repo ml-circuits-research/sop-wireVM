@@ -2,16 +2,18 @@
 
 # How solving works, for programmers
 
-> **DS13.** Explains what is built.
+> **DS13.** Explains solving with M0, now archived; the loop is the same for the generic model.
 > **Requirements:** [UR-21](../UR.md#ur-21-training-and-operation-explained-for-programmers), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire) · **Qualities:** [NFS-12](../NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model)
 
 ## Abstract: the request, in the owner's words
 
 > "Is the training and the operation explained well? The audience is programmers, not ML researchers. Write these things in separate pages, and explain them to me too. Is it a kind of SOP Lang modality, or how?" ([UR-21](../UR.md#ur-21-training-and-operation-explained-for-programmers))
 
+> **About the model on this page.** This page explains M0, the first model, which looked at a list of hints written by hand. M0 is no longer part of the machine: it is kept in `experiments/baseline_m0/policy_m0.py` only to reproduce experiments E1 to E7. The machine's model is now `wirevm/model.py`, which looks at whole wires as vectors and knows no key or wire type ([Three architectures](DS32-three-architectures.md)). What this page says about the machine, the list of legal calls and training on verified steps still holds; what it says about features and hints describes M0.
+
 This page: what goes in when the trained system solves a new problem, how the model is asked at every step,
 what the model decides and what it does not, and what comes out. The listing is output of
-`python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/vm.py`, `wirevm/policy.py` and the tools in `wirevm/tools/`.
+`python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/vm.py`, `experiments/baseline_m0/policy_m0.py` and the tools in `wirevm/tools/`.
 
 ## In one paragraph
 

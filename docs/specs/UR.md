@@ -57,7 +57,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md) |
+| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](FS.md#fs-25-three-architectures-search-step-plan) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-06 A minimal set of TWires, and the set is extensible
 
@@ -77,7 +77,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-06](FS.md#fs-06-finding-the-twire-steps-of-a-solved-problem), [FS-07](FS.md#fs-07-training-the-model-on-verified-steps) | [DS04](DS/DS04-self-learning.md), [DS05](DS/DS05-model.md), [DS12](DS/DS12-training.md), [DS15](DS/DS15-model-in-sop-terms.md) |
+| [FS-06](FS.md#fs-06-finding-the-twire-steps-of-a-solved-problem), [FS-07](FS.md#fs-07-training-the-model-on-verified-steps) | [DS04](DS/DS04-self-learning.md), [DS05](DS/DS05-model.md), [DS12](DS/DS12-training.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-08 Feasibility, simulations, an experiment for the DGX Spark
 
@@ -167,7 +167,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-07](FS.md#fs-07-training-the-model-on-verified-steps), [NFS-03](NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time) | [DS05](DS/DS05-model.md), [DS12](DS/DS12-training.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md) |
+| [FS-07](FS.md#fs-07-training-the-model-on-verified-steps), [NFS-03](NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time) | [DS05](DS/DS05-model.md), [DS12](DS/DS12-training.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-17 Choosing the parameters of a call without an LLM
 
@@ -177,7 +177,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [NFS-03](NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md) |
+| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [NFS-03](NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-18 Instructions that call an engine: Prolog, Z3
 
@@ -197,7 +197,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-11](FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](DS/DS24-decomposition.md), [DS30](DS/DS30-core-and-tools.md) |
+| [FS-11](FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](DS/DS24-decomposition.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-20 Context: rules, information, preferences
 
@@ -337,7 +337,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu) | [DS04](DS/DS04-self-learning.md), [DS22](DS/DS22-training-across-tasks.md), [DS23](DS/DS23-step-datasets.md), [DS29](DS/DS29-teaching-a-twire.md) |
+| [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination), [FS-24](FS.md#fs-24-one-shared-verified-dataset), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu) | [DS04](DS/DS04-self-learning.md), [DS22](DS/DS22-training-across-tasks.md), [DS23](DS/DS23-step-datasets.md), [DS29](DS/DS29-teaching-a-twire.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-34 Datasets of step-by-step thinking
 
@@ -437,7 +437,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-19](FS.md#fs-19-teaching-the-system-to-use-a-new-tool), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu), [NFS-05](NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands) | [DS04](DS/DS04-self-learning.md), [DS07](DS/DS07-feasibility.md), [DS22](DS/DS22-training-across-tasks.md), [DS29](DS/DS29-teaching-a-twire.md) |
+| [FS-19](FS.md#fs-19-teaching-the-system-to-use-a-new-tool), [FS-24](FS.md#fs-24-one-shared-verified-dataset), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu), [NFS-05](NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands) | [DS04](DS/DS04-self-learning.md), [DS07](DS/DS07-feasibility.md), [DS22](DS/DS22-training-across-tasks.md), [DS29](DS/DS29-teaching-a-twire.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-44 The documentation on the GAMP model
 
@@ -457,7 +457,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md) |
+| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-46 All the processing code stays in tools; nothing hardcoded
 
@@ -467,7 +467,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-24](FS.md#fs-24-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md) |
+| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-26](FS.md#fs-26-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-47 Everything coherent
 
@@ -487,9 +487,19 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md) |
+| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
-## UR-49 The answers go into the documentation; commit and push
+## UR-49 No rules and no hardcoding; three architectures compared on diverse, reusable data
+
+> "Take out any rules and hardcoding and compare the three architectures. In my mind we have: 1. a rather complex architecture of next-wire prediction with backtracking, 2. next-wire prediction with VSA, 3. next-circuit prediction (more wires at once) with VSA. I would prefer that the initial training and testing have more diverse tools and, in general, kinds of wires. Are you starting to have a discipline in managing the training data? Can they be reused for the three architectures?"
+
+*Follow-up, 2026-12-14.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-24](FS.md#fs-24-one-shared-verified-dataset), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
+
+## UR-50 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 

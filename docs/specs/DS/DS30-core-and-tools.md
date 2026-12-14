@@ -3,7 +3,7 @@
 # The core and the tools: where code may live, and where the syntax comes from
 
 > **DS30.** Built; enforced by `tests/test_architecture.py`; one documented departure, the encoder of the baseline model.
-> **Requirements:** [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) · **Functions:** [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-05](../FS.md#fs-05-reading-natural-language-into-wires), [FS-11](../FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-24](../FS.md#fs-24-the-core-and-the-tools) · **Qualities:** [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
+> **Requirements:** [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) · **Functions:** [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-05](../FS.md#fs-05-reading-natural-language-into-wires), [FS-11](../FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-26](../FS.md#fs-26-the-core-and-the-tools) · **Qualities:** [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
 
 ## Abstract: the request, in the owner's words
 
@@ -31,13 +31,13 @@ what still departs from them.
 | | `wirevm/twires.py` | the registry: TWires, loaders, checks, kinds of parameters; contracts checked against the schema | management of the machine |
 | | `wirevm/schema.py`, `wirevm/sop.py`, `wirevm/kb.py` | contracts read from `tool.param` wires; reading and writing wires; the KB interface and stores | management of the machine |
 | | `wirevm/think.py` | variants on forks, the vote, abstention, consolidation; it calls the registered checks and knows none | backtracking |
-| | `wirevm/policy.py` | the model: encoding the candidates, scoring, training, the model file | querying the model |
+| | `wirevm/model.py` | the model: wires as vectors, scoring the legal calls, training, the model file; it names no key and no wire type | querying the model |
 | | `wirevm/search.py` | finding the calls of a solved problem (training side): generic over the registered TWires | self-learning, not solving |
 | | `wirevm/reading.py` | carries texts to soplang-nlu and keeps the circuits that come back | carries; does not analyse |
 | **Tools** | `wirevm/tools/core.py` | `tool.add`, `tool.sub`, `tool.mul`, `tool.div`, `tool.halt`, `tool.kb-find`, `tool.ctx-find` | TWires: the model calls them |
 | | `wirevm/tools/percent.py`, `remainder.py`, `maximum.py`, `memory.py`, `engine.py` | more TWires: percent, remainder, maximum, `tool.drop` and `tool.save`, an engine behind `tool.deduce` | TWires |
 | | `wirevm/tools/perceive.py` | a loader: a `vm.num` wire for every number a nominal states; the parameter kind `nominal` | perception: run by the machine on every circuit, decides nothing |
-| | `wirevm/tools/checks.py` | checks of a finished run without an answer key (units agree, a count is whole, the answer fits the question's unit, …); what a `vm.bound` in force demands | judgement of a run: called by thinking |
+| | `wirevm/tools/checks.py` | what a `vm.bound` in force demands of an answer; no check written by hand | a constraint said in the session |
 | **Knowledge** | `schemas/wirevm.sop`, `schemas/tools/` | the contracts of the TWires | wires |
 | | `worlds/kin/rules.sop` | the rules that read a sentence into a fact, and the rules of the domain, run by the engine | wires |
 | | `schemas/teach/*.sop` | what a coding agent writes to teach a TWire: texts with slots, formulas, twins | wires |
@@ -118,8 +118,8 @@ Both were hidden by circuits written next to the templates.
 
 ## 6. What still departs from the rules
 
-| Where | What | Why it stays for now | What replaces it |
-| --- | --- | --- | --- |
-| `wirevm/policy.py`, the encoder of M0 | the features name keys of the syntax schema (`subject`, `complement`, `verb`, `marker`), the question's "how many", and number relations (larger, divides) | M0 is the measured baseline; its encoder is its hand-made part. A change of encoder is a change of model, to be measured, not an edit | a schema-agnostic encoder. One exists as an experiment: wires as VSA points ([DS31](DS31-vsa-points.md)), as good as M0 inside trained kinds of problem, weaker at transfer so far |
-| `wirevm/tools/checks.py`, `perceive.py` | they read wires of the syntax schema | allowed: they are tools; they would be rewritten over meaning wires (`meaning.ask`, `meaning.fact`) once those exist | [Meaning in memory](DS28-meaning.md) |
-| the parameter kinds `num`, `fact`, `wire` | defined in the registry, not in a schema | they are the typing of contracts, not solving | could become `tool.kind` wires |
+Nothing, since 2026-12-14. The encoder of M0, which named keys of the syntax schema, was replaced by the generic
+model (`wirevm/model.py`); the hand-written checks of thinking and the reading rule for family sentences were
+moved to the archive of experiments E4 and E5 ([Three architectures](DS32-three-architectures.md#1-what-was-removed)).
+`tests/test_architecture.py` now also fails if the model names a key or a wire type, or if a check is
+registered.

@@ -3,7 +3,7 @@
 # TWires
 
 > **DS02.** Built: seven TWires in the minimal set and five more tool modules.
-> **Requirements:** [UR-04](../UR.md#ur-04-instructions-are-twires), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) · **Functions:** [FS-02](../FS.md#fs-02-twires-instructions-that-are-sop-lang-wires), [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-24](../FS.md#fs-24-the-core-and-the-tools) · **Qualities:** [NFS-06](../NFS.md#nfs-06-the-twire-set-is-extensible)
+> **Requirements:** [UR-04](../UR.md#ur-04-instructions-are-twires), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) · **Functions:** [FS-02](../FS.md#fs-02-twires-instructions-that-are-sop-lang-wires), [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-26](../FS.md#fs-26-the-core-and-the-tools) · **Qualities:** [NFS-06](../NFS.md#nfs-06-the-twire-set-is-extensible)
 
 ## Abstract: the request, in the owner's words
 

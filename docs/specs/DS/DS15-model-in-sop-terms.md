@@ -2,16 +2,18 @@
 
 # The model, step by step, in SOP terms
 
-> **DS15.** Explains what is built.
+> **DS15.** Explains M0, now archived, in SOP terms.
 > **Requirements:** [UR-22](../UR.md#ur-22-in-sop-lang-terms-wire-types-wire-ids-typed-keys-values), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-23](../UR.md#ur-23-the-why-and-the-basis-of-a-decision-without-metaphors), [UR-21](../UR.md#ur-21-training-and-operation-explained-for-programmers) · **Functions:** [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps), [FS-21](../FS.md#fs-21-saying-why-a-call-was-chosen) · **Qualities:** [NFS-12](../NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model)
 
 ## Abstract: the request, in the owner's words
 
 > "I did not quite understand. SOP Lang has wire types, wire ids, typed keys and values. Say in these terms how they get into the model and how they are decoded. The tool wires have an associated schema that describes what wires they receive. Is this your understanding too?" ([UR-22](../UR.md#ur-22-in-sop-lang-terms-wire-types-wire-ids-typed-keys-values))
 
+> **About the model on this page.** This page explains M0, the first model, which looked at a list of hints written by hand. M0 is no longer part of the machine: it is kept in `experiments/baseline_m0/policy_m0.py` only to reproduce experiments E1 to E7. The machine's model is now `wirevm/model.py`, which looks at whole wires as vectors and knows no key or wire type ([Three architectures](DS32-three-architectures.md)). What this page says about the machine, the list of legal calls and training on verified steps still holds; what it says about features and hints describes M0.
+
 This page: exactly how wires (types, ids, keys, values, references) become the model's input, how a score
 becomes a call with wire references, and how large the model is and why. No step is skipped. Code:
-`wirevm/policy.py` (`Featurizer.static`, `describe`, `featurize`; `Policy`). Example data: output of
+`experiments/baseline_m0/policy_m0.py` (`Featurizer.static`, `describe`, `featurize`; `Policy`). Example data: output of
 `python3 experiments/e1_toy/walkthrough.py`.
 
 Pages [12](DS12-training.md) and [13](DS13-solving.md) tell the same story from the side of training and of

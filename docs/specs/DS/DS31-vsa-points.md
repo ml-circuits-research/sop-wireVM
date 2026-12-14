@@ -2,8 +2,8 @@
 
 # Wires as VSA points, and the next call as the nearest legal point
 
-> **DS31.** An experiment, built and measured (E7); the first decision of the plan (D0).
-> **Requirements:** [UR-48](../UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) · **Functions:** [FS-23](../FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point) · **Qualities:** [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
+> **DS31.** An experiment, built and measured (E7); its model is now the machine's model.
+> **Requirements:** [UR-48](../UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-49](../UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data), [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) · **Functions:** [FS-23](../FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](../FS.md#fs-25-three-architectures-search-step-plan) · **Qualities:** [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
 
 ## Abstract: the request, in the owner's words
 
@@ -14,6 +14,12 @@ vector-symbolic space; the generic encoder that turns any wire into a point; the
 was measured against the baseline model M0 on the same problems; what this would simplify and what it would
 not; and what to run next. Code: `experiments/e7_vsa/run.py`; results `experiments/e7_vsa/results-seed1.json`,
 `results-seed2.json`.
+
+
+> **Since 2026-12-14.** The generic model of this page is now the machine's model (`wirevm/model.py`), and the
+> comparison of the three ways of using it, on a dataset with five kinds of task, is
+> [Three architectures](DS32-three-architectures.md). This page keeps the first experiment, on the micro-world,
+> against M0.
 
 ## 1. The proposal
 

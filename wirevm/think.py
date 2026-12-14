@@ -2,14 +2,16 @@
 
     explore   a beam search over calls: at every step the few most likely calls are tried on forks of the
               machine; every fork that reaches tool.halt is a finished run
-    check     each finished run is judged by checks that need no answer key (tools: wirevm/tools/checks.py,
-              register_check)
+    check     each finished run is judged by the checks registered as tools (register_check). None is
+              registered by default: no hand-written rule judges a run; only the constraints said in the
+              session and kept in force (vm.bound) are applied
     decide    the runs that pass vote for their answers with their probabilities; the answer with the most
               support wins; with too little support the system abstains
     consolidate  a decision with high support is turned into training examples: what was found by slow
               search becomes the model's first choice next time
 
-The model alone (Policy.solve) is the fast path: one call per step, no way back. think() is the slow path.
+The model alone (Model.solve) is the fast path: one call per step, no way back. think() is the slow path:
+the architecture called Search (docs/specs/DS/DS32-three-architectures.md).
 """
 import math
 from dataclasses import dataclass, field
@@ -46,10 +48,9 @@ def explore(policy, vm, beam=6, branch=3, max_steps=8, floor=0.01):
     for _ in range(max_steps):
         grown = []
         for machine, logp in live:
-            calls, M = policy.f.featurize(machine)
-            if not calls:
+            calls, p = policy.choices(machine)
+            if not len(calls):
                 continue
-            p = policy.probabilities(M)
             for i in p.argsort()[::-1][:branch]:
                 if p[i] < floor:
                     break
@@ -105,16 +106,9 @@ def think(policy, vm, beam=6, branch=3, max_steps=8, checks=None, min_support=0.
     return decide(explore(policy, vm, beam, branch, max_steps), checks, min_support)
 
 
-def consolidate(decision, make_vm, featurizer):
-    """The winning run as training examples [(feature matrix, index of the call)], replayed on a fresh
-    machine. Returns [] when the decision abstained or a call is not among the candidates."""
+def consolidate(decision, make_vm, model):
+    """The winning run as training examples, replayed on a fresh machine (model.examples). Returns [] when the
+    decision abstained or a call is not among the legal calls."""
     if decision.answer is None or decision.run is None:
         return []
-    vm, out = make_vm(), []
-    for name, params in decision.run.calls():
-        calls, M = featurizer.featurize(vm)
-        if (name, params) not in calls:
-            return []
-        out.append((M, calls.index((name, params))))
-        vm.step(vm.call(name, **params))
-    return out
+    return model.examples(make_vm(), decision.run.calls()) or []

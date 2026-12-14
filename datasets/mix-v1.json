@@ -1,0 +1,42 @@
+{
+  "name": "mix-v1",
+  "seed": 1,
+  "reader": "spacy-direct",
+  "rows": 2837,
+  "dropped_not_replaying": 0,
+  "sha256": "988bc8315f820741c686357d437fdd156685ac7733dfa61651333d675e616e02",
+  "by_kind_and_split": {
+    "arithmetic / held_out_family": 100,
+    "arithmetic / test": 207,
+    "arithmetic / train": 387,
+    "comparison / held_out_wording": 150,
+    "comparison / held_out_words": 148,
+    "comparison / test": 150,
+    "comparison / train": 300,
+    "deduction / held_out_family": 50,
+    "deduction / test": 100,
+    "deduction / train": 200,
+    "lookup / test": 93,
+    "lookup / train": 213,
+    "remainder / held_out_wording": 150,
+    "remainder / held_out_words": 148,
+    "remainder / test": 146,
+    "remainder / train": 295
+  },
+  "twires_used": [
+    "tool.add",
+    "tool.deduce",
+    "tool.div",
+    "tool.halt",
+    "tool.kb-find",
+    "tool.max",
+    "tool.mul",
+    "tool.rem",
+    "tool.sub"
+  ],
+  "held_out_families": {
+    "arithmetic": "mul_sub",
+    "deduction": "kin_uncle"
+  },
+  "command": "python3 -m wirevm.datasets build --name mix-v1"
+}

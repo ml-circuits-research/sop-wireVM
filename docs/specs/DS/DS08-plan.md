@@ -45,7 +45,7 @@ group runs now, on a CPU, in the micro-world, with the reader that runs here (`s
 
 | # | Decision | Options | Experiment | What decides | Needs |
 | --- | --- | --- | --- | --- | --- |
-| D0 | **One model: the next VSA point** (first, by the owner's choice, 2026-12-14) | M0's hand-made features; a generic encoder of wires as VSA points with a linear decoder, a small network step by step, or the whole plan from the problem as read | E1's problems, circuits and traces; families left out; then E1b, E6's held-out wording and long composed problems with the VSA model ([DS31](DS31-vsa-points.md)) | the generic model at least equal inside trained kinds, and a few examples close the transfer gap | CPU. **First result**: inside trained kinds 98.5% to 100% against M0's 99.5% to 99.8%, with no hand-made feature; transfer to a left-out family weaker (0% to 50% where M0 gives 71% to 93%) |
+| D0 | **One model: the next VSA point** (first, by the owner's choice, 2026-12-14) | M0's hand-made features; a generic encoder of wires as VSA points with a linear decoder, a small network step by step, or the whole plan from the problem as read | E1's problems, circuits and traces; families left out; then one shared dataset of five kinds of task with Search, Step and Plan ([DS31](DS31-vsa-points.md), [DS32](DS32-three-architectures.md)) | the generic model at least equal inside trained kinds | CPU. **Done**: inside trained kinds 98.5% to 100% against M0's 99.5% to 99.8% (E7); the generic model is now the machine's model, with no rule written by hand, and solves 96% to 100% of new problems of five trained kinds (E8). **Open**: transfer to a new way of asking (24% to 64%), a new combination of operations (at most 53%), a new relation (0% to 4%) |
 | D1 | How a new TWire is taught | a few hand examples; templates with twins and contrast problems; with or without replay of old examples; fine-tune or retrain | teach one new TWire end to end; solved share against 10 to 500 new examples; old families before and after | the smallest number of examples at which held-out problems of the new TWire reach 95% with no loss on old families | CPU. **First result** ([Teaching a TWire](DS29-teaching-a-twire.md)): 20 to 50 problems within trained wordings; replay and contrast problems are both needed; open: wordings never trained on (0% and 11%) |
 | D2 | Ties between mentions | absorbed by the model; explicit steps (`tool.refer`); given (the ceiling) | pronoun families with twins; questions about the text ([Meaning](DS28-meaning.md#10-first-steps)) | steps at least equal absorbed on end tasks, and answer "what does it refer to" | CPU |
 | D3 | Long problems | flat; decomposed without checks; decomposed with local checks and retry | composed problems of 8 to 16 steps ([Decomposition](DS24-decomposition.md#6-what-to-do-first)) | decomposed with checks clearly above flat | CPU |
@@ -69,14 +69,14 @@ are named, not numbered.
 
 | When | What | Gate | Where |
 | --- | --- | --- | --- |
-| Done | E7 wires as VSA points (D0, first result); E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 with one reader of soplang-nlu (D8, first result). Since 2026-12-13 all of them read their texts through soplang-nlu | | this repository, a 2-core CPU |
-| Now | **D0** first (the VSA model: few-shot, held-out wording, long problems), then **D1 to D7**; none needs a trained reader or a GPU | each row's own | CPU |
+| Done | E8 three architectures on one shared dataset (D0); E7 wires as VSA points (D0); E1 micro-world loop; E1b examples for a new combination; E2 GSM8K traces, also with an imported KB; E3 KB lookup; E4 an engine behind a TWire; E5 thinking; E6 teaching a new TWire (D1, first result); G1 with one reader of soplang-nlu (D8, first result). Since 2026-12-13 all of them read their texts through soplang-nlu | | this repository, a 2-core CPU |
+| Now | **The next steps of [DS32](DS32-three-architectures.md#6-next)** (identifiers seen as words, more ways of asking from real problems, a check not written by hand, long problems), then **D1 to D7**; none needs a trained reader or a GPU | each row's own | CPU |
 | Now, in soplang-nlu | **Unblock** ([blockers](DS26-blockers.md)): its readers runnable outside one machine | — | — |
 | Then | **G1** again: numbers lifted from wherever a circuit holds them; GSM8K and the micro-world texts with the trained readers (D8) | G1 | Spark CPU; soplang-nlu's models |
 | Then | **G2**: discovery with steps on real circuits; the knowledge worlds as the KB | G2 | Spark CPU, problems in parallel |
-| Then | **G3**: train M0 on G2's traces; closed loop on held-out GSM8K problems (its micro-world half holds: E1 on read circuits) | G3 | CPU |
+| Then | **G3**: train the model on G2's traces; closed loop on held-out GSM8K problems (its micro-world half holds: E1 on read circuits) | G3 | CPU |
 | Then | **Wider micro-world**: percent, comparison, rates, time; each new TWire taught with D1's method; twins everywhere | each family at 95% | CPU |
-| Then | **M1** against M0 (D10) | M1 at least equal to M0 in closed loop | Spark GPU |
+| Then | **A larger model** against the generic model (D10) | at least equal in closed loop, better on what was never trained on | Spark GPU |
 | Then | **Refinement**: hide the steps of half of GSM8K, discover with the model's help, compare with the hidden steps | traces right at least 80% | Spark |
 | Then | **G4**: the KB adapter; recall at k on a clean KB (D9); `tool.kb-follow` on a small relation set; MetaQA or KQA Pro | G4 | Spark |
 | Later | **The KB at scale**: YAGO 4.6 (built: 143 million wires for its facts, 534 million for the full release), then Wikidata; recall at k again at each size | recall does not fall | Spark, NVMe |
@@ -98,7 +98,9 @@ python3 -m unittest discover -s tests -p 'test_*.py'            # 40 tests, 35 s
 export SOPLANG_NLU_ROOT=../soplang-nlu                          # WIREVM_READER=spacy-direct is the default
 pip install spacy && pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 
-python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # 2 minutes, one core
+python3 -m wirevm.datasets build --name mix-v1                  # the shared dataset: 2 minutes
+python3 experiments/e8_architectures/run.py --seed 1            # Search, Step, Plan: 6 minutes
+python3 experiments/e1_toy/run.py --out experiments/e1_toy/results-seed1.json        # with M0: 2 minutes, one core
 python3 experiments/e1_toy/fewshot.py                           # 2 minutes
 python3 experiments/e1_toy/show_choice.py                       # one problem, step by step
 python3 experiments/e1_toy/walkthrough.py                       # training and solving, every input and output
@@ -147,16 +149,18 @@ wirevm/               the core: it manages the machine, searches over variants, 
   twires.py           the registry of tools: TWires, loaders, checks, kinds of parameters
   kb.py               the KB interface, tolerant lookup, MemoryKB and SqliteKB
   search.py           trace discovery, fingerprints, twins, waypoints, steps, compile and replay
-  policy.py           candidates, features, the baseline model M0, the model file (save, load)
-  think.py            variants, vote, abstention, consolidation (the checks are tools)
+  model.py            the model: wires as vectors, scores of the legal calls, training, the model file
+  datasets.py         the shared dataset: build, verify by replay, load against its manifest
+  think.py            variants, vote, abstention, consolidation (Search)
   reading.py          texts to soplang-nlu and back; the store of readings
   tools/              all processing: core.py (the minimal TWire set), perceive.py (numbers of a circuit),
-                      checks.py (judging a finished run), percent.py, remainder.py, maximum.py,
+                      checks.py (what a constraint in force demands), percent.py, remainder.py, maximum.py,
                       memory.py (tool.drop, tool.save), engine.py (an engine behind a TWire)
   importers/skw.py    knowledge worlds into k.number wires, by kb.map wires (schemas/import/)
   toy.py              the micro-worlds, as text: word problems, family relations
   teach/              teaching a new TWire: generate, discover, check, fine-tune, evaluate, add to the benchmark
 readings/             circuits read by soplang-nlu for the texts the tests use
+datasets/             the shared dataset mix-v1 and its manifest
 worlds/kin/           rules and words of the family-relation world, in SOP Lang
 tools/
   read-problems.mjs   the adapter: texts through soplang-nlu's reader to circuits
