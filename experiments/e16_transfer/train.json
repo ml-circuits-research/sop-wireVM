@@ -1,0 +1,559 @@
+{
+  "seed": 37,
+  "device": "cuda",
+  "width": 384,
+  "layers": 6,
+  "dropout": 0.1,
+  "batch": 20,
+  "lr": 0.0005,
+  "workers": 4,
+  "planned": [
+    "soda-spacy-v1",
+    "everyday-spacy-v1",
+    "stories-spacy-v1",
+    "smoltalk-spacy-v1",
+    "scale-soda-0000",
+    "scale-soda-0001",
+    "scale-soda-0002",
+    "instruct-questions",
+    "scale-soda-0003",
+    "scale-soda-0004",
+    "scale-soda-0005",
+    "instruct-advice",
+    "scale-soda-0006",
+    "scale-soda-0007",
+    "scale-soda-0008",
+    "scale-soda-0009",
+    "scale-soda-0010",
+    "scale-soda-0011",
+    "scale-soda-0012",
+    "instruct-constraints",
+    "scale-soda-0013",
+    "scale-soda-0014",
+    "scale-soda-0015",
+    "scale-soda-0016",
+    "scale-soda-0017",
+    "scale-soda-0018",
+    "scale-soda-0019",
+    "instruct-rephrase",
+    "scale-soda-0020",
+    "scale-soda-0021",
+    "scale-soda-0022",
+    "scale-soda-0023",
+    "scale-soda-0024",
+    "scale-soda-0025",
+    "scale-soda-0026",
+    "scale-soda-0027",
+    "scale-soda-0028",
+    "scale-soda-0029",
+    "scale-soda-0030",
+    "scale-soda-0031",
+    "scale-soda-0032",
+    "scale-soda-0033",
+    "scale-soda-0034",
+    "scale-soda-0035",
+    "scale-soda-0036",
+    "scale-soda-0037",
+    "scale-soda-0038",
+    "scale-soda-0039",
+    "scale-soda-0040",
+    "scale-soda-0041",
+    "scale-soda-0042",
+    "scale-soda-0043",
+    "scale-soda-0044",
+    "scale-soda-0045",
+    "scale-soda-0046",
+    "scale-soda-0047",
+    "scale-soda-0048",
+    "scale-soda-0049",
+    "scale-soda-0050",
+    "scale-soda-0051",
+    "scale-soda-0052",
+    "scale-soda-0053",
+    "scale-soda-0054",
+    "scale-soda-0055",
+    "scale-soda-0056",
+    "scale-soda-0057",
+    "scale-soda-0058",
+    "scale-soda-0059",
+    "scale-soda-0060",
+    "scale-soda-0061",
+    "scale-soda-0062",
+    "scale-soda-0063",
+    "scale-soda-0064",
+    "scale-soda-0065",
+    "scale-soda-0066",
+    "scale-soda-0067",
+    "scale-soda-0068",
+    "scale-soda-0069",
+    "scale-soda-0070",
+    "scale-soda-0071",
+    "scale-soda-0072",
+    "scale-soda-0073",
+    "scale-soda-0074",
+    "scale-soda-0075",
+    "scale-soda-0076",
+    "scale-soda-0077",
+    "scale-soda-0078",
+    "scale-soda-0079",
+    "scale-soda-0080",
+    "scale-soda-0081",
+    "scale-soda-0082",
+    "scale-soda-0083",
+    "scale-soda-0084",
+    "scale-soda-0085",
+    "scale-soda-0086",
+    "scale-soda-0087",
+    "scale-soda-0088",
+    "scale-soda-0089",
+    "scale-soda-0090",
+    "scale-soda-0091",
+    "scale-soda-0092",
+    "scale-soda-0093",
+    "scale-soda-0094",
+    "scale-soda-0095",
+    "scale-soda-0096",
+    "scale-soda-0097",
+    "scale-soda-0098",
+    "scale-soda-0099",
+    "scale-soda-0100",
+    "scale-soda-0101",
+    "scale-soda-0102",
+    "scale-soda-0103",
+    "scale-soda-0104",
+    "scale-soda-0105",
+    "scale-soda-0106",
+    "scale-soda-0107",
+    "scale-soda-0108",
+    "scale-soda-0109",
+    "scale-soda-0110",
+    "scale-soda-0111",
+    "scale-soda-0112",
+    "scale-soda-0113",
+    "scale-soda-0114",
+    "scale-soda-0115",
+    "scale-soda-0116",
+    "scale-soda-0117",
+    "scale-soda-0118",
+    "scale-soda-0119",
+    "scale-soda-0120",
+    "scale-soda-0121",
+    "scale-soda-0122",
+    "scale-soda-0123",
+    "scale-soda-0124",
+    "scale-soda-0125",
+    "scale-soda-0126",
+    "scale-soda-0127",
+    "scale-soda-0128",
+    "scale-soda-0129",
+    "scale-soda-0130",
+    "scale-soda-0131",
+    "scale-soda-0132",
+    "scale-soda-0133",
+    "scale-soda-0134",
+    "scale-soda-0135",
+    "scale-soda-0136",
+    "scale-soda-0137",
+    "scale-soda-0138",
+    "scale-soda-0139",
+    "scale-soda-0140",
+    "scale-soda-0141",
+    "scale-soda-0142",
+    "scale-soda-0143",
+    "scale-soda-0144"
+  ],
+  "vocabulary": 24576,
+  "parameters": 12900672,
+  "episodes": [
+    {
+      "key": "0/0",
+      "sources": {
+        "everyday-spacy-v1": {
+          "items": 1997,
+          "words": 242078,
+          "incomplete": 3
+        },
+        "stories-spacy-v1": {
+          "items": 1796,
+          "words": 296827,
+          "incomplete": 2
+        },
+        "smoltalk-spacy-v1": {
+          "items": 1774,
+          "words": 1098367,
+          "incomplete": 38
+        },
+        "soda-spacy-v1": {
+          "items": 17739,
+          "words": 2165576,
+          "incomplete": 4
+        }
+      },
+      "seconds": 189.78,
+      "loss": 2.22653,
+      "steps": 1766,
+      "positions": 1955576,
+      "items": 23306,
+      "words": 3802848,
+      "incomplete": 47
+    },
+    {
+      "key": "0/4",
+      "sources": {
+        "instruct-questions": {
+          "items": 4148,
+          "words": 274534,
+          "incomplete": 5
+        },
+        "scale-soda-0002": {
+          "items": 7260,
+          "words": 888713,
+          "incomplete": 5
+        },
+        "scale-soda-0000": {
+          "items": 7341,
+          "words": 892673,
+          "incomplete": 1
+        },
+        "scale-soda-0001": {
+          "items": 7427,
+          "words": 894221,
+          "incomplete": 5
+        }
+      },
+      "seconds": 114.81,
+      "loss": 1.46921,
+      "steps": 1559,
+      "positions": 1313323,
+      "items": 26176,
+      "words": 2950141,
+      "incomplete": 16
+    },
+    {
+      "key": "0/8",
+      "sources": {
+        "scale-soda-0003": {
+          "items": 7274,
+          "words": 887188,
+          "incomplete": 2
+        },
+        "scale-soda-0004": {
+          "items": 7284,
+          "words": 885073,
+          "incomplete": 1
+        },
+        "scale-soda-0005": {
+          "items": 7308,
+          "words": 885257,
+          "incomplete": 1
+        },
+        "instruct-advice": {
+          "items": 15773,
+          "words": 1701783,
+          "incomplete": 43
+        }
+      },
+      "seconds": 190.23,
+      "loss": 1.47727,
+      "steps": 2162,
+      "positions": 2106675,
+      "items": 37639,
+      "words": 4359301,
+      "incomplete": 47
+    },
+    {
+      "key": "0/12",
+      "sources": {
+        "scale-soda-0007": {
+          "items": 7099,
+          "words": 894163,
+          "incomplete": 3
+        },
+        "scale-soda-0008": {
+          "items": 7022,
+          "words": 895806,
+          "incomplete": 1
+        },
+        "scale-soda-0009": {
+          "items": 7189,
+          "words": 905154
+        },
+        "scale-soda-0006": {
+          "items": 7351,
+          "words": 891797,
+          "incomplete": 3
+        }
+      },
+      "seconds": 138.44,
+      "loss": 1.22231,
+      "steps": 1783,
+      "positions": 1578772,
+      "items": 28661,
+      "words": 3586920,
+      "incomplete": 7
+    },
+    {
+      "key": "0/16",
+      "sources": {
+        "instruct-constraints": {
+          "items": 8355,
+          "words": 926177,
+          "incomplete": 2
+        },
+        "scale-soda-0011": {
+          "items": 7091,
+          "words": 896685,
+          "incomplete": 1
+        },
+        "scale-soda-0012": {
+          "items": 7048,
+          "words": 899072,
+          "incomplete": 1
+        },
+        "scale-soda-0010": {
+          "items": 7155,
+          "words": 900040,
+          "incomplete": 1
+        }
+      },
+      "seconds": 142.1,
+      "loss": 1.34967,
+      "steps": 1765,
+      "positions": 1635948,
+      "items": 29649,
+      "words": 3621974,
+      "incomplete": 5
+    },
+    {
+      "key": "0/20",
+      "sources": {
+        "scale-soda-0013": {
+          "items": 7188,
+          "words": 886634,
+          "incomplete": 3
+        },
+        "scale-soda-0016": {
+          "items": 7227,
+          "words": 886237,
+          "incomplete": 2
+        },
+        "scale-soda-0015": {
+          "items": 7349,
+          "words": 893739,
+          "incomplete": 6
+        },
+        "scale-soda-0014": {
+          "items": 7395,
+          "words": 899134,
+          "incomplete": 4
+        }
+      },
+      "seconds": 145.33,
+      "loss": 1.17689,
+      "steps": 1788,
+      "positions": 1561470,
+      "items": 29159,
+      "words": 3565744,
+      "incomplete": 15
+    },
+    {
+      "key": "0/24",
+      "sources": {
+        "instruct-rephrase": {
+          "items": 1316,
+          "words": 64682
+        },
+        "scale-soda-0017": {
+          "items": 7262,
+          "words": 892616,
+          "incomplete": 1
+        },
+        "scale-soda-0018": {
+          "items": 7336,
+          "words": 885364,
+          "incomplete": 3
+        },
+        "scale-soda-0019": {
+          "items": 7168,
+          "words": 893800,
+          "incomplete": 1
+        }
+      },
+      "seconds": 146.08,
+      "loss": 1.17747,
+      "steps": 1415,
+      "positions": 1197925,
+      "items": 23082,
+      "words": 2736462,
+      "incomplete": 5
+    },
+    {
+      "key": "0/28",
+      "sources": {
+        "scale-soda-0020": {
+          "items": 6988,
+          "words": 886565,
+          "incomplete": 2
+        },
+        "scale-soda-0021": {
+          "items": 7012,
+          "words": 887038,
+          "incomplete": 1
+        },
+        "scale-soda-0023": {
+          "items": 7105,
+          "words": 898374,
+          "incomplete": 4
+        },
+        "scale-soda-0022": {
+          "items": 7110,
+          "words": 894056,
+          "incomplete": 2
+        }
+      },
+      "seconds": 161.76,
+      "loss": 1.11484,
+      "steps": 1766,
+      "positions": 1578055,
+      "items": 28215,
+      "words": 3566033,
+      "incomplete": 9
+    },
+    {
+      "key": "0/32",
+      "sources": {
+        "scale-soda-0026": {
+          "items": 7037,
+          "words": 890907,
+          "incomplete": 1
+        },
+        "scale-soda-0024": {
+          "items": 7057,
+          "words": 895271,
+          "incomplete": 3
+        },
+        "scale-soda-0025": {
+          "items": 7065,
+          "words": 895027,
+          "incomplete": 5
+        },
+        "scale-soda-0027": {
+          "items": 7056,
+          "words": 894271
+        }
+      },
+      "seconds": 138.11,
+      "loss": 1.10135,
+      "steps": 1762,
+      "positions": 1579835,
+      "items": 28215,
+      "words": 3575476,
+      "incomplete": 9
+    },
+    {
+      "key": "0/36",
+      "sources": {
+        "scale-soda-0028": {
+          "items": 7118,
+          "words": 892065,
+          "incomplete": 1
+        },
+        "scale-soda-0029": {
+          "items": 7330,
+          "words": 891865,
+          "incomplete": 3
+        },
+        "scale-soda-0030": {
+          "items": 7320,
+          "words": 892037,
+          "incomplete": 2
+        },
+        "scale-soda-0031": {
+          "items": 7377,
+          "words": 893719,
+          "incomplete": 2
+        }
+      },
+      "seconds": 197.53,
+      "loss": 1.09319,
+      "steps": 1787,
+      "positions": 1567893,
+      "items": 29145,
+      "words": 3569686,
+      "incomplete": 8
+    },
+    {
+      "key": "0/40",
+      "sources": {
+        "scale-soda-0035": {
+          "items": 7053,
+          "words": 890563,
+          "incomplete": 2
+        },
+        "scale-soda-0034": {
+          "items": 7167,
+          "words": 897321,
+          "incomplete": 2
+        },
+        "scale-soda-0032": {
+          "items": 7301,
+          "words": 893540,
+          "incomplete": 1
+        },
+        "scale-soda-0033": {
+          "items": 7377,
+          "words": 889724,
+          "incomplete": 1
+        }
+      },
+      "seconds": 178.43,
+      "loss": 1.05809,
+      "steps": 1786,
+      "positions": 1573447,
+      "items": 28898,
+      "words": 3571148,
+      "incomplete": 6
+    },
+    {
+      "key": "0/44",
+      "sources": {
+        "scale-soda-0037": {
+          "items": 7011,
+          "words": 890792,
+          "incomplete": 3
+        },
+        "scale-soda-0039": {
+          "items": 7017,
+          "words": 891090,
+          "incomplete": 2
+        },
+        "scale-soda-0038": {
+          "items": 7039,
+          "words": 901425,
+          "incomplete": 2
+        },
+        "scale-soda-0036": {
+          "items": 7099,
+          "words": 895253,
+          "incomplete": 1
+        }
+      },
+      "seconds": 175.21,
+      "loss": 1.04052,
+      "steps": 1764,
+      "positions": 1580510,
+      "items": 28166,
+      "words": 3578560,
+      "incomplete": 8
+    }
+  ],
+  "latest": {
+    "steps": 21103,
+    "positions": 19229429,
+    "items": 340311,
+    "words": 42484293,
+    "incomplete": 182,
+    "step": 21103,
+    "bytes": 12020789
+  }
+}

@@ -70,9 +70,9 @@ export async function loadNetwork(zip,wasm) {
     const view=new Uint8Array(mem,p,count*dim/8)
     return {
       vector(index){return expand(view,index*dim/8,dim)},
-      best(q,skip=0){
+      best(q,skip=0,end=count){
         tmp.set(q)
-        const i=k.best(p+skip*dim/8,scratch,count-skip,dim,scratch+dim*4)
+        const i=k.best(p+skip*dim/8,scratch,end-skip,dim,scratch+dim*4)
         return [skip+i,tmp[dim]]
       }
     }

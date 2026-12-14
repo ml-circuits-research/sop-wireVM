@@ -19,7 +19,7 @@ function decode(net,entries) {
   return net.realize(attrs).map(({i,gap})=>tokens[i]+gap).join('').trim()
 }
 
-export async function createChat(zip,wasm,parseCircuit,{guard=true}={}) {
+export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}={}) {
   const net=await loadNetwork(zip,wasm), geo=geometry(net)
   const {types,words,symbols}=net.cfg
   const ids=new Map(symbols.map((s,i)=>[JSON.stringify(s),i]))
@@ -37,28 +37,47 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true}={}) {
     cached=0
     transformer.truncate(0)
   }
-  function predict(state,complete) {
-    while(cached<history.length) {
+  function encodeTo(end) {
+    while(cached<end) {
       const step=history[cached++]
       h=transformer.step(step.point)
       if(step.source.length)step.key=net.linear('source',h)
     }
+  }
+  function predict(state,complete,path) {
+    encodeTo(history.length)
     let hidden=net.linear('state',h),prev=0
     function next(choices,lexical=false) {
       hidden=net.field(prev,hidden)
       const q=net.query(hidden)
       let best=-Infinity,chosen
+      const alternatives=path?[]:null
       for(const choice of choices) {
         const id=ids.get(JSON.stringify(choice))
         if(id===undefined)continue
         const score=dot(q,book[id])
+        alternatives?.push({id,score,choice})
         if(score>best){best=score;prev=id;chosen=choice}
       }
       if(lexical) {
         const [id,score]=net.symbols.best(q,symbols.length)
-        if(score>best){prev=id;chosen=['str',words[id-symbols.length]]}
+        const literal=i=>['str',words[i-symbols.length]]
+        if(score>best){prev=id;chosen=literal(id)}
+        if(path){
+          alternatives.push({id,score,choice:literal(id)})
+          // Each half has a maximum. Together they give the best remaining literal.
+          for(const [a,b] of [[symbols.length,id],[id+1,symbols.length+words.length]])if(a<b){
+            const [j,s]=net.symbols.best(q,a,b)
+            alternatives.push({id:j,score:s,choice:literal(j)})
+          }
+        }
       }
       if(!chosen)throw Error('No legal prediction')
+      if(path) {
+        const pick=path.choose(alternatives,state.types.length,complete)
+        prev=pick.id
+        chosen=pick.choice
+      }
       if(chosen[0]==='copy') {
         const query=net.linear('copy',hidden)
         let score=-Infinity,value
@@ -116,7 +135,7 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true}={}) {
       const available=starts.filter(i=>checkpoint.length-i+input.length<=88)
       const trimmed=guard?(available[0]??checkpoint.length):Math.max(0,history.length-88)
       if(trimmed)replace(history.slice(trimmed))
-      const result=await generate()
+      const result=search?await explore(input.length):await generate()
       control('end:turn')
       const key=circuits.join('\n')
       const repeated=previous?.key!==key&&repeatedAnswer(result.sentences,previous?.sentences)
@@ -127,13 +146,38 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true}={}) {
       throw error
     }
   }
-  async function generate() {
+  async function explore(inputLength) {
+    const end=history.length,prior=end-inputLength
+    // Reuse the retained exchanges for every candidate and the empty-message control.
+    encodeTo(prior)
+    transformer.step(controls.get('role:user'))
+    transformer.step(controls.get('end:turn'))
+    const neutral=transformer.step(controls.get('role:assistant'))
+    transformer.truncate(prior)
+    encodeTo(end)
+    const actual=h
+    const rewind=()=>{history.length=end;cached=end;transformer.truncate(end);h=actual}
+    const turns=[]
+    for(const row of history) {
+      if(row.point===controls.get('role:user'))turns.unshift([])
+      if(row.source.length&&turns.length)turns[0].push(...row.source)
+    }
+    const chosen=await search.run(actual,neutral,previous,async path=>{
+      rewind()
+      const reply=await generate(path)
+      return {reply,rows:history.slice(end)}
+    },turns)
+    rewind()
+    history.push(...chosen.rows)
+    return chosen.reply
+  }
+  async function generate(path) {
     const extra=new Set(history.flatMap(r=>r.source))
     let state=prefix(),entries=[],saved=history.length,drift=0,wires=0,status='limit'
     const sentences=[],output=[],seen=new Set()
     let committedDrift=0,committedWires=0
     for(let i=0;i<72;i++) {
-      const proposal=predict(state,output.length>0)
+      const proposal=predict(state,output.length>0,path)
       if(proposal==='turn'){status='complete';break}
       if(proposal==='sentence'){
         const text=decode(net,entries)
