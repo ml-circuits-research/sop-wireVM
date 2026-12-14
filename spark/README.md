@@ -18,7 +18,9 @@ Do these in order and stop at the first that fails; report what failed, with its
    trained first as a language model on the conversations (`soda-v1`, `smoltalk-v1`, `stories-v1`), then
    fine-tuned on tool calls (`text-v1`); then **Plan** on the same data; then **Search** with checks. Beside them,
    the token model already built (`spark/run.sh base`, `domain`, `eval`) and a text model of the same size, as the
-   baselines of the comparison in section 9.
+   baselines of the comparison in section 9. In the Step model, compare the four ways of giving words their
+   vectors (DS33, section 10: random, random indexing, from the KB, a small learned code), and score the domain
+   model on the conversation tests too, to see what fine-tuning kept.
 5. Commit `experiments/e9_text/*.json` and the manifests, and add the numbers to DS33 and `experiments/README.md`
    (E9), each with its command.
 
