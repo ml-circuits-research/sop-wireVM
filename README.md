@@ -1,8 +1,8 @@
 # sop-wireVM
 
-We compared [prior exchanges](experiments/e26_history/README.md) and [topic transfer](experiments/e27_topics/README.md) in wireVSS.<br>
-Real histories improved context selection to 60.5%, while plausible replies fell from 96 to 79 out of 131.<br>
-Keep E18 in the demo and review [the larger E28 runs](experiments/e28_scale/README.md) before choosing another change.
+We are training wireVSS, pointVSA and circuitVSS and comparing 6 versus 12 layers.<br>
+The [E29 curriculum](experiments/e29_facts/README.md) has 185,191 examples and 1,148,487 final reply wires per pass.<br>
+Keep E18 in the demo pending the [overnight experiments](experiments.md) and [anonymous review](experiments/e30_review/README.md).
 
 See also the [E18 masked review](experiments/e18_topics/README.md), [E23 knowledge pilot](experiments/e23_knowledge/README.md)
 and [E24 controlled exercises](experiments/e24_hundred/README.md).

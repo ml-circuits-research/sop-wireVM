@@ -7,7 +7,7 @@ from wirevm import corpus
 
 class SODACompression(unittest.TestCase):
     def test_compressed_equivalence_and_digest(self):
-        for name in ('scale-soda-9999', 'knowledge-objects-v1', 'knowledge-wiki-v1', 'knowledge-humor-v1', 'knowledge-dialog-v1', 'skills-roles-v1', 'scene-travel-v1'):
+        for name in ('scale-soda-9999', 'knowledge-objects-v1', 'knowledge-wiki-v1', 'knowledge-humor-v1', 'knowledge-dialog-v1', 'skills-roles-v1', 'scene-travel-v1', 'facts-science-v1', 'enwiki-nature-v1', 'commons-isa-v1'):
             with self.subTest(name=name):
                 self.check_dataset(name)
 

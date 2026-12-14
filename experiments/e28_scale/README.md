@@ -1,8 +1,8 @@
 # E28 · Fixed overnight training plan
 
-We launched paired wireVSS and pointVSA training, a two-pass circuitVSS run and a full SODA searchVSS run.<br>
-All three jobs started on CUDA. Final counts, completion and chat quality remain unverified.<br>
-Stop on errors or time limits. Keep the demo unchanged and review results together before choosing another experiment.
+We train wireVSS, pointVSA and circuitVSS on the same 153 sources.<br>
+circuitVSS finished both passes. Its first pass matches the E19 pretraining checkpoints byte for byte.<br>
+Compare three generators after one pass. The second pass stays separate and searchVSS is out of scope.
 
 ## Fixed scope
 
@@ -22,14 +22,8 @@ Stop on errors or time limits. Keep the demo unchanged and review results togeth
   198,795,796 planned logical wire exposures, counting repetitions. Whole turns
   have their own supervision convention for system messages. The E19 mixed and
   focused adaptation stages follow. Compare against E19 direct after one pass.
-* [Selector](selector.py) trains the separate 1,696,769-parameter E17 scorer
-  from scratch, one pass in shuffled shard order over 145 SODA shards.
-  It reuses 32 E17 prepared shards and builds the other 113 one at a time.
-  Each positive is paired with a different answer from the same conversation.
-  Other conversations provide in-batch negatives. The original eight shards
-  with generated negatives retain those examples. Margins use the same E16
-  teacher throughout. The selector has a separate task and example count.
-  This changes the number of passes and batching versus E17.
+* searchVSS was stopped by request after 28 shards and 709,029 pairs.
+  Its checkpoint remains available. It has no role in training or scoring the three generators.
 
 The corpus consists of existing formalizations. No new web data, labels, user
 logs or automatic tuning are involved. The data plan excludes E27 scenes.
@@ -43,18 +37,16 @@ dialogue pairs. Keep the four-way choice test separate from generated replies.
 Run each command once in its own persistent shell with the Spark environment
 active, from the repository root. Each invocation has an exclusive lock and
 uses the latest saved stage if manually restarted. The paired run requires
-E16 and E18 batches, the circuit run uses E19 d8192 and the selector uses
-E17 rank data. The old E17 points cache is unnecessary.
+E16 and E18 batches, the circuit run uses E19 d8192. The old E17 points cache is unnecessary.
 
 ```sh
 bash experiments/e28_scale/launch.sh circuits
-bash experiments/e28_scale/launch.sh selector
 bash experiments/e28_scale/launch.sh paired
 ```
 
 Under ../external-data/wirevm/e28, inspect each job's .status and .log.
 A status of running means the wrapper has started. Verify the process is alive.
 Zero means normal exit. Progress files are paired/progress.json,
-search/progress.json and e28-double/train.json. Paired loss fields contain
-sums over steps. Model archives are under paired, search and
+and e28-double/train.json. Paired loss fields contain
+sums over steps. Model archives are under paired and
 ../external-data/wirevm/models/e19/e28-double. Keep resume files until review.

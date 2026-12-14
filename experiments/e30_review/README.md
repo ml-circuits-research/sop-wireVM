@@ -1,0 +1,26 @@
+# E30 · Long anonymous conversations
+
+We prepared 20 scenarios for three generators, with ten visitor turns and ten bot turns each.<br>
+All openings passed rVSS reading. A local Qwen4 control review found the first wrong entity on turn two.<br>
+Preserve transcripts and evidence for human review. Keep the local model outside the three chatbots.
+
+[Scenarios](scenarios.csv) specify an opening and a private plan. The visitor adapts
+to each reply. The bot receives only rVSS readings of the messages, and generates
+its own answers and history. Turn six adds one of two checkable constraints.
+Odd cases ask for no question, measured by punctuation and Syntax clause form.
+Even cases allow at most eight words. An incomplete or empty reply fails either
+test. Turn ten is the same farewell. The local model generates turns 2 through 9.
+
+[Local calls](local.py) use a separate fresh context for every visitor turn and
+judgment. The reviewer gets only the anonymized transcript, with no generator
+label, private plan or target reply. It assigns six 1–5 ratings, a first break,
+an evidence turn and a brief explanation. A separate three-way choice includes
+a tie option. Since visitor turns adapt, compare scenario-level experiences.
+These scores estimate preferences of one model and should be checked by people.
+For the [protocol](review.py) and [rubric](../../experiments.md), preserve the
+logs under external-data/wirevm/e30. The aggregate goes to summary.json and
+anonymous.csv contains the compact transcript panel. The judge never trains
+or chooses any response in the bot.
+
+The E29 wrapper starts [run.sh](run.sh) once training finishes. It uses the local
+llama.cpp service on loopback and only stops a server it started itself.

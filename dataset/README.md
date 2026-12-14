@@ -1,8 +1,12 @@
 # Syntax datasets
 
-We validated all five E27 scene modules with the compressed corpus reader.<br>
-The [five domains](../experiments/e27_topics/README.md) contain 13,965 training dialogues and 213,482 wire occurrences.<br>
+We validated the E29 Wikipedia and ConceptNet modules through the compressed corpus reader.<br>
+The [25 knowledge modules](../experiments/e29_facts/README.md) provide 111,837 training examples. Another 1,078 Wikipedia articles are reserved for testing.<br>
 Keep their manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
+
+The [E29 dataset snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/tree/3eb03548c9fcda4327d4be7c0b1ab8beefcbd774)
+adds facts-*, enwiki-* and commons-* modules. Attribution and history links are in the
+source tables beside the compressed CSV parts. The source digests are pinned here.
 
 The [E27 snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/778c5a18b9172216ca3fcae1d6f9841e550fd8d7)
 adds scene-activity-v1, scene-travel-v1, scene-animals-v1, scene-belongings-v1 and scene-events-v1.

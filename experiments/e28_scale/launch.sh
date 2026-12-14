@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One attempt, with separate status and append-only logs. Run in a persistent terminal.
 set -eu
-case "${1:-}" in circuits|paired|selector) ;; *) exit 2;; esac
+case "${1:-}" in circuits|paired) ;; *) exit 2;; esac
 dir=${WIREVM_DATA:-../external-data/wirevm}/e28
 mkdir -p "$dir"
 exec 9>"$dir/$1.lock"
