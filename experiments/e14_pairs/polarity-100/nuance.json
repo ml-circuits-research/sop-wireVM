@@ -1,0 +1,654 @@
+[
+  {
+    "start": "I have",
+    "some": false,
+    "adjective": "good",
+    "user": "I have good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "Take care. It was nice talking to you.",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal head=\"care\"",
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"was\" modifier=\"nice\" subject=$w0\n@w2 syntax.clause form=nonfinite verb=\"talking\"\n@w3 syntax.relation marker=\"to\" from=$w2 to=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation from=$w1 to=$w2"
+    ]
+  },
+  {
+    "start": "I have",
+    "some": false,
+    "adjective": "bad",
+    "user": "I have bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I will remember it in this chat.",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ]
+  },
+  {
+    "start": "I have",
+    "some": true,
+    "adjective": "good",
+    "user": "I have some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I have",
+    "some": true,
+    "adjective": "bad",
+    "user": "I have some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I got",
+    "some": false,
+    "adjective": "good",
+    "user": "I got good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "Hi! What is on your mind?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Hi\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" subject=$w0\n@w2 syntax.relation marker=\"on\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"mind\""
+    ]
+  },
+  {
+    "start": "I got",
+    "some": false,
+    "adjective": "bad",
+    "user": "I got bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I got",
+    "some": true,
+    "adjective": "good",
+    "user": "I got some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I got",
+    "some": true,
+    "adjective": "bad",
+    "user": "I got some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I heard",
+    "some": false,
+    "adjective": "good",
+    "user": "I heard good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "Hi! What is on your mind?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Hi\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" subject=$w0\n@w2 syntax.relation marker=\"on\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"mind\""
+    ]
+  },
+  {
+    "start": "I heard",
+    "some": false,
+    "adjective": "bad",
+    "user": "I heard bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I heard",
+    "some": true,
+    "adjective": "good",
+    "user": "I heard some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I heard",
+    "some": true,
+    "adjective": "bad",
+    "user": "I heard some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I received",
+    "some": false,
+    "adjective": "good",
+    "user": "I received good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I received",
+    "some": false,
+    "adjective": "bad",
+    "user": "I received bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I received",
+    "some": true,
+    "adjective": "good",
+    "user": "I received some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I received",
+    "some": true,
+    "adjective": "bad",
+    "user": "I received some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We have",
+    "some": false,
+    "adjective": "good",
+    "user": "We have good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is great news! How are you going to celebrate?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"great\" head=\"news\"",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"are\" verb=\"going\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"celebrate\""
+    ]
+  },
+  {
+    "start": "We have",
+    "some": false,
+    "adjective": "bad",
+    "user": "We have bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "That is great news!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"great\" head=\"news\""
+    ]
+  },
+  {
+    "start": "We have",
+    "some": true,
+    "adjective": "good",
+    "user": "We have some good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We have",
+    "some": true,
+    "adjective": "bad",
+    "user": "We have some bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"have\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We got",
+    "some": false,
+    "adjective": "good",
+    "user": "We got good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We got",
+    "some": false,
+    "adjective": "bad",
+    "user": "We got bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We got",
+    "some": true,
+    "adjective": "good",
+    "user": "We got some good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We got",
+    "some": true,
+    "adjective": "bad",
+    "user": "We got some bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We heard",
+    "some": false,
+    "adjective": "good",
+    "user": "We heard good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We heard",
+    "some": false,
+    "adjective": "bad",
+    "user": "We heard bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We heard",
+    "some": true,
+    "adjective": "good",
+    "user": "We heard some good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We heard",
+    "some": true,
+    "adjective": "bad",
+    "user": "We heard some bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We received",
+    "some": false,
+    "adjective": "good",
+    "user": "We received good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We received",
+    "some": false,
+    "adjective": "bad",
+    "user": "We received bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We received",
+    "some": true,
+    "adjective": "good",
+    "user": "We received some good news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "We received",
+    "some": true,
+    "adjective": "bad",
+    "user": "We received some bad news!",
+    "sop": "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just got",
+    "some": false,
+    "adjective": "good",
+    "user": "I just got good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just got",
+    "some": false,
+    "adjective": "bad",
+    "user": "I just got bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just got",
+    "some": true,
+    "adjective": "good",
+    "user": "I just got some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just got",
+    "some": true,
+    "adjective": "bad",
+    "user": "I just got some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"got\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just heard",
+    "some": false,
+    "adjective": "good",
+    "user": "I just heard good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That is wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just heard",
+    "some": false,
+    "adjective": "bad",
+    "user": "I just heard bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just heard",
+    "some": true,
+    "adjective": "good",
+    "user": "I just heard some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just heard",
+    "some": true,
+    "adjective": "bad",
+    "user": "I just heard some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"heard\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just received",
+    "some": false,
+    "adjective": "good",
+    "user": "I just received good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just received",
+    "some": false,
+    "adjective": "bad",
+    "user": "I just received bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just received",
+    "some": true,
+    "adjective": "good",
+    "user": "I just received some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds wonderful!",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"wonderful\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I just received",
+    "some": true,
+    "adjective": "bad",
+    "user": "I just received some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"received\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  },
+  {
+    "start": "I want to share",
+    "some": false,
+    "adjective": "good",
+    "user": "I want to share good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"want\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"share\" complement=$x4\n@x4 syntax.nominal dependent=\"good\" head=\"news\"",
+    "text": "Sure. I am here to listen.",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ]
+  },
+  {
+    "start": "I want to share",
+    "some": false,
+    "adjective": "bad",
+    "user": "I want to share bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"want\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"share\" complement=$x4\n@x4 syntax.nominal dependent=\"bad\" head=\"news\"",
+    "text": "That is okay. Take your time.",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"okay\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\""
+    ]
+  },
+  {
+    "start": "I want to share",
+    "some": true,
+    "adjective": "good",
+    "user": "I want to share some good news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"want\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"share\" complement=$x4\n@x4 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"news\"",
+    "text": "That sounds nice. I hope you enjoy it.",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ]
+  },
+  {
+    "start": "I want to share",
+    "some": true,
+    "adjective": "bad",
+    "user": "I want to share some bad news!",
+    "sop": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"want\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"share\" complement=$x4\n@x4 syntax.nominal dependent=\"some\" dependent=\"bad\" head=\"news\"",
+    "text": "I am sorry to hear that. What happened?",
+    "status": "complete",
+    "drift": 0,
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ]
+  }
+]

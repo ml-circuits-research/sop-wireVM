@@ -2,7 +2,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {createChat} from '../../browser/chat.mjs'
-const here=import.meta.dirname, resources=resolve(here,'../../../nlu-demo/docs/build')
+const here=process.env.WIREVM_PANEL?resolve(process.env.WIREVM_PANEL):import.meta.dirname, resources=resolve(import.meta.dirname,'../../../nlu-demo/docs/build')
 const bytes=async path=>Uint8Array.from(await readFile(path)).buffer
 globalThis.fetch=async url=>{
   if(new URL(url).protocol!=='file:')throw Error('Unexpected network dependency')
@@ -29,7 +29,7 @@ if(!archive) {
 }else{
   const inputs=JSON.parse(await readFile(name))
   if(inputs.length!==test.length||test.some((r,i)=>Object.keys(r).some(k=>r[k]!==inputs[i][k])))throw Error('Stale inputs')
-  const bot=await createChat(await bytes(archive),await bytes(here+'/../../browser/kernels.wasm'),parseCircuit,{guard:process.env.WIREVM_GUARD==='1'})
+  const bot=await createChat(await bytes(archive),await bytes(import.meta.dirname+'/../../browser/kernels.wasm'),parseCircuit,{guard:process.env.WIREVM_GUARD==='1'})
   const rows=[]
   for(const {input,turn} of inputs){
     if(turn==='1')bot.reset()

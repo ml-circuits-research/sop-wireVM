@@ -21,7 +21,7 @@ def examples(codec,domain,explicit,source=None):
     for uid,split,ts in (corpus.load(domain) if source is None else source):
         if split!='train' or not all(all(t['circuits']) for t in ts):continue
         stats=Counter(items=1)
-        if explicit and domain=='practice-values':
+        if explicit and domain in ('practice-values','paired-recall'):
             # A single-token answer in this practice module is a requested literal.
             # Preserve normal copying for every other low-frequency token.
             values={t['text'] for t in ts if t['role']=='assistant' and len(t['text'].split())==1}

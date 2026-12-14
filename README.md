@@ -22,8 +22,9 @@ the TWire sequences that lead to the solutions and trains the model on them.
 
 ## Dialogue experiments
 
-For local small talk see [E12](experiments/e12_social/README.md), [E13 dialogue evaluation](experiments/e13_dialogue/README.md)
-and [browser inference](browser/README.md).
+For local small talk see [E12](experiments/e12_social/README.md), [E13 dialogue evaluation](experiments/e13_dialogue/README.md),
+[E14 contrast and recall tests](experiments/e14_pairs/README.md) and [browser inference](browser/README.md).
+[E15](experiments/e15_stories/README.md) compares wireVSS with a similarly sized token model on TinyStories.
 See [E11](experiments/e11_scale/README.md) for the VSA-only predictor. E10 includes separate
 experiments with auxiliary pretrained encoders.
 

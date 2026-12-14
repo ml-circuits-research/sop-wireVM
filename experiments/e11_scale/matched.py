@@ -36,16 +36,16 @@ def prepare(codec, sources):
     return stats,groups
 
 
-def train(wave,folder,codec,groups,metadata,epochs,*,predictor=assistant.Assistant):
+def train(wave,folder,codec,groups,metadata,epochs,*,predictor=assistant.Assistant,lr=.00025):
     torch.manual_seed(seed)
     source=folder/f'vsa-scale-{wave}'
     cfg,weights=archive.unpack(source/'assistant.zip')
     assert cfg['pure'] and cfg['epoch']==wave and cfg['vocab']==codec.vocab
     net=predictor(cfg['width'],cfg['layers'],dropout=.1,pure=True).to(assistant.DEVICE)
     net.load_state_dict(weights)
-    opt=torch.optim.AdamW(net.parameters(),lr=.00025,betas=(.9,.98),weight_decay=.04,fused=assistant.DEVICE=='cuda')
+    opt=torch.optim.AdamW(net.parameters(),lr=lr,betas=(.9,.98),weight_decay=.04,fused=assistant.DEVICE=='cuda')
     rng=random.Random(seed)
-    log=dict(**metadata,seed=seed,lr=.00025,batch=20,pretrain_wave=wave,epochs=epochs,
+    log=dict(**metadata,seed=seed,lr=lr,batch=20,pretrain_wave=wave,epochs=epochs,
              initial=sha256((source/'assistant.zip').read_bytes()).hexdigest(),loss=[])
     for epoch in range(epochs):
         total=0.
