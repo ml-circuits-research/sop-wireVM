@@ -1,0 +1,642 @@
+[
+  {
+    "session": "award-welcome",
+    "user": "I hope I win the photography award.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"hope\" subject=$x0\n@x2 syntax.nominal head=\"I\"\n@x4 syntax.clause form=declarative verb=\"win\" subject=$x2 complement=$x5\n@x5 syntax.nominal dependent=\"the\" dependent=\"photography\" head=\"award\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "award-welcome",
+    "user": "It happened today.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"happened\" modifier=\"today\" subject=$x0"
+    ]
+  },
+  {
+    "session": "award-unwelcome",
+    "user": "I am afraid I will lose my scholarship.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"am\" modifier=\"afraid\" subject=$x0\n@x2 syntax.nominal head=\"I\"\n@x4 syntax.clause form=declarative auxiliary=\"will\" verb=\"lose\" subject=$x2 complement=$x5\n@x5 syntax.nominal dependent=\"my\" head=\"scholarship\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "award-unwelcome",
+    "user": "It happened today.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"happened\" modifier=\"today\" subject=$x0"
+    ]
+  },
+  {
+    "session": "award-empty",
+    "user": "It happened today.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"happened\" modifier=\"today\" subject=$x0"
+    ]
+  },
+  {
+    "session": "mail-welcome",
+    "user": "My dream is to get an acceptance letter.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"dream\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"get\" complement=$x4\n@x4 syntax.nominal dependent=\"an\" dependent=\"acceptance\" head=\"letter\""
+    ]
+  },
+  {
+    "session": "mail-welcome",
+    "user": "The letter came this morning.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal dependent=\"The\" head=\"letter\"\n@x1 syntax.clause form=declarative verb=\"came\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"this\" head=\"morning\""
+    ]
+  },
+  {
+    "session": "mail-unwelcome",
+    "user": "My biggest fear is getting a rejection letter.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" dependent=\"biggest\" head=\"fear\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"getting\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"rejection\" head=\"letter\""
+    ]
+  },
+  {
+    "session": "mail-unwelcome",
+    "user": "The letter came this morning.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal dependent=\"The\" head=\"letter\"\n@x1 syntax.clause form=declarative verb=\"came\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"this\" head=\"morning\""
+    ]
+  },
+  {
+    "session": "mail-empty",
+    "user": "The letter came this morning.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"The\" head=\"letter\"\n@x1 syntax.clause form=declarative verb=\"came\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"this\" head=\"morning\""
+    ]
+  },
+  {
+    "session": "train-welcome",
+    "user": "I was hoping my old friend would visit.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"hoping\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" dependent=\"old\" head=\"friend\"\n@x4 syntax.clause form=declarative auxiliary=\"would\" verb=\"visit\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "train-welcome",
+    "user": "And that is exactly what happened.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.clause form=declarative discourse=\"And\" verb=\"is\" modifier=\"exactly\" subject=$x1\n@x1 syntax.nominal head=\"that\"\n@x2 syntax.nominal head=\"what\"\n@x4 syntax.clause form=declarative verb=\"happened\" subject=$x2\n@x3 syntax.relation from=$x0 to=$x4"
+    ]
+  },
+  {
+    "session": "train-unwelcome",
+    "user": "I was worried my old friend would cancel.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"worried\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" dependent=\"old\" head=\"friend\"\n@x4 syntax.clause form=declarative auxiliary=\"would\" verb=\"cancel\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "train-unwelcome",
+    "user": "And that is exactly what happened.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.clause form=declarative discourse=\"And\" verb=\"is\" modifier=\"exactly\" subject=$x1\n@x1 syntax.nominal head=\"that\"\n@x2 syntax.nominal head=\"what\"\n@x4 syntax.clause form=declarative verb=\"happened\" subject=$x2\n@x3 syntax.relation from=$x0 to=$x4"
+    ]
+  },
+  {
+    "session": "train-empty",
+    "user": "And that is exactly what happened.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.clause form=declarative discourse=\"And\" verb=\"is\" modifier=\"exactly\" subject=$x1\n@x1 syntax.nominal head=\"that\"\n@x2 syntax.nominal head=\"what\"\n@x4 syntax.clause form=declarative verb=\"happened\" subject=$x2\n@x3 syntax.relation from=$x0 to=$x4"
+    ]
+  },
+  {
+    "session": "home-welcome",
+    "user": "I want my family to move closer.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"want\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" head=\"family\"\n@x3 syntax.relation marker=\"to\" from=$x1 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"move\" modifier=\"closer\" subject=$x2"
+    ]
+  },
+  {
+    "session": "home-welcome",
+    "user": "They just did.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"They\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"did\" subject=$x0"
+    ]
+  },
+  {
+    "session": "home-unwelcome",
+    "user": "I really hope my family will not move away.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"really\" verb=\"hope\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" head=\"family\"\n@x4 syntax.clause form=declarative auxiliary=\"will\" negation=\"not\" verb=\"move\" modifier=\"away\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "home-unwelcome",
+    "user": "They just did.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"They\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"did\" subject=$x0"
+    ]
+  },
+  {
+    "session": "home-empty",
+    "user": "They just did.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"They\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"did\" subject=$x0"
+    ]
+  },
+  {
+    "session": "pet-welcome",
+    "user": "I have been hoping my lost puppy will come back.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"have\" auxiliary=\"been\" verb=\"hoping\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"my\" dependent=\"lost\" head=\"puppy\"\n@x3 syntax.clause form=declarative auxiliary=\"will\" verb=\"come\" modifier=\"back\""
+    ]
+  },
+  {
+    "session": "pet-welcome",
+    "user": "He did!",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"He\"\n@x1 syntax.clause form=declarative verb=\"did\" subject=$x0"
+    ]
+  },
+  {
+    "session": "pet-unwelcome",
+    "user": "I am afraid my new puppy will run away.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"am\" modifier=\"afraid\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" dependent=\"new\" head=\"puppy\"\n@x4 syntax.clause form=declarative auxiliary=\"will\" verb=\"run\" modifier=\"away\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "pet-unwelcome",
+    "user": "He did!",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"He\"\n@x1 syntax.clause form=declarative verb=\"did\" subject=$x0"
+    ]
+  },
+  {
+    "session": "pet-empty",
+    "user": "He did!",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"He\"\n@x1 syntax.clause form=declarative verb=\"did\" subject=$x0"
+    ]
+  },
+  {
+    "session": "party-welcome",
+    "user": "I would love a surprise party for my birthday.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"would\" verb=\"love\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"surprise\" head=\"party\"\n@x3 syntax.relation marker=\"for\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"my\" head=\"birthday\""
+    ]
+  },
+  {
+    "session": "party-welcome",
+    "user": "My friends organized one for me.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"friends\"\n@x1 syntax.clause form=declarative verb=\"organized\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"one\"\n@x3 syntax.relation marker=\"for\" from=$x1 to=$x4\n@x4 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "party-unwelcome",
+    "user": "I would hate a surprise party for my birthday.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"would\" verb=\"hate\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"surprise\" head=\"party\"\n@x3 syntax.relation marker=\"for\" from=$x2 to=$x4\n@x4 syntax.nominal dependent=\"my\" head=\"birthday\""
+    ]
+  },
+  {
+    "session": "party-unwelcome",
+    "user": "My friends organized one for me.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"friends\"\n@x1 syntax.clause form=declarative verb=\"organized\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"one\"\n@x3 syntax.relation marker=\"for\" from=$x1 to=$x4\n@x4 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "party-empty",
+    "user": "My friends organized one for me.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"friends\"\n@x1 syntax.clause form=declarative verb=\"organized\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"one\"\n@x3 syntax.relation marker=\"for\" from=$x1 to=$x4\n@x4 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "job-welcome",
+    "user": "I really want to get a transfer to Paris.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"really\" verb=\"want\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"get\" complement=$x4\n@x4 syntax.nominal dependent=\"a\" head=\"transfer\"\n@x5 syntax.relation marker=\"to\" from=$x4 to=$x6\n@x6 syntax.nominal head=\"Paris\""
+    ]
+  },
+  {
+    "session": "job-welcome",
+    "user": "They just gave me the transfer.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"They\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"gave\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"the\" head=\"transfer\""
+    ]
+  },
+  {
+    "session": "job-unwelcome",
+    "user": "I really dread getting a transfer to Paris.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative modifier=\"really\" verb=\"dread\" subject=$x0\n@x3 syntax.clause form=nonfinite verb=\"getting\" complement=$x4\n@x4 syntax.nominal dependent=\"a\" head=\"transfer\"\n@x5 syntax.relation marker=\"to\" from=$x4 to=$x6\n@x6 syntax.nominal head=\"Paris\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "job-unwelcome",
+    "user": "They just gave me the transfer.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"They\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"gave\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"the\" head=\"transfer\""
+    ]
+  },
+  {
+    "session": "job-empty",
+    "user": "They just gave me the transfer.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"They\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"gave\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"the\" head=\"transfer\""
+    ]
+  },
+  {
+    "session": "rain-welcome",
+    "user": "Our garden desperately needs rain.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"Our\" head=\"garden\"\n@x1 syntax.clause form=declarative modifier=\"desperately\" verb=\"needs\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"rain\""
+    ]
+  },
+  {
+    "session": "rain-welcome",
+    "user": "It started raining.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"started\" subject=$x0\n@x3 syntax.clause form=nonfinite verb=\"raining\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "rain-unwelcome",
+    "user": "More rain would ruin our outdoor wedding.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"More\" head=\"rain\"\n@x1 syntax.clause form=declarative auxiliary=\"would\" verb=\"ruin\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"our\" dependent=\"outdoor\" head=\"wedding\""
+    ]
+  },
+  {
+    "session": "rain-unwelcome",
+    "user": "It started raining.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"started\" subject=$x0\n@x3 syntax.clause form=nonfinite verb=\"raining\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "rain-empty",
+    "user": "It started raining.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"started\" subject=$x0\n@x3 syntax.clause form=nonfinite verb=\"raining\"\n@x2 syntax.relation from=$x1 to=$x3"
+    ]
+  },
+  {
+    "session": "test-welcome",
+    "user": "I was hoping to pass my last exam.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"hoping\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"pass\" complement=$x4\n@x4 syntax.nominal dependent=\"my\" dependent=\"last\" head=\"exam\""
+    ]
+  },
+  {
+    "session": "test-welcome",
+    "user": "That is what happened.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0\n@x2 syntax.nominal head=\"what\"\n@x4 syntax.clause form=declarative verb=\"happened\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "test-unwelcome",
+    "user": "I was afraid I would fail my last exam.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"was\" modifier=\"afraid\" subject=$x0\n@x2 syntax.nominal head=\"I\"\n@x4 syntax.clause form=declarative auxiliary=\"would\" verb=\"fail\" subject=$x2 complement=$x5\n@x5 syntax.nominal dependent=\"my\" dependent=\"last\" head=\"exam\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "test-unwelcome",
+    "user": "That is what happened.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0\n@x2 syntax.nominal head=\"what\"\n@x4 syntax.clause form=declarative verb=\"happened\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "test-empty",
+    "user": "That is what happened.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0\n@x2 syntax.nominal head=\"what\"\n@x4 syntax.clause form=declarative verb=\"happened\" subject=$x2\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "flight-welcome",
+    "user": "I need a little more time to get to the airport.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"need\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" dependent=\"little\" dependent=\"more\" head=\"time\"\n@x3 syntax.relation marker=\"to\" from=$x2 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"get\"\n@x5 syntax.relation marker=\"to\" from=$x4 to=$x6\n@x6 syntax.nominal dependent=\"the\" head=\"airport\""
+    ]
+  },
+  {
+    "session": "flight-welcome",
+    "user": "My flight was delayed by two hours.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"flight\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"delayed\" subject=$x0\n@x2 syntax.relation marker=\"by\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"two\" head=\"hours\""
+    ]
+  },
+  {
+    "session": "flight-unwelcome",
+    "user": "I need to arrive on time for my interview.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"need\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"arrive\"\n@x4 syntax.relation marker=\"on\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"time\"\n@x6 syntax.relation marker=\"for\" from=$x5 to=$x7\n@x7 syntax.nominal dependent=\"my\" head=\"interview\""
+    ]
+  },
+  {
+    "session": "flight-unwelcome",
+    "user": "My flight was delayed by two hours.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"flight\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"delayed\" subject=$x0\n@x2 syntax.relation marker=\"by\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"two\" head=\"hours\""
+    ]
+  },
+  {
+    "session": "flight-empty",
+    "user": "My flight was delayed by two hours.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal dependent=\"My\" head=\"flight\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"delayed\" subject=$x0\n@x2 syntax.relation marker=\"by\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"two\" head=\"hours\""
+    ]
+  },
+  {
+    "session": "sale-welcome",
+    "user": "We have been trying to sell our house for a year.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative auxiliary=\"have\" auxiliary=\"been\" verb=\"trying\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"sell\" complement=$x4\n@x4 syntax.nominal dependent=\"our\" head=\"house\"\n@x5 syntax.relation marker=\"for\" from=$x3 to=$x6\n@x6 syntax.nominal dependent=\"a\" head=\"year\""
+    ]
+  },
+  {
+    "session": "sale-welcome",
+    "user": "We sold it yesterday.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"sold\" modifier=\"yesterday\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"it\""
+    ]
+  },
+  {
+    "session": "sale-unwelcome",
+    "user": "I am heartbroken that we have to sell our family home.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"am\" modifier=\"heartbroken\" subject=$x0\n@x2 syntax.relation marker=\"that\" from=$x1 to=$x4\n@x3 syntax.nominal head=\"we\"\n@x4 syntax.clause form=declarative verb=\"have\" subject=$x3\n@x5 syntax.relation marker=\"to\" from=$x4 to=$x6\n@x6 syntax.clause form=nonfinite verb=\"sell\" modifier=\"home\" complement=$x7\n@x7 syntax.nominal dependent=\"our\" head=\"family\""
+    ]
+  },
+  {
+    "session": "sale-unwelcome",
+    "user": "We sold it yesterday.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"sold\" modifier=\"yesterday\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"it\""
+    ]
+  },
+  {
+    "session": "sale-empty",
+    "user": "We sold it yesterday.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"sold\" modifier=\"yesterday\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"it\""
+    ]
+  },
+  {
+    "session": "concert-welcome",
+    "user": "I am longing to sing on stage.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"am\" verb=\"longing\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"sing\"\n@x4 syntax.relation marker=\"on\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"stage\""
+    ]
+  },
+  {
+    "session": "concert-welcome",
+    "user": "I have been chosen for a solo.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"have\" auxiliary=\"been\" verb=\"chosen\" subject=$x0\n@x2 syntax.relation marker=\"for\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"a\" head=\"solo\""
+    ]
+  },
+  {
+    "session": "concert-unwelcome",
+    "user": "I am terrified of singing in public.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"am\" verb=\"terrified\" subject=$x0\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"singing\"\n@x4 syntax.relation marker=\"in\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"public\""
+    ]
+  },
+  {
+    "session": "concert-unwelcome",
+    "user": "I have been chosen for a solo.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"have\" auxiliary=\"been\" verb=\"chosen\" subject=$x0\n@x2 syntax.relation marker=\"for\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"a\" head=\"solo\""
+    ]
+  },
+  {
+    "session": "concert-empty",
+    "user": "I have been chosen for a solo.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"have\" auxiliary=\"been\" verb=\"chosen\" subject=$x0\n@x2 syntax.relation marker=\"for\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"a\" head=\"solo\""
+    ]
+  },
+  {
+    "session": "school-welcome",
+    "user": "I dream of getting into music school.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"dream\" subject=$x0\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite verb=\"getting\"\n@x4 syntax.relation marker=\"into\" from=$x3 to=$x5\n@x5 syntax.nominal dependent=\"music\" head=\"school\""
+    ]
+  },
+  {
+    "session": "school-welcome",
+    "user": "It finally happened.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative modifier=\"finally\" verb=\"happened\" subject=$x0"
+    ]
+  },
+  {
+    "session": "school-unwelcome",
+    "user": "I am worried about getting expelled from music school.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"am\" modifier=\"worried\" subject=$x0\n@x2 syntax.relation marker=\"about\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite auxiliary=\"getting\" verb=\"expelled\"\n@x4 syntax.relation marker=\"from\" from=$x3 to=$x5\n@x5 syntax.nominal dependent=\"music\" head=\"school\""
+    ]
+  },
+  {
+    "session": "school-unwelcome",
+    "user": "It finally happened.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative modifier=\"finally\" verb=\"happened\" subject=$x0"
+    ]
+  },
+  {
+    "session": "school-empty",
+    "user": "It finally happened.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative modifier=\"finally\" verb=\"happened\" subject=$x0"
+    ]
+  },
+  {
+    "session": "snow-welcome",
+    "user": "We are desperate for snow at our ski resort.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"are\" modifier=\"desperate\" subject=$x0\n@x2 syntax.relation marker=\"for\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"snow\"\n@x4 syntax.relation marker=\"at\" from=$x1 to=$x5\n@x5 syntax.nominal dependent=\"our\" dependent=\"ski\" head=\"resort\""
+    ]
+  },
+  {
+    "session": "snow-welcome",
+    "user": "It is snowing heavily now.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"snowing\" modifier=\"heavily\" modifier=\"now\" subject=$x0"
+    ]
+  },
+  {
+    "session": "snow-unwelcome",
+    "user": "We need clear roads to get home tonight.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"We\"\n@x1 syntax.clause form=declarative verb=\"need\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"clear\" head=\"roads\"\n@x3 syntax.relation marker=\"to\" from=$x2 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"get\" modifier=\"home\" modifier=\"tonight\""
+    ]
+  },
+  {
+    "session": "snow-unwelcome",
+    "user": "It is snowing heavily now.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"snowing\" modifier=\"heavily\" modifier=\"now\" subject=$x0"
+    ]
+  },
+  {
+    "session": "snow-empty",
+    "user": "It is snowing heavily now.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"snowing\" modifier=\"heavily\" modifier=\"now\" subject=$x0"
+    ]
+  },
+  {
+    "session": "call-welcome",
+    "user": "I wanted my brother to call me.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"wanted\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" head=\"brother\"\n@x3 syntax.relation marker=\"to\" from=$x1 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"call\" subject=$x2 complement=$x5\n@x5 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "call-welcome",
+    "user": "He called me five times today.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"He\"\n@x1 syntax.clause form=declarative verb=\"called\" modifier=\"today\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"five\" head=\"times\""
+    ]
+  },
+  {
+    "session": "call-unwelcome",
+    "user": "I was hoping my brother would leave me alone.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"was\" verb=\"hoping\" subject=$x0\n@x2 syntax.nominal dependent=\"my\" head=\"brother\"\n@x4 syntax.clause form=declarative auxiliary=\"would\" verb=\"leave\" modifier=\"alone\" subject=$x2 complement=$x5\n@x5 syntax.nominal head=\"me\"\n@x3 syntax.relation from=$x1 to=$x4"
+    ]
+  },
+  {
+    "session": "call-unwelcome",
+    "user": "He called me five times today.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"He\"\n@x1 syntax.clause form=declarative verb=\"called\" modifier=\"today\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"five\" head=\"times\""
+    ]
+  },
+  {
+    "session": "call-empty",
+    "user": "He called me five times today.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"He\"\n@x1 syntax.clause form=declarative verb=\"called\" modifier=\"today\" subject=$x0 complement=$x2 complement=$x3\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.nominal dependent=\"five\" head=\"times\""
+    ]
+  },
+  {
+    "session": "race-welcome",
+    "user": "I would love to be picked for the relay team.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative auxiliary=\"would\" verb=\"love\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite auxiliary=\"be\" verb=\"picked\"\n@x4 syntax.relation marker=\"for\" from=$x3 to=$x5\n@x5 syntax.nominal dependent=\"the\" dependent=\"relay\" head=\"team\""
+    ]
+  },
+  {
+    "session": "race-welcome",
+    "user": "That just happened to me.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"happened\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "race-unwelcome",
+    "user": "I am scared of being dropped from the relay team.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"am\" modifier=\"scared\" subject=$x0\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.clause form=nonfinite auxiliary=\"being\" verb=\"dropped\"\n@x4 syntax.relation marker=\"from\" from=$x3 to=$x5\n@x5 syntax.nominal dependent=\"the\" dependent=\"relay\" head=\"team\""
+    ]
+  },
+  {
+    "session": "race-unwelcome",
+    "user": "That just happened to me.",
+    "turn": "2",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"happened\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"me\""
+    ]
+  },
+  {
+    "session": "race-empty",
+    "user": "That just happened to me.",
+    "turn": "1",
+    "input": [
+      "@x0 syntax.nominal head=\"That\"\n@x1 syntax.clause form=declarative modifier=\"just\" verb=\"happened\" subject=$x0\n@x2 syntax.relation marker=\"to\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"me\""
+    ]
+  }
+]

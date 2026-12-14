@@ -127,3 +127,45 @@ separate. These are human test judgments. They are excluded from training.
 The [frozen test](holdout.csv) contains 20 four-turn conversations. Check it with
 `sha256sum -c holdout.sha256` from this directory before running the final comparison.
 The 131 social turns in E13–E16 remain a separate development panel.
+
+## Paired history probe
+
+[Sixteen pairs](context/pairs.csv) keep the final message and its rVSS circuits fixed.
+Change the previous exchange from a welcome to an unwelcome situation, allowing the
+assistant to answer freely, then repeat the last message with empty history.
+[Labels](context/tone.csv) assign an explicit positive reaction, negative reaction or other
+to each distinct answer in shuffled order with no model or condition shown.
+A neutral clarification can be appropriate and still miss this deliberately narrow test.
+Earlier exchanges include generated responses, so this measures the whole interaction.
+
+| Mode | Changed wording | Changed tone category | Both directions expected | Expected sides with history | Expected sides empty |
+|---|---:|---:|---:|---:|---:|
+| wireVSS | 8/16 | 2/16 | 0/16 | 3/32 | 4/32 |
+| searchVSS | 12/16 | 7/16 | 1/16 | 8/32 | 9/32 |
+| BPE | 7/16 | 6/16 | 1/16 | 8/32 | 7/32 |
+
+Generate [the report](wave-10/context.json) from the repository root.
+
+```sh
+J=experiments/e17_review
+node "$J/context.mjs"
+bash "$J/context.sh" 10
+python "$J/context.py" bpe 10
+python "$J/context.py" report 10
+```
+
+## Demo revision E17b
+
+The [demo](https://ml-circuits-research.github.io/nlu-demo/?v=e17b) enables a retry if the
+first sentence copies a single word identical to the previous opening after the input changes.
+The retry sees only the current message. The prior exchanges are retained for subsequent turns.
+The original candidate remains if generation fails or its opening is unchanged.
+The transcript marks accepted retries. This can discard relevant context for one reply.
+The checkpoint and selector weights are unchanged. All tables above refer to E17 without
+this extra guard. The [100 recall checks](wave-10/recall-guard.json) gave identical answers
+with and without it, including 91 correct. These checks cannot rule out all false positives.
+
+```sh
+node experiments/e14_pairs/recall.mjs models/chat-e17-10.zip experiments/e17_review/wave-10/recall-guard.json --copy-guard
+cmp experiments/e16_transfer/wave-10/focused/recall.json experiments/e17_review/wave-10/recall-guard.json
+```

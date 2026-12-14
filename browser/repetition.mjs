@@ -21,3 +21,10 @@ export function repeatedAnswer(current,last) {
     return key.split(' ').length>=3&&old.has(key)
   })
 }
+
+// A one-token value copied into consecutive responses on different input may lock up direct generation.
+export function repeatedCopy(reply,previous,key){
+  if(!previous||previous.key===key||!reply.copiedFirst)return false
+  const word=signature(reply.sentences[0])
+  return !!word&&!word.includes(' ')&&signature(previous.sentences[0])===word
+}

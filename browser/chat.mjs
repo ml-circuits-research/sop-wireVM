@@ -1,4 +1,4 @@
-import {signature,loopInside,repeatedAnswer} from './repetition.mjs'
+import {signature,loopInside,repeatedAnswer,repeatedCopy} from './repetition.mjs'
 import {dot,loadNetwork} from './network.mjs'
 import {geometry,options,parse,prefix,serialize,strings} from './points.mjs'
 
@@ -19,7 +19,7 @@ function decode(net,entries) {
   return net.realize(attrs).map(({i,gap})=>tokens[i]+gap).join('').trim()
 }
 
-export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}={}) {
+export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null,copyGuard=false}={}) {
   const net=await loadNetwork(zip,wasm), geo=geometry(net)
   const {types,words,symbols}=net.cfg
   const ids=new Map(symbols.map((s,i)=>[JSON.stringify(s),i]))
@@ -44,7 +44,7 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
       if(step.source.length)step.key=net.linear('source',h)
     }
   }
-  function predict(state,complete,path) {
+  function predict(state,complete,path,onCopy) {
     encodeTo(history.length)
     let hidden=net.linear('state',h),prev=0
     function next(choices,lexical=false) {
@@ -85,6 +85,7 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
           const s=dot(query,row.key)
           if(s>score){score=s;value=row.source[chosen[1]]}
         }
+        onCopy()
         return ['str',value]
       }
       return chosen
@@ -135,12 +136,29 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
       const available=starts.filter(i=>checkpoint.length-i+input.length<=88)
       const trimmed=guard?(available[0]??checkpoint.length):Math.max(0,history.length-88)
       if(trimmed)replace(history.slice(trimmed))
-      const result=search?await explore(input.length):await generate()
-      control('end:turn')
       const key=circuits.join('\n')
-      const repeated=previous?.key!==key&&repeatedAnswer(result.sentences,previous?.sentences)
+      const end=history.length
+      let result=search?await explore(input.length):await generate()
+      // Retry once without prior exchanges if a copied value has become its own answer again.
+      // Reattach the retained exchanges and only the accepted continuation to the live cache.
+      let copyRetry=false
+      if(copyGuard&&guard&&available.length&&repeatedCopy(result,previous,key)){
+        const saved=history.slice()
+        try{
+          replace(input)
+          const retry=search?await explore(input.length):await generate()
+          if(signature(retry.sentences[0])!==signature(result.sentences[0])){
+            replace(saved.slice(0,end).concat(history.slice(input.length)))
+            result=retry
+            copyRetry=true
+          }else replace(saved)
+        }catch(error){replace(saved)}
+      }
+      control('end:turn')
+      const repeated=previous?.key!==key&&(repeatedAnswer(result.sentences,previous?.sentences)||repeatedCopy(result,previous,key))
       previous={key,sentences:result.sentences.slice()}
-      return {...result,trimmed,historyTurns:available.length,repeated}
+      const {copiedFirst,...reply}=result
+      return {...reply,trimmed,historyTurns:copyRetry?0:available.length,repeated,...(copyRetry?{copyRetry}: {})}
     } catch(error) {
       replace(checkpoint)
       throw error
@@ -178,9 +196,10 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
     const extra=new Set(history.flatMap(r=>r.source))
     let state=prefix(),entries=[],saved=history.length,drift=0,wires=0,status='limit'
     const sentences=[],output=[],seen=new Set()
-    let committedDrift=0,committedWires=0
+    let committedDrift=0,committedWires=0,copiedFirst=false
+    const onCopy=()=>{if(!sentences.length)copiedFirst=true}
     for(let i=0;i<72;i++) {
-      const proposal=predict(state,output.length>0,path)
+      const proposal=predict(state,output.length>0,path,onCopy)
       if(proposal==='turn'){status='complete';break}
       if(proposal==='sentence'){
         const text=decode(net,entries)
@@ -210,7 +229,7 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
     // Discard any partially generated or repeated circuit, including its cached keys and values.
     history.length=saved
     cached=Math.min(saved,cached);transformer.truncate(cached)
-    return {text:sentences.join(' '),sentences,output,status,wires:committedWires,drift:committedDrift}
+    return {text:sentences.join(' '),sentences,output,status,copiedFirst,wires:committedWires,drift:committedDrift}
   }
   return {respond,reset,memory:net.memory}
 }

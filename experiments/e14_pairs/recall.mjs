@@ -9,7 +9,7 @@ const cases=JSON.parse(execFileSync('python3',['-c',`import json
 from wirevm.corpus import load
 print(json.dumps([[uid,ts] for uid,s,ts in load('paired-recall') if s=='test']))`],{maxBuffer:2**23}))
 const bytes=async name=>Uint8Array.from(await readFile(name)).buffer
-const bot=await createChat(await bytes(model),await bytes(new URL('../../browser/kernels.wasm',import.meta.url)),parseCircuit)
+const bot=await createChat(await bytes(model),await bytes(new URL('../../browser/kernels.wasm',import.meta.url)),parseCircuit,{copyGuard:process.argv.includes("--copy-guard")})
 const results=[]
 for(const [id,ts] of cases) {
   bot.reset()
