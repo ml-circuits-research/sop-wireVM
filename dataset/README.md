@@ -33,3 +33,33 @@ The CSV adaptations normalize spaces, segment text, add roles and split identifi
 
 These labels describe the source datasets. Preserve the applicable source terms and attribution with derivatives.
 The older `datasets/` and `readings/` fixtures are retained for reproducing earlier experiments.
+
+## E10 assistant data
+
+All thirteen modules use spacy-direct and the same CSV layout. The [audit](../experiments/e10_chat/audit-data.json)
+counts usable items and round trips. The [reader validation](../experiments/e10_chat/validation.json)
+covers nonempty readings. Source scripts create raw inputs outside this checkout.
+
+* [everyday-spacy-v1](../spark/select-dialogue.py) contains the English everyday conversations
+  in the four pinned smol-smoltalk shards, excluding the first 2,000 rows of shard zero used in E9.
+  This is published training material. The conversations may be synthetic and the answers can contain
+  errors or unjustified claims of live access. It is unsuitable as a factual reference.
+* [instruct-*](../spark/select-instructions.py) uses four other smol-smoltalk source labels with the
+  same exclusion. The modules are advice (smol-magpie-ultra-short), questions (openhermes-50k),
+  constraints (smol-contraints) and rephrase (explore-instruct-rewrite). They retain the first pair
+  subject to length and content filters. The source labels are approximate topic descriptions.
+* [dialogue-memory, dialogue-writing, dialogue-service and dialogue-social](../spark/assistant-data.py)
+  and [dialogue-website](../spark/scope-data.py) are original, authored English training exercises with
+  variations. Their template families and many replies occur on both sides of the split. The test split
+  measures interpolation within those families. It does not measure open conversation.
+* [dialogue-limits](../spark/scope-data.py) reuses only training questions from everyday, advice and
+  questions, paired with an expression of uncertainty. This is an intentionally narrow specialist
+  control. Its labels can conflict with the original answers. Exclude the original three modules from
+  this fine-tuning stage. Its test split is not independent of the base material.
+* [dialogue-current and dialogue-context](../spark/context-data.py) cover live information limits
+  and transformations of existing exercise prompts. Context draws its source turns only from the
+  training split of the original five exercise domains. Its test split is also dependent on those
+  earlier training sets. Neither module is used to establish independent generalization.
+
+The [overlap check](../experiments/e10_chat/overlap.json) reports normalized matches against training
+prompts by one-based row number, excluding headers. This does not detect paraphrases.
