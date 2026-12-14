@@ -1,0 +1,868 @@
+[
+  {
+    "text": "Yeah, it's really beautiful. I'm glad you like it.",
+    "sentences": [
+      "Yeah, it's really beautiful.",
+      "I'm glad you like it."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"really\" modifier=\"beautiful\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 181,
+    "valid": true
+  },
+  {
+    "text": "That's great! I'm sure you'll be able to do it.",
+    "sentences": [
+      "That's great!",
+      "I'm sure you'll be able to do it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"do\" complement=$w6\n@w6 syntax.nominal head=\"it\"\n@w7 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 196,
+    "valid": true
+  },
+  {
+    "text": "Well, the first thing you can do is to do it. You'll be able to make sure you're ready to make a difference.",
+    "sentences": [
+      "Well, the first thing you can do is to do it.",
+      "You'll be able to make sure you're ready to make a difference."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Well\" verb=\"is\" subject=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"first\" head=\"thing\"\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"can\" verb=\"do\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w0 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"do\" complement=$w6\n@w6 syntax.nominal head=\"it\"\n@w7 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"make\" modifier=\"sure\"\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=declarative verb=\"'re\" modifier=\"ready\" subject=$w4\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.clause form=nonfinite verb=\"make\" complement=$w8\n@w8 syntax.nominal dependent=\"a\" head=\"difference\"\n@w9 syntax.relation from=$w3 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 18,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 242,
+    "valid": true
+  },
+  {
+    "text": "Thank you so much, Howdy. You're a good friend.",
+    "sentences": [
+      "Thank you so much, Howdy.",
+      "You're a good friend."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Thank you\" modifier=\"so\" modifier=\"much\" complement=$w1\n@w1 syntax.nominal head=\"Howdy\"",
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"friend\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 94,
+    "valid": true
+  },
+  {
+    "text": "I'm sorry to hear that. I didn't mean to hurt you.",
+    "sentences": [
+      "I'm sorry to hear that.",
+      "I didn't mean to hurt you."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"mean\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hurt\" complement=$w4\n@w4 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 109,
+    "valid": true
+  },
+  {
+    "text": "I'm sorry to hear that. I didn't mean to hurt you.",
+    "sentences": [
+      "I'm sorry to hear that.",
+      "I didn't mean to hurt you."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"did\" negation=\"n't\" verb=\"mean\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hurt\" complement=$w4\n@w4 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": true,
+    "ms": 107,
+    "valid": true
+  },
+  {
+    "text": "I know, it's hard to be okay.",
+    "sentences": [
+      "I know, it's hard to be okay."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"know\" subject=$w0\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.clause form=declarative verb=\"'s\" modifier=\"hard\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"be\" modifier=\"okay\"\n@w6 syntax.relation from=$w3 to=$w1"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 76,
+    "valid": true
+  },
+  {
+    "text": "No problem. I'm always here for you.",
+    "sentences": [
+      "No problem.",
+      "I'm always here for you."
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"No\" head=\"problem\"\n@w1 syntax.clause form=fragment complement=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"always\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"for\" from=$w1 to=$w3\n@w3 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 104,
+    "valid": true
+  },
+  {
+    "text": "No, I don't want to get a raise for you.",
+    "sentences": [
+      "No, I don't want to get a raise for you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"No\" auxiliary=\"do\" negation=\"n't\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"get\" complement=$w4\n@w4 syntax.nominal dependent=\"a\" head=\"raise\"\n@w5 syntax.relation marker=\"for\" from=$w3 to=$w6\n@w6 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 163,
+    "valid": true
+  },
+  {
+    "text": "But you have to be careful. You're a smart and capable young man.",
+    "sentences": [
+      "But you have to be careful.",
+      "You're a smart and capable young man."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"But\" verb=\"have\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"careful\"",
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"smart\" dependent=\"and\" dependent=\"capable\" dependent=\"young\" head=\"man\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 174,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll try to get you to the hospital.",
+    "sentences": [
+      "Okay, I'll try to get you to the hospital."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"try\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"get\" complement=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation marker=\"to\" from=$w3 to=$w6\n@w6 syntax.nominal dependent=\"the\" head=\"hospital\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 160,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll try to get you to get a break.",
+    "sentences": [
+      "Okay, I'll try to get you to get a break."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"try\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"get\" complement=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation marker=\"to\" from=$w3 to=$w6\n@w6 syntax.clause form=nonfinite verb=\"get\" complement=$w7\n@w7 syntax.nominal dependent=\"a\" head=\"break\""
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 162,
+    "valid": true
+  },
+  {
+    "text": "Yeah, it's definitely true. I'm sure you'll be able to get some extra help.",
+    "sentences": [
+      "Yeah, it's definitely true.",
+      "I'm sure you'll be able to get some extra help."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"definitely\" modifier=\"true\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"get\" complement=$w6\n@w6 syntax.nominal dependent=\"some\" dependent=\"extra\" head=\"help\"\n@w7 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 214,
+    "valid": true
+  },
+  {
+    "text": "Well, we're glad you're happy with it.",
+    "sentences": [
+      "Well, we're glad you're happy with it."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Well\" verb=\"'re\" modifier=\"glad\" subject=$w1\n@w1 syntax.nominal head=\"we\"\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"'re\" modifier=\"happy\" subject=$w2\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"it\"\n@w6 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 148,
+    "valid": true
+  },
+  {
+    "text": "Okay, we'll be right back to get you to the hospital.",
+    "sentences": [
+      "Okay, we'll be right back to get you to the hospital."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"be\" modifier=\"right\" modifier=\"back\" subject=$w1\n@w1 syntax.nominal head=\"we\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"get\" complement=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation marker=\"to\" from=$w3 to=$w6\n@w6 syntax.nominal dependent=\"the\" head=\"hospital\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 166,
+    "valid": true
+  },
+  {
+    "text": "Well, we're glad you like it.",
+    "sentences": [
+      "Well, we're glad you like it."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Well\" verb=\"'re\" modifier=\"glad\" subject=$w1\n@w1 syntax.nominal head=\"we\"\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w0 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 130,
+    "valid": true
+  },
+  {
+    "text": "What's wrong?",
+    "sentences": [
+      "What's wrong?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"wrong\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 82,
+    "valid": true
+  },
+  {
+    "text": "Yeah, that's pretty amazing. I'm so glad you had a lot of fun.",
+    "sentences": [
+      "Yeah, that's pretty amazing.",
+      "I'm so glad you had a lot of fun."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"pretty\" modifier=\"amazing\" subject=$w1\n@w1 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"so\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"had\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" head=\"lot\"\n@w5 syntax.relation marker=\"of\" from=$w4 to=$w6\n@w6 syntax.nominal head=\"fun\"\n@w7 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 193,
+    "valid": true
+  },
+  {
+    "text": "I'm glad you had a good time. I'm sure you'll be able to do it.",
+    "sentences": [
+      "I'm glad you had a good time.",
+      "I'm sure you'll be able to do it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"had\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"do\" complement=$w6\n@w6 syntax.nominal head=\"it\"\n@w7 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 241,
+    "valid": true
+  },
+  {
+    "text": "It's a good goal. I'm sure you'll be able to do it.",
+    "sentences": [
+      "It's a good goal.",
+      "I'm sure you'll be able to do it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"'s\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"goal\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"do\" complement=$w6\n@w6 syntax.nominal head=\"it\"\n@w7 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": true,
+    "ms": 226,
+    "valid": true
+  },
+  {
+    "text": "Why are you doing that?",
+    "sentences": [
+      "Why are you doing that?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=interrogative modifier=\"Why\" auxiliary=\"are\" verb=\"doing\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"that\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 94,
+    "valid": true
+  },
+  {
+    "text": "Why are you doing that?",
+    "sentences": [
+      "Why are you doing that?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=interrogative modifier=\"Why\" auxiliary=\"are\" verb=\"doing\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"that\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": true,
+    "ms": 95,
+    "valid": true
+  },
+  {
+    "text": "But you have to be careful.",
+    "sentences": [
+      "But you have to be careful."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"But\" verb=\"have\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"careful\""
+    ],
+    "status": "repeat-stop",
+    "wires": 4,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 315,
+    "valid": true
+  },
+  {
+    "text": "No, I don't want to be honest with you. You're a good person and I'll be right there for you.",
+    "sentences": [
+      "No, I don't want to be honest with you.",
+      "You're a good person and I'll be right there for you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"No\" auxiliary=\"do\" negation=\"n't\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"honest\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\"",
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"person\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w5\n@w4 syntax.nominal head=\"I\"\n@w5 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"right\" modifier=\"there\" subject=$w4\n@w6 syntax.relation marker=\"for\" from=$w5 to=$w7\n@w7 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 280,
+    "valid": true
+  },
+  {
+    "text": "Yes, it is. I'm sure you'll be able to get some extra help.",
+    "sentences": [
+      "Yes, it is.",
+      "I'm sure you'll be able to get some extra help."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yes\" verb=\"is\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"get\" complement=$w6\n@w6 syntax.nominal dependent=\"some\" dependent=\"extra\" head=\"help\"\n@w7 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 203,
+    "valid": true
+  },
+  {
+    "text": "Yeah, it's definitely true. I'm sure you'll be able to make sure you're ready to make sure you're ready to help.",
+    "sentences": [
+      "Yeah, it's definitely true.",
+      "I'm sure you'll be able to make sure you're ready to make sure you're ready to help."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"definitely\" modifier=\"true\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"make\" modifier=\"sure\"\n@w6 syntax.nominal head=\"you\"\n@w7 syntax.clause form=declarative verb=\"'re\" modifier=\"ready\" subject=$w6\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"make\" modifier=\"sure\"\n@w10 syntax.nominal head=\"you\"\n@w11 syntax.clause form=declarative verb=\"'re\" modifier=\"ready\" subject=$w10\n@w12 syntax.relation marker=\"to\" from=$w11 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"help\"\n@w14 syntax.relation from=$w5 to=$w7\n@w15 syntax.relation from=$w9 to=$w11"
+    ],
+    "status": "complete",
+    "wires": 18,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 301,
+    "valid": true
+  },
+  {
+    "text": "Well, the first thing we can is do to make sure you're ready to make sure you're ready to help.",
+    "sentences": [
+      "Well, the first thing we can is do to make sure you're ready to make sure you're ready to help."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Well\" verb=\"is\" subject=$w1\n@w1 syntax.nominal dependent=\"the\" dependent=\"first\" head=\"thing\"\n@w2 syntax.nominal head=\"we\"\n@w3 syntax.clause form=declarative auxiliary=\"can\" verb=\"do\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w0 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"make\" modifier=\"sure\"\n@w6 syntax.nominal head=\"you\"\n@w7 syntax.clause form=declarative verb=\"'re\" modifier=\"ready\" subject=$w6\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"make\" modifier=\"sure\"\n@w10 syntax.nominal head=\"you\"\n@w11 syntax.clause form=declarative verb=\"'re\" modifier=\"ready\" subject=$w10\n@w12 syntax.relation marker=\"to\" from=$w11 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"help\"\n@w14 syntax.relation from=$w5 to=$w7\n@w15 syntax.relation from=$w9 to=$w11\n@w16 syntax.relation from=$w9 to=$w10"
+    ],
+    "status": "complete",
+    "wires": 17,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 304,
+    "valid": true
+  },
+  {
+    "text": "Well, we're glad you're enjoying it.",
+    "sentences": [
+      "Well, we're glad you're enjoying it."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Well\" verb=\"'re\" modifier=\"glad\" subject=$w1\n@w1 syntax.nominal head=\"we\"\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'re\" verb=\"enjoying\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 124,
+    "valid": true
+  },
+  {
+    "text": "I don't know what you're talking about.",
+    "sentences": [
+      "I don't know what you're talking about."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"know\" subject=$w0\n@w2 syntax.nominal head=\"what\"\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative auxiliary=\"'re\" verb=\"talking\" subject=$w3\n@w5 syntax.relation marker=\"about\" from=$w4 to=$w2\n@w6 syntax.relation from=$w1 to=$w4"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 82,
+    "valid": true
+  },
+  {
+    "text": "But it is so hard to be honest.",
+    "sentences": [
+      "But it is so hard to be honest."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"But\" verb=\"is\" modifier=\"so\" modifier=\"hard\" subject=$w1\n@w1 syntax.nominal head=\"it\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"honest\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 71,
+    "valid": true
+  },
+  {
+    "text": "No, I don't want to be honest with you.",
+    "sentences": [
+      "No, I don't want to be honest with you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"No\" auxiliary=\"do\" negation=\"n't\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"honest\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 83,
+    "valid": true
+  },
+  {
+    "text": "No, I'm not. I don't want to be honest with you.",
+    "sentences": [
+      "No, I'm not.",
+      "I don't want to be honest with you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"No\" verb=\"'m\" negation=\"not\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"do\" negation=\"n't\" verb=\"want\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"honest\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 105,
+    "valid": true
+  },
+  {
+    "text": "What's the problem?",
+    "sentences": [
+      "What's the problem?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"problem\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 54,
+    "valid": true
+  },
+  {
+    "text": "Why are you doing that?",
+    "sentences": [
+      "Why are you doing that?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=interrogative modifier=\"Why\" auxiliary=\"are\" verb=\"doing\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"that\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 77,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll be right back. Let me see if I can help you with anything.",
+    "sentences": [
+      "Okay, I'll be right back.",
+      "Let me see if I can help you with anything."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"be\" modifier=\"right\" modifier=\"back\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=imperative verb=\"Let\" complement=$w1\n@w1 syntax.nominal head=\"me\"\n@w2 syntax.clause form=nonfinite verb=\"see\"\n@w3 syntax.relation marker=\"if\" from=$w2 to=$w5\n@w4 syntax.nominal head=\"I\"\n@w5 syntax.clause form=declarative auxiliary=\"can\" verb=\"help\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"you\"\n@w7 syntax.relation marker=\"with\" from=$w5 to=$w8\n@w8 syntax.nominal head=\"anything\"\n@w9 syntax.relation from=$w0 to=$w2"
+    ],
+    "status": "complete",
+    "wires": 12,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 222,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll be right back. Let me see if I can help you with that.",
+    "sentences": [
+      "Okay, I'll be right back.",
+      "Let me see if I can help you with that."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"be\" modifier=\"right\" modifier=\"back\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=imperative verb=\"Let\" complement=$w1\n@w1 syntax.nominal head=\"me\"\n@w2 syntax.clause form=nonfinite verb=\"see\"\n@w3 syntax.relation marker=\"if\" from=$w2 to=$w5\n@w4 syntax.nominal head=\"I\"\n@w5 syntax.clause form=declarative auxiliary=\"can\" verb=\"help\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"you\"\n@w7 syntax.relation marker=\"with\" from=$w5 to=$w8\n@w8 syntax.nominal head=\"that\"\n@w9 syntax.relation from=$w0 to=$w2"
+    ],
+    "status": "complete",
+    "wires": 12,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": true,
+    "ms": 225,
+    "valid": true
+  },
+  {
+    "text": "No, I don't want to get a break.",
+    "sentences": [
+      "No, I don't want to get a break."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"No\" auxiliary=\"do\" negation=\"n't\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"get\" complement=$w4\n@w4 syntax.nominal dependent=\"a\" head=\"break\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 125,
+    "valid": true
+  },
+  {
+    "text": "But I have to be honest with you.",
+    "sentences": [
+      "But I have to be honest with you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"But\" verb=\"have\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"honest\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 124,
+    "valid": true
+  },
+  {
+    "text": "But I have to say that they're really good for you.",
+    "sentences": [
+      "But I have to say that they're really good for you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"But\" verb=\"have\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"say\"\n@w4 syntax.relation marker=\"that\" from=$w3 to=$w6\n@w5 syntax.nominal head=\"they\"\n@w6 syntax.clause form=declarative verb=\"'re\" modifier=\"really\" modifier=\"good\" subject=$w5\n@w7 syntax.relation marker=\"for\" from=$w6 to=$w8\n@w8 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 172,
+    "valid": true
+  },
+  {
+    "text": "You're always so helpful. You're a good friend.",
+    "sentences": [
+      "You're always so helpful.",
+      "You're a good friend."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" modifier=\"always\" modifier=\"so\" modifier=\"helpful\" subject=$w0",
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"good\" head=\"friend\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 139,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll go with you.",
+    "sentences": [
+      "Okay, I'll go with you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"go\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.relation marker=\"with\" from=$w0 to=$w3\n@w3 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 95,
+    "valid": true
+  },
+  {
+    "text": "It's going good. How are you?",
+    "sentences": [
+      "It's going good.",
+      "How are you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative auxiliary=\"'s\" verb=\"going\" modifier=\"good\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" verb=\"are\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 98,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll be right back.",
+    "sentences": [
+      "Okay, I'll be right back."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"be\" modifier=\"right\" modifier=\"back\" subject=$w1\n@w1 syntax.nominal head=\"I\""
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 86,
+    "valid": true
+  },
+  {
+    "text": "Okay, I'll be right here. Let me see.",
+    "sentences": [
+      "Okay, I'll be right here.",
+      "Let me see."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Okay\" auxiliary=\"'ll\" verb=\"be\" modifier=\"right\" modifier=\"here\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=imperative verb=\"Let\" complement=$w1\n@w1 syntax.nominal head=\"me\"\n@w2 syntax.clause form=nonfinite verb=\"see\"\n@w3 syntax.relation from=$w0 to=$w2"
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 149,
+    "valid": true
+  },
+  {
+    "text": "Oh, thank you so much, Meravo! You're always so helpful to be able to help me out.",
+    "sentences": [
+      "Oh, thank you so much, Meravo!",
+      "You're always so helpful to be able to help me out."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"thank you\" modifier=\"so\" modifier=\"much\" complement=$w1\n@w1 syntax.nominal head=\"Meravo\"",
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"'re\" modifier=\"always\" modifier=\"so\" modifier=\"helpful\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"help\" modifier=\"out\" complement=$w6\n@w6 syntax.nominal head=\"me\""
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 208,
+    "valid": true
+  },
+  {
+    "text": "Yeah, it's really beautiful. I'm glad you like it.",
+    "sentences": [
+      "Yeah, it's really beautiful.",
+      "I'm glad you like it."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"really\" modifier=\"beautiful\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 160,
+    "valid": true
+  },
+  {
+    "text": "Yeah, it's definitely true. I'm going to be able to get some help with you.",
+    "sentences": [
+      "Yeah, it's definitely true.",
+      "I'm going to be able to get some help with you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'s\" modifier=\"definitely\" modifier=\"true\" subject=$w1\n@w1 syntax.nominal head=\"it\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'m\" verb=\"going\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"get\" complement=$w6\n@w6 syntax.nominal dependent=\"some\" head=\"help\"\n@w7 syntax.relation marker=\"with\" from=$w5 to=$w8\n@w8 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 201,
+    "valid": true
+  },
+  {
+    "text": "Well, there's a lot of people who are willing to be able to make a difference in the world. I'm sure, you'll be able to make sure you're ready to make a difference in the world.",
+    "sentences": [
+      "Well, there's a lot of people who are willing to be able to make a difference in the world.",
+      "I'm sure, you'll be able to make sure you're ready to make a difference in the world."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Well\" verb=\"'s\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"there\"\n@w2 syntax.nominal dependent=\"a\" head=\"lot\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal head=\"people\"\n@w5 syntax.relation marker=\"who\" from=$w4 to=$w6\n@w6 syntax.clause form=declarative verb=\"are\" modifier=\"willing\"\n@w7 syntax.relation marker=\"to\" from=$w6 to=$w8\n@w8 syntax.clause form=nonfinite verb=\"be\" modifier=\"able\"\n@w9 syntax.relation marker=\"to\" from=$w8 to=$w10\n@w10 syntax.clause form=nonfinite verb=\"make\" complement=$w11\n@w11 syntax.nominal dependent=\"a\" head=\"difference\"\n@w12 syntax.relation marker=\"in\" from=$w11 to=$w13\n@w13 syntax.nominal dependent=\"the\" head=\"world\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sure\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"able\" subject=$w2\n@w4 syntax.relation marker=\"to\" from=$w3 to=$w5\n@w5 syntax.clause form=nonfinite verb=\"make\" modifier=\"sure\"\n@w6 syntax.nominal head=\"you\"\n@w7 syntax.clause form=declarative verb=\"'re\" modifier=\"ready\" subject=$w6\n@w8 syntax.relation marker=\"to\" from=$w7 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"make\" complement=$w10\n@w10 syntax.nominal dependent=\"a\" head=\"difference\"\n@w11 syntax.relation marker=\"in\" from=$w10 to=$w12\n@w12 syntax.nominal dependent=\"the\" head=\"world\"\n@w13 syntax.relation from=$w2 to=$w5\n@w14 syntax.relation from=$w7 to=$w9"
+    ],
+    "status": "complete",
+    "wires": 29,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 508,
+    "valid": true
+  }
+]

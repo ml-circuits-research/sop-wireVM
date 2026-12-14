@@ -1,12 +1,12 @@
 # E16 · Does more pretraining improve free chat?
 
 We compared wireVSS checkpoints on the same continuation tasks.<br>
-The [training run](progress.json) reached 57,353,296 wires at checkpoint 22. Checkpoint 21 chose 432 of 512 matching continuations.<br>
-Compare free replies after the same two adaptation passes at checkpoints 10 and 39.
+The [training run](progress.json) reached 99,397,898 wires. Correct paired continuation choices rose from 396/512 to 438/512.<br>
+Use [E17](../e17_review/README.md) to judge free conversations after the same two adaptation passes.
 
 ## Which model is being trained?
 
-At the [checkpoint-22 snapshot](progress.json), 88 of 153 source modules have contributed
+At the [final snapshot](progress.json), all 153 source modules have contributed
 to one continuous pass through the pretraining plan. Each checkpoint normally covers four
 modules. A checkpoint number is a progress counter. The optimizer, weights, step and
 random number states continue across boundaries. The JSON field `epoch` on the exported
@@ -15,7 +15,7 @@ first part of each episode key, zero for this entire run.
 
 | Pretraining source | Examples | Wires | Response wires |
 |---|---:|---:|---:|
-| SODA | 594,054 | 54,186,960 | 25,578,219 |
+| SODA | 1,059,502 | 96,231,562 | 45,449,555 |
 | Everyday | 1,997 | 168,405 | 111,820 |
 | TinyStories | 1,796 | 206,489 | 206,489 |
 | SmolTalk initial sample | 1,774 | 757,105 | 593,363 |
@@ -23,11 +23,13 @@ first part of each episode key, zero for this entire run.
 | Advice | 15,773 | 1,164,470 | 847,874 |
 | Constraints | 8,355 | 635,721 | 407,302 |
 | Rephrasing | 1,316 | 42,015 | 17,010 |
-| **Total** | **629,213** | **57,353,296** | **27,883,929** |
+| **Total** | **1,094,661** | **99,397,898** | **47,755,265** |
 
-These are logical wire occurrences across both roles, before overlapping windows or
-control markers. The response column receives the successor loss. A story is a single
-continuation. The source texts total 78,189,151 whitespace-delimited words. Training
+These are logical wire occurrences across all roles, before overlapping windows or
+control markers. The response column receives the successor loss. It includes 4,324
+SmolTalk wires from 291 system messages. [E19](../e19_circuits/exposure-8192.json)
+counts those messages as context only. A story is a single
+continuation. The source texts total 135,287,590 whitespace-delimited words. Training
 uses spaCy-direct SOP readings. The predictor receives VSA points and uses no external
 semantic encoder. Held-out splits and incomplete dialogues are excluded. Some prompts
 can occur in different dialogues. No global deduplication across all sources is assumed.
@@ -39,7 +41,7 @@ Data reading, independent checks and GPU training overlap. An isolated GPU throu
 measurement cannot be inferred from these times. Recreate the source breakdown with
 `python experiments/e16_transfer/progress.py` from the repository root.
 
-Three other counts are easy to confuse with the ongoing run.
+Three other counts refer to distinct parts of the experiment.
 
 * The **assistant adaptation** comparison starts from checkpoints 10 and 39 separately.
   Each gets 189,513 examples (3,665,969 wires) followed by another pass over 73,354
@@ -49,8 +51,8 @@ Three other counts are easy to confuse with the ongoing run.
   during a search comparison.
 * The **131 social turns** in [smalltalk.json](smalltalk.json) are evaluation prompts.
   The current results compare E12 with checkpoint 10 after adaptation. The 90 plausible
-  replies come from the latter using search with learned relevance. Checkpoint 20
-  has yet to receive the end-of-run adaptation. The public demo still uses E12.
+  replies come from the latter using search with learned relevance. See [E17](../e17_review/README.md)
+  for masked assessments with an updated rubric and the browser trial.
 
 ## Review guide
 
@@ -96,7 +98,7 @@ among 41 social turns. Some natural answer was available on 19 turns. These are 
 history for every rescoring rule. The first choice in this analysis can differ from a fully
 greedy session due to earlier turns. See [ranking](polarity/ranking.json) and separate
 [free greedy](polarity/fresh-greedy.json) and [free lexical](polarity/fresh-lexical.json)
-sessions. These results provide no release decision. The demo still uses E12.
+sessions. These results provide no release decision. The demo used E12 at this point.
 
 ## Run from the repository root
 
@@ -256,3 +258,27 @@ python "$I/plausible.py" fresh summary wave-10/focused/fresh-adjacent-{32,64}
 The last three training and inference scripts can run in separate shells. The second
 waits for each group of cached sources. The third waits for the corresponding models.
 The full 145-shard comparison is pending.
+
+
+## Final pretraining comparison
+
+Measured with [the continuation evaluation](curve.json) and [paired sign tests](paired.json).
+The two likelihood columns use the same 192 conversations in each domain. Lower is better.
+
+| Checkpoint | Wires | True continuation preferred / 512 | SODA field NLL | Everyday field NLL |
+|---:|---:|---:|---:|---:|
+| 10 | 25,795,125 | 396 | 0.86448 | 1.78996 |
+| 13 | 33,696,365 | 407 | 0.82795 | 1.7468 |
+| 17 | 44,205,613 | 419 | 0.79865 | 1.7121 |
+| 21 | 54,719,350 | 432 | 0.76643 | 1.69515 |
+| 25 | 65,226,554 | 431 | 0.74973 | 1.68763 |
+| 29 | 75,728,702 | 433 | 0.73994 | 1.66088 |
+| 33 | 86,237,688 | 426 | 0.72968 | 1.66072 |
+| 37 | 96,740,173 | 443 | 0.71393 | 1.64715 |
+| 39 | 99,397,898 | 438 | 0.7256 | 1.64798 |
+
+Relative to checkpoint 10, the final model gained 79 correct continuation preferences and lost
+37. It recovered 33.53% of the exact SODA target wires under teacher forcing, up from 23.42%.
+A decision here compares two authentic continuations from the same conversation. The model
+does not have to compose its own answer. Checkpoint 37 slightly outscored the endpoint
+on both SODA measures. The end-to-end comparison keeps the planned endpoint, 39.
