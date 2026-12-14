@@ -1,6 +1,8 @@
 import {signature,loopInside,repeatedAnswer,repeatedCopy} from './repetition.mjs'
 import {dot,loadNetwork} from './network.mjs'
-import {geometry,options,parse,prefix,serialize,strings} from './points.mjs'
+import {circuitChat,DecodeError} from './reply.mjs'
+export {DecodeError}
+import {unit,geometry,options,parse,prefix,serialize,strings} from './points.mjs'
 
 function decode(net,entries) {
   const incoming=entries.map(()=>[])
@@ -21,6 +23,9 @@ function decode(net,entries) {
 
 export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null,copyGuard=false}={}) {
   const net=await loadNetwork(zip,wasm), geo=geometry(net)
+  if(net.cfg.architecture==='circuitVSS-reply')return circuitChat(net,geo,parseCircuit,decode)
+  const pointOnly=net.cfg.architecture==='pointVSA-v1'
+  if(pointOnly&&search)throw Error('Search requires the field predictor')
   const {types,words,symbols}=net.cfg
   const ids=new Map(symbols.map((s,i)=>[JSON.stringify(s),i]))
   const book=symbols.map((_,i)=>net.symbols.vector(i))
@@ -41,11 +46,21 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null,c
     while(cached<end) {
       const step=history[cached++]
       h=transformer.step(step.point)
-      if(step.source.length)step.key=net.linear('source',h)
+      if(!pointOnly&&step.source.length)step.key=net.linear('source',h)
     }
   }
   function predict(state,complete,path,onCopy) {
     encodeTo(history.length)
+    if(pointOnly){
+      const vector=unit(net.linear('out',h))
+      if(!state.pending.size&&(state.types.length||complete)){
+        const stop=state.types.length?'sentence':'turn'
+        const s=dot(vector,net.atoms.get('end:'+stop))
+        if(Object.keys(types).every(t=>s>dot(vector,net.atoms.get('type:'+t))))return stop
+      }
+      if(state.types.length>=48)return 'decode'
+      return vector
+    }
     let hidden=net.linear('state',h),prev=0
     function next(choices,lexical=false) {
       hidden=net.field(prev,hidden)
@@ -203,7 +218,7 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null,c
       if(proposal==='turn'){status='complete';break}
       if(proposal==='sentence'){
         const text=decode(net,entries)
-        if(!text)throw Error('The model produced no text.')
+        if(!text){status='empty';break}
         const key=signature(text)
         if(guard&&(seen.has(key)||loopInside(text))){status='repeat-stop';break}
         seen.add(key)
@@ -214,22 +229,28 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null,c
         state=prefix();entries=[]
         continue
       }
-      const candidate=await geo.compose(state,...proposal)
-      const entry=geo.unbind(candidate.point,state,extra)
-      const changed=JSON.stringify(entry)!==JSON.stringify(proposal)
-      const actual=changed?await geo.compose(state,...entry):candidate
+      if(proposal==='decode'){status='decode';break}
+      const candidate=pointOnly?null:await geo.compose(state,...proposal)
+      let entry
+      try{entry=geo.unbind(pointOnly?proposal:candidate.point,state,extra)}
+      catch(e){
+        if(e.message!=='No compatible field')throw e
+        status='decode';break
+      }
+      const changed=!pointOnly&&JSON.stringify(entry)!==JSON.stringify(proposal)
+      const actual=(changed||pointOnly)?await geo.compose(state,...entry):candidate
       drift+=Number(changed);wires++
       entries.push(entry)
       geo.append(state,...entry,actual)
       feed(await geo.features(actual.point,strings(entry[1])))
     }
-    if(!sentences.length)throw Error(status==='repeat-stop'
+    if(!sentences.length)throw new DecodeError(status==='repeat-stop'
       ?'Repetition stopped before a complete sentence. Try a shorter message.'
       :'No complete response before the generation limit.')
     // Discard any partially generated or repeated circuit, including its cached keys and values.
     history.length=saved
     cached=Math.min(saved,cached);transformer.truncate(cached)
-    return {text:sentences.join(' '),sentences,output,status,copiedFirst,wires:committedWires,drift:committedDrift}
+    return {text:sentences.join(' '),sentences,output,status,copiedFirst,wires:committedWires,drift:pointOnly?null:committedDrift}
   }
   return {respond,reset,memory:net.memory}
 }

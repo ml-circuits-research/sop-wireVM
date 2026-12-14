@@ -22,7 +22,7 @@ finish(){
     echo "$code" >"$D/e30/review.status"
 }
 trap finish EXIT
-for path in wire12/8/chat.zip point12/8/chat.zip circuit6/8/circuit.zip; do
+for path in wire12/8/chat.zip point12/8/chat.zip circuit6/8/circuit.zip wire6/8/chat.zip point6/8/chat.zip circuit12/8/circuit.zip; do
     test -s "$D/models/e29/$path"
 done
 if "$tool" status | grep -q 'not running'; then
@@ -30,5 +30,11 @@ if "$tool" status | grep -q 'not running'; then
     owned=$(cat "$pidfile")
 fi
 curl -sf "http://127.0.0.1:$REVIEW_PORT/health"
+CUDA_VISIBLE_DEVICES='' EVAL_JOBS=3 python -u experiments/e32_context/score.py wire12-8 point12-8 circuit6-8 wire6-8 point6-8 circuit12-8 >"$D/e32/score.log" 2>&1 &
+context=$!
 CUDA_VISIBLE_DEVICES='' timeout --kill-after=60 3h python -u "$A/review.py"
+CUDA_VISIBLE_DEVICES='' REVIEW_GROUP=alternate timeout --kill-after=60 3h python -u "$A/review.py"
+CUDA_VISIBLE_DEVICES='' python -u "$A/depth.py"
+wait "$context"
+CUDA_VISIBLE_DEVICES='' python -u experiments/e32_context/judge.py
 date -Is

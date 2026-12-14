@@ -26,7 +26,7 @@ def predict(arg):
         import evaluate as e
         net=e.load(path)
         enc=e.ReplyFields(8192,e.reading.declared_schema())
-        vocabulary=base/'e29/vocab.json' if '-' in tag else models/'e16/current/vocab.json'
+        vocabulary=base/'e29/blend/vocab.json' if '-' in tag else models/'e16/current/vocab.json'
         decoder=e.ReplyDecoder(enc,json.loads(vocabulary.read_text()))
         nl=e.decode_nl.load(models/'e16/current/decodeNL.zip')
         data=[dict(turn=str(i+1),input=t['circuits']) for _,_,ts in chunk for i,t in enumerate(ts)]

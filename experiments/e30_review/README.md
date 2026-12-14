@@ -24,3 +24,8 @@ or chooses any response in the bot.
 
 The E29 wrapper starts [run.sh](run.sh) once training finishes. It uses the local
 llama.cpp service on loopback and only stops a server it started itself.
+
+Before E29 training we added the remaining depths as a second anonymous
+group. This gives 120 dialogues across six models and 1,200 bot turns.
+[depth.py](depth.py) independently compares 60 anonymous pairs within families.
+Compare three-way wins inside the same group only. See the [ledger](../../experiments.md).

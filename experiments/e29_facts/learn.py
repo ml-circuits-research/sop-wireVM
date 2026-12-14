@@ -3,6 +3,7 @@ import json,sys,time,random,hashlib,shutil,copy
 import numpy as np
 import torch
 from torch.nn import functional as F
+import memory
 from features import cache,work,base,root,point_cache,reading,a
 from wirevm import archive,distribution
 from wirevm.point import PointVSA
@@ -24,7 +25,7 @@ def data(manifest,vocab,schema):
             points,index,offsets=f['values'],f['index'],f['offsets']
         k=0
         with (cache/(name+'.vsa')).open('rb') as f:
-            for chunk in point_cache.unpack(f):
+            for chunk in memory.windows(f,cache):
                 for x,labels in chunk:
                     turns=index[offsets[k]:offsets[k+1]]
                     assert len(turns)%2==0 and len(turns)>=2
@@ -142,7 +143,7 @@ def run():
                 opt=opts[k]
                 opt.zero_grad(set_to_none=True)
                 with torch.autocast('cuda',dtype=torch.bfloat16):
-                    if k.startswith('wire'):loss=net.objective(batch,codec.book)
+                    if k.startswith('wire'):loss=memory.objective(net,batch,codec.book)
                     elif k.startswith('point'):loss=net.objective(*batch[:3],stop.cuda(),end)
                     else:
                         p,q=net.supervised(point,roles,(torch.arange(len(ids),device='cuda'),last.cuda()))

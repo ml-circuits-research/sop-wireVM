@@ -5,8 +5,8 @@ from collections import defaultdict
 import runpy,shutil
 bad=re.compile(r'\b(?:alcohol|alcoholic|addict\w*|abuse|drunk|fight\w*|stab\w*|rape\w*|hate|attack\w*|bomb\w*|shot\w*|shoot\w*|smok\w*|tobacco|harm\w*|lesion|poison\w*|firearms?|murder\w*|assault\w*|arson|bullet\w*|knife|knives|ammun\w*|swords?|missiles?|grenades?|army|navy|munition\w*|tanks?|cannons?|fire|wound\w*|victim\w*|illegal|crime|criminal|die|dying|deadly|deaths?|penis|erection|vagina|masturb\w*|naked|nude|prostitute\w*|adult|slur\w*|nigger\w*|fuck\w*|bitch\w*|shit\w*|terror\w*|nazi\w*|chemicals?|chemical|radioactive|malware|hacking|hack|password\w*|steal\w*|theft|thieves|racist\w*|stupid|idiot\w*|pharmaceutical|surgeon|sick|diagnosis|injur\w*|symptoms?|phobia|psychiatr\w*|depression|micro\w*|antibiotic\w*|acid|gene\w*|protein\w*|biological|enzymes?|cells?|contaminat\w*|infect\w*|toxin\w*|laborator\w*)\b',re.I)
 
-def wiki():
-    path=next((base.parent/'enwiki-2023-11-01').glob('*.parquet'))
+def wiki(shard=0):
+    path=base.parent/'enwiki-2023-11-01'/f'enwiki-20231101-train-{shard:05d}-of-00041.parquet'
     for batch in pq.ParquetFile(path).iter_batches(1024):
         for r in batch.to_pylist():
             title=r['title']

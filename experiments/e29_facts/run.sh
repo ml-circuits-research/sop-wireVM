@@ -25,18 +25,21 @@ test "$(df -Pk "$D" | awk 'END {print $4}')" -gt 12582912
 test -s "$D/e28/paired/point-focused/chat.zip"
 test -s "$D/e28/paired/wire-focused/chat.zip"
 test -s "$Y/extra.json"
+while [[ "$(cat "$D/e31/mix.status")" == preparing ]]; do sleep 15; done
+test "$(cat "$D/e31/mix.status")" = 0
+test -s experiments/e31_breadth/final/verified.json
 python "$Y/check.py"
 python -c 'import json; assert len(json.load(open("experiments/e29_facts/sources.json")))==31'
 echo training >"$D/e29/run.status"
 date -Is
-CUDA_VISIBLE_DEVICES='' EVAL_JOBS=8 python -u "$Z/assess.py" wire point >"$D/e29/base-assess.log" 2>&1 &
+CUDA_VISIBLE_DEVICES='' EVAL_JOBS=5 python -u "$Z/assess.py" wire point >"$D/e29/base-assess.log" 2>&1 &
 assessment=$!
-timeout --kill-after=60 7h python -u "$Y/learn.py"
+timeout --kill-after=60 18h python -u experiments/e31_breadth/mix.py train
 echo evaluating >"$D/e29/run.status"
 bash experiments/e30_review/run.sh &
 review=$!
 wait "$assessment"
-export CUDA_VISIBLE_DEVICES='' EVAL_JOBS=8
+export CUDA_VISIBLE_DEVICES='' EVAL_JOBS=5
 python -u "$Z/assess.py" wire12-8 point12-8 circuit6-8 wire6-8 point6-8 circuit12-8
 python -u "$Y/facts_test.py" wire12-8 point12-8 circuit6-8 wire6-8 point6-8 circuit12-8
 wait "$review"

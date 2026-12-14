@@ -11,6 +11,9 @@ from wirevm.sop import parse
 sys.path.insert(0,str(root.parent/'e19_circuits'))
 import evaluate as e
 tags=('wire12','point12','circuit6')
+if os.environ.get('REVIEW_GROUP')=='alternate':
+    tags=('wire6','point6','circuit12')
+    work=work/'alternate'
 folder=base/'models/e29'
 def dump(path,data):
     tmp=path.with_suffix('.tmp')
@@ -27,7 +30,7 @@ class Bot:
         if tag.startswith('circuit'):
             self.net=e.load(path)
             self.enc=e.ReplyFields(8192,reading.declared_schema())
-            self.decoder=e.ReplyDecoder(self.enc,json.loads((base/'e29/vocab.json').read_text()))
+            self.decoder=e.ReplyDecoder(self.enc,json.loads((base/'e29/blend/vocab.json').read_text()))
             self.nl=e.decode_nl.load(base/'models/e18/wave-22/brief/decodeNL.zip')
         else:self.chat=Chat(path)
         self.reset()

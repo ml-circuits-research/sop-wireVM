@@ -1,11 +1,10 @@
 import {dot} from './network.mjs'
 
-const dim=2048
 const mul=(a,b)=>a.map((x,i)=>x*b[i])
 const plus=(a,b)=>{for(let i=0;i<a.length;i++)a[i]+=b[i];return a}
-const unit=a=>{
+export const unit=a=>{
   const n=Math.sqrt(dot(a,a))
-  return n?a.map(x=>x*Math.sqrt(dim)/n):a
+  return n?a.map(x=>x*Math.sqrt(a.length)/n):a
 }
 const maxBy=(xs,f)=>{
   let best=-Infinity,result
@@ -55,7 +54,7 @@ export function advance(types,state,type,slots) {
 export function options(types,state,type,slots,key) {
   const spec=types[type].slots[key]
   const choices=spec.options.map(v=>['atom',v])
-  if(spec.kinds.includes('ref'))for(let j=0;j<48;j++){
+  if(spec.kinds.includes('ref'))for(let j=0;j<(state.limit??48);j++){
     const v=j-state.types.length
     if(v&&advance(types,state,type,[...slots,[key,'ref',v]]))choices.push(['ref',v])
   }
@@ -63,7 +62,7 @@ export function options(types,state,type,slots,key) {
 }
 
 export function geometry(net) {
-  const {cfg:{types,words},atoms}=net
+  const {cfg:{types,words},atoms,dim}=net
   const vocab=new Map(words.map((w,i)=>[w,i]))
   const roles=new Map()
   const role=(name,k)=>roles.get(name+' '+k)
@@ -79,25 +78,33 @@ export function geometry(net) {
     const key=({str:'literal:',ref:'offset:',atom:'enum:'})[kind]+v
     return atoms.get(key)??dynamic.get(key)
   }
+  function local(type,slots) {
+    const base=plus(atoms.get('type:'+type).slice(),atoms.get('arity:'+slots.length))
+    for(let i=0;i<slots.length;i++) {
+      const [key,kind,v]=slots[i],bound=tag(type,i,key),value=code(kind,v)
+      if(!value)throw Error('Unknown SOP value '+v)
+      for(let j=0;j<dim;j++)base[j]+=bound[j]*(1+value[j])
+    }
+    return unit(base)
+  }
+  async function prepare(slots) {
+    for(const [,kind,v] of slots){
+      if(kind==='str'&&!vocab.has(v))await ensure('literal:'+v,dim)
+      if(kind==='ref'&&Math.abs(v)>48)await ensure('offset:'+v,dim)
+    }
+  }
   async function compose(state,type,slots) {
     const pos=state.types.length,specs=types[type]?.slots
     if(!specs||slots.some(([k])=>!Object.hasOwn(specs,k)))throw Error('Reader schema mismatch')
     const pending=advance(types,state,type,slots)
     if(!pending)throw Error('Invalid reference type')
-    const base=plus(atoms.get('type:'+type).slice(),atoms.get('arity:'+slots.length))
+    await prepare(slots)
+    const base=local(type,slots)
     const edges=[...(state.incoming.get(pos)??[])]
-    for(let i=0;i<slots.length;i++) {
-      const [key,kind,v]=slots[i], bound=tag(type,i,key)
-      if(kind==='str'&&!vocab.has(v))await ensure('literal:'+v,dim)
-      if(kind==='ref'&&Math.abs(v)>48)await ensure('offset:'+v,dim)
-      const value=code(kind,v)
-      if(!value)throw Error('Unknown SOP value '+v)
-      for(let j=0;j<dim;j++)base[j]+=bound[j]*(1+value[j])
+    for(const [key,kind,v] of slots)
       if(kind==='ref'&&v<0)edges.push(mul(role(type,key),state.locals[pos+v]))
-    }
-    const local=unit(base)
-    const point=edges.length?unit(plus(local.slice(),unit(edges.reduce(plus,new Float32Array(dim))).map(x=>x*.35))):local
-    return {point,local,pending}
+    const point=edges.length?unit(plus(base.slice(),unit(edges.reduce(plus,new Float32Array(dim))).map(x=>x*.35))):base
+    return {point,local:base,pending}
   }
   function append(state,type,slots,{local,pending}) {
     for(const [k,kind,v] of slots)if(kind==='ref'&&v>0){
@@ -147,5 +154,5 @@ export function geometry(net) {
     }
     return [type,slots]
   }
-  return {compose,append,features,unbind,clear:()=>dynamic.clear()}
+  return {local,role,prepare,compose,append,features,unbind,clear:()=>dynamic.clear()}
 }

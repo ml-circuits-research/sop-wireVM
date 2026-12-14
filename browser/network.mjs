@@ -27,9 +27,11 @@ async function unpack(zip) {
 export async function loadNetwork(zip,wasm) {
   const {cfg,bytes,base}=await unpack(zip)
   const k=(await WebAssembly.instantiate(wasm)).instance.exports
+  const circuit=cfg.architecture==='circuitVSS-reply'
+  const dim=circuit?8192:2048,width=circuit?512:384
   let offset=k.__heap_base.value
   const spaces=Object.values(cfg.tensors).reduce((n,[,,shape])=>n+shape.reduce((a,b)=>a*b,1)*4+16,0)
-  k.memory.grow(Math.ceil((spaces+10*1024*1024)/65536))
+  k.memory.grow(Math.ceil((spaces+cfg.words.length*(dim/8+48)+12*1024*1024)/65536))
   function allocate(n) {
     const p=offset
     offset+=Math.ceil(n/16)*16
@@ -37,7 +39,7 @@ export async function loadNetwork(zip,wasm) {
     return p
   }
   const mem=k.memory.buffer
-  const scratch=allocate(4096*4), tmp=new Float32Array(mem,scratch,4096)
+  const scratch=allocate(2*dim*4+16), tmp=new Float32Array(mem,scratch,2*dim+4)
   const weights=new Map()
   function raw(name) {
     const [pos,dtype,shape]=cfg.tensors[name]
@@ -82,7 +84,7 @@ export async function loadNetwork(zip,wasm) {
     for(let j=0;j<dim;j++)v[j]=((view[pos+(j>>3)]>>(j&7))&1)*2-1
     return v
   }
-  const symbols=book('symbol',384), literals=book('literal',2048), codes=book('atom',2048)
+  const symbols=cfg.symbols.length?book('symbol',384):null, literals=book('literal',dim), codes=book('atom',dim)
   const atoms=new Map(cfg.atoms.map((s,i)=>[s,codes.vector(i)]))
   const encoder=new TextEncoder()
   async function atom(label,dim) {
@@ -157,24 +159,25 @@ export async function loadNetwork(zip,wasm) {
   function transformer() {
     const layers=cfg.layers??6
     if(![6,12].includes(layers))throw Error('Unsupported transformer depth')
-    const cache=Array.from({length:layers},()=>[]),pos=weights.get('pos.weight')
+    const cache=Array.from({length:layers},()=>[]),pos=weights.get(circuit?'position.weight':'pos.weight'),roles=weights.get('role.weight')
     return {
       truncate(n){for(const c of cache)c.length=n},
-      step(point) {
+      step(point,role) {
         const i=cache[0].length
-        if(i>=160)throw Error('Context exhausted')
-        let x=add(linear('proj',point),pos.subarray(i*384,(i+1)*384))
+        if(i>=(circuit?128:160))throw Error('Context exhausted')
+        let x=add(point?linear('proj',point):floats(width),pos.subarray(i*width,(i+1)*width))
+        if(circuit)add(x,roles.subarray(role*width,(role+1)*width))
         for(let j=0;j<layers;j++) {
           const name='blocks.'+j+'.', states=cache[j]
           const qkv=linear(name+'attn',norm(name+'ln1',x))
           states.push(qkv)
-          const y=floats(384),scores=floats(states.length)
-          for(let start=0;start<384;start+=64) {
+          const y=floats(width),scores=floats(states.length)
+          for(let start=0;start<width;start+=64) {
             let max=-Infinity
             for(let a=0;a<states.length;a++) {
               const past=states[a]
               let s=0
-              for(let d=start;d<start+64;d++) s+=qkv[d]*past[d+384]
+              for(let d=start;d<start+64;d++) s+=qkv[d]*past[d+width]
               scores[a]=s/8
               max=Math.max(max,scores[a])
             }
@@ -182,7 +185,7 @@ export async function loadNetwork(zip,wasm) {
             for(let a=0;a<states.length;a++)sum+=(scores[a]=Math.exp(scores[a]-max))
             for(let a=0;a<states.length;a++) {
               const v=states[a],p=scores[a]/sum
-              for(let d=start;d<start+64;d++) y[d]+=p*v[d+768]
+              for(let d=start;d<start+64;d++) y[d]+=p*v[d+2*width]
             }
           }
           add(x,linear(name+'proj',y))
@@ -194,7 +197,7 @@ export async function loadNetwork(zip,wasm) {
       }
     }
   }
-  return {cfg,atoms,atom,symbols,literals,linear,transformer,realize,
+  return {cfg,dim,atoms,atom,symbols,literals,linear,transformer,realize,
     field:(prev,h)=>gru('fields','_l0',symbols.vector(prev),h),
     query:h=>linear('query.1',norm('query.0',h)), memory:mem.byteLength}
 }

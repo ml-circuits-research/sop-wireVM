@@ -1,7 +1,7 @@
 # E29 · Knowledge and model depth
 
-We assembled 25 knowledge domains and six conversational rehearsal domains for a matched depth comparison.<br>
-The verified input contains 185,191 examples and 1,148,487 final reply wires per pass.<br>
+We assembled 47 knowledge modules and 20 other modules for a matched depth comparison.<br>
+Adding [E31](../e31_breadth/README.md) gives 436,857 examples and 4,900,436 target wires per pass.<br>
 Compare all six arms with the same automated panel. Keep the three primary sizes fixed for the long-chat review.
 
 See the [root ledger](../../experiments.md) for design, caveats and results.
@@ -30,10 +30,12 @@ CUDA_VISIBLE_DEVICES='' python "$Y/check.py"
 CUDA_VISIBLE_DEVICES='' python "$Y/features.py"
 CUDA_VISIBLE_DEVICES='' python "$Y/verify.py"
 CUDA_VISIBLE_DEVICES='' python "$Y/preflight.py"
+bash experiments/e31_breadth/prepare.sh
+bash experiments/e31_breadth/mix.sh
 bash "$Y/run.sh"
 ```
 
-[run.sh](run.sh) waits for a successful E28 pair, then starts the fixed job
+[run.sh](run.sh) waits for a successful E28 pair, then starts the combined job
 and the evaluations. [learn.py](learn.py) loads cache digests before training.
 All models and logs are external. For the raw preparation path, run the E23
 extractor on the original Simple English Wikipedia and ConceptNet files, then

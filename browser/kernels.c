@@ -56,7 +56,7 @@ void bipolar(uint8_t *bytes,int count,int dim,const uint32_t *seeds) {
 }
 
 // Exhaustive unbinding using an eight-bit dot-product table per group of components.
-static float table[256][256];
+static float table[1024][256];
 int best(const uint8_t *book,const float *q,int count,int dim,float *score) {
     int n=dim/8;
     for(int i=0;i<n;i++) {

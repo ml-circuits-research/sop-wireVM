@@ -31,11 +31,12 @@ def folder(name):
 
 
 def external(name):
-    return (name in ('soda-pilot', 'soda-spacy-v1')
+    return (name in ('soda-pilot', 'soda-spacy-v1', 'simple-everyday-v1', 'everyday-jokes-v1', 'everyday-riddles-v1')
             or bool(re.fullmatch(r'scale-soda-[0-9]{4}|knowledge-(objects|wiki|humor|dialog)-v1', name))
             or bool(re.fullmatch(r'scene-(activity|travel|animals|belongings|events)-v1', name))
             or bool(re.fullmatch(r'facts-(culture|food|nature|other|places|science|society|sports|technology)-v1', name))
-            or bool(re.fullmatch(r'enwiki-(culture|food|nature|other|places|science|society|sports|technology)-v1', name))
+            or bool(re.fullmatch(r'(enwiki|breadth)-(culture|food|nature|other|places|science|society|sports|technology)-v1', name))
+            or bool(re.fullmatch(r'breadth-(culture|food|nature|other|places|science|society|sports|technology)-(spacy-direct|rvss|brainvss)-v2', name))
             or bool(re.fullmatch(r'commons-(isa|capableof|usedfor|atlocation|hasproperty|hasa|madeof)-v1', name))
             or bool(re.fullmatch(r'skills-(order|fields|updates|roles|constraints|relations|knowledge|feelings|conversation|repair)-v1', name)))
 

@@ -1,9 +1,11 @@
 # Syntax datasets
 
-We validated the E29 Wikipedia and ConceptNet modules through the compressed corpus reader.<br>
-The [25 knowledge modules](../experiments/e29_facts/README.md) provide 111,837 training examples. Another 1,078 Wikipedia articles are reserved for testing.<br>
+We validated 67 E29 modules through the compressed corpus reader.<br>
+The [combined knowledge modules](../experiments/e31_breadth/README.md) provide 255,317 training examples. Conversation and other tasks add 181,540 examples.<br>
 Keep their manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
 
+The [final dataset snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/tree/bad58ecfbfa12356ef280c9ea4aff0da5ab0993b) adds everyday dialogues, jokes and riddles.
+The [additional E31 modules](../experiments/e31_breadth/README.md) include both breadth-*-v1 and additive breadth-*-v2 records.
 The [E29 dataset snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/tree/3eb03548c9fcda4327d4be7c0b1ab8beefcbd774)
 adds facts-*, enwiki-* and commons-* modules. Attribution and history links are in the
 source tables beside the compressed CSV parts. The source digests are pinned here.

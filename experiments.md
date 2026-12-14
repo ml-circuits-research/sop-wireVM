@@ -5,15 +5,124 @@ The comparison covers three generators. No tools, retrieval, external text embed
 handwritten answer selection run inside them. A local judge only sees generated dialogue.
 Training and test data, model weights, jobs and results have separate records below.
 
+## Review guide
+
+**Release plan.** Offer the three primary predictors for manual comparison around 08:00 CET.
+Use a common completed pass, record its number and verify local Python versus browser output.
+A test release is independent of the quality verdict. The early evidence is mixed.
+The single-pass whole-reply model seldom repeats an entire previous turn on SODA
+(0.88% of 1,024 follow-ups), but only 32.55% of 1,536 generated replies pass the
+joint syntax and realization check. This is insufficient evidence of coherent chat.
+See [measured results](#measured-results) for completed rows only.
+
+### Questions raised during review
+
+| Question | What the implementation or experiment establishes | Remaining uncertainty |
+|---|---|---|
+| How much data does each model see? | The base inventory has 1,094,661 examples, including 1,059,502 SODA conversations. The common next stage has 255,317 knowledge examples and 181,540 dialogue, instruction and verbal-play items. | Repetition increases exposure. The number of selected facts stays fixed across eight passes. |
+| Why did a vocabulary limit appear? | [E11](experiments/e11_scale/README.md) used 24,576 literal strings from 16 training domains. E29 initially added 28,663. [E31](experiments/e31_breadth/README.md) expands the list to 98,654 using the actual target slots. | A hash can create a vector for arbitrary input. The reverse operation needs a candidate. A new complete wire can be decoded, but a literal absent from both the candidates and usable input cannot be spelled from scratch. |
+| Is the model too small? | The matched depth comparison adds six initially identity residual blocks. Within each family we control the batch order, data, updates and loss. | A training plateau alone cannot distinguish capacity, optimization, representation loss or unsuitable data. Check held-out choices, generation and interactive review together. There is one seed per run. |
+| Is it really predicting VSA points? | wireVSS produces schema fields sequentially with a GRU. pointVSA predicts a complete 2,048-component wire. circuitVSS predicts one 8,192-component turn including sentence boundaries. The first two use a 384-component literal channel. | A larger bundle may lose information. Compare [unbinding](wirevm/reply.py) separately from prediction. None of the three needs a dictionary of complete responses. |
+| What happens to repeated keys and references? | [Fields](wirevm/fields.py) binds key, type, declared domain and slot index. References use relative wire offsets. Each circuit has a local namespace. [ReplyFields](wirevm/reply.py) binds global wire position and sentence boundaries. | A distinguishable encoding does not guarantee exact recovery from a noisy prediction. A pronoun in a different sentence has no explicit link to its antecedent. |
+| Does a long article stay in memory? | In the [Earth audit](experiments/e31_breadth/article.json), all 180 segments were read, yielding 1,896 wires and 1,723 local references. Reversing the first two segments changed the turn vector (cosine 0.23488). One input would take 2,079 positions. Only the last 12 full segments fit in 160 positions. | These are representation checks. E29 teaches the first 12 words of this 2,836-word article. circuitVSS accepts at most 127 prior turn points. A long turn can itself be lossy. |
+| Can the bot cite an article? | In facts-science-v1/219-follow, the item ID joins the answer to [Earth, page 219](https://simple.wikipedia.org/wiki/Earth). In separate sentences the same local ID n2 denotes Earth and then it. E31 records immutable shard, row, paragraph range and digest. | The predictor never receives source IDs. A matching phrase cannot prove which article caused an answer. A future tool would need to verify each claim against a passage and carry its reference through [VM provenance](wirevm/vm.py). |
+| Why generic answers and loops? | Exact repeats, repeated sentences, question streaks, detail retention, common-answer concentration and first conversational breakdown are separate observations. End-of-sentence and end-of-turn are trained decisions for the wire models. circuitVSS infers length and boundaries. | Fluent text can be irrelevant. Review the input reading, generated wires and decoded text before attributing any error to decodeNL. No hardcoded chat reply or repetition rule was added. |
+| How do we test a small world model? | [E32](experiments/e32_context/README.md) varies evidence position, request length and phrasing. [E33](experiments/e33_bench/README.md) adds public science, passage, reference and continuation tests. | Lexical matches are a proxy. Coherent paraphrases, correct relationships and robustness to irrelevant context matter. These tests cannot establish general understanding. |
+
+### What changed after the initial plan
+
+* The 24 E25 diagnostics are a **subset**. They apply to both social and SODA panels.
+  Memory and polarity, article recall, request coverage, public tasks and the interactive
+  review are separate families. They share all six final E29 models. Inapplicable
+  measurements stay blank. We do not count repeated measurements as new skills.
+* E30 now includes the complementary depths in a second anonymous group and a
+  direct 6 vs 12 comparison within each family. The original three-way comparison
+  stays intact. This extension was specified before E29 optimization and before
+  inspecting any E29 output. The same local model simulates visitors and reviews
+  separate, anonymized transcripts. No scores feed back into model training.
+* E31–E33 were added during E28 after questions about scale, citations, larger
+  sources and GPT evaluation. They were absent from the initial plan. All E29
+  variants remain fixed. Public benchmark texts, evidence documents, cache files,
+  training logs and raw generations remain under external-data.
+* Compare matched cases within a panel. Read coverage, baseline and uncertainty
+  alongside accuracy. Avoid interpreting a change on 12 articles or 20 scenarios
+  as decisive. No release or winner is selected by averaging unrelated metrics.
+
+### Correction to the data plan, before optimization
+
+The original E29 proposal contained 185,191 examples. An extra test of 136,552
+different articles versus 34,138 repeated four times was prepared and **cancelled
+before training**. All 143,480 selected E31 articles now enter the common run.
+No article was discarded to balance that comparison. We recovered all 5,674
+answers affected by the fixed inventory and all seven failed readings. The
+[initial selection](experiments/e31_breadth/select_wiki.py) still favors short
+definitions with familiar predicate words. The experiment does not cover every
+article or the full text of the selected pages.
+
+### What one pass actually contains
+
+An example consists of an input history and **one final target reply**. A pass
+visits each example once. Additional passes reuse them. The [text inventory](experiments/e31_breadth/final/inventory.json)
+counts exact target text after joining sentences with one space. A different
+spelling or punctuation can count as a different answer. Repeated target
+sentences can be entirely appropriate for different questions.
+
+| Training group | Examples | Distinct target texts | With earlier exchanges |
+|---|---:|---:|---:|
+| Knowledge | 255,317 | 171,084 | 19,350 |
+| Conversation and other tasks | 181,540 | 165,634 | 105,033 |
+
+The [67-module manifest](experiments/e31_breadth/final/sources.json) and
+[added-source selection](experiments/e31_breadth/final/selection.json) describe the stream
+after filtering. Conversation includes 62,741 SODA examples sampled from nine shards,
+54,749 Simple Everyday examples, 6,508 other everyday dialogues, 28,848 instruction
+examples, 1,046 SmolTalk items, 10,903 joke prompts (9,577 distinct punchlines),
+732 riddles and 16,013 memory and value exercises. These sources include synthetic
+and reused examples. Shuffling cannot eliminate their biases. Up to seven exchanges
+survived the input budget. The same batches go to every arm.
+
+The earlier 17,288 examples with only 25 answers were in social-practice. E28
+included this practice. E29 removes that module, paired-social, paired-polarity
+and practice-continuity from the last stage. The initial 328,671 and intermediate
+332,587 counts were preparation snapshots. Neither trained an E29 model.
+Pretraining and continued learning overlap in source material, so their example
+counts cannot be added to count unique data.
+
+### Can a different hash recover an unseen value?
+
+[Encoder.atom](wirevm/model.py) seeds a deterministic bipolar vector from
+the first 64 bits of a SHA-256 digest of its label. A new spelling can always
+be encoded. A different random seed does not provide an inverse mapping to
+its characters. [Unbinding](wirevm/compose.py) compares a query against
+candidate atoms. The decoder can add strings from the current context.
+[wireVSS](wirevm/assistant.py) can copy up to eight string fields per input
+wire. UNKNOWN is a fallback training label when an output symbol is absent
+after applying the copy rule. pointVSA and circuitVSS still encode the actual
+strings in their target vectors. All three depend on available literals at
+generation. [Verification](experiments/e31_breadth/final/verified.json)
+checked all 13,652 batches and 4,900,436 target wires with zero unknown labels.
+This does not repair E28's earlier missing targets.
+
+[E34](experiments/e34_reversible/README.md) tested a reversible code with a length,
+byte positions and checksum on 2,048 out-of-inventory literals up to 13 UTF-8 bytes.
+All intact points decoded exactly. Given the correct field structure, subtracting its
+estimated contribution recovered 2,004 at dimension 2,048 and 2,048 at 8,192.
+With simulated isotropic errors matching earlier pointVSA angles the counts fell to
+1,112 and 1,709. This is a representation test. A new code changes learned coordinates
+and needs its own training. It is separate from E29 and the demo.
+
 ## Run ledger
 
 | Run | Design and volume | Observations so far | Evidence |
 |---|---|---|---|
 | E26 | Change the earlier exchange, keep current request and labels fixed | Real history reached 60.53% on four-way context choice and 79/131 plausible replies. E18 scored 47.95% and 96/131. | [Protocol and results](experiments/e26_history/README.md) |
 | E27 | Five topic modules, 13,965 conversations | Pass four matched both outcomes for 65/80 familiar frames and 3/80 reworded situations with rVSS. A strict frame match leaves other plausible replies unclassified. | [Breakdown](experiments/e27_topics/meaning.csv) |
-| E28 | 153 modules, 1,094,661 examples, 99,397,898 logical wires per pass | wireVSS and pointVSA running on identical supervised positions. circuitVSS completed both passes and adaptation. | [Run plan](experiments/e28_scale/README.md) |
-| E29 | Wikipedia, ConceptNet and conversational rehearsal. All three architectures at 6 and 12 layers | Verified all 5,788 batches of the matched training set. Queued after E28. | [Simple English counts](experiments/e29_facts/counts.json) |
-| E30 | Twenty interactive scenarios per primary model, ten visitor and ten bot turns per session | Pending the final artifacts. | [Local evaluator](experiments/e30_review/local.py) |
+| E28 | 153 modules, 1,094,661 examples, 99,397,898 logical wires per pass | wireVSS and pointVSA completed pretraining and adaptation on matched positions. circuitVSS completed both passes and adaptation. | [Run plan](experiments/e28_scale/README.md) |
+| E29 | Wikipedia, ConceptNet and conversational rehearsal. All three architectures at 6 and 12 layers | 436,857 examples per pass after E28. | [Simple English counts](experiments/e29_facts/counts.json) |
+| E30 | Twenty interactive scenarios per model, ten visitor and ten bot turns per session | Pending the final artifacts. | [Local evaluator](experiments/e30_review/local.py) |
+| E31 | Wikipedia, dialogues, instructions and verbal play folded into E29 | 143,480 distinct pages with source positions. | [Audit and correction](experiments/e31_breadth/README.md) |
+| E32 | 12 articles, 192 requests, 348 questions | All 108 texts passed rVSS. Response scoring follows training. | [Panel](experiments/e32_context/panel.json) |
+| E33 | Fourteen public splits, 24,630 cases | Local GPT-2 small reference complete. VSA results pending. | [Protocol](experiments/e33_bench/README.md) |
 
 In E28 the circuitVSS checkpoint at 8,631 updates matches E19 byte for byte.
 The second pass reuses all 99,397,898 wires. It is excluded from the one-pass
@@ -23,6 +132,18 @@ a different final conversation practice in E19. We will record this limitation
 when comparing architectures. The E29 depth comparison matches examples within
 each architecture. searchVSS was stopped on request at 28 shards and 709,029
 pairs. It does not participate in the comparison or conversation review.
+
+## Observations before the six-model comparison
+
+* Repeating pretraining for circuitVSS changed SODA syntax by −1.95 percentage
+  points. The paired 95% interval spans −4.69 to +0.72 points. None of the six
+  reported differences across the two panels clearly separates the checkpoints.
+* The frozen GPT-2 reference scored 31.34% on the local plain-prefix LAMBADA
+  check and 2.15% after appending a next-word instruction. Task formatting
+  alone changes the score substantially. Keep both readings visible.
+* The [vocabulary audit](experiments/e31_breadth/coverage.json) separates a
+  missing output string from a missing reading. Neither diagnosis implies a
+  failure of vector capacity.
 
 ## Fixed questions for the morning
 
@@ -61,7 +182,7 @@ the first clear break and the explanation. Human review remains useful for dispu
 * Compare manually judged and local-judge failures before using subjective scores for a release decision.
 
 Live job logs are in the sibling directory external-data/wirevm/e28, e29 and e30.
-No training grades, review dialogue or judge output enter optimization. No demo publication is planned overnight.
+No training grades, review dialogue or judge output enter optimization. The experimental demo will load only the selected architecture and reader.
 
 ## Pre-registered depth comparison
 
@@ -81,31 +202,31 @@ checks functional identity on test inputs, without comparing trained scores.
 
 The primary arms are the closest available parameter sizes. All six go through
 the 24 automated diagnostics, memory and tone tests, plus a 360-question
-fact panel. The local interactive review covers only the three primary arms.
+fact panel. The original local review covered three primary arms. The extension above covers the other three.
 Depth is tested during continued learning. There is no 12-layer run from scratch
 on the full pretraining corpus. The causal backbones, output losses, number of
 turns retained and original training histories differ across architectures.
 Their loss values cannot be ranked against each other.
 
-| Added curriculum | Unique examples | Logical wires | Final reply wires |
+| Added curriculum | Examples | Logical wires | Final reply wires |
 |---|---:|---:|---:|
 | Simple English Wikipedia | 58,050 | 790,488 | 395,496 |
 | English Wikipedia | 47,994 | 641,559 | 380,118 |
 | ConceptNet | 5,793 | 53,828 | 24,837 |
-| Conversational rehearsal | 73,354 | 1,691,856 | 348,036 |
-| Total per pass | 185,191 | 3,177,731 | 1,148,487 |
+| Conversation and other tasks | 181,540 | 8,242,188 | 3,047,808 |
+| Additional English Wikipedia | 143,480 | 1,707,445 | 1,052,177 |
+| Total per pass | 436,857 | 11,435,508 | 4,900,436 |
 
-The [module receipts](experiments/e29_facts/sources.json) cover 25 knowledge
-modules and six conversation modules. [Verification](experiments/e29_facts/verify.py)
-loaded all 185,191 examples, checked 5,788 batches and counted 1,148,487 targets.
-The invitation to ask for information in one follow-up is context only.
-We drop whole old exchanges from rehearsal if they cannot fit the 88-position
-input limit. In total 3,133 old exchanges were omitted from practice-continuity.
-The literal inventory grows from 24,576 to 53,239 using training answers only.
-The output codebook therefore also changes compared to E28.
+[Combined preparation](experiments/e31_breadth/combined.py) includes the restored
+Wikipedia rows. [Final mixing](experiments/e31_breadth/mix.py) reuses verified
+vectors and preserves the ordering of existing labels. Whole old exchanges
+are dropped when needed to meet the 88-position input budget. The inventory
+grows from 24,576 to 98,654. All added strings come from training targets.
+The [memory check](experiments/e29_facts/memory_check.py) compares memory-mapped
+vectors and chunked field loss against the original implementation.
 
-The plan for each arm includes eight passes, 46,304 updates, 25,421,848 logical wire exposures
-and 9,187,896 target wire exposures. The batch size is 32 with a final partial
+The plan for each arm includes eight passes, 109,216 updates, 91,484,064 logical wire exposures
+and 39,203,488 target wire exposures. The batch size is 32 with a final partial
 batch. AdamW has learning rate 0.00012, weight decay 0.04, dropout 0.05 and
 gradient clipping at 1. Training archives are saved after passes 1, 4 and 8.
 An optimizer state is saved after every pass. Only the last pass goes to the
@@ -124,7 +245,7 @@ use code. This one example only validates the interface and illustrates a limita
 
 This section is generated by [report.py](experiments/e29_facts/report.py) from [recorded results](experiments/e29_facts/results.json). Missing rows are pending.
 
-E28 paired pretraining completed 16/39 stages with 454,986 examples, 41,582,360 logical wires and 20,435,122 target wires per model. Last saved stage including adaptation was wave-16.
+E28 paired pretraining completed 39/39 stages with 1,094,661 examples, 99,397,898 logical wires and 47,755,265 target wires per model. Last saved stage including adaptation was focused.
 
 ### Free generation
 
@@ -136,9 +257,46 @@ On SODA, syntax checks decoded text and circuits together. Repeat counts a previ
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | reference | — | 0.00 | 0.98 | 19.64 | 33.79 | 2.93 | 0.00 |
 | circuit1 | 32.55 | 0.88 | 4.10 | 0.11 | 27.67 | 12.73 | 1.30 |
+| circuit2 | 30.60 | 1.07 | 5.08 | 0.45 | 29.10 | 12.43 | 1.56 |
 
 Social has 131 turns and 92 follow-ups. Recall requires the expected short answer. Only recognized replies count toward tone coverage. Conflicts are counted within coverage.
 
 | Model | Social syntax % | Repeat % | Consecutive questions % | Recall /100 | Tone covered /112 | Tone conflicts |
 | --- | --- | --- | --- | --- | --- | --- |
 | circuit1 | 47.33 | 0.00 | 21.74 | 0 | 0 | 0 |
+| circuit2 | 41.22 | 0.00 | 15.22 | 0 | 0 | 0 |
+
+### E28 output vocabulary audit
+
+Of 47,755,265 supervised wires, 887,571 (1.86%) contained an unknown action in the wireVSS labels. At least one occurred in 506,406 of 1,094,661 examples. Of 905,935 missing labels, 899,839 were literal strings and 6,096 were relative references. These examples remained in pretraining. The point losses use the original vectors. See the [label audit](experiments/e28_scale/coverage.py).
+
+### Paired effects on conversation
+
+Percentage point differences and 95% descriptive intervals from [5,000 paired session resamples](experiments/e28_scale/paired_intervals.py). These intervals describe test sample noise for fixed checkpoints. They omit uncertainty across training seeds.
+
+| Contrast | Panel | Syntax | Repeated reply | Consecutive questions |
+| --- | --- | --- | --- | --- |
+| circuit2 minus circuit1 | soda | -1.95 [-4.69, +0.72] | +0.20 [-0.49, +0.98] | -1.46 [-3.71, +0.88] |
+| circuit2 minus circuit1 | social | -6.11 [-18.98, +6.04] | +0.00 [+0.00, +0.00] | -6.52 [-19.00, +6.06] |
+
+### E33 public tasks
+
+Frozen [GPT-2 small reference](experiments/e33_bench/gpt2_reference.py). The full split and matched subset are distinct. GPT-2 uses its native text window. LAMBADA checks exact greedy subtoken prefix for GPT-2. Our [method](experiments/e33_bench/README.md) differs from published protocols.
+
+| Task | Full n | Full % | Matched n | Matched % |
+| --- | --- | --- | --- | --- |
+| ARC-Easy | 2376 | 38.36 | — | — |
+| ARC-Challenge | 1172 | 23.58 | — | — |
+| OpenBookQA | 500 | 26.75 | — | — |
+| HellaSwag | 10042 | 29.48 | — | — |
+| BoolQ | 3270 | 46.42 | — | — |
+| WinoGrande | 1267 | 50.43 | — | — |
+| LAMBADA | 5153 | 2.15 | 5147 | 2.16 |
+| LAMBADA-plain | 5153 | 31.34 | 5147 | 31.34 |
+| analogical_similarity | 64 | 17.19 | — | — |
+| english_proverbs | 12 | 41.67 | — | — |
+| irony_identification | 19 | 42.11 | — | — |
+| metaphor_understanding | 46 | 54.35 | — | — |
+| logical_deduction | 300 | 19.33 | — | — |
+| riddle_sense | 16 | 6.25 | — | — |
+| BrainTeaser-WP | 393 | 17.43 | — | — |

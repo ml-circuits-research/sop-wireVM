@@ -1,6 +1,7 @@
 """Refresh the measured section of experiments.md from completed local receipts."""
 import json
 import os
+import extension
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -28,7 +29,7 @@ def percent(value):
 
 def collect():
     paired = read(base/'e28/paired/progress.json', [])
-    epochs = read(base/'e29/progress.json', [])
+    epochs = read(base/'e29/blend/progress.json', [])
     grades = {}
     recall = {}
     for tag in arms:
@@ -51,9 +52,10 @@ def collect():
             if tag+'-8' in grades:
                 for i in range(1,21):
                     assert read(base/f'e30/session-{i:02}.json')['digests'][tag]==grades[tag+'-8']['sha256']
-    assert all((v['epoch'],v['steps'],v['items'],v['targets'])==(i,5788,185191,1148487)
+    plan=read(root.parent/'e31_breadth/final/verified.json')
+    assert all((v['epoch'],v['steps'],v['items'],v['targets'])==(i,plan['batches'],plan['items'],plan['targets'])
                for i,v in enumerate(epochs,1))
-    return dict(paired=paired,epochs=epochs,quality=grades,recall=recall,review=review)
+    return dict(paired=paired,epochs=epochs,quality=grades,recall=recall,review=review,extra=extension.collect(base,keys,read,grades))
 
 
 def render(receipts):
@@ -119,6 +121,7 @@ def render(receipts):
                  table(['Model',*axes,'Wins /20','No break /20','Instruction /20','Unread /200'],
                        [[k,*[v['averages'][a] for a in axes],v['wins'],v['no_break'],v['requests_met'],v['reader_failures']]
                         for k in primary for v in [review[k]]])]
+    text.extend(extension.panel(receipts['extra'],keys,table,percent))
     return '\n\n'.join(text)+'\n'
 
 
