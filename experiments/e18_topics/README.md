@@ -1,8 +1,8 @@
 # E18 · How often does the model ask a question?
 
 We counted questions in the last practice pass and 131 free replies and changed the training targets for optional questions.<br>
-The four social sources contain 146,565 assistant turns with 102 distinct normalized replies and only 33 distinct questions.<br>
-Compare two runs from the same mixed weights on full conversation quality before changing the demo.
+In the [masked comparison](wave-22/comparison.json) direct wireVSS rose from 74 to 96 plausible turns and from 4 to 12 clean sessions out of 32.<br>
+Keep the shorter practice variant for further tests. Only two of 77 topical replies refer to a specific detail.
 
 [Training counts](training.json) use full turns and normalized sentences with a question mark.
 We lowercase and remove punctuation for counting distinct strings. Counts are taken after
@@ -42,3 +42,29 @@ python experiments/e17_review/topic.py --brief report 22
 Use the [E17 masked review procedure](../e17_review/README.md) with the additional
 `--brief` flag to grade new transcripts. Include all earlier turns in judging the reply.
 Question counts alone give no credit for a generic response on an unrelated subject.
+
+## Matched restart at checkpoint 22
+
+| Mode | Questions / 131 | Consecutive questions / 92 | Natural | Generic | Odd | Clean / 32 | On situation or detail / 77 | Detail / 77 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original practice, direct | 87 | 44 | 40 | 34 | 57 | 4 | 35 | 2 |
+| Shorter practice, direct | 32 | 4 | 52 | 44 | 35 | 12 | 37 | 2 |
+| Original practice, learned search | 81 | 36 | 40 | 37 | 54 | 3 | 40 | 0 |
+| Shorter practice, learned search | 30 | 3 | 54 | 30 | 47 | 5 | 40 | 1 |
+
+The [question counts](questions-22.json), [ratings](wave-22/blind.csv) and
+[topic review](wave-22/topic.json) use the same free conversations with rVSS.
+Each model receives its own previous answers. One assistant reviewer graded 479 distinct
+histories, including earlier grades for exact history matches. The reviewer had seen some
+model outputs. This is a development panel. No human preference score is implied.
+The direct variant gained 28 replies and lost 6, a net +16.79 percentage points
+(95% paired session bootstrap +10.07 to +23.70). With search the interval spans zero.
+Of the 22 additional plausible replies, 10 are accounted for by the increase in generic
+replies. Shorter answers leave fewer chances for an unrelated follow-up.
+
+The four social sources have 146,565 assistant turns, 102 distinct normalized replies and
+33 distinct questions. In [an overlap audit](overlap.json) run with
+`python experiments/e18_topics/overlap.py`, a response repeats a literal from the latest
+user turn outside the 250 most frequent vocabulary entries in 5,293 of 146,565 social
+turns and 17,672 of 116,159 selected SODA pairs. The audit counts alphabetic literals with
+exact case and excludes frequent entries case-insensitively. Reuse is only a diagnostic.
