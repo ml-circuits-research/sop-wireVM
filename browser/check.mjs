@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {createChat} from './chat.mjs'
 import {parseCircuit} from '../../soplang-nlu/lib/syntax.mjs'
 const bytes=file=>Uint8Array.from(fs.readFileSync(file)).buffer
-const bot=await createChat(bytes(process.argv[2]),bytes(new URL('./kernels.wasm',import.meta.url)),parseCircuit)
+const bot=await createChat(bytes(process.argv[2]),bytes(new URL('./kernels.wasm',import.meta.url)),parseCircuit,{guard:false})
 const {replies}=JSON.parse(fs.readFileSync(process.argv[3]))
 let exact=0,text=0,wires=0,drift=0
 const start=performance.now()
