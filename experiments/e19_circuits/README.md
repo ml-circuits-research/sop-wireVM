@@ -49,7 +49,12 @@ The denominators for field counts include only turns with available literals.
 
 At D = 8,192 all seven errors with available literals came from the 41–128 wire
 stratum. All 354 segmentations were recovered at each of the dimensions above.
-The earlier [single-sentence control](recovery.py) measures a different unit
+On a disjoint set using the same signed int8 quantization as the training cache,
+[D = 8,192](turns-1-8192.json) recovered 259 of 267 representable responses and
+[D = 16,384](turns-1-16384.json) recovered all 267. The eight errors were again in
+turns longer than 40 wires. Including missing literals, the results are 259 and 267
+out of 354. The change of sample prevents attributing differences between sets to
+quantization. The earlier [single-sentence control](recovery.py) measures a different unit
 and does not enter the training path.
 
 ## Training and evaluation
@@ -91,4 +96,13 @@ bash "$L/turns.sh"
 for d in 8192 16384; do python "$L/turns.py" "$d" 1; done
 CUDA_VISIBLE_DEVICES="" python "$L/cache.py" 8192 7
 bash "$L/run.sh"
+bash "$L/wide.sh"
 ```
+
+The [wide run](wide.sh) holds the optimizer schedule and Transformer width constant
+and doubles the sizes of the input and output projections. Parameter counts change.
+[Staged preparation](stage.py) buffers four groups of sources and verifies ordered
+example IDs, raw source hashes, lengths and volumes against the primary run before
+use. The 8,192-component cache stays available for reuse. The 16,384-component run
+retains the small indices, digests and reusable practice vectors and releases each
+temporary pretraining block after its optimizer checkpoint is written.

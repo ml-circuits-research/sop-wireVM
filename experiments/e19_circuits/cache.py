@@ -52,12 +52,12 @@ def signature(dim,schema):
     return h.hexdigest()
 
 def build(job):
-    dim,name=job
+    dim,name=job[:2]
     start=time.monotonic()
     schema=reading.declared_schema()
-    prefix=folder(dim)/name
+    prefix=(job[2] if len(job)==3 else folder(dim))/name
     args=dict(source=source(name),version=signature(dim,schema),dim=dim)
-    if prefix.with_suffix('.json').exists():
+    if prefix.with_suffix('.json').exists() and prefix.with_suffix('.bin').exists():
         meta=json.loads(prefix.with_suffix('.json').read_text())
         assert all(meta[k]==v for k,v in args.items())
         return name,meta

@@ -78,7 +78,7 @@ def run(args):
     rng=np.random.default_rng(args.seed)
     config=dict(dim=args.dim,width=args.width,layers=args.layers,context=args.context,dropout=args.dropout)
     net=CircuitVSS(**config).to(DEVICE)
-    directory=folder(args.dim)
+    from stage import directories
     output=base/'models/e19'/args.name
     dest=root/args.name
     output.mkdir(exist_ok=True,parents=True)
@@ -102,7 +102,8 @@ def run(args):
         if DEVICE=='cuda':torch.cuda.set_rng_state(checkpoint['gpu'])
         del checkpoint
     print(args.name,info['parameters'],DEVICE,step,flush=True)
-    for label,group in schedule[len(info['stages']):]:
+    remaining=schedule[len(info['stages']):]
+    for label,group,directory in directories(remaining,args.dim,args.staged,8192):
         t0=time.monotonic()
         stats=Counter()
         total=cos_sum=seen=steps=loading=0
@@ -160,5 +161,9 @@ if __name__=='__main__':
     for arg,default in dict(seed=37,dim=8192,width=512,layers=6,context=128,dropout=.1,
                             batch=128,lr=.0004,warmup=300,epochs=1,modules=len(names)).items():
         p.add_argument('--'+arg,type=type(default),default=default)
+    p.add_argument('--staged',type=int,default=0)
     p.add_argument('--loss',choices=['cosine','contrast'],default='cosine')
-    run(p.parse_args())
+    args=p.parse_args()
+    if args.staged and (args.dim==8192 or args.modules!=len(names)):
+        p.error('staged projection requires another dimension and the full source plan')
+    run(args)
