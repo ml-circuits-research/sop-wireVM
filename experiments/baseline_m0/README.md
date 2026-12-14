@@ -1,5 +1,9 @@
 # Archive: the first model (M0) and the hand-written checks
 
+E1–E7 tested a policy using manually selected hints.<br>
+The resulting baseline depends on problem-specific checks.<br>
+Keep it here for reproduction and train new policies through the current tools.
+
 Kept only so that experiments E1 to E7 can be run again as they were measured. Nothing in `wirevm/` imports
 this folder, and nothing new should.
 

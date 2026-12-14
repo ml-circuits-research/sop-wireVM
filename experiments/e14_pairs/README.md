@@ -1,5 +1,9 @@
 # E14 · Paired conversations and transfer
 
+We tested transfer from paired examples and traced the recurring encouragement about practice.<br>
+That answer appeared 1,140 times per training pass. The new variants showed no clear overall gain.<br>
+Keep the public baseline and test transfer from broader pretraining.
+
 ## What went wrong in the public model
 
 [Trace](trace-public.json) checks the digest of the E12 browser archive and replays a recorded

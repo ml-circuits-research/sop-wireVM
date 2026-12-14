@@ -1,8 +1,124 @@
 # E17 · Matched comparisons and blind review
 
-We checked SODA regeneration, compressed reads and the training inputs of the BPE and wireVSS controls.<br>
-All 126 rebuilt CSV parts were byte-identical. The BPE control has 12,900,480 parameters and wireVSS has 12,900,672.<br>
-Keep the final test panel sealed during development and score the three conversation systems on the same turns.
+We tested six configurations on 131 social turns with model identities masked.<br>
+Direct wireVSS gave 70 plausible replies, the archived formula 75, learned searchVSS 79 and direct BPE 91.<br>
+Keep E17 as a [user trial](https://ml-circuits-research.github.io/nlu-demo/?v=e17) and measure topical continuity separately from plausibility.
+
+## What was compared
+
+The [matched-data audit](wave-10/matched.json) checks 283,247 examples from 40 modules,
+including the same SODA train sources, then the same 189,513 mixed and 73,354 focused
+exercises with ordered ID digests. The checkpoint-10 predictor saw 25,795,125 wires before
+practice. The BPE model has 12,900,480 parameters and wireVSS has 12,900,672.
+Both have six layers of width 384. BPE uses 5,355 byte-level codes and 512 positions.
+Each direct run explores a single path, with repetition guards and up to four sentences.
+The context units, output caps, losses and number of updates differ. This matches
+example exposure and direct search width. It does not equalize computation.
+
+| Reader | Response mode | Natural | Generic but plausible | Odd | Sessions without odd replies |
+|---|---|---:|---:|---:|---:|
+| rVSS | wireVSS | 40 | 30 | 61 | 1/32 |
+| rVSS | E16 formula | 44 | 31 | 56 | 4/32 |
+| rVSS | searchVSS | 44 | 35 | 52 | 2/32 |
+| spaCy-direct | wireVSS | 37 | 36 | 58 | 2/32 |
+| spaCy-direct | searchVSS | 43 | 34 | 54 | 2/32 |
+| Text | BPE | 67 | 24 | 40 | 9/32 |
+
+[Results and paired intervals](wave-10/comparison.json) use one assistant reviewer, who had
+seen some earlier control outputs. The scripts randomize model order per conversation and
+collapse identical histories, yielding [542 distinct ratings](wave-10/blind.csv) for 786
+turns. A generic follow-up can pass. Contradictions, unrelated replies, conspicuous loops and
+unintelligible text fail. The whole-session count excludes four sessions containing other tasks.
+BPE gained 16.03 points over direct wireVSS (paired session bootstrap 95% interval 8.66 to
+24.06). Search gained 6.87 points over direct wireVSS (−2.26 to 16.54) and 3.05 over the
+formula (−5.56 to 11.67). The two reader differences were +2.29 and −1.53 points for
+spaCy-direct. Small effects remain uncertain. These exploratory intervals describe one
+panel and one training seed. No rating enters the training data.
+
+## Does the reply follow the subject?
+
+A [secondary masked review](wave-10/topic.json) isolates 77 turns describing an experience,
+activity or feeling. The subset and the 15 reversals or changes of plan are documented in
+[topic.py](topic.py). This was an exploratory analysis added after the first review.
+An already implausible reply fails. A detail explicitly connects to something the user said,
+including paraphrases such as pet for kitten. A situation response picks up an emotion or
+asks a fitting follow-up without using a specific detail. Generic offers to listen get
+no topical credit. A positive reaction to a recovery can count on its own. It cannot prove
+that the model used previous turns.
+
+| Mode | Specific detail | Situation only | Generic | Odd | Followed a change, including tone |
+|---|---:|---:|---:|---:|---:|
+| wireVSS | 0 | 27 | 6 | 44 | 2/15 |
+| E16 formula | 1 | 29 | 8 | 39 | 5/15 |
+| searchVSS | 2 | 30 | 9 | 36 | 5/15 |
+| BPE | 6 | 36 | 4 | 31 | 5/15 |
+
+[Reviewing all 305 candidates](wave-10/alternatives.json) on the actual searchVSS trajectories,
+56 of 77 turns offered a situational or specific response. Search chose one in 32 cases.
+Only six turns offered any suitable detail and two were chosen. Of 15 changes, 11 had an
+appropriate option and five were selected. The rejected options were shuffled and scored
+separately. Their rejected status was known. These bounds hold locally on the recorded
+histories. Changing a reply could alter all later candidates.
+
+## Models and context
+
+In [Settings](https://ml-circuits-research.github.io/nlu-demo/settings.html) choose direct
+wireVSS or searchVSS. Both use the [same portable ZIP](../../models/chat-e17-10.zip).
+The optional [selector](../../models/search-e17.bin.gz) is a single 1,696,769-parameter model.
+It scores up to four valid distinct replies using VSA history and candidate projections, the
+signed first-choice margin, repetition and completion. The original path can suppress branching
+on copy. [Training](selector.json) used 820,401 SODA positives across 223,430 dialogues,
+negatives within each conversation, unrelated conversations and 3,959 distinct-from-target
+generated negatives. Eight passes used no human scores or association lists. Python and JS
+quantized scores differed by at most 0.000000775 across [64 comparisons](selector-parity.json).
+The old [manual formula](../e16_transfer/heuristic.mjs) is confined to experiments.
+Historical files labelled learned or rerank use earlier E16 scoring variants. The E17 model
+is labelled selector.
+
+A [local stress test](history.json) fed 300 successive messages without resetting the direct
+model, cycling through the social prompts. It generated 300 answers and shortened context
+264 times. The median was four previous exchanges and the observed maximum was five.
+There are 160 positions with 72 reserved for generation. The 88 remaining positions include
+current input, role markers and the retained complete exchanges. These counts measure capacity.
+
+## Reproduction
+
+Use the [Spark environment](../../spark/README.md) with the [E16 checkpoint and batches](../e16_transfer/README.md).
+From the repository root run the relevant commands below. The long-running scripts wait for
+source manifests and checkpoints. Run the input builders before resuming the full pretraining run.
+The [cache check](cache-parity.json) compares tensors for 192 windows under both batch sizes.
+Checkpoint 22 used batches of 20. The continuation requests 48, a confound in volume comparisons.
+
+```sh
+J=experiments/e17_review
+CUDA_VISIBLE_DEVICES="" python "$J/points.py"
+CUDA_VISIBLE_DEVICES="" python "$J/cache_test.py"
+bash "$J/resume.sh"
+CUDA_VISIBLE_DEVICES="" python "$J/bpe_data.py"
+CUDA_VISIBLE_DEVICES="" python "$J/practice.py"
+python "$J/bpe.py" 10
+python "$J/bpe_adapt.py" 10
+python "$J/bpe_chat.py" 10
+python "$J/matched.py" 10
+bash "$J/bpe-run.sh"
+WIREVM_READER=spacy-direct python "$J/panels.py"
+bash "$J/control.sh" 10
+CUDA_VISIBLE_DEVICES="" bash "$J/negative.sh"
+bash "$J/rank-data.sh"
+python "$J/selector.py"
+bash "$J/selector.sh"
+node "$J/history.mjs"
+for report in ab topic options; do python "$J/$report.py" report 10; done
+```
+
+For a fresh masked review, use a separate checkout and rating files. Run
+`ab.py prepare 10`, then `ab.py show 10 0 4` and `ab.py rate 10 0 4 '…'` with one
+space-separated block per conversation (n natural, g generic, x odd), continuing across
+36 sessions. The local masking seed and the form key are stored outside Git.
+The [rebuild check](rebuild.json) reproduced all 126 parts of one SODA shard byte for byte.
+See [read times](io.json) for the local CSV and compressed input comparison.
+
+## Independent ratings
 
 [Download the 30-response offline questionnaire](review-30.html) and open the file in a browser.
 Only the last response is rated. Save the CSV locally. Model identities and the random key are kept

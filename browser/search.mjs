@@ -1,14 +1,11 @@
-// Optional bounded search over wireVSS factors. Requires E13-style alignment training.
-import {evidence} from './associations.mjs'
-import {dot} from './network.mjs'
+// Bounded search over wireVSS factors. The selector alone determines the winning score.
 import {signature,repeatedAnswer} from './repetition.mjs'
-const cosine=(a,b)=>dot(a,b)/Math.max(1e-8,Math.sqrt(dot(a,a)*dot(b,b)))
 
 function route(branch=-1) {
   let index=0
   const forks=[]
   return {
-    forks,cost:0,count:0,copy:false,
+    forks,firstMargin:0,cost:0,count:0,copy:false,
     choose(options,position,complete) {
       options.sort((a,b)=>b.score-a.score)
       const [first,second]=options
@@ -16,6 +13,7 @@ function route(branch=-1) {
       if(!second){if(first.choice[0]==="copy")this.copy=true;return first}
       const margin=(first.score-second.score)/Math.sqrt(384)
       const selected=current===branch?second:first
+      if(current===0)this.firstMargin=selected===first?margin:-margin
       // A two-way local cost, not a probability over the vocabulary.
       this.cost+=Math.log1p(Math.exp(-margin))+(current===branch?margin:0)
       this.count++
@@ -29,22 +27,24 @@ function route(branch=-1) {
   }
 }
 
-export function rank(path,result,actual,neutral,last) {
-  const {reply,rows}=result
-  const bundle=new Float32Array(actual.length)
-  for(const {point} of rows)for(let i=0;i<bundle.length;i++)bundle[i]+=point[2048+i]
-  const alignment=cosine(actual,bundle)
-  const gain=alignment-cosine(neutral,bundle)
-  const reused=!!last&&repeatedAnswer(reply.sentences,last.sentences)
-  const cost=path.cost/Math.sqrt(Math.max(1,path.count))
-  const score=4*alignment+2*gain-cost-Number(reused)*1.2-Number(reply.status!=='complete')-reply.drift
-  return {score,cost,alignment,gain,reused}
+export function searchVSS({width=4,validate,diagnostics=false,selector}={}){
+  if(!selector?.bind)throw Error('searchVSS needs the trained selector')
+  return candidateSearch({width,validate,diagnostics,relevance:selector,needsControl:false,
+    score(path,result,previous,compare){
+      const {reply,rows}=result
+      const reused=repeatedAnswer(reply.sentences,previous?.sentences)
+      const margin=path.firstMargin
+      const score=compare(rows,margin,reused,reply.status==='complete')
+      return {score,margin,reused}
+    }
+  })
 }
 
-export function searchVSS({width=4,validate,diagnostics=false,graph=null,lexical=0,relevance=null,weight=4}={}) {
+// The E16 comparison harness uses the same enumeration with its archived scorer.
+export function candidateSearch({width,validate,diagnostics,relevance,needsControl,score}) {
   if(!Number.isInteger(width)||width<1||width>8)throw Error('Search width must be between 1 and 8')
   return {
-    relevance,
+    relevance,needsControl,
     async run(actual,neutral,previous,generate,turns,compare) {
       const tried=[],seen=new Set(),root=route()
       async function attempt(path,fork) {
@@ -54,16 +54,8 @@ export function searchVSS({width=4,validate,diagnostics=false,graph=null,lexical
         if(!key||seen.has(key))return
         if(validate&&!reply.output.every((s,i)=>validate(reply.sentences[i],s).valid))return
         seen.add(key)
-        const meta={text:reply.text,status:reply.status,fork,...rank(path,result,actual,neutral,previous)}
-        if(graph){
-          const {overlap,related}=evidence(graph,turns,reply.sentences)
-          Object.assign(meta,{overlap,related,base:meta.score})
-          meta.score+=lexical*(.35*overlap+.6*related)
-        }
-        if(compare){
-          meta.relevance=compare(result.rows)
-          meta.score+=weight*meta.relevance
-        }
+        const meta={text:reply.text,status:reply.status,fork,...score(path,result,previous,compare,actual,neutral,turns)}
+        if(!Number.isFinite(meta.score))throw Error('Non-finite candidate score')
         tried.push({result,meta})
       }
       let failure

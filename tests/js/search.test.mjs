@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {searchVSS} from '../../browser/search.mjs'
+import {searchVSS} from '../../experiments/e16_transfer/heuristic.mjs'
 import {evidence} from '../../browser/associations.mjs'
 
 test('Lexical evidence uses the current message first and ignores duplicate occurrences',()=>{
@@ -101,4 +101,20 @@ test('Additional compatibility leaves the retained-history score in place',()=>{
     return r=>{assert.equal(r,rows);return x}
   }})
   assert.equal(combine(scorer(.25),scorer(-.5)).bind(session,controls)(rows),-.25)
+})
+
+import {searchVSS as trainedSearch} from '../../browser/search.mjs'
+test('The single selector supplies the entire logit and receives a signed first margin',async()=>{
+  assert.throws(()=>trainedSearch({}),/trained selector/)
+  const used=[]
+  const selector={bind(){return (rows,gap,repeated,complete)=>{
+    used.push([gap,repeated,complete])
+    return gap<0?2:1
+  }}}
+  const run=trainedSearch({diagnostics:true,selector})
+  const result=await run.run(context,null,null,async path=>branch(path)===2?proposal('A',[1,0]):proposal('B',[0,1]),[],selector.bind())
+  assert.equal(used.length,2)
+  assert.ok(used[0][0]>0&&used[1][0]<0)
+  assert.equal(result.reply.search.selected,1)
+  assert.deepEqual(result.reply.search.options.map(o=>o.score),[1,2])
 })

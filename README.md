@@ -1,17 +1,11 @@
 # sop-wireVM
 
-**Chat training review · E16 · checkpoint 20 of 39 (snapshot).**
-The 12.9M-parameter wireVSS has seen **52,105,933 syntax wires** in 8,950,912 circuits,
-including 25,405,728 response wires. This is a continuous pass with 35,344 optimizer
-updates. The [source counts](experiments/e16_transfer/progress.json) and
-[training stages](experiments/e16_transfer/README.md#which-model-is-being-trained)
-separate pretraining from assistant practice, search scoring and small-talk evaluation.
-The [review transcripts](experiments/e16_transfer/wave-10/transcripts.csv) compare
-the public model with the adapted checkpoint-10 control. The longer run is in progress.
+We tested free small talk from SOP syntax circuits with wireVSS and decodeNL.<br>
+The public model learned only 25 distinct final-stage answers. [E16](experiments/e16_transfer/progress.json) reached 57,353,296 pretraining wires at checkpoint 22.<br>
+Keep the public demo experimental and compare direct generation, searchVSS and BPE in [E17](experiments/e17_review/README.md).
 
 For SODA training, clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset)
 next to this checkout. [Dataset instructions](dataset/README.md) describe compressed input and verification.
-Use `git clone --depth 1` for a fresh code checkout to avoid downloading historical data parts.
 
 A virtual machine over SOP Lang wires that learns to solve problems stated in natural language.
 

@@ -1,5 +1,9 @@
 # E15 · TinyStories as a control
 
+We trained wireVSS and BPE on the same TinyStories sample.<br>
+Without a repetition guard, both models repeated on all 12 prompts after four passes.<br>
+Keep a matched BPE control when comparing free dialogue.
+
 How much of the failure comes from limited training on one task? We trained two predictors
 from scratch on the same stories, in the same batches, with the same number of optimizer updates.
 We measured both continuation selection and free generation. This local test differs from the

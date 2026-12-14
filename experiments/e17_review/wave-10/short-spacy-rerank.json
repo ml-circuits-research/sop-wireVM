@@ -1,0 +1,4932 @@
+[
+  {
+    "text": "What do you like to do on days like this?",
+    "sentences": [
+      "What do you like to do on days like this?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"do\"\n@w5 syntax.relation marker=\"on\" from=$w4 to=$w6\n@w6 syntax.nominal head=\"days\"\n@w7 syntax.relation marker=\"like\" from=$w6 to=$w8\n@w8 syntax.nominal head=\"this\""
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": null,
+          "score": 1.1589703628806178,
+          "cost": 0.160724245441032,
+          "alignment": 0.13239681661549582,
+          "gain": 0.32102794512107946,
+          "reused": false,
+          "relevance": 0.03701286290437695
+        },
+        {
+          "text": "That sounds cute! What is your pet like?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.08072023541001491,
+            "kind": "str"
+          },
+          "score": 1.539896112229269,
+          "cost": 0.20654451719976868,
+          "alignment": 0.30470723265548716,
+          "gain": 0.3661293791983209,
+          "reused": false,
+          "relevance": -0.051161764897388204
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.1973521579840056,
+            "kind": "type"
+          },
+          "score": 1.357873304679554,
+          "cost": 0.2864057620499673,
+          "alignment": 0.15686940310322822,
+          "gain": 0.13028751502476543,
+          "reused": false,
+          "relevance": 0.18905660606676938
+        },
+        {
+          "text": "What do you like to do on days like this?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.3431388067322196,
+            "kind": "str"
+          },
+          "score": 1.8622120016602022,
+          "cost": 0.2481596634963343,
+          "alignment": 0.18579056893805618,
+          "gain": 0.2016811731232001,
+          "reused": false,
+          "relevance": 0.2409617607894779
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 536,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.6529246025354207,
+          "cost": 0.08892914605101603,
+          "alignment": 0.44813190274550735,
+          "gain": 0.5398909269183747,
+          "reused": false,
+          "relevance": 0.21738607094191453
+        },
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.6184305024450027,
+            "kind": "str"
+          },
+          "score": 4.667257611251925,
+          "cost": 0.15084913207621367,
+          "alignment": 0.33422522180201286,
+          "gain": 0.4898586315389113,
+          "reused": false,
+          "relevance": 0.6253721482605661
+        },
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 3.8739343461330487,
+            "kind": "str"
+          },
+          "score": 0.5503210355600527,
+          "cost": 0.5456482071881487,
+          "alignment": 0.12271919748107962,
+          "gain": 0.1169983675405314,
+          "reused": false,
+          "relevance": 0.09277392943570502
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 4.3375809967591525,
+            "kind": "type"
+          },
+          "score": 1.399622143494051,
+          "cost": 0.6997675197119788,
+          "alignment": 0.283345743990113,
+          "gain": 0.34022242387611557,
+          "reused": false,
+          "relevance": 0.0713904598733367
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 511,
+    "valid": true
+  },
+  {
+    "text": "Take care. It was nice talking to you.",
+    "sentences": [
+      "Take care.",
+      "It was nice talking to you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal head=\"care\"",
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"was\" modifier=\"nice\" subject=$w0\n@w2 syntax.clause form=nonfinite verb=\"talking\"\n@w3 syntax.relation marker=\"to\" from=$w2 to=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation from=$w1 to=$w2"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.7498062503587437,
+          "cost": 0.16379948551451792,
+          "alignment": 0.15919787861663223,
+          "gain": 0.12695870382238955,
+          "reused": false,
+          "relevance": 0.2557242034404884
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.44895881048726943,
+            "kind": "str"
+          },
+          "score": -0.5919269611910318,
+          "cost": 0.2383374869556678,
+          "alignment": 0.050853651314233576,
+          "gain": -0.013358956282096345,
+          "reused": false,
+          "relevance": -0.1325715417320264
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.8425197931074867,
+            "kind": "str"
+          },
+          "score": 0.7892295347754151,
+          "cost": 0.24166621875590932,
+          "alignment": 0.012825599019539058,
+          "gain": 0.1257033396744215,
+          "reused": false,
+          "relevance": 0.1820466695260813
+        },
+        {
+          "text": "Take care. It was nice talking to you.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.6597421250662323,
+            "kind": "type"
+          },
+          "score": 1.9903346310748213,
+          "cost": 0.3546017976907701,
+          "alignment": 0.1347330030634858,
+          "gain": 0.1664550769599677,
+          "reused": false,
+          "relevance": 0.36827356564792824
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 673,
+    "valid": true
+  },
+  {
+    "text": "I am glad to hear that.",
+    "sentences": [
+      "I am glad to hear that."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"glad\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 2,
+      "options": [
+        {
+          "text": "I am happy for you.",
+          "status": "complete",
+          "fork": null,
+          "score": 2.605900755914415,
+          "cost": 0.15664354308828324,
+          "alignment": 0.23677982697732158,
+          "gain": 0.2490090930971001,
+          "reused": false,
+          "relevance": 0.329351701224803
+        },
+        {
+          "text": "That is wonderful!",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.40023264276253284,
+            "kind": "str"
+          },
+          "score": 1.7181493761513713,
+          "cost": 0.3980176737383042,
+          "alignment": 0.14314668600997985,
+          "gain": 0.1497690494852543,
+          "reused": false,
+          "relevance": 0.31101055171981185
+        },
+        {
+          "text": "I am glad to hear that.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 1.0350884485504401,
+            "kind": "str"
+          },
+          "score": 2.7116214512256365,
+          "cost": 0.31582430015046353,
+          "alignment": 0.26699984802311244,
+          "gain": 0.1629430585829476,
+          "reused": false,
+          "relevance": 0.4083900605294388
+        },
+        {
+          "text": "I am happy with you. Would you like to talk?",
+          "status": "complete",
+          "fork": {
+            "index": 16,
+            "margin": 5.316855274396185,
+            "kind": "str"
+          },
+          "score": 0.6851545195672417,
+          "cost": 0.8929427513408604,
+          "alignment": 0.2616258353521042,
+          "gain": 0.2746461554031918,
+          "reused": false,
+          "relevance": -0.004424595326674569
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 411,
+    "valid": true
+  },
+  {
+    "text": "Oh, no! That sounds frustrating. Are you okay?",
+    "sentences": [
+      "Oh, no!",
+      "That sounds frustrating.",
+      "Are you okay?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.2588350317147783,
+          "cost": 0.19162362911310588,
+          "alignment": 0.22119202424234874,
+          "gain": 0.3230290281389079,
+          "reused": false,
+          "relevance": 0.22990812689516837
+        },
+        {
+          "text": "I am sorry to hear that.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.0581407997239613,
+            "kind": "type"
+          },
+          "score": 1.1152911358735547,
+          "cost": 0.3314602049241385,
+          "alignment": 0.09263953357641218,
+          "gain": 0.17465956547107664,
+          "reused": false,
+          "relevance": 0.18171851888747276
+        },
+        {
+          "text": "Okay, I will remember it.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 2.8062421739677745,
+            "kind": "atom"
+          },
+          "score": 1.1044686231798417,
+          "cost": 0.8597716129863112,
+          "alignment": 0.2028634386179904,
+          "gain": 0.35517199934057164,
+          "reused": false,
+          "relevance": 0.11061062075326206
+        },
+        {
+          "text": "Sorry about that. Can we try again?",
+          "status": "complete",
+          "fork": {
+            "index": 3,
+            "margin": 6.078132215552488,
+            "kind": "key"
+          },
+          "score": -0.6810880906729939,
+          "cost": 1.2136966541083989,
+          "alignment": 0.027826939911461006,
+          "gain": 0.2001474455713709,
+          "reused": false,
+          "relevance": 0.005251478161704784
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 456,
+    "valid": true
+  },
+  {
+    "text": "Of course. I am here to listen.",
+    "sentences": [
+      "Of course.",
+      "I am here to listen."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 2,
+      "options": [
+        {
+          "text": "Take care. It was nice talking to you.",
+          "status": "complete",
+          "fork": null,
+          "score": 1.745014309596326,
+          "cost": 0.1135804171501724,
+          "alignment": 0.2529287356683389,
+          "gain": 0.3129341678434247,
+          "reused": false,
+          "relevance": 0.05525286209657336
+        },
+        {
+          "text": "I am listening. Take your time.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.7547628632024459,
+            "kind": "type"
+          },
+          "score": 4.002506717544006,
+          "cost": 0.3459567968666712,
+          "alignment": 0.19272366321277964,
+          "gain": 0.23645915670380901,
+          "reused": false,
+          "relevance": 0.776162637037985
+        },
+        {
+          "text": "Of course. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.8324424277441919,
+            "kind": "atom"
+          },
+          "score": 4.301166763517299,
+          "cost": 0.3535190069074263,
+          "alignment": 0.33464544561074366,
+          "gain": 0.29811215372916017,
+          "reused": false,
+          "relevance": 0.6799699201308578
+        },
+        {
+          "text": "Have a good day!",
+          "status": "complete",
+          "fork": {
+            "index": 4,
+            "margin": 2.7202245900709277,
+            "kind": "str"
+          },
+          "score": 0.2468680909426092,
+          "cost": 0.8577576675238557,
+          "alignment": 0.050459006074176284,
+          "gain": 0.016654648560450666,
+          "reused": false,
+          "relevance": 0.21737010926221462
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 443,
+    "valid": true
+  },
+  {
+    "text": "That is a lovely name.",
+    "sentences": [
+      "That is a lovely name."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"lovely\" head=\"name\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "I will remember your name.",
+          "status": "complete",
+          "fork": null,
+          "score": 0.20112873693268674,
+          "cost": 0.16041502529570348,
+          "alignment": 0.129011819781021,
+          "gain": 0.15089060229259216,
+          "reused": false,
+          "relevance": -0.11407118037021952
+        },
+        {
+          "text": "That is a lovely name.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.2557859057130325,
+            "kind": "str"
+          },
+          "score": 1.447172686284733,
+          "cost": 0.24803560016113282,
+          "alignment": 0.20884589682136911,
+          "gain": 0.25667576181123297,
+          "reused": false,
+          "relevance": 0.08661829388448085
+        },
+        {
+          "text": "I will use the new word.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 2.104387064782077,
+            "kind": "str"
+          },
+          "score": -0.3894307617048587,
+          "cost": 0.6804502653827711,
+          "alignment": 0.07750061294220811,
+          "gain": 0.08187036769781665,
+          "reused": false,
+          "relevance": -0.045680920871638324
+        },
+        {
+          "text": "I cannot do that calculation here.",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 3.41335804867577,
+            "kind": "key"
+          },
+          "score": -0.08295525404623899,
+          "cost": 0.8721048601171861,
+          "alignment": 0.03498713331594513,
+          "gain": 0.2196481631966563,
+          "reused": false,
+          "relevance": 0.052476186603463496
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 300,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. How did you get started?",
+    "sentences": [
+      "That sounds interesting.",
+      "How did you get started?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "Congratulations! How are you going to celebrate?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.4446267012582767,
+          "cost": 0.05048302450838824,
+          "alignment": 0.3460001513514691,
+          "gain": 0.22376113005914472,
+          "reused": false,
+          "relevance": 0.16589671506062484
+        },
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.8670759266386736,
+            "kind": "str"
+          },
+          "score": 2.5244546281744364,
+          "cost": 0.4576233554473633,
+          "alignment": 0.35424706254094307,
+          "gain": 0.4333584866105527,
+          "reused": false,
+          "relevance": 0.17459319005923063
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 3.2755733478715765,
+            "kind": "type"
+          },
+          "score": 1.1259951054540969,
+          "cost": 0.5782239733454396,
+          "alignment": 0.2554056098217005,
+          "gain": 0.31276188617371387,
+          "reused": false,
+          "relevance": 0.014268216791326647
+        },
+        {
+          "text": "Congratulations, do you like to do on days like this?",
+          "status": "complete",
+          "fork": {
+            "index": 6,
+            "margin": 5.504736673003495,
+            "kind": "atom"
+          },
+          "score": 1.1677065405318954,
+          "cost": 0.8100549931732776,
+          "alignment": 0.24653321537502595,
+          "gain": 0.3397979860540653,
+          "reused": false,
+          "relevance": 0.07800817502423461
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 470,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.7914818970608595,
+          "cost": 0.1445703175036859,
+          "alignment": 0.4289060621897255,
+          "gain": 0.6281928953392634,
+          "reused": false,
+          "relevance": 0.4910105437817793
+        },
+        {
+          "text": "It sounds like you worked hard. How do you feel now?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.48551278034264583,
+            "kind": "str"
+          },
+          "score": 2.090143047782039,
+          "cost": 0.17369638640650814,
+          "alignment": 0.3430615562987084,
+          "gain": 0.32592426813735526,
+          "reused": false,
+          "relevance": 0.05993616817975078
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.7377775320916784,
+            "kind": "str"
+          },
+          "score": -0.1108426605308217,
+          "cost": 0.24651068561128264,
+          "alignment": 0.002166358270699103,
+          "gain": -0.14919273115849818,
+          "reused": false,
+          "relevance": 0.10634701357866522
+        },
+        {
+          "text": "That sounds like fun!",
+          "status": "complete",
+          "fork": {
+            "index": 9,
+            "margin": 2.1388972918235845,
+            "kind": "key"
+          },
+          "score": 3.757725778824052,
+          "cost": 0.6236181710527658,
+          "alignment": 0.42389433176326535,
+          "gain": 0.40810762225462915,
+          "reused": false,
+          "relevance": 0.4673878445786245
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 502,
+    "valid": true
+  },
+  {
+    "text": "That sounds cute! What is your pet like?",
+    "sentences": [
+      "That sounds cute!",
+      "What is your pet like?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"cute\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"is\" modifier=\"like\" complement=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"pet\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds cute! What is your pet like?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.182532046742609,
+          "cost": 0.03760648748074316,
+          "alignment": 0.43819056431026016,
+          "gain": 0.4996127108530939,
+          "reused": false,
+          "relevance": 0.11703771381903094
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.526601801570084,
+            "kind": "type"
+          },
+          "score": 1.4349904284979287,
+          "cost": 0.4263030492077428,
+          "alignment": 0.3150729222358215,
+          "gain": 0.2884910341573587,
+          "reused": false,
+          "relevance": 0.0060049301119170125
+        },
+        {
+          "text": "That sounds interesting. What do you like about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 2.6597171177298007,
+            "kind": "str"
+          },
+          "score": 1.7071334358902188,
+          "cost": 0.47018492964388686,
+          "alignment": 0.28438594187871497,
+          "gain": 0.41497621490019343,
+          "reused": false,
+          "relevance": 0.05245554205471477
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 2.835485150013253,
+            "kind": "str"
+          },
+          "score": 1.0748737330924494,
+          "cost": 0.5010971706856748,
+          "alignment": 0.22718086797285142,
+          "gain": 0.25255068456675533,
+          "reused": false,
+          "relevance": 0.04053651568830195
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 473,
+    "valid": true
+  },
+  {
+    "text": "I am sorry to hear that. What happened?",
+    "sentences": [
+      "I am sorry to hear that.",
+      "What happened?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "That is an interesting question. What do you think?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.26510194440067386,
+          "cost": 0.46057532873303586,
+          "alignment": 0.09606754758397178,
+          "gain": -0.034883840811191155,
+          "reused": false,
+          "relevance": 0.10279369110505122
+        },
+        {
+          "text": "That is great news! How are you going to celebrate?",
+          "status": "complete",
+          "fork": {
+            "index": 16,
+            "margin": 0.012785791262467636,
+            "kind": "str"
+          },
+          "score": -0.2915271052145265,
+          "cost": 0.46748501207289783,
+          "alignment": 0.11967094684007643,
+          "gain": -0.061592013924270855,
+          "reused": false,
+          "relevance": -0.04488546316334817
+        },
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.09682939799454174,
+            "kind": "str"
+          },
+          "score": 0.5584056269602253,
+          "cost": 0.391193240283643,
+          "alignment": 0.21267568489500627,
+          "gain": 0.2227309265081512,
+          "reused": false,
+          "relevance": -0.08664143133811478
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.10270369819454514,
+            "kind": "str"
+          },
+          "score": 1.1053381258721477,
+          "cost": 0.2917440462091901,
+          "alignment": 0.19810074116118545,
+          "gain": 0.29789573671544445,
+          "reused": false,
+          "relevance": 0.0022219335014267583
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 453,
+    "valid": true
+  },
+  {
+    "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+    "sentences": [
+      "I am sorry you are having a hard time.",
+      "Do you want to talk about it?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"are\" verb=\"having\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"hard\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"talk\"\n@w4 syntax.relation marker=\"about\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"it\""
+    ],
+    "status": "complete",
+    "wires": 12,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.1443881973024836,
+          "cost": 0.19984552096192773,
+          "alignment": 0.19747797543655798,
+          "gain": 0.24802872122670383,
+          "reused": false,
+          "relevance": 0.014566093516192943
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.18073284379925628,
+            "kind": "str"
+          },
+          "score": 2.8129173770798674,
+          "cost": 0.13465772419112718,
+          "alignment": 0.1757016738266582,
+          "gain": 0.35396116080469237,
+          "reused": false,
+          "relevance": 0.38421152108874435
+        },
+        {
+          "text": "I am here if you want to chat.",
+          "status": "complete",
+          "fork": {
+            "index": 16,
+            "margin": 0.729509594721101,
+            "kind": "str"
+          },
+          "score": 2.120278442321151,
+          "cost": 0.30686045150411045,
+          "alignment": 0.2537771764211601,
+          "gain": 0.4691973786951763,
+          "reused": false,
+          "relevance": 0.1184088576875671
+        },
+        {
+          "text": "Welcome! Take your time.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.874014361261318,
+            "kind": "type"
+          },
+          "score": 0.5649043451924992,
+          "cost": 0.40078726414288873,
+          "alignment": 0.1751515277955538,
+          "gain": 0.1653278718138858,
+          "reused": false,
+          "relevance": -0.01639256136864972
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 566,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. How did you get started?",
+    "sentences": [
+      "That sounds interesting.",
+      "How did you get started?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.6869496060201694,
+          "cost": 0.01987194509759489,
+          "alignment": 0.5492173268255784,
+          "gain": 0.5819262888044606,
+          "reused": false,
+          "relevance": 0.08652491655163247
+        },
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 2.9909983709496104,
+            "kind": "str"
+          },
+          "score": 2.932390010069137,
+          "cost": 0.42632324933735066,
+          "alignment": 0.39969438052677403,
+          "gain": 0.5883255090323577,
+          "reused": false,
+          "relevance": 0.14582117980866904
+        },
+        {
+          "text": "Congratulations! How are you going to celebrate?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 3.3505874594651424,
+            "kind": "str"
+          },
+          "score": 0.8623824920689664,
+          "cost": 0.5482677855097424,
+          "alignment": 0.2903300609588946,
+          "gain": 0.09376205969683457,
+          "reused": false,
+          "relevance": 0.015451478587365331
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 4.507066088868046,
+            "kind": "type"
+          },
+          "score": 1.7625953413691064,
+          "cost": 0.7211902284071975,
+          "alignment": 0.4353169509694443,
+          "gain": 0.4087350628909815,
+          "reused": false,
+          "relevance": -0.018738089970859018
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 424,
+    "valid": true
+  },
+  {
+    "text": "It takes time. Be kind to yourself and keep practicing.",
+    "sentences": [
+      "It takes time.",
+      "Be kind to yourself and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"takes\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"time\"",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "search": {
+      "selected": 2,
+      "options": [
+        {
+          "text": "It sounds like you worked hard. How do you feel now?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.3143658712829427,
+          "cost": 0.05522107667405401,
+          "alignment": 0.3015120722997493,
+          "gain": 0.2322939614638568,
+          "reused": false,
+          "relevance": 0.42473768395757144
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.4698318263161743,
+            "kind": "str"
+          },
+          "score": 1.6204152732640023,
+          "cost": 0.21210700860401707,
+          "alignment": 0.3120873508476286,
+          "gain": 0.40636764857821417,
+          "reused": false,
+          "relevance": -0.05714060466973087
+        },
+        {
+          "text": "It takes time. Be kind to yourself and keep practicing.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 1.897202739302795,
+            "kind": "str"
+          },
+          "score": 4.005707495788699,
+          "cost": 0.28385553670259217,
+          "alignment": 0.2919007328642262,
+          "gain": 0.17943820661511634,
+          "reused": false,
+          "relevance": 0.6907709219510384
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 3.1367246437358536,
+            "kind": "type"
+          },
+          "score": 0.8339448459467146,
+          "cost": 0.6038504484262099,
+          "alignment": 0.22241478975824405,
+          "gain": 0.25277309590017877,
+          "reused": false,
+          "relevance": 0.010647485884897683
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 667,
+    "valid": true
+  },
+  {
+    "text": "Sorry, I misunderstood. Could you say it another way?",
+    "sentences": [
+      "Sorry, I misunderstood.",
+      "Could you say it another way?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Sorry\" verb=\"misunderstood\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"say\" subject=$w1 complement=$w2 complement=$w3\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.nominal dependent=\"another\" head=\"way\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "I am glad to hear that.",
+          "status": "complete",
+          "fork": null,
+          "score": 0.5530176522558679,
+          "cost": 0.2912127801623862,
+          "alignment": 0.0351004694417923,
+          "gain": 0.03763547862592669,
+          "reused": false,
+          "relevance": 0.15713939934980786
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.22953064933130995,
+            "kind": "str"
+          },
+          "score": -0.09472436542822954,
+          "cost": 0.2244671433550013,
+          "alignment": -0.0503302311320959,
+          "gain": 0.09290506788368694,
+          "reused": false,
+          "relevance": 0.03631339167194537
+        },
+        {
+          "text": "I am glad that helped.",
+          "status": "complete",
+          "fork": {
+            "index": 14,
+            "margin": 0.3020030232639941,
+            "kind": "type"
+          },
+          "score": 1.5291378891057645,
+          "cost": 0.38044722551363663,
+          "alignment": 0.08737781258944334,
+          "gain": 0.0822488242123801,
+          "reused": false,
+          "relevance": 0.3488940539592169
+        },
+        {
+          "text": "Sorry, I misunderstood. Could you say it another way?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.0628212750104282,
+            "kind": "type"
+          },
+          "score": 2.487647823920056,
+          "cost": 0.2900748181435068,
+          "alignment": 0.15512816675995808,
+          "gain": 0.21902042756493606,
+          "reused": false,
+          "relevance": 0.4297922799734646
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 595,
+    "valid": true
+  },
+  {
+    "text": "Hi! How are you?",
+    "sentences": [
+      "Hi!",
+      "How are you?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Hi\"",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" verb=\"are\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Hi! How are you?",
+          "status": "complete",
+          "fork": null,
+          "score": 4.915573112929709,
+          "cost": 0.019602109706034748,
+          "alignment": 0.46690904382647347,
+          "gain": 0.09592948655207412,
+          "reused": false,
+          "relevance": 0.7189200185564255
+        },
+        {
+          "text": "Hello How is your day going?",
+          "status": "complete",
+          "fork": {
+            "index": 4,
+            "margin": 3.9066572506405968,
+            "kind": "str"
+          },
+          "score": 3.763044927711944,
+          "cost": 0.7605316282627147,
+          "alignment": 0.3401207013753913,
+          "gain": 0.09738622685409196,
+          "reused": false,
+          "relevance": 0.7420803241912274
+        },
+        {
+          "text": "Tell me more.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 5.377257326435644,
+            "kind": "atom"
+          },
+          "score": -0.030136279348730977,
+          "cost": 1.3656583483275364,
+          "alignment": 0.16899217325392143,
+          "gain": -0.05788622762912332,
+          "reused": false,
+          "relevance": 0.19383145780534158
+        },
+        {
+          "text": "I am glad to hear that. What have you been up to?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 7.396235064074506,
+            "kind": "type"
+          },
+          "score": -0.2854680553023504,
+          "cost": 0.9777061799373349,
+          "alignment": 0.055280587086995917,
+          "gain": -0.13360210016250862,
+          "reused": false,
+          "relevance": 0.1845799941530045
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 368,
+    "valid": true
+  },
+  {
+    "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+    "sentences": [
+      "I am sorry you are having a hard time.",
+      "Do you want to talk about it?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"are\" verb=\"having\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"hard\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"talk\"\n@w4 syntax.relation marker=\"about\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"it\""
+    ],
+    "status": "complete",
+    "wires": 12,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.8885372575548196,
+          "cost": 0.12539650811021189,
+          "alignment": 0.14179797096153796,
+          "gain": 0.2074089005446955,
+          "reused": false,
+          "relevance": 0.5079810201823721
+        },
+        {
+          "text": "I am glad to hear that. What have you been up to?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.09525959560811453,
+            "kind": "str"
+          },
+          "score": 2.3356394946853754,
+          "cost": 0.17711750411094354,
+          "alignment": 0.3032291896331072,
+          "gain": 0.15424317339413463,
+          "reused": false,
+          "relevance": 0.24783847336890524
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.6310948209037588,
+            "kind": "str"
+          },
+          "score": 1.4778217964181755,
+          "cost": 0.19515887335639118,
+          "alignment": 0.28454327252995903,
+          "gain": 0.17264813422722255,
+          "reused": false,
+          "relevance": 0.04737782780007134
+        },
+        {
+          "text": "Take care. It was nice talking to you.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 3.2459244100567624,
+            "kind": "type"
+          },
+          "score": -0.08376101990160956,
+          "cost": 0.5922216413530178,
+          "alignment": -0.04282886544054881,
+          "gain": 0.03818372531934612,
+          "reused": false,
+          "relevance": 0.15085215814372782
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 720,
+    "valid": true
+  },
+  {
+    "text": "I am here with you. Would you like to talk?",
+    "sentences": [
+      "I am here with you.",
+      "Would you like to talk?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"with\" from=$w1 to=$w3\n@w3 syntax.nominal head=\"you\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Would\" verb=\"like\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"talk\""
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.9010570581093313,
+          "cost": 0.07955567991649731,
+          "alignment": 0.204611489644417,
+          "gain": 0.0749759457515769,
+          "reused": false,
+          "relevance": 0.7530537219862518
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 1.1790570811032806,
+            "kind": "str"
+          },
+          "score": 1.766152448712568,
+          "cost": 0.18541761795560782,
+          "alignment": 0.2214146934540089,
+          "gain": 0.33196782983831047,
+          "reused": true,
+          "relevance": 0.40049390829387976
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.0068412263597852,
+            "kind": "type"
+          },
+          "score": 2.3935058105172153,
+          "cost": 0.4371114844384664,
+          "alignment": 0.19129617953238093,
+          "gain": 0.3940410474520025,
+          "reused": false,
+          "relevance": 0.3193376204805383
+        },
+        {
+          "text": "That sounds hard. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 2.8526610929893503,
+            "kind": "str"
+          },
+          "score": -0.09964644124657768,
+          "cost": 0.5751646408149237,
+          "alignment": 0.157371959277789,
+          "gain": 0.3889674946462339,
+          "reused": true,
+          "relevance": 0.06702384329118057
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 630,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. How did you get started?",
+    "sentences": [
+      "That sounds interesting.",
+      "How did you get started?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "It is normal to feel nervous. What worries you most?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.013284475135047,
+          "cost": 0.08115490981949477,
+          "alignment": 0.15367722421802282,
+          "gain": 0.12018881776254875,
+          "reused": false,
+          "relevance": 0.05983821313933824
+        },
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.2446991154166802,
+            "kind": "str"
+          },
+          "score": 1.373698336317206,
+          "cost": 0.4208671167075269,
+          "alignment": 0.155217676616092,
+          "gain": 0.18792663859497416,
+          "reused": false,
+          "relevance": 0.19946036734260414
+        },
+        {
+          "text": "It sounds like you worked hard. How do you feel now?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 1.6022402970491247,
+            "kind": "str"
+          },
+          "score": 0.861257983686501,
+          "cost": 0.283545919140693,
+          "alignment": 0.2747663051197821,
+          "gain": 0.36735703198967823,
+          "reused": false,
+          "relevance": -0.17224384540782275
+        },
+        {
+          "text": "It is a lovely name.",
+          "status": "complete",
+          "fork": {
+            "index": 9,
+            "margin": 3.26776029400027,
+            "kind": "key"
+          },
+          "score": 0.8749284194582995,
+          "cost": 0.865774252909071,
+          "alignment": 0.24308817359688908,
+          "gain": 0.33469030971952185,
+          "reused": false,
+          "relevance": 0.02474233963519256
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 496,
+    "valid": true
+  },
+  {
+    "text": "Oh, no! That sounds frustrating. Are you okay?",
+    "sentences": [
+      "Oh, no!",
+      "That sounds frustrating.",
+      "Are you okay?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.017792272093825168,
+          "cost": 0.3232555632533763,
+          "alignment": 0.12090096852757895,
+          "gain": 0.152055227391406,
+          "reused": true,
+          "relevance": 0.18833337661351837
+        },
+        {
+          "text": "I am sorry to hear that.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.12925329252372275,
+            "kind": "str"
+          },
+          "score": 1.1649515493455007,
+          "cost": 0.3713241884434649,
+          "alignment": 0.15867925579537812,
+          "gain": 0.09322932563322657,
+          "reused": false,
+          "relevance": 0.17877501583525002
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.3490007091253346,
+            "kind": "str"
+          },
+          "score": -1.616950557286942,
+          "cost": 0.4522371070042405,
+          "alignment": 0.011255314723411904,
+          "gain": -0.04568142248802148,
+          "reused": false,
+          "relevance": -0.27959296605007655
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.3563003612456077,
+            "kind": "type"
+          },
+          "score": 2.579783791505015,
+          "cost": 0.19021210550951595,
+          "alignment": 0.23688592172462564,
+          "gain": 0.3127466035366515,
+          "reused": false,
+          "relevance": 0.2992397507606813
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 429,
+    "valid": true
+  },
+  {
+    "text": "I may have misunderstood. What did you mean?",
+    "sentences": [
+      "I may have misunderstood.",
+      "What did you mean?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"may\" auxiliary=\"have\" verb=\"misunderstood\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"did\" verb=\"mean\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "I will use the new word.",
+          "status": "complete",
+          "fork": null,
+          "score": 0.2802714392289486,
+          "cost": 0.35303541657383786,
+          "alignment": -0.00967248361699086,
+          "gain": -0.056135735182174296,
+          "reused": false,
+          "relevance": 0.19606706515877462
+        },
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 0.38604876754146106,
+            "kind": "key"
+          },
+          "score": -0.09632607167452639,
+          "cost": 0.28471013799408074,
+          "alignment": -0.03864564240214388,
+          "gain": -0.005684867744548301,
+          "reused": false,
+          "relevance": 0.08858409285430661
+        },
+        {
+          "text": "That is okay. We can change the subject.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.6214097008232123,
+            "kind": "str"
+          },
+          "score": 0.6504825381396033,
+          "cost": 0.4763998553378472,
+          "alignment": 0.05785494416808648,
+          "gain": 0.06878020873432583,
+          "reused": false,
+          "relevance": 0.18947554983411324
+        },
+        {
+          "text": "I may have misunderstood. What did you mean?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.8827958142560783,
+            "kind": "str"
+          },
+          "score": 0.6609419500198845,
+          "cost": 0.4067897723812663,
+          "alignment": 0.053952695134577476,
+          "gain": -0.08211706412032521,
+          "reused": false,
+          "relevance": 0.25403876752587284
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 496,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": null,
+          "score": 3.5963668150913546,
+          "cost": 0.19697774938573334,
+          "alignment": 0.2430424287159722,
+          "gain": 0.43167355722155587,
+          "reused": false,
+          "relevance": 0.48945693379252186
+        },
+        {
+          "text": "That sounds exciting! What do you have planned?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.1452814732391085,
+            "kind": "str"
+          },
+          "score": 2.0060066500474374,
+          "cost": 0.22866362454871902,
+          "alignment": 0.2696595552381238,
+          "gain": 0.2900296780631479,
+          "reused": false,
+          "relevance": 0.14399317437934134
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.8396003349787087,
+            "kind": "type"
+          },
+          "score": 2.3511493184131655,
+          "cost": 0.19476456759285943,
+          "alignment": 0.4160186087822437,
+          "gain": 0.38943672070378094,
+          "reused": false,
+          "relevance": 0.025741502367372007
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.4199423228943533,
+            "kind": "str"
+          },
+          "score": 1.4685085900359338,
+          "cost": 0.34816158073296244,
+          "alignment": 0.25311351171819796,
+          "gain": 0.2784833283121019,
+          "reused": false,
+          "relevance": 0.06181236681797521
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 468,
+    "valid": true
+  },
+  {
+    "text": "What do you like to do on days like this?",
+    "sentences": [
+      "What do you like to do on days like this?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"do\"\n@w5 syntax.relation marker=\"on\" from=$w4 to=$w6\n@w6 syntax.nominal head=\"days\"\n@w7 syntax.relation marker=\"like\" from=$w6 to=$w8\n@w8 syntax.nominal head=\"this\""
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "What do you like to do on days like this?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.810724827924203,
+          "cost": 0.11354999724337848,
+          "alignment": 0.19121826502435993,
+          "gain": 0.14981914261882223,
+          "reused": false,
+          "relevance": 0.7149408699581243
+        },
+        {
+          "text": "Sorry, I misunderstood. Could you say it another way?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.5899756213638687,
+            "kind": "type"
+          },
+          "score": 1.449338661813371,
+          "cost": 0.23384897041974967,
+          "alignment": 0.0805876973570362,
+          "gain": 0.18725576246801,
+          "reused": false,
+          "relevance": 0.24658132946723899
+        },
+        {
+          "text": "I am glad to hear that.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.1602879755861966,
+            "kind": "str"
+          },
+          "score": -0.20688704815076087,
+          "cost": 0.45216054807888323,
+          "alignment": -0.0796274747170415,
+          "gain": -0.09789365902366678,
+          "reused": false,
+          "relevance": 0.1898926792109055
+        },
+        {
+          "text": "What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 2.0449401138015246,
+            "kind": "key"
+          },
+          "score": -1.240060959346297,
+          "cost": 0.7746405194597138,
+          "alignment": -0.029814191208481968,
+          "gain": 0.045772791219349934,
+          "reused": false,
+          "relevance": -0.10942731437283881
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 417,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.172793623761333,
+          "cost": 0.15615273850420744,
+          "alignment": 0.2597473184959665,
+          "gain": 0.2458415434447248,
+          "reused": false,
+          "relevance": -0.05043149965194382
+        },
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.15398390948450058,
+            "kind": "str"
+          },
+          "score": 4.342594102191793,
+          "cost": 0.20174858020607378,
+          "alignment": 0.3089878591049452,
+          "gain": 0.4919337268828245,
+          "reused": false,
+          "relevance": 0.5811309480531092
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.5694987653601388,
+            "kind": "str"
+          },
+          "score": 1.9872463311025006,
+          "cost": 0.1951238849217752,
+          "alignment": 0.285565072117024,
+          "gain": 0.4574561038848961,
+          "reused": false,
+          "relevance": 0.03129942994659688
+        },
+        {
+          "text": "I may have misunderstood. What did you mean?",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 3.3724263797724894,
+            "kind": "key"
+          },
+          "score": -1.193916377990463,
+          "cost": 0.7261226741316501,
+          "alignment": 0.09258401138661847,
+          "gain": -0.013771496835390085,
+          "reused": false,
+          "relevance": -0.20264668893362664
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 667,
+    "valid": true
+  },
+  {
+    "text": "I am a virtual assistant. I am here to chat with you.",
+    "sentences": [
+      "I am a virtual assistant.",
+      "I am here to chat with you."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"virtual\" head=\"assistant\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"chat\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I am a virtual assistant. I am here to chat with you.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.606568146069625,
+          "cost": 0.016171089604682883,
+          "alignment": 0.4208590135600298,
+          "gain": 0.4391144544909177,
+          "reused": false,
+          "relevance": 0.5152685681130882
+        },
+        {
+          "text": "I am a computer program. I am here to chat.",
+          "status": "complete",
+          "fork": {
+            "index": 18,
+            "margin": 2.5183990840476933,
+            "kind": "str"
+          },
+          "score": 3.5465413810632116,
+          "cost": 0.36601432377200566,
+          "alignment": 0.3726731114773311,
+          "gain": 0.40593620947879233,
+          "reused": false,
+          "relevance": 0.4024977099920771
+        },
+        {
+          "text": "Oh, no! What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 4.077152187326851,
+            "kind": "type"
+          },
+          "score": -1.8572368786654398,
+          "cost": 1.178977350903484,
+          "alignment": -0.0511621179616498,
+          "gain": -0.08039193593524156,
+          "reused": false,
+          "relevance": -0.0782067960112184
+        },
+        {
+          "text": "I am here to chat. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 9,
+            "margin": 4.722044014350337,
+            "kind": "key"
+          },
+          "score": 1.6410561178713405,
+          "cost": 0.8257193111592144,
+          "alignment": 0.24218911234857626,
+          "gain": 0.25368360668127,
+          "reused": false,
+          "relevance": 0.24766294156842747
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 461,
+    "valid": true
+  },
+  {
+    "text": "We can talk about your day, your plans or your interests.",
+    "sentences": [
+      "We can talk about your day, your plans or your interests."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"We\"\n@w1 syntax.clause form=declarative auxiliary=\"can\" verb=\"talk\" subject=$w0\n@w2 syntax.relation marker=\"about\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"day\"\n@w4 syntax.nominal dependent=\"your\" head=\"plans\"\n@w5 syntax.coordination conjunction=\"or\" conjunct=$w4 conjunct=$w6\n@w6 syntax.nominal dependent=\"your\" head=\"interests\"\n@w7 syntax.clause form=fragment complement=$w5 ellipsis=$w1\n@w8 syntax.coordination conjunct=$w1 conjunct=$w7"
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "We can talk about your day, your plans or your interests.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.274729792355643,
+          "cost": 0.08972190815001417,
+          "alignment": 0.3440820682076316,
+          "gain": 0.43648298948171316,
+          "reused": false,
+          "relevance": 0.5287893621779263
+        },
+        {
+          "text": "I may have misunderstood. What did you mean?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.2434813336344994,
+            "kind": "str"
+          },
+          "score": -0.6096126196686854,
+          "cost": 0.25389227896673794,
+          "alignment": 0.05613064799923979,
+          "gain": -0.136229757140336,
+          "reused": false,
+          "relevance": -0.07694585460455866
+        },
+        {
+          "text": "Of course. What is on your mind?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.0482682925095577,
+            "kind": "type"
+          },
+          "score": 0.47641166828998055,
+          "cost": 0.4828238887275347,
+          "alignment": 0.2067717665105103,
+          "gain": 0.060631739906704035,
+          "reused": false,
+          "relevance": 0.0027212527905164756
+        },
+        {
+          "text": "We can change the subject.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 6.254779496070058,
+            "kind": "str"
+          },
+          "score": -1.0126750052787885,
+          "cost": 1.5339640653367033,
+          "alignment": 0.11837869444189363,
+          "gain": 0.09391101754368483,
+          "reused": false,
+          "relevance": -0.035011938199257346
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 465,
+    "valid": true
+  },
+  {
+    "text": "Of course. I am here to listen.",
+    "sentences": [
+      "Of course.",
+      "I am here to listen."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Of course. I am here to listen.",
+          "status": "complete",
+          "fork": null,
+          "score": 1.133188083842834,
+          "cost": 0.1740722226330938,
+          "alignment": 0.10447680226887329,
+          "gain": 0.2483791297846807,
+          "reused": false,
+          "relevance": 0.09814870945776834
+        },
+        {
+          "text": "Go ahead. I am listening.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.4613906817205636,
+            "kind": "atom"
+          },
+          "score": 0.9691078875480017,
+          "cost": 0.4016607260324929,
+          "alignment": 0.16848420629893018,
+          "gain": 0.20909431777283988,
+          "reused": false,
+          "relevance": 0.06966078820977355
+        },
+        {
+          "text": "I may have misunderstood. What did you mean?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.1145869539603444,
+            "kind": "type"
+          },
+          "score": -1.5967853506226877,
+          "cost": 0.2920371296476563,
+          "alignment": 0.11852323702243092,
+          "gain": -0.12176019931205928,
+          "reused": false,
+          "relevance": -0.3838301926101591
+        },
+        {
+          "text": "Sure. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 3,
+            "margin": 1.6215176608248778,
+            "kind": "key"
+          },
+          "score": 0.8422327790400282,
+          "cost": 0.43904454886968547,
+          "alignment": 0.08627943741410302,
+          "gain": 0.18139112638843446,
+          "reused": false,
+          "relevance": 0.14334433136910818
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 459,
+    "valid": true
+  },
+  {
+    "text": "I am sorry to hear that. What happened?",
+    "sentences": [
+      "I am sorry to hear that.",
+      "What happened?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": null,
+          "score": 3.050011943387981,
+          "cost": 0.16937940238765656,
+          "alignment": 0.2839624378587202,
+          "gain": 0.30933225445262413,
+          "reused": false,
+          "relevance": 0.3662192713588771
+        },
+        {
+          "text": "That sounds cute! What is your pet like?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.8516162372931229,
+            "kind": "str"
+          },
+          "score": 2.6213291243109507,
+          "cost": 0.3059337898822937,
+          "alignment": 0.2856482857311251,
+          "gain": 0.34707043227395884,
+          "reused": false,
+          "relevance": 0.2726322266802066
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.2844609029129008,
+            "kind": "type"
+          },
+          "score": 1.5840472405757082,
+          "cost": 0.4097845590815652,
+          "alignment": 0.22160149880284782,
+          "gain": 0.19501961072438503,
+          "reused": false,
+          "relevance": 0.17934664574927803
+        },
+        {
+          "text": "I will remember that.",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 1.3361659678888547,
+            "kind": "key"
+          },
+          "score": 1.3336792619605093,
+          "cost": 0.542726374708565,
+          "alignment": 0.31378144256172474,
+          "gain": 0.3613684227467511,
+          "reused": false,
+          "relevance": -0.0253642447678317
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 419,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.5589112401278395,
+          "cost": 0.17982372850652095,
+          "alignment": 0.3121289681380215,
+          "gain": 0.636597852932249,
+          "reused": false,
+          "relevance": 0.5542558475544442
+        },
+        {
+          "text": "That is okay. Take your time.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.18184945918722087,
+            "kind": "str"
+          },
+          "score": 0.8100243087451036,
+          "cost": 0.29176445796678807,
+          "alignment": 0.08872391257975923,
+          "gain": 0.052897968523788065,
+          "reused": false,
+          "relevance": 0.16027429483631966
+        },
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.9278310775603462,
+            "kind": "str"
+          },
+          "score": 0.4147757456938699,
+          "cost": 0.33927155386893765,
+          "alignment": 0.09865705242181902,
+          "gain": 0.15178552405595577,
+          "reused": false,
+          "relevance": 0.013962010440904987
+        },
+        {
+          "text": "Oh, no! What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.6358558180042395,
+            "kind": "type"
+          },
+          "score": -0.13875631486410156,
+          "cost": 0.7140224915021838,
+          "alignment": -0.003281698046044276,
+          "gain": -0.023997959502042608,
+          "reused": false,
+          "relevance": 0.15909722195658613
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 410,
+    "valid": true
+  },
+  {
+    "text": "That is so sweet. Tell me more.",
+    "sentences": [
+      "That is so sweet.",
+      "Tell me more."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"so\" modifier=\"sweet\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Tell\" modifier=\"more\" complement=$w1\n@w1 syntax.nominal head=\"me\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "That sounds interesting. What do you like about it?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.4691827077822135,
+          "cost": 0.3456364934717339,
+          "alignment": 0.1372121316963678,
+          "gain": 0.2353873607568812,
+          "reused": false,
+          "relevance": -0.051201011761321524
+        },
+        {
+          "text": "That is so sweet. Tell me more.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.11614668847196544,
+            "kind": "str"
+          },
+          "score": 0.8262318278732532,
+          "cost": 0.3475252087982049,
+          "alignment": 0.038345444482321946,
+          "gain": -0.04288471439367481,
+          "reused": false,
+          "relevance": 0.27653617188238
+        },
+        {
+          "text": "Sorry, I misunderstood. Could you say it another way?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.26358755249844884,
+            "kind": "type"
+          },
+          "score": 0.5870432042283726,
+          "cost": 0.17581090574333216,
+          "alignment": 0.1545036762372726,
+          "gain": 0.1851526826095867,
+          "reused": false,
+          "relevance": -0.05636649004913974
+        },
+        {
+          "text": "I hope you enjoy it.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.6885187528429755,
+            "kind": "str"
+          },
+          "score": -0.8101808393594505,
+          "cost": 0.4894315517284336,
+          "alignment": 0.07951106438659422,
+          "gain": 0.18730301182548315,
+          "reused": true,
+          "relevance": 0.04665010779290994
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 492,
+    "valid": true
+  },
+  {
+    "text": "Oh, no! That sounds frustrating. Are you okay?",
+    "sentences": [
+      "Oh, no!",
+      "That sounds frustrating.",
+      "Are you okay?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 2,
+      "options": [
+        {
+          "text": "Congratulations! How are you going to celebrate?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.3617210787791993,
+          "cost": 0.1597662685149409,
+          "alignment": 0.19687459458418485,
+          "gain": 0.00030659332212484847,
+          "reused": false,
+          "relevance": 0.1833439455782878
+        },
+        {
+          "text": "That is great news! How are you going to celebrate?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.21712640725998783,
+            "kind": "str"
+          },
+          "score": 1.8510673029853415,
+          "cost": 0.2014067027634721,
+          "alignment": 0.21366436921018256,
+          "gain": 0.02694234360670697,
+          "reused": false,
+          "relevance": 0.28598296042366733
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.0493592574612827,
+            "kind": "type"
+          },
+          "score": 2.2559999753161075,
+          "cost": 0.2434251059589322,
+          "alignment": 0.23623641348679525,
+          "gain": 0.20965452540833246,
+          "reused": false,
+          "relevance": 0.28379259412779845
+        },
+        {
+          "text": "No problem. I am here if you want to chat.",
+          "status": "complete",
+          "fork": {
+            "index": 1,
+            "margin": 3.5390566663262053,
+            "kind": "key"
+          },
+          "score": 0.3747723484265721,
+          "cost": 0.5462690685303122,
+          "alignment": 0.0928418855658005,
+          "gain": 0.026323508314298333,
+          "reused": false,
+          "relevance": 0.1242567145162714
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 461,
+    "valid": true
+  },
+  {
+    "text": "Sure. What would you like to talk about?",
+    "sentences": [
+      "Sure.",
+      "What would you like to talk about?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"would\" verb=\"like\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"talk\" modifier=\"about\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Sure. What would you like to talk about?",
+          "status": "complete",
+          "fork": null,
+          "score": 5.047382408122937,
+          "cost": 0.11838158510755196,
+          "alignment": 0.4233981732308376,
+          "gain": 0.35754854855924,
+          "reused": false,
+          "relevance": 0.6892685507971648
+        },
+        {
+          "text": "Of course. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 3,
+            "margin": 0.2051640614457577,
+            "kind": "key"
+          },
+          "score": 2.8590265485213147,
+          "cost": 0.25606194075152794,
+          "alignment": 0.3370316652162965,
+          "gain": 0.24473560085988066,
+          "reused": false,
+          "relevance": 0.31937265667197384
+        },
+        {
+          "text": "I am here to listen. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.402559335231561,
+            "kind": "type"
+          },
+          "score": 0.6649880416651259,
+          "cost": 0.577768498381506,
+          "alignment": 0.2291791221023294,
+          "gain": 0.13998318501496324,
+          "reused": false,
+          "relevance": 0.01151842040184696
+        },
+        {
+          "text": "Hi! What is on your mind?",
+          "status": "complete",
+          "fork": {
+            "index": 4,
+            "margin": 4.427682137945246,
+            "kind": "str"
+          },
+          "score": -0.04572840141271023,
+          "cost": 0.9680311765199167,
+          "alignment": 0.21314362965702602,
+          "gain": 0.02908212235241661,
+          "reused": false,
+          "relevance": 0.0028910029435672696
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 447,
+    "valid": true
+  },
+  {
+    "text": "I am doing well, thanks. How about you?",
+    "sentences": [
+      "I am doing well, thanks.",
+      "How about you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"doing\" modifier=\"well\" discourse=\"thanks\" subject=$w0",
+      "@w0 syntax.clause form=fragment modifier=\"How\"\n@w1 syntax.relation marker=\"about\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I am doing well, thanks. How about you?",
+          "status": "complete",
+          "fork": null,
+          "score": 6.7225808035306605,
+          "cost": 0.0704190703451203,
+          "alignment": 0.5613708449608462,
+          "gain": 0.6115402352061106,
+          "reused": false,
+          "relevance": 0.8311090059050437
+        },
+        {
+          "text": "I am here and ready to chat. How are you?",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 0.6301188546338838,
+            "kind": "key"
+          },
+          "score": 4.922358467870142,
+          "cost": 0.1581322800059548,
+          "alignment": 0.5118805268760087,
+          "gain": 0.5447475389106818,
+          "reused": false,
+          "relevance": 0.48586839063767434
+        },
+        {
+          "text": "I may have misunderstood. What did you mean?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 6.703244628624294,
+            "kind": "str"
+          },
+          "score": 0.8740855377142607,
+          "cost": 1.2442771271706523,
+          "alignment": 0.2997993970137568,
+          "gain": 0.192233186285959,
+          "reused": false,
+          "relevance": 0.13367467606449196
+        },
+        {
+          "text": "Hi! How are you?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 7.167778657913309,
+            "kind": "type"
+          },
+          "score": 1.4332239928734354,
+          "cost": 1.6566396858886625,
+          "alignment": 0.3239029376199526,
+          "gain": 0.11847606190509502,
+          "reused": false,
+          "relevance": 0.38932495111802434
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 460,
+    "valid": true
+  },
+  {
+    "text": "That sounds interesting. How did you get started?",
+    "sentences": [
+      "That sounds interesting.",
+      "How did you get started?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"interesting\" subject=$w0",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"did\" auxiliary=\"get\" verb=\"started\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "search": {
+      "selected": 2,
+      "options": [
+        {
+          "text": "I will remember that.",
+          "status": "complete",
+          "fork": null,
+          "score": 0.9116445793506033,
+          "cost": 0.2337066331975768,
+          "alignment": 0.2250727809615502,
+          "gain": 0.27265976114657653,
+          "reused": false,
+          "relevance": -0.07506485839779345
+        },
+        {
+          "text": "I will remember it in this chat.",
+          "status": "complete",
+          "fork": {
+            "index": 18,
+            "margin": 0.4636866092654858,
+            "kind": "str"
+          },
+          "score": 0.046225883500174536,
+          "cost": 0.26027999619383096,
+          "alignment": 0.12391733285161258,
+          "gain": 0.2065070332035084,
+          "reused": false,
+          "relevance": -0.15054437952986544
+        },
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.00588202597598,
+            "kind": "str"
+          },
+          "score": 2.0403549469272955,
+          "cost": 0.2996053811209273,
+          "alignment": 0.27529848386370187,
+          "gain": 0.30800744584258405,
+          "reused": false,
+          "relevance": 0.15568787522706184
+        },
+        {
+          "text": "Good to meet you.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.902884713646962,
+            "kind": "type"
+          },
+          "score": -0.28022437295071284,
+          "cost": 0.4915751583034199,
+          "alignment": 0.0834156164371985,
+          "gain": -0.03381122037093297,
+          "reused": false,
+          "relevance": -0.013672309913555239
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 366,
+    "valid": true
+  },
+  {
+    "text": "It sounds like you worked hard. How do you feel now?",
+    "sentences": [
+      "It sounds like you worked hard.",
+      "How do you feel now?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"sounds\" subject=$w0\n@w2 syntax.relation marker=\"like\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"worked\" modifier=\"hard\" subject=$w3",
+      "@w0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"do\" verb=\"feel\" modifier=\"now\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "It sounds like you worked hard. How do you feel now?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.8645378435943742,
+          "cost": 0.052853728433507864,
+          "alignment": 0.23717971721840195,
+          "gain": 0.181004002646156,
+          "reused": false,
+          "relevance": 0.4016661744654906
+        },
+        {
+          "text": "Congratulations! How are you going to celebrate?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.3317577394306224,
+            "kind": "str"
+          },
+          "score": 0.11448301756313145,
+          "cost": 0.28791923294505933,
+          "alignment": 0.09525516278914913,
+          "gain": -0.028563923214941903,
+          "reused": false,
+          "relevance": 0.01962736144536953
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.685691457607036,
+            "kind": "type"
+          },
+          "score": 1.7214124243335744,
+          "cost": 0.5720982816440383,
+          "alignment": 0.07653343976155587,
+          "gain": 0.17884618274310482,
+          "reused": false,
+          "relevance": 0.4074211453612949
+        },
+        {
+          "text": "It takes time. Be kind to yourself and keep practicing.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 2.9983599343232625,
+            "kind": "str"
+          },
+          "score": 0.37695524175326944,
+          "cost": 0.4186118501918299,
+          "alignment": 0.2021690364705676,
+          "gain": 0.10391648323811915,
+          "reused": false,
+          "relevance": -0.055235505103352366
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 492,
+    "valid": true
+  },
+  {
+    "text": "Oh, no! That sounds frustrating. Are you okay?",
+    "sentences": [
+      "Oh, no!",
+      "That sounds frustrating.",
+      "Are you okay?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "That sounds cute! What is your pet like?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.7683626147006901,
+          "cost": 0.32393471129406515,
+          "alignment": 0.19075525152945058,
+          "gain": 0.29618808634547944,
+          "reused": false,
+          "relevance": 0.18422503679649857
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.14017676390185288,
+            "kind": "type"
+          },
+          "score": 3.3196193312273325,
+          "cost": 0.1632174355874452,
+          "alignment": 0.2479877595525401,
+          "gain": 0.2758618137623505,
+          "reused": false,
+          "relevance": 0.48479052526997907
+        },
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.18216092791468658,
+            "kind": "str"
+          },
+          "score": 0.5693056091595743,
+          "cost": 0.4048465995980179,
+          "alignment": 0.0750603283483716,
+          "gain": 0.12859282368067082,
+          "reused": false,
+          "relevance": 0.104181312000691
+        },
+        {
+          "text": "I am sorry. That must be hard.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.4462412458401311,
+            "kind": "str"
+          },
+          "score": 2.1047493149390384,
+          "cost": 0.44448946712345916,
+          "alignment": 0.19324764687538007,
+          "gain": 0.2006214016146906,
+          "reused": false,
+          "relevance": 0.34375134783289907
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 400,
+    "valid": true
+  },
+  {
+    "text": "Oh, no! That sounds frustrating. Are you okay?",
+    "sentences": [
+      "Oh, no!",
+      "That sounds frustrating.",
+      "Are you okay?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "That sounds cute! What is your pet like?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.30526813295988897,
+          "cost": 0.34276882079986704,
+          "alignment": 0.2627855796332567,
+          "gain": 0.3242077261760904,
+          "reused": false,
+          "relevance": -0.2628802042813629
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.014612555349054058,
+            "kind": "str"
+          },
+          "score": -0.05196361514792569,
+          "cost": 0.26274219076199123,
+          "alignment": 0.22624669709100487,
+          "gain": 0.2516165136849088,
+          "reused": false,
+          "relevance": -0.2993603100299429
+        },
+        {
+          "text": "That is so sweet. Tell me more.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.33993852649971956,
+            "kind": "str"
+          },
+          "score": -0.3806378062775571,
+          "cost": 0.4131360947884139,
+          "alignment": 0.06757811051423289,
+          "gain": -0.05919334862231014,
+          "reused": false,
+          "relevance": -0.02985686407536363
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.5188388619868833,
+            "kind": "type"
+          },
+          "score": 1.607919318407554,
+          "cost": 0.16432269767292335,
+          "alignment": 0.3419094754658307,
+          "gain": 0.31532758738736794,
+          "reused": false,
+          "relevance": -0.05651276513939543
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 447,
+    "valid": true
+  },
+  {
+    "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+    "sentences": [
+      "I am sorry you are having a hard time.",
+      "Do you want to talk about it?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative auxiliary=\"are\" verb=\"having\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"hard\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"talk\"\n@w4 syntax.relation marker=\"about\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"it\""
+    ],
+    "status": "complete",
+    "wires": 12,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.6754351908136713,
+          "cost": 0.25157339735584855,
+          "alignment": 0.1631495183244675,
+          "gain": 0.37055517150606077,
+          "reused": true,
+          "relevance": 0.18332504296488206
+        },
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.41794534688380164,
+            "kind": "type"
+          },
+          "score": 2.3611110904472246,
+          "cost": 0.1536665786298432,
+          "alignment": 0.24588090418666675,
+          "gain": 0.35080516525228245,
+          "reused": false,
+          "relevance": 0.20741093045645898
+        },
+        {
+          "text": "Take your time. I am here if you need me.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.6640967849660074,
+            "kind": "atom"
+          },
+          "score": 0.463741223798123,
+          "cost": 0.2607200609481974,
+          "alignment": 0.05003446134918609,
+          "gain": 0.06608697892251278,
+          "reused": false,
+          "relevance": 0.09803737037613762
+        },
+        {
+          "text": "Welcome! Take your time.",
+          "status": "complete",
+          "fork": {
+            "index": 4,
+            "margin": 3.431980467326483,
+            "kind": "str"
+          },
+          "score": -1.4586659686133063,
+          "cost": 0.9749018056185785,
+          "alignment": -0.12558917990293308,
+          "gain": -0.01144168653322021,
+          "reused": false,
+          "relevance": 0.010368982420861272
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 591,
+    "valid": true
+  },
+  {
+    "text": "Of course. I am here to listen.",
+    "sentences": [
+      "Of course.",
+      "I am here to listen."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "Sure. What would you like to talk about?",
+          "status": "complete",
+          "fork": null,
+          "score": 1.2229195304800387,
+          "cost": 0.1273131831443755,
+          "alignment": 0.21062654126510225,
+          "gain": -0.04585626502510001,
+          "reused": false,
+          "relevance": 0.14985976965355127
+        },
+        {
+          "text": "Of course. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 3,
+            "margin": 0.6323334991826726,
+            "kind": "key"
+          },
+          "score": 2.417820360549052,
+          "cost": 0.19478060559359056,
+          "alignment": 0.2731435985123797,
+          "gain": -0.02172346006193937,
+          "reused": false,
+          "relevance": 0.3908683730542506
+        },
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.9236707113792875,
+            "kind": "type"
+          },
+          "score": -0.14876256998974602,
+          "cost": 0.48818941798282955,
+          "alignment": 0.06347803558711815,
+          "gain": -0.058518631043498276,
+          "reused": false,
+          "relevance": 0.050637991932901874
+        },
+        {
+          "text": "Take care. It was nice talking to you.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 3.9303216803387286,
+            "kind": "atom"
+          },
+          "score": 1.3993950272061149,
+          "cost": 0.6437357643986287,
+          "alignment": -0.09172326506691734,
+          "gain": 0.07264614712959387,
+          "reused": false,
+          "relevance": 0.5661828894033063
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 503,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": null,
+          "score": 1.7066162037209744,
+          "cost": 0.028705396260193895,
+          "alignment": 0.23913619230231378,
+          "gain": 0.4277673208078974,
+          "reused": false,
+          "relevance": -0.01918945271097037
+        },
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 1.976686443864771,
+            "kind": "str"
+          },
+          "score": 0.8577693289603248,
+          "cost": 0.4425663927700657,
+          "alignment": 0.14452588464578006,
+          "gain": 0.1772348466246622,
+          "reused": false,
+          "relevance": 0.09194062247448644
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.999558512524359,
+            "kind": "type"
+          },
+          "score": 0.3350629414124027,
+          "cost": 0.48876343441717096,
+          "alignment": 0.18073841830690027,
+          "gain": 0.15415653022843748,
+          "reused": false,
+          "relevance": -0.0518600894637256
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 5.063235633682677,
+            "kind": "str"
+          },
+          "score": 1.3321902672360695,
+          "cost": 0.7724409732311206,
+          "alignment": 0.025026979708559507,
+          "gain": -0.09933252219085971,
+          "reused": false,
+          "relevance": 0.5507970915036678
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 490,
+    "valid": true
+  },
+  {
+    "text": "That is good to hear. What made your day?",
+    "sentences": [
+      "That is good to hear.",
+      "What made your day?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"is\" modifier=\"good\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"made\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "That sounds exciting! What do you have planned?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.4839349296341626,
+          "cost": 0.2744680146289549,
+          "alignment": 0.1229344744792946,
+          "gain": 0.19671513722769657,
+          "reused": false,
+          "relevance": -0.03169130702736351
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.07802603091743647,
+            "kind": "str"
+          },
+          "score": 0.6700390802749592,
+          "cost": 0.19104312795676254,
+          "alignment": -0.003515955999108177,
+          "gain": -0.04697596784176682,
+          "reused": false,
+          "relevance": 0.24227449197792203
+        },
+        {
+          "text": "That sounds difficult. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.9992259392700377,
+            "kind": "str"
+          },
+          "score": -0.39562312126249194,
+          "cost": 0.3469862858589267,
+          "alignment": -0.1493676291514611,
+          "gain": 0.1244010543766356,
+          "reused": false,
+          "relevance": 0.07500789311225199
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.273553578329104,
+            "kind": "str"
+          },
+          "score": -0.2000807016338828,
+          "cost": 0.3254614108689002,
+          "alignment": -0.12282419956867409,
+          "gain": 0.013386206637634943,
+          "reused": false,
+          "relevance": 0.14747627355861098
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 525,
+    "valid": true
+  },
+  {
+    "text": "Oh, no! That sounds frustrating. Are you okay?",
+    "sentences": [
+      "Oh, no!",
+      "That sounds frustrating.",
+      "Are you okay?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"no\"",
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"frustrating\" subject=$w0",
+      "@w0 syntax.clause form=interrogative verb=\"Are\" modifier=\"okay\" subject=$w1\n@w1 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": null,
+          "score": -2.1619450009101246,
+          "cost": 0.2037908268043688,
+          "alignment": -0.008903575669410925,
+          "gain": -0.070071957151211,
+          "reused": true,
+          "relevance": -0.14559898928142262
+        },
+        {
+          "text": "That sounds difficult. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.4605267590253461,
+            "kind": "str"
+          },
+          "score": 1.3750160449413424,
+          "cost": 0.32852383881519,
+          "alignment": 0.03025305111548703,
+          "gain": 0.2677231500171681,
+          "reused": false,
+          "relevance": 0.261770344815062
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.9367717873822496,
+            "kind": "str"
+          },
+          "score": 1.3140174487637004,
+          "cost": 0.26091995731491885,
+          "alignment": 0.05619091054550643,
+          "gain": 0.21732643962504533,
+          "reused": false,
+          "relevance": 0.2288802211616257
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.134978931694153,
+            "kind": "type"
+          },
+          "score": 2.7710201048442418,
+          "cost": 0.287405376198591,
+          "alignment": 0.24965887607878362,
+          "gain": 0.3030648457437274,
+          "reused": false,
+          "relevance": 0.3634150713100609
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 458,
+    "valid": true
+  },
+  {
+    "text": "That sounds exciting! What do you have planned?",
+    "sentences": [
+      "That sounds exciting!",
+      "What do you have planned?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"exciting\" subject=$w0",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"have\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=nonfinite verb=\"planned\"\n@w4 syntax.relation from=$w0 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "That sounds interesting. How did you get started?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.2040909586172255,
+          "cost": 0.3148918814466802,
+          "alignment": 0.1779674214610313,
+          "gain": 0.21067638343991346,
+          "reused": false,
+          "relevance": 0.34644009683498844
+        },
+        {
+          "text": "I will remember it in this chat.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 0.11198235158574882,
+            "kind": "str"
+          },
+          "score": 1.1073053108052762,
+          "cost": 0.2889350993207813,
+          "alignment": 0.22263427990531012,
+          "gain": 0.305223980257206,
+          "reused": false,
+          "relevance": -0.02618616750239873
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.34609221475659707,
+            "kind": "type"
+          },
+          "score": 1.720568735249687,
+          "cost": 0.29757559222251334,
+          "alignment": 0.2121380581692169,
+          "gain": 0.18555617009075412,
+          "reused": false,
+          "relevance": 0.1996199386534561
+        },
+        {
+          "text": "That sounds exciting! What do you have planned?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.6546776756038254,
+            "kind": "str"
+          },
+          "score": 3.15049196052043,
+          "cost": 0.3668050016356816,
+          "alignment": 0.31205197587713634,
+          "gain": 0.33242209870216044,
+          "reused": false,
+          "relevance": 0.40106121531081135
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 395,
+    "valid": true
+  },
+  {
+    "text": "That sounds nice. I hope you enjoy it.",
+    "sentences": [
+      "That sounds nice.",
+      "I hope you enjoy it."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"sounds\" modifier=\"nice\" subject=$w0",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"enjoy\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "That sounds nice. I hope you enjoy it.",
+          "status": "complete",
+          "fork": null,
+          "score": 3.084498052365853,
+          "cost": 0.08015351578394884,
+          "alignment": 0.3422031024650685,
+          "gain": 0.44113270503099444,
+          "reused": false,
+          "relevance": 0.2283934370568848
+        },
+        {
+          "text": "That sounds interesting. What do you like about it?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.3252979389651936,
+            "kind": "str"
+          },
+          "score": 2.8855203749502234,
+          "cost": 0.16171189865377444,
+          "alignment": 0.3081232245900844,
+          "gain": 0.2823994899699889,
+          "reused": false,
+          "relevance": 0.3124850988259205
+        },
+        {
+          "text": "What do you think doing in your free time?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 3.8701795906234495,
+            "kind": "str"
+          },
+          "score": -1.1467670226278157,
+          "cost": 0.7352080029927021,
+          "alignment": -0.030306562478907284,
+          "gain": -0.048032678148776944,
+          "reused": false,
+          "relevance": -0.048566853355482636
+        },
+        {
+          "text": "Oh, no! That sounds frustrating. Are you okay?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 5.327406353581256,
+            "kind": "type"
+          },
+          "score": 0.7492215240515062,
+          "cost": 0.8657918994382414,
+          "alignment": 0.10858055765239297,
+          "gain": 0.21775871709682135,
+          "reused": false,
+          "relevance": 0.18629343967163328
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 492,
+    "valid": true
+  },
+  {
+    "text": "Take care. It was nice talking to you.",
+    "sentences": [
+      "Take care.",
+      "It was nice talking to you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal head=\"care\"",
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"was\" modifier=\"nice\" subject=$w0\n@w2 syntax.clause form=nonfinite verb=\"talking\"\n@w3 syntax.relation marker=\"to\" from=$w2 to=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation from=$w1 to=$w2"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "What do you like to do on days like this?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.9754282949515567,
+          "cost": 0.0798454051729544,
+          "alignment": 0.20417253093915833,
+          "gain": 0.19101437505303595,
+          "reused": false,
+          "relevance": -0.03586129343454851
+        },
+        {
+          "text": "Take care. It was nice talking to you.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 0.6058513877166547,
+            "kind": "type"
+          },
+          "score": 1.7877573893857246,
+          "cost": 0.19073169030186765,
+          "alignment": 0.19662943460820262,
+          "gain": 0.19784998496770298,
+          "reused": false,
+          "relevance": 0.19906784282984394
+        },
+        {
+          "text": "That is an interesting question. What do you think?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 2.556684820027779,
+            "kind": "str"
+          },
+          "score": 0.11353929654136946,
+          "cost": 0.6439399367562884,
+          "alignment": 0.04135344401727118,
+          "gain": 0.04968594685584335,
+          "reused": false,
+          "relevance": 0.12317339087922159
+        },
+        {
+          "text": "What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 2.7038521907863906,
+            "kind": "key"
+          },
+          "score": -1.1255032988167226,
+          "cost": 0.8810690769627718,
+          "alignment": 0.10257712182108213,
+          "gain": 0.09990392355013773,
+          "reused": false,
+          "relevance": -0.2136376390596387
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 549,
+    "valid": true
+  },
+  {
+    "text": "It takes time. Be kind to yourself and keep practicing.",
+    "sentences": [
+      "It takes time.",
+      "Be kind to yourself and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"takes\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"time\"",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "It is normal to feel nervous. What worries you most?",
+          "status": "complete",
+          "fork": null,
+          "score": -1.0414040548880494,
+          "cost": 0.08899779528030594,
+          "alignment": 0.032467287888674784,
+          "gain": -0.0010211185667992825,
+          "reused": false,
+          "relevance": -0.270058293507211
+        },
+        {
+          "text": "It takes time. Be kind to yourself and keep practicing.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 1.1570673889442011,
+            "kind": "str"
+          },
+          "score": 1.6965142812128247,
+          "cost": 0.2154184956402053,
+          "alignment": 0.19350369609571513,
+          "gain": 0.2579389359206116,
+          "reused": false,
+          "relevance": 0.15551003015723655
+        },
+        {
+          "text": "What do you like to do on days like this?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.2937274078070586,
+            "kind": "str"
+          },
+          "score": 0.4278110171287882,
+          "cost": 0.21179290863179562,
+          "alignment": 0.11361012742586232,
+          "gain": 0.12950073161100625,
+          "reused": false,
+          "relevance": -0.018459511791219484
+        },
+        {
+          "text": "No worries. Take your time.",
+          "status": "complete",
+          "fork": {
+            "index": 1,
+            "margin": 3.745771484636544,
+            "kind": "key"
+          },
+          "score": 0.90395182414427,
+          "cost": 0.818230643952011,
+          "alignment": 0.16887365307784633,
+          "gain": 0.1477032346919722,
+          "reused": false,
+          "relevance": 0.18782034660023783
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 464,
+    "valid": true
+  },
+  {
+    "text": "Sure. I am here to listen.",
+    "sentences": [
+      "Sure.",
+      "I am here to listen."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "Of course. What is on your mind?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.8216296756677433,
+          "cost": 0.14520753658143515,
+          "alignment": 0.24837781978944892,
+          "gain": 0.2543649642438084,
+          "reused": false,
+          "relevance": 0.36614900115094146
+        },
+        {
+          "text": "Sure. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 3,
+            "margin": 1.2428213924304299,
+            "kind": "key"
+          },
+          "score": 2.940622984817085,
+          "cost": 0.27849252761689797,
+          "alignment": 0.37482385729184015,
+          "gain": 0.4388858305885517,
+          "reused": false,
+          "relevance": 0.21051210552237992
+        },
+        {
+          "text": "I am a virtual assistant.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.6375423321941276,
+            "kind": "type"
+          },
+          "score": 0.7635638486094702,
+          "cost": 0.5404947350140602,
+          "alignment": 0.20457420053222747,
+          "gain": 0.31873308549998797,
+          "reused": false,
+          "relevance": -0.03792609737633887
+        },
+        {
+          "text": "Go ahead. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 5.689777922423433,
+            "kind": "atom"
+          },
+          "score": 1.037444372458562,
+          "cost": 1.0657890467159585,
+          "alignment": 0.27923535521238746,
+          "gain": 0.32243262764453134,
+          "reused": false,
+          "relevance": 0.08535668575897701
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 378,
+    "valid": true
+  },
+  {
+    "text": "I am here with you. Would you like to talk?",
+    "sentences": [
+      "I am here with you.",
+      "Would you like to talk?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"with\" from=$w1 to=$w3\n@w3 syntax.nominal head=\"you\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Would\" verb=\"like\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"talk\""
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "I am sorry you are having a hard time. Do you want to talk about it?",
+          "status": "complete",
+          "fork": null,
+          "score": 2.260776120786085,
+          "cost": 0.07057663672701876,
+          "alignment": 0.23027147285149904,
+          "gain": 0.38407481949333955,
+          "reused": false,
+          "relevance": 0.16052930678010718
+        },
+        {
+          "text": "I am here with you. Would you like to talk?",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 1.10068376255472,
+            "kind": "str"
+          },
+          "score": 3.387752812126295,
+          "cost": 0.2675572934669922,
+          "alignment": 0.17404175371057734,
+          "gain": 0.1887278751176254,
+          "reused": false,
+          "relevance": 0.6454218351289317
+        },
+        {
+          "text": "That is good to hear. What made your day?",
+          "status": "complete",
+          "fork": {
+            "index": 2,
+            "margin": 1.1420094333148711,
+            "kind": "str"
+          },
+          "score": 2.7439937906456713,
+          "cost": 0.27973209607957455,
+          "alignment": 0.23274047796732683,
+          "gain": 0.19217483077690167,
+          "reused": false,
+          "relevance": 0.42710357832553386
+        },
+        {
+          "text": "I am sorry to hear that. What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 14,
+            "margin": 3.1469669156694016,
+            "kind": "type"
+          },
+          "score": 0.9941961031655678,
+          "cost": 0.57785497153041,
+          "alignment": 0.16843781946570982,
+          "gain": 0.23238570953902757,
+          "reused": false,
+          "relevance": 0.10838209443877087
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 533,
+    "valid": true
+  },
+  {
+    "text": "saffron",
+    "sentences": [
+      "saffron"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"saffron\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "saffron",
+          "status": "complete",
+          "fork": null,
+          "score": 1.5200527993165016,
+          "cost": 0.011404741192629086,
+          "alignment": -0.09568068449935106,
+          "gain": -0.151058832016925,
+          "reused": false,
+          "relevance": 0.5540744856350962
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 56,
+    "valid": true
+  },
+  {
+    "text": "I will remember that.",
+    "sentences": [
+      "I will remember that."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"that\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I will remember that.",
+          "status": "complete",
+          "fork": null,
+          "score": 1.3633991604060238,
+          "cost": 0.2238729410573552,
+          "alignment": 0.11945253578855823,
+          "gain": 0.16673348528387505,
+          "reused": false,
+          "relevance": 0.193998746935349
+        },
+        {
+          "text": "I am sorry to hear that.",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 0.4435868387775347,
+            "kind": "key"
+          },
+          "score": -0.06798840045158983,
+          "cost": 0.3297794473675941,
+          "alignment": 0.1330602660678317,
+          "gain": 0.18722978996165168,
+          "reused": false,
+          "relevance": -0.16122739931965646
+        },
+        {
+          "text": "I will remember it in this chat.",
+          "status": "complete",
+          "fork": {
+            "index": 18,
+            "margin": 1.266699708981221,
+            "kind": "str"
+          },
+          "score": 0.6517901366348431,
+          "cost": 0.3869259929231121,
+          "alignment": 0.07564295339013762,
+          "gain": 0.20599174310423424,
+          "reused": false,
+          "relevance": 0.08104020744723406
+        },
+        {
+          "text": "Okay, I will remember it.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.308469884136414,
+            "kind": "type"
+          },
+          "score": 0.8188231790768213,
+          "cost": 0.6890344540215377,
+          "alignment": 0.0763086859107817,
+          "gain": 0.2144790481791623,
+          "reused": false,
+          "relevance": 0.1934161982742269
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 243,
+    "valid": true
+  },
+  {
+    "text": "moonlight",
+    "sentences": [
+      "moonlight"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"moonlight\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "moonlight",
+          "status": "complete",
+          "fork": null,
+          "score": -0.31780473866706854,
+          "cost": 0.0731656822257352,
+          "alignment": 0.0021454108062555284,
+          "gain": 0.05342984786421376,
+          "reused": false,
+          "relevance": -0.09002009884869575
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 65,
+    "valid": true
+  },
+  {
+    "text": "QZ712!",
+    "sentences": [
+      "QZ712!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"QZ712\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "QZ712!",
+          "status": "complete",
+          "fork": null,
+          "score": 0.2625398102202096,
+          "cost": 0.042506675380339386,
+          "alignment": 0.014976462420652197,
+          "gain": -0.015317854221666156,
+          "reused": false,
+          "relevance": 0.06894408609031813
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 65,
+    "valid": true
+  },
+  {
+    "text": "LK804!",
+    "sentences": [
+      "LK804!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"LK804\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "LK804!",
+          "status": "complete",
+          "fork": null,
+          "score": 1.3299750381273334,
+          "cost": 0.04829410923286846,
+          "alignment": 0.03322783677064516,
+          "gain": 0.04348776713018489,
+          "reused": false,
+          "relevance": 0.28959556650431284
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 76,
+    "valid": true
+  },
+  {
+    "text": "Mavuno!",
+    "sentences": [
+      "Mavuno!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"Mavuno\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Mavuno!",
+          "status": "complete",
+          "fork": null,
+          "score": 0.39021030009946317,
+          "cost": 0.007278747938615407,
+          "alignment": -0.019660595824016087,
+          "gain": -0.0000021204418965622973,
+          "reused": false,
+          "relevance": 0.11903391805448402
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 59,
+    "valid": true
+  },
+  {
+    "text": "Nice to meet you.",
+    "sentences": [
+      "Nice to meet you."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Nice\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"meet\" complement=$w3\n@w3 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 4,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Nice to meet you.",
+          "status": "complete",
+          "fork": null,
+          "score": 5.736371928374387,
+          "cost": 0.10378843446866465,
+          "alignment": 0.486846161533359,
+          "gain": 0.4253024727463896,
+          "reused": false,
+          "relevance": 0.7605426928042092
+        },
+        {
+          "text": "Good to meet you.",
+          "status": "complete",
+          "fork": {
+            "index": 4,
+            "margin": 0.5279067888380045,
+            "kind": "str"
+          },
+          "score": 4.255588621576507,
+          "cost": 0.20392452749955742,
+          "alignment": 0.43773955792637415,
+          "gain": 0.3205127211182427,
+          "reused": false,
+          "relevance": 0.5168823687835207
+        },
+        {
+          "text": "I will remember your name.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.520294194836488,
+            "kind": "type"
+          },
+          "score": 2.5759822645774397,
+          "cost": 0.6119451656638889,
+          "alignment": 0.2174944594730282,
+          "gain": 0.23937324198459936,
+          "reused": false,
+          "relevance": 0.4598007770950042
+        },
+        {
+          "text": "Oh, no! What happened?",
+          "status": "complete",
+          "fork": {
+            "index": 3,
+            "margin": 5.345355824883653,
+            "kind": "key"
+          },
+          "score": -2.0564283064662723,
+          "cost": 1.3256756481570358,
+          "alignment": -0.1580867196123531,
+          "gain": -0.18731653758594485,
+          "reused": false,
+          "relevance": 0.06905682382801648
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 226,
+    "valid": true
+  },
+  {
+    "text": "Elara!",
+    "sentences": [
+      "Elara!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"Elara\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "Elara!",
+          "status": "complete",
+          "fork": null,
+          "score": 0.6769776432284544,
+          "cost": 0.011581581947601463,
+          "alignment": 0.003830878940133369,
+          "gain": 0.06369537051983398,
+          "reused": false,
+          "relevance": 0.13646124209396363
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 73,
+    "valid": true
+  },
+  {
+    "text": "I will use the new name.",
+    "sentences": [
+      "I will use the new name."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"name\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I will use the new name.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.9821024293365,
+          "cost": 0.16900338899659662,
+          "alignment": 0.2827606519144613,
+          "gain": 0.21641891488005557,
+          "reused": false,
+          "relevance": 0.8968063452287851
+        },
+        {
+          "text": "I will use the new word.",
+          "status": "complete",
+          "fork": {
+            "index": 22,
+            "margin": 0.5966323635533146,
+            "kind": "str"
+          },
+          "score": 2.271613016366791,
+          "cost": 0.2862323617713446,
+          "alignment": 0.2525388981679503,
+          "gain": 0.19428845001791742,
+          "reused": false,
+          "relevance": 0.2897782213576249
+        },
+        {
+          "text": "I hope you enjoy it.",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 1.1946493911431086,
+            "kind": "key"
+          },
+          "score": 1.185305004254687,
+          "cost": 0.4206121590938335,
+          "alignment": 0.0714055934596113,
+          "gain": 0.25332315919288884,
+          "reused": false,
+          "relevance": 0.20341211778107443
+        },
+        {
+          "text": "Sorry, I misunderstood. Could you say it another way?",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.0497237145454497,
+            "kind": "type"
+          },
+          "score": 1.2175615218812366,
+          "cost": 0.4415034141113402,
+          "alignment": 0.10648008791946267,
+          "gain": 0.22309990260373191,
+          "reused": false,
+          "relevance": 0.19673619477681556
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 322,
+    "valid": true
+  },
+  {
+    "text": "Of course. I am here to listen.",
+    "sentences": [
+      "Of course.",
+      "I am here to listen."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment modifier=\"Of\" modifier=\"course\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 3,
+      "options": [
+        {
+          "text": "I am doing well, thanks. How about you?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.0349727976768861,
+          "cost": 0.25074964834518654,
+          "alignment": 0.11056941423557136,
+          "gain": 0.10521560304620245,
+          "reused": false,
+          "relevance": -0.09174660425315442
+        },
+        {
+          "text": "I may have misunderstood. What did you mean?",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 0.10626845778039025,
+            "kind": "str"
+          },
+          "score": 0.31493073491263185,
+          "cost": 0.19744017551937662,
+          "alignment": 0.12825262399610735,
+          "gain": -0.05264763301339703,
+          "reused": false,
+          "relevance": 0.026163920118593288
+        },
+        {
+          "text": "I am listening. Take your time.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.3548314037034928,
+            "kind": "str"
+          },
+          "score": 0.02111896237916655,
+          "cost": 0.40179635285249804,
+          "alignment": -0.000527364758687041,
+          "gain": 0.1146231113874283,
+          "reused": false,
+          "relevance": 0.04894463787288904
+        },
+        {
+          "text": "Of course. I am here to listen.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.7746915082830241,
+            "kind": "type"
+          },
+          "score": 0.413793096116355,
+          "cost": 0.5333229543593757,
+          "alignment": 0.07600553488361532,
+          "gain": 0.3176574483796664,
+          "reused": false,
+          "relevance": 0.0019447535454841652
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 370,
+    "valid": true
+  },
+  {
+    "text": "I will remember that.",
+    "sentences": [
+      "I will remember that."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"that\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I will remember that.",
+          "status": "complete",
+          "fork": null,
+          "score": 5.013699669777651,
+          "cost": 0.09869355215834145,
+          "alignment": 0.30877477381293433,
+          "gain": 0.35636175399796066,
+          "reused": false,
+          "relevance": 0.7911426546720833
+        },
+        {
+          "text": "I will remember it in this chat.",
+          "status": "complete",
+          "fork": {
+            "index": 18,
+            "margin": 0.6742161088777497,
+            "kind": "str"
+          },
+          "score": 4.43334499187711,
+          "cost": 0.18982317310905142,
+          "alignment": 0.32893649487169874,
+          "gain": 0.41152619522359457,
+          "reused": false,
+          "relevance": 0.6210924487630444
+        },
+        {
+          "text": "Okay, I will remember it.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 3.13818962503291,
+            "kind": "type"
+          },
+          "score": 4.456701609904268,
+          "cost": 0.6763097359534666,
+          "alignment": 0.29651055465158194,
+          "gain": 0.39465441965670833,
+          "reused": false,
+          "relevance": 0.7894150719844976
+        },
+        {
+          "text": "I am listening. I will remember that.",
+          "status": "complete",
+          "fork": {
+            "index": 8,
+            "margin": 5.740838964971616,
+            "kind": "str"
+          },
+          "score": 2.7492526583615398,
+          "cost": 1.2130361742471962,
+          "alignment": 0.2605016815398633,
+          "gain": 0.3304480236795672,
+          "reused": false,
+          "relevance": 0.564846514772537
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 253,
+    "valid": true
+  },
+  {
+    "text": "PX396!",
+    "sentences": [
+      "PX396!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"PX396\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "PX396!",
+          "status": "complete",
+          "fork": null,
+          "score": 2.4629693031153415,
+          "cost": 0.16567478449892348,
+          "alignment": 0.0673666093947587,
+          "gain": 0.04324185639482528,
+          "reused": false,
+          "relevance": 0.5681734843113949
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 72,
+    "valid": true
+  },
+  {
+    "text": "I will use the new code.",
+    "sentences": [
+      "I will use the new code."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"code\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 2,
+      "options": [
+        {
+          "text": "I will use the new word.",
+          "status": "complete",
+          "fork": null,
+          "score": 0.8523304625149393,
+          "cost": 0.21331186150818662,
+          "alignment": 0.23966127726350175,
+          "gain": 0.08424282606404238,
+          "reused": false,
+          "relevance": -0.015372109289741469
+        },
+        {
+          "text": "I will remember your name.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 0.06737068575083434,
+            "kind": "str"
+          },
+          "score": 1.6955067861545468,
+          "cost": 0.23947252952613934,
+          "alignment": 0.1278345642205682,
+          "gain": 0.1321032774154461,
+          "reused": false,
+          "relevance": 0.2898586259918803
+        },
+        {
+          "text": "I will use the new code.",
+          "status": "complete",
+          "fork": {
+            "index": 22,
+            "margin": 1.4609518528961267,
+            "kind": "str"
+          },
+          "score": 3.2003291731734134,
+          "cost": 0.4997932910345321,
+          "alignment": 0.23670977499740892,
+          "gain": 0.05979657803452679,
+          "reused": false,
+          "relevance": 0.658422552037314
+        },
+        {
+          "text": "Okay, I will remember it.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.4725599942834684,
+            "kind": "type"
+          },
+          "score": 0.3840545488475562,
+          "cost": 0.498757989044964,
+          "alignment": 0.23753359879717134,
+          "gain": 0.3433950588333333,
+          "reused": false,
+          "relevance": -0.18852799374070794
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 246,
+    "valid": true
+  },
+  {
+    "text": "VW521!",
+    "sentences": [
+      "VW521!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"VW521\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "VW521!",
+          "status": "complete",
+          "fork": null,
+          "score": 1.9039527531528782,
+          "cost": 0.003828246685301665,
+          "alignment": -0.026532266698293956,
+          "gain": -0.06024853627160675,
+          "reused": false,
+          "relevance": 0.5336017847936423
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 61,
+    "valid": true
+  },
+  {
+    "text": "plum",
+    "sentences": [
+      "plum"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"plum\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "plum",
+          "status": "complete",
+          "fork": null,
+          "score": 2.107331804601994,
+          "cost": 0.03711216256869531,
+          "alignment": 0.02129848149090664,
+          "gain": 0.05326049638202865,
+          "reused": false,
+          "relevance": 0.4881822621107514
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 76,
+    "valid": true
+  },
+  {
+    "text": "plum",
+    "sentences": [
+      "plum"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"plum\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "plum",
+          "status": "complete",
+          "fork": null,
+          "score": 1.9338932326286313,
+          "cost": 0.053392981709339926,
+          "alignment": 0.03024322324364972,
+          "gain": 0.049895263436410944,
+          "reused": false,
+          "relevance": 0.44163069862263765
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 57,
+    "valid": true
+  },
+  {
+    "text": "lemon",
+    "sentences": [
+      "lemon"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"lemon\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "lemon",
+          "status": "complete",
+          "fork": null,
+          "score": 1.3638358294682114,
+          "cost": 0.018132458904572393,
+          "alignment": -0.012755335341569779,
+          "gain": 0.043563566519322555,
+          "reused": false,
+          "relevance": 0.33646562417510445
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 95,
+    "valid": true
+  },
+  {
+    "text": "cherry",
+    "sentences": [
+      "cherry"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"cherry\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "cherry",
+          "status": "complete",
+          "fork": null,
+          "score": 2.068139666264484,
+          "cost": 0.036767977600358305,
+          "alignment": -0.08109750285228119,
+          "gain": -0.10634307548363016,
+          "reused": false,
+          "relevance": 0.6604959515603068
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 60,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "search": {
+      "selected": 1,
+      "options": [
+        {
+          "text": "I will remember that.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.589646518350275,
+          "cost": 0.15279388348795023,
+          "alignment": 0.28258185441274664,
+          "gain": 0.33016883459777296,
+          "reused": false,
+          "relevance": 0.7379438287479232
+        },
+        {
+          "text": "I will remember it in this chat.",
+          "status": "complete",
+          "fork": {
+            "index": 18,
+            "margin": 0.6950486947142942,
+            "kind": "str"
+          },
+          "score": 4.669189106726979,
+          "cost": 0.23594683299520658,
+          "alignment": 0.2738358301430618,
+          "gain": 0.3564255304949576,
+          "reused": false,
+          "relevance": 0.7742353895400058
+        },
+        {
+          "text": "Okay, I will remember it.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 1.4311636164721584,
+            "kind": "type"
+          },
+          "score": 4.560293862849944,
+          "cost": 0.35754526897909533,
+          "alignment": 0.2764275407956763,
+          "gain": 0.3745714058008026,
+          "reused": false,
+          "relevance": 0.7657465392611824
+        },
+        {
+          "text": "I cannot do that calculation here.",
+          "status": "complete",
+          "fork": {
+            "index": 7,
+            "margin": 2.8019346846552384,
+            "kind": "key"
+          },
+          "score": 1.5372968678001961,
+          "cost": 0.6219843758732146,
+          "alignment": 0.28531828529140413,
+          "gain": 0.46997931517211533,
+          "reused": false,
+          "relevance": 0.019512368040890984
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 276,
+    "valid": true
+  },
+  {
+    "text": "compass?",
+    "sentences": [
+      "compass?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"compass\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "compass?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.7733603464292039,
+          "cost": 0.10023043925169967,
+          "alignment": -0.06270777402314308,
+          "gain": -0.10199538899554383,
+          "reused": false,
+          "relevance": 0.3321031649411409
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 82,
+    "valid": true
+  },
+  {
+    "text": "I will use the new word.",
+    "sentences": [
+      "I will use the new word."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"use\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"word\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "I will use the new word.",
+          "status": "complete",
+          "fork": null,
+          "score": 4.964013184728474,
+          "cost": 0.12160182115979809,
+          "alignment": 0.26409515633605735,
+          "gain": 0.18794333301388583,
+          "reused": false,
+          "relevance": 0.9133369286290677
+        },
+        {
+          "text": "I will use the new code.",
+          "status": "complete",
+          "fork": {
+            "index": 22,
+            "margin": 1.0331900466565367,
+            "kind": "str"
+          },
+          "score": 2.8054572208139468,
+          "cost": 0.32421627566373,
+          "alignment": 0.23918618856387494,
+          "gain": 0.14193657274460517,
+          "reused": false,
+          "relevance": 0.47226389918324163
+        },
+        {
+          "text": "I will remember that.",
+          "status": "complete",
+          "fork": {
+            "index": 10,
+            "margin": 1.3163836430429148,
+            "kind": "str"
+          },
+          "score": 3.079979498775484,
+          "cost": 0.4070316052889165,
+          "alignment": 0.33624533865178485,
+          "gain": 0.4856211446500991,
+          "reused": false,
+          "relevance": 0.29269686503926573
+        },
+        {
+          "text": "Okay, I will remember it.",
+          "status": "complete",
+          "fork": {
+            "index": 0,
+            "margin": 2.8457918904983504,
+            "kind": "type"
+          },
+          "score": 2.848461189535661,
+          "cost": 0.5993024817824857,
+          "alignment": 0.329136006847862,
+          "gain": 0.5336265941920124,
+          "reused": false,
+          "relevance": 0.2659916138856685
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 354,
+    "valid": true
+  },
+  {
+    "text": "velvet?",
+    "sentences": [
+      "velvet?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"velvet\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "search": {
+      "selected": 0,
+      "options": [
+        {
+          "text": "velvet?",
+          "status": "complete",
+          "fork": null,
+          "score": 0.9981530390268505,
+          "cost": 0.14210647479263366,
+          "alignment": -0.05010794636950632,
+          "gain": -0.05335160100409311,
+          "reused": false,
+          "relevance": 0.3618486253264239
+        }
+      ]
+    },
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 100,
+    "valid": true
+  }
+]

@@ -1,5 +1,9 @@
 # Knowledge: sources, import rules, tools
 
+We tested streaming RDF import and indexed fact lookup.<br>
+The [import report](rdf-import.md) documents the YAGO runs and the compact SQLite representation.<br>
+Keep knowledge in external stores and access it through tools when evaluating tool use.
+
 The machine-side view is in [Knowledge](../specs/DS/DS25-knowledge.md); what came from goal-to-tool, and why, in
 [Brought over from goal-to-tool](../specs/DS/DS27-from-goal-to-tool.md).
 

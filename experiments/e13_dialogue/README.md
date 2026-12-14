@@ -1,5 +1,9 @@
 # E13 · Conversation history and reply diversity
 
+We audited the public model’s training distribution and repeated answers across turns.<br>
+Ten responses account for 53.17% of all final-stage assistant turns.<br>
+Evaluate repeated turns in context and increase the variety of training replies.
+
 The public E12 model's specialized data include 25,201 assistant turns but only 25 distinct
 responses and 44 distinct target circuits. Of 17,316 conversations, 9,431 have one exchange
 and 7,885 have two. Ten frequent replies account for 53.17% of all assistant turns. This

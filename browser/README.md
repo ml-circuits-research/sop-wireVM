@@ -1,5 +1,9 @@
 # Browser inference
 
+We tested local inference with the quantized wireVSS model on a [300-message session](../experiments/e17_review/history.json).<br>
+All messages produced an answer. The median retained history was four preceding exchanges.<br>
+Use bounded history and rerun parity checks when changing the portable models.
+
 The small talk trial uses [the E12 checkpoint](../models/chat-social-17316.zip). The demo carries
 a separate, pickle-free portable ZIP. Both include the same quantized predictor and decodeNL.
 Keep raw checkpoints and optimizer state outside Git.

@@ -1,5 +1,9 @@
 # Experiments
 
+We tested wire prediction, circuit recovery and free dialogue.<br>
+The [E13 audit](e13_dialogue/README.md) found only 25 different assistant answers in the public model’s final training stage.<br>
+Compare new models on conversation turns and keep prediction diagnostics separate.
+
 For the DGX Spark dialogue runs see [DS34](../docs/specs/DS/DS34-chat.md), [commands](../spark/README.md)
 and [results](e9_text/). These include free generation, ranking, reference replay and VSA recovery.
 

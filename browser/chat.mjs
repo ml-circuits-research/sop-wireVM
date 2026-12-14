@@ -150,10 +150,13 @@ export async function createChat(zip,wasm,parseCircuit,{guard=true,search=null}=
     const end=history.length,prior=end-inputLength
     // Reuse the retained exchanges for every candidate and the empty-message control.
     encodeTo(prior)
-    transformer.step(controls.get('role:user'))
-    transformer.step(controls.get('end:turn'))
-    const neutral=transformer.step(controls.get('role:assistant'))
-    transformer.truncate(prior)
+    let neutral
+    if(search.needsControl){
+      transformer.step(controls.get('role:user'))
+      transformer.step(controls.get('end:turn'))
+      neutral=transformer.step(controls.get('role:assistant'))
+      transformer.truncate(prior)
+    }
     encodeTo(end)
     const actual=h
     const rewind=()=>{history.length=end;cached=end;transformer.truncate(end);h=actual}

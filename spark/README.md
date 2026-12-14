@@ -1,5 +1,9 @@
 # Chat experiments on the DGX Spark
 
+We measured data preparation and GPU training on the DGX Spark.<br>
+The [cache check](../experiments/e17_review/cache-parity.json) reproduced all tested VSA inputs and targets at batch sizes 20 and 48.<br>
+Prepare and verify the remaining modules before resuming the saved optimizer with larger batches.
+
 Start with the [review, results and next gates](../docs/specs/DS/DS34-chat.md). The end goal is planning
 and calling site tools. First demonstrate dialogue from predicted points, including follow-ups.
 

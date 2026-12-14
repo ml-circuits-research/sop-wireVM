@@ -1,13 +1,12 @@
 # E16 · Does more pretraining improve free chat?
 
-**In progress.** The [training report](train.json) lists the full plan and the completed waves
-at the time of the snapshot. Use [verified counts](volume.json) for actual exposure.
-The [source audits](audit.json) can run ahead of training. Only the completed total in
-volume.json counts towards the current comparison. Long-term transfer results are pending.
+We compared wireVSS checkpoints on the same continuation tasks.<br>
+The [training run](progress.json) reached 57,353,296 wires at checkpoint 22. Checkpoint 21 chose 432 of 512 matching continuations.<br>
+Compare free replies after the same two adaptation passes at checkpoints 10 and 39.
 
 ## Which model is being trained?
 
-At the [checkpoint-20 snapshot](progress.json), 80 of 153 source modules have contributed
+At the [checkpoint-22 snapshot](progress.json), 88 of 153 source modules have contributed
 to one continuous pass through the pretraining plan. Each checkpoint normally covers four
 modules. A checkpoint number is a progress counter. The optimizer, weights, step and
 random number states continue across boundaries. The JSON field `epoch` on the exported
@@ -16,7 +15,7 @@ first part of each episode key, zero for this entire run.
 
 | Pretraining source | Examples | Wires | Response wires |
 |---|---:|---:|---:|
-| SODA | 535,728 | 48,939,597 | 23,100,018 |
+| SODA | 594,054 | 54,186,960 | 25,578,219 |
 | Everyday | 1,997 | 168,405 | 111,820 |
 | TinyStories | 1,796 | 206,489 | 206,489 |
 | SmolTalk initial sample | 1,774 | 757,105 | 593,363 |
@@ -24,11 +23,11 @@ first part of each episode key, zero for this entire run.
 | Advice | 15,773 | 1,164,470 | 847,874 |
 | Constraints | 8,355 | 635,721 | 407,302 |
 | Rephrasing | 1,316 | 42,015 | 17,010 |
-| **Total** | **570,887** | **52,105,933** | **25,405,728** |
+| **Total** | **629,213** | **57,353,296** | **27,883,929** |
 
 These are logical wire occurrences across both roles, before overlapping windows or
 control markers. The response column receives the successor loss. A story is a single
-continuation. The source texts total 71,065,958 whitespace-delimited words. Training
+continuation. The source texts total 78,189,151 whitespace-delimited words. Training
 uses spaCy-direct SOP readings. The predictor receives VSA points and uses no external
 semantic encoder. Held-out splits and incomplete dialogues are excluded. Some prompts
 can occur in different dialogues. No global deduplication across all sources is assumed.
@@ -73,7 +72,7 @@ Three other counts are easy to confuse with the ongoing run.
    The [batch manifest](batches.json) counts the main wires and extra context positions
    separately. [Endpoint evaluation](endpoints.sh) generates full conversations with the
    same reader inputs and decoder. The [new panel](cases.csv) was fixed before this run.
-4. [Browser search](../../browser/search.mjs) is optional. The default continues to use greedy
+4. [Archived heuristic search](heuristic.mjs) is optional. The default continues to use greedy
    wireVSS. See [the runtime](../../browser/chat.mjs) for cache truncation and branch isolation.
    The search keeps the original path and tries up to three alternatives, each changing one
    early legal choice before continuing greedily. A copy in the original path suppresses

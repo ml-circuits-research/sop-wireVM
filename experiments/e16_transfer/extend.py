@@ -43,7 +43,7 @@ def snapshot(dest,idx):
     write(report/'package.json',doc)
     print('saved',tag,doc['bundle_sha256'],flush=True)
 
-def main(models):
+def main(models,options=()):
     dest=models/'e16/current'
     plan=configure(models,dest)
     if not (root/'wave-10/package.json').exists():
@@ -60,7 +60,7 @@ def main(models):
         write(root/'train.json',prev['report'])
         del prev
     cmd=[sys.executable,'-m','wirevm.stream','--resume','--models',str(dest),'--report',str(root/'train.json'),
-         '--wait','3600','--data',','.join(plan)]
+         '--wait','3600','--data',','.join(plan),*options]
     with subprocess.Popen(cmd,stdout=subprocess.PIPE,text=True) as proc:
         for line in proc.stdout:
             print(line,end='',flush=True)
@@ -72,4 +72,4 @@ def main(models):
     assert set(s for e in doc['episodes'] for s in e['sources'])==set(plan)
     print('completed',len(doc['episodes']),flush=True)
 if __name__=='__main__':
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]),sys.argv[2:])

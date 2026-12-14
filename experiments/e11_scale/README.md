@@ -1,5 +1,9 @@
 # E11 · Training volume and conversation
 
+We varied the number of training wires with a fixed final dialogue exercise.<br>
+Useful replies on 20 prompts went from 7 to 8 to 6 across the last three matched checkpoints.<br>
+Track small-talk plausibility and practical usefulness separately.
+
 The target is a useful reply that follows the user's instructions. A conversational reply can
 be valid even when none of its wires match the recorded continuation. We examine free answers
 first. We keep a separate test with known history to locate prediction errors.

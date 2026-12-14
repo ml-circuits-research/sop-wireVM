@@ -1,5 +1,9 @@
 # E12 · Small talk on a static site
 
+We adapted wireVSS for short English social exchanges and packaged it for local inference.<br>
+The 17,316 training conversations used just 25 distinct assistant responses, as [E13](../e13_dialogue/README.md) later confirmed.<br>
+Keep this release as the public baseline while testing longer conversations.
+
 This is an English fluency trial. The criterion is a natural, plausible next turn that fits the
 speaker's mood and meaning. A sympathetic response or a follow-up question can succeed without
 solving a practical problem. A mismatch of emotion, invention of a name or unrelated subject fails.

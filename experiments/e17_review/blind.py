@@ -4,7 +4,14 @@ from hashlib import sha256
 from collections import defaultdict
 import csv,json,random,secrets,sys
 from panels import inputs,panels,root
-from bpe_data import base,prev,write
+import os
+base=Path(os.getenv('WIREVM_DATA','../external-data/wirevm'))/'e17'
+prev=root.parent/'e16_transfer'
+def write(path,data):
+    tmp=path.with_suffix('.partial')
+    tmp.write_text(json.dumps(data,indent=2)+'\n')
+    tmp.replace(path)
+
 private=base/'blind'
 
 def responses(wave,variant,panel):

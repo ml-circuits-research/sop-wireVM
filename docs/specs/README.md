@@ -1,5 +1,9 @@
 # sop-wireVM: specifications
 
+We checked how learned decisions, SOP syntax and tool execution fit together.<br>
+The [chat experiments](DS/DS34-chat.md) separate circuit recovery from conversation quality.<br>
+Use the requirements and design records to interpret each experiment and its limits.
+
 What sop-wireVM is meant to be, what it must do and how well, the design chosen, what was measured, and what to
 run next. The documents follow the GAMP model: requirements, then specifications, then design, each traced to
 the one before.

@@ -33,7 +33,8 @@ def batches(examples, rng, batch):
 
 
 class Stream(IterableDataset):
-    def __init__(self,names,schema,vocab,batch,seed,wait):
+    def __init__(self,names,schema,vocab,batch,seed,wait,cache=None):
+        self.cache=cache
         self.names,self.schema,self.vocab = names,schema,vocab
         self.batch,self.seed,self.wait = batch,seed,wait
 
@@ -42,6 +43,16 @@ class Stream(IterableDataset):
         worker,count=(info.id,info.num_workers) if info else (0,1)
         for n in range(worker,len(self.names),count):
             name=self.names[n]
+            if self.cache:
+                from . import point_cache
+                path,stats=point_cache.load(self.cache,name,self.schema,self.vocab)
+                rng=random.Random(self.seed+n)
+                with path.open('rb') as f:
+                    for group in point_cache.unpack(f):
+                        for batch in batches(group,rng,self.batch):
+                            yield name,None,batch
+                yield name,stats,None
+                continue
             deadline=time.monotonic()+self.wait
             while not (corpus.folder(name)/'manifest.csv').exists():
                 if time.monotonic()>deadline:
@@ -94,12 +105,17 @@ def train(args):
     statefile=folder/'training.pt'
     if args.resume:
         state=torch.load(statefile,weights_only=True,map_location='cpu')
-        if any(state['report'][k]!=report[k] for k in report if k not in ('latest','episodes')) or state['schema']!=schema or state['vocab']!=vocab:
+        ignored={'latest','episodes'}
+        if args.allow_batch_change:ignored.add('batch')
+        if any(state['report'][k]!=report[k] for k in report if k not in ignored) or state['schema']!=schema or state['vocab']!=vocab:
             raise ValueError('incompatible resume')
         net.load_state_dict(state['net'])
         opt.load_state_dict(state['opt'])
         step=state['step']
         report=state['report']
+        if args.batch!=report['batch']:
+            for prior in report['episodes']:prior.setdefault('batch',report['batch'])
+            report['batch']=args.batch
         completed=set(state['completed'])
         totals.update(state['totals'])
         torch.set_rng_state(state['torch_rng'])
@@ -130,7 +146,7 @@ def train(args):
             wave=names[begin:begin+args.workers]
             key=f'{epoch}/{begin}'
             if key in completed:continue
-            dataset=Stream(wave,schema,vocab,args.batch,args.seed+epoch*len(names)+begin,args.wait)
+            dataset=Stream(wave,schema,vocab,args.batch,args.seed+epoch*len(names)+begin,args.wait,args.point_cache)
             loader=DataLoader(dataset,batch_size=None,num_workers=len(wave),multiprocessing_context='spawn',prefetch_factor=3)
             counts=Counter()
             samples={}
@@ -163,6 +179,8 @@ def train(args):
             completed.add(key)
             report['episodes'].append(dict(key=key,sources=samples,seconds=round(time.monotonic()-t,2),
                 loss=round(loss_sum/counts['steps'],5),**counts))
+            if args.point_cache:
+                report['episodes'][-1].update(batch=args.batch,point_cache=True)
             save()
             print('checkpoint',key,report['latest'],flush=True)
 
@@ -182,4 +200,6 @@ if __name__=='__main__':
     ap.add_argument('--layers',type=int,default=6)
     ap.add_argument('--wait',type=int,default=1200)
     ap.add_argument('--resume',action='store_true')
+    ap.add_argument('--allow-batch-change',action='store_true')
+    ap.add_argument('--point-cache',type=Path)
     train(ap.parse_args())
