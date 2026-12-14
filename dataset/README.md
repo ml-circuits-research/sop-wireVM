@@ -1,0 +1,35 @@
+# Syntax datasets
+
+Each directory is independent. Select a comma-separated list with `--data`. Remove a domain from that list
+to exclude it. The suffix `pilot` identifies the rVSS sample. The suffix `spacy-v1` identifies the larger
+spacy-direct sample (spaCy 3.8.16, en_core_web_lg 3.8.0). They overlap. **Never mix the two versions as
+separate examples.** Their manifests identify the reader, input counts, exclusions and SHA-256 of the
+concatenated parts in filename order.
+
+One UTF-8 CSV record per sentence, 999 records plus the header at most. Columns are the item digest,
+train/test split, zero-based turn, role, zero-based sentence, normalized text and SOP. Items can span files.
+Wire declarations share a line. `wirevm.corpus.multiline` restores wire breaks outside quoted strings before
+soplang-nlu validation. Empty SOP records preserve failed readings for audit. An incomplete item is excluded
+from sequence training. The decoder can learn from its valid sentences. Splits are fixed by whole item, so
+common short sentences can recur. The decoder test excludes training sentences and repeats.
+
+`review-soda/pending.csv` is outside the training sets. It holds the alternate readings that differ by
+soplang-nlu's core comparison. Group numbers point to the first equivalent reader column, starting at zero.
+A value of -1 indicates an invalid reading. Hide the reader names and randomize the alternatives before judging.
+Keep the original snapshot and record adjudicated changes as a new version.
+
+## Provenance
+
+The raw sources, intermediate files, temporary reader caches and training checkpoints stay under
+`../external-data/wirevm`. The source revisions and file names are pinned in [fetch-chat.sh](../spark/fetch-chat.sh).
+The CSV adaptations normalize spaces, segment text, add roles and split identifiers and annotate with soplang-nlu.
+
+* [SODA](https://huggingface.co/datasets/allenai/soda), Kim et al., Allen Institute for AI,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). English social dialogues.
+* [smol-smoltalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk), Hugging Face TB,
+  [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). User and assistant turns.
+* [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories), Ronen Eldan and Yuanzhi Li,
+  [CDLA Sharing 1.0](https://cdla.dev/sharing-1-0/). Short stories.
+
+These labels describe the source datasets. Preserve the applicable source terms and attribution with derivatives.
+The older `datasets/` and `readings/` fixtures are retained for reproducing earlier experiments.
