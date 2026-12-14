@@ -8,7 +8,7 @@ import {searchVSS} from './heuristic.mjs'
 import {searchVSS as trainedSearch} from '../../browser/search.mjs'
 import {loadSelector} from '../../browser/selector.mjs'
 const root=resolve(import.meta.dirname,'../..')
-const [archive,reader,panel,mode,dest]=process.argv.slice(2)
+const [archive,reader,panel,mode,dest,selectorPath]=process.argv.slice(2)
 globalThis.fetch=async u=>{if(u.protocol!=="file:")throw Error("local only");return new Response(await readFile(u))}
 const nlu=await import(resolve(root,'../nlu-demo/docs/build/nlu/soplang-nlu.mjs'))
 const bytes=async path=>Uint8Array.from(await readFile(path)).buffer
@@ -23,7 +23,7 @@ if(adjacent){
 }
 const search=mode==='greedy'?null:mode==='selector'?trainedSearch({
   width:4,diagnostics:true,validate:nlu.validateSyntax,
-  selector:await loadSelector(await bytes(resolve(process.env.WIREVM_DATA??'../external-data/wirevm','e17/rank/selector.bin.gz')))
+  selector:await loadSelector(await bytes(selectorPath??resolve(process.env.WIREVM_DATA??'../external-data/wirevm','e17/rank/selector.bin.gz')))
 }):searchVSS({width:mode==='single'?1:4,diagnostics:true,validate:nlu.validateSyntax,graph,lexical:graph?1:0,relevance,learnedOnly:mode==='learned',weight:mode==='shadow'?0:4})
 const bot=await createChat(await bytes(archive),await bytes(root+'/browser/kernels.wasm'),nlu.parseCircuit,{guard:true,search})
 const rows=[]

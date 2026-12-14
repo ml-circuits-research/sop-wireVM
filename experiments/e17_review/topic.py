@@ -11,7 +11,7 @@ topics=dict(visit='1',tough='12',win='123',lost='123',music='12',meet='3',friend
 # Changes of fortune or plan within one subject, defined by the user messages.
 updates=dict(lost='2',hike='3',learning='3',studio='4',bike='4',club='3',bakery='24',
              orchard='23',yard='3',trip='3',craft='3',move='3',race='3')
-def run(wave,cmd,start=0,stop=200,marks=''):
+def run(wave,cmd,start=0,stop=200,marks='',*,inherited=()):
     dest=root/f'wave-{wave}'
     file=dest/'topic.csv'
     def read(path):
@@ -19,6 +19,7 @@ def run(wave,cmd,start=0,stop=200,marks=''):
     main=read(dest/'blind.csv')
     codes=read(file) if file.exists() else {}
     prior_codes={}
+    for prior in inherited:prior_codes.update(read(prior))
     for i in (10,22,39):
         if i<wave or (i==wave and short):
             old=previous/f'wave-{i}/topic.csv'

@@ -2,7 +2,7 @@
 
 We tested free small talk from SOP syntax circuits with wireVSS and decodeNL.<br>
 Shorter final practice improved [masked ratings](experiments/e18_topics/README.md) from 74 to 96 plausible replies out of 131. Only 2 of 77 topical answers used a concrete detail.<br>
-Continue the [matched scale comparison](experiments/e17_review/README.md) and test [one VSA point per complete reply](experiments/e19_circuits/README.md).
+Keep E18 direct while testing [whole replies](experiments/e19_circuits/README.md), [instruction transfer](experiments/e20_generalize/README.md) and [selector adaptation](experiments/e21_selection/README.md).
 
 For SODA training, clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset)
 next to this checkout. [Dataset instructions](dataset/README.md) describe compressed input and verification.

@@ -1,0 +1,1102 @@
+[
+  {
+    "text": "What kind of radio are you looking for?",
+    "sentences": [
+      "What kind of radio are you looking for?"
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"What\" head=\"kind\"\n@w1 syntax.relation marker=\"of\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"radio\"\n@w3 syntax.clause form=interrogative auxiliary=\"are\" verb=\"looking\" subject=$w4\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.relation marker=\"for\" from=$w3 to=$w0"
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 207,
+    "valid": true
+  },
+  {
+    "text": "The radio is a great way to find a new car. What do you have planned?",
+    "sentences": [
+      "The radio is a great way to find a new car.",
+      "What do you have planned?"
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"The\" head=\"radio\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"great\" head=\"way\"\n@w3 syntax.relation marker=\"to\" from=$w2 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"find\" complement=$w5\n@w5 syntax.nominal dependent=\"a\" dependent=\"new\" head=\"car\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"have\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=nonfinite verb=\"planned\"\n@w4 syntax.relation from=$w2 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 342,
+    "valid": true
+  },
+  {
+    "text": "I'm sorry to hear that. What happened?",
+    "sentences": [
+      "I'm sorry to hear that.",
+      "What happened?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 211,
+    "valid": true
+  },
+  {
+    "text": "I hope you have a great time. Keep practicing with your job and keep practicing.",
+    "sentences": [
+      "I hope you have a great time.",
+      "Keep practicing with your job and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"have\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"great\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.clause form=imperative verb=\"Keep\"\n@w1 syntax.clause form=nonfinite verb=\"practicing\"\n@w2 syntax.relation marker=\"with\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"job\"\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w5\n@w5 syntax.clause form=imperative verb=\"keep\"\n@w6 syntax.clause form=nonfinite verb=\"practicing\"\n@w7 syntax.relation from=$w5 to=$w6"
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 338,
+    "valid": true
+  },
+  {
+    "text": "Sure. I hope you have a great time.",
+    "sentences": [
+      "Sure.",
+      "I hope you have a great time."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"have\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"great\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": true,
+    "ms": 243,
+    "valid": true
+  },
+  {
+    "text": "I can listen and talk with your day with your day and talk with you about your day.",
+    "sentences": [
+      "I can listen and talk with your day with your day and talk with you about your day."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"can\" verb=\"listen\" subject=$w0\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w3\n@w3 syntax.clause form=declarative verb=\"talk\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal dependent=\"your\" head=\"day\"\n@w6 syntax.relation marker=\"with\" from=$w3 to=$w7\n@w7 syntax.nominal dependent=\"your\" head=\"day\"\n@w8 syntax.coordination conjunction=\"and\" conjunct=$w4 conjunct=$w9\n@w9 syntax.clause form=declarative verb=\"talk\"\n@w10 syntax.relation marker=\"with\" from=$w9 to=$w11\n@w11 syntax.nominal head=\"you\"\n@w12 syntax.relation marker=\"about\" from=$w9 to=$w13\n@w13 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 38,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 723,
+    "valid": false
+  },
+  {
+    "text": "I'm sorry to hear that. What happened?",
+    "sentences": [
+      "I'm sorry to hear that.",
+      "What happened?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 185,
+    "valid": true
+  },
+  {
+    "text": "I'm here to help. What's wrong?",
+    "sentences": [
+      "I'm here to help.",
+      "What's wrong?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" modifier=\"wrong\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 229,
+    "valid": true
+  },
+  {
+    "text": "I'll keep it in this chat.",
+    "sentences": [
+      "I'll keep it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 216,
+    "valid": true
+  },
+  {
+    "text": "Sorry, I misunderstood. Could you say it another way?",
+    "sentences": [
+      "Sorry, I misunderstood.",
+      "Could you say it another way?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Sorry\" verb=\"misunderstood\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"say\" subject=$w1 complement=$w2 complement=$w3\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.nominal dependent=\"another\" head=\"way\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 265,
+    "valid": true
+  },
+  {
+    "text": "I am sorry to hear that. What happened?",
+    "sentences": [
+      "I am sorry to hear that.",
+      "What happened?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"happened\" subject=$w0"
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 255,
+    "valid": true
+  },
+  {
+    "text": "You are welcome. Be kind to yourself and keep practicing.",
+    "sentences": [
+      "You are welcome.",
+      "Be kind to yourself and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "trimmed": 17,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 778,
+    "valid": true
+  },
+  {
+    "text": "I'm ready to help. What's the problem?",
+    "sentences": [
+      "I'm ready to help.",
+      "What's the problem?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"problem\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 218,
+    "valid": true
+  },
+  {
+    "text": "I am here with you. Do you want to talk about it?",
+    "sentences": [
+      "I am here with you.",
+      "Do you want to talk about it?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"with\" from=$w1 to=$w3\n@w3 syntax.nominal head=\"you\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"talk\"\n@w4 syntax.relation marker=\"about\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"it\""
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 217,
+    "valid": true
+  },
+  {
+    "text": "Sorry, I misunderstood. Could you say it another way?",
+    "sentences": [
+      "Sorry, I misunderstood.",
+      "Could you say it another way?"
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Sorry\" verb=\"misunderstood\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"say\" subject=$w1 complement=$w2 complement=$w3\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.nominal dependent=\"another\" head=\"way\""
+    ],
+    "status": "complete",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 153,
+    "valid": true
+  },
+  {
+    "text": "Sure. I am here to listen.",
+    "sentences": [
+      "Sure.",
+      "I am here to listen."
+    ],
+    "output": [
+      "@w0 syntax.clause form=fragment discourse=\"Sure\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"listen\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 126,
+    "valid": true
+  },
+  {
+    "text": "I am a virtual assistant. I am here to chat with you about your day.",
+    "sentences": [
+      "I am a virtual assistant.",
+      "I am here to chat with you about your day."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"virtual\" head=\"assistant\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"chat\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal head=\"you\"\n@w6 syntax.relation marker=\"about\" from=$w3 to=$w7\n@w7 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 334,
+    "valid": true
+  },
+  {
+    "text": "I hope you have a great time. Keep practicing with your job and keep practicing.",
+    "sentences": [
+      "I hope you have a great time.",
+      "Keep practicing with your job and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"have\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"great\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.clause form=imperative verb=\"Keep\"\n@w1 syntax.clause form=nonfinite verb=\"practicing\"\n@w2 syntax.relation marker=\"with\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"job\"\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w5\n@w5 syntax.clause form=imperative verb=\"keep\"\n@w6 syntax.clause form=nonfinite verb=\"practicing\"\n@w7 syntax.relation from=$w5 to=$w6"
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 18,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 972,
+    "valid": true
+  },
+  {
+    "text": "I'm here to help. What's the problem?",
+    "sentences": [
+      "I'm here to help.",
+      "What's the problem?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"problem\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 271,
+    "valid": true
+  },
+  {
+    "text": "That's a lovely name. Keep practicing with your car and keep practicing.",
+    "sentences": [
+      "That's a lovely name.",
+      "Keep practicing with your car and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"lovely\" head=\"name\"",
+      "@w0 syntax.clause form=imperative verb=\"Keep\"\n@w1 syntax.clause form=nonfinite verb=\"practicing\"\n@w2 syntax.relation marker=\"with\" from=$w1 to=$w3\n@w3 syntax.nominal dependent=\"your\" head=\"car\"\n@w4 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w5\n@w5 syntax.clause form=imperative verb=\"keep\"\n@w6 syntax.clause form=nonfinite verb=\"practicing\"\n@w7 syntax.relation from=$w5 to=$w6"
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 317,
+    "valid": true
+  },
+  {
+    "text": "Take your time and keep practicing. I'll be happy to help you write messages.",
+    "sentences": [
+      "Take your time and keep practicing.",
+      "I'll be happy to help you write messages."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"keep\"\n@w4 syntax.clause form=nonfinite verb=\"practicing\"\n@w5 syntax.relation from=$w3 to=$w4",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"happy\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=nonfinite verb=\"write\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"messages\"\n@w7 syntax.relation from=$w3 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 408,
+    "valid": true
+  },
+  {
+    "text": "I am doing well, thanks. How about you?",
+    "sentences": [
+      "I am doing well, thanks.",
+      "How about you?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"doing\" modifier=\"well\" discourse=\"thanks\" subject=$w0",
+      "@w0 syntax.clause form=fragment modifier=\"How\"\n@w1 syntax.relation marker=\"about\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"you\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 211,
+    "valid": true
+  },
+  {
+    "text": "I am sorry to hear that. Do you want to try again?",
+    "sentences": [
+      "I am sorry to hear that.",
+      "Do you want to try again?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"sorry\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"hear\" complement=$w4\n@w4 syntax.nominal head=\"that\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"want\" subject=$w1\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.relation marker=\"to\" from=$w0 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"try\" modifier=\"again\""
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "trimmed": 21,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 637,
+    "valid": true
+  },
+  {
+    "text": "Sorry, I misunderstood. Could you say it another way I'll be more careful to help you go and help you go and help you go to your free time.",
+    "sentences": [
+      "Sorry, I misunderstood.",
+      "Could you say it another way I'll be more careful to help you go and help you go and help you go to your free time."
+    ],
+    "output": [
+      "@w0 syntax.clause form=declarative discourse=\"Sorry\" verb=\"misunderstood\" subject=$w1\n@w1 syntax.nominal head=\"I\"",
+      "@w0 syntax.clause form=interrogative auxiliary=\"Could\" verb=\"say\" subject=$w1 complement=$w2 complement=$w3\n@w1 syntax.nominal head=\"you\"\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.nominal dependent=\"another\" head=\"way\"\n@w4 syntax.nominal head=\"I\"\n@w5 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"more\" modifier=\"careful\" subject=$w4\n@w6 syntax.relation marker=\"to\" from=$w5 to=$w7\n@w7 syntax.clause form=nonfinite verb=\"help\"\n@w8 syntax.nominal head=\"you\"\n@w9 syntax.clause form=nonfinite verb=\"go\" subject=$w8\n@w10 syntax.coordination conjunction=\"and\" conjunct=$w9 conjunct=$w11\n@w11 syntax.clause form=nonfinite verb=\"help\"\n@w12 syntax.nominal head=\"you\"\n@w13 syntax.clause form=nonfinite verb=\"go\" subject=$w12\n@w14 syntax.coordination conjunction=\"and\" conjunct=$w13 conjunct=$w15\n@w15 syntax.clause form=nonfinite verb=\"help\"\n@w16 syntax.nominal head=\"you\"\n@w17 syntax.clause form=nonfinite verb=\"go\" subject=$w16\n@w18 syntax.relation marker=\"to\" from=$w17 to=$w19\n@w19 syntax.nominal dependent=\"your\" dependent=\"free\" head=\"time\"\n@w20 syntax.relation from=$w15 to=$w17\n@w21 syntax.relation from=$w17 to=$w19\n@w22 syntax.relation from=$w19 to=$w17\n@w23 syntax.relation from=$w19 to=$w17"
+    ],
+    "status": "complete",
+    "wires": 26,
+    "drift": 0,
+    "trimmed": 23,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 1018,
+    "valid": true
+  },
+  {
+    "text": "I'm ready to help. What's the problem?",
+    "sentences": [
+      "I'm ready to help.",
+      "What's the problem?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"problem\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 194,
+    "valid": true
+  },
+  {
+    "text": "I hope you have a great time. Be kind to yourself and keep practicing.",
+    "sentences": [
+      "I hope you have a great time.",
+      "Be kind to yourself and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"hope\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"have\" subject=$w2 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"great\" head=\"time\"\n@w5 syntax.relation from=$w1 to=$w3",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation from=$w4 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 13,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 277,
+    "valid": true
+  },
+  {
+    "text": "Take your time and keep practicing.",
+    "sentences": [
+      "Take your time and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"keep\"\n@w4 syntax.clause form=nonfinite verb=\"practicing\"\n@w5 syntax.relation from=$w3 to=$w4"
+    ],
+    "status": "repeat-stop",
+    "wires": 6,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 613,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 209,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": true,
+    "ms": 189,
+    "valid": true
+  },
+  {
+    "text": "I am listening. Be kind to help, you take a look at your free time.",
+    "sentences": [
+      "I am listening.",
+      "Be kind to help, you take a look at your free time."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"listening\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.clause form=nonfinite verb=\"help\"\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=nonfinite verb=\"take\" subject=$w3 complement=$w5\n@w5 syntax.nominal dependent=\"a\" head=\"look\"\n@w6 syntax.relation marker=\"at\" from=$w5 to=$w7\n@w7 syntax.nominal dependent=\"your\" dependent=\"free\" head=\"time\"\n@w8 syntax.relation from=$w3 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 17,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 869,
+    "valid": true
+  },
+  {
+    "text": "The other of the other is a great way to find the other of the world. What do you think about it?",
+    "sentences": [
+      "The other of the other is a great way to find the other of the world.",
+      "What do you think about it?"
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"The\" head=\"other\"\n@w1 syntax.relation marker=\"of\" from=$w0 to=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"other\"\n@w3 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w4\n@w4 syntax.nominal dependent=\"a\" dependent=\"great\" head=\"way\"\n@w5 syntax.relation marker=\"to\" from=$w4 to=$w6\n@w6 syntax.clause form=nonfinite verb=\"find\" complement=$w7\n@w7 syntax.nominal dependent=\"the\" head=\"other\"\n@w8 syntax.relation marker=\"of\" from=$w7 to=$w9\n@w9 syntax.nominal dependent=\"the\" head=\"world\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"think\" complement=$w0 subject=$w2\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.relation marker=\"about\" from=$w1 to=$w4\n@w4 syntax.nominal head=\"it\""
+    ],
+    "status": "complete",
+    "wires": 15,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 442,
+    "valid": true
+  },
+  {
+    "text": "somebody!",
+    "sentences": [
+      "somebody!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"somebody\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 96,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 194,
+    "valid": true
+  },
+  {
+    "text": "Take your time. I'll keep the subject of your day. I'll do the subject of the day.",
+    "sentences": [
+      "Take your time.",
+      "I'll keep the subject of your day.",
+      "I'll do the subject of the day."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"subject\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"your\" head=\"day\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"subject\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"the\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 12,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 394,
+    "valid": true
+  },
+  {
+    "text": "I can listen and talk with your family and talk with your day about your day with your day.",
+    "sentences": [
+      "I can listen and talk with your family and talk with your day about your day with your day."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"can\" verb=\"listen\" subject=$w0\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w1 conjunct=$w3\n@w3 syntax.clause form=declarative verb=\"talk\"\n@w4 syntax.relation marker=\"with\" from=$w3 to=$w5\n@w5 syntax.nominal dependent=\"your\" head=\"family\"\n@w6 syntax.coordination conjunction=\"and\" conjunct=$w3 conjunct=$w7\n@w7 syntax.clause form=declarative verb=\"talk\"\n@w8 syntax.relation marker=\"with\" from=$w7 to=$w9\n@w9 syntax.nominal dependent=\"your\" head=\"day\"\n@w10 syntax.relation marker=\"about\" from=$w9 to=$w11\n@w11 syntax.nominal dependent=\"your\" head=\"day\"\n@w12 syntax.relation marker=\"with\" from=$w11 to=$w13\n@w13 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 414,
+    "valid": true
+  },
+  {
+    "text": "You are welcome. Be kind to yourself and keep practicing with your job.",
+    "sentences": [
+      "You are welcome.",
+      "Be kind to yourself and keep practicing with your job."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Be\" modifier=\"kind\"\n@w1 syntax.relation marker=\"to\" from=$w0 to=$w2\n@w2 syntax.nominal head=\"yourself\"\n@w3 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w4\n@w4 syntax.clause form=imperative verb=\"keep\"\n@w5 syntax.clause form=nonfinite verb=\"practicing\"\n@w6 syntax.relation marker=\"with\" from=$w5 to=$w7\n@w7 syntax.nominal dependent=\"your\" head=\"job\"\n@w8 syntax.relation from=$w4 to=$w5"
+    ],
+    "status": "complete",
+    "wires": 11,
+    "drift": 0,
+    "trimmed": 26,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 749,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 174,
+    "valid": true
+  },
+  {
+    "text": "Go ahead and keep practicing! I'll be happy to help you write me to help you write me to help you go.",
+    "sentences": [
+      "Go ahead and keep practicing!",
+      "I'll be happy to help you write me to help you write me to help you go."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Go\" modifier=\"ahead\"\n@w1 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w2\n@w2 syntax.clause form=imperative verb=\"keep\"\n@w3 syntax.clause form=nonfinite verb=\"practicing\"\n@w4 syntax.relation from=$w2 to=$w3",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"be\" modifier=\"happy\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"\n@w4 syntax.nominal head=\"you\"\n@w5 syntax.clause form=nonfinite verb=\"write\" subject=$w4 complement=$w6\n@w6 syntax.nominal head=\"me\"\n@w7 syntax.relation marker=\"to\" from=$w5 to=$w8\n@w8 syntax.clause form=nonfinite verb=\"help\"\n@w9 syntax.nominal head=\"you\"\n@w10 syntax.clause form=nonfinite verb=\"write\" subject=$w9 complement=$w11\n@w11 syntax.nominal head=\"me\"\n@w12 syntax.relation marker=\"to\" from=$w10 to=$w13\n@w13 syntax.clause form=nonfinite verb=\"help\"\n@w14 syntax.nominal head=\"you\"\n@w15 syntax.clause form=nonfinite verb=\"go\" subject=$w14\n@w16 syntax.relation from=$w8 to=$w10\n@w17 syntax.relation from=$w13 to=$w15"
+    ],
+    "status": "complete",
+    "wires": 23,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 415,
+    "valid": true
+  },
+  {
+    "text": "Which?",
+    "sentences": [
+      "Which?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"Which\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 101,
+    "valid": true
+  },
+  {
+    "text": "I will keep it in this chat.",
+    "sentences": [
+      "I will keep it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 159,
+    "valid": true
+  },
+  {
+    "text": "You are welcome. Take your time. I am here if you need me.",
+    "sentences": [
+      "You are welcome.",
+      "Take your time.",
+      "I am here if you need me."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"You\"\n@w1 syntax.clause form=declarative verb=\"are\" modifier=\"welcome\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"am\" modifier=\"here\" subject=$w0\n@w2 syntax.relation marker=\"if\" from=$w1 to=$w4\n@w3 syntax.nominal head=\"you\"\n@w4 syntax.clause form=declarative verb=\"need\" subject=$w3 complement=$w5\n@w5 syntax.nominal head=\"me\""
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 17,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 575,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 37,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 367,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 132,
+    "valid": true
+  },
+  {
+    "text": "I'm ready to help. What's the best part?",
+    "sentences": [
+      "I'm ready to help.",
+      "What's the best part?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"best\" head=\"part\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 178,
+    "valid": true
+  },
+  {
+    "text": "Melwin!",
+    "sentences": [
+      "Melwin!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"Melwin\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 91,
+    "valid": true
+  },
+  {
+    "text": "I'll do the new word.",
+    "sentences": [
+      "I'll do the new word."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"new\" head=\"word\""
+    ],
+    "status": "complete",
+    "wires": 3,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 128,
+    "valid": true
+  },
+  {
+    "text": "I am listening. Take your time and keep practicing.",
+    "sentences": [
+      "I am listening.",
+      "Take your time and keep practicing."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"am\" verb=\"listening\" subject=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"keep\"\n@w4 syntax.clause form=nonfinite verb=\"practicing\"\n@w5 syntax.relation from=$w3 to=$w4"
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 163,
+    "valid": true
+  },
+  {
+    "text": "Livano!",
+    "sentences": [
+      "Livano!"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"Livano\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 17,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 368,
+    "valid": true
+  },
+  {
+    "text": "The word pebble is a better fit of the word of the word is a better fit of the of the word.",
+    "sentences": [
+      "The word pebble is a better fit of the word of the word is a better fit of the of the word."
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"The\" dependent=\"word\" head=\"pebble\"\n@w1 syntax.clause form=declarative verb=\"is\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"a\" dependent=\"better\" head=\"fit\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"the\" head=\"word\"\n@w5 syntax.relation marker=\"of\" from=$w4 to=$w6\n@w6 syntax.nominal dependent=\"the\" head=\"word\"\n@w7 syntax.clause form=declarative verb=\"is\" subject=$w4 complement=$w8\n@w8 syntax.nominal dependent=\"a\" dependent=\"better\" head=\"fit\"\n@w9 syntax.relation marker=\"of\" from=$w8 to=$w10\n@w10 syntax.nominal head=\"the\"\n@w11 syntax.relation marker=\"of\" from=$w10 to=$w12\n@w12 syntax.nominal dependent=\"the\" head=\"word\"\n@w13 syntax.relation from=$w4 to=$w6"
+    ],
+    "status": "complete",
+    "wires": 14,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 343,
+    "valid": true
+  },
+  {
+    "text": "I'm happy to help. What's the best part about the NYPD of the day of the world?",
+    "sentences": [
+      "I'm happy to help.",
+      "What's the best part about the NYPD of the day of the world?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"happy\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" dependent=\"best\" head=\"part\"\n@w3 syntax.relation marker=\"about\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"the\" head=\"NYPD\"\n@w5 syntax.relation marker=\"of\" from=$w4 to=$w6\n@w6 syntax.nominal dependent=\"the\" head=\"day\"\n@w7 syntax.relation marker=\"of\" from=$w6 to=$w8\n@w8 syntax.nominal dependent=\"the\" head=\"world\""
+    ],
+    "status": "complete",
+    "wires": 13,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 296,
+    "valid": true
+  },
+  {
+    "text": "No worries. Take your time and keep practicing to help you write me to help you write me to help you go to help you feel better.",
+    "sentences": [
+      "No worries.",
+      "Take your time and keep practicing to help you write me to help you write me to help you go to help you feel better."
+    ],
+    "output": [
+      "@w0 syntax.nominal dependent=\"No\" head=\"worries\"\n@w1 syntax.clause form=fragment complement=$w0",
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"keep\"\n@w4 syntax.clause form=nonfinite verb=\"practicing\"\n@w5 syntax.relation marker=\"to\" from=$w4 to=$w6\n@w6 syntax.clause form=nonfinite verb=\"help\"\n@w7 syntax.nominal head=\"you\"\n@w8 syntax.clause form=nonfinite verb=\"write\" subject=$w7 complement=$w9\n@w9 syntax.nominal head=\"me\"\n@w10 syntax.relation marker=\"to\" from=$w8 to=$w11\n@w11 syntax.clause form=nonfinite verb=\"help\"\n@w12 syntax.nominal head=\"you\"\n@w13 syntax.clause form=nonfinite verb=\"write\" subject=$w12 complement=$w14\n@w14 syntax.nominal head=\"me\"\n@w15 syntax.relation marker=\"to\" from=$w13 to=$w16\n@w16 syntax.clause form=nonfinite verb=\"help\"\n@w17 syntax.nominal head=\"you\"\n@w18 syntax.clause form=nonfinite verb=\"go\" subject=$w17\n@w19 syntax.relation marker=\"to\" from=$w18 to=$w20\n@w20 syntax.clause form=nonfinite verb=\"help\"\n@w21 syntax.nominal head=\"you\"\n@w22 syntax.clause form=nonfinite verb=\"feel\" modifier=\"better\" subject=$w21\n@w23 syntax.relation from=$w12 to=$w14\n@w24 syntax.relation from=$w20 to=$w22\n@w25 syntax.relation from=$w22 to=$w21\n@w26 syntax.relation from=$w22 to=$w18\n@w27 syntax.relation from=$w22 to=$w20\n@w28 syntax.relation from=$w22 to=$w20"
+    ],
+    "status": "complete",
+    "wires": 31,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 509,
+    "valid": true
+  },
+  {
+    "text": "I'll do your best to help you write messages.",
+    "sentences": [
+      "I'll do your best to help you write messages."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"best\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"help\"\n@w5 syntax.nominal head=\"you\"\n@w6 syntax.clause form=nonfinite verb=\"write\" subject=$w5 complement=$w7\n@w7 syntax.nominal head=\"messages\"\n@w8 syntax.relation from=$w4 to=$w6"
+    ],
+    "status": "complete",
+    "wires": 9,
+    "drift": 0,
+    "trimmed": 23,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 563,
+    "valid": true
+  },
+  {
+    "text": "Take your time and keep practicing. I'll do your best to help you write messages.",
+    "sentences": [
+      "Take your time and keep practicing.",
+      "I'll do your best to help you write messages."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"\n@w2 syntax.coordination conjunction=\"and\" conjunct=$w0 conjunct=$w3\n@w3 syntax.clause form=imperative verb=\"keep\"\n@w4 syntax.clause form=nonfinite verb=\"practicing\"\n@w5 syntax.relation from=$w3 to=$w4",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"do\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"your\" head=\"best\"\n@w3 syntax.relation marker=\"to\" from=$w1 to=$w4\n@w4 syntax.clause form=nonfinite verb=\"help\"\n@w5 syntax.nominal head=\"you\"\n@w6 syntax.clause form=nonfinite verb=\"write\" subject=$w5 complement=$w7\n@w7 syntax.nominal head=\"messages\"\n@w8 syntax.relation from=$w4 to=$w6"
+    ],
+    "status": "complete",
+    "wires": 15,
+    "drift": 0,
+    "trimmed": 25,
+    "historyTurns": 2,
+    "repeated": true,
+    "ms": 641,
+    "valid": true
+  },
+  {
+    "text": "tulip",
+    "sentences": [
+      "tulip"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"tulip\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 40,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 316,
+    "valid": true
+  },
+  {
+    "text": "I'm ready to help. What's the problem?",
+    "sentences": [
+      "I'm ready to help.",
+      "What's the problem?"
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"ready\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"help\"",
+      "@w0 syntax.nominal head=\"What\"\n@w1 syntax.clause form=interrogative verb=\"'s\" complement=$w0 subject=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"problem\""
+    ],
+    "status": "complete",
+    "wires": 7,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 0,
+    "repeated": false,
+    "ms": 200,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 1,
+    "repeated": false,
+    "ms": 131,
+    "valid": true
+  },
+  {
+    "text": "just.",
+    "sentences": [
+      "just."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"just\"\n@w1 syntax.clause form=fragment complement=$w0"
+    ],
+    "status": "complete",
+    "wires": 2,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 2,
+    "repeated": false,
+    "ms": 48,
+    "valid": true
+  },
+  {
+    "text": "I will remember it in this chat.",
+    "sentences": [
+      "I will remember it in this chat."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"will\" verb=\"remember\" subject=$w0 complement=$w2\n@w2 syntax.nominal head=\"it\"\n@w3 syntax.relation marker=\"in\" from=$w1 to=$w4\n@w4 syntax.nominal dependent=\"this\" head=\"chat\""
+    ],
+    "status": "complete",
+    "wires": 5,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 3,
+    "repeated": false,
+    "ms": 161,
+    "valid": true
+  },
+  {
+    "text": "Take your time. I'll keep the subject. I'll keep the subject of your day.",
+    "sentences": [
+      "Take your time.",
+      "I'll keep the subject.",
+      "I'll keep the subject of your day."
+    ],
+    "output": [
+      "@w0 syntax.clause form=imperative verb=\"Take\" complement=$w1\n@w1 syntax.nominal dependent=\"your\" head=\"time\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"subject\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"subject\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 10,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 4,
+    "repeated": false,
+    "ms": 262,
+    "valid": true
+  },
+  {
+    "text": "I'll keep the subject. I'll keep the subject of your day.",
+    "sentences": [
+      "I'll keep the subject.",
+      "I'll keep the subject of your day."
+    ],
+    "output": [
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"subject\"",
+      "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative auxiliary=\"'ll\" verb=\"keep\" subject=$w0 complement=$w2\n@w2 syntax.nominal dependent=\"the\" head=\"subject\"\n@w3 syntax.relation marker=\"of\" from=$w2 to=$w4\n@w4 syntax.nominal dependent=\"your\" head=\"day\""
+    ],
+    "status": "complete",
+    "wires": 8,
+    "drift": 0,
+    "trimmed": 0,
+    "historyTurns": 5,
+    "repeated": true,
+    "ms": 199,
+    "valid": true
+  }
+]
