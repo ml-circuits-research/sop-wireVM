@@ -154,3 +154,13 @@ Each starts a new session with the supplied spaCy-direct circuits. No reference 
 the model. The instruction variants answer the programming readiness prompt more naturally
 in two cases. None answers the printing press question, and the three instruction variants
 hit the repetition guard on it. This small diagnostic cannot estimate general factual accuracy.
+
+## Can selection alone escape this response distribution?
+
+`CUDA_VISIBLE_DEVICES='' python experiments/e20_generalize/candidates.py` measures all
+[511 candidates](candidates.json) retained by E18 searchVSS on the 131 development
+turns under its own histories. Of these, 480 match the 131 common social formulas after
+normalization. **On 105 turns every available candidate matches one of them.**
+There are four turns with no such candidate and 22 with a mix. A different selector could
+change future histories. This is a diagnostic for the recorded pools only. A common reply
+can still be appropriate, and a novel one can be nonsensical.
