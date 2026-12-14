@@ -57,7 +57,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](FS.md#fs-25-three-architectures-search-step-plan) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md), [DS33](DS/DS33-text-out.md) |
 
 ## UR-06 A minimal set of TWires, and the set is extensible
 
@@ -457,7 +457,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md), [DS33](DS/DS33-text-out.md) |
 
 ## UR-46 All the processing code stays in tools; nothing hardcoded
 
@@ -467,7 +467,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-26](FS.md#fs-26-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-28](FS.md#fs-28-the-core-and-the-tools), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS02](DS/DS02-twires.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-47 Everything coherent
 
@@ -499,7 +499,17 @@ named under each item.
 | --- | --- |
 | [FS-24](FS.md#fs-24-one-shared-verified-dataset), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
-## UR-50 The answers go into the documentation; commit and push
+## UR-50 Text out, as a pure LLM: syntax wires in, syntax wires out, beside the tool wires
+
+> "I would train the system to also produce only text, like a pure LLM, so not only planning: practically, syntax wires go in and syntax wires come out, besides the tool wires. Do you see a problem? You can use soplang-nlu to generate the test data from text to text; prepare the specifications and the infrastructure, we will move to my DGX Spark machine. Do you see a limit? From syntax wires back to text one can go easily, even if it will not be as elegant as an LLM. How do you estimate?"
+
+*Follow-up, 2026-12-14.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+
+## UR-51 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 

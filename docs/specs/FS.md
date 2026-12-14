@@ -282,7 +282,29 @@ Search chooses the next call and can go back and try others; Step chooses the ne
 | State | Built and measured (E8) |
 | Verified by | `experiments/e8_architectures/` |
 
-## FS-26 The core and the tools
+## FS-26 Text-to-text data read by soplang-nlu
+
+Any corpus is cut into sentences and read by soplang-nlu; rows of four tasks (realise a circuit, a text as a sequence of circuits, the next sentence, a worked solution with its tool calls) are built with the discipline of the shared dataset: parts fixed by a hash of the text, a manifest with sources, licences and a SHA-256. Wires and texts become tokens and come back exactly.
+
+| | |
+| --- | --- |
+| Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) |
+| Design | [DS33](DS/DS33-text-out.md) Text out |
+| State | Built (`datasets/text-v1`, 78,368 rows from GSM8K); TinyStories on the DGX Spark |
+| Verified by | `tests/test_wireseq.py`, `wirevm/textdata.py` |
+
+## FS-27 A model that writes syntax wires and text
+
+A sequence model reads the input wires and writes output wires (syntax wires and tool calls) or text, token by token; what it writes is turned back into wires, and every malformed piece is named. A realiser of the same kind turns a circuit back into its words. Every written sentence can be checked by reading it again with soplang-nlu.
+
+| | |
+| --- | --- |
+| Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire) |
+| Design | [DS33](DS/DS33-text-out.md) Text out, [DS31](DS/DS31-vsa-points.md) VSA points |
+| State | Built; smoke-tested on the CPU (E9); to be trained on the DGX Spark |
+| Verified by | `wirevm/wirelm.py`, `spark/` |
+
+## FS-28 The core and the tools
 
 All the processing code is in tools (`wirevm/tools/`): TWires that the model calls, loaders that the machine runs on every circuit, checks that thinking calls. The core only manages the machine, searches over variants (backtracking) and queries the trained model; it holds no logic for solving a kind of request.
 
@@ -290,5 +312,5 @@ All the processing code is in tools (`wirevm/tools/`): TWires that the model cal
 | --- | --- |
 | Requirements | [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) |
 | Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS02](DS/DS02-twires.md) TWires |
-| State | Built and enforced by a test; one documented departure: the encoder of the baseline model names keys of the syntax schema |
+| State | Built and enforced by a test |
 | Verified by | `tests/test_architecture.py` |

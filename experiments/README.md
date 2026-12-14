@@ -384,6 +384,26 @@ back (the same model); **Plan** decides every call from the problem as read. Pro
 Time per problem: Search 35 to 38 ms, Step 17 ms, Plan 18 ms. Without a check, going back changes nothing and
 costs twice the time. Plan is better on a new way of asking and fails a new combination of operations.
 
+## E9. Text in, text out
+
+`python3 -m wirevm.textdata build --name text-v1 --gsm8k ../grade-school-math/grade_school_math/data` (5 minutes:
+soplang-nlu reads 68,402 sentences), then `python3 -m wirevm.wirelm train --data text-v1 --tasks realize --size tiny
+--epochs 4 --out runs/wirelm/realize-tiny` (44 minutes, needs PyTorch) and `python3 -m wirevm.wirelm eval --data
+text-v1 --model runs/wirelm/realize-tiny --limit 1000`. The design: [Text out](../docs/specs/DS/DS33-text-out.md);
+the runs at scale: [spark/](../spark/README.md).
+
+| Question | Result |
+| --- | --- |
+| Words of a GSM8K question kept in its circuit | 99.93% of 342,528 (only punctuation and spacing are not kept) |
+| Circuits and texts through tokens and back | exact: 7,471 of 7,471 circuits, 7,473 of 7,473 texts |
+| A circuit against its text, in tokens | about 5 times longer (median 252 against 52) |
+| Sentences whose words come back in order by following the wires | 60.9% of 1,000 test sentences (21.1% of whole questions) |
+| The same with a tiny learned realiser (2.4M numbers, CPU) | 33.8% in order, 21.7% exactly: worse than following the wires |
+
+The tiny realiser skips a word, closes the sentence, then has to put the skipped words after the stop. The next
+realiser points to the circuit's words and corrects the wire order instead of writing words; the other tasks
+(`document`, `continue`, `explain`) were only run end to end here; their numbers will come from the DGX Spark.
+
 ## G1 with a reader of soplang-nlu
 
 `tools/read-problems.mjs` with the `spacy-direct` strategy of soplang-nlu, then `g1_reader/coverage.py`; result

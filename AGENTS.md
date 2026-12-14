@@ -18,6 +18,8 @@
 - Training and test data for comparing models: the shared dataset `datasets/mix-v1` (`wirevm/datasets.py`),
   built once, labels verified by replay, checked against its manifest when loaded. Add kinds there, not
   per experiment.
+- Text in, text out (the model also writes syntax wires): `wirevm/wireseq.py`, `wirevm/textdata.py`,
+  `wirevm/wirelm.py` (needs PyTorch); runs at scale: `spark/README.md`; design: `docs/specs/DS/DS33-text-out.md`.
 - The design and what was measured: `docs/specs/README.md`. Report only measured numbers, with the command
   and result file that produced them.
 - Generated bulk data and models go under `runs/` (ignored by git), not into the repository.

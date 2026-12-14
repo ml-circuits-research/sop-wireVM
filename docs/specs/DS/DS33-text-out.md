@@ -1,0 +1,154 @@
+[Specifications](../README.md) › DS33 Text out
+
+# Text in, text out: syntax wires as output
+
+> **DS33.** Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark.
+> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
+
+## Abstract: the request, in the owner's words
+
+> "I would train the system to also produce only text, like a pure LLM, so not only planning: practically, syntax wires go in and syntax wires come out, besides the tool wires. Do you see a problem? You can use soplang-nlu to generate the test data from text to text; prepare the specifications and the infrastructure, we will move to my DGX Spark machine. Do you see a limit? From syntax wires back to text one can go easily, even if it will not be as elegant as an LLM. How do you estimate?" ([UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires))
+
+> "Do it to the end. Make the syntactic analysis of the text come from outside, from the soplang-nlu library." ([UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside))
+
+This page: how the machine also writes text, as a language model does, by writing syntax wires that are then
+turned back into words; where the training data comes from (soplang-nlu reads it, no labelling by hand); what
+was built and measured here; what runs on the DGX Spark; the limits seen so far, and the estimates. Code:
+`wirevm/wireseq.py`, `wirevm/textdata.py`, `wirevm/wirelm.py`, `spark/`. Tests: `tests/test_wireseq.py`.
+
+## 1. The idea
+
+Today the model reads syntax wires and writes only tool calls. Here it also writes **syntax wires**: the
+sentences it means to say, in the same form soplang-nlu gives for a sentence it reads. A second model, trained on
+the same readings, turns a circuit back into its words.
+
+```
+text in --soplang-nlu--> syntax wires --model--> tool calls and syntax wires --realiser--> text out
+                                                         |                                   |
+                                                    run by the TWires            read again by soplang-nlu:
+                                                                                 the same circuit? (the check)
+```
+
+Why wires and not words: a sentence the model writes is a circuit the machine can inspect, check and keep in
+WMem like any other wire; the numbers it states can come from tool calls run by the machine; and the reader gives
+a free check of every sentence written: realise it, read it again, compare.
+
+## 2. The data: soplang-nlu reads, nothing is labelled by hand
+
+`python3 -m wirevm.textdata build` cuts texts into sentences, has soplang-nlu read each one, and writes rows of
+four tasks. The discipline is that of the shared dataset (DS32): built once; the part (train or test) fixed by a
+hash of the source text; a manifest in `datasets/` with counts, sources, licences, the reader and a SHA-256;
+`textdata.load` refuses a file that does not match.
+
+| Task | Input | Output | Source of the pairs |
+| --- | --- | --- | --- |
+| realize | the circuit of a sentence | its text | every reading is one example |
+| document | — | the circuits of the sentences of a text, in order; every token learned from those before it | any corpus: what a language model learns, over wires |
+| continue | the circuits of the sentences so far | the circuit of the next sentence | the same texts; test rows only, to measure `document` |
+| explain | a GSM8K question | each sentence of its worked solution: first the tool calls of that sentence, then the sentence's circuit; at the end `tool.halt` with the answer | GSM8K's solutions and their calculator notes (`<<48/2=24>>` becomes `tool.div a="48" b="2"`; a number made by an earlier call is a reference to it) |
+
+Built here (`datasets/text-v1.json`): GSM8K, 8,792 problems, 68,402 texts read by soplang-nlu in 5 minutes on
+one process; 78,368 rows. 400 problems were left out because a note is not `+ - * /` of numbers (powers,
+percent signs), 5 because a sentence had no valid circuit.
+
+| Task | Train | Test | Tokens per row (median / 90%) |
+| --- | ---: | ---: | --- |
+| realize | 54,202 | 5,819 | 100 / 177 |
+| document | 7,849 | — | 259 / 425 |
+| continue | — | 2,109 | 213 / 391 |
+| explain | 7,581 | 808 | 586 / 963 |
+
+On the DGX Spark the same command reads TinyStories (`spark/prepare-tinystories.py`; 2.7 million short stories in
+simple English written by GPT-4, licence CDLA-Sharing-1.0), the corpus on which models of a few million numbers
+were shown to write fluent stories. Any corpus of texts can be added the same way (`--corpus`).
+
+## 3. Wires as tokens
+
+`wirevm/wireseq.py` writes a wire as `<w> T:<type> K:<key> value ...`: a string as its words and `<e>`, an atom as
+one token, a reference as `P:<n>`, the position of the wire it points to. Numbers are written digit by digit, so
+any number can be written. A text is its words and punctuation, with a mark only where the spacing is not the
+usual one, so the text comes back exactly. Both directions are exact (*measured*: 7,471 of 7,471 GSM8K circuits
+and 7,473 of 7,473 texts). Nothing here knows a wire type or a key; they are tokens taken from the data.
+
+What a model writes is turned back into wires by `tokens_to_wires`, which names every malformed piece (a pointer
+to no wire, a stray token) and repairs nothing.
+
+## 4. The model
+
+`wirevm/wirelm.py`: a decoder-only transformer over these tokens, the input, `<sep>`, then the output, the loss on
+the output. Sizes `tiny` (2 layers, width 128), `small` (6, 384), `base` (12, 768), `large` (24, 1024). On the
+Spark it trains on the GPU in bfloat16; here it runs on the CPU as a smoke test.
+
+Why a transformer and not the VSA model of DS31/DS32: one VSA vector holds a bounded number of wires before they
+blur, enough for a problem, not for a story. The VSA encoding is kept where it fits: as the next comparison, each
+input wire becomes one position, its VSA vector, instead of about nine tokens (section 7).
+
+## 5. What was measured here
+
+*Measured* on GSM8K questions read by soplang-nlu (7,471 circuits, 342,528 words):
+
+| Question | Result |
+| --- | --- |
+| Which words of a text are in its circuit? | 99.93%. The reader puts every word in some wire; what is not kept is punctuation and spacing |
+| Does reading the words of a circuit in the order of its wires give the text? | For 21.1% of whole questions, and for 60.9% of single sentences (1,000 test sentences). The circuit keeps the words, not all of their order: the rest must be learned |
+| How much longer is a circuit than its text, in tokens? | About 5 times (median 252 against 52) |
+
+The realiser, `tiny` (2.4M numbers), trained 4 passes on 54,202 sentences on the CPU (44 minutes), measured on
+1,000 test sentences it never saw (`experiments/e9_text/cpu-realize-tiny.json`). It may write only the circuit's
+own words, each once (the rule soplang-nlu's check applies to a reading), plus punctuation:
+
+| Realiser | Same words in the same order | Exactly the text |
+| --- | ---: | ---: |
+| the words in the order of the wires (no model) | 60.9% | — |
+| `tiny`, learned | 33.8% | 21.7% |
+
+**The small learned realiser is worse than the wire order alone.** It skips a word, closes the sentence, then has
+to put the skipped words after the stop ("Mary does her grocery on Saturday. shopping."). A model this size has
+to learn every word's token to copy it; it does not. Two changes follow (section 7): the realiser should *point*
+to the circuit's words instead of writing them (it then only learns order and punctuation), and it should start
+from the wire order, which is already right for 61% of sentences, and learn the corrections. A first try on whole
+questions, before the realisation was cut into sentences, gave 0% (whole questions are too long for this size).
+
+What else was checked here: training and generation run end to end for every task (`document`, `continue`,
+`explain`) on a tiny model for a few minutes; an untrained model gives 0% everywhere, as it must. Numbers for
+these tasks come only from the Spark.
+
+## 6. Limits seen, and estimates
+
+| Limit | What it means | What to do |
+| --- | --- | --- |
+| The order of words is only partly in the circuit | following the wires gives 61% of sentences in the right order; the rest is learned. A small model writing words did worse (34%) | a realiser that points to the circuit's words and corrects the wire order; data is free and as large as the corpus |
+| Punctuation is not in the circuit | commas and stops must be guessed by the realiser | measured in the realiser's exact score |
+| A circuit is about 5 times longer than its text | 5 times more tokens to learn from and to write; attention costs up to 25 times more | one position per wire (its VSA vector) at the input; a key-value cache at the output |
+| The model learns what the reader says, mistakes included | a wrong reading is a wrong example | accepted; a better reader of soplang-nlu gives better data with no change here |
+| The rule "syntax wires come only from soplang-nlu" | still holds for the input; the output's syntax wires are written by the model | every written circuit is checked: valid wires, then realised and read again by soplang-nlu, and compared |
+| Words never seen | written as `<unk>`; names and numbers of the question must be copied | a copy pointer to the words of the input (next) |
+| Knowledge | a model trained on stories and GSM8K knows stories and GSM8K | the KB and the tools carry knowledge; the text model carries the language |
+| The calls of `explain` hold numbers, not the machine's number wires | they run with the TWires' own functions, not yet inside the VM | write them in the machine's form (references to the lifted numbers) |
+
+Estimates, to be replaced by the first measurements on the Spark (`spark/README.md`):
+
+- **The way back (realise):** easier than writing text from nothing, since every word is given, but not free: 61%
+  of sentences come back in the right order by the wire order alone, and a tiny model that writes words did worse.
+  With a pointer to the circuit's words and hundreds of thousands of story sentences on the Spark, the expectation
+  is well above 61%, not yet that it reaches every sentence; the measures are the exact share and the share read
+  back to the same circuit.
+- **Stories over wires (document):** by analogy with TinyStories, fluent simple sentences from a few million to a
+  few tens of millions of numbers; here measured as the share of written circuits that are valid and that read back
+  the same after realisation.
+- **Worked solutions (explain):** low for models of this size trained on 7,581 solutions: choosing the right
+  calls is the hard part, not the arithmetic, which the tools make exact. The measure is the share of right
+  answers, and the share where the last call computes the answer.
+- **Cost:** reading 200,000 stories in 15 to 20 minutes with 16 reader processes; `small` trains on them in under
+  an hour; `base` on all 2.7 million stories in about a day.
+
+## 7. Next
+
+| # | Run | Why |
+| --- | --- | --- |
+| 1 | A realiser that points to the circuit's words, starting from the wire order | measured here: writing words, a small model does worse than the wire order |
+| 2 | `spark/run.sh` with `small`, then `base` | the first measured numbers of section 6 |
+| 3 | Realise what `document` and `explain` write, read it again with soplang-nlu, compare | the check of every sentence written |
+| 4 | One position per input wire, its VSA vector (from `wirevm/model.py`), against about nine tokens per wire | shorter sequences; the link to DS31/DS32 |
+| 5 | A copy pointer to the input's words in every task | names and numbers never seen |
+| 6 | `explain` calls in the machine's form, run inside the VM, the text written from their results | text and tools in one run, as the machine works |

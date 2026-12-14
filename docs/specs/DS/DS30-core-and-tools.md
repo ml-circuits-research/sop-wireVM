@@ -3,7 +3,7 @@
 # The core and the tools: where code may live, and where the syntax comes from
 
 > **DS30.** Built; enforced by `tests/test_architecture.py`; one documented departure, the encoder of the baseline model.
-> **Requirements:** [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) · **Functions:** [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-05](../FS.md#fs-05-reading-natural-language-into-wires), [FS-11](../FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-26](../FS.md#fs-26-the-core-and-the-tools) · **Qualities:** [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
+> **Requirements:** [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded), [UR-06](../UR.md#ur-06-a-minimal-set-of-twires-and-the-set-is-extensible), [UR-02](../UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-19](../UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) · **Functions:** [FS-03](../FS.md#fs-03-a-minimal-twire-set-that-can-be-extended), [FS-05](../FS.md#fs-05-reading-natural-language-into-wires), [FS-11](../FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-28](../FS.md#fs-28-the-core-and-the-tools) · **Qualities:** [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
 
 ## Abstract: the request, in the owner's words
 
@@ -18,7 +18,10 @@ what still departs from them.
 ## 1. The two rules
 
 1. **The syntactic analysis comes from outside.** A circuit is what soplang-nlu reads from a text. No module
-   of this repository writes syntax wires, and none analyses text.
+   of this repository writes syntax wires, and none analyses text. Since 2026-12-14 a trained model may *write*
+   syntax wires, the sentences it means to say ([Text out](DS33-text-out.md)): they come from the model, not
+   from code, and each is checked by realising it and reading it again with soplang-nlu. The code that turns
+   tokens into wires (`wirevm/wireseq.py`) knows no wire type and no key.
 2. **All processing is in tools.** The core manages the machine, searches over variants (backtracking) and
    queries the trained model. Whatever solves something is a tool, and which tool is called, on what, comes
    from the model. The core holds no logic for solving a kind of request.
