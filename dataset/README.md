@@ -1,10 +1,16 @@
 # Syntax datasets
 
-We compared decompressed SODA CSVs with every original data part and tested the Python reader.<br>
-The full SODA export contains 18,905 compressed CSV parts totalling 1,045,736,221 bytes.<br>
-Keep SODA manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
+We verified SODA and the E23 knowledge modules through the compressed CSV loader.<br>
+SODA has 18,905 compressed parts. The four E23 modules add 1,216 examples in six parts.<br>
+Keep their manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
 
-The SODA loader also accepts an absolute checkout path in `SOP_LLM_DATASET`. It verifies the
+The [E23 snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/079aae6a72d32b564d9a56966337bc7c5b2b2a12)
+adds knowledge-objects-v1, knowledge-wiki-v1, knowledge-humor-v1 and knowledge-dialog-v1.
+Each has a sources.csv.gz attribution index. The E23 reader verifies its digest.
+The [dataset README](https://github.com/ml-circuits-research/sop-llm-dataset/blob/079aae6a72d32b564d9a56966337bc7c5b2b2a12/README.md)
+documents provenance and licenses. Only the dialogue extension joins facts into two-sentence answers.
+
+The loader also accepts an absolute checkout path in `SOP_LLM_DATASET`. It verifies the
 pinned manifest and checks the uncompressed content before yielding examples. A local
 conversion can stage plain CSV parts temporarily. Partial local shards fail validation.
 The [verified snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/f114da32f844b7897f2b9c8967e7b008a47bdd8b)

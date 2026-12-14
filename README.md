@@ -2,7 +2,7 @@
 
 We tested free small talk from SOP syntax circuits with wireVSS and decodeNL.<br>
 Shorter final practice improved [masked ratings](experiments/e18_topics/README.md) from 74 to 96 plausible replies out of 131. Only 2 of 77 topical answers used a concrete detail.<br>
-Keep E18 direct while testing [whole replies](experiments/e19_circuits/README.md), [instruction transfer](experiments/e20_generalize/README.md) and [selector adaptation](experiments/e21_selection/README.md).
+Keep E18 direct in the demo. The [E23 knowledge pilot](experiments/e23_knowledge/README.md) combined two facts for 13/32 reserved subjects but scored 87/131 on the social panel.
 
 For SODA training, clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset)
 next to this checkout. [Dataset instructions](dataset/README.md) describe compressed input and verification.
@@ -28,6 +28,10 @@ the TWire sequences that lead to the solutions and trains the model on them.
 (the design, what was measured, the risks and the plan), each traced to the requirements it answers.
 
 ## Dialogue experiments
+
+See [whole replies](experiments/e19_circuits/README.md), [instruction transfer](experiments/e20_generalize/README.md),
+[selector adaptation](experiments/e21_selection/README.md), [literal reuse](experiments/e22_binding/README.md)
+and [knowledge and topic changes](experiments/e23_knowledge/README.md).
 
 [E16 training and search review](experiments/e16_transfer/README.md) tracks the ongoing SODA extension and optional searchVSS browser experiments.
 

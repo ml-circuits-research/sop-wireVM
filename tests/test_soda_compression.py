@@ -7,9 +7,13 @@ from wirevm import corpus
 
 class SODACompression(unittest.TestCase):
     def test_compressed_equivalence_and_digest(self):
+        for name in ('scale-soda-9999', 'knowledge-objects-v1', 'knowledge-wiki-v1', 'knowledge-humor-v1', 'knowledge-dialog-v1'):
+            with self.subTest(name=name):
+                self.check_dataset(name)
+
+    def check_dataset(self,name):
         with tempfile.TemporaryDirectory() as tmp, patch.object(corpus,'ROOT',Path(tmp)/'code/dataset'), \
              patch.dict('os.environ',{'SOP_LLM_DATASET':str(Path(tmp)/'external')}):
-            name='scale-soda-9999'
             data=[('demo','train',0,'user',0,'café','')]
             corpus.save(name,data,dict(reader='test'))
             expected=list(corpus.load(name))

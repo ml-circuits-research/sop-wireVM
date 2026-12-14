@@ -30,11 +30,16 @@ def folder(name):
     return ROOT / name
 
 
+def external(name):
+    return (name in ('soda-pilot', 'soda-spacy-v1')
+            or bool(re.fullmatch(r'scale-soda-[0-9]{4}|knowledge-(objects|wiki|humor|dialog)-v1', name)))
+
+
 def compressed_folder(name):
-    """The sibling repository stores the SODA parts. Local manifests pin the expected content."""
+    """The sibling repository stores compressed parts. Local manifests pin the expected content."""
     folder(name)
-    if not (name in ('soda-pilot', 'soda-spacy-v1') or re.fullmatch(r'scale-soda-[0-9]{4}', name)):
-        raise ValueError('not a SODA dataset')
+    if not external(name):
+        raise ValueError('not an external dataset')
     root = Path(os.environ.get('SOP_LLM_DATASET', ROOT.parent.parent / 'sop-llm-dataset'))
     return root / 'dataset' / name
 
@@ -42,7 +47,7 @@ def compressed_folder(name):
 def parts(name):
     path = folder(name)
     files = sorted(path.glob('part-*.csv'))
-    if files or 'soda' not in name:
+    if files or not external(name):
         return files
     archive = compressed_folder(name)
     if not (archive / 'manifest.csv.gz').exists():
