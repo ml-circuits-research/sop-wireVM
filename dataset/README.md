@@ -103,3 +103,11 @@ practice dialogues. Keep the two arms together. Both have the same content-based
 The [pair audit](../experiments/e14_pairs/pairs.json) checks this invariant and reports normalized
 prompt overlap with the development panels. See [E14](../experiments/e14_pairs/README.md)
 for the scope of these template-based tests.
+
+### E15 TinyStories
+
+`scale-stories-0000` and `scale-stories-0001` extend `stories-spacy-v1` for the
+[paired story experiment](../experiments/e15_stories/README.md). They use the pinned
+[TinyStories source](../spark/scale-data.py) under CDLA-Sharing-1.0. The story texts
+were segmented and annotated with spacy-direct. The [audit](../experiments/e15_stories/audit.json)
+records incomplete readings and validation totals for each shard.
