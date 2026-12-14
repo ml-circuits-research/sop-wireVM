@@ -17,7 +17,7 @@ def digest(data):
 def build(folder, path):
     with zipfile.ZipFile(folder/'assistant.zip') as src:
         cfg = json.loads(src.read('config.json'))
-    if cfg['architecture'] != 'assistant-v1':
+    if cfg['architecture'] not in ('assistant-v1', 'pointVSA-v1'):
         raise ValueError('unsupported predictor')
     names = CORE | ({'utterance.zip'} if cfg.get('meaning') else set())
     if cfg.get('pure'):

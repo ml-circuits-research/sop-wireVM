@@ -19,6 +19,17 @@ def panels():
 
 reaction=re.compile(r"^(?:(?:oh|ah|wow|hey|well|hmm|yeah|so|okay|ok|hi|hello|really|sure|absolutely|of course|congratulations|nice|great|awesome|sorry|thanks|thank you|good luck|no problem|that(?:'s| is| sounds| must| seems| makes| can)|it sounds|sounds|i(?:'m| am) (?:sorry|glad|happy|here)|i (?:can imagine|understand|see|hope)|tell me|what|how|why|are you|do you|did you|have you|would you|can you|is there|is that|you (?:must|sound|seem|can)|don't worry|take care)\b)",re.I)
 personal=re.compile(r"\b(?:my|mine|our|ours|we|us|i(?:'ll|'d|'ve)?(?! (?:hope|understand|see|am (?:sorry|happy|glad|here)|can imagine)\b|'m (?:sorry|happy|glad|here)\b))\b|\[|\]|\d",re.I)
+def eligible(u,a,held):
+    q,t=u['text'],a['text']
+    if not 4<=len(q.split())<=27 or not 3<=len(t.split())<=17 or len(a['circuits'])>2:return False
+    if not reaction.search(t) or personal.search(t) or norm(q) in held:return False
+    if re.search(r'\b(?:fuck|shit|bitch|sex|kill|gun|murder|suicide|rape|dead|die|hospital|pregnant|doctor|drug|surgery|police|jail|bloody|divorce|hate)\w*\b|[\[\]]',q+' '+t,re.I):return False
+    if re.search(r"\b(?:babe|honey|dear|sweetheart|darling|baby|sweetie|mom|dad|sir|ma'am|buddy|son|bro|dude|sis|man|me too|same here|me neither|miss you|love you|let me|tell your|send me|meet you at|pick you up|come over|let's go|see you there|your father|your mother|previously)\b",t,re.I):return False
+    if re.search(r'\b(?:you (?:should|need to|have to)|must be a|go to the|you better|just do|you idiot)\b',t,re.I):return False
+    if re.search(r"\b[A-Z][a-z]+\b",re.sub(r"(^|[.!?] +)[A-Z]","",t)):return False
+    if norm(q)==norm(t):return False
+    return True
+
 def select(i):
     domain=f'scale-soda-{i:04d}'
     held=panels()
@@ -31,14 +42,7 @@ def select(i):
             u,a=ts[j-1:j+1]
             if u['role']==a['role']:continue
             stats['adjacent']+=1
-            q,t=u['text'],a['text']
-            if not 4<=len(q.split())<=27 or not 3<=len(t.split())<=17 or len(a['circuits'])>2:continue
-            if not reaction.search(t) or personal.search(t) or norm(q) in held:continue
-            if re.search(r'\b(?:fuck|shit|bitch|sex|kill|gun|murder|suicide|rape|dead|die|hospital|pregnant|doctor|drug|surgery|police|jail|bloody|divorce|hate)\w*\b|[\[\]]',q+' '+t,re.I):continue
-            if re.search(r"\b(?:babe|honey|dear|sweetheart|darling|baby|sweetie|mom|dad|sir|ma'am|buddy|son|bro|dude|sis|man|me too|same here|me neither|miss you|love you|let me|tell your|send me|meet you at|pick you up|come over|let's go|see you there|your father|your mother|previously)\b",t,re.I):continue
-            if re.search(r'\b(?:you (?:should|need to|have to)|must be a|go to the|you better|just do|you idiot)\b',t,re.I):continue
-            if re.search(r"\b[A-Z][a-z]+\b",re.sub(r"(^|[.!?] +)[A-Z]","",t)):continue
-            if norm(q)==norm(t):continue
+            if not eligible(u,a,held):continue
             items.append((uid,j,u,a))
     path=base/(domain+'.jsonl')
     with path.open('w') as f:

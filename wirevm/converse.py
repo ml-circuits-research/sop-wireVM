@@ -7,6 +7,8 @@ import torch
 from . import assistant, decode_nl, distribution, reading, textdata
 from .assistant import CONTEXT, START, END, SENT, TURN, DEVICE, MAX_COPY
 from .compose import Compose, materialize
+from .point import PointVSA, load_predictor
+from .recent import RecentWire
 from .decode_vsa import Prefix
 from .sop import STR, REF, ATOM
 
@@ -18,14 +20,19 @@ def read_turns(messages):
 
 
 class Chat:
-    def __init__(self, folder):
+    def __init__(self, folder, *, recent=None):
         with distribution.directory(folder) as root:
-            self.codec, self.net, self.epoch = assistant.load(root)
+            self.codec, self.net, self.epoch = load_predictor(root)
             self.realize = decode_nl.load(root/'decodeNL.zip')
             if (root/'anchors.npz').is_file():
                 from . import anchors
                 anchors.load(self.codec, root/'anchors.npz')
-        self.decoder = Compose(self.codec.enc, self.net, self.codec.vocab, max_wires=48)
+        if isinstance(self.net, PointVSA):
+            self.decoder = RecentWire(self.codec.enc, self.net, self.codec.vocab, max_wires=48, policy=recent)
+        else:
+            if recent is not None:
+                raise ValueError('recent policy requires a pointVSA predictor')
+            self.decoder = Compose(self.codec.enc, self.net, self.codec.vocab, max_wires=48)
         self.lexical = [s for s in self.codec.symbols if s[0] == STR]
         self.trace_scores = None
         self.reset()
@@ -48,6 +55,16 @@ class Chat:
         """Predict the type, keys and values of one point, constrained only by the declared schema."""
         net, codec = self.net, self.codec
         x = torch.as_tensor(np.asarray(self.points), device=DEVICE)
+        if isinstance(net, PointVSA):
+            vector = net(x[None])[0].cpu().numpy()
+            if not prefix.pending:
+                if prefix.types and self.decoder.stopped(vector, prefix):
+                    return SENT
+                if not prefix.types and complete:
+                    score = vector @ codec.enc.atom('end:turn')
+                    if score > max(vector @ t for t in self.decoder.types.values()):
+                        return TURN
+            return vector, None
         h = net.encode(x[None])[0]
         state = net.state(h[-1])[None,None]
         prev = START
@@ -163,7 +180,7 @@ class Chat:
                 break
             entry, proposal = hit
             wires += 1
-            drift += entry != factors
+            drift += factors is not None and entry != factors
             current.append(entry)
             prefix.append(*entry, proposal)
             self.append(self.codec.point(proposal[0], [v for k,kind,v in entry[1] if kind==STR]))

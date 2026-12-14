@@ -1,8 +1,11 @@
 # sop-wireVM
 
-We tested free small talk from SOP syntax circuits with wireVSS and decodeNL.<br>
-Shorter final practice improved [masked ratings](experiments/e18_topics/README.md) from 74 to 96 plausible replies out of 131. Only 2 of 77 topical answers used a concrete detail.<br>
-Keep E18 direct in the demo. The [E23 knowledge pilot](experiments/e23_knowledge/README.md) combined two facts for 13/32 reserved subjects but scored 87/131 on the social panel.
+We compared one-point-per-wire [pointVSA](experiments/e25_point/README.md) with wireVSS on 1,594,773 supervised wires.<br>
+wireVSS picked the correct context 30.1% of the time versus 26.8% for pointVSA and 47.9% for the more extensively pretrained E18.<br>
+Keep E18 in the demo. The new [pointVSA research ZIP](models/chat-e25-point.zip) recovers 84/100 requested values but struggles with paraphrases.
+
+See also the [E18 masked review](experiments/e18_topics/README.md), [E23 knowledge pilot](experiments/e23_knowledge/README.md)
+and [E24 controlled exercises](experiments/e24_hundred/README.md).
 
 For SODA training, clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset)
 next to this checkout. [Dataset instructions](dataset/README.md) describe compressed input and verification.
