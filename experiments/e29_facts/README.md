@@ -40,3 +40,13 @@ extractor on the original Simple English Wikipedia and ConceptNet files, then
 pool.py read and dataset.py. Run features.py with the simple modules alone
 before expand.py to generate simple-vocab.json, then rebuild features with
 the full set. The English source is the first local 20231101.en parquet shard.
+
+For the pre-curriculum controls, run `bash experiments/e29_facts/baseline.sh`
+in parallel. This CPU job waits for both E28 checkpoints and uses the same
+360 questions, split and normalization. E28 and E29 differ in rehearsal,
+output vocabulary and knowledge exposure. A change between them cannot
+be attributed to knowledge alone.
+
+Run `python experiments/e29_facts/report.py` to update the measured section
+of [experiments.md](../../experiments.md) and [results.json](results.json).
+The report validates counts and cross-checks model hashes across panels.
