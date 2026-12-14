@@ -3,7 +3,9 @@
 1. The syntactic analysis comes from outside: no module of this repository writes syntax wires; circuits come
    from soplang-nlu through wirevm/reading.py.
 2. All processing is in tools (wirevm/tools/): the core manages the machine, searches over variants and
-   queries the model; it knows no wire type of the reader and registers no TWire, loader or check.
+   queries the model; it knows no wire type of the reader and registers no TWire, loader or check. The model
+   (wirevm/model.py) is part of the core and names no wire type or key either.
+3. No hand-written rule judges a run: no check is registered by default.
 """
 import os
 import re
@@ -14,10 +16,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 sys.path.insert(0, ROOT)
 from wirevm import reading, toy, twires                          # noqa: E402
 
-CORE = ['vm.py', 'twires.py', 'think.py', 'search.py', 'schema.py', 'sop.py', 'kb.py', 'reading.py']
-# The baseline model M0 encodes its input with features that name keys of the syntax schema. That is the one
-# documented departure from rule 2 (DS30, "What still departs"); a schema-agnostic encoder replaces it (D10).
-ENCODER = 'policy.py'
+CORE = ['vm.py', 'twires.py', 'think.py', 'search.py', 'schema.py', 'sop.py', 'kb.py', 'reading.py', 'model.py']
 
 
 def source(*parts):
@@ -37,11 +36,19 @@ class Architecture(unittest.TestCase):
             self.assertNotIn('syntax.', code(source(name)), name)
 
     def test_the_core_registers_no_tool(self):
-        for name in CORE + [ENCODER]:
+        for name in CORE:
             body = code(source(name))
             if name != 'twires.py':
                 self.assertIsNone(re.search(r'\bregister(_loader|_check|_in_force|_kind)?\(', body), name)
             self.assertIsNone(re.search(r'from \.tools|import wirevm\.tools', body), name)
+
+    def test_no_hand_written_check_is_registered(self):
+        self.assertEqual(twires.CHECKS, [])
+
+    def test_the_model_names_no_key_and_no_wire_type(self):
+        body = code(source('model.py'))
+        for word in ('syntax', 'subject', 'complement', 'verb', 'head', 'marker', 'vm.num', 'kin.', 'unit'):
+            self.assertNotIn(f"'{word}", body, word)
 
     def test_every_tool_comes_from_the_tools_package(self):
         for spec in twires.TWIRES.values():

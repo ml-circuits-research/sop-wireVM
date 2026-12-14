@@ -2,16 +2,18 @@
 
 # How training works, for programmers
 
-> **DS12.** Explains what is built.
+> **DS12.** Explains training with M0, now archived; the steps are the same for the generic model.
 > **Requirements:** [UR-21](../UR.md#ur-21-training-and-operation-explained-for-programmers), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm) · **Functions:** [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps) · **Qualities:** [NFS-12](../NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model)
 
 ## Abstract: the request, in the owner's words
 
 > "Is the training and the operation explained well? The audience is programmers, not ML researchers. Write these things in separate pages, and explain them to me too. Is it a kind of SOP Lang modality, or how?" ([UR-21](../UR.md#ur-21-training-and-operation-explained-for-programmers))
 
+> **About the model on this page.** This page explains M0, the first model, which looked at a list of hints written by hand. M0 is no longer part of the machine: it is kept in `experiments/baseline_m0/policy_m0.py` only to reproduce experiments E1 to E7. The machine's model is now `wirevm/model.py`, which looks at whole wires as vectors and knows no key or wire type ([Three architectures](DS32-three-architectures.md)). What this page says about the machine, the list of legal calls and training on verified steps still holds; what it says about features and hints describes M0.
+
 This page: what goes into training, what comes out, and every step in between, on one real problem. No
 machine-learning background is assumed. Every listing below is output of
-`python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/search.py` and `wirevm/policy.py`.
+`python3 experiments/e1_toy/walkthrough.py` (seed 1); the code is `wirevm/search.py` and `experiments/baseline_m0/policy_m0.py`.
 Teaching the model one more TWire with the same steps, as commands: [Teaching a TWire](DS29-teaching-a-twire.md).
 
 ## In one paragraph

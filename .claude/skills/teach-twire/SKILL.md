@@ -10,9 +10,10 @@ commands. Do not write problems, traces or training code by hand; do not edit `w
 pass; never lower a threshold. Background: `docs/specs/DS/DS29-teaching-a-twire.md`. Worked examples:
 `schemas/teach/rem.sop` (remainder) and `schemas/teach/max.sop` (maximum).
 
-What the tooling can teach today: a TWire with two number parameters that computes a number (the model M0
-offers such TWires on every pair of numbers; `Featurizer.add`). A TWire with other parameters (a nominal, a
-fact) needs work in `wirevm/policy.py` first; stop and say so.
+What the tooling can teach: a TWire whose contract the machine can offer (`vm.candidates`). The model
+(`wirevm/model.py`) is generic: a new TWire is one more symbol, nothing is written for it. Do not add hints,
+features or checks for the new TWire anywhere; if the model cannot learn it from the data, the data or the
+generic model must change, and that is a separate task: stop and say so.
 
 ## 1. Write the TWire (tool module and contract)
 
@@ -62,8 +63,8 @@ Rules that the gates will otherwise teach you the hard way:
    you write no clause, no nominal. Write plain sentences the reader can read, and put each number next to
    the thing it counts (`{x} {things}`): the machine lifts numbers from nominals. Texts with no valid circuit
    are dropped and counted (gate `read_by_soplang_nlu`, at least 95%).
-6. Questions the model cannot answer for reasons unrelated to the TWire do not belong in training. M0 sees no
-   names (it cannot tell whose number a question asks for) and gives unseen words no weight. Put such
+6. Questions the model cannot answer for reasons unrelated to the TWire do not belong in training. The model
+   has learned nothing about a word it never saw, so an unseen word in a use template mostly fails. Put such
    templates under `split=probe` with a comment saying why.
 
 ## 3. Run
@@ -108,7 +109,7 @@ Read the gate's `if_it_fails` text, then `discover.json` (`dropped`, `dropped_by
 | `held_out_words_in_train` | a `test=` item is also in a fixed text or a `from=` list used by another slot | choose other test items |
 | `contrast_share_off_by`, `smallest_template_share` | a template drops most of its problems | see `dropped_by_template` |
 | `top_argument_pattern_share`, `answer_at_one_position_share` | the TWire is always called on the same positions, or the answer is always the n-th number | add a template with another order, a two-step template, or keep `distractor` |
-| `*_use_solved` low | too few examples, or the cue is a word M0 has not seen | add a use template whose wording is closer to the test wording; look at `show` |
+| `*_use_solved` low | too few examples, or the cue is a word the model has not seen | add a use template whose wording is closer to the test wording; look at `show` |
 | `*_contrast_solved` low with `contrast_called` 0 | the model does not misuse the TWire but cannot answer the contrast for another reason | rule 2.6: move it to `split=probe`, say why in a comment, record the stopped report |
 | `*_contrast_called` high | the model calls the TWire where it should not | more or closer contrast templates |
 | `old_families_lost_points` | old skills lost | keep `--replay 1` (default); never fine-tune without replay |

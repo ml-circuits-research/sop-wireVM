@@ -17,7 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 from wirevm import VM, schema                                      # noqa: E402
-from wirevm.policy import Featurizer, Policy                       # noqa: E402
+from experiments.baseline_m0.policy_m0 import Featurizer, Policy                      # noqa: E402
 from wirevm.twires import P, register                              # noqa: E402
 
 

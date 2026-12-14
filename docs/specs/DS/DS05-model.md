@@ -2,7 +2,7 @@
 
 # The next-TWire model
 
-> **DS05.** The baseline M0 is built and measured; the neural student M1 is proposed.
+> **DS05.** Explains M0, now archived; the machine uses the generic model (DS32).
 > **Requirements:** [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire), [UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm), [UR-17](../UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm), [UR-07](../UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-48](../UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-46](../UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) · **Functions:** [FS-04](../FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-07](../FS.md#fs-07-training-the-model-on-verified-steps), [FS-23](../FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point) · **Qualities:** [NFS-03](../NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time), [NFS-16](../NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code)
 
 ## Abstract: the request, in the owner's words
@@ -11,8 +11,10 @@
 
 > "Do you see a kind of LLM that can be made this way: small, fast, efficient, to solve known problems? Must our student be an LLM? Can it not be something smaller? Is this what you say is the most feasible?" ([UR-16](../UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm))
 
+> **About the model on this page.** This page explains M0, the first model, which looked at a list of hints written by hand. M0 is no longer part of the machine: it is kept in `experiments/baseline_m0/policy_m0.py` only to reproduce experiments E1 to E7. The machine's model is now `wirevm/model.py`, which looks at whole wires as vectors and knows no key or wire type ([Three architectures](DS32-three-architectures.md)). What this page says about the machine, the list of legal calls and training on verified steps still holds; what it says about features and hints describes M0.
+
 This page: what the model must do, the baseline that exists, and what to train on the DGX Spark.
-Code: `wirevm/policy.py`. A step-by-step account for programmers: [How training works](DS12-training.md),
+Code: `experiments/baseline_m0/policy_m0.py`. A step-by-step account for programmers: [How training works](DS12-training.md),
 [How solving works](DS13-solving.md).
 
 ## The task

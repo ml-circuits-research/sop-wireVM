@@ -3,8 +3,10 @@
 - **Two rules bound the code** (`docs/specs/DS/DS30-core-and-tools.md`; `tests/test_architecture.py` enforces them).
   (1) The syntactic analysis comes from soplang-nlu: write text, never syntax wires; circuits come through
   `wirevm/reading.py`. (2) All processing goes in tools (`wirevm/tools/`: TWires, loaders, checks). The core
-  (`vm.py`, `twires.py`, `think.py`, `search.py`, `policy.py`) manages the machine, searches over variants and
-  queries the model; put no logic for solving a kind of request there.
+  (`vm.py`, `twires.py`, `think.py`, `search.py`, `model.py`) manages the machine, searches over variants and
+  queries the model; put no logic for solving a kind of request there. The model names no key and no wire type,
+  and no check is written by hand (`docs/specs/DS/DS32-three-architectures.md`). `experiments/baseline_m0/` is
+  an archive of the first model, kept only to reproduce E1 to E7; do not import it from `wirevm/`.
 
 - **Teaching the machine a new TWire** (a new tool call, with its training data, fine-tuning, evaluation and
   benchmark examples): follow `.claude/skills/teach-twire/SKILL.md`. Your work is the TWire tool module and a small
@@ -13,6 +15,9 @@
 - Tests: `python3 -m unittest discover -s tests -p 'test_*.py'`. They must pass before and after a change. They
   run on readings kept in `readings/`; if a change makes them read new texts, run `python3 -m wirevm.reading`
   with `SOPLANG_NLU_ROOT` set, and commit the file it writes.
+- Training and test data for comparing models: the shared dataset `datasets/mix-v1` (`wirevm/datasets.py`),
+  built once, labels verified by replay, checked against its manifest when loaded. Add kinds there, not
+  per experiment.
 - The design and what was measured: `docs/specs/README.md`. Report only measured numbers, with the command
   and result file that produced them.
 - Generated bulk data and models go under `runs/` (ignored by git), not into the repository.

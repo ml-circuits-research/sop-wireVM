@@ -1,0 +1,15 @@
+# ARCHIVE: the hand-written reading rule experiment E4 used, kept only to reproduce it.
+# It read one sentence shape of soplang-nlu's syntax ("<A> is the <word> of <B>") into kin.parent facts.
+# A rule for one sentence shape is a hand-written rule about language, so the machine no longer uses it.
+
+# Reading. The rule reads the syntax wires of soplang-nlu directly: "<A> is the <word> of <B>", where the
+# word names a parent (worlds/kin/words.sop), gives  kin.parent who=A of=B.
+@lex kin.word word=?w means=parent
+@s syntax.nominal head=?a
+@m syntax.nominal head=?w
+@o syntax.nominal head=?b
+@c syntax.clause form=declarative verb="is" subject=$s complement=$m
+@r syntax.relation marker="of" from=$m to=$o
+@t kin.parent who=?a of=?b
+@read core.rule when=$lex when=$s when=$m when=$o when=$c when=$r then=$t
+

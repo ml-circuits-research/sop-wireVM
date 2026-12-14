@@ -1,3 +1,10 @@
+"""ARCHIVE: the first model, M0, kept only to reproduce experiments E1 to E7.
+
+M0 scored each legal call by a weighted sum of hints chosen by hand (the unit a number counts, the verb of its
+sentence, its role, which number is larger, whether a number was used, ...). The weights were learned; the list
+of hints was not. That list is a hand-written rule about what matters in a problem, so M0 is no longer part of
+the machine: wirevm/model.py replaces it, with no hint chosen by hand (docs/specs/DS/DS32-three-architectures.md).
+"""
 """The next-TWire model, baseline version: a linear ranker over the calls the machine would accept.
 
 At every step the model sees working memory and scores each valid call (a TWire and its references); the
@@ -15,7 +22,7 @@ import json
 
 import numpy as np
 
-from .twires import TWIRES
+from wirevm.twires import TWIRES
 
 PAD = -1
 SKIP_QUESTION_WORDS = {'how', 'many', 'much'}
@@ -328,6 +335,22 @@ class Policy:
             return None
         name, params = calls[best]
         return vm.call(name, **params)
+
+    def choices(self, vm):
+        """(calls, probabilities) of the legal calls now: the interface the thinking loop uses."""
+        calls, M = self.f.featurize(vm)
+        return calls, (self.probabilities(M) if calls else [])
+
+    def examples(self, vm, calls):
+        """Replay calls; [(feature matrix, index of the call)], or None if a call is not offered."""
+        out = []
+        for name, params in calls:
+            got, M = self.f.featurize(vm)
+            if (name, params) not in got:
+                return None
+            out.append((M, got.index((name, params))))
+            vm.step(vm.call(name, **params))
+        return out
 
     def solve(self, vm, max_steps=10, abstain_below=0.0):
         return vm.run(lambda m: self.choose(m, abstain_below), max_steps)

@@ -26,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'e1_toy'))
 import run as R                                                    # noqa: E402
 from wirevm import search, think, toy                              # noqa: E402
-from wirevm.policy import Featurizer, Policy                       # noqa: E402
+from experiments.baseline_m0.policy_m0 import Featurizer, Policy                      # noqa: E402
+from experiments.baseline_m0 import checks_m0                                       # noqa: E402
 from wirevm.twires import TWIRES                                   # noqa: E402
 
 
@@ -76,6 +77,7 @@ def compare(policy, problems, thresholds=(0.5, 0.8)):
 
 
 def main():
+    checks_m0.register()                       # E5 measured thinking with the hand-written checks of that time
     ap = argparse.ArgumentParser()
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--out')
@@ -116,7 +118,7 @@ def main():
                 d = think.think(policy, R.machine(p))
                 if d.answer is None or d.support < 0.5:
                     continue
-                got = think.consolidate(d, lambda p=p: R.machine(p), fresh.f)
+                got = think.consolidate(d, lambda p=p: R.machine(p), fresh)
                 if got:
                     kept += 1
                     right += search.same_answer(d.answer, p['answer'])

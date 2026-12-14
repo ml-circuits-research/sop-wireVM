@@ -18,7 +18,7 @@ import json
 import os
 import time
 
-from ..policy import Policy
+from ..model import Model
 from . import bench, data as D, spec as S, train as T
 
 COUNTS = {'train': 600, 'test_numbers': 150, 'test_words': 150, 'test_wording': 150, 'probe': 100}
@@ -95,7 +95,7 @@ def base_key(seed):
     from ..twires import TWIRES
     old, _ = T.old_problems(seed)
     h = hashlib.sha256()
-    for part in [reading.reader_name(), ' '.join(sorted(TWIRES))] + [p['sop'] or '' for p in old]:
+    for part in ['model: wirevm.model', reading.reader_name(), ' '.join(sorted(TWIRES))] + [p['sop'] or '' for p in old]:
         h.update(part.encode() + b'\0')
     return h.hexdigest()[:16]
 
@@ -129,8 +129,8 @@ def evaluate(work):
     seed = _load(work, 'state.json')['seed']
     data = _load(work, 'data.json')
     _, old_test = T.old_problems(seed)
-    before = T.evaluate(Policy.load(base(work, seed)), data, old_test, spec.twire)
-    after = T.evaluate(Policy.load(_path(work, 'model.npz')), data, old_test, spec.twire, by_template=True)
+    before = T.evaluate(Model.load(base(work, seed)), data, old_test, spec.twire)
+    after = T.evaluate(Model.load(_path(work, 'model.npz')), data, old_test, spec.twire, by_template=True)
     gates = [D._gate(f'{split}_{measure}' + ('_solved' if measure in ('use', 'contrast') else ''),
                      after[split][measure], op, need,
                      'too few examples, or the data teaches something else, or the model cannot see what decides '
@@ -156,7 +156,7 @@ def curve(spec_path, work, seeds=(1, 2), sizes=SIZES, counts=None, log=print):
         spec = spec_of(w)
         old, old_test = T.old_problems(seed)
         path = base(work, seed)
-        rows = {'base_model': T.evaluate(Policy.load(path), data, old_test, spec.twire)}
+        rows = {'base_model': T.evaluate(Model.load(path), data, old_test, spec.twire)}
         for variant, replay, contrast in (('full', 1.0, True), ('no_replay', 0.0, True), ('no_contrast', 1.0, False)):
             rows[variant] = {}
             pool = kept_train(data, contrast)
@@ -237,7 +237,7 @@ def failures(work, split='test_wording', limit=10):
     """Held-out problems the fine-tuned model gets wrong: text, the answer, what it answered, the calls it made."""
     spec_of(work)
     data = _load(work, 'data.json')
-    policy = Policy.load(_path(work, 'model.npz'))
+    policy = Model.load(_path(work, 'model.npz'))
     out = []
     for p in data.get(split, []):
         vm = D.machine(p['sop'])

@@ -50,7 +50,7 @@ weights stay valid. A TWire with other parameters needs work in `wirevm/policy.p
 | 3 | Generate | `python3 -m wirevm.teach generate schemas/teach/rem.sop` | spec → `data.json`: problems of five splits, each with three twins |
 | 4 | Discover | `python3 -m wirevm.teach discover --work runs/teach/rem` | `data.json` → traces in `data.json`, `discover.json` (kept, dropped by reason and template) |
 | 5 | Check | `python3 -m wirevm.teach check --work runs/teach/rem` | → `gates.json`; a failing gate stops with what to look at |
-| 6 | Base model | `python3 -m wirevm.teach base --work runs/teach/rem` | → `base-seed1-<key>.npz`: M0 trained on the 13 micro-world families; stands for "the model that exists" |
+| 6 | Base model | `python3 -m wirevm.teach base --work runs/teach/rem` | → `base-seed1-<key>.npz`: the model trained on the 13 micro-world families; stands for "the model that exists" |
 | 7 | Fine-tune | `python3 -m wirevm.teach finetune --work runs/teach/rem` | base + new examples + as many old ones (replay) → `model.npz` |
 | 8 | Evaluate | `python3 -m wirevm.teach evaluate --work runs/teach/rem` | → `evaluate.json`: before and after, evaluation gates |
 | 9 | Learning curve | `python3 -m wirevm.teach curve schemas/teach/rem.sop` | → `curve.json`: 10 to 500 new problems, two seeds, three variants |
@@ -159,7 +159,7 @@ gates as listed here.
 
 Evaluation gates (`wirevm/teach/pipeline.py`), closed loop, on `test_numbers` and on `test_words`: problems
 that need the TWire solved ≥ 90%, contrast problems solved ≥ 90%, contrast runs that call the TWire ≤ 5%; and
-the old families lose at most 2 points. Held-out wording and probes are reported, not gated: M0 gives an unseen
+the old families lose at most 2 points. Held-out wording and probes are reported, not gated: the model gives an unseen
 word no weight, so they measure the model's limits more than the data.
 
 ## What was measured

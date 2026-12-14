@@ -47,9 +47,9 @@ At each step the machine lists the calls that its contracts allow (typed paramet
 | | |
 | --- | --- |
 | Requirements | [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-17](UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm) |
-| Design | [DS01](DS/DS01-machine.md) The machine, [DS05](DS/DS05-model.md) The model, [DS13](DS/DS13-solving.md) How solving works, [DS16](DS/DS16-why-this-call.md) Why this call |
-| State | Built, measured (E1) |
-| Verified by | `tests/test_policy.py`, `experiments/e1_toy/` |
+| Design | [DS01](DS/DS01-machine.md) The machine, [DS05](DS/DS05-model.md) The model, [DS13](DS/DS13-solving.md) How solving works, [DS16](DS/DS16-why-this-call.md) Why this call, [DS32](DS/DS32-three-architectures.md) Three architectures |
+| State | Built, measured (E1 with M0; E8 with the generic model) |
+| Verified by | `tests/test_model.py`, `experiments/e8_architectures/` |
 
 ## FS-05 Reading natural language into wires
 
@@ -75,14 +75,14 @@ Given (problem, solution), a search finds the TWire steps. It is not blind: argu
 
 ## FS-07 Training the model on verified steps
 
-Only traces that replay to the solution become training examples. The baseline model M0 is small and trains on a CPU in seconds; a neural student, M1, is specified and not built.
+Only traces that replay to the solution become training examples. The model (`wirevm/model.py`) looks at whole wires as vectors, knows no key or wire type, and trains on a CPU in about two minutes on the shared dataset. The first model, M0, with hand-written hints, is archived.
 
 | | |
 | --- | --- |
 | Requirements | [UR-07](UR.md#ur-07-self-learning-from-problems-and-solutions), [UR-16](UR.md#ur-16-a-small-fast-efficient-model-not-necessarily-an-llm) |
-| Design | [DS05](DS/DS05-model.md) The model, [DS12](DS/DS12-training.md) How training works, [DS15](DS/DS15-model-in-sop-terms.md) The model in SOP terms |
-| State | M0 built and measured; M1 proposed |
-| Verified by | `experiments/e1_toy/` |
+| Design | [DS05](DS/DS05-model.md) The model, [DS12](DS/DS12-training.md) How training works, [DS15](DS/DS15-model-in-sop-terms.md) The model in SOP terms, [DS32](DS/DS32-three-architectures.md) Three architectures |
+| State | Built and measured (E8); M0 archived |
+| Verified by | `tests/test_model.py`, `experiments/e8_architectures/` |
 
 ## FS-08 The KB is read by TWires, and lookup is tolerant
 
@@ -119,7 +119,7 @@ A rule engine, a solver or a query engine is one instruction: the TWire passes w
 
 ## FS-11 Thinking when the first try is not enough
 
-The machine looks for variants, verifies them without an answer key, votes, abstains when the support is low, and can consolidate what held. The checks are tools; thinking only calls them and counts the votes.
+The machine looks for variants, votes, abstains when the support is low, and can consolidate what held. No check written by hand judges a run; only constraints said in the session do. Without a check, going back adds nothing (E8).
 
 | | |
 | --- | --- |
@@ -235,8 +235,8 @@ For any call the machine can show on what basis it was chosen (the facts and the
 | --- | --- |
 | Requirements | [UR-23](UR.md#ur-23-the-why-and-the-basis-of-a-decision-without-metaphors), [UR-22](UR.md#ur-22-in-sop-lang-terms-wire-types-wire-ids-typed-keys-values), [UR-21](UR.md#ur-21-training-and-operation-explained-for-programmers) |
 | Design | [DS15](DS/DS15-model-in-sop-terms.md) The model in SOP terms, [DS16](DS/DS16-why-this-call.md) Why this call |
-| State | Built |
-| Verified by | `Policy.explain`, `vm.support`; `experiments/e1_toy/why.py` |
+| State | Built for M0 (archived); for the generic model only provenance (`vm.support`) is built |
+| Verified by | `vm.support`; `experiments/e1_toy/why.py` (M0) |
 
 ## FS-22 Fail-fast gates and the experiments that decide
 
@@ -257,10 +257,32 @@ Every wire and every call is turned into a point by a generic encoder that knows
 | --- | --- |
 | Requirements | [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) |
 | Design | [DS31](DS/DS31-vsa-points.md) VSA points, [DS05](DS/DS05-model.md) The model |
-| State | Experiment built and measured (E7): as good as M0 inside trained kinds; weaker transfer to a left-out family |
-| Verified by | `experiments/e7_vsa/` |
+| State | Built: the machine's model since 2026-12-14 (E7 against M0, E8 on five kinds of task) |
+| Verified by | `wirevm/model.py`, `tests/test_model.py`, `experiments/e7_vsa/`, `experiments/e8_architectures/` |
 
-## FS-24 The core and the tools
+## FS-24 One shared, verified dataset
+
+Five kinds of task (arithmetic, lookups, remainders, comparisons, deductions) are built once into one file with fixed parts (train, test, held out); every label is a sequence of calls verified by running it; the file is checked against its manifest when read. Every architecture reads the same file.
+
+| | |
+| --- | --- |
+| Requirements | [UR-49](UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data), [UR-33](UR.md#ur-33-training-on-as-many-types-of-tasks-as-possible-and-on-their-combination), [UR-43](UR.md#ur-43-quality-training-data-cheap-and-fast-on-cpu-a-skill-for-teaching-tools) |
+| Design | [DS32](DS/DS32-three-architectures.md) Three architectures |
+| State | Built (`datasets/mix-v1`, 2,837 rows) |
+| Verified by | `wirevm/datasets.py`, `datasets/mix-v1.json` |
+
+## FS-25 Three architectures: Search, Step, Plan
+
+Search chooses the next call and can go back and try others; Step chooses the next call and never goes back; Plan decides every call from the problem as read. Search and Step share one model; Plan has a model of the same size that looks at the initial state and the step number.
+
+| | |
+| --- | --- |
+| Requirements | [UR-49](UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data), [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-19](UR.md#ur-19-thinking-looking-for-variants-verifying-consolidating) |
+| Design | [DS32](DS/DS32-three-architectures.md) Three architectures, [DS31](DS/DS31-vsa-points.md) VSA points, [DS10](DS/DS10-thinking.md) Thinking |
+| State | Built and measured (E8) |
+| Verified by | `experiments/e8_architectures/` |
+
+## FS-26 The core and the tools
 
 All the processing code is in tools (`wirevm/tools/`): TWires that the model calls, loaders that the machine runs on every circuit, checks that thinking calls. The core only manages the machine, searches over variants (backtracking) and queries the trained model; it holds no logic for solving a kind of request.
 
