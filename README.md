@@ -1,8 +1,8 @@
 # sop-wireVM
 
-We compared one-point-per-wire [pointVSA](experiments/e25_point/README.md) with wireVSS on 1,594,773 supervised wires.<br>
-wireVSS picked the correct context 30.1% of the time versus 26.8% for pointVSA and 47.9% for the more extensively pretrained E18.<br>
-Keep E18 in the demo. The new [pointVSA research ZIP](models/chat-e25-point.zip) recovers 84/100 requested values but struggles with paraphrases.
+We compared [prior exchanges](experiments/e26_history/README.md) and [topic transfer](experiments/e27_topics/README.md) in wireVSS.<br>
+Real histories improved context selection to 60.5%, while plausible replies fell from 96 to 79 out of 131.<br>
+Keep E18 in the demo and review [the larger E28 runs](experiments/e28_scale/README.md) before choosing another change.
 
 See also the [E18 masked review](experiments/e18_topics/README.md), [E23 knowledge pilot](experiments/e23_knowledge/README.md)
 and [E24 controlled exercises](experiments/e24_hundred/README.md).

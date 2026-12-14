@@ -1,8 +1,11 @@
 # Syntax datasets
 
-We verified SODA, E23 knowledge and E24 exercises through the compressed CSV loader.<br>
-The four E23 modules contain 1,216 examples and the ten E24 modules contain 7,600.<br>
+We validated all five E27 scene modules with the compressed corpus reader.<br>
+The [five domains](../experiments/e27_topics/README.md) contain 13,965 training dialogues and 213,482 wire occurrences.<br>
 Keep their manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
+
+The [E27 snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/778c5a18b9172216ca3fcae1d6f9841e550fd8d7)
+adds scene-activity-v1, scene-travel-v1, scene-animals-v1, scene-belongings-v1 and scene-events-v1.
 
 The [E24 snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/66e8517257a117b5bbc9a74e07d2b6598233b809)
 adds ten independent skills-*-v1 domains and the compressed patterns in skills-v1.csv.gz.
