@@ -1,5 +1,7 @@
 """One validated sentence per CSV row. Reconstruct training tasks at load time."""
 import csv
+import gzip
+import os
 import hashlib
 import itertools
 import json
@@ -26,6 +28,32 @@ def folder(name):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', name):
         raise ValueError('invalid dataset name')
     return ROOT / name
+
+
+def compressed_folder(name):
+    """The sibling repository stores the SODA parts. Local manifests pin the expected content."""
+    folder(name)
+    if not (name in ('soda-pilot', 'soda-spacy-v1') or re.fullmatch(r'scale-soda-[0-9]{4}', name)):
+        raise ValueError('not a SODA dataset')
+    root = Path(os.environ.get('SOP_LLM_DATASET', ROOT.parent.parent / 'sop-llm-dataset'))
+    return root / 'dataset' / name
+
+
+def parts(name):
+    path = folder(name)
+    files = sorted(path.glob('part-*.csv'))
+    if files or 'soda' not in name:
+        return files
+    archive = compressed_folder(name)
+    if not (archive / 'manifest.csv.gz').exists():
+        raise FileNotFoundError(f'Missing {name} in {archive}. Clone sop-llm-dataset or set SOP_LLM_DATASET.')
+    if gzip.decompress((archive / 'manifest.csv.gz').read_bytes()) != (path / 'manifest.csv').read_bytes():
+        raise ValueError(f'{name} compressed manifest differs from the pinned manifest')
+    return sorted(archive.glob('part-*.csv.gz'))
+
+
+def open_part(path, mode='rb', **kwargs):
+    return gzip.open(path, mode, **kwargs) if path.suffix == '.gz' else path.open(mode, **kwargs)
 
 
 def write_csv(path, rows):
@@ -67,16 +95,17 @@ def load(name):
     path = folder(name)
     with (path / 'manifest.csv').open(encoding='utf8') as f:
         meta = next(csv.DictReader(f))
-    files = sorted(path.glob('part-*.csv'))
+    files = parts(name)
     digest = hashlib.sha256()
     for file in files:
-        digest.update(file.read_bytes())
+        with open_part(file) as stream:
+            digest.update(stream.read())
     if len(files) != int(meta['parts']) or digest.hexdigest() != meta['sha256']:
         raise ValueError(f'{name} does not match its manifest')
 
     def sentences():
         for file in files:
-            with file.open(encoding='utf8', newline='') as f:
+            with open_part(file, 'rt', encoding='utf8', newline='') as f:
                 yield from csv.DictReader(f)
 
     for item, group in itertools.groupby(sentences(), lambda r: r['item']):

@@ -8,7 +8,9 @@ from wirevm.sop import parse, serialize
 def check(path):
     c = Counter()
     seen = {}
-    c['max_lines'] = max(sum(1 for _ in file.open('rb')) for file in path.glob('*.csv'))
+    for file in [path/'manifest.csv', *corpus.parts(path.name)]:
+        with corpus.open_part(file) as f:
+            c['max_lines'] = max(c['max_lines'], sum(1 for _ in f))
     for item, split, turns in corpus.load(path.name):
         if seen.setdefault(item, split) != split:
             raise ValueError('cross-split item')

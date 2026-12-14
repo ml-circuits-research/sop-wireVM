@@ -1,5 +1,16 @@
 # Syntax datasets
 
+We compared decompressed SODA CSVs with every original data part and tested the Python reader.<br>
+All 10,198 initial parts matched, with 561 MB of compressed data for 4.06 GB of CSV.<br>
+Keep SODA manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
+
+The SODA loader also accepts an absolute checkout path in `SOP_LLM_DATASET`. It verifies the
+pinned manifest and checks the uncompressed content before yielding examples. A local
+conversion can stage plain CSV parts temporarily. Partial local shards fail validation.
+The pilot and initial 76 scale shards are available from [the verified dataset snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/92a0cf4bedcd89e0e431d47a448672ca7bffcd7c).
+Additional shards require the current dataset checkout. Run `python spark/soda-export.py --end 76`
+to reproduce the first export from a local conversion. The end index is exclusive.
+
 Each directory is independent. Select a comma-separated list with `--data`. Remove a domain from that list
 to exclude it. The suffix `pilot` identifies the rVSS sample. The suffix `spacy-v1` identifies the larger
 spacy-direct sample (spaCy 3.8.16, en_core_web_lg 3.8.0). They overlap. **Never mix the two versions as
