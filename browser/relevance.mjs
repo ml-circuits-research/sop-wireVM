@@ -1,7 +1,7 @@
 // Optional relevance score for generated circuits. Layout shared with E16 vectors.py.
 import {dot} from './network.mjs'
 
-function normalize(array,scale=1){
+export function normalize(array,scale=1){
   const divisor=Math.max(1e-6,Math.sqrt(dot(array,array)))
   for(let j=0;j<array.length;j++)array[j]*=scale/divisor
   return array
@@ -41,12 +41,12 @@ export function prompt(history,controls){
   return q
 }
 
-export async function loadRelevance(bytes){
+export async function projections(bytes,signature){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const data=await new Response(stream).arrayBuffer()
-  if(new TextDecoder().decode(new Uint8Array(data,0,4))!=='VR01')throw Error('Unknown relevance format')
+  if(new TextDecoder().decode(new Uint8Array(data,0,4))!==signature)throw Error('Unknown relevance format')
   let offset=4
-  function layer(m,n,activate){
+  function layer(m,n,activate,scaleInput=1){
     const bias=new Float32Array(data,offset, n),scale=new Float32Array(data,offset+4*n,n)
     const weights=new Int8Array(data,offset+8*n,m*n)
     offset+=8*n+m*n
@@ -55,18 +55,25 @@ export async function loadRelevance(bytes){
       for(let i=0,k=0;i<n;i++){
         let sum=0
         for(let j=0;j<m;j++)sum+=weights[k++]*input[j]
-        const h=bias[i]+scale[i]*sum*(activate?16:1)
+        const h=bias[i]+scale[i]*sum*scaleInput
         y[i]=activate?h/(1+Math.exp(-h)):h
       }
       return y
     }
   }
+  return {layer,finish(){
+    if(offset!==data.byteLength)throw Error('Unexpected relevance model size')
+  }}
+}
+
+export async function loadRelevance(bytes){
+  const {layer,finish}=await projections(bytes,'VR01')
   function tower(width){
-    const first=layer(width,192,true),last=layer(192,96,false)
+    const first=layer(width,192,true,16),last=layer(192,96,false)
     return x=>normalize(last(first(x)))
   }
   const query=tower(3200),reply=tower(2432)
-  if(offset!==data.byteLength)throw Error('Unexpected relevance model size')
+  finish()
   return {
     query,reply,
     bind(history,controls){

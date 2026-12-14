@@ -153,3 +153,59 @@ python "$I/report.py" 10 > "$I/results.json"
 Use the same command with `rate` followed by one code per displayed item to record
 additional judgments. The codes are n (natural), g (generic), t (off topic), c
 (contradiction), r (loop), b (broken). Use `report.py 10 39` for both endpoints.
+
+## How often does the chat sound strange?
+
+The [side-by-side transcripts](wave-10/transcripts.csv) cover all 32 entirely social
+sessions with rVSS. [Totals](smalltalk.json) also include seven social prompts inside
+four sessions which test memory, for 131 social turns across the E13, E14 and E16 panels.
+Each run receives the same user messages and its own preceding replies. Earlier panels
+have been used for development. These estimates describe these scripts only.
+
+| Model | Natural | Generic but plausible | Off topic | Contradiction | Loop | Broken | Full sessions passing |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E12 public weights | 15 | 33 | 55 | 13 | 12 | 3 | 1/32 |
+| Wave 10 focused direct | 46 | 26 | 33 | 18 | 7 | 1 | 2/32 |
+| Wave 10 focused search with relevance | 51 | 39 | 27 | 12 | 1 | 1 | 5/32 |
+
+The gain in plausible replies for learned search versus direct generation was
+13.74 percentage points (descriptive paired session bootstrap interval 6.35 to 22.22).
+The reviewer sees the replies, including earlier turns. A loop is a distracting
+repetition, including recurring parts of a reply. Exact duplicate counts in the
+diagnostics are independent. For example, encouragement to keep practicing made sense
+in the flute conversation and sounded misplaced after a complaint about loneliness.
+No external tool answers were required.
+
+### Additional search experiment
+
+[Adjacent training data](adjacent.py) include both speaking directions in training
+dialogues from SODA and four existing social practice sources. Panel prompts are
+excluded by normalized comparison. Each input contains the lexical channels of the
+first twelve nonempty wire points in each turn, with repeated values preserved in the
+bundle. The [training script](compatibility.py) projects each channel before pooling
+and learns two heads with in-batch negatives. A per-shard index is only a cache of
+these vectors. The [browser scorer](../../browser/compatibility.mjs) sees points
+from the current user message and the generated candidate. It adds its cosine score
+to the existing history-aware relevance term, retaining the same four-path limit.
+Only the score changes. Subsequent choices can alter the history.
+
+At 32 and 64 natural shards the [additional model](compatibility.json) preferred
+475 and 477 of 512 correct assignments on the isolated dialogue test, respectively.
+Free generation with the same wave-10 focused weights gave 26 then 22 plausible
+turns out of 41 versus 28 without this additional term. The additional term stays
+experimental. The [32](parity-32.json) and [64](parity-64.json) projection checks
+compare the quantized JavaScript and Python scores.
+
+```sh
+bash "$I/public.sh"
+python "$I/smalltalk.py" 10 > "$I/smalltalk.json"
+python "$I/transcripts.py" 10 > "$I/wave-10/transcripts.csv"
+CUDA_VISIBLE_DEVICES='' python "$I/adjacent.py"
+python "$I/compatibility.py"
+bash "$I/compare-adjacent.sh"
+python "$I/plausible.py" fresh summary wave-10/focused/fresh-adjacent-{32,64}
+```
+
+The last three training and inference scripts can run in separate shells. The second
+waits for each group of cached sources. The third waits for the corresponding models.
+The full 145-shard comparison is pending.

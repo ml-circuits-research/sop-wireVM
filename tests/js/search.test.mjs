@@ -80,3 +80,25 @@ test('A separate relevance score can change ranking without changing the availab
   assert.equal(preferred.reply.text,'B')
   assert.deepEqual(preferred.reply.search.options.map(o=>o.text),winner.reply.search.options.map(o=>o.text))
 })
+
+import {activeChannels,combine} from '../../browser/compatibility.mjs'
+
+test('Compatibility reads lexical channels, skipping markers, and caps each turn independently',()=>{
+  const rows=[point(8),point(2048),point(11),point(2050),...Array.from({length:13},(_,i)=>point(2060+i))]
+  const values=activeChannels(rows.map(point=>({point})))
+  assert.equal(values.length,12)
+  assert.equal(values[0].length,384)
+  assert.equal(values[0][0],1)
+  assert.equal(values[1][2],1)
+  assert.equal(values[11][21],1)
+  assert.equal(activeChannels([{point:point(8)}]).length,0)
+})
+test('Additional compatibility leaves the retained-history score in place',()=>{
+  const session={},controls={},rows=[]
+  const scorer=x=>({bind(h,c){
+    assert.equal(h,session)
+    assert.equal(c,controls)
+    return r=>{assert.equal(r,rows);return x}
+  }})
+  assert.equal(combine(scorer(.25),scorer(-.5)).bind(session,controls)(rows),-.25)
+})
