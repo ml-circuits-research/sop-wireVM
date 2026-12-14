@@ -519,7 +519,17 @@ named under each item.
 | --- | --- |
 | [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
 
-## UR-52 The answers go into the documentation; commit and push
+## UR-52 Language first, then tools on the same model; a 25M model; estimates per strategy
+
+> "I would like a small model that can run in the browser, 25M would be ideal. Which of the 3 strategies do you think we should start with first, could we do all 3? We will have two models, one that predicts and one that makes text from wires, you say. Cannot the one that predicts wires from text be small, I also have the schemas, can they not help? I would change the plan, so that first we make language models that hold some conversations, and then on the same model we put the calling of tools, given that for us the tools are wires. Are there no chances that a small model on wires is better than one on texts? Our models will not hold tokens or strings, at least the VSA ones will hold VSA vectors, is that not so? The search-based strategy is more complicated. Why do you not make me the estimates per each strategy, something seems off in what you say."
+
+*Follow-up, 2026-12-14.*
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+
+## UR-53 The answers go into the documentation; commit and push
 
 > "Yes, the questions are justified, so they must get into the documentation. Commit and push the experiments and the constructions based on the discussion, so that we have a generic and powerful system."
 

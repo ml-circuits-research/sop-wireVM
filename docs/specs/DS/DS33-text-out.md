@@ -3,13 +3,15 @@
 # Text in, text out: syntax wires as output
 
 > **DS33.** Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark.
-> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
+> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](../UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
 
 ## Abstract: the request, in the owner's words
 
 > "I would train the system to also produce only text, like a pure LLM, so not only planning: practically, syntax wires go in and syntax wires come out, besides the tool wires. Do you see a problem? You can use soplang-nlu to generate the test data from text to text; prepare the specifications and the infrastructure, we will move to my DGX Spark machine. Do you see a limit? From syntax wires back to text one can go easily, even if it will not be as elegant as an LLM. How do you estimate?" ([UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires))
 
 > "Is everything committed; if I start a session there, will it know what it has to do? How big must the dataset be to reach the level of GPT-2 or GPT-3, an estimate? The idea would be that for text, simple talk, I have something decent; for solving specific problems I have the tools. So do not start from TinyStories: take a dataset of general talk, common sense, to have a base, and then train it (a kind of fine-tuning on using tools in a certain domain). The aim is to be able to make, for example, a small assistant on a web page or in a game. It will be limited but far above a classic chatbot, somewhere in the middle. How big will the models be, can they run in a browser?" ([UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser))
+
+> "I would like a small model that can run in the browser, 25M would be ideal. Which of the 3 strategies do you think we should start with first, could we do all 3? We will have two models, one that predicts and one that makes text from wires, you say. Cannot the one that predicts wires from text be small, I also have the schemas, can they not help? I would change the plan, so that first we make language models that hold some conversations, and then on the same model we put the calling of tools, given that for us the tools are wires. Are there no chances that a small model on wires is better than one on texts? Our models will not hold tokens or strings, at least the VSA ones will hold VSA vectors, is that not so? The search-based strategy is more complicated. Why do you not make me the estimates per each strategy, something seems off in what you say." ([UR-52](../UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy))
 
 > "Do it to the end. Make the syntactic analysis of the text come from outside, from the soplang-nlu library." ([UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside))
 
@@ -201,4 +203,64 @@ that with four bits. Small chat models of this size already run in the browser w
 
 Speed: a sentence is about five times more tokens as wires than as text, so one position per wire matters for
 the time to answer as much as for the cost of training.
+
+## 9. Language first, then tools; the three strategies compared (2026-12-14)
+
+The owner's revision: first a language model that holds a conversation, then tool calls on the same model, since
+here tool calls are wires like any other. A model of about 25 million numbers, to run in a browser.
+
+**What was off in section 8.** Its estimates were for the model built in `wirevm/wirelm.py`, which cuts every wire
+into word tokens (5.41 tokens per word) and learns a table of word vectors, as a text model does. That is not
+one of the three strategies of DS32. In those, a wire is one VSA vector: the words are atoms whose vectors come
+from a seed, so the model stores no table of words and spends none of its numbers on one, and a position is a
+wire, not a token. Section 8's "days" were also for a GPT-2-sized model (124 million numbers) on billions of
+words; for 25 million numbers every strategy trains in hours.
+
+*Measured* on the 60,021 GSM8K sentences of `text-v1`: 15.6 words per sentence, 0.59 wires per word, 2.64 slots
+per wire. *Measured* here: spaCy's small English model, which soplang-nlu's spacy-direct reader uses for its one
+parse (the rest of that reader is JavaScript rules), takes 15 MB.
+
+**Per strategy**, for a model of 25 million numbers on 0.5 billion words of conversation and simple text (about
+32 million sentences). Estimates; the assumptions are in the last column.
+
+| | Search | Step | Plan | Tokens (`wirelm.py`, built) | Assumption |
+| --- | --- | --- | --- | --- | --- |
+| What it predicts | the next wire, with variants checked and voted | the next wire | the whole next sentence's circuit at once | the next word token | |
+| Positions per word | 0.59 | 0.59 | 0.064 (one per sentence) | 5.41 | measured ratios |
+| Training | the Step model; nothing more | about 2 hours | about 2 hours | about 7 hours | 6 x numbers x positions, plus choosing each slot's word among 30,000 by its vector; 25 TFLOPS |
+| Numbers spent on a word table | 0 | 0 | 0 | about 12 of the 25 million (30,000 words x 384) | |
+| Steps to write a 20-word reply | 12, times the variants | 12 | 1 or 2 | 108 | |
+| Main risk | needs a check to gain anything (E8: none without one) | writing a wire's type and slots right at once; pointing to the right earlier wire | one vector must hold about 24 slot bindings: near the limit at 1,024 components; E8: Plan fails new combinations, and language is new combinations | the word table eats the model | |
+
+Reading the corpus with soplang-nlu takes about 3 hours with 16 reader processes for all strategies alike: the
+data are built once and reused by all three (the discipline of DS32).
+
+**The order proposed.**
+
+1. **Step first**: a transformer whose positions are the wires' VSA vectors, which predicts the next wire's vector
+   and reads its type and slots back by comparing with the atoms; a reference is chosen by pointing at an earlier
+   position. Trained as a language model on conversations, then fine-tuned on tool calls.
+2. **Plan second**, on the same data: cheap to train; it shows whether a sentence can be decided at once.
+3. **Search third**: no new training, only variants of the Step model judged by checks that need no hand rule:
+   the wires are valid by the schema, the realised sentence reads back to the same circuit, the tools' results
+   agree.
+
+**Three small models, not one large.** The reader (text -> wires): small, since spacy-direct itself is a 15 MB
+parse plus rules, and the schema closes the types and keys it may write; either a parser of that size with
+soplang-nlu's JavaScript rules, or a model trained on readings, checked against soplang-nlu. The thinker (wires
+-> wires and tool calls): the 25 million numbers. The realiser (wires -> text): small, since it points to the
+circuit's words and only learns their order and punctuation.
+
+**Can a small model on wires beat a small model on text?** Not shown; reasons both ways:
+
+| For | Against |
+| --- | --- |
+| no word table: all 25 million numbers go to the layers, where a text model of that size spends about half on its table | a word's random vector says nothing of what it means (cat is no nearer to dog than to tax); the model must learn that in its layers, or the atoms must carry knowledge from the KB (a word bound to its kinds) |
+| about 9 times fewer positions than tokens: a longer conversation fits in the same work | the reader's mistakes are learned too |
+| grammar is the reader's and the realiser's work, not the model's | writing a wire with its slots at once is harder than writing one token |
+| tool calls and checks are wires already | nobody has trained a language model this way: unproven |
+
+The test that settles it: the same data, the same 25 million numbers, the same compute, a text model against the
+Step model, both scored by how often they prefer the true next turn of a SODA conversation among four candidates
+(a likelihood both can give), and a small set of replies judged side by side.
 

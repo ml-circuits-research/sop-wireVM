@@ -12,12 +12,15 @@ Do these in order and stop at the first that fails; report what failed, with its
 1. Setup (section 1). The tests must pass: `python3 -m unittest discover -s tests -p 'test_*.py'`.
 2. `JOBS=16 LIMIT=20000 spark/run.sh data`: a small first build. Record how long each corpus took to read and the
    `skipped` counts of each manifest (`datasets/*-v1.json`): these replace the estimates of section 3.
-3. The first measured improvement, before any large run: the realiser that points to the circuit's words
-   (DS33, section 7, item 1). The tiny realiser that writes words did worse than the wire order (34% against 61%).
-4. `SIZE=small spark/run.sh base`, then `domain`, then `eval`. Commit `experiments/e9_text/*.json` and the
-   manifests, and add the numbers to DS33 and `experiments/README.md` (E9), each with its command.
-5. Only then a larger `LIMIT` and `SIZE=base`. Before a run of more than a day: one position per wire (DS33,
-   section 7, item 4), since a circuit is five times longer than its text in tokens.
+3. The realiser that points to the circuit's words (DS33, section 7, item 1). The tiny realiser that writes words
+   did worse than the wire order (34% against 61%).
+4. The plan of DS33, section 9, in its order: the **Step** model over VSA wire vectors, about 25 million numbers,
+   trained first as a language model on the conversations (`soda-v1`, `smoltalk-v1`, `stories-v1`), then
+   fine-tuned on tool calls (`text-v1`); then **Plan** on the same data; then **Search** with checks. Beside them,
+   the token model already built (`spark/run.sh base`, `domain`, `eval`) and a text model of the same size, as the
+   baselines of the comparison in section 9.
+5. Commit `experiments/e9_text/*.json` and the manifests, and add the numbers to DS33 and `experiments/README.md`
+   (E9), each with its command.
 
 Rules that hold here as everywhere: `AGENTS.md`. Bulk data and models stay in `runs/`; never commit them.
 
