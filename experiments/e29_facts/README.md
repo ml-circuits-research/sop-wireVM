@@ -52,3 +52,14 @@ be attributed to knowledge alone.
 Run `python experiments/e29_facts/report.py` to update the measured section
 of [experiments.md](../../experiments.md) and [results.json](results.json).
 The report validates counts and cross-checks model hashes across panels.
+
+[Development curves](trajectory.py) compare the quantized checkpoints from passes
+1, 4 and 8 without using the final panels for selection. Run
+`bash experiments/e29_facts/trajectory.sh` after the main job starts. It waits for
+each completed receipt. Use the 1,024 E25 calibration dialogues and keep cases where
+both the true history and a shifted history can express the same held-out answer.
+Context preference counts ties as half. wireVSS perplexity includes field choices
+and copy locations per action. It is not BPE perplexity. The point cosine includes
+sentence and turn markers. The circuit cosine covers the whole reply. Each measure
+is interpretable within its own architecture. Run the angle calibration separately
+for each pointVSA checkpoint. These probes never feed labels back into training.

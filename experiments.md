@@ -145,6 +145,10 @@ pairs. It does not participate in the comparison or conversation review.
   missing output string from a missing reading. Neither diagnosis implies a
   failure of vector capacity.
 
+## Learning during continued training
+
+[Development curves](experiments/e29_facts/trajectory.py) track the same SODA calibration histories at passes 1, 4 and 8. This diagnostic was added during pass 1 before any E29 checkpoints were available. The final test remains fixed at pass 8.
+
 ## Fixed questions for the morning
 
 1. Do longer conversations stay coherent, keep track of who did what and adjust to corrections?
@@ -256,6 +260,8 @@ On SODA, syntax checks decoded text and circuits together. Repeat counts a previ
 | SODA, n=1,536 | Syntax % | Repeat % | Sentence repeat % | Detail % | Question % | Top ten % | Empty % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | reference | — | 0.00 | 0.98 | 19.64 | 33.79 | 2.93 | 0.00 |
+| wire | 99.94 | 12.60 | 14.94 | 2.34 | 27.80 | 46.68 | 0.00 |
+| point | 80.21 | 6.93 | 9.47 | 1.00 | 10.48 | 45.24 | 14.52 |
 | circuit1 | 32.55 | 0.88 | 4.10 | 0.11 | 27.67 | 12.73 | 1.30 |
 | circuit2 | 30.60 | 1.07 | 5.08 | 0.45 | 29.10 | 12.43 | 1.56 |
 
@@ -263,8 +269,20 @@ Social has 131 turns and 92 follow-ups. Recall requires the expected short answe
 
 | Model | Social syntax % | Repeat % | Consecutive questions % | Recall /100 | Tone covered /112 | Tone conflicts |
 | --- | --- | --- | --- | --- | --- | --- |
+| wire | 100.00 | 1.09 | 4.35 | 92 | 93 | 0 |
+| point | 90.84 | 9.78 | 0.00 | 0 | 83 | 1 |
 | circuit1 | 47.33 | 0.00 | 21.74 | 0 | 0 | 0 |
 | circuit2 | 41.22 | 0.00 | 15.22 | 0 | 0 | 0 |
+
+### Knowledge probes
+
+Strict normalized answer matches out of 180 per split. A reworded request concerns a training article. Held articles were excluded from the added curriculum. Other answers are ungraded for meaning.
+
+| Model | Reworded | Held | Empty across 360 |
+| --- | --- | --- | --- |
+| wire | 0 | 0 | 0 |
+| point | 0 | 0 | 0 |
+| circuit1 | 0 | 0 | 0 |
 
 ### E28 output vocabulary audit
 

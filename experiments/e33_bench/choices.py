@@ -60,7 +60,7 @@ def score(group,nets,codec):
             pred=net(contexts[:,None],roles)
             costs=(1-F.cosine_similarity(pred[ids],targets)).cpu().numpy()
         else:
-            # Bound the logits matrix for the 53,239 literal vocabulary.
+            # Bound the logits matrix for the expanded literal vocabulary.
             chunks=[]
             part=[]
             n=0
