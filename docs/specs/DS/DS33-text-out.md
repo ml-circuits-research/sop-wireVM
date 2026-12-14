@@ -3,7 +3,7 @@
 # Text in, text out: syntax wires as output
 
 > **DS33.** Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark.
-> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](../UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
+> **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](../UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-53](../UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
 
 ## Abstract: the request, in the owner's words
 
@@ -12,6 +12,8 @@
 > "Is everything committed; if I start a session there, will it know what it has to do? How big must the dataset be to reach the level of GPT-2 or GPT-3, an estimate? The idea would be that for text, simple talk, I have something decent; for solving specific problems I have the tools. So do not start from TinyStories: take a dataset of general talk, common sense, to have a base, and then train it (a kind of fine-tuning on using tools in a certain domain). The aim is to be able to make, for example, a small assistant on a web page or in a game. It will be limited but far above a classic chatbot, somewhere in the middle. How big will the models be, can they run in a browser?" ([UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser))
 
 > "I would like a small model that can run in the browser, 25M would be ideal. Which of the 3 strategies do you think we should start with first, could we do all 3? We will have two models, one that predicts and one that makes text from wires, you say. Cannot the one that predicts wires from text be small, I also have the schemas, can they not help? I would change the plan, so that first we make language models that hold some conversations, and then on the same model we put the calling of tools, given that for us the tools are wires. Are there no chances that a small model on wires is better than one on texts? Our models will not hold tokens or strings, at least the VSA ones will hold VSA vectors, is that not so? The search-based strategy is more complicated. Why do you not make me the estimates per each strategy, something seems off in what you say." ([UR-52](../UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy))
+
+> "Rename that CLAUDE.md and call it START-GUIDE.md, so that I know how to start the session. I want to analyse this: a random vector says nothing about meaning (cat is no nearer to dog than to tax); it can be solved by binding the word to its kinds, taken from the knowledge base. I did not understand whether this is a real problem, why it does not learn from use when it is trained, what exactly you want to do. If on these general-talk models I do fine-tuning on tool use, do I not risk that it loses its fluency in talking? Can I do something?" ([UR-53](../UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools))
 
 > "Do it to the end. Make the syntactic analysis of the text come from outside, from the soplang-nlu library." ([UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside))
 
@@ -263,4 +265,35 @@ circuit's words and only learns their order and punctuation.
 The test that settles it: the same data, the same 25 million numbers, the same compute, a text model against the
 Step model, both scored by how often they prefer the true next turn of a SODA conversation among four candidates
 (a likelihood both can give), and a small set of replies judged side by side.
+
+## 10. Where the meaning of a word lives; keeping fluency through fine-tuning (2026-12-14)
+
+**Is the random vector of a word a real problem?** Partly, and less than section 9 says. A text model learns a
+vector for every word from how the word is used: that is its word table. In the VSA models a word's vector is
+fixed by a seed, so it is not learned from use. The layers above it still learn from use: they can learn that
+"cat" and "dog" are followed by the same things. But then the knowledge of words sits in the layers and takes
+their room: the saving of section 9 (no word table) is real only for the part of a word's meaning that comes
+from somewhere else. A linear first layer cannot do it alone: 30,000 fixed vectors of 1,024 components leave
+it 1,024 free directions for 30,000 words.
+
+Three ways to give words their meaning without spending the model's numbers on it, to be measured against the
+plain random vectors in the Step experiment:
+
+| Way | How | Cost |
+| --- | --- | --- |
+| from use, without training (random indexing, the classic VSA way) | one pass over the corpus: a word's vector is the sum of the random vectors of the words around it, so words used alike get alike vectors | one pass; kept as one bit per component: about 4 MB for 30,000 words at 1,024 |
+| from the KB | a word's vector bound with the vectors of its kinds from the knowledge worlds (cat: animal, pet) | nothing to train; only for words the KB knows |
+| a small learned part | each word also gets a short learned code (for example 32 numbers), added to its fixed vector | about 1 million numbers for 30,000 words, against about 12 million for a full table |
+
+**Does fine-tuning on tools make it lose its fluency?** It can: a model trained further only on new data forgets
+the old. Measured here when teaching a TWire (DS29): the old families stayed at 99.5% with replay of old
+examples, and fell to 88.8% without. What is done about it:
+
+| Measure | Where |
+| --- | --- |
+| Replay: half of what the domain model trains on is the base conversations | `wirelm train --replay ... --replay-share 0.5`; used in `spark/run.sh domain` |
+| The tool data are conversations too: the user asks, the assistant calls a tool, then answers in words | the domain's data, built as `explain` rows and as dialogues with calls |
+| Measure what it kept: the domain model is scored on the conversation tests as well, against the base model | `spark/run.sh eval` |
+| A gate, as in teaching a TWire: refuse a domain model that loses more than a set amount on the conversation tests | to add once the first numbers fix the amount |
+| If replay is not enough: train only a small added part (an adapter) and keep the base unchanged; in a browser one base can carry several domains | to do |
 

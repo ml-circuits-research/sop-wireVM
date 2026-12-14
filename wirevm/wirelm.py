@@ -188,16 +188,30 @@ def _tensor(batch, device):
     return x.to(device), mask.to(device)
 
 
-def train(data, tasks, size, out, epochs=10, rate=None, tokens_per_batch=None, seed=1, limit=None, init=None, log=print):
+def train(data, tasks, size, out, epochs=10, rate=None, tokens_per_batch=None, seed=1, limit=None, init=None,
+          replay=None, replay_tasks=None, replay_share=0.5, log=print):
     """Train a model on the training rows of these tasks. init: a trained model's folder to start from (fine-tuning,
     for example a general model taught the tool calls of one domain); its vocabulary is kept and extended, and the
-    size is its size. data may name several datasets, joined by commas."""
+    size is its size. data may name several datasets, joined by commas.
+
+    replay: datasets the model learned before (joined by commas), of which rows of replay_tasks are mixed in so
+    that they make replay_share of what it trains on. A fine-tuned model that sees only the new data forgets the
+    old (measured for teaching a TWire: old families 99.5% with replay, down to 88.8% without, DS29)."""
     from . import textdata
     torch.manual_seed(seed)
     rng = random.Random(seed)
     rows = [r for name in data.split(',') for r in textdata.load(name, split='train') if r['task'] in tasks]
     rng.shuffle(rows)
     rows = rows[:limit] if limit else rows
+    if replay:
+        rtasks = set(replay_tasks or tasks)
+        old = [r for name in replay.split(',') for r in textdata.load(name, split='train') if r['task'] in rtasks]
+        rng.shuffle(old)
+        want = int(len(rows) * replay_share / (1 - replay_share))
+        rows = rows + old[:want]
+        rng.shuffle(rows)
+        tasks = set(tasks) | rtasks
+        log(f'{min(want, len(old))} rows replayed from {replay} ({", ".join(sorted(rtasks))})')
     device = _device()
     if init:
         base, vocab, config = load(init)
@@ -393,11 +407,15 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--limit', type=int)
     ap.add_argument('--init', help='a trained model to start from (fine-tuning)')
+    ap.add_argument('--replay', help='datasets learned before, mixed in so the model does not forget them')
+    ap.add_argument('--replay-tasks', help='which of their tasks (default: --tasks)')
+    ap.add_argument('--replay-share', type=float, default=0.5, help='their share of the rows trained on')
     a = ap.parse_args()
     if torch is None:
         raise SystemExit('PyTorch is needed: pip install torch')
     if a.command == 'train':
-        train(a.data, set(a.tasks.split(',')), a.size, a.out, epochs=a.epochs, seed=a.seed, limit=a.limit, init=a.init)
+        train(a.data, set(a.tasks.split(',')), a.size, a.out, epochs=a.epochs, seed=a.seed, limit=a.limit, init=a.init,
+              replay=a.replay, replay_tasks=a.replay_tasks and set(a.replay_tasks.split(',')), replay_share=a.replay_share)
     else:
         print(json.dumps({name: evaluate(name, a.model, limit=a.limit or 300) for name in a.data.split(',')}, indent=1))
 

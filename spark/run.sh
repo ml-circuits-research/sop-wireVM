@@ -30,8 +30,10 @@ if [[ $step == all || $step == base ]]; then
       --epochs 1 --out runs/wirelm/realize-$SIZE
 fi
 if [[ $step == all || $step == domain ]]; then
-  # Fine-tuning: the base model learns the tool calls of one domain.
+  # Fine-tuning: the base model learns the tool calls of one domain, with half of what it trains on replayed
+  # from the conversations it learned first, so that it keeps its fluency (DS33, section 10).
   python3 -m wirevm.wirelm train --data text-v1 --tasks explain,document --init runs/wirelm/base-$SIZE \
+      --replay soda-v1,smoltalk-v1,stories-v1 --replay-tasks dialogue,document --replay-share 0.5 \
       --epochs 10 --out runs/wirelm/domain-$SIZE
 fi
 if [[ $step == all || $step == eval ]]; then
@@ -40,7 +42,8 @@ if [[ $step == all || $step == eval ]]; then
       > experiments/e9_text/spark-base-$SIZE.json
   python3 -m wirevm.wirelm eval --data soda-v1,stories-v1,text-v1 --model runs/wirelm/realize-$SIZE --limit 1000 \
       > experiments/e9_text/spark-realize-$SIZE.json
-  python3 -m wirevm.wirelm eval --data text-v1 --model runs/wirelm/domain-$SIZE --limit 800 \
+  # the domain model on the domain and on the conversations: what it learned, and what it kept
+  python3 -m wirevm.wirelm eval --data text-v1,soda-v1,smoltalk-v1,stories-v1 --model runs/wirelm/domain-$SIZE --limit 500 \
       > experiments/e9_text/spark-domain-$SIZE.json
   cp datasets/*-v1.json experiments/e9_text/ 2>/dev/null || true
   cat experiments/e9_text/spark-*-$SIZE.json

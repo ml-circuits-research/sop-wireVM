@@ -6,7 +6,7 @@ the one before.
 
 | Document | Holds | Items |
 | --- | --- | --- |
-| [UR.md](UR.md) | **User requirements**: what the owner asked for, in the owner's words | UR-01 to UR-53 |
+| [UR.md](UR.md) | **User requirements**: what the owner asked for, in the owner's words | UR-01 to UR-54 |
 | [FS.md](FS.md) | **Functional specification**: what the system does, and whether each function is built, measured or proposed | FS-01 to FS-28 |
 | [NFS.md](NFS.md) | **Non-functional specification**: scale, speed, cost of training data, traceability, documentation; each with a criterion and what was measured | NFS-01 to NFS-16 |
 | [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS33 |
@@ -120,7 +120,7 @@ New to the project and a programmer? Read [DS16](DS/DS16-why-this-call.md), [DS1
 | [DS30](DS/DS30-core-and-tools.md) Core and tools | The two rules that bound the code: syntax comes from soplang-nlu, all processing is in tools; what lives where; how they are enforced; what still departs | [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-46](UR.md#ur-46-all-the-processing-code-stays-in-tools-nothing-hardcoded) | Built; enforced by `tests/test_architecture.py`; one documented departure, the encoder of the baseline model. |
 | [DS31](DS/DS31-vsa-points.md) VSA points | Wires as VSA points and the next call as the nearest legal point: a generic encoder, three decoders, measured against M0; what it would simplify | [UR-48](UR.md#ur-48-everything-as-the-prediction-of-the-next-vsa-point-as-the-first-experiment) | An experiment, built and measured (E7); its model is now the machine's model. |
 | [DS32](DS/DS32-three-architectures.md) Three architectures | What was removed because it was written by hand; Search, Step and Plan on one shared dataset of five kinds of task; what was measured | [UR-49](UR.md#ur-49-no-rules-and-no-hardcoding-three-architectures-compared-on-diverse-reusable-data) | Built and measured (E8): no hand-written rule, one shared dataset, three architectures. |
-| [DS33](DS/DS33-text-out.md) Text out | The machine also writes text: syntax wires out, realised back into words; data read by soplang-nlu; the model; the limits; the runs on the DGX Spark | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) | Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark. |
+| [DS33](DS/DS33-text-out.md) Text out | The machine also writes text: syntax wires out, realised back into words; data read by soplang-nlu; the model; the limits; the runs on the DGX Spark | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-53](UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) | Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark. |
 
 ## Traceability
 
@@ -180,7 +180,8 @@ Every user requirement, the functions and qualities that specify it, and the des
 | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires) Text out, as a pure LLM: syntax wires in, syntax wires out, beside the tool wires | [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | — | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
 | [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser) A small assistant: general simple talk from a base model, the domain from tools, in a browser | [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | — | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
 | [UR-52](UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy) Language first, then tools on the same model; a 25M model; estimates per strategy | [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | — | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
-| [UR-53](UR.md#ur-53-the-answers-go-into-the-documentation-commit-and-push) The answers go into the documentation; commit and push | — | [NFS-13](NFS.md#nfs-13-measured-reproducible-committed) | [DS08](DS/DS08-plan.md) |
+| [UR-53](UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools) Where a word gets its meaning; keeping fluency when fine-tuning on tools | [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | — | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+| [UR-54](UR.md#ur-54-the-answers-go-into-the-documentation-commit-and-push) The answers go into the documentation; commit and push | — | [NFS-13](NFS.md#nfs-13-measured-reproducible-committed) | [DS08](DS/DS08-plan.md) |
 
 ## Open against the requirements
 
