@@ -258,22 +258,32 @@ def train(data, tasks, size, out, epochs=10, rate=None, tokens_per_batch=None, s
             step += 1
             total, count = total + loss.item() * mask.sum().item(), count + mask.sum().item()
         log(f'epoch {epoch + 1}: loss {total / count:.3f}, {time.time() - started:.0f} s')
-    os.makedirs(out, exist_ok=True)
-    torch.save(model.state_dict(), os.path.join(out, 'model.pt'))
-    with open(os.path.join(out, 'config.json'), 'w') as fh:
-        json.dump({'size': size, 'tasks': sorted(tasks), 'data': data, 'vocab': vocab.itos, 'seed': seed, 'epochs': epochs,
+    from .archive import pack
+    config = {'size': size, 'tasks': sorted(tasks), 'data': data, 'vocab': vocab.itos, 'seed': seed, 'epochs': epochs,
                    'examples': len(examples), 'parameters': params, 'seconds': round(time.time() - started),
-                   'device': device}, fh)
+                   'device': device}
+    if str(out).endswith('.zip'):
+        pack(out, model, **config)
+    else:
+        os.makedirs(out, exist_ok=True)
+        torch.save(model.state_dict(), os.path.join(out, 'model.pt'))
+        with open(os.path.join(out, 'config.json'), 'w') as fh:
+            json.dump(config, fh)
     return model, vocab
 
 
 def load(folder):
-    with open(os.path.join(folder, 'config.json')) as fh:
-        config = json.load(fh)
+    if str(folder).endswith('.zip'):
+        from .archive import unpack
+        config, weights = unpack(folder)
+    else:
+        with open(os.path.join(folder, 'config.json')) as fh:
+            config = json.load(fh)
+        weights = torch.load(os.path.join(folder, 'model.pt'), map_location='cpu', weights_only=True)
     vocab = wireseq.Vocabulary()
     vocab.itos, vocab.stoi = config['vocab'], {t: n for n, t in enumerate(config['vocab'])}
     model = WireLM(len(vocab), *SIZES[config['size']])
-    model.load_state_dict(torch.load(os.path.join(folder, 'model.pt'), map_location='cpu'))
+    model.load_state_dict(weights)
     return model.to(_device()).eval(), vocab, config
 
 
@@ -377,7 +387,7 @@ def evaluate(data, folder, limit=300, split='test'):
             else:
                 wires, problems = wireseq.tokens_to_wires(out, offset or 0)
                 gold, _ = wireseq.tokens_to_wires(tgt, offset or 0)
-                m['valid'] += not problems
+                m['valid'] += bool(wires) and not problems
                 m['literal_f1'] += _f1(_literal_words(wires), _literal_words(gold))
                 if task == 'explain':
                     halts = [w for w in wires if w.type == 'tool.halt']
@@ -385,7 +395,7 @@ def evaluate(data, folder, limit=300, split='test'):
                     values = list(_run_calls(wires).values())
                     m['by_calls'] += bool(values) and abs(values[-1] - float(row['answer'])) < 1e-6
         n = max(1, m['rows'])
-        report[task] = {'rows': m['rows'], 'exact %': round(100 * m['exact'] / n, 1), 'valid %': round(100 * m['valid'] / n, 1),
+        report[task] = {'rows': m['rows'], 'exact %': round(100 * m['exact'] / n, 1), 'well formed tokens %': round(100 * m['valid'] / n, 1),
                         'literal F1 %': round(100 * m['literal_f1'] / n, 1), 'ms per row': round(m['ms'] / n)}
         if task == 'realize':
             report[task]['same words in the same order %'] = round(100 * m['order'] / n, 1)

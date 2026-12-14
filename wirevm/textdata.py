@@ -20,8 +20,8 @@ from plain text with no labelling by hand:
 
 The same discipline as datasets/mix-v1 (wirevm/datasets.py): built once, split by a hash of the source text
 (never by chance at training time), a manifest with counts, sources, licences, the reader and a SHA-256 of the
-file; load() refuses a file that does not match. The rows go to runs/textdata/ (they are large); the manifest is
-kept in datasets/.
+file; load() refuses a file that does not match. Chat and document records live in per-domain CSVs in dataset/.
+The old GSM8K task archive retains a separate manifest in datasets/.
 
   python3 -m wirevm.textdata build --name text-v1 --gsm8k ../grade-school-math/grade_school_math/data
   python3 -m wirevm.textdata build --name stories-v1 --corpus stories.jsonl --field text --licence CDLA-Sharing-1.0
@@ -34,7 +34,7 @@ import json
 import os
 import re
 
-from . import reading
+from . import reading, corpus
 from .sop import REF, STR, Wire, format_wire
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -183,63 +183,11 @@ def build_gsm8k(folder, name, limit=None, jobs=1):
 
 
 def build_corpus(path, field, name, licence, limit=None, jobs=1):
-    """Any corpus of texts (one JSON object per line) -> realize, document and continue rows."""
-    with open(path) as fh:
-        texts = [json.loads(l)[field] for l in fh]
-    texts = texts[:limit] if limit else texts
-    cut = {t: sentences(re.sub(r'\s+', ' ', t)) for t in texts}
-    read = _read_all(sorted({s for ss in cut.values() for s in ss}), jobs)
-    out, counts, unread = [], {}, 0
-
-    def add(row):
-        out.append(row)
-        counts[(row['task'], row['split'])] = counts.get((row['task'], row['split']), 0) + 1
-
-    for t, ss in cut.items():
-        circuits = [read.get(s) for s in ss]
-        for s, c in zip(ss, circuits):
-            if c:
-                add({'task': 'realize', 'split': split_of(t), 'source': name, 'input': c, 'text': s})
-        _sentence_rows(t, ss, circuits, name, add)
-        unread += not all(circuits)
-    return write(name, out, counts, {'sources': {name: {'licence': licence, 'file': os.path.basename(path), 'texts': len(texts)}},
-                                     'skipped': {'a text with a sentence with no valid circuit': unread}})
+    return corpus.build(path, name, licence, limit, jobs, field)
 
 
-def build_dialogues(path, name, licence, limit=None, jobs=1, window=6):
-    """A corpus of conversations, one JSON object per line: {"turns": [{"role": ..., "text": ...}, ...]}
-    (spark/prepare-corpus.py writes this from SODA or chat datasets). Train rows are whole conversations
-    (task dialogue: every turn is its role, then the circuits of its sentences); test rows ask for the next
-    turn from the turns before it (task reply). Realize rows come from every sentence read."""
-    with open(path) as fh:
-        convs = [json.loads(l)['turns'] for l in fh]
-    convs = convs[:limit] if limit else convs
-    cut = [[(t['role'], sentences(re.sub(r'\s+', ' ', t['text']))) for t in turns if t['text'].strip()] for turns in convs]
-    read = _read_all(sorted({s for turns in cut for _, ss in turns for s in ss}), jobs)
-    out, counts, unread = [], {}, 0
-
-    def add(row):
-        out.append(row)
-        counts[(row['task'], row['split'])] = counts.get((row['task'], row['split']), 0) + 1
-
-    for turns in cut:
-        key = json.dumps(turns)
-        split = split_of(key)
-        circ = [{'role': role, 'circuits': [read.get(s) for s in ss], 'text': ' '.join(ss)} for role, ss in turns]
-        for role, ss in turns:
-            for s in ss:
-                if read.get(s):
-                    add({'task': 'realize', 'split': split, 'source': name, 'input': read[s], 'text': s})
-        if not all(all(t['circuits']) for t in circ) or len(circ) < 2:
-            unread += 1
-            continue
-        if split == 'train':
-            add({'task': 'dialogue', 'split': split, 'source': name, 'turns': circ})
-        else:
-            for k in range(1, len(circ)):
-                add({'task': 'reply', 'split': split, 'source': name, 'context': circ[max(0, k - window):k], 'turn': circ[k]})
-    return write(name, out, counts, {'sources': {name: {'licence': licence, 'file': os.path.basename(path), 'conversations': len(convs)}},
-                                     'skipped': {'a conversation with a sentence with no valid circuit': unread}})
+def build_dialogues(path, name, licence, limit=None, jobs=1):
+    return corpus.build(path, name, licence, limit, jobs)
 
 
 def write(name, rows, counts, meta):
@@ -260,6 +208,8 @@ def write(name, rows, counts, meta):
 
 def load(name, task=None, split=None):
     """The rows of a built dataset, checked against its manifest."""
+    if (corpus.folder(name) / 'manifest.csv').exists():
+        return [r for r in corpus.tasks(name) if (task is None or r['task'] == task) and (split is None or r['split'] == split)]
     with open(os.path.join(MANIFESTS, name + '.json')) as fh:
         manifest = json.load(fh)
     path = os.path.join(ROOT, manifest['file'])

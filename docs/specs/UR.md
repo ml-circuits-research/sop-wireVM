@@ -548,3 +548,15 @@ named under each item.
 | Specified by | Designed in |
 | --- | --- |
 | [NFS-13](NFS.md#nfs-13-measured-reproducible-committed) | [DS08](DS/DS08-plan.md) |
+
+## UR-55 Chat through points
+
+> "scopul principal e sa invete sa planifice si sa apeleze tooluri, dar intai trebuie sa fie plauzibil ca un chatbot de primeste fire SOP Lang syntax, le face puncte VSA, preice alte pouncte VSA , le decodeaza in circuite si apoi in text."
+
+*Follow-up, 2026-12-14.* Compare wireVSS, circuitVSS and searchVSS with a shared decodeNL.
+Check typed keys, references, vector dimension and recovery. Keep formalized data in modular CSVs
+of up to 1,000 lines. Keep raw data external and distribute milestone models in compact archives.
+
+| Specified by | Designed in |
+| --- | --- |
+| [FS-29](FS.md#fs-29-dialogue-through-vsa-points) | [DS34](DS/DS34-chat.md) |

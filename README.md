@@ -17,10 +17,16 @@ the TWire sequences that lead to the solutions and trains the model on them.
 
 **Start here: [docs/specs](docs/specs/README.md)**. The documentation follows the GAMP model:
 [user requirements](docs/specs/UR.md) in the owner's words, the [functional](docs/specs/FS.md) and
-[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS30`
+[non-functional](docs/specs/NFS.md) specifications, and the design specifications `docs/specs/DS/DS01` to `DS34`
 (the design, what was measured, the risks and the plan), each traced to the requirements it answers.
 
-## State (2026-12-13)
+## Dialogue experiments
+
+The current [Spark workflow](spark/README.md) compares **wireVSS**, **circuitVSS** and **searchVSS**,
+then **decodeNL** turns a circuit into text. [DS34](docs/specs/DS/DS34-chat.md) reviews the evidence,
+including the limits of free dialogue. [Processed data](dataset/README.md) are grouped by domain.
+
+## Earlier machine experiments (2026-12-13)
 
 - **Two rules bound the code** ([Core and tools](docs/specs/DS/DS30-core-and-tools.md)), enforced by a test. The
   syntactic analysis comes from soplang-nlu: nothing here writes syntax wires. All processing is in tools
@@ -38,9 +44,8 @@ the TWire sequences that lead to the solutions and trains the model on them.
   reader, the Wikidata property vocabulary, the knowledge-world catalog, 60 reasoning tools, a FinQA audit, and
   the import rules: `tools/`, [docs/knowledge](docs/knowledge/README.md),
   [what and why](docs/specs/DS/DS27-from-goal-to-tool.md). 85 Node tests.
-- Not done: a run with soplang-nlu's trained readers (their models are outside its repository), a model whose
-  encoder is generic over wire types (the baseline's names keys of the syntax schema), a neural model, a real
-  knowledge base.
+- E8 replaced the original model with a generic encoder. DS34 tests the trained readers.
+  Combining free dialogue and reliable planning over an external knowledge base is still open.
 
 ## Run
 

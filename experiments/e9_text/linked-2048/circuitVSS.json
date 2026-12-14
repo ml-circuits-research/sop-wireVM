@@ -1,0 +1,38 @@
+{
+  "dim": 2048,
+  "width": 512,
+  "layers": 8,
+  "seed": 1,
+  "epochs": 1,
+  "data": [
+    "soda-spacy-v1",
+    "smoltalk-spacy-v1",
+    "stories-spacy-v1"
+  ],
+  "device": "cuda",
+  "int8": true,
+  "training_items": 21309,
+  "schema": {
+    "id": "syntax",
+    "name": "syntax",
+    "version": 3,
+    "exports": [
+      "clause",
+      "nominal",
+      "relation",
+      "coordination"
+    ]
+  },
+  "circuitVSS": {
+    "loss": [
+      4.35
+    ],
+    "positions": 972289,
+    "parameters": 27450880,
+    "train_and_pack_seconds": 103.11,
+    "correct": 515,
+    "accepted": 1576,
+    "total": 1576,
+    "bytes": 27201506
+  }
+}

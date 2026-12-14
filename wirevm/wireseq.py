@@ -117,7 +117,7 @@ def tokens_to_wires(tokens, offset=0, prefix='o'):
                 i += 1
             else:
                 j = i + 1
-                while j < len(tokens) and tokens[j] != '<e>' and (tokens[j] in ('<sp>', '<g>') or not tokens[j].startswith(('K:', 'T:', 'A:', 'P:', '<'))):
+                while j < len(tokens) and tokens[j] != '<e>' and (tokens[j] in ('<sp>', '<g>', '<') or not tokens[j].startswith(('K:', 'T:', 'A:', 'P:', '<'))):
                     j += 1
                 if j == i + 1:
                     problems.append(f'an empty value under {key}')

@@ -2,6 +2,11 @@
 
 # Plan: data, experiments on the DGX Spark, repository
 
+**Current dialogue work** follows [DS34](DS34-chat.md) and the [Spark instructions](../../../spark/README.md).
+The earlier plan below describes the original experiments. For chat, run the three VSA strategies and
+decodeNL before any tool training. Use the CSV layout in [dataset](../../../dataset/README.md).
+
+
 > **DS08.** The plan; it changes as experiments decide.
 > **Requirements:** [UR-08](../UR.md#ur-08-feasibility-simulations-an-experiment-for-the-dgx-spark), [UR-42](../UR.md#ur-42-the-experiments-to-do-at-the-beginning-where-there-are-several-choices), [UR-10](../UR.md#ur-10-invalidate-the-idea-quickly-propose-something-feasible), [UR-14](../UR.md#ur-14-validate-small-design-for-large), [UR-39](../UR.md#ur-39-what-would-prevent-an-iteration-of-implementation) · **Functions:** [FS-22](../FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide) · **Qualities:** [NFS-10](../NFS.md#nfs-10-runs-on-a-dgx-spark-cpu-first), [NFS-13](../NFS.md#nfs-13-measured-reproducible-committed)
 

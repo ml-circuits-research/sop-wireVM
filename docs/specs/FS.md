@@ -59,7 +59,7 @@ Text is formalised by the syntactic analysis of soplang-nlu into SOP Lang syntax
 | --- | --- |
 | Requirements | [UR-02](UR.md#ur-02-natural-language-formalised-by-the-syntactic-analysis-of-soplang-nlu), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside) |
 | Design | [DS03](DS/DS03-adapter.md) The adapter, [DS30](DS/DS30-core-and-tools.md) Core and tools |
-| State | Built. Measured with the `spacy-direct` strategy of soplang-nlu: every micro-world text read (2,000 of 2,000), its numbers in order; on GSM8K, 7,471 of 7,473 questions with a valid circuit and every digit operand lifted in 93.4% of problems (gate G1 asks for 95%). The trained readers of soplang-nlu were not run here |
+| State | Built. Measured with the `spacy-direct` strategy of soplang-nlu: every micro-world text read (2,000 of 2,000), its numbers in order; on GSM8K, 7,471 of 7,473 questions with a valid circuit and every digit operand lifted in 93.4% of problems (gate G1 asks for 95%). See DS34 for separate rVSS and brainVSS measurements |
 | Verified by | `tests/test_architecture.py`, `experiments/g1_reader/` |
 
 ## FS-06 Finding the TWire steps of a solved problem
@@ -301,7 +301,7 @@ A sequence model reads the input wires and writes output wires (syntax wires and
 | --- | --- |
 | Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-53](UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools) |
 | Design | [DS33](DS/DS33-text-out.md) Text out, [DS31](DS/DS31-vsa-points.md) VSA points |
-| State | Built, with fine-tuning from a base model; smoke-tested on the CPU (E9); to be trained on the DGX Spark |
+| State | Built, with fine-tuning from a base model; smoke-tested on CPU and compared in the Spark pilot. FS-29 covers point prediction |
 | Verified by | `wirevm/wirelm.py`, `spark/` |
 
 ## FS-28 The core and the tools
@@ -314,3 +314,16 @@ All the processing code is in tools (`wirevm/tools/`): TWires that the model cal
 | Design | [DS30](DS/DS30-core-and-tools.md) Core and tools, [DS02](DS/DS02-twires.md) TWires |
 | State | Built and enforced by a test |
 | Verified by | `tests/test_architecture.py` |
+
+## FS-29 Dialogue through VSA points
+
+Formalize through soplang-nlu. Train wireVSS and circuitVSS from sequences of points. Compare searchVSS
+using the same wire predictor with several candidate paths. Recover circuits, realize them through decodeNL
+and test subsequent turns. Distinguish representation loss, dictionary coverage, model errors and fluency.
+
+| | |
+| --- | --- |
+| Requirements | UR-45, UR-48, UR-50 through UR-53, [UR-55](UR.md#ur-55-chat-through-points) |
+| Design | [DS34](DS/DS34-chat.md) |
+| State | First experiments measured. Free dialogue remains unreliable. |
+| Verified by | `tests/test_chat.py`, `experiments/e9_text/` and [Spark commands](../../spark/README.md) |

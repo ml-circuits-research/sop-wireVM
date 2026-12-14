@@ -2,6 +2,11 @@
 
 # Text in, text out: syntax wires as output
 
+**Current dialogue work** follows [DS34](DS34-chat.md) and the [Spark instructions](../../../spark/README.md).
+The earlier plan below describes the original experiments. For chat, run the three VSA strategies and
+decodeNL before any tool training. Use the CSV layout in [dataset](../../../dataset/README.md).
+
+
 > **DS33.** Built and smoke-tested (E9); the runs at scale are prepared for the DGX Spark.
 > **Requirements:** [UR-50](../UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-51](../UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](../UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-53](../UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools), [UR-45](../UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-05](../UR.md#ur-05-a-model-predicts-the-next-twire) · **Functions:** [FS-26](../FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](../FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) · **Qualities:** —
 

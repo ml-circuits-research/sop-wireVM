@@ -1,72 +1,111 @@
-# Running text in, text out on the DGX Spark
+# Chat experiments on the DGX Spark
 
-What this runs and why: [Text in, text out](../docs/specs/DS/DS33-text-out.md), section 8 for the goal (a small
-assistant for a web page or a game: simple talk from a general model, the domain's work from tools). In short:
-soplang-nlu reads every sentence of a corpus into syntax wires; a sequence model learns to write syntax wires
-(and tool calls) as a language model writes words; a model of the same kind learns the way back to text.
+Start with the [review, results and next gates](../docs/specs/DS/DS34-chat.md). The end goal is planning
+and calling site tools. First demonstrate dialogue from predicted points, including follow-ups.
 
-## For a session started on the Spark
+## Setup
 
-Do these in order and stop at the first that fails; report what failed, with its output.
-
-1. Setup (section 1). The tests must pass: `python3 -m unittest discover -s tests -p 'test_*.py'`.
-2. `JOBS=16 LIMIT=20000 spark/run.sh data`: a small first build. Record how long each corpus took to read and the
-   `skipped` counts of each manifest (`datasets/*-v1.json`): these replace the estimates of section 3.
-3. The realiser that points to the circuit's words (DS33, section 7, item 1). The tiny realiser that writes words
-   did worse than the wire order (34% against 61%).
-4. The plan of DS33, section 9, in its order: the **Step** model over VSA wire vectors, about 25 million numbers,
-   trained first as a language model on the conversations (`soda-v1`, `smoltalk-v1`, `stories-v1`), then
-   fine-tuned on tool calls (`text-v1`); then **Plan** on the same data; then **Search** with checks. Beside them,
-   the token model already built (`spark/run.sh base`, `domain`, `eval`) and a text model of the same size, as the
-   baselines of the comparison in section 9. In the Step model, compare the four ways of giving words their
-   vectors (DS33, section 10: random, random indexing, from the KB, a small learned code), and score the domain
-   model on the conversation tests too, to see what fine-tuning kept.
-5. Commit `experiments/e9_text/*.json` and the manifests, and add the numbers to DS33 and `experiments/README.md`
-   (E9), each with its command.
-
-Rules that hold here as everywhere: `AGENTS.md`. Bulk data and models stay in `runs/`; never commit them.
-
-## 1. Setup (once)
-
-DGX OS has Docker with the NVIDIA runtime. Use the current NGC PyTorch container (an arm64 tag of
-`nvcr.io/nvidia/pytorch`), with the checkouts side by side in one folder mounted at `/work`:
+Run from the checkout on the Spark. Use a Python 3 environment with NumPy, PyArrow and CUDA PyTorch.
+Use Node 22.15+, a checkout of soplang-nlu with the release ZIPs and soplang-words-lib for engine tests.
+The spaCy worker needs spaCy 3.8.16 and en_core_web_lg 3.8.0. It can use a separate Python environment.
 
 ```sh
-mkdir -p ~/wire && cd ~/wire
-git clone https://github.com/ml-circuits-research/sop-wireVM sop-wirevm
-git clone <soplang-nlu> soplang-nlu                       # the reader
-git clone <soplang-words-lib> soplang-words-lib           # the rule engine and knowledge worlds (tests)
-git clone --depth 1 https://github.com/openai/grade-school-math
-docker run --gpus all -it --rm -v ~/wire:/work -w /work/sop-wirevm nvcr.io/nvidia/pytorch:<arm64 tag> bash
-# inside the container
-apt-get update && apt-get install -y nodejs npm           # the reader runs in Node and calls spaCy
-pip install spacy datasets huggingface_hub
-python3 -m spacy download en_core_web_sm
-(cd ../soplang-nlu && npm install)
-python3 -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name())"
+export SOPLANG_NLU_ROOT=../soplang-nlu SOPWORLD_ROOT=../soplang-words-lib
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=.
+python3 -m unittest discover -s tests -p 'test_*.py'
+npm ci && npm test
+(cd "$SOPLANG_NLU_ROOT" && npm run models:check)
+python3 -c 'import torch; print(torch.cuda.is_available())'
+export SOP_NLU_SYNTAX_PYTHON="$HOME/spacy-venv/bin/python"  # or your spaCy Python
+export SOP_NLU_SYNTAX_MODEL=en_core_web_lg WIREVM_READER=spacy-direct
 ```
 
-## 2. The steps of `spark/run.sh`
+## Current default
 
-| Step | What it does |
-| --- | --- |
-| `data` | the base corpora: SODA (everyday conversations grounded in common sense, CC-BY-4.0), smol-smoltalk (chat made for models under a billion numbers, Apache-2.0), TinyStories (simple English, CDLA-Sharing-1.0); the domain: GSM8K worked solutions with tool calls (MIT). Each is read by soplang-nlu and built with a manifest |
-| `base` | the general model: conversations and texts as sequences of wires; the realiser |
-| `domain` | fine-tuning: the general model learns the tool calls of the domain (`--init`) |
-| `eval` | the results to `experiments/e9_text/` |
+`spark/run.sh base` trains the ordered model on the committed CSVs. `spark/run.sh eval` runs the
+four-choice comparison, free dialogue and whole-point recovery. `spark/run.sh all` also downloads
+the pinned raw data and rebuilds the CSVs first. Use the commands below for separate comparisons.
 
-Settings: `SIZE` (tiny, small, base, large), `LIMIT` (conversations or texts per corpus), `JOBS` (reader
-processes), `EPOCHS`.
+## Reproduce the offset baseline
 
-## 3. How long (estimates, to be replaced by measurements)
+The committed CSVs suffice for training. Only rebuild them when verifying the data pipeline. A rebuild
+replaces the named domain, so use a new VERSION for changed readings. The default data step fetches pinned
+source files and uses the first 20000, 2000 and 2000 items. The extra inventory step downloads the remaining
+SmolTalk shards for counting.
 
-| Step | Basis | Estimate |
-| --- | --- | --- |
-| Reading 1 million sentences | one soplang-nlu process read 61,000 sentences in 5 minutes here (about 200 a second); 16 at once | about 5 minutes |
-| Reading 1 billion words (about 70 million sentences) | the same | about 6 hours |
-| Training `small` (about 25 million numbers) on 0.4 billion tokens | 6 x numbers x tokens; 25 of the about 100 TFLOPS the GPU reaches in bfloat16 | under an hour |
-| Training a GPT-2-small-sized model (124 million numbers) on 1 billion words of text | 5 billion tokens as wires today | about 2 days |
-| The same on 10 billion words | 50 billion tokens | about 17 days: not before one position per wire |
+```sh
+spark/fetch-chat.sh inventory
+JOBS=16 spark/chat-data.sh
+RUN=spacy-v1 spark/train-chat.sh all  # decodeNL, wireVSS, circuitVSS, text control, searchVSS
+E=experiments/e9_text
+M=../external-data/wirevm/models/spacy-v1
+for s in wireVSS circuitVSS searchVSS; do
+  python3 "$E/free.py" --models "$M" --strategy "$s" > "$E/spacy-v1/free-$s.json"
+done
+python3 "$E/free.py" --models "$M" --ask "My name is Ana." --ask "What is my name?"
+python3 "$E/audit.py" > "$E/audit.json"
+python3 "$E/validate.py" | node "$E/validate.mjs" > "$E/native-validation.json"
+python3 "$E/controls.py" > "$E/controls.json"
+python3 "$E/scale.py" > "$E/spacy-v1/scale.json"
+python3 "$E/readers.py" ../external-data/wirevm/soda.jsonl > "$E/readers.json"
+python3 "$E/quality.py" > "$E/quality.json"  # needs ../webmeet-dataset, revision aa5035690b
+python3 "$E/disagreements.py" > "$E/disagreements.json"
+```
 
-The GPU's bfloat16 throughput is a review's measurement (about 99.8 TFLOPS); the 25% of it a model of this size
-really uses is an assumption. Step 2 of the list above replaces these with measured numbers.
+The free probe rebuilds points from the training-only dictionary ZIP on startup. If that
+file is absent, it reads the training CSVs. The first call can take a minute. `wirevm.chat --ask` is the older, restricted reply selection probe. Use `free.py` for generation.
+The JSON files in experiments contain measurements. Data live in [dataset/](../dataset/README.md).
+
+## Isolate representation, decoder and prediction
+
+Run after the spacy-v1 models above. The following runs share the dictionary and decodeNL.
+Use the reader environment from Setup. Choose a fresh output directory for new experiments.
+
+```sh
+E=experiments/e9_text
+python3 "$E/refs.py" > "$E/linked/refs.json"
+python3 "$E/aliases.py" > "$E/aliases.json"
+python3 "$E/dimensions.py" > "$E/dimensions.json"
+for run in linked linked-2048 ordered; do
+  RUN=$run spark/train-chat.sh all
+  RUN=$run spark/train-chat.sh free
+  python3 "$E/recovery.py" --models "../external-data/wirevm/models/$run" > "$E/$run/recovery.json"
+done
+```
+
+`linked` binds the declared role and adds reachable neighbors. `linked-2048` changes the point dimension.
+`ordered` repeats the 512 run with a separate binding for the exact value at each slot position.
+The run times include encoding and packing. Contention from concurrent jobs makes them unsuitable for
+a speed comparison. For another dimension, use `python3 -m wirevm.vss --width 512 --dim 4096 --layers 7`
+with the same data, mode and output flags as in `train-chat.sh`. Check available memory first.
+The current trainer materializes all vectors in RAM.
+
+## Reproduce the earlier rVSS pilot
+
+```sh
+export WIREVM_READER=rvss
+D=../external-data/wirevm
+E=experiments/e9_text
+DATA=soda-pilot,smoltalk-pilot,stories-pilot
+spark/chat-data.sh
+python3 -m wirevm.decode_nl --data soda-pilot --out "$D/models/decodeNL.zip" > "$E/decodeNL.json"
+python3 -m wirevm.vss --offset-only --data "$DATA" --out "$D/models" > "$E/vss.json"
+python3 -m wirevm.chat --models "$D/models" --jobs 12 > "$E/search.json"
+python3 -m wirevm.wirelm train --data "$DATA" --tasks dialogue,document --size small --epochs 3 --out "$D/models/tokens.zip"
+python3 "$E/tokens.py" "$D/models/tokens.zip" > "$E/tokens.json"
+```
+
+The previous token-only and GSM8K commands remain in `run-token.sh` for historical comparisons.
+Tool training, a browser release and replacement of the demo wait for the dialogue test.
+
+## Package a prototype
+
+The wireVSS bundle also serves searchVSS. Unpack a bundle in an empty folder and pass that folder
+as `--models` to `free.py`. The reader environment above is still needed.
+
+```sh
+M=../external-data/wirevm/models/ordered
+for mode in wireVSS circuitVSS; do
+  python3 spark/package-chat.py --models "$M" --strategy "$mode" --out "$M/chat-$mode.zip" > "experiments/e9_text/ordered/package-$mode.json"
+done
+```

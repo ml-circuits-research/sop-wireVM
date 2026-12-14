@@ -1,6 +1,9 @@
 # Experiments
 
-Run on a 2-core CPU without a GPU. Each experiment writes a JSON file that is kept here; every number below is
+For the DGX Spark dialogue runs see [DS34](../docs/specs/DS/DS34-chat.md), [commands](../spark/README.md)
+and [results](e9_text/). These include free generation, ranking, reference replay and VSA recovery.
+
+Earlier CPU runs used two cores without a GPU. Each experiment writes a JSON file that is kept here; every number below is
 copied from one. On 2026-12-13 every experiment that reads text (E1 and its parts, E4, E5, E6, G1) was run again
 on circuits read by soplang-nlu, after the hand-written circuits were removed; E2 and E3 read no text and stand
 as run on 2026-12-12. Commands: [the plan](../docs/specs/DS/DS08-plan.md#running-what-exists).

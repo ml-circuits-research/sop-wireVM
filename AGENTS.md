@@ -15,13 +15,14 @@
 - Tests: `python3 -m unittest discover -s tests -p 'test_*.py'`. They must pass before and after a change. They
   run on readings kept in `readings/`; if a change makes them read new texts, run `python3 -m wirevm.reading`
   with `SOPLANG_NLU_ROOT` set, and commit the file it writes.
-- Training and test data for comparing models: the shared dataset `datasets/mix-v1` (`wirevm/datasets.py`),
+- Training and test data for comparing tool models: the shared dataset `datasets/mix-v1` (`wirevm/datasets.py`),
   built once, labels verified by replay, checked against its manifest when loaded. Add kinds there, not
   per experiment.
 - Text in, text out (the model also writes syntax wires): `wirevm/wireseq.py`, `wirevm/textdata.py`,
   `wirevm/wirelm.py` (needs PyTorch); design: `docs/specs/DS/DS33-text-out.md`.
-- **On the DGX Spark** (a machine with an NVIDIA GPU, where the large runs happen): start with the list "For a
-  session started on the Spark" in `spark/README.md` and follow it in order.
+- **On the DGX Spark** (a machine with an NVIDIA GPU, where the large runs happen): start with `spark/README.md` and follow it in order.
 - The design and what was measured: `docs/specs/README.md`. Report only measured numbers, with the command
   and result file that produced them.
-- Generated bulk data and models go under `runs/` (ignored by git), not into the repository.
+- For chat use [DS34](docs/specs/DS/DS34-chat.md). Keep raw data, reader caches and experimental
+  checkpoints in `../external-data/wirevm`. Commit processed domain CSVs in `dataset/` with a manifest
+  and up to 1,000 physical lines including the header. Keep compact distributions of milestone models.
