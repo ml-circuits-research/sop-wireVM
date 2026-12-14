@@ -1,8 +1,14 @@
 # Syntax datasets
 
-We verified SODA and the E23 knowledge modules through the compressed CSV loader.<br>
-SODA has 18,905 compressed parts. The four E23 modules add 1,216 examples in six parts.<br>
+We verified SODA, E23 knowledge and E24 exercises through the compressed CSV loader.<br>
+The four E23 modules contain 1,216 examples and the ten E24 modules contain 7,600.<br>
 Keep their manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
+
+The [E24 snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/66e8517257a117b5bbc9a74e07d2b6598233b809)
+adds ten independent skills-*-v1 domains and the compressed patterns in skills-v1.csv.gz.
+Use the [controlled diagnostics](../experiments/e24_hundred/README.md) separately from free chat.
+The E25 [source list](../experiments/e25_point/modules.csv) identifies the exact training subsets
+and the family of each source. SODA shards are ordered by source, without topic labels.
 
 The [E23 snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/commit/079aae6a72d32b564d9a56966337bc7c5b2b2a12)
 adds knowledge-objects-v1, knowledge-wiki-v1, knowledge-humor-v1 and knowledge-dialog-v1.

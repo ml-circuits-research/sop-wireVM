@@ -1,4 +1,4 @@
-// Portable inference for the six-layer wireVSS and the bidirectional decodeNL pointer model.
+// Portable inference for wireVSS and the bidirectional decodeNL pointer model.
 const floats = n => new Float32Array(n)
 const add = (a, b) => { for (let i=0; i<a.length; ++i) a[i]+=b[i]; return a }
 export function dot(a,b) {
@@ -155,14 +155,16 @@ export async function loadNetwork(zip,wasm) {
     return x*(x>0?1-tail:tail)
   }
   function transformer() {
-    const cache=Array.from({length:6},()=>[]),pos=weights.get('pos.weight')
+    const layers=cfg.layers??6
+    if(![6,12].includes(layers))throw Error('Unsupported transformer depth')
+    const cache=Array.from({length:layers},()=>[]),pos=weights.get('pos.weight')
     return {
       truncate(n){for(const c of cache)c.length=n},
       step(point) {
         const i=cache[0].length
         if(i>=160)throw Error('Context exhausted')
         let x=add(linear('proj',point),pos.subarray(i*384,(i+1)*384))
-        for(let j=0;j<6;j++) {
+        for(let j=0;j<layers;j++) {
           const name='blocks.'+j+'.', states=cache[j]
           const qkv=linear(name+'attn',norm(name+'ln1',x))
           states.push(qkv)
@@ -188,7 +190,7 @@ export async function loadNetwork(zip,wasm) {
           for(let a=0;a<hidden.length;a++) hidden[a]=gelu(hidden[a])
           add(x,linear(name+'mlp.2',hidden))
         }
-        return norm('blocks.6',x)
+        return norm('blocks.'+layers,x)
       }
     }
   }

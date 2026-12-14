@@ -32,7 +32,8 @@ def folder(name):
 
 def external(name):
     return (name in ('soda-pilot', 'soda-spacy-v1')
-            or bool(re.fullmatch(r'scale-soda-[0-9]{4}|knowledge-(objects|wiki|humor|dialog)-v1', name)))
+            or bool(re.fullmatch(r'scale-soda-[0-9]{4}|knowledge-(objects|wiki|humor|dialog)-v1', name))
+            or bool(re.fullmatch(r'skills-(order|fields|updates|roles|constraints|relations|knowledge|feelings|conversation|repair)-v1', name)))
 
 
 def compressed_folder(name):

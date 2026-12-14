@@ -33,7 +33,7 @@ def export(source, destination):
     with distribution.directory(source) as folder:
         cfg=model(folder/'assistant.zip','')
         nl=model(folder/'decodeNL.zip','nl.')
-    if not cfg['pure'] or cfg['width']!=384 or cfg['layers']!=6 or nl['architecture']!='pointer-v1':
+    if cfg.get('architecture')!='assistant-v1' or not cfg['pure'] or cfg['width']!=384 or cfg['layers'] not in (6,12) or nl['architecture']!='pointer-v1':
         raise ValueError('unsupported architecture')
     words=list(cfg['vocab'])
     symbols=assistant.codes(cfg['schema'],words)
@@ -54,6 +54,7 @@ def export(source, destination):
     add('atomSeeds',seeds(atoms))
     meta=dict(version=1,source=hashlib.sha256(source.read_bytes()).hexdigest(),nl=nl,
               types=cfg['schema']['types'],words=words,atoms=atoms,symbols=symbols[:-len(words)],tensors=tensors)
+    if cfg['layers']!=6:meta['layers']=cfg['layers']
     header=json.dumps(meta,separators=(',',':')).encode()
     header+=b' '*(-len(header)%4)
     destination.parent.mkdir(parents=True,exist_ok=True)
