@@ -10,7 +10,8 @@ runs={
     2:['direct/practice-12','direct/practice-12-clean-focused','direct/practice-12-clean-focused-x4',
        'direct/practice-12-bundle-focused','direct/practice-12-bundle-focused-x4'],
     3:['direct/focused','distance/focused','wide/focused','direct/practice-12',
-       'distance/practice-12','wide/practice-12','distance/practice-12-clean-focused-x4']
+       'distance/practice-12'],
+    4:['direct/practice-12','distance/practice-12','wide/practice-12','distance/practice-12-clean-focused-x4']
 }
 
 def responses(wave,arm,panel):
@@ -25,7 +26,7 @@ def main():
     ab.arms=runs[wave]
     ab.root=root
     ab.comparisons=[(ab.arms[0],k) for k in ab.arms[1:]]
-    paired={1:[(1,3)],2:[(1,2),(3,4),(2,4)],3:[(3,4),(3,5),(4,6)]}
+    paired={1:[(1,3)],2:[(1,2),(3,4),(2,4)],3:[(3,4)],4:[(1,3)]}
     ab.comparisons.extend((ab.arms[a],ab.arms[b]) for a,b in paired[wave])
     blind.responses=responses
     dest=root/f'wave-{wave}'

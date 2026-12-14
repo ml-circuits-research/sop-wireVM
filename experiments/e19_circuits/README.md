@@ -1,8 +1,8 @@
 # E19 · One VSA point per complete assistant reply
 
-We tested whole replies from SODA, including multiple sentences and local references, through the field decoder.<br>
-Of 354 replies, 262 used only the 24,576 available literals. With exact source points in FP16 the decoder recovered 255 replies at D = 8,192 and 262 at D = 16,384.<br>
-Start the full prediction run at 8,192 and evaluate generated replies separately from this recovery test.
+We trained circuitVSS to predict one VSA point per complete response on 99,397,898 pretraining wires at two dimensions.<br>
+Doubling the dimension recovered all 262 representable reference replies, but [masked direct generation](wave-4/comparison.json) scored 41/131 plausible turns versus 45 at D = 8,192.<br>
+Keep E18 direct in the browser. The best whole-response cleanup result was 55/131.
 
 ## Unit of prediction
 
@@ -225,3 +225,41 @@ BUNDLE cleanup at four applications was worse than Gaussian at the same depth
 (−6.87 points, −13.56 to −0.76). The large gap between 125 valid and 55 plausible
 answers is why syntactic recovery alone is insufficient. Reproduce the report with
 `python experiments/e19_circuits/masked.py report 2`.
+
+## Dimension and objective
+
+The full [16,384-component exposure audit](exposure-16384.json) matches the [8,192-component
+audit](exposure-8192.json) exactly. Both predict a single vector for a complete assistant turn.
+The larger input and output projections bring the model from 27,380,224 to 35,777,024
+parameters. The INT8 predictor ZIPs after 12 practice passes are 25,061,963 and 32,355,485
+bytes respectively. They exclude the syntax reader, VSA literal book and decodeNL.
+A separate 8,192-component run minimizes unsquared Euclidean distance between unit vectors.
+Cosine loss is half their squared distance. Both objectives use only VSA targets.
+
+| D | Objective | Practice passes | Cleanup | Valid / 131 | Plausible / 131 | Clean / 32 |
+|---:|---|---:|---|---:|---:|---:|
+| 8,192 | cosine | 1 | none | 62 | 21 | 0 |
+| 8,192 | distance | 1 | none | 60 | 21 | 0 |
+| 16,384 | cosine | 1 | none | 53 | 19 | 0 |
+| 8,192 | cosine | 12 | none | 105 | 45 | 1 |
+| 8,192 | distance | 12 | none | 110 | 42 | 1 |
+| 16,384 | cosine | 12 | none | 97 | 41 | 1 |
+| 8,192 | distance | 12 | Gaussian ×4 | 126 | 51 | 2 |
+
+[First comparison](wave-3/comparison.json) and [final comparison](wave-4/comparison.json)
+use the same development prompts, with previous labels carried over for identical histories.
+The difference between the wider and original models after 12 passes is −3.05 percentage
+points (95% paired session bootstrap −11.54 to +4.76). Four cleanup passes improved the
+distance model by 6.87 points (+3.17 to +10.77), with no clear gain over the original raw
+model. Intervals are exploratory and unadjusted for multiple comparisons. Increasing vector
+size helped when unbinding an exact encoded response, but showed no clear benefit when
+predicting it from the conversation. All experimental ZIPs remain under external storage.
+
+```sh
+L=experiments/e19_circuits
+bash "$L/distance.sh"
+bash "$L/more.sh" distance
+bash "$L/more.sh" wide
+python "$L/masked.py" report 3
+python "$L/masked.py" report 4
+```
