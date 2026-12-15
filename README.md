@@ -1,8 +1,8 @@
 # sop-wireVM
 
-We tested [toolVSS E66](experiments/e66_reactions/README.md) on the choice of reaction within a detected tone.<br>
-It matched 555 of 4,081 reference reactions, up from 235. Follow-up questions can still miss the point.<br>
-Review the [20 blinded conversations](experiments/e66_reactions/review-20.md) locally. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
+We tested [toolVSS follow-up questions](experiments/e68_roles/README.md) learned from three-turn SODA examples.<br>
+Both structural variants changed only one reply in 200 long-dialogue turns relative to E66.<br>
+Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue
 

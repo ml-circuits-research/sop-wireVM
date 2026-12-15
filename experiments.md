@@ -4,7 +4,7 @@
 
 [Review status](E53.status.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
 
-E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. E54 stopped at its second gate. The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
+[E67 and E68](experiments/e68_roles/README.md) tested follow-up questions. Neither structural variant retained half the original questions. [Review 20 changed replies](experiments/e68_roles/pooled/new-questions.md). E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. E54 stopped at its second gate. The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
 
 
 
@@ -844,3 +844,11 @@ On 10,434 SODA prompts with an identifiable reference family, E65 matched 3,131 
 ## [E66](experiments/e66_reactions) · learned choice within the observed tone
 
 The E63 action scores selected the reference reaction in 555/4,081 cases after replacing the priority of a single default with the best compatible score, up from 235. Repeats remained at 12 on the 500-conversation replay. Use E66 on E63 as the local review candidate. [Read 20 further rVSS conversations in blind order](experiments/e66_reactions/review-20.md).
+
+## [E67](experiments/e67_events/README.md) · follow-ups from three consecutive turns
+
+We fitted 154 questions on 10,723 distinct source turns in SODA. In 500 replayed conversations the new proposal changed 16 replies directly. An offer to walk someone to a car elicited a question about shopping for one. Keep the candidate experimental despite passing the numerical replay criteria.
+
+## [E68](experiments/e68_roles/README.md) · role-preserving follow-ups
+
+We compared support per cue with support pooled across cues for the same question and argument structure. The pooled run also corrected the topic check. Of 12,148 isolated E67 selections, the variants retained 5,882 and 5,713 identical questions. Both miss the 50% stability criterion. Unseen literal matches dropped from 472 to 400 and 403. Each changed only one of 200 turns on the long replay relative to E66. Keep E66 on E63 locally.
