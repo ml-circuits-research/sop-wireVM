@@ -88,6 +88,10 @@ class ToolChat:
             chat.install(self.kb,files['bank.csv'])
             with np.load(io.BytesIO(files['acts.npz']),allow_pickle=False) as policy:
                 self.policy=dict(policy)
+            if 'issue_features' in self.policy:
+                from .tools import open_turn
+                self.kb['choice_resolver']=open_turn.Resolver(self.policy)
+                self.kb['require_available']=bool(self.policy.get('issue_require_available',False))
             if 'persona_vocabulary' in self.policy:
                 self.kb['persona_verifier']={k:v for k,v in self.policy.items() if k.startswith('persona_')}
             if 'source_words' in self.policy:
@@ -118,6 +122,8 @@ class ToolChat:
         self.history={}
         self.previous=[]
         self.entries={}
+        if 'choice_resolver' in self.kb:
+            self.kb['snapshot']=0
         self.kb['catalog']={}
         self.kb['rules']=[]
         self.index=0
@@ -132,6 +138,8 @@ class ToolChat:
                    for k,v in rows.items()):
             raise ValueError('expected k.* identifiers, names, addresses and cities')
         self.entries=toolvss.attach(rows,visible)
+        if 'choice_resolver' in self.kb:
+            self.kb['snapshot']+=1
         self.kb['catalog']=rows
 
     def respond(self,user,limit=72,sentences=4):
@@ -162,7 +170,7 @@ class ToolChat:
         else:
             self.model.solve(vm,max_steps=min(8,limit))
         self.calls=list(vm.trace)
-        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup','appraisal','intent','intent_support','followup','filled','elicitation','reaction','binding_check','persona_check') if k in vm.proof}
+        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup','appraisal','intent','intent_support','followup','filled','elicitation','reaction','binding_check','persona_check','inspection') if k in vm.proof}
         if self.explain:
             if self.policy is None:
                 self.explanation['decisions']=self._audit(before)

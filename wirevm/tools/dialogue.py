@@ -70,6 +70,11 @@ def commit(vm,history):
     out=serialize([vm.wmem[k] for k in vm.proof['output']])
     for w in turn(out,int(header.get('index'))+1,header.get('listener')):
         history[w.id]=w
+    if 'choice_resolver' in vm.kb:
+        from . import open_turn
+        revision=open_turn.record(vm,header)
+        if revision:
+            history[revision.id]=revision
     return out
 
 

@@ -1,0 +1,12 @@
+# A session-local, immutable revision of an executed clarification.
+@dialog.issue core.type of=dialog.issue closed=true
+@dialog.issue.request core.slot of=dialog.issue key=request kind=ref to=dialog.turn required=true
+@dialog.issue.question core.slot of=dialog.issue key=question kind=ref to=dialog.turn required=true
+@dialog.issue.reply core.slot of=dialog.issue key=reply kind=ref to=dialog.turn required=true
+@dialog.issue.snapshot core.slot of=dialog.issue key=snapshot kind=number required=true
+@dialog.issue.field core.slot of=dialog.issue key=field kind=string required=true
+@dialog.issue.item core.slot of=dialog.issue key=item kind=string many=true required=true
+@dialog.issue.selected core.slot of=dialog.issue key=selected kind=string
+@dialog.issue.evidence core.slot of=dialog.issue key=evidence kind=ref to=dialog.turn
+@dialog.issue.previous core.slot of=dialog.issue key=previous kind=ref to=dialog.issue
+@dialog.issue.phase core.slot of=dialog.issue key=phase enum=open enum=aside enum=selected required=true

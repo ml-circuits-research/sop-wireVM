@@ -24,7 +24,12 @@ def evidence(vm,previous=None):
         labels.add('owner:'+query['owner'])
         if query.get('unresolved'):
             states.add('unanswered-field')
-    if any(w.type=='dialog.entry' for w in vm.ctxt.values()) and current&set(vm.kb['fields']):
+    if 'choice_resolver' in vm.kb:
+        from . import open_turn
+        entries={k:v for k,v in vm.ctxt.items() if v.type=='dialog.entry'}
+        if entries and open_turn.resolve(vm,header,entries):
+            states.add('attached')
+    elif any(w.type=='dialog.entry' for w in vm.ctxt.values()) and current&set(vm.kb['fields']):
         states.add('attached')
     if session.claim(last,header):
         states.add('claim')

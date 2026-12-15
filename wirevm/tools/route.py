@@ -16,6 +16,10 @@ class RouteVM(DialogueVM):
             src=self.wmem[call.get('source')]
             if src.type!=types[call.type] or (self.trace and self.origin[src.id]!=self.trace[-1].id):
                 return 'requires a current result of the declared type'
+            if src.type=='dialog.view' and self.kb.get('require_available'):
+                from . import open_turn
+                if not open_turn.available(self,call):
+                    return 'operation unavailable on this view'
         return reason
 
 
@@ -31,9 +35,17 @@ def begin(kb,sop,visible):
 def inspect(vm,call):
     header=vm.wmem[call.get('source')]
     fields=[v.casefold() for i in header.all('member') for v in vm.words_of(i) if v.casefold() in vm.kb['fields']]
+    entries={k:v for k,v in vm.ctxt.items() if v.type=="dialog.entry"}
+    if 'choice_resolver' in vm.kb:
+        from . import open_turn
+        view=open_turn.resolve(vm,header,entries)
+        if not view:
+            raise Refused('no supported request or reference')
+        entries={k:entries[k] for k in view['keys']}
+        fields=[view['field']]
+        vm.proof['inspection']=view
     if len(fields)!=1 or not vm.ctxt:
         raise Refused('requires one field and a prior result')
-    entries={k:v for k,v in vm.ctxt.items() if v.type=="dialog.entry"}
     for entry in entries.values():
         vm.into_wmem(entry,call.id)
     view=emit(vm,call,'view',request=fields[0])
