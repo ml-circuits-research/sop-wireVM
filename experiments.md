@@ -1,6 +1,8 @@
-# Dialogue experiments · 14–15 December 2026
+# Dialogue experiments · 14–16 December 2026
 
 ## Current direction · toolVSS
+
+[Learning whether to ask](experiments/ask_or_wait/README.md). Two continuations at 3,574 training opportunities yielded direct supervision for a small decision model. It gained 117 strict paths on development and six on test, while adding 24 and 19 first wrong proposals. Reject both learned variants. The history score orders productive questions ahead of unproductive ones in 77.69% of comparable test pairs. Its probabilities substantially overestimate success when transferred. A perfect decision at this first menu could gain only 47 test paths. [Scoring](experiments/ask_or_wait/results.json) · [Transfer](experiments/ask_or_wait/transfer.json) · [Distance from the recorded path](experiments/ask_or_wait/distance.json).
 
 [One structured clarification](experiments/one_clarification/README.md). A simulated choice on a single missing mandatory role raises strict paths from 498 to 525 of 4,201 but increases first incorrect proposals from 1,049 to 1,197. Reject automatic interruption. In 552 of 889 questions the required option was unavailable. Of the 247 choices returned, 141 led immediately to a wrong call. The same tradeoff remains when omitted schema defaults are accepted. [Paired scores](experiments/one_clarification/results.json) · [Replayed defaults](experiments/one_clarification/defaults.json).
 

@@ -48,7 +48,7 @@ class Interpreter:
         self.address = address.eval()
         self.revision = revision.eval()
 
-    def direction(self,prefix,*,anchor=None):
+    def movement_scores(self,prefix,*,anchor=None):
         """A prefix alternates user, system, user. A two-turn suffix may start with a system."""
         if not prefix:
             raise ValueError('missing current message')
@@ -65,6 +65,10 @@ class Interpreter:
                     raise ValueError('an operation cannot be observed on a user turn')
                 opts = self.menu[anchor[0]] if anchor else ()
                 logits = self.selector.advance(prior,sop,opts,anchor)
+        return opts,logits
+
+    def direction(self,prefix,*,anchor=None):
+        opts,logits = self.movement_scores(prefix,anchor=anchor)
         if logits is None:
             return None,None
         move = int(logits.argmax())
@@ -116,6 +120,12 @@ class Interpreter:
     def bind(self,prefix,c,*,move=None):
         """Resolve the arguments of a public method using only the supplied observations."""
         grid = self.project(prefix,c)
+        selected,complete = revisable_state.decide(c,grid,self.binding_scores(grid),{})
+        return Projection(move,c,grid,selected,complete)
+
+    @torch.inference_mode()
+    def binding_scores(self,grid):
+        """Expose the existing comparison, including each role's empty alternative."""
         logits = {}
         if grid:
             lengths = [len(cells) for cells in grid.values()]
@@ -125,5 +135,4 @@ class Interpreter:
             block[mask] = rows
             scores = self.revision(torch.from_numpy(block[None]),torch.from_numpy(mask[None]))[0].numpy()
             logits = {k:scores[i,:len(cells)] for i,(k,cells) in enumerate(grid.items())}
-        selected,complete = revisable_state.decide(c,grid,logits,{})
-        return Projection(move,c,grid,selected,complete)
+        return logits

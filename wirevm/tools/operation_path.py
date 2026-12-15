@@ -22,7 +22,7 @@ class PathPolicy:
         return self.dialogue.interpreter.bind(recent if recent_binding else prefix,c)
 
     @torch.inference_mode()
-    def nominate(self,prefix):
+    def catalog_scores(self,prefix):
         """Build coordinates on demand from this history, including earlier proposals."""
         seen = 0
         points = [np.zeros(self.catalog.desc.shape[1],np.float32)]
@@ -39,7 +39,11 @@ class PathPolicy:
         rank,ready = self.destination(torch.tensor([series]),torch.from_numpy(np.stack(points)),
                          torch.from_numpy(np.asarray(matches,dtype=np.float16)),
                          torch.from_numpy(self.catalog.desc),torch.from_numpy(self.catalog.frames))
-        action,now = self.destination.choose(rank[:,-1],ready[:,-1])
+        return rank[:,-1],ready[:,-1]
+
+    @torch.inference_mode()
+    def nominate(self,prefix):
+        action,now = self.destination.choose(*self.catalog_scores(prefix))
         if not bool(now):
             return None
         return self.catalog.methods[int(action)]
