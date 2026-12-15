@@ -4,7 +4,7 @@
 
 [Review status](E53.status.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
 
-[E67 and E68](experiments/e68_roles/README.md) tested follow-up questions. Neither structural variant retained half the original questions. [Review 20 changed replies](experiments/e68_roles/pooled/new-questions.md). E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. E54 stopped at its second gate. The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
+[E67 and E68](experiments/e68_roles/README.md) tested follow-up questions. Neither structural variant retained half the original questions. [Review 20 changed replies](experiments/e68_roles/pooled/new-questions.md). E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. The owner resumed [E54](experiments/e54_expect/README.md). The revised stage 3 rule passed on literal consequences only. The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
 
 
 
@@ -795,7 +795,7 @@ E53 fixed-form coverage is 721,480/16,402,019 SODA sentences, including 1,842 ev
 
 ## [E54](E53.status.md) · event keys stopped at the second gate
 
-The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable triples for 1,158,374 archived conversations. [Event keys](experiments/e54_expect/stage2.json) passed 1,000/1,000 E45 pairs, but covered 2,344,688/3,064,273 sentences (76.52%, 80% required). The 84.19% declarative subset is diagnostic only. The first failed gate stops work before counting expectations or training a new policy. [Commands, review notes and decisions](E53.status.md) · [20 frequent misses](experiments/e54_expect/no-key.csv).
+The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable triples for 1,158,374 archived conversations. [Event keys](experiments/e54_expect/stage2.json) passed 1,000/1,000 E45 pairs, but covered 2,344,688/3,064,273 sentences (76.52%, 80% required). The 84.19% declarative subset is diagnostic only. The owner later authorized [resumption](experiments/e54_expect/resumption.md). [Commands, review notes and decisions](E53.status.md) · [20 frequent misses](experiments/e54_expect/no-key.csv).
 
 ## [E55](experiments/e55_session) · consulting source turns independently of a previous social choice
 

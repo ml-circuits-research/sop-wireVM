@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [toolVSS follow-up questions](experiments/e68_roles/README.md) learned from three-turn SODA examples.<br>
-Both structural variants changed only one reply in 200 long-dialogue turns relative to E66.<br>
+We measured [toolVSS event expectations](experiments/e54_expect/README.md) on 193,346 linked SODA dialogues.<br>
+Top-five literal consequences gained 3.79 points while the first relation lost 1.59 points.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue
