@@ -57,6 +57,8 @@ This addresses replayable deterministic operations. A human reply is a different
 
 ## What should VSA do?
 
+[Bounded clarification](../../../experiments/effects/branching.md) now links a predicted destination to a conditional plan over a supplied observation. A state may remain ambiguous about the row even after every requested projection is unique. A split must lead to certified leaves for every selectable option. This proof is relative to the proposed destination. It cannot certify that the projection captured the entire request. The observed omissions are an example of this distinction.
+
 The current [toolVSS observation study](../../../experiments/effects/README.md) uses public descriptions and locally observed associations. Given a relation R and evidence V, the possible positions are the rows of R compatible with V. Each query selects a set G of coordinates. A read is determined only when every selected coordinate has a single, nonempty value across all possible positions. The selected coordinates and the recorded values must be evaluated separately. A unique projected value can still be wrong if V itself was misread.
 
 The automatically observed change in spoken values is a noisy measurement of G. It can omit requested coordinates or add unsolicited ones. This distinction matters for learning a conjunction of destinations. The experiment starts after a result is supplied and has one fixed path for consulting it. Navigation among operations remains an independent question.

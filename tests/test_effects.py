@@ -124,3 +124,93 @@ class Effects(unittest.TestCase):
             self.assertEqual(result['reason'], reason)
             self.assertEqual(self.session.calls, [])
             self.assertEqual((self.bot.index, self.bot.history), (0, {}))
+
+
+class Choices(unittest.TestCase):
+    def setUp(self):
+        from wirevm.tools.clarification import Clarification
+        bot = SimpleNamespace(reader=SimpleNamespace(read=lambda ts: [READ[t] for t in ts]),
+                              surfaces=Checked(), kb={}, history={}, index=0)
+        index = EffectIndex('xyab')
+        index.observe(READ[Q], [dict(a='A', b='B')], [], 'A, B.')
+        self.session = ResultSession(bot, index, (), lambda x: np.array([-1,-1,1,1]))
+        self.rows = [dict(x='left', y='1', a='Thank you', b='My name is Nina'),
+                     dict(x='right', y='2', a='Thank you', b='Your name is Oscar')]
+        self.session.attach(self.rows, [('x', ['left', 'right'])])
+        self.walker = Clarification(self.session, public='x')
+
+    def test_selection_is_an_intersection(self):
+        s, w = self.session, self.walker
+        before = s.source
+        menu = w.ask(Q)
+        self.assertEqual(menu['options'], ('left', 'right'))
+        self.assertEqual(s.calls, [])
+        self.assertEqual(s.bot.history, {})
+        self.assertEqual(w.choose(menu['token'], 'elsewhere')['reason'], 'unknown_choice')
+        self.assertEqual(s.source, before)
+        answer = w.choose(menu['token'], 'right')
+        self.assertEqual(answer['values'], dict(a='Thank you', b='Your name is Oscar'))
+        self.assertEqual(answer['choices'], (('x', 'right'),))
+        self.assertEqual(answer['previous_source'], before)
+        self.assertNotEqual(answer['source'], before)
+        self.assertEqual(s.facts, [('x', ('right',))])
+        self.assertEqual(s.bot.evidence, (s.source, ('a','b')))
+        self.assertEqual(s.bot.index, 2)
+        self.assertEqual(w.choose(menu['token'], 'left')['reason'], 'expired')
+        self.assertTrue(w.ask(Q)['grounded'])
+
+    def test_inaccessible_or_unverified(self):
+        from wirevm.tools.clarification import Clarification
+        s = self.session
+        for public in ('', 'ab'):
+            self.assertEqual(Clarification(s, public=public).ask(Q)['reason'], 'unavailable')
+        s.attach([self.rows[0], dict(self.rows[1], b='UNKNOWN')], [])
+        self.assertEqual(self.walker.ask(Q)['reason'], 'branch_uncertified')
+        self.assertFalse(s.bot.history)
+        self.assertFalse(s.calls)
+
+    def test_stale_and_cancelled(self):
+        s, w = self.session, self.walker
+        token = w.ask(Q)['token']
+        s.attach(s.records, s.facts)
+        self.assertEqual(w.choose(token,'left')['reason'], 'stale')
+        token = w.ask(Q)['token']
+        w.cancel()
+        current = w.ask(Q)['token']
+        self.assertEqual(w.choose(token,'left')['reason'], 'expired')
+        s.records[0]['b'] = 'Unknown'
+        self.assertEqual(w.choose(current,'right')['reason'], 'stale')
+        self.assertFalse(s.bot.history)
+
+    def test_only_split_when_values_require_it(self):
+        from wirevm.tools.clarification import path
+        records = self.rows
+        self.assertEqual(path('xyab', records, 'a', 'x').depth, 0)
+        self.assertIsNone(path('xyab', records, 'aab', 'xy'))
+        self.assertIsNone(path('xyab', [*records, dict(x='third', a='Z')], 'ab', 'x'))
+        self.assertIsNone(path('xyab', [dict(r, x='0') for r in records], 'ab', 'x'))
+        self.assertIsNone(path('xyab', [dict(x=str(i), a=str(i)) for i in range(9)], 'a', 'x'))
+
+    def test_conditional_second_step(self):
+        from wirevm.tools.clarification import path
+        rows = [dict(x='0', y='0', a='A'), dict(x='0', y='1', a='B'),
+                dict(x='1', z='0', a='C'), dict(x='1', z='1', a='D')]
+        self.assertIsNone(path('xyza', rows, 'a', 'xyz', 1))
+        plan = path('xyza', rows, 'a', 'xyz')
+        self.assertEqual((plan.field, plan.depth, plan.total), ('x',2,8))
+        self.assertEqual([c.field for _, c in plan.branches], ['y', 'z'])
+        self.assertEqual(path('xyza', rows[::-1], 'a', 'zyx'), plan)
+
+    def test_joint_information_and_atomic_choices(self):
+        from wirevm.tools.clarification import Clarification
+        s = self.session
+        rows = [dict(self.rows[x^y], x=str(x), y=str(y)) for x in (0,1) for y in (0,1)]
+        s.attach(rows, [])
+        w = Clarification(s, public='xy')
+        first = w.ask(Q)
+        second = w.choose(first['token'], '1')
+        self.assertEqual((first['field'], second['field']), ('x','y'))
+        self.assertFalse(s.bot.history or s.facts)
+        self.assertEqual(w.choose(first['token'],'0')['reason'], 'expired')
+        self.assertEqual(w.choose(second['token'], '1')['values']['b'], self.rows[0]['b'])
+        self.assertEqual(s.facts, [('x', ('1',)), ('y', ('1',))])

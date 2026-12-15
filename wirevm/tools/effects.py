@@ -171,13 +171,18 @@ class ResultSession:
         self.records, self.facts = (), ()
         self.calls = []
         self.source = None
+        self.attachment = 0
 
     def attach(self, records, visible):
-        import hashlib
-        import json
         self.records = [dict(r) for r in records]
         self.facts = [(k, tuple(vs)) for k, vs in visible]
-        self.source = hashlib.sha256(json.dumps(
+        self.attachment += 1
+        self.source = self.digest()
+
+    def digest(self):
+        import hashlib
+        import json
+        return hashlib.sha256(json.dumps(
             [self.records, self.facts], sort_keys=True).encode()).hexdigest()
 
     def execute(self, sop, goals, *, commit=False):

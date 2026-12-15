@@ -57,3 +57,11 @@ python experiments/e71_brain_similarity/asset.py
 python "$D/fit_support.py"
 python "$D/distribution.py" --extract
 ```
+
+## Independent check of the statement validator
+
+A source selector may choose an earlier statement but cannot change its wording. To bound its potential, [give both validators the intended statement](claim_ceiling.py) from each of the 1,280 held-out trials. Require positive polarity, owner, role and value. The [measured ceiling](claim-ceiling.json) is 640 pairs with session.claim, even with perfect retrieval and abstention on removal. It accepts each of the 640 subject-first forms and none of the 640 inverse forms. The existing projected_claim accepts all 1,280 in this diagnostic. This is an upper bound with a supplied source. It gives no credit to any retrieval model.
+
+~~~bash
+PYTHONPATH=.:experiments/e54_expect python experiments/e72_support/claim_ceiling.py
+~~~

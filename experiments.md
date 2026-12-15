@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Conditional clarification](experiments/effects/branching.md) exercises every public choice through the same verified consultation. With a simulated cooperative chooser, the two populations gained 12 and 18 exact deliveries alongside 14 and 19 incomplete or wrong ones and 6 and 13 unsolicited menus. The second observation alone recovered 3 and 5. Keep this out of chat and stop adding depth.
+
 [Restricted Boolean teaching signal](experiments/effects/README.md#current-result-across-initializations) from the uploaded [labyrinthVSS kit](side-experiments/labyrinthVSS.zip). Five paired initializations gave +3.95 and +1.82 percentage points in complete verified delivery across the same two populations. Most gains were on familiar schemas. The [archived comparison and simulator](experiments/effects/boolean.md) were checked separately. Keep the label change as an optional toolVSS method. No separate strategy is registered.
 
 [Echo supervision](experiments/effects/README.md#does-a-repeated-reference-to-a-field-improve-the-teaching-signal) changed only the automatic training targets. It taught the model to select 126 of 224 requested Boolean fields, previously zero. On 1,007 requests correct deliveries stayed at 468, wrong answers rose from 98 to 167, and unsolicited replies rose from 156 to 308 on 2,890 other turns. Retain combined.

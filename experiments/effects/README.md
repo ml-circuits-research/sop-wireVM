@@ -6,6 +6,8 @@ Keep this as an optional toolVSS training method. The original default and publi
 
 ## Current result across initializations
 
+[Subsequent clarification test](branching.md) · [Outcomes by population](clarification.json) · [Partial answers](partial.json)
+
 [Rule and original comparison](boolean.md) · [Repeated comparison protocol](repeats.md) · [All paired counts](repeats.json) · [Training](repeats.py) · [Scoring](score_repeats.py)
 
 The same 329,633-parameter projection was trained from five initializations with ordinary literal disclosure targets and with a second signal restricted to Boolean fields. The first run reproduced the isolated side study on all 10,426 selection sets for both methods. A broader version that accepted every field type had a different outcome, documented below.
