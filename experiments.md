@@ -794,3 +794,7 @@ Current plan after review — pause further deduction and proof work. Finish eve
 ## [E53 status and E54 protocol](E53.status.md)
 
 E53 fixed-form coverage is 721,480/16,402,019 SODA sentences, including 1,842 event questions. No new policy was trained. E54 tests whether SODA event expectations provide usable content before further fitting. The first failed gate stops the experiment.
+
+## [E54](E53.status.md) · event keys stopped at the second gate
+
+The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable triples for 1,158,374 archived conversations. [Event keys](experiments/e54_expect/stage2.json) passed 1,000/1,000 E45 pairs, but covered 2,344,688/3,064,273 sentences (76.52%, 80% required). The 84.19% declarative subset is diagnostic only. The first failed gate stops work before counting expectations or training a new policy. [Commands, review notes and decisions](E53.status.md) · [20 frequent misses](experiments/e54_expect/no-key.csv).
