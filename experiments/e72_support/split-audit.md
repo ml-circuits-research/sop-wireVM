@@ -1,0 +1,5 @@
+# E72 · Split check before held-out scoring
+
+Commit e566ca0b freezes the new role and value assignments. A check against the older E38 construction records found that two literal names from the calibration or test inventory, Sam and Daisy, also occurred in the older training statements. The new field classifier sees no value names. Nevertheless, to honor the split, we removed all 50 such E38 rows (12 distinct extracted inputs). The original v1 pair list is retained as an unscored construction record. The training list is v2. Calibration is unchanged at v1. No held-out outcomes were computed with the discarded parameters.
+
+The disjointness constraint concerns fitting the new classifiers, including the E38 memory supplement. The pre-existing reader, decoder, noun graph, SODA counts and E66 policy are shared with the control. They can have encountered the words. The simulator assigns alternate designations to one role within a given fictional world. Some terms are broader in ordinary conversation. Score these cases separately from literal property names.

@@ -88,6 +88,9 @@ class ToolChat:
             chat.install(self.kb,files['bank.csv'])
             with np.load(io.BytesIO(files['acts.npz']),allow_pickle=False) as policy:
                 self.policy=dict(policy)
+            if 'source_words' in self.policy:
+                from .tools.source_match import Support
+                self.kb['source_matcher']=Support(self.policy)
             if 'event_questions.json' in files:
                 questions=json.loads(files['event_questions.json'])
                 self.kb['event_questions']=questions

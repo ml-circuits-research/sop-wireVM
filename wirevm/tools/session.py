@@ -88,19 +88,26 @@ def claim(wires,turn):
 def lookup(vm,turn):
     """Return a transient result. Neither a citation nor a hypothesis can write a new fact."""
     sentences=clauses(vm.wmem,turn)
-    query=request(sentences[-1],turn)
+    matcher=vm.kb.get('source_matcher')
+    query=matcher.query(sentences[-1],turn) if matcher else request(sentences[-1],turn)
     if not query:
         return None
-    result=dict(owner=query[0],field=query[1],status='absent')
     prior=sorted((w for w in vm.ctxt.values() if w.type=='dialog.turn' and
                   w.get('speaker')=='user' and int(w.get('index'))<int(turn.get('index'))),
                  key=lambda w:int(w.get('index')),reverse=True)
+    timeline=((h,sentences[:-1] if h is turn else clauses(vm.ctxt,h)) for h in [turn,*prior])
+    if matcher:
+        return matcher.find(query,timeline)
+    return resolve(query,([claim(s,h) for s in ss] for h,ss in timeline))
+
+
+def resolve(query,rows):
+    """Newest turn first. Statements within each turn remain in reading order."""
+    result=dict(owner=query[0],field=query[1],status='absent')
     denied=set()
-    for header in [turn,*prior]:
-        pieces=sentences[:-1] if header.id==turn.id else clauses(vm.ctxt,header)
+    for statements in rows:
         chosen=None
-        for sentence in reversed(pieces):
-            row=claim(sentence,header)
+        for row in reversed(statements):
             if not row or (row['owner'],row['field'])!=query:
                 continue
             name=row['value'].casefold()
