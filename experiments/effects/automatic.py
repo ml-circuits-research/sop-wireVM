@@ -32,8 +32,8 @@ def batch(data, syntax, profiles, vocab):
     return x, d, k, aux, valid, tensor(features)
 
 
-def build(width, large=False):
-    torch.manual_seed(SEED)
+def build(width, large=False, seed=SEED):
+    torch.manual_seed(seed)
     net = Projection()
     if large:
         net.encode = nn.Sequential(nn.Linear(WIDTH*2, 768), nn.LayerNorm(768), nn.GELU(), nn.Dropout(.1))
@@ -43,9 +43,9 @@ def build(width, large=False):
     return net.to(DEVICE)
 
 
-def fit(arm, tensors, target, vocab):
+def fit(arm, tensors, target, vocab, *, seed=SEED):
     x, d, k, aux, valid, local = tensors
-    net = build(local.shape[-1], arm == 'large')
+    net = build(local.shape[-1], arm == 'large', seed)
     initial = sha(b''.join(t.detach().cpu().numpy().tobytes() for t in net.parameters()))
     context = torch.cat((aux, local if arm != 'description' else torch.zeros_like(local)), dim=-1)
     optimizer = torch.optim.AdamW(net.parameters(), lr=.002, weight_decay=.01)

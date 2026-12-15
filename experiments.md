@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Restricted Boolean teaching signal](experiments/effects/README.md#current-result-across-initializations) from the uploaded [labyrinthVSS kit](side-experiments/labyrinthVSS.zip). Five paired initializations gave +3.95 and +1.82 percentage points in complete verified delivery across the same two populations. Most gains were on familiar schemas. The [archived comparison and simulator](experiments/effects/boolean.md) were checked separately. Keep the label change as an optional toolVSS method. No separate strategy is registered.
+
 [Echo supervision](experiments/effects/README.md#does-a-repeated-reference-to-a-field-improve-the-teaching-signal) changed only the automatic training targets. It taught the model to select 126 of 224 requested Boolean fields, previously zero. On 1,007 requests correct deliveries stayed at 468, wrong answers rose from 98 to 167, and unsolicited replies rose from 156 to 308 on 2,890 other turns. Retain combined.
 
 [Increasing the width of the toolVSS projection](experiments/effects/README.md#does-increased-capacity-help) from 329,633 to 2,826,625 parameters with the same automatic targets and updates did not improve verified replies. Correct deliveries fell from 468 to 459 of 1,007 requests and unwanted deliveries rose from 156 to 252 of 2,890 turns. Retain the smaller variant.

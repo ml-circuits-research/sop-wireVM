@@ -1,8 +1,36 @@
 # toolVSS · learning destinations from observable changes
 
 We trained toolVSS to infer the requested coordinates from a transcript and a logged result, with no supplied intention labels or LLM in training.<br>
-On 1,007 reserved requests, local evidence alongside public descriptions changed exact verified deliveries from 465 to 468 and wrong deliveries from 121 to 98. Exact deliveries on multiple destinations fell from 140 to 127.<br>
-Keep this as an experimental toolVSS component. The improvement in total correct deliveries is inconclusive. The default local and public chat models remain unchanged.
+With the [restricted Boolean rule](boolean.md), correct deliveries increased in every one of five paired fits on both populations, with the clearest gains on familiar schemas.<br>
+Keep this as an optional toolVSS training method. The original default and public chat remain unchanged. The simulator has not demonstrated an advantage in the number of answers delivered.
+
+## Current result across initializations
+
+[Rule and original comparison](boolean.md) · [Repeated comparison protocol](repeats.md) · [All paired counts](repeats.json) · [Training](repeats.py) · [Scoring](score_repeats.py)
+
+The same 329,633-parameter projection was trained from five initializations with ordinary literal disclosure targets and with a second signal restricted to Boolean fields. The first run reproduced the isolated side study on all 10,426 selection sets for both methods. A broader version that accepted every field type had a different outcome, documented below.
+
+| Outcome | Development mean count, original → Boolean | Change in percentage points, 95% interval | Earlier test mean count, original → Boolean | Change in points, 95% interval |
+|---|---:|---:|---:|---:|
+| All correct replies | 465.8 → 505.6 of 1,007 | +3.95 [2.69, 5.24] | 742.4 → 772.6 of 1,663 | +1.82 [0.95, 2.74] |
+| Correct on multiple goals | 128.4 → 142.4 of 412 | +3.40 [1.66, 5.33] | 192.4 → 205.6 of 681 | +1.94 [0.59, 3.37] |
+| Wrong deliveries | 105.2 → 105.0 of 1,007 | −0.02 [−0.93, 0.88] | 182.6 → 193.8 of 1,663 | +0.67 [−0.14, 1.50] |
+| Unsolicited deliveries | 193.2 → 187.8 of 2,890 | −0.19 [−0.55, 0.17] | 316.8 → 310.6 of 4,866 | −0.13 [−0.39, 0.14] |
+| Correct on familiar schemas | 388.4 → 421.4 of 610 | +5.41 [3.63, 7.30] | 198.0 → 227.0 of 531 | +5.46 [3.61, 7.48] |
+| Correct on unseen schemas | 77.4 → 84.2 of 397 | +1.71 [0.40, 3.15] | 544.4 → 545.6 of 1,132 | +0.11 [−0.85, 1.10] |
+
+Counts are means across the same five paired seeds. The intervals resample whole conversations, keeping all five fits together. Each evaluation population was already known. A gain on familiar schemas replicated. Transfer to unseen schemas was inconsistent. The intervals on errors and unsolicited delivery permit both improvement and deterioration. A product release needs an independent test of supported, appropriate responses.
+
+Use the environment from the reproduction section. The three commands use the same automatic profiles, save weights and per-turn decisions outside Git, then evaluate after freezing both populations.
+
+~~~bash
+source experiments/effects/env.sh
+CUDA_VISIBLE_DEVICES=0 python "$P/repeats.py" train
+python "$P/repeats.py"
+python "$P/score_repeats.py"
+~~~
+
+## Original comparison of local evidence
 
 [Protocol](automatic.md) · [Fit](automatic-fit.json) · [Development](dev-results.json) · [Previously examined test population](test-results.json) · [Numeric ledgers](https://github.com/ml-circuits-research/sop-llm-dataset/blob/75e6eb8e4126f41ceda6c5395d5fc4d182f480e1/dataset/toolVSS/DISCOURSE.md#toolvss-and-the-destination-of-a-question) · [Compact weights](../../models/toolVSS)
 

@@ -9,7 +9,7 @@ import numpy as np
 
 from wirevm.tools.effects import (
     EffectIndex, ResultSession, match_effects, lookup, revealed, new_coordinates,
-    distinctive_terms, echo_coordinates,
+    distinctive_terms, echo_coordinates, boolean_anchors, boolean_echo,
 )
 
 with gzip.open(Path(__file__).resolve().parents[1]/'readings/dialogue-rvss.jsonl.gz', 'rt') as f:
@@ -58,6 +58,17 @@ class Effects(unittest.TestCase):
         self.assertEqual(echo_coordinates(obs, schema, 'First.', owners), set())
         obs['utterance'] = 'First?'
         self.assertEqual(echo_coordinates(obs, schema, 'Second.', owners), set())
+
+    def test_restricted_echo(self):
+        axes = dict(alpha='one aa common', beta='two')
+        owners = boolean_anchors(dict(main=axes, x={'foo':'common'}, y={'bar':'common'}))['main']
+        self.assertNotIn('common', owners)
+        self.assertNotIn('aa', owners)
+        obs = dict(utterance='Alpha beta?', rows=[dict(alpha='FALSE', beta='north')], visible=[])
+        self.assertEqual(boolean_echo(obs, axes, 'One two.', owners), {'alpha'})
+        self.assertEqual(boolean_echo(obs, axes, 'Common two.', owners), set())
+        obs['rows'].append(dict(alpha='true', beta='north'))
+        self.assertEqual(boolean_echo(obs, axes, 'One two.', owners), set())
 
     def test_only_consensus_survives(self):
         records = [dict(a='x', b='y'), dict(a='x')]

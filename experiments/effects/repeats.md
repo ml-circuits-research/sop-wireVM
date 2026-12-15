@@ -1,0 +1,5 @@
+# Does the Boolean teaching signal help across initializations?
+
+Repeat the completed comparison from the [archived study](boolean.md) with four further consecutive PyTorch seeds following the original 82001. Recreate the first pair in the same process and check against both already recorded weight digests. Keep the same 49,531 observations, target digests, field order, examples, local support, NumPy batch order and 2,328 updates per model. Within a pair the initialization and dropout draws match. Across pairs those draws vary. Freeze all decisions on both populations before scoring. No checkpoint selection or tuning.
+
+Report every paired change in correct multiple-goal and overall deliveries, errors on requests, unsolicited answers on empty sets, and correct answers for unseen services. Intervals treat each conversation as a cluster and average the five decisions for each turn before resampling. This estimates conversation sampling uncertainty conditional on these seeds and maps. Separate per-seed counts expose training variability. The two populations have already been examined. No inference about new domains follows from a pooled increase.

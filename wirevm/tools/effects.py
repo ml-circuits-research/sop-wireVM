@@ -305,3 +305,25 @@ def echo_coordinates(obs, axes, reply, owners):
         return frozenset()
     matches = compatible(obs['rows'], obs['visible'], axes)
     return frozenset(resolve(matches, echoed))
+
+
+def boolean_anchors(schemas):
+    """Public word filter from the offline labyrinthVSS BooleanTeacher."""
+    frequency = Counter()
+    for fields in schemas.values():
+        for k, description in fields.items():
+            frequency.update(set(pieces(k.replace('_', ' ')+' '+description)))
+    limit = max(2, .06*sum(len(fields) for fields in schemas.values()))
+    return {s: {w: k for w, k in distinctive_terms(fields).items()
+                if len(w) >= 3 and frequency[w] <= limit}
+            for s, fields in schemas.items()}
+
+
+def boolean_echo(obs, axes, reply, owners):
+    """Additional training targets only. The committed answer still requires a fresh read."""
+    candidates = echo_coordinates(obs, axes, reply, owners)
+    if not candidates:
+        return frozenset()
+    hits = compatible(obs['rows'], obs['visible'], axes)
+    return frozenset(k for k, value in resolve(hits, candidates).items()
+                     if value.casefold() in ('true', 'false'))
