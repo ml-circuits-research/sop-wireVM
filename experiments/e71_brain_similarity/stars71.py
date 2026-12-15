@@ -59,7 +59,8 @@ def encode(path):
 
 class Bank:
     def __init__(self,name):
-        blocks = sorted(WORK.glob(name+'*.texts'))
+        folder = WORK/'parts' if name=='event' and (WORK/'parts').exists() else WORK
+        blocks = sorted(folder.glob(name+'*.texts'))
         assert blocks
         self.ids = {}
         self.rows = []
