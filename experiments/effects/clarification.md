@@ -1,0 +1,15 @@
+# When is another observation useful?
+
+## Decision before scoring
+
+Keep the learned destination of the [first paired fit](repeats.json) with Boolean supervision fixed. Evaluate both previously studied populations in full. Use the existing direct read, then permit one, then at most two structured choices. No additional training, goal supplied by the scorer, adaptation on these populations or LLM. This isolates the value of choosing a different path with the same projection. A larger model cannot create a missing observation.
+
+A position is the set of records consistent with the visible constraints. A destination is the entire vector of requested values, never a row identity. A terminal position has a single complete vector. At each unresolved position, try only public non-target axes present on every remaining row with between two and eight options. Use the archive's limit of eight. Allow all declared axes as potential public inputs for this offline upper-bound study only. At runtime the host must opt in for each axis.
+
+Require a plan that reaches a terminal position for **every** choice within budget. Minimize the maximum number of choices, then total choices across the rows, then the number of options at the root, breaking ties by field name. Stop immediately when the destination is determined. Only offer a menu after all terminal consultations pass the existing VM and text verification. Retain any earlier constraint when narrowing a branch. Never turn a selection into a union of possibilities. Choices are host events outside the assistant transcript. They are not natural-language answers.
+
+## Measurement
+
+Freeze the full set of per-turn paths and verified outcomes on both populations before loading reference labels. The policy cannot read the next turn. Exercise every offered choice using the public runtime. For a recorded request, evaluate only after freezing and require a complete exact response on **every** compatible row witnessing the recorded answer. Count a new delivery with wrong fields as an error. If there is no witness, report new deliveries separately as unscorable. Also give a second, reference-independent test of value transport by taking each remaining row as a possible user selection. Count how often all branches agree with all requested coordinates of that row. Keep direct delivery scoring unchanged.
+
+Report requests, multiple goals, empty sets, extra errors and unsolicited menus or disclosures, unverifiable branches, and the marginal value of a second observation. Use the same dialogue bootstrap for changes from direct read. A chooser identifying the intended row truthfully is a counterfactual intervention. A transcript alone supplies no natural answer to a question that was never asked. This cannot establish willingness to answer, conversational quality, or safe disclosure policy for a real service. If depth adds little, stop expanding the planner on this population. Contrast the losses due to the destination, available evidence and final rendering.
