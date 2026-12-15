@@ -12,7 +12,7 @@ from reviews import setup
 from wirevm.tools import discourse as m, trajectory as t, obligations as o, revisable_state as rs
 
 
-def observations(split):
+def observations(split, *, hide=False):
     train = split=='train'
     schema,ds = source(split)
     kits,_,ref,_ = setup(schema,split,ds,extend)
@@ -40,7 +40,8 @@ def observations(split):
             inherited = {k:link.value for k,link in review.identified.items()}
             if not train:
                 p = locked.pop(key)
-                assert inherited==p['values'] and list(review.holes)==p['holes']
+                if not hide:
+                    assert inherited==p['values'] and list(review.holes)==p['holes']
             grid = rs.project(state,c,inherited,bindings,subset,questions.pop(key,{}))
             yield key,c,grid,inherited,teacher,int(c.service not in seen)
         assert offset==len(scores)
@@ -52,6 +53,8 @@ def observations(split):
         events = []
         for i,(before,call),u,_ in timeline(turns):
             if i:
+                if hide and call:
+                    call = (call[0],{},[])
                 events.append(t.event(i-1,before,syntax[before],vocab,'SYSTEM',call,codec))
             events.append(t.event(i,u,syntax[u],vocab,'USER',codec=codec))
             if train:
@@ -78,10 +81,10 @@ def observations(split):
     assert not locked and not questions
 
 
-def train_data():
+def train_data(*, hide=False, out=OUT, here=HERE, protocol=PLAN):
     features,roles,calls,targets = [],[],[],[]
     available, supplied, complete = 0,0,0
-    for _,c,grid,_,label,_ in observations('train'):
+    for _,c,grid,_,label,_ in observations('train',hide=hide):
         success = True
         calls.append(len(grid))
         for k,cells in grid.items():
@@ -98,13 +101,13 @@ def train_data():
             print('operations',len(calls),flush=True)
     assert len(calls)==50623
     x = np.asarray(features,np.float32)
-    path = OUT/'training.npz'
+    path = out/'training.npz'
     np.savez_compressed(path,x=x,roles=roles,calls=calls,y=targets)
-    info = dict(protocol=PLAN,operations=len(calls),roles=len(roles),max_fields=max(calls),
+    info = dict(protocol=protocol,operations=len(calls),roles=len(roles),max_fields=max(calls),
                 max_values=max(roles),rows=len(x),features=x.shape[1],supplied=supplied,
                 supported=available,complete=complete,sha256=sha(path.read_bytes()))
     print(info,flush=True)
-    (HERE/'training.json').write_text(json.dumps(info,indent=2)+'\n')
+    (here/'training.json').write_text(json.dumps(info,indent=2)+'\n')
 
 
 if __name__=='__main__':

@@ -37,19 +37,34 @@ def predict(net,data,ii):
     return net(x[idx],idx!=0),rid
 
 
-def train():
+def train(*, alternate=False, out=OUT, here=HERE, protocol=PLAN):
     info = load(HERE/'training.json')
     path = OUT/'training.npz'
     assert info['protocol']==PLAN and sha(path.read_bytes())==info['sha256']
     with np.load(path,allow_pickle=False) as f:
         data = pack(f['x'],f['roles'],f['calls'])
         y = tensor(np.pad(f['y'],(1,0),constant_values=-100))
+    views = [(data,y)]
+    if alternate:
+        other = load(here/'training.json')
+        extra = out/'training.npz'
+        assert other['protocol']==protocol and sha(extra.read_bytes())==other['sha256']
+        assert all(other[k]==info[k] for k in ('roles','operations','features'))
+        with np.load(extra,allow_pickle=False) as f:
+            x,rows,calls = pack(f['x'],f['roles'],f['calls'])
+            labels = tensor(np.pad(f['y'],(1,0),constant_values=-100))
+        assert torch.equal(calls,data[2]) and rows.size(1)<=data[1].size(1)
+        rows = torch.nn.functional.pad(rows,(0,data[1].size(1)-rows.size(1)))
+        views.insert(0,((x,rows,calls),labels))
     torch.manual_seed(SEED)
     net = RevisionModel(info['features']).to(DEVICE)
     opt = torch.optim.AdamW(net.parameters(),lr=.002)
-    meta = dict(protocol=PLAN,inputs=info['sha256'],seed=SEED,features=info['features'],
+    meta = dict(protocol=protocol,inputs=info['sha256'],seed=SEED,features=info['features'],
                 parameters=sum(p.numel() for p in net.parameters()),device=DEVICE,loss=[],seconds=[])
+    if alternate:
+        meta.update(alternate=other['sha256'],order=['speech','full']*6)
     for epoch in range(12):
+        data,y = views[epoch%len(views)]
         start = monotonic()
         total = torch.zeros((),device=DEVICE)
         for ids in torch.randperm(len(data[2]),device=DEVICE).split(256):
@@ -65,10 +80,10 @@ def train():
         meta['loss'].append(round(value,6))
         meta['seconds'].append(round(monotonic()-start,2))
         print(epoch+1,meta['loss'][-1],meta['seconds'][-1],flush=True)
-    path = OUT/'state.npz'
+    path = out/'state.npz'
     np.savez_compressed(path,**{k:v.detach().cpu().numpy() for k,v in net.state_dict().items()})
     meta.update(sha256=sha(path.read_bytes()),bytes=path.stat().st_size)
-    (HERE/'fit.json').write_text(json.dumps(meta,indent=2)+'\n')
+    (here/'fit.json').write_text(json.dumps(meta,indent=2)+'\n')
 
 
 def load_net():
