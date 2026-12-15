@@ -1,0 +1,9 @@
+# Does changing one prior binding change the answer?
+
+The first recorded row already contains all requested values on 977/1,007 and 1,624/1,663 requests. An order-dependent reader could appear to navigate. This diagnostic follows inspection of both populations and a feasibility count in review. The original projections are frozen.
+
+On both splits, retain requests with a valid complete reference and exact determination by the entire compatible set before rendering. Substitute one literal value from the same result column in the previous disclosure. Require a single occurrence, an unrequested field and a previous singleton. Neither value may occur in the current question. Run the existing visible-evidence extractor on the edited disclosure. Require that exactly this binding changes, both positions have a determined complete answer and at least one requested value differs. Use the first legal replacement sorted by field and value per turn. No domain vocabulary or synthetic outputs are supplied to the model.
+
+For the original and the linked Boolean-supervised models at the first predeclared initialization, run the same live reader and complete tool path on both positions and on both reversed tables. Require exact grounded values on every execution. Measure selected axes, structured values and verified text separately. Report what happens with the previous constraint removed. Re-using the same prior binding or always reading the first record cannot pass a pair with different answers.
+
+The intervention is on the preceding observation. It cannot validate a change of user intent, a longer history, or the pragmatic equivalence of two natural exchanges. Both projectors see visible field names, not the substituted values. Any sensitivity to that substitution must come from the executor.
