@@ -17,7 +17,7 @@ def stats(groups, metrics, arms=ALL, deltas=((2, 1), (1, 0), (2, 3))):
     sums = np.zeros((size, m, k), np.float64)
     result = {}
     for i, (key, (use, score)) in enumerate(metrics.items()):
-        assert use.shape == (len(idx),) and score.shape == (len(idx), len(arms), len(SEEDS))
+        assert use.shape == (len(idx),) and score.shape[:2] == (len(idx), len(arms)) and score.shape[2] > 0
         counts = score[use].sum(axis=0)
         record = dict(n=int(use.sum()), totals=counts.tolist())
         result[key] = record

@@ -47,7 +47,7 @@ def inference(params, catalog):
     return m.make_lexicon(catalog, counts), m.Forest(params, 'bind')
 
 
-def fit(extension=None):
+def fit(extension=None, report_dir=HERE):
     from experiments.discourse.fit import train
     started = time.monotonic()
     schema, rows = source('train')
@@ -77,7 +77,7 @@ def fit(extension=None):
     report = dict(protocol=PLAN, train=info, aliases=len(all_counts), local=local,
                   candidates=len(data), positives=int(data[:, 0].sum()), sha256=sha(dest.read_bytes()),
                   bytes=dest.stat().st_size, seconds=round(time.monotonic()-started, 2))
-    (HERE/(label+'.json')).write_text(json.dumps(report, indent=2)+'\n')
+    (report_dir/(label+'.json')).write_text(json.dumps(report, indent=2)+'\n')
     print(label, report, flush=True)
 
 
@@ -100,9 +100,9 @@ def bindings(inputs, scorer):
     return [by_state[s] for s, _ in inputs]
 
 
-def freeze(split, extension=None):
+def freeze(split, extension=None, report_dir=HERE, suffix=None):
     label = 'framed' if extension else 'binder'
-    fit_info = json.loads((HERE/(label+'.json')).read_text())
+    fit_info = json.loads((report_dir/(label+'.json')).read_text())
     assert fit_info['protocol'] == PLAN and sha((OUT/(label+'.npz')).read_bytes()) == fit_info['sha256']
     schema, rows = source(split)
     syntax, info = read(rows)
@@ -124,7 +124,8 @@ def freeze(split, extension=None):
     data = [[None if p is None else [p.name, [[l.field, l.value, l.step, l.act] for l in p.bindings]]
              for p in opts] for opts in proposals]
     raw = json.dumps(data, separators=(',', ':')).encode()
-    suffix = '-bindings' if not extension else '-'+extension.__name__
+    if suffix is None:
+        suffix = '-bindings' if not extension else '-'+extension.__name__
     (OUT/(split+suffix+'.json')).write_bytes(raw)
     return dict(inputs=info, keys=sha(json.dumps(keys).encode()), sha256=sha(raw))
 

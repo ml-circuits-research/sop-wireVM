@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Reader cost and transfer](experiments/trajectory/reader-results.md). On the same 3,084 surfaces spaCy-direct ran 8.15 times as fast as rVSS. All 46 correct brainVSS calls were also correct with spaCy on the small panel. On the complete populations training with spaCy and predicting with rVSS changed exact local recovery by −0.22 and +0.79 points. The latter came with more wrong proposals. Use spaCy for offline preparation and test the intended reader before deployment.
+
 [Movement and argument grounding](experiments/trajectory/README.md). Training on 125,643 recorded next decisions without act labels improved paired movement recognition with older text. Grounding dates and clocks in a supplied frame improved exact test proposals from 19.91% to 42.28% with the same movement decisions. Only about 52% of emitted local proposals agree exactly with the record. Keep the [experimental ZIP](models/toolVSS/trajectory.zip) offline. The principal loss remains evidence outside the candidate set.
 
 [Attributing disclosure to the right observation](experiments/effects/provenance-results.md) cut unsolicited deliveries in each of five paired fits on both populations. The average complete response count stayed close to the earlier model. The first archived fit lost 9 and 28 complete replies respectively. Keep this as an experimental supervision rule.

@@ -6,6 +6,10 @@ Keep the projection for research. Too many proposals still have wrong arguments 
 
 [Pre-fit protocol](protocol.md) · [Method and commands](method.md) · [Calendar follow-up](frames.md) · [Paired CSV ledgers and attribution](https://github.com/ml-circuits-research/sop-llm-dataset/blob/a5caf819/dataset/toolVSS/DISCOURSE.md#movements-within-a-dialogue-and-canonical-values)
 
+## Subsequent reader comparison
+
+[Crossing spaCy-direct and rVSS](reader-results.md) supports rapid offline preparation with spaCy and verification with the intended deployment reader. The brainVSS reader recovered no additional correct proposals in the small paired comparison against spaCy. The prepared model remains experimental.
+
 ## What the movement means
 
 The last recorded operation supplies a local frame. Each subsequent user turn can have no logged operation, lead outside that service, or invoke a specific local method. The model learns to score these choices from scratch. It sees rVSS circuits and public method contracts. A separate binder must ground each parameter of a proposed local method. The training signals are recorded calls and their arguments in the Schema-Guided Dialogue simulator. The [audit](audit.json) verifies identical input projections after discarding dialogue annotations.

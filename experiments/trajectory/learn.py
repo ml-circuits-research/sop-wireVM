@@ -43,10 +43,10 @@ class Selector(nn.Module):
         return self.score(x).squeeze(-1).masked_fill(~data['masks'][frame], -1.e5)
 
 
-def arrays(split, user_only=False):
+def arrays(split, user_only=False, folder=OUT):
     name = split + ('-user' if user_only else '')
-    report = json.loads((OUT/(name+'.json')).read_text())
-    with np.load(OUT/(name+'.npz'), allow_pickle=False) as d:
+    report = json.loads((folder/(name+'.json')).read_text())
+    with np.load(folder/(name+'.npz'), allow_pickle=False) as d:
         values = dict(d)
     assert report['inputs'] == sha(b''.join(bytes.fromhex(sha(v.tobytes())) for v in values.values()))
     data = {k: torch.from_numpy(v).to(DEVICE) for k, v in values.items()}
@@ -95,8 +95,8 @@ def train(views, user_only=False):
             dict(protocol=PLAN, device=DEVICE, train=info, fits=fits), indent=2)+'\n')
 
 
-def restore(fits, view, seed, data):
-    path = OUT/f'{view}-{seed}.npz'
+def restore(fits, view, seed, data, folder=OUT):
+    path = folder/f'{view}-{seed}.npz'
     assert sha(path.read_bytes()) == fits[view]['fits'][str(seed)]['sha256']
     net = Selector(data['contexts'].shape[-1])
     with np.load(path, allow_pickle=False) as d:

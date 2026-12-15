@@ -49,8 +49,10 @@ def source(split):
 
 
 def read(dialogues, warm=False, user_only=False):
-    reader = Readings('rvss')
-    assert reader.cache_key == READER
+    engine = os.environ.get('TRAJECTORY_READER', 'rvss')
+    reader = Readings(engine)
+    expected = {'rvss': READER, 'spacy-direct': 'spacy-direct-en_core_web_lg'}
+    assert reader.cache_key == expected[engine]
     words = sorted({u for _, turns in dialogues for i, (u, _) in enumerate(turns)
                     if i % 2 == 0 or not user_only})
     if warm:
@@ -60,7 +62,7 @@ def read(dialogues, warm=False, user_only=False):
             print('added', reader.fresh, 'of', len(missing), flush=True)
     syntax = {s: reader.known[s] for s in words}
     identity = sha(json.dumps(list(syntax.items())).encode())
-    return syntax, dict(archive=verify(), reader=READER, digest=identity,
+    return syntax, dict(archive=verify(), reader=reader.cache_key, digest=identity,
                         surfaces=len(words), unreadable=sum(not x for x in syntax.values()))
 
 
