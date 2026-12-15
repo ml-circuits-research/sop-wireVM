@@ -1,0 +1,15 @@
+# E75 · Does the question request the persona fact?
+
+The review request was to prevent bizarre replies and confusion about who said what. E73 revealed that “My name is toolVSS” can be true and irrelevant. E74 did not help conversation and remains archived. Return to E73 for this separate check. Leave all release candidates unchanged.
+
+## Only the eligibility of an existing tool changes
+
+Keep the E73 menu, ranking, memory, knowledge tables, response templates, decoder and reader. Teach the persona operation to check whether its specific fact answers the request before emitting it. No new router, question forms, lexical exceptions, generation model or relaxation of the E74 threshold. A query about an attribute of a different entity cannot be answered with a fact about the assistant. Otherwise, use a compact classifier over final-sentence rVSS features and the proposed field. If evidence fails, the existing policy can choose among its other licensed operations. Do not promote any persona claim that the existing system would not select.
+
+## Data and measures
+
+- Use E60 CLINC training, plus the E56 construction examples for the two fields without a CLINC intent, plus paired nested requests in the E73 construction splits as counterexamples. E56 body and feelings labels are noisy and derived from patterns. Separate E56 by hash of the syntax and keep unseen examples for calibration. Use a sparse linear classifier with one score per persona fact plus no fact. Calibrate a cutoff per fact on the matching validation split by F0.5 to favor precision. Do not retune on test outcomes.
+- The primary contrast is automatically scored. On the same 5,251 CLINC unrelated test requests count unwanted persona replies, paired with retention of correct answers on the 146 direct persona tests. Include all 225 direct actions, false activations, empty responses and before/after action counts. Resample individual CLINC requests in pairs for the 95% intervals. These test inputs have been used for diagnostics before. Report tradeoffs and do not pick a winner on a single metric.
+- Check the 768 historical E73 triples, especially the 96 removals that triggered the assistant's own name. Retain all cases. Check speaker swaps, explicit names, place and age questions, body and feelings, compound turns, accepted corrections and questions about another entity. Do not score the question as solved when a generic acknowledgment replaces a false persona claim.
+- Separately sample 5,000 fresh single-turn prompts by hash from the 25 held-out SODA modules, excluding all conversations in the E74 sample and E66 long panel. Use rVSS. Measure how often self facts are emitted and changed, report the actual alternatives and whether they address the question. Qualitative judgments here are descriptive and cannot substitute for a human preference panel. No training on generated or hand-rated test replies.
+- Freeze weights before paired replay. Report all results including no effect. Leave demo and local candidate alone.
