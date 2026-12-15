@@ -7,7 +7,10 @@ Training and test data, model weights, jobs and results have separate records be
 
 ## Review guide
 
-**All six predictors completed eight passes at 06:19 CET.** The [experimental browser
+**[The E29 test release is live](https://ml-circuits-research.github.io/nlu-demo/?v=281656d).**
+[GitHub Pages build 281656d](https://github.com/ml-circuits-research/nlu-demo/commit/281656d78351ac9b415664d3a9abadb8f0860a1e)
+served the expected archive fingerprints and passed the Chromium session test at
+07:43 CET. All six predictors completed eight passes at 06:19 CET. The [experimental browser
 release](models/e29/release.json) contains wireVSS 12, pointVSA 12 and circuitVSS 6.
 They were selected for comparable size before training. Use wireVSS first.
 Coherent, nonrepetitive small talk remains unresolved. See the [measured
@@ -44,11 +47,32 @@ Use A, B, tie or neither per row. No score enters training.
   rVSS gave 99 equal readings and 83 identical nonempty replies. These are
   agreement measures. A small difference early can affect subsequent history.
 * In the radio studio session all three readers extracted “My hands are shaking.”
-  The wave of inappropriate approval came from predicted clauses already containing
+  The inappropriate approval came from predicted clauses already containing
   “great” and “glad”. The realized reply was “That's great! I'm glad you like it.”
   The same second sentence occurred in all four answers. See the [trace](experiments/e29_facts/studio.json).
   An appropriate reaction is a prediction issue in this case. decodeNL realized
   the predicted words. Other failures need their own diagnosis.
+
+### Ten-turn review of the released models
+
+The local anonymous evaluator chose wireVSS over the other two candidates in
+all 20 scenarios. It marked a first clear conversational breakdown on turn 1 in
+12 wireVSS sessions, on turn 2 in six and on turn 3 in two. None of the 60
+dialogues across the released models reached the end without a breakdown.
+The turn-six surface constraint passed in 12/20, 11/20 and 8/20 conversations for
+wireVSS, pointVSA and circuitVSS respectively. A brief irrelevant answer can
+satisfy a length limit. Treat these judgments as one model's assessment. The
+visitor and judge use the same local LLM in independent contexts. The same first
+prompt is followed by adaptive messages. Ranking rationales sometimes overstate
+the better of three poor options.
+
+For example, on the first pottery-class message, wireVSS assumed distress and
+asked about an exhausting week. The visitor corrected that reading, mentioned a
+collapsed bowl and later expressed enthusiasm. The bot then introduced unrelated
+names. See the local transcript in external-data/wirevm/e30/anonymous.csv,
+the per-scenario grades and the [scoring protocol](experiments/e30_review/README.md).
+The direct wire model remains the default to make testing possible. The
+conversational quality objective remains open.
 
 ### What changed in actual chat?
 
@@ -445,6 +469,16 @@ Strict normalized answer matches out of 180 per split. A reworded request concer
 | wire | 0 | 0 | 0 |
 | point | 0 | 0 | 0 |
 | circuit1 | 0 | 0 | 0 |
+
+### Anonymous local review
+
+One local judge scored 20 adaptive dialogues per model on a 1–5 scale. There were 0 tied choices. An instruction pass checks the surface constraint only. No break means no clear failure identified by this judge.
+
+| Model | sense | specificity | continuity | consistency | flow | engagement | Wins /20 | No break /20 | Instruction /20 | Unread /200 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| wire12 | 1.1 | 1 | 1.05 | 1.1 | 1.05 | 1.05 | 20 | 0 | 12 | 0 |
+| point12 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 11 | 1 |
+| circuit6 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 8 | 1 |
 
 ### E28 output vocabulary audit
 
