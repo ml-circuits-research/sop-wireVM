@@ -8,6 +8,8 @@ Keep this optional. The recorded service result and local demonstrations are sup
 
 ## Current result across initializations
 
+[Which observation caused the disclosure?](provenance-results.md) Separating new service results reduced unsolicited deliveries in all five paired runs in each population. The first archived fit also delivered fewer complete answers.
+
 [Subsequent clarification test](branching.md) · [Outcomes by population](clarification.json) · [Partial answers](partial.json)
 
 [Rule and original comparison](boolean.md) · [Repeated comparison protocol](repeats.md) · [All paired counts](repeats.json) · [Training](repeats.py) · [Scoring](score_repeats.py)

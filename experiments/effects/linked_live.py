@@ -26,15 +26,18 @@ def build():
         np.savez_compressed(ARCHIVE,**dict(weights),vocabulary=base['vocabulary'])
 
 
-def make(split, *, quote=False):
+def make(split, *, quote=False, weights=ARCHIVE, isolate=False):
     data, replies, syntax = read(split)
+    if isolate:
+        from streams import attributable
+        replies, _ = attributable(split, replies)
     anchors = boolean_anchors(data['schema'])
     maps = {s:LinkedMap(fields,syntax,anchors[s]) for s,fields in data['schema'].items()}
     for row in data['rows']:
         if not half(row):
             o = row['obs']
             maps[o['service']].observe(syntax[o['utterance']],o,replies[key(row)])
-    with np.load(ARCHIVE, allow_pickle=False) as w:
+    with np.load(weights, allow_pickle=False) as w:
         net = LinkedProjection(w)
     session = ResultSession(parent(),None,net.vocabulary,net)
     if quote:

@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Attributing disclosure to the right observation](experiments/effects/provenance-results.md) cut unsolicited deliveries in each of five paired fits on both populations. The average complete response count stayed close to the earlier model. The first archived fit lost 9 and 28 complete replies respectively. Keep this as an experimental supervision rule.
+
 [Local mention links and quoted results](experiments/effects/linked-results.md). Ten GPU fits on 49,531 automatically labeled turns improved the complete requested set on schemas absent from fitting. At the first initialization, preserving the exact separators of retrieved values helped delivery on 555 of 699 paired position changes versus 292 with independent punctuation prediction. It also allowed more unsupported selections to reach the user. Retain as an opt-in tool result session.
 
 [Source selection](experiments/doors/README.md). A single referential link failed the response and retraction criteria. [Retraining the original timeline-aware selector on the revised labels](experiments/e72_support/evidence-labels.json) improved complete primary pairs by 10 points, lost 16 earlier sessions, and left ordinary SODA replays unchanged. No general chat promotion.

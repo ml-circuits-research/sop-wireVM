@@ -93,3 +93,21 @@ def orient(data, replies, syntax, support):
             o = r['obs']
             tables[o['service']].observe(syntax[o['utterance']], o['rows'], o['visible'], replies[key(r)])
     return tables
+
+
+def attributable(split, replies):
+    """Use only the effect from the original observation in training/support dialogues."""
+    changed = set()
+    for _, name, group in files((split,)):
+        if name == 'schema.json':
+            continue
+        for d in group:
+            if split != 'train' and half(dict(dialogue=d['dialogue_id'])):
+                continue
+            turns = strip_annotations(d)['turns']
+            for i,t in enumerate(turns):
+                idx = (d['dialogue_id'],i)
+                if idx in replies and t['speaker']=='USER' and turns[i+1]['frames']:
+                    changed.add(idx)
+    assert changed.issubset(replies)
+    return {k: '' if k in changed else v for k,v in replies.items()}, len(changed)
