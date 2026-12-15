@@ -1,0 +1,7 @@
+# Training-only review before any held normalization
+
+The first 48 [associations](associations.json) met the count rule. They include Cher → San Francisco, town → Chicago and depart around → Economy. These pairs can predict an argument without naming it. The table also fragments multiword expressions. Substituting just one fragment can damage its context. Stop the association-only approach before applying it to a held utterance.
+
+Add one identification requirement on the same training dialogues. A spelling and its proposed meaning must occupy the same gap between the immediately preceding and following token (including boundaries), somewhere in two different dialogues with the same logged role name and value. Require such pairs for at least two role names. Match positive user evidence against literal, reader-supported canonical occurrences. Neither matched example needs to come from a held dialogue. This control checks substitutability in observed environments without programming a list of permitted names. Reapply the same frequency and diversity rules to the full phrase pool before reducing phrases. Among overlapping eligible expressions with the same target, use the longest. Suppress incompatible overlaps. Suppress edits that would repeat an immediately adjacent part of the replacement already present outside the span.
+
+The unchanged comparison and decision rule in [the original protocol](protocol.md) will use only this table. If no links survive, report that. Retain both training summaries. No additional fit on held results.
