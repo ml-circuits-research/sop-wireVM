@@ -1,0 +1,13 @@
+# Can a dialogue state keep its alternatives until the operation is known?
+
+The previous search could reach only 1,662 of 3,678 test operations. A wrong value already selected blocked 608 more, even with the right method. Test a projection with one set of possible values per role. An observed argument, a typed reading and an address in the conversation may compete or support the same value. Keep all existing typed alternatives and add the eight most probable text addresses per noncategorical field, grouped by literal value. Eight is a compute budget, fixed here. Include the possibility of no value. A required field left unresolved prevents a proposal. No text generation or external execution.
+
+## Signals
+
+Use all 50,623 training operations to learn the projection conditional on an operation. The next call supplies the labels. Input observations stop before that call. Use the cross-fitted address models, typed binders, lexicons and movement partitions from the previous experiment. At training time the operation is supplied to teach the assignment problem. At evaluation it is always predicted, with exactly the same archived movements as before. No future reply, service results for the future operation, or dialogue annotations are inputs. Original typed binding inputs are unchanged. The addresses use the corrected spaCy-direct data in train. Both sources use rVSS at evaluation.
+
+Train one small shared network on numeric relations between roles, values and witnesses. No service ID, raw identifier or value as an input feature. Each role competes against an empty option. The label is empty for both omission and absence of an accessible correct value. Train for twelve passes, seed 3101, AdamW at 0.002, using the final weights. Freeze development and test choices before joining targets. Both populations were examined before.
+
+## Comparison
+
+Evaluate the learned projection with free revision and with every inherited value locked. Both evaluate the identical sets with the identical trained network. Locking changes only the final choice. Report the previous unfiltered whole-operation scorer alongside and the fraction of exact solutions reachable before ranking. Primary comparison is free versus locked on exact local operations. Also report new and lost exact actions, incorrect actions across all decisions, incorrect transactional proposals, exact minus incorrect, and sequences conditional on recorded prefixes. Use paired intervals on 10,000 whole-dialogue resamples. Report what changed on unseen services and whether corrections actually change or drop an earlier value. Keep the learned projection offline. Expansion of the reachable set alone cannot justify deploying it.
