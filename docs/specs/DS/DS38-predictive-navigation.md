@@ -1,0 +1,52 @@
+[Specifications](../README.md) › DS38 · Predictive navigation
+
+# A space of possible consequences
+
+> „Trebuie sa facem o proiectare consistenta a textului, sa invatam poate cum se face, a discutiei anterioare (a contextului) si a intrebarii actuale, spre starea de labirint si destinatii/isirile din labirint ... pot fi mai multe ca pot fi mai mutle intrebari”
+
+[UR-56](../UR.md#ur-56-dialogue-through-tools) · [FS-30](../FS.md#fs-30-dialogue-planning) · [DS37](DS37-conversation-state.md) · [NFS-13](../NFS.md#nfs-13)
+
+A design hypothesis with separate tests of its parts. No claim that the demo implements it. The useful intuition from [Hawkins and colleagues](https://www.frontiersin.org/journals/neural-circuits/articles/10.3389/fncir.2018.00121/full) is a frame of reference in which an action changes location and predicts what can be observed there. The test here concerns software. It cannot decide how the brain works.
+
+## Where is the conversation?
+
+Take two histories. The strongest reason to represent them differently is that some future experiment can tell them apart. An experiment might bind a mention, look up a field, ask the user to choose, or try to verify an assertion. Write down the observable outcome, including refusals, costs and the effect on unsatisfied goals. A position is a vector of predictions, one per such test.
+
+```
+z_i(h) = P(observation in E_i | history h, execute experiment i)
+```
+
+This is the principle of [predictive representations of state](https://papers.nips.cc/paper_files/paper/2001/hash/1e4d36177d71bbb3558e43af9577d70e-Abstract.html). Tests may include contingencies. If two histories agree on **all** finite tests including success and costs, any finite policy has the same distribution of observable consequences in either history. This follows by summing over branches of the policy tree. Distinguishing them cannot help on that family of goals. A finite learned list of tests approximates this equivalence. An omitted distinction is a falsifiable prediction. Find a pair the projection confuses and a permitted operation whose outcomes differ. Extend the training signal for the whole family of distinctions. A transcript reveals only what happened on one path. Estimating the other branches needs interventions, replayable tools or assumptions about the missing data.
+
+The immutable substrate remains ordered SOP Lang syntax circuits, speakers, revisions and actual tool results. A learned interpreter proposes links to evidence and a distribution over **sets** of goals. Distinguish three structures.
+
+* A conjunction has several obligations. Answering only one leaves a measurable residual.
+* An alternative has multiple acceptable solutions. Any supported one may finish the task.
+* Uncertainty represents competing interpretations of the request. Fulfilling one at random can be wrong. Seek evidence when different interpretations call for incompatible actions.
+
+For example, “Where is it and when does it close?” has two goals sharing a referent. A lookup may provide both fields. Two candidate places can agree on a closing time while differing in address. Only the second part needs disambiguation in that case. The same calculation applies to any relation and any field. A correction changes the evidence snapshot, invalidating exactly those conclusions whose support has changed.
+
+## What is distance?
+
+A position carries an uncertain interpretation b, evidence and open goals G. Every legal action changes what can be obtained. For a known finite observation model a finite-horizon cost can be written as
+
+```
+D_0(b,G) = loss of stopping now
+D_k(b,G) = min(D_0(b,G), min_a [cost(b,a) + E_o D_(k-1)(update(b,a,o), residual(G,a,o))])
+```
+
+A question has value when its possible answers change the best achievable continuation enough to justify the interruption. A direct answer can cost less. The cost is directional, depends on available tools and changes when the user changes purpose. It need not be Euclidean. Two procedures with identical inputs can move different distances. Interactions with uncertain users require a model of observations, as in [dialogue with partially observable state](https://www.microsoft.com/en-us/research/publication/pomdp-based-statistical-spoken-dialogue-systems-a-review/). We have no verified general cost for social success. On grounded tasks expose complete-set success, unsupported claims, calls and interruptions separately. On social exchanges compare whole conversations blind. Do not silently optimize for making a question disappear.
+
+Search over **transitions**, keeping actual argument bindings. Explore pure tools on isolated forks. Plan hypothetical consequences of external changes without performing them. Commit only the selected authorized action. Recompute using the observed result. Reuse a prior conclusion only if its dependencies are still true. A terminal answer is a checked circuit with evidence. An unsuccessful bounded search does not prove impossibility.
+
+## What should VSA do?
+
+VSA can represent role, edge and participant together. Bind the label and value vectors, bundle the incident terms, retrieve a few candidate links. [Kleyko et al.](https://arxiv.org/abs/2111.06077) describe these operations and capacity limits. Preserve exact addresses, distinct alternatives, order and evidence alongside that sketch. A high cosine score cannot prove eligibility or predict cost without additional evidence. Distinguish three jobs experimentally.
+
+| Question | Intervention | Outcome |
+|---|---|---|
+| Can we locate evidence in a conversation? | [E80](../../../experiments/e80_context_graph/protocol.md) compares current question, causal history, and extra syntax edges | F1 within conversation, location recovery, changes of value and actual quotation through tools |
+| Can we find a path when given or taught an effect? | E81 explores the same executable graph with and without a goal | Correct grounded answer, unreachable goals and ambiguity within one effect |
+| Can we find several destinations in an unfamiliar schema? | [E82](../../../experiments/e82_destinations/protocol.md) compares bound vectors and independent addresses with the same learned projection | Exact requested sets, grounded outcomes, changed availability and unseen services |
+
+These are component measurements. A decisive end-to-end test would couple a learned multi-goal projection to an executable branching environment. Hold the last question constant and independently change an earlier binding, the visible tools and their actual results. Also change irrelevant details. Hold out whole schemas and combinations of actions. Require satisfaction of all active goals with supported values, appropriate abstention when evidence disappears and preservation of unrelated goals across interruptions. Compare against equal-budget search and a model missing the history. A supplied goal, a retrieved sentence or a fluent fallback alone cannot pass this test.

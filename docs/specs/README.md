@@ -13,7 +13,7 @@ the one before.
 | [UR.md](UR.md) | **User requirements**: what the owner asked for, in the owner's words | UR-01 to UR-56 |
 | [FS.md](FS.md) | **Functional specification**: what the system does, and whether each function is built, measured or proposed | FS-01 to FS-30 |
 | [NFS.md](NFS.md) | **Non-functional specification**: scale, speed, cost of training data, traceability, documentation; each with a criterion and what was measured | NFS-01 to NFS-16 |
-| [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS37 |
+| [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS38 |
 
 Reference material that is not a specification: [docs/knowledge](../knowledge/README.md) (import rules and
 procedures) and [experiments](../../experiments/README.md) (every measurement, with its command).
@@ -129,6 +129,7 @@ New to the project and a programmer? Read [DS16](DS/DS16-why-this-call.md), [DS1
 | [DS35](DS/DS35-assistant.md) Assistant | Factor prediction, memory, instruction following and semantic review | UR-55 | Measured in E10. |
 | [DS36](DS/DS36-dialogue.md) Tool dialogue | toolVSS planning, provenance, execution and verified output | UR-56 | Local prototype with memory, conversational choices and read-only catalog queries (E42). |
 | [DS37](DS/DS37-conversation-state.md) Conversation state | Information, executable content, dialogue and causal evaluation | UR-56 | Design following E79. |
+| [DS38](DS/DS38-predictive-navigation.md) Predictive navigation | Learned projections, sets of goals and costs of executable paths | UR-56 | Proposed, with separate tests of the components. |
 
 ## Traceability
 
@@ -191,7 +192,7 @@ Every user requirement, the functions and qualities that specify it, and the des
 | [UR-53](UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools) Where a word gets its meaning; keeping fluency when fine-tuning on tools | [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | — | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
 | [UR-54](UR.md#ur-54-the-answers-go-into-the-documentation-commit-and-push) The answers go into the documentation; commit and push | — | [NFS-13](NFS.md#nfs-13-measured-reproducible-committed) | [DS08](DS/DS08-plan.md) |
 | [UR-55](UR.md#ur-55-chat-through-points) Chat through points | [FS-29](FS.md#fs-29-dialogue-through-vsa-points) | NFS-13, NFS-15 | [DS34](DS/DS34-chat.md) |
-| [UR-56](UR.md#ur-56-dialogue-through-tools) Tool dialogue | [FS-30](FS.md#fs-30-dialogue-planning) | NFS-13 | [DS36](DS/DS36-dialogue.md) |
+| [UR-56](UR.md#ur-56-dialogue-through-tools) Tool dialogue | [FS-30](FS.md#fs-30-dialogue-planning) | NFS-13 | [DS36](DS/DS36-dialogue.md), [DS37](DS/DS37-conversation-state.md), [DS38](DS/DS38-predictive-navigation.md) |
 
 ## Open against the requirements
 
