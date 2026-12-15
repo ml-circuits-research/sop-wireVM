@@ -35,3 +35,30 @@ class Evidence(unittest.TestCase):
         text = 'Clara is your doctor.'
         prior = self.observation(text,'assistant')
         self.assertEqual(self.matcher.find(('user','doctor'),[prior])['status'],'absent')
+
+
+class Grounding(Evidence):
+    @classmethod
+    def setUpClass(cls):
+        with np.load(Path('experiments/e73_grounding/grounding.npz'),allow_pickle=False) as m:
+            cls.matcher = source_match.GroundedSupport(m)
+        cls.reader = Readings('rvss')
+
+    def test_projected_field_links_and_sense_witness(self):
+        h,[q] = self.observation('What is the name of my physician?')
+        s = self.observation('Clara is my doctor.')
+        out = self.matcher.consult(q,h,[s])
+        self.assertEqual(out['value'],'Clara')
+        self.assertTrue(out['senses'])
+        self.assertEqual(out['basis'],'shared-sense')
+        self.assertTrue(out['projection'])
+        self.assertTrue(self.matcher.consult(q,h,[])['unresolved'])
+
+    def test_unsupported_attribute_and_other_claim(self):
+        h,[q] = self.observation('What is the age of my customer?')
+        s = self.observation('My customer is Maya.')
+        out = self.matcher.consult(q,h,[s])
+        self.assertEqual(out['status'],'unsupported')
+        self.assertNotIn('value',out)
+        self.assertIsNone(self.matcher.query(q,h))
+        self.assertEqual(self.matcher.find(('user','doctor'),[s])['status'],'absent')

@@ -111,7 +111,7 @@ def assess(records):
     return dict(counts=counts,metrics={k:compare(v,72001) for k,v in outcomes.items()})
 
 
-def primary(bots,graphs):
+def primary(bots,graphs,sink=save):
     header = ['id','field','owner','inverted','pattern','renamed','swap','target','value','question']
     results = []
     old_key = None
@@ -136,11 +136,11 @@ def primary(bots,graphs):
     header += [a+'_'+mode+'_'+c for a in ARMS for mode in ('full','absent') for c in COLUMNS]
     assert len(results)==1280
     summary = assess(dict(zip(header,r,strict=True)) for r in results)
-    save('primary',header,results,summary)
+    sink('primary',header,results,summary)
     print(summary['counts'],flush=True)
 
 
-def controls(bots,graphs):
+def controls(bots,graphs,sink=save):
     results = []
     counts = defaultdict(Counter)
     for r in data('controls'):
@@ -155,7 +155,7 @@ def controls(bots,graphs):
             counts[r['kind']].update({a:passed})
         counts[r['kind']]['n'] += 1
         results.append(row)
-    save('control-replies',['field','owner','kind','expected',*HEADER],results,dict(counts=counts))
+    sink('control-replies',['field','owner','kind','expected',*HEADER],results,dict(counts=counts))
     print(counts,flush=True)
 
 

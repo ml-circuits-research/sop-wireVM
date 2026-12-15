@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [learned evidence selection](experiments/e72_support/README.md) in toolVSS with source removal.<br>
-928 of 1,280 simulated pairs passed, up from 80. Wrong names appeared 208 times after removal. SODA dialogue stayed identical.<br>
+We tested [whether a remembered name answers the question](experiments/e73_grounding/README.md) in toolVSS.<br>
+630/768 simulated triples passed strict checks. Identity lookup found no usable source in 194,156 archived SODA conversations.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue

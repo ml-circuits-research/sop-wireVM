@@ -13,7 +13,7 @@ from support_eval import ARMS, models, ROOT, save
 OLD = ROOT.parent/'e66_reactions'
 
 
-def verify_attribution(bots):
+def verify_attribution(bots,dest=ROOT):
     records = []
     counts = Counter()
     for label,prior,now,gold in CASES:
@@ -32,7 +32,7 @@ def verify_attribution(bots):
             row.extend([result.get('value'),result.get('status'),result.get('turn'),result.get('clause')])
             counts[tag] += result.get('value')==gold
         records.append(row)
-    with (ROOT/'attribution.csv').open('w') as f:
+    with (dest/'attribution.csv').open('w') as f:
         w = csv.writer(f,lineterminator='\n')
         w.writerow(['case','target',*[a+'_'+k for a in ARMS for k in ('value','status','turn','clause')]])
         w.writerows(records)
