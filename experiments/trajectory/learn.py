@@ -55,7 +55,7 @@ def arrays(split, user_only=False, folder=OUT):
     return data, report
 
 
-def fit(data, view, seed):
+def fit(data, view, seed, destination=OUT):
     torch.manual_seed(seed)
     net = Selector(data['contexts'].shape[-1]).to(DEVICE)
     digest = sha(b''.join(p.detach().cpu().numpy().tobytes() for p in net.parameters()))
@@ -76,7 +76,7 @@ def fit(data, view, seed):
             optimizer.step()
             loss += err.detach()*(y != -100).sum()
         history.append(round((loss/(data['targets'] != -100).sum()).item(), 6))
-    dest = OUT/f'{view}-{seed}.npz'
+    dest = destination/f'{view}-{seed}.npz'
     np.savez_compressed(dest, **{k: v.cpu().numpy() for k, v in net.state_dict().items()})
     results = dict(initial=digest, loss=history, seconds=round(time.monotonic()-t, 2),
                    parameters=sum(p.numel() for p in net.parameters()), bytes=dest.stat().st_size,

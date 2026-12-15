@@ -155,7 +155,8 @@ class Session:
         self.history = []
         self.anchor = None
 
-    def observe(self, user, *, previous=None):
+    def advance(self, user, *, previous=None):
+        """Consume one observation and expose local options without committing a binding."""
         if bool(self.history) != (previous is not None):
             raise ValueError('one prior reply is required after the first turn')
         previous_sop = None
@@ -172,7 +173,10 @@ class Session:
         self.history.append(event(len(self.history), message, reading, self.lexicon,
                                   'USER', codec=self.codec))
         opts = self.methods[self.anchor[0]] if self.anchor else ()
-        scores = self.selector.advance(previous_sop, reading, opts, self.anchor)
+        return opts, self.selector.advance(previous_sop, reading, opts, self.anchor)
+
+    def observe(self, user, *, previous=None):
+        opts, scores = self.advance(user, previous=previous)
         if scores is None:
             return None
         move = int(np.argmax(scores))
