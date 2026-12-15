@@ -45,6 +45,13 @@ def compatible(form,wires):
     return True
 
 
-def mark(wires):
+def mark(wires, requests=None):
     words=focus.tokens(wires)
-    return dict(singular=bool(words&C['singular']),topic=bool(words&C['topic'] and words&C['singular']))
+    if requests is None:
+        # Reproduce the original E68 archive.
+        topic=bool(words&C['topic'] and words&C['singular'])
+    else:
+        gaps={w.id for w in wires if w.type=='syntax.nominal' and w.get('head','').casefold() in requests}
+        topic=any(w.type=='syntax.relation' and w.get('marker','').casefold() in C['topic']
+                  and w.get('to') in gaps for w in wires)
+    return dict(singular=bool(words&C['singular']),topic=topic)
