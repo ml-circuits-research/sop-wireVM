@@ -34,7 +34,7 @@ def held_logits(split):
     return logits, info
 
 
-def setup(catalog, split, rows):
+def setup(catalog, split, rows, extension=None):
     if split == 'train':
         bind = load_json(HERE/'binders.json')
         move = load_json(HERE/'movement.json')
@@ -62,7 +62,7 @@ def setup(catalog, split, rows):
         with np.load(file, allow_pickle=False) as params:
             lexicon, rank = inference(params, catalog)
             counts = Counter({(tuple(span), k, v): n for span,k,v,n in json.loads(params['aliases'].item())})
-            kits[i] = lexicon, rank, framed(counts, catalog)
+            kits[i] = lexicon, rank, (extension or framed)(counts, catalog)
     return kits, logits, ref, prior
 
 
@@ -77,9 +77,9 @@ def inspect_batch(tasks, scorer):
         yield key, contract, o.inspect(state, contract, logits, scores[lo:hi])
 
 
-def proposals(split):
+def proposals(split, extension=None):
     catalog, rows = source(split)
-    kits, logits, ref, prior = setup(catalog, split, rows)
+    kits, logits, ref, prior = setup(catalog, split, rows, extension)
     syntax, inputs = read(rows)
     assert inputs['digest'] == ref['digest'] and inputs['reader'] == ref['reader']
     menus = t.coordinates(catalog)
@@ -113,7 +113,7 @@ def proposals(split):
         result.extend(inspect_batch(tasks, kits[fold][1]))
     result.sort(key=lambda entry: entry[0])
     assert len(keys) == len(logits) and sha(json.dumps(keys).encode()) == ref['keys']
-    if prior is not None:
+    if prior is not None and extension is None:
         for pos, contract, review in result:
             p = review.proposal
             available = prior[pos][int(logits[pos].argmax())-2]

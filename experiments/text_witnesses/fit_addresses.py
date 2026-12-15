@@ -36,7 +36,7 @@ def gather(data, ids, width):
     return tokens, data['queries'][query.long()], now
 
 
-def train():
+def train(subset=None, destination=OUT):
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
     path = OUT/'pack.npz'
@@ -45,6 +45,11 @@ def train():
     with np.load(path,allow_pickle=False) as batch:
         index = batch['index']
         data = tensors(batch)
+        if subset is not None:
+            index = index[subset]
+            selected = torch.as_tensor(subset,device=DEVICE)
+            for key in ('index','labels'):
+                data[key] = data[key][selected]
     model = AddressModel().to(DEVICE)
     opt = torch.optim.AdamW(model.parameters(),lr=.002)
     report = dict(protocol=PLAN,pack=meta['sha256'],device=DEVICE,seed=SEED,
@@ -67,11 +72,11 @@ def train():
         report['loss'].append(round(value,6))
         report['seconds'].append(round(monotonic()-t,2))
         print(step+1,report['loss'][-1],report['seconds'][-1],flush=True)
-    path = OUT/'addresses.npz'
+    path = destination/'addresses.npz'
     np.savez_compressed(path,**{k:v.detach().cpu().numpy() for k,v in model.state_dict().items()})
     report.update(sha256=sha(path.read_bytes()),bytes=path.stat().st_size)
-    (HERE/'fit.json').write_text(json.dumps(report,indent=2)+'\n')
+    return report
 
 
 if __name__=='__main__':
-    train()
+    (HERE/'fit.json').write_text(json.dumps(train(),indent=2)+'\n')

@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Choosing which observations to use](experiments/operation_choice/README.md). Holding the scorer fixed, optional access to edits added 31 correct and 14 incorrect test operations. Against the previous checked system, errors grew by 35 for the same gain in correct calls. The exact operation was among the candidates for only 1,662 of 3,678 test calls. Keep the demo unchanged.
+
 [Quoting new arguments from earlier text](experiments/text_witnesses/README.md). All 50,623 recorded training calls taught a source pointer. It recovered 74 of 166 available novel values on test. Automatic insertion gained 52 exact proposals and lost 60, with 90 additional wrong proposals overall. Keep it offline.
 
 [Reusing evidence under new field names](experiments/role_transfer/README.md). An additional 138 correct assignments yielded 53 exact local operations on test. Wrong proposals also rose by 48 without the evidence check. With the check, test gained 42 exact operations and development gained one. Open text remains unresolved.
