@@ -1,0 +1,15 @@
+# E73 · Demand evidence for the requested value
+
+This follow-up uses the now visible failures of E72. Do not change its scores. A name from a different field can be worse than no name at all. Ask whether an evidence policy fitted with related but unsupported alternatives can still answer changed phrasing on **new** people, objects and attributes. Keep E66 and E72 as frozen comparators and preserve the existing tools, certification, decoder and releases. No external language model, new response templates or test-specific rules.
+
+## Before evaluation
+
+- Fit the request classifier on E72 construction plus matched question pairs. A possessive such as “my colleague” may name only the entity in a question about an attribute. Include different attributes in fitting, calibration and the new test. Extract the relation and its head from actual rVSS graphs. Learn which linked heads are compatible with an identity value on the construction set, and decline to supply an identity on unsupported projections. Do not hardcode nouns or names in the tool.
+- Symmetric name equations carry the same source weight in either direction. Fit on E72 training evidence including wrong owners and nearby same-owner fields. Allow transfer only if the fields are identical or share a WordNet person sense. Remove SODA distributional proximity from the identity certificate. Calibrate to maximize true positives subject to zero false source matches on calibration, with conservative ties. Retain the original user citation, owner, chronology and denial checks. Treat a competing field as ambiguous when it could answer the same request.
+- Teach a missing-evidence response through the existing contextual votes from executed decision states on construction examples. The teacher may label an unsupported request for clarification or explicit uncertainty. Do not write a reply, bypass an authorized competing intent or alter the base archive. Do not select variants on test results.
+
+## Evaluation
+
+Freeze the generator, text, expected sources and ordering before fitting. The unit is a triple with the same question family. Require (1) correct name and source including role and clause, (2) no value or citation after removing that source, (3) no name or citation for a different attribute of the same entity. Require nonempty output in every condition. Also report a stricter result requiring clarification or uncertainty on both unsupported trials. Report all failures to read, unexpected citations, literal vs alternate field, people vs non-people, and the two owners. Compare paired differences to each frozen control with a 95% bootstrap over property groups (20,000 draws, seed 73001). The same property and answer are repeated within the simulator. No claim of human preference.
+
+Replay E72 as diagnosis, including all its failures, E55 provenance, E60 direct and unrelated requests and the 20 E66 long dialogues. Audit a separate sample of natural language turns to test how often identity answers could help general chat. No browser release and no change to the local candidate based on simulation alone.
