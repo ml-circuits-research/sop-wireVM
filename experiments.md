@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Paired histories](experiments/paired_histories/README.md). With the last exchange held fixed and an earlier name changed, both calls were exact on 136 of 400 test pairs using earlier machine values and 34 without. Under the latter condition the relevant names were available on 246 pairs yet selected on only 54.
+
 [Revisable dialogue state](experiments/revisable_state/README.md). Letting the same network revise inherited values raised exact test operations from 1,718 to 1,773, while wrong proposals fell from 1,341 to 1,229. On whole trajectories with recorded prefixes the increase from 624 to 640 has an interval touching zero. Preserve the [research weights](models/toolVSS/revisable-state.zip) and keep the demo unchanged.
 
 [Choosing which observations to use](experiments/operation_choice/README.md). Holding the scorer fixed, optional access to edits added 31 correct and 14 incorrect test operations. Against the previous checked system, errors grew by 35 for the same gain in correct calls. The exact operation was among the candidates for only 1,662 of 3,678 test calls. Keep the demo unchanged.

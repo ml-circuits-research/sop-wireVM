@@ -72,6 +72,8 @@ def coordinates(schema):
             menu[k] = len(questions)
             questions.append([space.symbol(w) for w in key + description])
         methods[c.name] = menu
+    if not questions:
+        return methods, np.empty((0,0),np.int32)
     width = max(len(q) for q in questions)
     matrix = np.array([q+[0]*(width-len(q)) for q in questions],np.int32)
     return methods,matrix
