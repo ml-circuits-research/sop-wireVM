@@ -173,6 +173,9 @@ def speak(vm,call,src):
     elif group.startswith('join:'):
         return [dialogue.emit(vm,call,'parts',group=group,first=fresh(vm,options[0]),second=fresh(vm,options[1]))]
     elif group.startswith('self-'):
+        if 'persona_verifier' in vm.kb:
+            from . import persona_support
+            persona_support.check(vm,src,group)
         fact=vm.kb['persona'][group[5:]]
         vm.proof['source']=('persona',fact['field'],fact['value'])
         text=fact['utterance']
@@ -326,6 +329,9 @@ def run(bot,base,limit,sentences):
             return vm
         except Refused as e:
             refused.append((act,str(e)))
+            if act.startswith('self-') and 'persona_verifier' in vm.kb:
+                # A refused persona fact never authorizes a second guess about the bot.
+                restrict={name for name,_ in ranked if not name.startswith('self-')}|{'scope','ack'}
             if guarded and act=='@inspect' and vm.trace and vm.trace[0].type=='tool.inspect':
                 restrict={'scope','clarify'}
             if guarded and act=='@consult' and vm.proof.get('lookup',{}).get('status')=='found':

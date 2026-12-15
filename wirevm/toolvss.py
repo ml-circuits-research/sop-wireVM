@@ -88,6 +88,8 @@ class ToolChat:
             chat.install(self.kb,files['bank.csv'])
             with np.load(io.BytesIO(files['acts.npz']),allow_pickle=False) as policy:
                 self.policy=dict(policy)
+            if 'persona_vocabulary' in self.policy:
+                self.kb['persona_verifier']={k:v for k,v in self.policy.items() if k.startswith('persona_')}
             if 'source_words' in self.policy:
                 from .tools.source_match import Support,GroundedSupport
                 scorer=GroundedSupport if 'source_projection' in self.policy else Support
@@ -160,7 +162,7 @@ class ToolChat:
         else:
             self.model.solve(vm,max_steps=min(8,limit))
         self.calls=list(vm.trace)
-        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup','appraisal','intent','intent_support','followup','filled','elicitation','reaction','binding_check') if k in vm.proof}
+        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup','appraisal','intent','intent_support','followup','filled','elicitation','reaction','binding_check','persona_check') if k in vm.proof}
         if self.explain:
             if self.policy is None:
                 self.explanation['decisions']=self._audit(before)
