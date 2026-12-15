@@ -13,7 +13,7 @@ the one before.
 | [UR.md](UR.md) | **User requirements**: what the owner asked for, in the owner's words | UR-01 to UR-56 |
 | [FS.md](FS.md) | **Functional specification**: what the system does, and whether each function is built, measured or proposed | FS-01 to FS-30 |
 | [NFS.md](NFS.md) | **Non-functional specification**: scale, speed, cost of training data, traceability, documentation; each with a criterion and what was measured | NFS-01 to NFS-16 |
-| [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS36 |
+| [DS/](#design-specifications) | **Design specifications**: how each function is designed, with the evidence. Each opens with the request in the owner's words and the items it traces to | DS01 to DS37 |
 
 Reference material that is not a specification: [docs/knowledge](../knowledge/README.md) (import rules and
 procedures) and [experiments](../../experiments/README.md) (every measurement, with its command).
@@ -128,6 +128,7 @@ New to the project and a programmer? Read [DS16](DS/DS16-why-this-call.md), [DS1
 | [DS34](DS/DS34-chat.md) Dialogue | wireVSS, circuitVSS, searchVSS, decodeNL, reference and dimension tests | UR-45, UR-48, UR-50 to UR-53, UR-55 | Measured on Spark. Free chat remains open. |
 | [DS35](DS/DS35-assistant.md) Assistant | Factor prediction, memory, instruction following and semantic review | UR-55 | Measured in E10. |
 | [DS36](DS/DS36-dialogue.md) Tool dialogue | toolVSS planning, provenance, execution and verified output | UR-56 | Local prototype with memory, conversational choices and read-only catalog queries (E42). |
+| [DS37](DS/DS37-conversation-state.md) Conversation state | Information, executable content, dialogue and causal evaluation | UR-56 | Design following E79. |
 
 ## Traceability
 

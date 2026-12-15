@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[E79 · What can the bot say?](experiments/e79_prior_statement/README.md) offers a structural explanation for the limited effect of classifier work. On the two conversation cohorts, both the review and research versions returned fixed material on every turn. Forcing the available memory and inference tools separately found no dynamic value or proof in these ordinary sessions. The history classifier improved conditional reaction agreement by 0.49 points. See [DS37](docs/specs/DS/DS37-conversation-state.md) for the architecture and the distinction between representation, construction, choice and user experience.
+
 [E78 · What survives a clarification?](experiments/e78_answers/README.md) found that none of 22 fixed question and reply pairs changed output across different initial user messages. Of 503 possible transcript continuations, 12 followed the exact bot question. [Complete cases](experiments/e78_answers/aligned.csv) · [Results](experiments/e78_answers/probes.csv) · [38,374 training windows](experiments/e78_answers/tables.json).
 
 [E77 · Answering the bot’s own clarification](experiments/e77_open_turn/README.md) executed the complete user request, choice, correction and second field. E73 completed 0/200 sessions, explicit state with learned selection 61/200 and a diagnostic excluding impossible operations 200/200. The extra E76 cue caused false selections. On natural SGD messages the learned scorer recovered 500/802 choices, as did simply accepting a uniquely supported mention. [Transcripts](experiments/e77_open_turn/examples.csv) · [Audit](experiments/e77_open_turn/audit.json). This is a read-only catalog task.
