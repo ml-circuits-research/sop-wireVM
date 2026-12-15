@@ -128,6 +128,30 @@ the supplied literal among 10 alternatives in 2,191/7,142 slots, compared
 with 1,940/7,142 at rank one. The test supplies reference history and slot
 addresses. It does not determine the plausibility of other complete responses.
 
+### First E36 readout · three modules
+
+At 1,632 matched updates on 21,715 dialogues and 1,975,506 wires,
+[training loss](experiments/e36_lexical/training-01.json) averaged 1.02238
+for fixed and 0.87733 for B16. Lower training loss did not translate into
+a clear chat gain. The [paired comparisons](experiments/e36_lexical/paired-01.json)
+found 27 vs 26 new details out of 896 and 74.57% vs 74.44% earlier-exchange
+preference on the E26 subset. Both paired intervals include zero.
+[Fixed](experiments/e36_lexical/fixed-01-quality.json) and
+[B16](experiments/e36_lexical/learned-01-quality.json) scored only 15 and 22
+out of 100 on exact short recall. The starting model scored 73. This early
+drop on both arms merits tracking through the dialogue-only pass.
+
+The [first blind presentation](experiments/e36_lexical/judgment-01.json)
+gave fixed 52 wins and B16 45, with 11 ties and 23 rejected pairs.
+The judge favored position A in 79 decisions, position B in 18. With the
+[order reversed](experiments/e36_lexical/judgment-01-reverse.json), model wins
+were 51 and 44. [Order-stable scoring](experiments/e36_lexical/judgment-01-stable.json)
+kept 23 fixed wins, 18 B16 wins, 11 ties and 11 rejections. The other 68
+changed verdict. The paired net preference interval runs from −16.67 to +10.30
+percentage points. We added the order check before stage 12. A switch now
+also requires a stable positive preference. [30 masked pairs for independent
+review](experiments/e36_lexical/blind-01.csv) are available. No votes affect training.
+
 ### Where is information lost?
 
 An [earlier round-trip control](experiments/e19_circuits/README.md) recovered

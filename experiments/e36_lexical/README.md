@@ -98,6 +98,20 @@ switching, retain the matched control receipts and compare B48 from the same
 E29 base against B16 at equal update counts. Both arms use the same reader and
 data order. Do not compare unequal exposure as an architecture effect.
 
+### Position control
+
+The first stage 01 judge preferred the first position 79 times and the second
+18 times. At 08:44 CET we added a second blind presentation of every pair with
+the order reversed, keeping all messages, instructions and decoding parameters
+unchanged. Report both runs. Additional stable wins require the judge to pick
+the same model under both presentations. Any disagreement contributes zero net
+credit across the same 131 turns. Before switching to B48, also require a
+positive stable net preference. If relying on preference for a positive
+interval, require that result under stable scoring too. This additional check
+can only make a switch less likely. No stage 12 data had been evaluated.
+Truncated judge outputs are discarded. The identical request is retried with
+room for the complete reason, without changing any completed votes.
+
 ## Separate pointVSA diagnostic
 
 [point_candidates.py](point_candidates.py) replays 256 E34 evaluation conversations
@@ -122,6 +136,21 @@ often this particular trained network confuses different continuations. A
 mixture of separately weighted predicted points could represent ambiguity.
 The current chat selects one shape and one set of values per point.
 
+## Concurrent inference
+
+The first control social panel ran sequentially on CPU. The [concurrent
+runner](batch.py) groups calls to the same transformer, GRU, score matrix
+and literal lookup across separate sessions. It keeps private histories and
+uses the existing Chat prediction and response code. The longest session in
+each batch determines the right padding. Causal attention keeps the extra
+positions out of earlier predictions. The [parity check](parity.json) matched
+text, SOP circuits, stop status, trimming and drift on all 178 control turns
+and the first four learned sessions (12 turns). The batched run of the 178
+control turns took 23.53 seconds including model load, with concurrent training.
+This sample does not guarantee identical rounding on arbitrary near ties.
+The long panels use the batched path for both arms. The remaining checkpoint
+comparisons use the batched path for all panels.
+
 ## Reproduction
 
 Use the training environment in the repository root with the E28 progress
@@ -132,6 +161,7 @@ in separate shells. Use the same external directory through all stages.
 ```sh
 export PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 P=experiments/e36_lexical
+python -m pip install --target ../external-data/wirevm/e36/eval-packages greenlet==3.5.6
 python "$P/prior.py" wire12-8
 CUDA_VISIBLE_DEVICES='' python "$P/check.py"
 CUDA_VISIBLE_DEVICES='' python "$P/point_candidates.py"
