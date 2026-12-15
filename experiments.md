@@ -806,3 +806,7 @@ Forced consultation recovered both owners with evidence in 500/500 E38 diagnosti
 ## [E56](experiments/e56_policy) · mixed dialogue with a count-based routing policy
 
 E56 selected source consultation on 1,000/1,000 controlled memory queries. On 160 mixed turns, empty answers fell from 24 to zero. Tone after contrast remained 1/6 and repeated responses rose from 1 to 7. Hold the demo. [Blind pair review](experiments/e56_policy/review-20.md).
+
+## [E57](experiments/e57_affect) · final clause and tone
+
+A calibrated word count model and final-clause scope raised correct tone from 6/64 to 40/64 on a controlled test, or 12/32 versus 0/32 for both directions. In the 20 visible dialogue scripts only 3/6 contrasts passed. Eleven scoped cases still triggered a polar reaction. The E56 test suite passed 118 checks. [Reproducible supplement](experiments/e57_affect/affect.npz).

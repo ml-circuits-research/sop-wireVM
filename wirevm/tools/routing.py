@@ -70,4 +70,12 @@ def rank(policy,vm):
             row=policy['votes'][p]
             if row.sum()>=3 and np.count_nonzero(row)==1:
                 logits[row.argmax()]=logits.max()+1
+    if 'affect_map' in policy and key<0:
+        from . import appraisal
+        cue=appraisal.assess(vm,policy)
+        if cue:
+            vm.proof['appraisal']=cue
+            pick=dict(policy['affect_actions']).get(cue['sign'])
+            if pick:
+                logits[policy['names']==pick]=logits.max()+1
     return [(str(policy['names'][i]),float(logits[i])) for i in np.argsort(-logits)]
