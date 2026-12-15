@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[E75 · Evidence for persona facts](experiments/e75_persona/README.md) reduced unrelated persona answers from 81 to 3 of 5,251 on CLINC, at the cost of 20 of 121 correct persona calls. It changed 49/5,000 fresh SODA replies. Keep it experimental. [Actual text](experiments/e75_persona/soda-changes.csv) · [Counts](experiments/e75_persona/intents.json).
+
 [E74 · Cited reactions](experiments/e74_topics/README.md) trained on 214,156 SODA examples and changed 1/2,000 isolated replies and 0/200 turns in new dialogues. A hypothetical reflection repeats a self-insult as an assertion about the user. Keep thresholds fixed and stop. [Delivery](experiments/e74_topics/delivered.json) · [Diagnostics](experiments/e74_topics/diagnostic.csv).
 
 [E73 · Grounded attributes](experiments/e73_grounding/README.md) improved strict simulated triples from 65 to 630 of 768. In 96 source omissions toolVSS volunteered its own name. Scanning all 25 archived SODA test modules found no request this narrow identity tool could answer from that speaker's assertions. [Sources](experiments/e73_grounding/natural-claims.csv) · [Examples](experiments/e73_grounding/examples.csv).

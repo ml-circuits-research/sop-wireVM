@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [binding a reaction to a user clause](experiments/e74_topics/README.md) with toolVSS.<br>
-One reply changed in 2,000 isolated messages. All 20 longer dialogue pairs stayed identical.<br>
+We tested [a persona evidence check](experiments/e75_persona/README.md) to avoid irrelevant toolVSS self-descriptions.<br>
+On CLINC, unwanted persona calls fell from 81 to 3 and correct direct persona calls fell from 121 to 101.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue
