@@ -1,8 +1,10 @@
 # toolVSS · learning destinations from observable changes
 
-We trained toolVSS to infer the requested coordinates from a transcript and a logged result, with no supplied intention labels or LLM in training.<br>
-With the [restricted Boolean rule](boolean.md), correct deliveries increased in every one of five paired fits on both populations, with the clearest gains on familiar schemas.<br>
-Keep this as an optional toolVSS training method. The original default and public chat remain unchanged. The simulator has not demonstrated an advantage in the number of answers delivered.
+We trained the [linked toolVSS projection](linked-results.md) to identify every requested dimension from syntax and observed effects without annotated intent labels or an LLM.<br>
+It gained 12.14 and 9.95 percentage points on exact sets in schemas absent from fitting. Preserving separators separately recovered more complete answers and exposed more incorrect selections.<br>
+Keep this optional. The recorded service result and local demonstrations are supplied, and the public chat remains unchanged.
+
+[New results and commands](linked-results.md) · [Compact NumPy inference](linked_live.py) · [Weights](../../models/toolVSS/linked.npz) · [Protocol](links.md) · [Paired interventions](positions.md) · [Exact quoted values](literals.md)
 
 ## Current result across initializations
 

@@ -2,6 +2,10 @@
 
 ## Current direction · toolVSS
 
+[Local mention links and quoted results](experiments/effects/linked-results.md). Ten GPU fits on 49,531 automatically labeled turns improved the complete requested set on schemas absent from fitting. At the first initialization, preserving the exact separators of retrieved values helped delivery on 555 of 699 paired position changes versus 292 with independent punctuation prediction. It also allowed more unsupported selections to reach the user. Retain as an opt-in tool result session.
+
+[Source selection](experiments/doors/README.md). A single referential link failed the response and retraction criteria. [Retraining the original timeline-aware selector on the revised labels](experiments/e72_support/evidence-labels.json) improved complete primary pairs by 10 points, lost 16 earlier sessions, and left ordinary SODA replays unchanged. No general chat promotion.
+
 [Conditional clarification](experiments/effects/branching.md) exercises every public choice through the same verified consultation. With a simulated cooperative chooser, the two populations gained 12 and 18 exact deliveries alongside 14 and 19 incomplete or wrong ones and 6 and 13 unsolicited menus. The second observation alone recovered 3 and 5. Keep this out of chat and stop adding depth.
 
 [Restricted Boolean teaching signal](experiments/effects/README.md#current-result-across-initializations) from the uploaded [labyrinthVSS kit](side-experiments/labyrinthVSS.zip). Five paired initializations gave +3.95 and +1.82 percentage points in complete verified delivery across the same two populations. Most gains were on familiar schemas. The [archived comparison and simulator](experiments/effects/boolean.md) were checked separately. Keep the label change as an optional toolVSS method. No separate strategy is registered.

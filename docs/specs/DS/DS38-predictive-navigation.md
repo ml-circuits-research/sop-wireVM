@@ -57,6 +57,8 @@ This addresses replayable deterministic operations. A human reply is a different
 
 ## What should VSA do?
 
+[Mention-level links](../../../experiments/effects/linked-results.md) attach each word to its own slot and incoming edges and learn a shared comparison against local coordinates. They improve complete destination selection on held-out schemas with local support. In 699 interventions, the desired coordinates stay fixed and an earlier value changes. Sensitivity comes from execution. Surface recovery is a separate loss. A typed result can preserve its own separators without granting the decoder access to a reference answer. These experiments leave open how to learn goals whose identity changes with earlier actions.
+
 [Bounded clarification](../../../experiments/effects/branching.md) now links a predicted destination to a conditional plan over a supplied observation. A state may remain ambiguous about the row even after every requested projection is unique. A split must lead to certified leaves for every selectable option. This proof is relative to the proposed destination. It cannot certify that the projection captured the entire request. The observed omissions are an example of this distinction.
 
 The current [toolVSS observation study](../../../experiments/effects/README.md) uses public descriptions and locally observed associations. Given a relation R and evidence V, the possible positions are the rows of R compatible with V. Each query selects a set G of coordinates. A read is determined only when every selected coordinate has a single, nonempty value across all possible positions. The selected coordinates and the recorded values must be evaluated separately. A unique projected value can still be wrong if V itself was misread.

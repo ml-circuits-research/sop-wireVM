@@ -214,3 +214,73 @@ class Choices(unittest.TestCase):
         self.assertEqual(w.choose(first['token'],'0')['reason'], 'expired')
         self.assertEqual(w.choose(second['token'], '1')['values']['b'], self.rows[0]['b'])
         self.assertEqual(s.facts, [('x', ('1',)), ('y', ('1',))])
+
+
+class MentionLinks(unittest.TestCase):
+    def test_public_and_support_evidence(self):
+        from wirevm.tools.mention_links import Links, PUBLIC, mentions
+        fields = {'left': 'My name is Nina.', 'right': 'Thank you.'}
+        index = Links(fields,{})
+        sop = READ[Q]
+        ms = mentions(sop)
+        pos, = [i for i,m in enumerate(ms) if m[0]=='name']
+        self.assertEqual([r for _,r in ms[pos][2]], ['subject'])
+        before = index.features(sop)
+        self.assertTrue(before[0,pos,1] > 0)
+        self.assertEqual(before[1,pos,1], 0)
+        self.assertFalse(before[:,:,PUBLIC:].any())
+        index.observe(sop,dict(rows=[dict(left='X',right='Y')],visible=[],utterance=Q),'X.')
+        index.observe(READ['Thank you.'],
+                      dict(rows=[dict(left='X',right='Y')],visible=[],utterance='Thank you.'),'Y.')
+        after = index.features(sop)
+        np.testing.assert_equal(before[:,:,:PUBLIC], after[:,:,:PUBLIC])
+        self.assertTrue(after[0,pos,-1] > after[1,pos,-1])
+
+    def test_linked_projection_equivariance(self):
+        from wirevm.tools.mention_links import LinkedMap, LinkedProjection
+        from hashlib import sha256
+        root = Path(__file__).resolve().parents[1]
+        weights = root/'models/toolVSS/linked.npz'
+        reference = json.loads((root/'experiments/effects/linked-live.json').read_text())
+        self.assertEqual(sha256(weights.read_bytes()).hexdigest(), reference['sha256'])
+        with np.load(weights, allow_pickle=False) as f:
+            model = LinkedProjection(f)
+        schema = dict(left='My name is Nina.', right='Thank you.')
+        outcomes = []
+        for keys in (list(schema),list(schema)[::-1]):
+            fields = {k:schema[k] for k in keys}
+            m = LinkedMap(fields,READ,{})
+            m.observe(READ[Q], dict(rows=[dict(left='X',right='Y')],visible=[],utterance=Q),'X.')
+            outcomes.append(set(m.project(READ[Q],[],model.vocabulary,model)))
+            self.assertEqual(m.project(None,[],model.vocabulary,model),())
+        self.assertEqual(*outcomes)
+
+
+class QuotedResults(unittest.TestCase):
+    def test_preserve_separators_in_tool_value(self):
+        from wirevm.tools.quotation import restore
+        self.assertEqual(restore('09:35.', ['09','35']), '09:35.')
+        self.assertEqual(restore('$25.00.', ['25','00']), '$25.00.')
+        self.assertEqual(restore('A, A–B.', ['A','A','B']), 'A, A–B.')
+        self.assertEqual(restore('A / B.', ['A','/','B']), 'A / B.')
+
+    def test_cannot_import_a_missing_word_digit_order_or_control(self):
+        from wirevm.tools.quotation import restore
+        for source,tokens in [('A, B.', ['B','A']), ('A, B.', ['A']), ('foo',['FOO']),
+                              ('123.', ['1','3']), ('A\nB.', ['A','B']),
+                              ('A.', ['A','A']), ('...', []), ('...',['.'])]:
+            self.assertIsNone(restore(source,tokens))
+
+    def test_requires_a_stable_reading_and_its_own_decoder(self):
+        from wirevm.tools.quotation import QuotedValues
+        t = 'My name is Nina.'
+        surfaces = SimpleNamespace(reader=SimpleNamespace(read=lambda ts: [READ[t]]),
+                                   renderer=lambda:SimpleNamespace(decode=lambda _:('Nina.', ['Nina'])),
+                                   _realize=lambda *args: None)
+        bot = SimpleNamespace(surfaces=surfaces)
+        self.assertIsNone(QuotedValues(bot).get(t))
+        surfaces.renderer=lambda:SimpleNamespace(decode=lambda _:('My name is Nina?',t[:-1].split()))
+        self.assertEqual(QuotedValues(bot).get(t),dict(sop=READ[t],output=t))
+        answers = iter([READ[t],READ[Q]])
+        surfaces.reader.read=lambda ts:[next(answers)]
+        self.assertIsNone(QuotedValues(bot).get(t))
