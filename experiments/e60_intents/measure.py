@@ -56,7 +56,7 @@ def assess(bot,cases,seen,log):
     return report
 
 
-def run(model):
+def run(model,output=ROOT):
     name=model.stem
     base=WORK.parent/'e58/toolVSS-e58.zip'
     seen=prior()
@@ -75,7 +75,7 @@ def run(model):
         print(panel_scores,replay,flush=True)
         report[path.stem]=dict(held=counts,scripts=panel_scores,soda=replay,catalog=cat)
     changes=Counter()
-    with (ROOT/(name+'-changes.csv')).open('w') as f:
+    with (output/(name+'-changes.csv')).open('w') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow(['index','gold','seen_literals','old_act','old_text','proposal','new_act','new_text'])
         for left,right in zip(*paired,strict=True):
@@ -87,8 +87,8 @@ def run(model):
                     changes['gain']+=right[4]==left[1]
                     changes['loss']+=left[4]==left[1]
     report['changes']=changes
-    (ROOT/(name+'-results.json')).write_text(json.dumps(report,indent=2)+'\n')
-    evaluate(model,name,ROOT)
+    (output/(name+'-results.json')).write_text(json.dumps(report,indent=2)+'\n')
+    evaluate(model,name,output)
 
 
 if __name__=='__main__':

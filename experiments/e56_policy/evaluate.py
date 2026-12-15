@@ -92,8 +92,8 @@ def evaluate(model,tag,output=ROOT):
     print(tag,report,flush=True)
 
 
-def blind(tag='e56',output=ROOT,seed=560013):
-    with (ROOT/'e48-panel.csv').open() as src, (output/(tag+'-panel.csv')).open() as dst:
+def blind(tag='e56',output=ROOT,seed=560013,reference='e48',source=ROOT):
+    with (source/(reference+'-panel.csv')).open() as src, (output/(tag+'-panel.csv')).open() as dst:
         a,b=list(csv.DictReader(src)),list(csv.DictReader(dst))
     assert len(a)==len(b)==160
     rng=random.Random(seed)
@@ -111,7 +111,7 @@ def blind(tag='e56',output=ROOT,seed=560013):
         intro.extend(['','Preference ____   First awkward turn ____   Reason ____',''])
     (output/'review-20.md').write_text('\n'.join(intro).rstrip()+'\n')
     with (output/'review-key.csv').open('w') as f:
-        csv.writer(f,lineterminator='\n').writerows([['session','e48_column'],*enumerate(keys,1)])
+        csv.writer(f,lineterminator='\n').writerows([['session',reference+'_column'],*enumerate(keys,1)])
 
 
 if __name__=='__main__':

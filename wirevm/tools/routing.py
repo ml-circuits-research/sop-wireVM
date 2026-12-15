@@ -72,7 +72,11 @@ def rank(policy,vm):
                 logits[row.argmax()]=logits.max()+1
     if 'affect_map' in policy and key<0:
         from . import appraisal
-        cue=appraisal.assess(vm,policy)
+        if 'context_strength' in policy:
+            from . import context_tone
+            cue=context_tone.assess(vm,policy)
+        else:
+            cue=appraisal.assess(vm,policy)
         if cue:
             vm.proof['appraisal']=cue
             pick=dict(policy['affect_actions']).get(cue['sign'])

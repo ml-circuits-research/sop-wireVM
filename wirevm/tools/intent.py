@@ -60,7 +60,13 @@ def observe(vm,policy):
         return
     if any(w.type=='dialog.entry' for w in vm.ctxt.values()):
         return
-    encoded=features(conversation.clauses(vm.wmem,turn))
+    sentences=conversation.clauses(vm.wmem,turn)
+    if 'context_strength' in policy:
+        from .context_tone import contrast
+        if contrast(sentences[-1]):
+            return
+        sentences=sentences[-1:]
+    encoded=features(sentences)
     idx,scores=neighbors(encoded,policy,int(policy['intent_k'][0]))
     label,score=vote(policy,idx,scores)
     if label and score>=policy['intent_threshold'][0]:

@@ -95,6 +95,9 @@ class ToolChat:
                 self.policy['tone_map']={str(w):(str(label),counts.tolist(),int(rating)/10)
                     for w,label,counts,rating in zip(self.policy['tone_words'],self.policy['tone_sign'],
                         self.policy['tone_counts'],self.policy['tone_rating'],strict=True)}
+            if 'context_words' in self.policy:
+                self.policy['context_map']={str(w):float(score) for w,score in zip(
+                    self.policy['context_words'],self.policy['context_strength'],strict=True)}
         self.explain=False
         self.reset()
 

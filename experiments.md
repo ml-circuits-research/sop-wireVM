@@ -826,3 +826,7 @@ The selected action was correct on 194/225 held direct requests and greetings ag
 ## [E61](experiments/e61_tone) · lexical estimates and a strict reaction gate
 
 E60 made 112 upbeat responses to negative comments and four errors in the other direction. Requiring explicit evidence reduced the 116 opposite reactions to three, but sacrificed 442 matching signs. Both variants failed the frozen criterion. Retain E60.
+
+## [E62](experiments/e62_context) · evidence across the current turn
+
+E62 reduced opposite reactions from 116 to 42 and increased matching signs from 509 to 814. Mixed script contrasts reached 5/6 and questions 36/160. The SODA replay lost variety (63 to 51 utterances), and the intent detector misread assistance by a third person as thanks. [Compare 20 scripts against E60](experiments/e62_context/review-20.md).

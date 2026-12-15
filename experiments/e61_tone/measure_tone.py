@@ -15,7 +15,7 @@ with (ROOT/'tone.csv').open() as f:
     TONES={a:r['class'] for r in csv.DictReader(f) for a in r['families'].split()}
 
 
-def analyze(path):
+def analyze(path,output=ROOT):
     bot=open_chat(path,strategy='toolVSS')
     totals=defaultdict(Counter)
     pairs=defaultdict(list)
@@ -52,7 +52,7 @@ def analyze(path):
     totals['soda'],_=score(bot,soda())
     totals['catalog']=catalog(bot)
     print(totals['scripts'],totals['soda'],flush=True)
-    (ROOT/(path.stem+'.json')).write_text(json.dumps(totals,indent=2)+'\n')
+    (output/(path.stem+'.json')).write_text(json.dumps(totals,indent=2)+'\n')
     if path.parent==WORK:
         evaluate(path,path.stem,ROOT)
 
