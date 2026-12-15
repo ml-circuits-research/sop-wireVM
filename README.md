@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We compared [brainVSS retrieval](experiments/e71_brain_similarity/README.md) with the existing memory, intent and event tools.<br>
-Identical property fragments survived parsing. Comparing full messages lost over half of those matches in ranking.<br>
+We tested [learned evidence selection](experiments/e72_support/README.md) in toolVSS with source removal.<br>
+928 of 1,280 simulated pairs passed, up from 80. Wrong names appeared 208 times after removal. SODA dialogue stayed identical.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue

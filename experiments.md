@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[E72 · Selecting a source](experiments/e72_support/README.md) improved paired simulated recall and withholding from 80 to 928 of 1,280, with 208 unsupported returns and a wrong name in all 40 age questions. No change in 200 SODA replies. Keep the optional scorer separate and require stronger evidence before answering. [Examples](experiments/e72_support/examples.csv) · [Protocol](experiments/e72_support/protocol.md).
+
 [E71 · brainVSS evidence matching](experiments/e71_brain_similarity/README.md) tested five retrieval methods without an external language encoder. Direct message-star ranking kept 91 of 192 exact-field matches before rejection. The matching nominal subtrees were identical in all 192 in a label-assisted inspection. No alternative beat the existing intent policy or the original E54 hit count on unseen wording. The common memory cutoff rejected all single valid sources in the three bound variants. Keep both candidates unchanged. [Twenty differences](experiments/e71_brain_similarity/examples.md) · [Reproduction](experiments/e71_brain_similarity/reproduce.md).
 
 [E70 · frozen MiniLM for retrieval only](experiments/e70_semantics/README.md) improved both-owner recall from 96 to 183 of 768 new sessions. E60 gained 13 targets and triggered 18 extra false activations. Nearest events gained 1,600 literal top-five hits overall, but lost 24 on 1,308 unseen heads. The [matched source-removal check](experiments/e70_semantics/README.md#memory-when-the-fact-is-missing) exposed 384 unsupported memory citations in 1,536 questions with vector lookup versus zero with exact lookup. No policy was retrained or promoted.
