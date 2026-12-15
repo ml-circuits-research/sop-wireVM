@@ -10,7 +10,7 @@ Branch `ideas/doors`, on top of `451f4448`. Read [README.md](README.md) first: e
 | `tests/test_doors.py` | three tests on stored readings | no |
 | `experiments/doors/` | protocol, sessions built from the E72 datasets, runs, results, post hoc runs, the first probe | no |
 
-Nothing under `wirevm/` was edited. `tests.test_architecture` and `tests.test_doors` pass; the full suite was not run here (no PyTorch, Node or reader on this machine).
+Nothing under `wirevm/` was edited. `tests.test_architecture` and `tests.test_doors` pass. The full suite ran 141 tests on a machine without PyTorch, the model archives or a soplang-words-lib checkout: no failure, 35 skipped, 19 errors, of which 13 are `No module named 'torch'`, 5 `Archive SHA-256 mismatch` and 1 the missing checkout. None is in the new files; run the suite again on your machine before taking anything.
 
 ## Three findings, in order of use to you
 
