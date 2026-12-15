@@ -68,6 +68,28 @@ The change in correct deliveries was −0.89 percentage points, 95% paired inter
 
 [After scoring](observable.py), give the automatic label extractor the actual following reply on the scored turns. This measures label quality only. On development, [the extracted set](signal.json) matched 463/595 single requests and 200/412 multiple requests. It missed at least one requested dimension in 211/412 and introduced a new dimension in 227/2,890 turns with no recorded request. On the second population it matched 740/982 single and 310/681 multiple requests. A missing observation is weak evidence for rejecting a destination. A next hypothesis is to model partial observations explicitly and test whether this recovers joint goals without inflating unwanted deliveries.
 
+## Does a repeated reference to a field improve the teaching signal?
+
+The [echo rule](echo.md) can add a previously invisible dimension to the training target when all compatible records agree on its value. A word unique to the field in the public schema must occur in the question, and a word unique to that same field must occur in the response. The two words may differ. We used the name and description of every field. This is an independent definition. We did not have the original pilot's vocabulary and did not try to match its label scores on the evaluation replies.
+
+[Retraining](echo-fit.json) reproduced the original combined weights byte for byte, then changed only the target matrix. The additional 5,739 field labels appeared in 5,500 examples. Of them 2,312 were Boolean. The count of examples with multiple goals rose from 2,824 to 5,426. Neither the echo rule nor the following reply of a scored turn is an input at inference. Both arms use identical profiles built from prior, disjoint support dialogues, identical minibatches and the same 2,328 updates. The [paired ledgers](https://github.com/ml-circuits-research/sop-llm-dataset/blob/ac91f4f7a411269e5095c7df82a108cb2cfb335a/dataset/toolVSS/DISCOURSE.md#toolvss-and-the-destination-of-a-question) include both models and the supplied-goal check.
+
+| Outcome | [Development](dev-echo-results.json) original → echo | [Earlier test](test-echo-results.json) original → echo |
+|---|---:|---:|
+| Nonempty requests | 1,007 | 1,663 |
+| Correct complete values | 622 → 636 | 990 → 972 |
+| Correct verified replies | 468 → 468 | 750 → 726 |
+| Wrong verified replies | 98 → 167 | 169 → 269 |
+| Withheld on requests | 441 → 372 | 744 → 668 |
+| Unsolicited deliveries | 156 → 308 of 2,890 | 277 → 480 of 4,866 |
+| Correct delivery, multiple goals | 127 → 138 of 412 | 192 → 196 of 681 |
+
+On development the paired changes in percentage points were 0.00 [−2.35, +2.26] for correct delivery, +6.85 [+4.85, +9.03] for wrong delivery and +5.26 [+4.30, +6.23] for unsolicited delivery. The corresponding changes on the other population were −1.44 [−3.43, +0.54], +6.01 [+4.11, +7.93] and +4.17 [+3.50, +4.87].
+
+The [post-score field audit](echo-audit.json) uses declared Boolean types and requested fields, with no scored response text. The original model selected zero of the 224 requested Boolean fields in development and zero of 343 on the other split. Echo selected 126 and 196 respectively. Complete deliveries on requests including a Boolean went from 0 to 47 of 213 and 0 to 55 of 319. On other requests the model lost 47 and 79. Those are net changes in different subpopulations. This audit counts all requested Boolean fields, independent of the earlier pilot's count of omitted labels.
+
+Keep the original combined selector. Repeating a property can be evidence that it matters, but also happens when people correct, restate or merely discuss it. A true value in the source alone cannot justify offering that value. [Compact echo weights](../../models/toolVSS/echo.npz) are archived for reproduction. The local candidate is unchanged.
+
 ## Earlier supervised reference
 
 The [first comparison](protocol.md) learned associations automatically, then trained its final classifier on supplied targets and used annotated visible facts. It predates the requirement to remove these dependencies. Its results remain separate. The named VSA model had descriptions and no local examples. The hidden-name model had examples and no descriptions. These are unequal information budgets.
@@ -103,5 +125,17 @@ source experiments/effects/env.sh
 CUDA_VISIBLE_DEVICES=0 python "$P/capacity.py" train
 python "$P/capacity.py"
 python "$P/score_automatic.py" --capacity
+python "$P/verify.py"
+~~~
+
+For echo, start with the original automatic replay. The training command rebuilds the original control and checks its exact weights. Omit that command to use the archived packs. The live verifier replays each question in isolation with the same read-only result.
+
+~~~bash
+source experiments/effects/env.sh
+CUDA_VISIBLE_DEVICES=0 python "$P/echo.py" train
+python "$P/echo.py"
+python "$P/score_automatic.py" --echo
+python "$P/echo_audit.py"
+python "$P/live.py" --arm echo --check
 python "$P/verify.py"
 ~~~

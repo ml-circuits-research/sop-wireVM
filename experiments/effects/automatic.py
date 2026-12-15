@@ -72,8 +72,8 @@ def fit(arm, tensors, target, vocab):
                 sha256=sha(file.read_bytes()), bytes=file.stat().st_size)
 
 
-def training_set():
-    data, replies, syntax = read('train')
+def training_set(observations=None):
+    data, replies, syntax = observations or read('train')
     rows = data['rows']
     print('Training observations', len(rows), flush=True)
     counts = Counter()
@@ -130,21 +130,23 @@ def infer(arm, net, tensors, data):
             for r, f in zip(data['rows'], flags, strict=True)]
 
 
-def propose(split, *, large=None):
+def propose(split, *, large=None, echo=None):
     data, replies, syntax = read(split)
     supported = orient(data, replies, syntax, 0)
     data['rows'] = [r for r in data['rows'] if half(r)]
     predictions = {}
     tensors = None
-    arms = ('combined', 'large') if large else ARMS
+    if large and echo:
+        raise ValueError('independent comparisons')
+    arms = ('combined', 'large') if large else ('combined', 'echo') if echo else ARMS
     for arm in arms:
-        vocab, net = load(arm, large if arm == 'large' else None)
+        vocab, net = load(arm, {'large': large, 'echo': echo}.get(arm))
         if tensors is None:
             tensors = batch(data, syntax, [supported], vocab)
         predictions[arm] = infer(arm, net, tensors, data)
     output = json.dumps(dict(keys=list(map(key, data['rows'])), predictions=predictions),
                         separators=(',', ':')).encode()
-    stem = split+'-capacity' if large else split
+    stem = split+('-capacity' if large else '-echo' if echo else '')
     (PATH/(stem+'-automatic.json')).write_bytes(output)
     info = dict(support=len(replies), scored=len(data['rows']), profiles=len(supported), sha256=sha(output))
     print(split, info, flush=True)

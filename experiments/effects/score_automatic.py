@@ -12,6 +12,8 @@ from experiments.e37_planning.export import publish
 
 ARMS = ('description', 'combined', 'supplied')
 WIDTHS = ('combined', 'large', 'supplied')
+ECHO = ('combined', 'echo', 'supplied')
+COMPARISONS = {'-capacity': WIDTHS, '-echo': ECHO}
 
 
 def predictions(split):
@@ -48,8 +50,8 @@ def automatic_report(rows, arms=ARMS):
     return result
 
 
-def measure(split, frozen, *, capacity=False):
-    arms = WIDTHS if capacity else ARMS
+def measure(split, frozen, suffix=""):
+    arms = COMPARISONS[suffix] if suffix else ARMS
     data, _, syntax = read(split)
     cases = [r for r in data['rows'] if half(r)]
     assert [list(key(r)) for r in cases] == frozen['keys']
@@ -82,7 +84,6 @@ def measure(split, frozen, *, capacity=False):
         ledger.append(record)
     header = tuple(ledger[0])
     result = automatic_report(ledger, arms)
-    suffix = '-capacity' if capacity else ''
     result['manifest'] = publish('toolVSS/effects-'+split+suffix+'-auto-v1', header,
                                  [tuple(r[k] for k in header) for r in ledger])
     (ROOT/(split+suffix+'-results.json')).write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
@@ -91,15 +92,16 @@ def measure(split, frozen, *, capacity=False):
 
 if __name__ == '__main__':
     all_splits = {s: predictions(s) for s in ('dev', 'test')}
-    if sys.argv[1:] == ['--capacity']:
-        extended = {s: predictions(s+'-capacity') for s in all_splits}
+    if len(sys.argv) == 2 and sys.argv[1] in ('--capacity', '--echo'):
+        suffix = sys.argv[1][1:]
+        extended = {s: predictions(s+suffix) for s in all_splits}
         for s, original in all_splits.items():
             assert extended[s]['keys'] == original['keys']
             assert extended[s]['predictions']['combined'] == original['predictions']['combined']
         for s, frozen in extended.items():
-            measure(s, frozen, capacity=True)
+            measure(s, frozen, suffix)
     elif not sys.argv[1:]:
         for s, frozen in all_splits.items():
             measure(s, frozen)
     else:
-        raise ValueError('expected --capacity or no option')
+        raise ValueError('expected --capacity, --echo or no option')

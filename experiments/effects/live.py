@@ -10,12 +10,13 @@ from wirevm.tools.effects import LocalMap, ResultSession
 
 def make(split, arm):
     data, replies, syntax = read(split)
-    maps = {s: LocalMap(spec, syntax, local=arm == 'combined') for s, spec in data['schema'].items()}
+    maps = {s: LocalMap(spec, syntax, local=arm != 'description') for s, spec in data['schema'].items()}
     for r in data['rows']:
         if not half(r):
             o = r['obs']
             maps[o['service']].observe(syntax[o['utterance']], o['rows'], o['visible'], replies[key(r)])
-    vocabulary, net = load(arm)
+    weights = json.loads((ROOT/'echo-fit.json').read_text())['echo'] if arm == 'echo' else None
+    vocabulary, net = load(arm, weights)
     return ResultSession(parent(), None, vocabulary, net), maps, [r for r in data['rows'] if half(r)]
 
 
@@ -28,11 +29,12 @@ def attach(session, maps, row):
 
 
 def audit(split, arm):
-    from score_automatic import predictions, ARMS
+    from score_automatic import predictions, ARMS, ECHO
     from verify import ledger
     session, maps, rows = make(split, arm)
-    expected = predictions(split)['predictions'][arm]
-    _, metrics = ledger('effects-'+split+'-auto-v1', split+'-results.json', ARMS)
+    stem = split+'-echo' if arm == 'echo' else split
+    expected = predictions(stem)['predictions'][arm]
+    _, metrics = ledger('effects-'+stem+'-auto-v1', stem+'-results.json', ECHO if arm == 'echo' else ARMS)
     delivered = goals = 0
     for row, choices, test in zip(rows, expected, metrics, strict=True):
         text = attach(session, maps, row)
@@ -56,13 +58,14 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--check', action='store_true')
     p.add_argument('--split', choices=['dev', 'test'], default='dev')
-    p.add_argument('--arm', choices=['description', 'combined'], default='combined')
+    p.add_argument('--arm', choices=['description', 'combined', 'echo'], default='combined')
     p.add_argument('--index', type=int, default=0)
     p.add_argument('--ask')
     args = p.parse_args()
     if args.check:
-        results = {s: audit(s, 'combined') for s in ('dev', 'test')}
-        (ROOT/'live.json').write_text(json.dumps(results, indent=2)+'\n')
+        results = {s: audit(s, args.arm) for s in ('dev', 'test')}
+        report = 'live.json' if args.arm == 'combined' else args.arm+'-live.json'
+        (ROOT/report).write_text(json.dumps(results, indent=2)+'\n')
     else:
         session, maps, rows = make(args.split, args.arm)
         prompt = attach(session, maps, rows[args.index])

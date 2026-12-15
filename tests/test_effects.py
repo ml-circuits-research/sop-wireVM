@@ -7,7 +7,10 @@ import unittest
 
 import numpy as np
 
-from wirevm.tools.effects import EffectIndex, ResultSession, match_effects, lookup, revealed, new_coordinates
+from wirevm.tools.effects import (
+    EffectIndex, ResultSession, match_effects, lookup, revealed, new_coordinates,
+    distinctive_terms, echo_coordinates,
+)
 
 with gzip.open(Path(__file__).resolve().parents[1]/'readings/dialogue-rvss.jsonl.gz', 'rt') as f:
     READ = {r['text']: r['sop'] for r in map(json.loads, f)}
@@ -38,6 +41,23 @@ class Effects(unittest.TestCase):
         self.assertEqual(new_coordinates(obs, 'xyz', 'Red, north and cold.'), {'y', 'z'})
         self.assertEqual(new_coordinates(obs, 'xyz', 'South.'), set())
         self.assertEqual(revealed([dict(a='3', b='3')], 'ab', '3.'), ())
+
+    def test_echo_requires_both_mentions_and_support(self):
+        schema = dict(has_alpha='Shared first', has_beta='Shared second')
+        owners = distinctive_terms(schema)
+        self.assertNotIn('shared', owners)
+        self.assertNotIn('has', owners)
+        a, b = dict(has_alpha='False', has_beta='True'), dict(has_alpha='True', has_beta='True')
+        obs = dict(utterance='Alpha and beta?', rows=[a, b], visible=[])
+        self.assertEqual(echo_coordinates(obs, schema, 'First, second.', owners), {'has_beta'})
+        self.assertEqual(echo_coordinates(obs, schema, 'Shared.', owners), set())
+        self.assertEqual(echo_coordinates(dict(obs, rows=[]), schema, 'First.', owners), set())
+        obs['rows'] = [a]
+        self.assertEqual(echo_coordinates(obs, schema, 'First.', owners), {'has_alpha'})
+        obs['visible'] = [('has_alpha', ['False'])]
+        self.assertEqual(echo_coordinates(obs, schema, 'First.', owners), set())
+        obs['utterance'] = 'First?'
+        self.assertEqual(echo_coordinates(obs, schema, 'Second.', owners), set())
 
     def test_only_consensus_survives(self):
         records = [dict(a='x', b='y'), dict(a='x')]

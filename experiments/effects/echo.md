@@ -1,0 +1,9 @@
+# Can implicit disclosures teach toolVSS which coordinates matter?
+
+Keep the [automatic combined projection](automatic.md), widths, initial weights, data, profile construction, optimizer, order, threshold, checks and 2,328 updates. The only intervention is adding training targets. Both evaluation populations have been examined before. Do not tune this rule on their replies.
+
+A distinctive term is a case-folded word from the public name or description of a field that belongs to no other field of the same service. Split underscores in identifiers. Require a distinctive term in the current user utterance and a distinctive term of that field in the following utterance. These terms can differ. The coordinate must be absent from prior visible disclosures and have one identical nonempty value on every compatible record. Apply the test to all field types. This is an independent interpretation of the suggestion. The exact term inventory of the earlier proposed diagnostic was unavailable at registration.
+
+Use the following utterance for this rule only on training dialogues. Do not infer the truth of a Boolean from an echo. The echo supplies a proposed coordinate. The immutable result remains the sole source of its value. No input to inference changes. Rebuild the original control from the same training tensors and verify identical weights. Require exactly the earlier selections for the control before scoring.
+
+Primary outcome is complete verified delivery on the 1,007 development requests. Report wrong and withheld deliveries separately. Count any spoken value on an empty request separately, with the same paired dialogue bootstrap. Also report multiple destinations, unseen maps and the earlier test population. A gain in automatically recovered training targets does not count as a gain in deliveries.

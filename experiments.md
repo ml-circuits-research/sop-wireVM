@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Echo supervision](experiments/effects/README.md#does-a-repeated-reference-to-a-field-improve-the-teaching-signal) changed only the automatic training targets. It taught the model to select 126 of 224 requested Boolean fields, previously zero. On 1,007 requests correct deliveries stayed at 468, wrong answers rose from 98 to 167, and unsolicited replies rose from 156 to 308 on 2,890 other turns. Retain combined.
+
 [Increasing the width of the toolVSS projection](experiments/effects/README.md#does-increased-capacity-help) from 329,633 to 2,826,625 parameters with the same automatic targets and updates did not improve verified replies. Correct deliveries fell from 468 to 459 of 1,007 requests and unwanted deliveries rose from 156 to 252 of 2,890 turns. Retain the smaller variant.
 
 [Learning destinations from observable changes](experiments/effects/README.md) keeps the toolVSS name. Training on transcripts and logged effects reproduced the weights and 10,426 predictions after stripping dialogue annotations. On 1,007 reserved requests, local evidence alongside public descriptions changed complete values from 615 to 622 and correct verified responses from 465 to 468. The primary difference remains inconclusive. Wrong deliveries fell from 121 to 98, with more abstentions and worse recovery of multiple goals. The earlier supervised comparison remains separate. [Automatic protocol](experiments/effects/automatic.md) · [Local packs](models/toolVSS) · [Measurement of the teaching signal](experiments/effects/signal.json).

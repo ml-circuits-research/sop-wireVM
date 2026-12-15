@@ -283,3 +283,25 @@ class LocalMap(EffectIndex):
                            torch.as_tensor(np.column_stack((aux, extra))[None], device=device))
             active = (scores[0] >= 0).tolist()
         return tuple(k for k, on in zip(self.axes, active, strict=True) if on)
+
+
+def distinctive_terms(schema):
+    """Assign each unambiguous schema word to its only coordinate in this frame."""
+    owners = defaultdict(set)
+    for field, description in schema.items():
+        for token in pieces(field.replace('_', ' ')+' '+description):
+            owners[token].add(field)
+    return {token: next(iter(keys)) for token, keys in owners.items() if len(keys) == 1}
+
+
+def echo_coordinates(obs, axes, reply, owners):
+    """Training signal only. Agreement on an axis never determines its polarity."""
+    def mentioned(text):
+        return {owners[w] for w in pieces(text) if w in owners}
+
+    echoed = mentioned(obs['utterance']) & mentioned(reply)
+    echoed.difference_update(k for k, _ in obs['visible'])
+    if not echoed:
+        return frozenset()
+    matches = compatible(obs['rows'], obs['visible'], axes)
+    return frozenset(resolve(matches, echoed))

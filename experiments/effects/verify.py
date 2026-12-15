@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from measure import report, METRICS, ARMS
-from score_automatic import ARMS as AUTO, WIDTHS, automatic_report
+from score_automatic import ARMS as AUTO, COMPARISONS, automatic_report
 from streams import ROOT, sha, half, key
 
 
@@ -48,9 +48,11 @@ if __name__ == '__main__':
         else:
             result, rows = ledger('effects-'+split+'-auto-v1', split+'-results.json', AUTO)
             assert automatic_report(rows) == result
-            wider, extra = ledger('effects-'+split+'-capacity-auto-v1', split+'-capacity-results.json', WIDTHS)
-            assert automatic_report(extra, WIDTHS) == wider
-            for original, repeated in zip(rows, extra, strict=True):
-                assert all(original[k] == v for k, v in repeated.items() if not k.startswith('large_'))
-            print(split, len(extra), 'capacity comparisons matched the frozen control')
+            for suffix, names in COMPARISONS.items():
+                stem = split+suffix
+                paired, extra = ledger('effects-'+stem+'-auto-v1', stem+'-results.json', names)
+                assert automatic_report(extra, names) == paired
+                for original, repeated in zip(rows, extra, strict=True):
+                    assert all(original[k] == v for k, v in repeated.items() if not k.startswith(names[1]+'_'))
+                print(stem, len(extra), 'comparisons matched the frozen control')
         print(split, len(rows), 'unique rows and all paired statistics verified', flush=True)
