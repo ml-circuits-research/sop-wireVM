@@ -1,0 +1,9 @@
+# Which observation supplied the teaching signal?
+
+In the [post-score audit](origins.json), 107 of 234 and 114 of 392 unsolicited replies from the first linked model preceded a new nonempty result. A later statement can overlap with a value in the earlier observation while referring to a different result. This motivated the comparison on these previously inspected populations.
+
+At fitting and local-profile construction only, discard the **disclosure signal** from the next system turn if that turn includes a new nonempty operation result. Retain the example with an empty target on the prior observation. It still contributes to the profile denominator. The logged result determines this change, without comparing service names or using annotated intents, actions, requested fields, gold answers or a language model. There is no knowledge of later results on any scored turn. This is an explicit attribution assumption. It can discard genuine responses when two actions occur together.
+
+Retrain the linked architecture from the same five starting points on all 49,531 observations. The same inputs, context lengths, projection, activation threshold, optimizer, dropout and ordering apply. Only the attribution used in training and the disjoint demonstration profiles changes. Freeze both populations before scoring. Reuse the earlier frozen linked decisions for the control. Run the identical VM with the opt-in source-preserving renderer for both.
+
+Primary outcomes are unsolicited delivery on turns with no request, and exact verified delivery on requests. Report the change in incorrect or partial responses, multiple requests, unseen schemas and exact sets. Also show the gap on cases with and without a new result as a post-score diagnostic. Use the conversation bootstrap across all five matched fits. Keep both costs visible. A gain driven solely by suppressing answers will not justify adopting a model.
