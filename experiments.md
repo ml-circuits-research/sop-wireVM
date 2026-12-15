@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Quoting new arguments from earlier text](experiments/text_witnesses/README.md). All 50,623 recorded training calls taught a source pointer. It recovered 74 of 166 available novel values on test. Automatic insertion gained 52 exact proposals and lost 60, with 90 additional wrong proposals overall. Keep it offline.
+
 [Reusing evidence under new field names](experiments/role_transfer/README.md). An additional 138 correct assignments yielded 53 exact local operations on test. Wrong proposals also rose by 48 without the evidence check. With the check, test gained 42 exact operations and development gained one. Open text remains unresolved.
 
 [Does the model know what it is missing?](experiments/obligations/README.md) Equal-coverage ranking improves from 990 to 1,266 exact proposals out of 1,435. Refusing all doubtful moves loses 88 exact trajectories. Keep the check offline. The [source audit](experiments/trajectory/reader-results.md#what-the-syntax-reader-may-be-losing) separates missing circuits from unsupported fields.
