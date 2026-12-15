@@ -5,8 +5,9 @@ It handled all three simulated catalog cases for 100/100 records, but recalled b
 Use the [local model](models/toolVSS.zip) for experiments. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 [Ontology support](experiments/e43_inference/README.md) is available for
-[offline data preparation](experiments/e44_discovery/README.md). The current
-chat model has not been trained to call it.
+[offline data preparation](experiments/e44_discovery/README.md). [Answer checks](experiments/e45_meaning/README.md)
+and [replayable discovery](experiments/e46_proofs/README.md) use the same
+controlled contexts. The current chat model has not been trained to call these tools.
 
 ## Local dialogue
 

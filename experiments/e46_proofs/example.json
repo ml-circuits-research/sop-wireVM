@@ -1,0 +1,48 @@
+[
+  {
+    "facts": [
+      "Diana admires Milo.",
+      "Milo is a honeybee.",
+      "Lucy admires Buddy.",
+      "Buddy is a porcupine."
+    ],
+    "question": "Who admires a mammal?",
+    "run": "@p0 logic.link subject=\"Diana\" predicate=\"admire\" object=\"Milo\"\n@p1 logic.instanceOf entity=\"Milo\" kind=\"wn31.n.02210932\"\n@p2 logic.link subject=\"Lucy\" predicate=\"admire\" object=\"Buddy\"\n@p3 logic.instanceOf entity=\"Buddy\" kind=\"wn31.n.02349279\"\n@q logic.who predicate=\"admire\" kind=\"wn31.n.01864419\"\n@d1 logic.need kind=\"wn31.n.01864419\" subject=\"Lucy\" predicate=\"admire\" object=\"Buddy\"\n@d2 logic.isA child=\"wn31.n.02349279\" parent=\"wn31.n.01864419\"\n@d3 logic.instanceOf entity=\"Buddy\" kind=\"wn31.n.01864419\"\n@d4 logic.witness subject=\"Lucy\" object=\"Buddy\"\n@t1 tool.propose goal=$q link=$p2\n@t2 tool.lineage need=$d1 member=$p3\n@t3 tool.inherit member=$p3 edge=$d2\n@t4 tool.confirm need=$d1 member=$d3\n@t5 tool.halt answer=$d4",
+    "support": [
+      "q",
+      "p2",
+      "p3"
+    ],
+    "edges": [
+      "wn31.n.02349279.to.wn31.n.02332053",
+      "wn31.n.02332053.to.wn31.n.01889397",
+      "wn31.n.01889397.to.wn31.n.01864419"
+    ],
+    "decoded": "Lucy admires a mammal.",
+    "output": "@x0 syntax.nominal head=\"Lucy\"\n@x1 syntax.clause form=declarative verb=\"admires\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"mammal\"",
+    "reference": "Lucy."
+  },
+  {
+    "facts": [
+      "Diana admires Milo.",
+      "Milo is a porcupine.",
+      "Lucy admires Buddy.",
+      "Buddy is a honeybee."
+    ],
+    "question": "Who admires a mammal?",
+    "run": "@p0 logic.link subject=\"Diana\" predicate=\"admire\" object=\"Milo\"\n@p1 logic.instanceOf entity=\"Milo\" kind=\"wn31.n.02349279\"\n@p2 logic.link subject=\"Lucy\" predicate=\"admire\" object=\"Buddy\"\n@p3 logic.instanceOf entity=\"Buddy\" kind=\"wn31.n.02210932\"\n@q logic.who predicate=\"admire\" kind=\"wn31.n.01864419\"\n@d1 logic.need kind=\"wn31.n.01864419\" subject=\"Diana\" predicate=\"admire\" object=\"Milo\"\n@d2 logic.isA child=\"wn31.n.02349279\" parent=\"wn31.n.01864419\"\n@d3 logic.instanceOf entity=\"Milo\" kind=\"wn31.n.01864419\"\n@d4 logic.witness subject=\"Diana\" object=\"Milo\"\n@t1 tool.propose goal=$q link=$p0\n@t2 tool.lineage need=$d1 member=$p1\n@t3 tool.inherit member=$p1 edge=$d2\n@t4 tool.confirm need=$d1 member=$d3\n@t5 tool.halt answer=$d4",
+    "support": [
+      "q",
+      "p0",
+      "p1"
+    ],
+    "edges": [
+      "wn31.n.02349279.to.wn31.n.02332053",
+      "wn31.n.02332053.to.wn31.n.01889397",
+      "wn31.n.01889397.to.wn31.n.01864419"
+    ],
+    "decoded": "Diana admires a mammal.",
+    "output": "@x0 syntax.nominal head=\"Diana\"\n@x1 syntax.clause form=declarative verb=\"admires\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"mammal\"",
+    "reference": "Diana."
+  }
+]

@@ -1,0 +1,41 @@
+@logic.who core.type of=logic.who closed=true
+@logic.who.predicate core.slot of=logic.who key=predicate kind=string required=true
+@logic.who.kind core.slot of=logic.who key=kind kind=string required=true
+@logic.link core.type of=logic.link closed=true
+@logic.link.subject core.slot of=logic.link key=subject kind=string required=true
+@logic.link.predicate core.slot of=logic.link key=predicate kind=string required=true
+@logic.link.object core.slot of=logic.link key=object kind=string required=true
+@logic.instanceOf core.type of=logic.instanceOf closed=true
+@logic.instanceOf.entity core.slot of=logic.instanceOf key=entity kind=string required=true
+@logic.instanceOf.kind core.slot of=logic.instanceOf key=kind kind=string required=true
+@logic.isA core.type of=logic.isA closed=true
+@logic.isA.child core.slot of=logic.isA key=child kind=string required=true
+@logic.isA.parent core.slot of=logic.isA key=parent kind=string required=true
+@logic.need core.type of=logic.need closed=true
+@logic.need.subject core.slot of=logic.need key=subject kind=string required=true
+@logic.need.predicate core.slot of=logic.need key=predicate kind=string required=true
+@logic.need.object core.slot of=logic.need key=object kind=string required=true
+@logic.need.kind core.slot of=logic.need key=kind kind=string required=true
+@logic.witness core.type of=logic.witness closed=true
+@logic.witness.subject core.slot of=logic.witness key=subject kind=string required=true
+@logic.witness.object core.slot of=logic.witness key=object kind=string required=true
+@tool.propose core.type of=tool.propose extends=tool.call closed=true
+@tool.propose.goal core.slot of=tool.propose key=goal kind=ref to=logic.who required=true
+@tool.propose.goal.arg tool.param twire="tool.propose" key="goal" position=1 accepts=wire
+@tool.propose.link core.slot of=tool.propose key=link kind=ref to=logic.link required=true
+@tool.propose.link.arg tool.param twire="tool.propose" key="link" position=2 accepts=wire
+@tool.lineage core.type of=tool.lineage extends=tool.call closed=true
+@tool.lineage.need core.slot of=tool.lineage key=need kind=ref to=logic.need required=true
+@tool.lineage.need.arg tool.param twire="tool.lineage" key="need" position=1 accepts=wire
+@tool.lineage.member core.slot of=tool.lineage key=member kind=ref to=logic.instanceOf required=true
+@tool.lineage.member.arg tool.param twire="tool.lineage" key="member" position=2 accepts=wire
+@tool.inherit core.type of=tool.inherit extends=tool.call closed=true
+@tool.inherit.member core.slot of=tool.inherit key=member kind=ref to=logic.instanceOf required=true
+@tool.inherit.member.arg tool.param twire="tool.inherit" key="member" position=1 accepts=wire
+@tool.inherit.edge core.slot of=tool.inherit key=edge kind=ref to=logic.isA required=true
+@tool.inherit.edge.arg tool.param twire="tool.inherit" key="edge" position=2 accepts=wire
+@tool.confirm core.type of=tool.confirm extends=tool.call closed=true
+@tool.confirm.need core.slot of=tool.confirm key=need kind=ref to=logic.need required=true
+@tool.confirm.need.arg tool.param twire="tool.confirm" key="need" position=1 accepts=wire
+@tool.confirm.member core.slot of=tool.confirm key=member kind=ref to=logic.instanceOf required=true
+@tool.confirm.member.arg tool.param twire="tool.confirm" key="member" position=2 accepts=wire

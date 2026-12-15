@@ -135,6 +135,24 @@ Use gold replies only for discovery and testing. Independently measure what
 the model can execute without seeing them. Guide later search with the trained
 policy only after clean evaluation. Avoid writing predicted answers back as truth.
 
+The owner also allows reconstruction from a known answer during offline
+preparation, provided no step gets a fact from that answer. In
+[E46](../../../experiments/e46_proofs/README.md) a hint changes only the
+order of legal candidates. Record blind and guided outcomes separately.
+A proposal is a requirement until its premises are proved. Replay only the
+operation names and argument references on the original inputs. Require
+source paths for derived claims, reject unused calls, and check for competing
+answers over the full context. Swap the hint, change the facts and remove
+each indispensable premise. A plan found only with guidance must never be
+reported as an unaided success. Treat timeouts separately from failed proofs.
+
+[E45](../../../experiments/e45_meaning/README.md) gives a scoped test for
+equivalent answers. The expected answer may be a fragment. Compare the
+proved subject, relation, polarity and argument roles as applicable to the
+question. VSA proximity alone cannot certify an answer. Leave unsupported
+constructions unverified. These gates currently cover only a narrow fragment
+of who-questions. The training mixture and runtime policy remain unchanged.
+
 For each experiment fix one primary measure before evaluation. The first one
 is both ownership questions correct per context, using the same stored state.
 Also report all prior turns correct, conditional success when retrieval was

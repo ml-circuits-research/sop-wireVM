@@ -36,6 +36,24 @@ call pattern and test the operation only. The E42 model and public demo
 are unchanged. The next evaluation must require choosing among competing
 actions, including cases with missing or conflicting evidence.
 
+[E45](experiments/e45_meaning/README.md) checks whether a paraphrase or a
+short answer means the same thing in context. Raw VSA cosine preferred
+role reversals to passives on average. Normalizing roles recovered all
+1,000 passive variants. Checking the question and proof also accepted all
+1,000 correct fragments and rejected 4,000 controlled near misses. These
+are transformations of the 500 E44 pairs with just three verbs.
+
+[E46](experiments/e46_proofs/README.md) uses the same pairs to compare
+blind discovery, correct hints and misleading hints. The reference can
+only prioritize a branch. Every trace replays on fresh facts without a
+hint. None of the 1,000 false hints changed the certified answer. Changing
+the question shortened the proof from five operations to three. A global
+uniqueness check blocked 1,000 otherwise valid but ambiguous proposals.
+The [archive](dataset/toolVSS/proofs-v1/manifest.csv) adds annotations to
+existing examples. It contributes no new independent dialogue sessions.
+The next test should measure how often unrelated real prompts admit a
+justified solution and how often the model selects it without guidance.
+
 ## Earlier free dialogue experiments
 
 The main question is whether a visitor would want to keep talking to the chatbot.

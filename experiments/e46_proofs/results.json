@@ -1,0 +1,46 @@
+{
+  "source": "toolVSS/bindings-v1",
+  "groups": 500,
+  "cases": 1000,
+  "max_depth": 5,
+  "max_trials": 128,
+  "discovery": {
+    "blind": {
+      "seconds": 0.3184,
+      "tried": 26000,
+      "refused": 20000,
+      "complete": 1000,
+      "replayed": 1000
+    },
+    "guided": {
+      "seconds": 0.3446,
+      "tried": 22000,
+      "refused": 16000,
+      "complete": 1000,
+      "replayed": 1000
+    },
+    "misguided": {
+      "seconds": 0.3344,
+      "tried": 26000,
+      "refused": 20000,
+      "complete": 1000,
+      "replayed": 1000
+    }
+  },
+  "controls": {
+    "guided_same_witness": 1000,
+    "misguided_same_witness": 1000,
+    "wrong_label_rejected": 1000,
+    "semantic_roundtrip": 1000,
+    "no_answer_without_instanceOf": 1000,
+    "no_answer_without_link": 1000,
+    "old_trace_refused_on_swap": 1000
+  },
+  "shapes": {
+    "tool.propose tool.lineage tool.inherit tool.confirm tool.halt": 1000
+  },
+  "distinct_traces": 12,
+  "distinct_sentences": 126,
+  "schema_accepted": 1000,
+  "loop_seconds_without_schema": 6.224
+}
