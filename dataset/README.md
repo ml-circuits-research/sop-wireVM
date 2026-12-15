@@ -1,8 +1,14 @@
 # Syntax datasets
 
-We validated 67 E29 modules through the compressed corpus reader.<br>
-The [combined knowledge modules](../experiments/e31_breadth/README.md) provide 255,317 training examples. Conversation and other tasks add 181,540 examples.<br>
-Keep their manifests here and clone [sop-llm-dataset](https://github.com/ml-circuits-research/sop-llm-dataset) alongside this repository.
+We checked the [toolVSS v1 training selection](toolVSS/v1/manifest.csv) against the original loader.<br>
+All 14,845 turns match in content and order across memory, conversation and catalog modules.<br>
+Keep only the selection and module fingerprints here. The [compressed data](https://github.com/ml-circuits-research/sop-llm-dataset/tree/2dde35970341747438e4869b769e0c00c9a36b41) live in sop-llm-dataset.
+
+The [trainer](../experiments/e42_toolvss/train.py) replays each turn before
+fitting. The catalog requires the E41 fixtures and the conversational options
+reference existing SODA modules. Source evidence alone is excluded.
+
+## Earlier free dialogue corpora
 
 The [final dataset snapshot](https://github.com/ml-circuits-research/sop-llm-dataset/tree/bad58ecfbfa12356ef280c9ea4aff0da5ab0993b) adds everyday dialogues, jokes and riddles.
 The [additional E31 modules](../experiments/e31_breadth/README.md) include both breadth-*-v1 and additive breadth-*-v2 records.

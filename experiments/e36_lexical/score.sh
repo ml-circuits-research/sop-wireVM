@@ -20,7 +20,7 @@ generate_panel(){
         fi
     done
 }
-if [[ $# -eq 0 ]]; then set -- 01 12 49; fi
+if [[ $# -eq 0 ]]; then set -- 01 12; fi
 for stage in "$@"; do
     date -Is
     CUDA_VISIBLE_DEVICES='' python -u "$P/snapshot.py" "$stage"

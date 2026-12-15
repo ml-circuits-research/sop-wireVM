@@ -330,3 +330,15 @@ coverage, model errors and fluency.
 | Design | [DS34](DS/DS34-chat.md), [DS35](DS/DS35-assistant.md) |
 | State | First experiments measured. Free dialogue remains unreliable. |
 | Verified by | `tests/test_chat.py`, `tests/test_assistant.py`, `experiments/e9_text/`, `experiments/e10_chat/` and [Spark commands](../../spark/README.md) |
+
+## FS-30 Dialogue planning
+
+[UR-56](UR.md#ur-56-dialogue-through-tools) · [DS36](DS/DS36-dialogue.md)
+
+Read each turn with soplang-nlu. Bind each circuit to its speaker, addressee
+and order. Learn the next contract-compatible call from executed examples.
+Recompute choices after execution. Preserve versions of facts and their
+origins. Render verified output circuits with decodeNL. Score source selection,
+the complete dialogue and the rendering separately. E42 integrates memory,
+reply selection and read-only catalog queries under toolVSS. Long-document attribution, general dialogue and browser deployment
+remain open.

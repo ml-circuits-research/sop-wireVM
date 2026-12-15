@@ -20,7 +20,7 @@ release(){
 }
 trap 'code=$?; release; echo "$code" >"$D/judge.status"' EXIT
 echo running >"$D/judge.status"
-for stage in 01 12 49; do
+for stage in 01 12; do
     while [[ ! -s "$D/pairs-$stage.json" ]]; do
         test "$(cat "$D/score.status")" = running || exit 3
         sleep 30

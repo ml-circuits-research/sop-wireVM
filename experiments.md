@@ -1,4 +1,26 @@
-# Overnight experiments · 14–15 December 2026
+# Dialogue experiments · 14–15 December 2026
+
+## Current direction · toolVSS
+
+Free generation stopped after [E36](experiments/e36_lexical/README.md) at
+36 modules. The public demo stays on E29. The [new local strategy](experiments/e42_toolvss/README.md)
+uses the same Python session interface as wireVSS. It learns which legal
+operation to execute, sees its result and can choose again. The packaged
+decodeNL is the unchanged E29 Python decoder.
+
+| Run | Question | Finding |
+|---|---|---|
+| [E38](experiments/e38_dialogue/README.md) | Can the model keep the two participants apart? | Both correct in 72/100 short simulated sessions. |
+| [E39 and E40](experiments/e39_options/README.md) | Can it choose among 26 SODA replies? | Only three options used in the original mix. Balancing diversified choices at a cost in exact matches. |
+| [E41](experiments/e41_route/README.md) | Does the available evidence change the action? | All three simulated states correct for 100/100 restaurant records after forced inspection. |
+| [E42](experiments/e42_toolvss/evaluation.json) | Does the joint model still work when inspection is optional? | 100/100 restaurant triples. Both owners correct in 72/100 ordinary memory sessions and 9/100 with unfamiliar question forms. |
+
+The [v1 training set](dataset/toolVSS/v1/manifest.csv) has 14,845 executed
+turns. A turn can include several calls. This count measures neither unique
+dialogues nor conversational quality. The local model still repeated “Why?”
+for a greeting, thanks and a farewell. [Reproduction and limitations](experiments/e42_toolvss/README.md).
+
+## Earlier free dialogue experiments
 
 The main question is whether a visitor would want to keep talking to the chatbot.
 The comparison covers three generators. No tools, retrieval, external text embeddings or
@@ -101,6 +123,29 @@ Manual inspection found no context where both answers correctly assigned the
 roles. This exploratory panel followed a reported failure. Do not infer a
 population error rate, or a general limit on VSA, from it.
 
+### Can session tools resolve the name example?
+
+The [E37 audit](experiments/e37_planning/README.md) checked every legal
+context lookup followed by a halt on a retrieved wire. On 64 questions
+both names were reachable. After four newer statements about other names,
+neither was reachable with the default four-statement limit. Raising that
+limit to six recovered both in all 64 cases. This is an upper bound for
+two calls. The planner must still choose the right owner and reference.
+The [E37](experiments/e37_planning/summary.json) precursor to toolVSS answered both questions
+in 4/32 and 2/32 paired contexts across seeds. The alternative managed 0/32 in both.
+The output was a selected literal. E38 adds explicit turn attribution and
+tests execution through the final sentence.
+
+### Can a conversation reveal the underlying tool calls?
+
+The [SGD audit](experiments/e37_planning/README.md#discovering-candidate-calls-from-replies)
+examined 164,982 assistant turns including 50,623 annotated service calls.
+Proposals used text and records from disjoint dialogues. Annotation checks
+retained 1,671 initial required-only queries matching all supplied arguments
+and an output field, plus 499 later references to the same record.
+These are evidence pointers. No end-to-end SOP plan was validated on SGD.
+The 27.4 seconds measured the offline audit and evidence export only.
+
 ### What changed in actual chat?
 
 In the 512 SODA sessions, moving from pre-curriculum wireVSS 6 to E29 wireVSS 12
@@ -140,15 +185,13 @@ test split holds the last message fixed. E29 wireVSS 12 prefers the earlier
 exchange in 1,970/2,633 original pairs (74.82%) and 2,180/2,918 with expanded
 coverage (74.71%). The E29 development swap also replaced the current message.
 
-The [matched lexical experiment](experiments/e36_lexical/README.md) started
-at 07:56 CET on 15 December. Both arms continue from wire12-8 on 145 SODA
-modules. They share initial predictions and receive the same optimizer steps.
-Only one arm has 16 learned parameters per literal and a shared projection.
-The primary comparisons are earlier-exchange preference, detail reuse and
-anonymous social dialogue review. Stage 49 is the planned endpoint. At 08:18 CET,
-after the first history readout, we added a [decision at 36 modules](experiments/e36_lexical/decision.py).
-Consider 48 components only if B16 leads on all three measures and the paired
-interval excludes zero in its favor on detail reuse or blind preference.
+The [matched lexical experiment](experiments/e36_lexical/README.md) ended
+at 36 modules on 15 December. Both arms started from wire12-8. After 19,551
+updates the control and learned codes recovered 17 and 28 details out of 896.
+With the final message fixed, earlier-history preference was 79.04% and 79.40%.
+Both paired intervals include zero. The two-order blind review favored
+the control 41 to 21, with 53 judgments changing across orders. No more
+free-generation training is planned. The public E29 demo stays frozen.
 
 A separate [pointVSA test](experiments/e36_lexical/point-candidates.json) found
 the supplied literal among 10 alternatives in 2,191/7,142 slots, compared
@@ -591,6 +634,12 @@ Three-way choices include 0 ties. Compare paired depths below.
 | wire6 | 1.05 | 1 | 1 | 1.05 | 1.05 | 1 | 20 | 0 | 9 | 0 |
 | point6 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 10 | 0 |
 | circuit12 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 16 | 0 |
+
+| Family | 6 preferred | 12 preferred | Tie |
+| --- | --- | --- | --- |
+| wire | 6 | 10 | 4 |
+| point | 4 | 10 | 6 |
+| circuit | 2 | 5 | 13 |
 
 ### E32 source and request robustness
 

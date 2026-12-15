@@ -1,0 +1,209 @@
+{
+  "mode": "step",
+  "seed": 2,
+  "train": {
+    "paired-recall": {
+      "raw": 8100,
+      "lookup": 2970,
+      "no_path": 4805,
+      "direct": 325
+    },
+    "practice-values": {
+      "raw": 7913,
+      "direct": 1680,
+      "no_path": 4423,
+      "lookup": 1810
+    },
+    "dialogue-memory": {
+      "raw": 1616,
+      "no_path": 630,
+      "direct": 209,
+      "lookup": 777
+    },
+    "skills-fields-v1": {
+      "raw": 640,
+      "direct": 450,
+      "no_path": 190
+    },
+    "skills-updates-v1": {
+      "raw": 640,
+      "direct": 633,
+      "no_path": 7
+    },
+    "skills-order-v1": {
+      "raw": 640,
+      "direct": 575,
+      "no_path": 65
+    },
+    "skills-roles-v1": {
+      "raw": 640,
+      "direct": 444,
+      "no_path": 196
+    },
+    "skills-relations-v1": {
+      "raw": 640,
+      "no_path": 508,
+      "direct": 132
+    },
+    "mix-v1": {
+      "arithmetic": 387,
+      "lookup": 213,
+      "remainder": 295,
+      "comparison": 300
+    }
+  },
+  "train_steps": 23290,
+  "epochs": 10,
+  "menu": [
+    "tool.add",
+    "tool.ctx-find",
+    "tool.div",
+    "tool.halt",
+    "tool.kb-find",
+    "tool.max",
+    "tool.mul",
+    "tool.rem",
+    "tool.sub"
+  ],
+  "labeled_calls": 18625,
+  "trace_digest": "b7c69335208ae580d179f93aa1f958e351e49ead2069228d5ed7cf2363ed465b",
+  "results": {
+    "names/same_turn": {
+      "total": 64,
+      "correct": 33,
+      "halted": 64,
+      "direct": 64,
+      "direct_ok": 33
+    },
+    "names/previous": {
+      "total": 64,
+      "correct": 34,
+      "halted": 64,
+      "lookup": 64,
+      "lookup_ok": 34,
+      "brought_target": 64
+    },
+    "names/distractors": {
+      "total": 64,
+      "correct": 0,
+      "halted": 64,
+      "unavailable": 64,
+      "unavailable_ok": 0
+    },
+    "paired-recall": {
+      "total": 100,
+      "correct": 32,
+      "halted": 100,
+      "unavailable": 55,
+      "unavailable_ok": 0,
+      "direct": 4,
+      "direct_ok": 4,
+      "lookup": 41,
+      "lookup_ok": 28,
+      "brought_target": 28
+    },
+    "practice-values": {
+      "total": 860,
+      "correct": 301,
+      "halted": 860,
+      "direct": 179,
+      "direct_ok": 178,
+      "unavailable": 466,
+      "unavailable_ok": 0,
+      "lookup": 215,
+      "lookup_ok": 123,
+      "brought_target": 201
+    },
+    "dialogue-memory": {
+      "total": 181,
+      "correct": 91,
+      "halted": 181,
+      "unavailable": 67,
+      "unavailable_ok": 0,
+      "direct": 32,
+      "direct_ok": 32,
+      "lookup": 82,
+      "lookup_ok": 59,
+      "brought_target": 81
+    },
+    "skills-fields-v1": {
+      "total": 80,
+      "correct": 35,
+      "halted": 80,
+      "direct": 57,
+      "direct_ok": 35,
+      "unavailable": 23,
+      "unavailable_ok": 0
+    },
+    "skills-updates-v1": {
+      "total": 80,
+      "correct": 52,
+      "halted": 80,
+      "direct": 80,
+      "direct_ok": 52
+    },
+    "skills-order-v1": {
+      "total": 80,
+      "correct": 34,
+      "halted": 80,
+      "direct": 70,
+      "direct_ok": 34,
+      "unavailable": 10,
+      "unavailable_ok": 0
+    },
+    "skills-roles-v1": {
+      "total": 80,
+      "correct": 39,
+      "halted": 80,
+      "direct": 56,
+      "direct_ok": 39,
+      "unavailable": 24,
+      "unavailable_ok": 0
+    },
+    "skills-relations-v1": {
+      "total": 80,
+      "correct": 4,
+      "halted": 80,
+      "unavailable": 63,
+      "unavailable_ok": 0,
+      "direct": 17,
+      "direct_ok": 4
+    },
+    "mix/arithmetic/test": {
+      "total": 207,
+      "correct": 205
+    },
+    "mix/lookup/test": {
+      "total": 93,
+      "correct": 92
+    },
+    "mix/arithmetic/held_out_family": {
+      "total": 100,
+      "correct": 63
+    },
+    "mix/remainder/test": {
+      "total": 146,
+      "correct": 146
+    },
+    "mix/remainder/held_out_words": {
+      "total": 148,
+      "correct": 145
+    },
+    "mix/remainder/held_out_wording": {
+      "total": 150,
+      "correct": 56
+    },
+    "mix/comparison/test": {
+      "total": 150,
+      "correct": 150
+    },
+    "mix/comparison/held_out_words": {
+      "total": 148,
+      "correct": 136
+    },
+    "mix/comparison/held_out_wording": {
+      "total": 150,
+      "correct": 56
+    }
+  }
+}

@@ -1,0 +1,126 @@
+[Specifications](../README.md) › DS36 Tool dialogue
+
+# toolVSS · Dialogue through executed SOP calls
+
+> [UR-56](../UR.md#ur-56-dialogue-through-tools) · [FS-30](../FS.md#fs-30-dialogue-planning)
+>
+> "as prefera s anu el gernam cu LLM-uri ci a fie un fel de invatare din exemple."
+
+## Public interface
+
+`toolVSS` is a dialogue strategy alongside `wireVSS`. Both consume an ordered
+user turn of syntax circuits, return sentences and circuits, and support
+session reset. Only the internals differ. toolVSS learns operation and
+argument selection, then executes the operations in a session. The client
+never chooses an internal planner. See [E42](../../../experiments/e42_toolvss/README.md).
+
+## Decision
+
+Freeze the E29 browser demo. End E36 at 36 SODA modules, retaining both
+checkpoints and the three specified measures for the final analysis. Retain
+the readers, VSA code, decodeNL, the previously read SODA corpus and Wikipedia
+definitions with their existing provenance. A free-text fallback is disabled.
+The next product target is bounded conversation with explicit session memory.
+No language model writes plans, paraphrases, tool results or scores for this path.
+
+## Execution
+
+1. The channel supplies the turn order and participant identities. The reader
+   supplies the syntax. A dialog.turn references every original wire in order.
+   The text cannot grant itself a different speaker. A turn index is unique
+   within a conversation, and local wire IDs are remapped together.
+2. [The toolVSS policy](DS32-three-architectures.md) scores the current legal menu.
+   The VM executes a call before scoring again. Working memory holds typed
+   intermediate facts, result references, calls and source identities.
+   Numerical precision and evidence links survive until rendering.
+3. The final language-bearing result must consist of syntax circuits obtained
+   from soplang-nlu. The E38 pilot caches the real decodeNL output of each
+   eligible circuit, validates it with validateSyntax, reads it back with rVSS
+   and requires equality. A single factual value ends with a period. No
+   unverified value is synthesized. The cached surface inventory limits the
+   pilot. A production reader must also certify newly encountered values.
+4. Successful halt commits a session update. A rejected speculative branch
+   must never write to the live conversation. Every answer is attributed to
+   its actual author, even when it reports something learned from someone else.
+
+## Dialogue and provenance
+
+A user saying “Your name is Borel” produces a turn with speaker user and
+listener assistant. A stored property belongs to the assistant. A later
+correction creates a second record. The latest explicit value for the same
+owner and property serves current recall. Keep earlier records for historical
+questions. The application must distinguish simultaneous claims, attributed
+claims, questions, denials and corrections before using that rule generally.
+
+Turn metadata alone is insufficient for books, documents or reported dialogue.
+[Source coordinates and nested annotations](../../../wirevm/tools/evidence.py)
+are represented explicitly for reader-supplied passages. Attribution is
+currently provided by the caller. Automatic extraction, contradiction
+resolution and citation in generated replies are open. The proposed
+semantics below extend beyond the E38 benchmark.
+
+| Layer | Required information | Permitted use |
+|---|---|---|
+| Source | stable document ID, revision digest, origin URI if available | find the exact version |
+| Passage | source reference, sequence, evidence span and syntax references | order and quote the evidence |
+| Statement | passage or turn, subject, relation, object, polarity, time, modality | index one claim independently of its neighbors |
+| Attribution | statement, agent, parent statement or quote, confidence | follow who reported a claim at each level |
+| Revision | predecessor, later claim, scope and effective time | retain history without silently merging contradictions |
+
+For “Ana says Dan said he was leaving”, preserve three distinct roles.
+The author of the outer message can report Ana's claim about Dan. A pronoun
+inside the embedded clause may remain unresolved. An attributed claim is
+not sufficient to set a user preference, change identity, trigger a tool
+with external side effects or state an unqualified fact. Require a compatible
+source and explicit authority before mutating state. If two sources disagree,
+keep both and qualify the answer. A citation must identify the retrieved
+passage. A model weight or a repeated word is insufficient.
+
+Test with identical sentences under swapped speakers, quotation depth,
+corrections out of order, contradicted documents and missing passages.
+Measure speaker, owner, evidence span, attribution chain and abstention
+separately. Do not claim long-context comprehension from short role tests.
+
+## Tool scope
+
+| Group | Pilot behavior | Later work |
+|---|---|---|
+| resolve, note, recall, select | possessive assignment, source turn, latest exact owner and field, single value | indirect speech, ambiguity, multiple results, temporal questions |
+| social, clarify, scope | greeting, thanks, farewell, clarification and uncertainty variants | explicit capability limits and grounded alternatives |
+| appraise, react | small external tone lexicon with an uncertain state | target of sentiment, contrast, irony and mixed evidence |
+| ask-about, reflect | ask-about has a generic prototype without trained evidence | ask about missing slots, perspective change preserving negation |
+| vary, say, halt, join | vary chooses an unused wording in the same group, then the least recently used. say emits the certified circuit. halt selects its root | join independent clauses with separate references |
+| define, kb-find, deduce, arithmetic | existing lookup, proof engine and arithmetic stay separate | definition with a verified source and a composed answer |
+
+The tools contain handwritten semantics. The planner learns choices.
+Report forced transitions separately. A deterministic contract path after a
+single learned decision is evidence for routing only. The next comparison
+should require a second choice conditional on the result, such as choosing
+a field, changing a constraint or asking which of two records the user meant.
+
+## Discovery and evaluation
+
+Use [DS04](DS04-self-learning.md) with separate gates for value, speaker,
+source record, state transition and rendered syntax. Search only over
+typed calls, prune equivalent states and replay every accepted route on
+a new VM. Check repeated patterns and counterfactual variants. An identical
+answer from another owner, a different row or an irrelevant operation must
+fail. Retain alternatives when they produce identical justified effects.
+Use gold replies only for discovery and testing. Independently measure what
+the model can execute without seeing them. Guide later search with the trained
+policy only after clean evaluation. Avoid writing predicted answers back as truth.
+
+For each experiment fix one primary measure before evaluation. The first one
+is both ownership questions correct per context, using the same stored state.
+Also report all prior turns correct, conditional success when retrieval was
+possible, verified plan coverage, source errors and generated dialogue quality.
+Future gates are over 95% in familiar families and over 80% on unseen wording.
+Below 60% warrants separate oracle-reader, oracle-retrieval, and oracle-plan
+controls before attributing failure to the word encoder.
+
+Hold out values, formulations, combinations, complete sessions and long
+histories. Audit corpus coverage by tool and unhandled circuit shape.
+Publish small immutable manifests and bounded CSV parts in the dataset
+repository. Publish the browser version only after Python and JS agree on
+the chosen calls, state updates, syntax and rendering. A successful schema
+check alone cannot certify conversational quality.

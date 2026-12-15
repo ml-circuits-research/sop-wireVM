@@ -133,7 +133,7 @@ def main():
             opts[arm].load_state_dict(ck['opts'][arm])
         del ck
     step = sum(row['steps'] for row in report)
-    for stage,names in enumerate(plan,1):
+    for stage,names in enumerate(plan[:12],1):
         if stage<=len(report):
             continue
         t = time.monotonic()
@@ -169,10 +169,7 @@ def main():
         (work/'progress.tmp').write_text(json.dumps(dict(settings=settings,stages=report),indent=2)+'\n')
         (work/'progress.tmp').replace(work/'progress.json')
         print(row,flush=True)
-        if stage in (12,24,len(plan)):
-            save(nets,lex,stage,step)
-    for stage in (12,24,len(plan)):
-        if stage==len(plan) and not all((work/f'{arm}-{stage:02d}/assistant.zip').exists() for arm in ARMS):
+        if stage == 12:
             save(nets,lex,stage,step)
 
 

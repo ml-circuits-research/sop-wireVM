@@ -1,8 +1,8 @@
 # Experiments
 
-We tested wire prediction, circuit recovery and free dialogue.<br>
-The [E13 audit](e13_dialogue/README.md) found only 25 different assistant answers in the public model’s final training stage.<br>
-Compare new models on conversation turns and keep prediction diagnostics separate.
+We tested [toolVSS](e42_toolvss/README.md) on session memory, catalog queries and reply selection.<br>
+The model handled 100/100 simulated catalog triples but only 9/100 memory pairs with unfamiliar questions.<br>
+Keep toolVSS local. See the [current results](../experiments.md) before the historical runs below.
 
 For the DGX Spark dialogue runs see [DS34](../docs/specs/DS/DS34-chat.md), [commands](../spark/README.md)
 and [results](e9_text/). These include free generation, ranking, reference replay and VSA recovery.

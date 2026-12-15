@@ -564,3 +564,23 @@ of up to 1,000 lines. Keep raw data external and distribute milestone models in 
 *Follow-up, 2026-12-14.* Evaluate meaning and compliance. Accept changes in punctuation and word
 order if the meaning and the requested format survive. Locate the stage responsible for a failure.
 Compare memorization on training turns with transfer to unseen requests.
+
+## UR-56 Dialogue through tools
+
+> "as prefera s anu el gernam cu LLM-uri ci a fie un fel de invatare din exemple."
+>
+> "saicnepem sa pregatim datele si sa antrenam modele de dialog pe tooluri, nu va conversa liber despr eorcei, dar sa fie un chatbot foarte bun si elegant"
+>
+> "ok, pare rezonabil acest dialog.turn, cu informatiie legate de provenienta, secnenta de ordine, sa nu mai existe confuzii majore. dar e suficient, ajugna la un dialog de chat, dar daca am text mai lung cu diferite afirmatii,cu cunoastere sau dialog despre dialog?"
+
+*2026-12-15.* Prioritize executable, grounded dialogue. Keep the browser demo
+frozen after E29. Close free generation at E36 stage 12. See [FS-30](FS.md#fs-30-dialogue-planning)
+and [DS36](DS/DS36-dialogue.md).
+
+*Interface decision, 2026-12-15.*
+
+> "dece nu facem o staregie separata sa zicem toolVSS"
+> "vrem un inlocuitor practic, nu?"
+
+Expose toolVSS as a peer to wireVSS. Internal planning methods belong in
+technical experiment notes and implementation code only.

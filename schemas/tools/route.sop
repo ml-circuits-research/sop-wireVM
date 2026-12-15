@@ -1,0 +1,19 @@
+@dialog.entry core.type of=dialog.entry closed=true
+@dialog.entry.name core.slot of=dialog.entry key=name kind=string required=true
+@dialog.entry.field core.slot of=dialog.entry key=field kind=string required=true
+@dialog.entry.content core.slot of=dialog.entry key=content kind=string required=true
+@dialog.view core.type of=dialog.view closed=true
+@dialog.view.request core.slot of=dialog.view key=request kind=string required=true
+@dialog.view.item core.slot of=dialog.view key=item kind=ref to=dialog.entry many=true required=true
+@tool.inspect core.type of=tool.inspect extends=tool.call closed=true
+@tool.inspect.source core.slot of=tool.inspect key=source kind=ref to=dialog.turn required=true
+@tool.inspect.arg tool.param twire="tool.inspect" key="source" position=1 accepts=wire
+@tool.reuse core.type of=tool.reuse extends=tool.call closed=true
+@tool.reuse.source core.slot of=tool.reuse key=source kind=ref to=dialog.view required=true
+@tool.reuse.arg tool.param twire="tool.reuse" key="source" position=1 accepts=wire
+@tool.lookup core.type of=tool.lookup extends=tool.call closed=true
+@tool.lookup.source core.slot of=tool.lookup key=source kind=ref to=dialog.view required=true
+@tool.lookup.arg tool.param twire="tool.lookup" key="source" position=1 accepts=wire
+@tool.disambiguate core.type of=tool.disambiguate extends=tool.call closed=true
+@tool.disambiguate.source core.slot of=tool.disambiguate key=source kind=ref to=dialog.view required=true
+@tool.disambiguate.arg tool.param twire="tool.disambiguate" key="source" position=1 accepts=wire

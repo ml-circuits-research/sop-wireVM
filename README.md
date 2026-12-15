@@ -1,8 +1,23 @@
 # sop-wireVM
 
-We trained wireVSS, pointVSA and circuitVSS at 6 and 12 layers.<br>
-After eight [E29 passes](experiments/e29_facts/README.md), the local judge preferred wireVSS in 20/20 comparisons but found a breakdown in every conversation.<br>
-Compare the three [portable models](models/e29/release.json) in the [demo](https://ml-circuits-research.github.io/nlu-demo/) and track the [overnight experiments](experiments.md) and [anonymous review](experiments/e30_review/README.md).
+We tested [toolVSS](docs/specs/DS/DS36-dialogue.md) as a dialogue strategy alongside wireVSS in the same Python client.<br>
+It handled all three simulated catalog cases for 100/100 records, but recalled both owners correctly in only 9/100 sessions with unfamiliar questions.<br>
+Use the [local model](models/toolVSS.zip) for experiments. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
+
+## Local dialogue
+
+From this checkout with the Python dependencies installed and soplang-nlu alongside it, run
+
+```sh
+SOPLANG_NLU_ROOT=../soplang-nlu python -m wirevm.converse --strategy toolVSS
+```
+
+Use `/reset` to clear the session. The Python entry point is
+`open_chat(strategy="toolVSS")` in `wirevm.converse`. For wireVSS use
+`open_chat(path_to_python_bundle, strategy="wireVSS")`. Both accept a turn of
+syntax circuits and return text and circuits. The [E42 report](experiments/e42_toolvss/README.md)
+shows how to inspect actual calls and sources. The [experiment log](experiments.md)
+also covers the [earlier models](models/e29/release.json).
 
 See also the [E18 masked review](experiments/e18_topics/README.md), [E23 knowledge pilot](experiments/e23_knowledge/README.md)
 and [E24 controlled exercises](experiments/e24_hundred/README.md).

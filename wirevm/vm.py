@@ -99,7 +99,7 @@ class VM:
 
     def fork(self):
         """A copy that can go on by itself: the search and the thinking loop try calls on forks."""
-        new = VM(self.kb, self.k, self.capacity, self.ctxt, self.name, self.in_force)
+        new = type(self)(self.kb, self.k, self.capacity, self.ctxt, self.name, self.in_force)
         new.wmem, new.origin, new.proof = dict(self.wmem), dict(self.origin), dict(self.proof)
         new.trace, new._n = list(self.trace), dict(self._n)
         new.halted, new.answer, new.answer_wire = self.halted, self.answer, self.answer_wire

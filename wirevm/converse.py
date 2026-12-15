@@ -13,9 +13,9 @@ from .decode_vsa import Prefix
 from .sop import STR, REF, ATOM
 
 
-def read_turns(messages):
+def read_turns(messages, *, reader=None):
     rows = [textdata.sentences(m) for m in messages]
-    circuits = iter(reading.read([s for row in rows for s in row]))
+    circuits = iter((reader or reading).read([s for row in rows for s in row]))
     return [dict(role='user', texts=row, circuits=[next(circuits) for _ in row]) for row in rows]
 
 
@@ -189,15 +189,37 @@ class Chat:
         return dict(text=' '.join(replies), circuits=circuits, sentences=replies, status=status, wires=wires, drift=drift)
 
 
+def open_chat(folder=None, *, strategy=None):
+    """Shared local conversation entry point. Existing callers may still use Chat directly."""
+    if strategy=='toolVSS':
+        from .toolvss import ToolChat
+        return ToolChat(folder)
+    if strategy not in (None,'wireVSS','pointVSA'):
+        raise ValueError(f'unknown dialogue strategy {strategy}')
+    if folder is None:
+        raise ValueError('supply the Python chat bundle for this strategy')
+    result=Chat(folder)
+    if strategy and isinstance(result.net,PointVSA)!=(strategy=='pointVSA'):
+        raise ValueError('model and requested strategy differ')
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--models', type=Path, required=True)
+    ap.add_argument('--models',type=Path)
+    ap.add_argument('--strategy',choices=['wireVSS','pointVSA','toolVSS'])
     ap.add_argument('--ask', action='append')
     args = ap.parse_args()
-    bot = Chat(args.models)
+    if not args.models and args.strategy!='toolVSS':
+        ap.error('supply --models with a Python bundle or --strategy toolVSS')
+    bot = open_chat(args.models,strategy=args.strategy)
+    reader=bot.reader if args.strategy=='toolVSS' else None
+    def respond(turn):
+        reply=bot.respond(turn)
+        print(reply['text'] or '['+reply['status']+']')
     if args.ask:
-        for turn in read_turns(args.ask):
-            print(bot.respond(turn)['text'])
+        for turn in read_turns(args.ask,reader=reader):
+            respond(turn)
     else:
         while True:
             try:
@@ -207,7 +229,7 @@ def main():
             if prompt == '/reset':
                 bot.reset()
             elif prompt:
-                print(bot.respond(read_turns([prompt])[0])['text'])
+                respond(read_turns([prompt],reader=reader)[0])
 
 
 if __name__ == '__main__':

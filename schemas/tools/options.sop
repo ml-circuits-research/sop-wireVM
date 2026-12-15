@@ -1,0 +1,9 @@
+@dialog.option core.type of=dialog.option closed=true
+@dialog.option.group core.slot of=dialog.option key=group kind=string required=true
+@dialog.option.member core.slot of=dialog.option key=member kind=ref required=true many=true
+@tool.options core.type of=tool.options extends=tool.call closed=true
+@tool.options.source core.slot of=tool.options key=source kind=ref to=dialog.turn required=true
+@tool.options.arg tool.param twire="tool.options" key="source" position=1 accepts=wire
+@tool.pick core.type of=tool.pick extends=tool.call closed=true
+@tool.pick.source core.slot of=tool.pick key=source kind=ref to=dialog.option required=true
+@tool.pick.arg tool.param twire="tool.pick" key="source" position=1 accepts=wire

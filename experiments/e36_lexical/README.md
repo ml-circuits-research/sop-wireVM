@@ -1,6 +1,18 @@
-We are comparing fixed and jointly learned literal codes during the same continuation of wireVSS 12.<br>
-Before continuation E29 favored the correct earlier exchange on 1,970 of the original 2,633 E26 pairs.<br>
-Keep the demo unchanged until the matched runs have blind chat, detail reuse and history results.
+We compared fixed and learned literal codes over 36 SODA modules.<br>
+Learned codes recovered 28 vs 17 details, but the stable blind vote favored the control 41 to 21.<br>
+Close free-generation training and leave the E29 demo frozen.
+
+## Final checkpoint
+
+[Stage 12](paired-12.json) covered 260,328 dialogues and 23,682,369 wires.
+Both models received 19,551 updates. The paired 95% intervals for detail reuse
+and fixed-message history both include zero. The [original order](judgment-12.json)
+favored the control 64 to 33. The [reverse order](judgment-12-reverse.json)
+favored it 60 to 50. [Across both](judgment-12-stable.json), 53 judgments
+changed. The [resource rule](decision-12.json) did not support wider codes.
+The owner ended this comparison at 36 modules. Earlier longer-run planning
+notes below are historical. Both exports and the optimizer state were
+saved before termination. No further stage is scheduled.
 
 ## Fixed current message
 
@@ -31,7 +43,7 @@ of long-term memory or coherent generation follows from these scores alone.
 ## Matched training design
 
 Both arms start with the same quantized E29 wire12-8 predictor. They continue
-training on **all 145 scale-soda modules** using the E28 turn conversion and
+the same 36-module continuation from a **145-module pool** using the E28 turn conversion and
 train split. The E28 manifest counts 1,041,763 conversations with 94,636,213
 input and reply wires in those modules. This is re-exposure to dialogues used
 in pretraining. No manual formulas, factual QA, ratings, external text features
@@ -60,8 +72,7 @@ effects of extra exposure and the different domain mix.
   The initial paired GPU loss agreed at 1.002278. The number of new parameters
   and a single random seed limit attribution. A null result would weaken the
   hypothesis for this intervention and training budget.
-* Stage 01 is an early engineering readout. Stage 12 is intermediate. Stage 49 is the
-  planned endpoint subject to the resource decision below.
+* Stage 01 is an early engineering readout. Stage 12 is the final checkpoint.
   [Free generation](free.py) reuses the original E25 scripts, 88-position input
   policy, SOP decoder, copy mechanism, decodeNL and greedy generation after
   rowwise int8 packing. Compare new-detail reuse on 896 eligible follow-ups,
@@ -174,6 +185,6 @@ wait
 ```
 
 For stage 01, start the scoring watcher alongside training to export the first
-checkpoint before the next group overwrites resume.pt. The stage 12 and 49
+checkpoint before the next group overwrites resume.pt. The stage 12
 predictors are exported by the trainer. Keep prior progress, optimizer,
 inspection data and unmasked grades in external-data/wirevm/e36.
