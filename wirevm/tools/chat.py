@@ -99,12 +99,17 @@ def listen(vm,call,src):
         candidate=followup.offer(vm,sentences)
         if candidate:
             options['event-bound']=candidate
+    if 'event_questions' in vm.kb:
+        from . import event_questions
+        candidate=event_questions.listen(vm,sentences)
+        if candidate:
+            options['event-evidence']=candidate
     options['reflect']=[]
     vm.proof['options']=options
     result=[]
     for i,a in enumerate(sorted(options)):
         fields=[('group',STR,a),('turn',REF,src.id)]
-        if a=='event-bound':
+        if a in ('event-bound','event-evidence'):
             fields.append(('event',REF,options[a]['event']))
         elif a.startswith(('event-','join:')):
             fields.append(('event',REF,anchor['clause']))
@@ -150,6 +155,11 @@ def speak(vm,call,src):
     options=vm.proof['options'][group]
     if group=='reflect':
         text=reflect(vm,src)
+    elif group=='event-evidence':
+        text=options['question']
+        if src.get('event')!=options['event'] or vm.kb['certified'][text]['output']!=text:
+            raise Refused('unverified event source or realization')
+        vm.proof['elicitation']=options
     elif group=='event-bound':
         from . import followup
         text=options['text']
@@ -252,6 +262,9 @@ def run(bot,base,limit,sentences):
     if 'tone_families' in bot.policy:
         from . import appraisal
         ranked=list(appraisal.supported(ranked,bot.policy,heard))
+    if 'event_questions' in bot.kb:
+        from . import event_questions
+        ranked=list(event_questions.rank(ranked,heard))
     if 'event-bound' in options:
         from . import followup
         ranked=followup.prefer(ranked)

@@ -88,6 +88,11 @@ class ToolChat:
             chat.install(self.kb,files['bank.csv'])
             with np.load(io.BytesIO(files['acts.npz']),allow_pickle=False) as policy:
                 self.policy=dict(policy)
+            if 'event_questions.json' in files:
+                questions=json.loads(files['event_questions.json'])
+                self.kb['event_questions']=questions
+                for text,form in questions['forms'].items():
+                    self.surfaces.setdefault(text,dict(output=text,sop=form['sop']))
             if 'followups.json' in files:
                 self.kb['followups']=json.loads(files['followups.json'])
             if 'affect_words' in self.policy:
@@ -151,7 +156,7 @@ class ToolChat:
         else:
             self.model.solve(vm,max_steps=min(8,limit))
         self.calls=list(vm.trace)
-        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup','appraisal','intent','intent_support','followup') if k in vm.proof}
+        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup','appraisal','intent','intent_support','followup','filled','elicitation') if k in vm.proof}
         if self.explain:
             if self.policy is None:
                 self.explanation['decisions']=self._audit(before)
