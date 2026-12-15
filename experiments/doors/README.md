@@ -69,3 +69,7 @@ python "$OUT/path_audit.py"
 ```
 
 A second fit in a fresh directory reproduced the checkpoint and training report byte for byte. With the prepared rVSS test cache, `python -m unittest discover -s tests -p 'test_*.py'` passed all 207 tests at the base revision and all 210 with the transferred files. `npm test` passed all 98 JavaScript tests on both revisions.
+
+## Independent check on the original matcher
+
+The [separate comparison](../e72_support/README.md#separating-source-selection-from-the-labels-used-to-train-it) retrained the earlier selector with the revised support labels. The exact number of successful pairs rose from 928 to 1,056. A different panel declined from 544 to 528. [Revised pair data](https://github.com/ml-circuits-research/sop-llm-dataset/tree/53761606/dataset/toolVSS) and manifest hashes are preserved separately from the rejected implementation.

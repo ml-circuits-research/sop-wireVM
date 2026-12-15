@@ -65,3 +65,26 @@ A source selector may choose an earlier statement but cannot change its wording.
 ~~~bash
 PYTHONPATH=.:experiments/e54_expect python experiments/e72_support/claim_ceiling.py
 ~~~
+
+## Separating source selection from the labels used to train it
+
+The [learned link study](../doors/README.md) changed the selector and the labels together. We independently isolated the second change while keeping the original timeline handling, question classifier, features and assertion validator. Give a support label to the original positive only with an identical role term or a WordNet noun sense shared by both terms. Mark other positives unsupported with the available evidence. Fit the original scoring function again and calibrate its cutoff on the correspondingly relabeled calibration fold. We first refitted the unchanged labels and checked the original coefficients and cutoff. All dialogue tests then ran from a rebuilt archive. The [revised training pairs](https://github.com/ml-circuits-research/sop-llm-dataset/tree/53761606/dataset/toolVSS/door-pairs-train-v1) and [calibration pairs](https://github.com/ml-circuits-research/sop-llm-dataset/tree/53761606/dataset/toolVSS/door-pairs-calibration-v1) retain their original labels.
+
+| Actual result | Original | Revised training labels |
+|---|---:|---:|
+| Full pair succeeds including removal | 928/1,280 | 1,056/1,280 |
+| Wrong value after removal | 208/1,280 | 64/1,280 |
+| Withheld on retraction, uncertainty, report or action | 160/160 | 160/160 |
+| Correct after explicit correction or replacement | 80/80 | 80/80 |
+| Withheld on an age question | 0/40 | 0/40 |
+| Earlier two-question sessions | 544/768 | 528/768 |
+| Earlier removals with a false citation | 0/384 | 0/384 |
+
+Relative to the original, the change is +10.00 percentage points [3.75, 17.50] on complete pairs and −11.25 [−21.25, −3.75] on wrong values after deletion. The 95% intervals resample the 20 simulated role groups. The earlier panel lost 16 sessions, all using alternate terms. Exactly 1,116/17,400 training rows and 288/4,320 calibration rows changed. A missing sense does not establish that terms are unrelated. The 24 attribution checks passed. The intent panel recorded 186/225 correct and 39/5,251 false activations. Replaying 20 ordinary SODA histories changed none of the 200 responses against the parent. Keep the compact alternative for further evaluation. The role-label gain is specific to the controlled setting.
+
+[Measured results, replacement coefficients and archive digest](evidence-labels.json) · [Reproduction](evidence_labels.py). Use the environment above. The second command reconstructs the separate archive from the coefficients without fitting. The original archive is preserved.
+
+~~~bash
+python "$D/evidence_labels.py"
+python "$D/evidence_labels.py" --build
+~~~
