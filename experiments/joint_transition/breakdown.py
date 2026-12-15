@@ -47,25 +47,35 @@ def analyse(split,report):
                     reached = False
         assert sum(sum(g.values()) for g in errors.values())+ref['complete']['totals'][ARMS.index(arm)]==ref['complete']['n']
         outcome[arm] = dict(first_obstacle=errors,decisions=matrix)
-    for left in ('serial','scores'):
+    for left,right in (('serial','scores'),('serial','joint'),('scores','joint')):
+        first_wrong = Counter()
         changes = defaultdict(Counter)
         effects = defaultdict(Counter)
         for _,group in groupby(rows,lambda r:r['dialogue']):
             turns = list(group)
             def end(arm):
                 return next((j for j,r in enumerate(turns) if not matches(r[arm+'_index'],r['target'])),len(turns))
-            first,second = end(left),end('joint')
+            first,second = end(left),end(right)
+            def wrong(arm,index):
+                return index<len(turns) and turns[index][arm+'_index']>=2
+            if wrong(right,second) and not wrong(left,first):
+                first_wrong['earlier' if second<first else 'later' if second>first else 'same'] += 1
+            if wrong(left,first) and not wrong(right,second):
+                first_wrong['removed'] += 1
             if first==second:
                 continue
             r = turns[min(first,second)]
-            change = delta(r[left+'_index'],r['joint_index'])
+            change = delta(r[left+'_index'],r[right+'_index'])
             effect = ('gained' if second==len(turns) else 'lost' if first==len(turns)
                       else 'further' if second>first else 'earlier')
             changes[effect][change] += 1
             effects[effect][place(r)] += 1
         assert (sum(changes['gained'].values())-sum(changes['lost'].values())
-                ==ref['complete']['totals'][2]-ref['complete']['totals'][ARMS.index(left)])
-        outcome['joint-'+left] = dict(first_change=changes,scope=effects)
+                ==ref['complete']['totals'][ARMS.index(right)]-ref['complete']['totals'][ARMS.index(left)])
+        net = sum(first_wrong.values())-2*first_wrong['removed']
+        counts = ref['first_wrong']['totals']
+        assert net==counts[ARMS.index(right)]-counts[ARMS.index(left)]
+        outcome[right+'-'+left] = dict(first_change=changes,scope=effects,new_wrong=first_wrong)
     return outcome
 
 
