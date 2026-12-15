@@ -1,0 +1,7 @@
+# Which intervention could matter on a complete path?
+
+Follow-up diagnostic after measuring history scope. Keep it separate from policy scores. At every recorded operation, supply only the correct method to the same binder and use the actual prefix. For a local method include the same previous confirmation and default rules. Measure whether all recorded arguments are among the options for their own roles, and whether the current binder selects the exact dictionary. The grid is held fixed, including the extra signals which are currently offered only for unassigned roles. This estimates the ceiling for a perfect selector on that grid.
+
+Reconstruct paths retaining all extra calls made on turns without an operation. Compare perfecting just the method at call time, just the value choice on available options, or the full arguments of every correctly nominated call. Also report the combination of perfect method and perfect choice among available values. Give results for all operations, and for service changes alone. Distinguish the first missed service changes from the conditional population after an earlier mistake.
+
+Count whether every missing value in an affected call appears somewhere in earlier operation arguments or rows, the observed text, the public enumeration or a declared default. The overlapping probes have access to the answers. They cannot tell us which value to use and do not authorize adding one. No new rule will be evaluated here.

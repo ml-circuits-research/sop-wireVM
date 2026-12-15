@@ -11,7 +11,18 @@ class PathPolicy:
         self.dialogue = dialogue
 
     @torch.inference_mode()
-    def global_projection(self,prefix):
+    def global_projection(self,prefix,*,recent_destination=False,recent_binding=False):
+        """Scope the two projections independently, preserving the service exclusion."""
+        last = next((i for i in reversed(range(len(prefix))) if prefix[i][2]),None)
+        active = prefix[last][2][0][0] if last is not None else None
+        recent = prefix[last+1:] if last is not None else prefix
+        c = self.nominate(recent if recent_destination else prefix)
+        if c is None or c.service==active:
+            return None
+        return self.dialogue.interpreter.bind(recent if recent_binding else prefix,c)
+
+    @torch.inference_mode()
+    def nominate(self,prefix):
         """Build coordinates on demand from this history, including earlier proposals."""
         seen = 0
         points = [np.zeros(self.catalog.desc.shape[1],np.float32)]
@@ -31,10 +42,7 @@ class PathPolicy:
         action,now = self.destination.choose(rank[:,-1],ready[:,-1])
         if not bool(now):
             return None
-        c = self.catalog.methods[int(action)]
-        if seen and self.catalog.methods[seen-1].service==c.service:
-            return None
-        return self.dialogue.interpreter.bind(prefix,c)
+        return self.catalog.methods[int(action)]
 
     def global_choice(self,prefix):
         p = self.global_projection(prefix)
