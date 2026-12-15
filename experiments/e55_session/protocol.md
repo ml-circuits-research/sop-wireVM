@@ -1,0 +1,5 @@
+# E55 · Can toolVSS recover a value after a social reply?
+
+This experiment is independent of the closed E54 event gate. Use only supplied speaker-tagged turns. No expectations, new deduction rules, external calls or generated dialogue labels. Use the original E38 paired sessions and unchanged E42 controls as a development diagnostic. Every assistant reply is committed only after halt. Resolve requests against original user circuits including earlier sentences of the current message, without trusting assistant-written text as a user source. Keep the policy decision distinct from the tool's ability to find and certify a value.
+
+Report two-owner exact match **with provenance** under wording, unseen values, new combinations and 12 intervening claims. Check questions, negation, attributed speech, uncertainty, ambiguous objects and session reset as negatives. Verify that replacing the previous assistant reply does not change the returned value. Count unavailable output surfaces as failures. A forced successful call measures availability only. Inspect examples before promoting any policy. Retain previous checkpoints.

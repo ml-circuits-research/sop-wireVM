@@ -139,7 +139,7 @@ class ToolChat:
         else:
             self.model.solve(vm,max_steps=min(8,limit))
         self.calls=list(vm.trace)
-        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused') if k in vm.proof}
+        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused','lookup') if k in vm.proof}
         if self.explain:
             if self.policy is None:
                 self.explanation['decisions']=self._audit(before)

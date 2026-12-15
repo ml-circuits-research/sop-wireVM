@@ -6,7 +6,7 @@ import numpy as np
 from .. import VM,Refused,parse,schema,serialize
 from ..sop import STR,REF,Wire
 from ..twires import register
-from . import conversation as old, dialogue, focus, moves
+from . import conversation as old, dialogue, focus, moves, session
 
 CONTRACT=dialogue.ROOT/'schemas/tools/chat.sop'
 TOOLS=schema.add_file(CONTRACT)
@@ -157,8 +157,32 @@ def join(vm,call,src):
     return [dialogue.emit(vm,call,'ready',group=src.get('group'),text=text)]
 
 
+def consult(vm,call,src):
+    row=session.lookup(vm,src)
+    if not row:
+        raise Refused('no supported property query')
+    vm.proof['lookup']=row
+    if row['status']!='found':
+        return [dialogue.emit(vm,call,'missing',reason=row['status'])]
+    return [dialogue.emit(vm,call,'reference',**{k:row[k] for k in ('owner','field','value','turn','clause')})]
+
+
+def remind(vm,call,src):
+    text=dialogue.assertion(src.get('value'))
+    vm.proof['source']=(src.get('turn'),src.get('clause'),src.get('owner'),src.get('field'))
+    return [dialogue.emit(vm,call,'ready',group='value',text=text)]
+
+
+def recall(vm):
+    ref,=take(vm,'consult',next(iter(vm.wmem)))
+    if vm.wmem[ref].type!='dialog.reference':
+        raise Refused('no unambiguous evidence')
+    ready,=take(vm,'remind',ref)
+    finish(vm,ready)
+
+
 def execute(vm,call):
-    fn={'tool.listen':listen,'tool.join':join}.get(call.type,speak)
+    fn={'tool.listen':listen,'tool.join':join,'tool.consult':consult,'tool.remind':remind}.get(call.type,speak)
     return fn(vm,call,vm.wmem[call.get('source')])
 
 
@@ -202,6 +226,10 @@ def run(bot,base,limit,sentences):
                 bot.model.solve(vm,max_steps=limit-1)
                 if not vm.halted:
                     raise Refused('unfinished subroutine')
+                vm.proof.update(rules=heard.proof['rules'],affect=heard.proof['affect'])
+            elif act=='@consult':
+                vm=base.fork()
+                recall(vm)
                 vm.proof.update(rules=heard.proof['rules'],affect=heard.proof['affect'])
             elif act in options:
                 perform(vm,act,options[act])

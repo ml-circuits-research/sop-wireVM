@@ -798,3 +798,7 @@ E53 fixed-form coverage is 721,480/16,402,019 SODA sentences, including 1,842 ev
 ## [E54](E53.status.md) · event keys stopped at the second gate
 
 The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable triples for 1,158,374 archived conversations. [Event keys](experiments/e54_expect/stage2.json) passed 1,000/1,000 E45 pairs, but covered 2,344,688/3,064,273 sentences (76.52%, 80% required). The 84.19% declarative subset is diagnostic only. The first failed gate stops work before counting expectations or training a new policy. [Commands, review notes and decisions](E53.status.md) · [20 frequent misses](experiments/e54_expect/no-key.csv).
+
+## [E55](experiments/e55_session) · consulting source turns independently of a previous social choice
+
+Forced consultation recovered both owners with evidence in 500/500 E38 diagnostic sessions. All 24 source and conflict controls passed. This tests a new session operation, separate from the stopped E54 experiment. Learned selection remains to be measured.

@@ -33,3 +33,15 @@
 @tool.join core.type of=tool.join extends=tool.call closed=true
 @tool.join.source core.slot of=tool.join key=source kind=ref to=dialog.parts required=true
 @tool.join.arg tool.param twire="tool.join" key="source" position=1 accepts=wire
+@tool.consult core.type of=tool.consult extends=tool.call closed=true
+@tool.consult.source core.slot of=tool.consult key=source kind=ref to=dialog.turn required=true
+@tool.consult.arg tool.param twire="tool.consult" key="source" position=1 accepts=wire
+@dialog.reference core.type of=dialog.reference closed=true
+@dialog.reference.owner core.slot of=dialog.reference key=owner kind=string required=true
+@dialog.reference.field core.slot of=dialog.reference key=field kind=string required=true
+@dialog.reference.value core.slot of=dialog.reference key=value kind=string required=true
+@dialog.reference.turn core.slot of=dialog.reference key=turn kind=string required=true
+@dialog.reference.clause core.slot of=dialog.reference key=clause kind=string required=true
+@tool.remind core.type of=tool.remind extends=tool.call closed=true
+@tool.remind.source core.slot of=tool.remind key=source kind=ref to=dialog.reference required=true
+@tool.remind.arg tool.param twire="tool.remind" key="source" position=1 accepts=wire
