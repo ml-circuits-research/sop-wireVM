@@ -75,12 +75,19 @@ class Interpreter:
         return move, opts[move-2] if move>=2 else None
 
     def project(self,prefix,c):
+        return self.project_context(self.context(prefix),c)
+
+    def context(self,prefix):
+        """Construct observed evidence once for competing contracts."""
         history = []
         memory = text_witnesses.Memory()
         for j,(text,sop,call) in enumerate(prefix,1-len(prefix)%2):
             memory.add(j,text,sop,j%2)
             history.append(t.event(j,text,sop,self.lexicon,'SYSTEM' if j%2 else 'USER',call,self.codec))
-        state = m.Position(history,t.vocabulary())
+        return m.Position(history,t.vocabulary()),memory
+
+    def project_context(self,context,c):
+        state,memory = context
         bindings = list(state.bindings(c))
         scores = self.binder([row for _,row in bindings])
         initial = obligations.inspect(state,c,[0.,0.,1.],scores)

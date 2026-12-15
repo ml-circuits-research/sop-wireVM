@@ -23,6 +23,11 @@ class PathPolicy:
 
     @torch.inference_mode()
     def catalog_scores(self,prefix):
+        rank,when = self.catalog_ratings(prefix)
+        return rank,(rank.softmax(-1)*when.sigmoid()).sum(-1)
+
+    @torch.inference_mode()
+    def catalog_ratings(self,prefix):
         """Build coordinates on demand from this history, including earlier proposals."""
         seen = 0
         points = [np.zeros(self.catalog.desc.shape[1],np.float32)]
@@ -36,10 +41,10 @@ class PathPolicy:
                 seen = self.catalog.indices[call[0]]+1
             if i%2==0:
                 series.append((i,i+1,seen))
-        rank,ready = self.destination(torch.tensor([series]),torch.from_numpy(np.stack(points)),
+        rank,when = self.destination.ratings(torch.tensor([series]),torch.from_numpy(np.stack(points)),
                          torch.from_numpy(np.asarray(matches,dtype=np.float16)),
                          torch.from_numpy(self.catalog.desc),torch.from_numpy(self.catalog.frames))
-        return rank[:,-1],ready[:,-1]
+        return rank[:,-1],when[:,-1]
 
     @torch.inference_mode()
     def nominate(self,prefix):
