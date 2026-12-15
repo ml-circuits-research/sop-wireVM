@@ -4,6 +4,8 @@ We checked whether the catalog test requires a bot to change its actions after s
 Always looking up the answer succeeded in all 300 solvable single-item presentations, including those where the value was already visible.<br>
 Retire this panel as evidence for learned planning. Keep it for checking whether the tools return correct, supported values.
 
+[Exact geometry, adaptive routes and predictive coordinates](geometry.md) show how to solve the finite known-map problem. Learning the map from incomplete observations remains open.
+
 ## What we learned
 
 If there is one restaurant and the user wants its address, looking it up works even when the address is on screen. The program can always inspect the selection, look up its address, say the answer and stop. Choosing the next operation uses no information from the returned values. The tools themselves still read and pass values. The [audit](catalog.py) actually executed those four operations through the VM. It loaded no learned policy. There were 100 base items with three presentations apiece. The 300 are not independent conversations.

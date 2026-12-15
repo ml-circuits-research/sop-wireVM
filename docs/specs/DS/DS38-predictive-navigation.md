@@ -39,6 +39,10 @@ A question has value when its possible answers change the best achievable contin
 
 Search over **transitions**, keeping actual argument bindings. Explore pure tools on isolated forks. Plan hypothetical consequences of external changes without performing them. Commit only the selected authorized action. Recompute using the observed result. Reuse a prior conclusion only if its dependencies are still true. A terminal answer is a checked circuit with evidence. An unsuccessful bounded search does not prove impossibility.
 
+### Exact finite model
+
+[Predictive coordinates and verification](../../../experiments/navigation/geometry.md) give an exact special case of this proposal. For known finite transitions with unit costs and uncertain location, require arrival for every possible outcome. Track outstanding regions separately on each trajectory. [Navigation](../../../wirevm/tools/navigation.py) constructs reachable information states and solves their minimum guaranteed cost. [Coordinates](../../../wirevm/tools/predictive_coordinates.py) selects a basis of binary future tests under XOR and derives linear updates from actions and observations. Recomputing optimal actions requires only the resulting vectors, updates and stop predicate. This construction depends on the supplied map and goals. It does not estimate probabilities or learn the projection from language.
+
 ## What should VSA do?
 
 VSA can represent role, edge and participant together. Bind the label and value vectors, bundle the incident terms, retrieve a few candidate links. [Kleyko et al.](https://arxiv.org/abs/2111.06077) describe these operations and capacity limits. Preserve exact addresses, distinct alternatives, order and evidence alongside that sketch. A high cosine score cannot prove eligibility or predict cost without additional evidence. Distinguish three jobs experimentally.

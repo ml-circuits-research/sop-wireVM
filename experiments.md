@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Geometry of the finite navigation problem](experiments/navigation/geometry.md) derives binary predictive coordinates and recovers the full set of optimal moves from them. This is a verified known-map construction, with no language training.
+
 [Does the test require a change of plan?](experiments/navigation/README.md) A fixed sequence succeeds on all 300 solvable single-item catalog presentations without a learned policy. Exclude these results from claims about navigation. The new offline checker can reject a panel before training.
 
 [E83 · Multiple goals in one turn](experiments/e83_composition/README.md) composed verified memory operations under the same E81 projection. Both answers and references were right under all orderings in 332/400 controlled scenarios. A single-result policy could not meet that criterion. Reasoning stayed at 455/912. The local CLI includes a correction failure.
