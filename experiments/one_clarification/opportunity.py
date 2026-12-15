@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 
+from wirevm.tools.value_frames import kind
 from freeze_contract import sha,raw,load,previous,contracts,source,DATA as STORE,HERE as PREV
 
 HERE = Path(__file__).resolve().parent
@@ -30,16 +31,21 @@ def nominations(split):
 def opportunity(split):
     schema,series = source(split)
     calls = {c.name:c for c in contracts(schema)}
-    failures,holes = Counter(),Counter()
+    slots = {(s['service_name'],f['name']):f for s in schema for f in s['slots']}
+    failures,holes,first = Counter(),Counter(),Counter()
     for (name,preds),(uid,turns) in zip(nominations(split),series,strict=True):
         assert name==uid and len(preds)*2==len(turns)
         diffs = []
+        position = None
+        possible = None
         for i,pred in enumerate(preds):
             ref = turns[2*i+1][1]
             c = calls[pred[0]] if pred else None
             missing = set(c.required)-pred[1].keys() if c else set()
             if len(missing)==1:
                 holes['conditional'] += 1
+                if position is None:
+                    position = i
                 if not diffs:
                     holes['before_divergence'] += 1
             expected = ref[:2] if ref else None
@@ -54,6 +60,9 @@ def opportunity(split):
                 category = ('erase' if k not in gold else 'replace' if k in actual
                             else 'required' if k in c.required else 'optional')
                 diffs.append(category)
+                if i==position and category=='required':
+                    spec = slots[c.service,k]
+                    possible = 'enum' if spec['is_categorical'] else kind(gold[k])
         if not diffs:
             failures['exact'] += 1
         else:
@@ -63,8 +72,10 @@ def opportunity(split):
                 failures['several_fields'] += 1
             else:
                 failures[diffs[0]] += 1
+                if possible:
+                    first[possible] += 1
     assert failures['exact']==load(PREV/'results.json')[split]['complete']['totals'][2]
-    return dict(dialogues=len(series),paths=failures,one_required_hole=holes)
+    return dict(dialogues=len(series),paths=failures,one_required_hole=holes,first_opportunity=first)
 
 
 if __name__=='__main__':
