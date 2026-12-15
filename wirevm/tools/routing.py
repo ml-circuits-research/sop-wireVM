@@ -80,6 +80,14 @@ def rank(policy,vm):
         if cue:
             vm.proof['appraisal']=cue
             pick=dict(policy['affect_actions']).get(cue['sign'])
+            if pick and 'tone_prefer' in policy:
+                compatible={k for k,sign in policy['tone_families'] if sign==cue['sign']}
+                choices=[i for i,name in enumerate(policy['names']) if name in compatible]
+                if choices:
+                    winner=max(choices,key=lambda i:logits[i])
+                    cue['default']=pick
+                    pick=str(policy['names'][winner])
+                    cue['preferred']=pick
             if pick:
                 logits[policy['names']==pick]=logits.max()+1
     if 'intent' in vm.proof:

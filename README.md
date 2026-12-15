@@ -1,20 +1,21 @@
 # sop-wireVM
 
-We trained [toolVSS](experiments/e48_reasoning/README.md) on 14,757 verified examples for dialogue, reasoning, memory and catalog use.<br>
-[Evidence controls](experiments/e49_controls/README.md) passed 99/100 catalog triples. The original mixed reasoning panel scored 455/912.<br>
-Use the [local checkpoint](models/toolVSS-e48.zip) for bounded English dialogue. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
+We tested [toolVSS E66](experiments/e66_reactions/README.md) on the choice of reaction within a detected tone.<br>
+It matched 555 of 4,081 reference reactions, up from 235. Follow-up questions can still miss the point.<br>
+Review the [20 blinded conversations](experiments/e66_reactions/review-20.md) locally. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue
 
-From this checkout with the Python dependencies installed and soplang-nlu alongside it, run
+Build the local review candidate from the committed models and tables. Run from this checkout with the Python dependencies installed and soplang-nlu alongside it.
 
 ```sh
-SOPLANG_NLU_ROOT=../soplang-nlu python -m wirevm.converse --strategy toolVSS --models models/toolVSS-e48.zip --explain
+python -m experiments.e66_reactions.assemble_reactions
+SOPLANG_NLU_ROOT=../soplang-nlu python -m wirevm.converse --strategy toolVSS --models ../external-data/wirevm/e66/toolVSS-e66-e63.zip --explain
 ```
 
 Use `/reset` to clear the session. Omit `--explain` to hide the evidence.
-The Python entry point for this model is
-`open_chat("models/toolVSS-e48.zip", strategy="toolVSS")`. Without an
+The Python entry point for this candidate is
+`open_chat("../external-data/wirevm/e66/toolVSS-e66-e63.zip", strategy="toolVSS")`. Without an
 explicit checkpoint the default remains E42 in `wirevm.converse`. For wireVSS use
 `open_chat(path_to_python_bundle, strategy="wireVSS")`. Both accept a turn of
 syntax circuits and return text and circuits. The [E42 report](experiments/e42_toolvss/README.md)

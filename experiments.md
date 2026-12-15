@@ -2,12 +2,10 @@
 
 ## Current direction · toolVSS
 
-**[E50 · Current plan and review snapshot](experiments/e50_dialogue/README.md)**
-tracks the general dialogue work. [E48 on 80 turns](experiments/e50_dialogue/e48.csv)
-asked 64 questions and returned 13 empty replies. The next training run
-will compare conversational quality while preserving reasoning controls.
-See [E48](experiments/e48_reasoning/README.md) and
-[E49](experiments/e49_controls/README.md) for the latest completed work.
+[Review status](E53.status.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
+
+E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. E54 stopped at its second gate. The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
+
 
 
 Free generation stopped after [E36](experiments/e36_lexical/README.md) at
@@ -842,3 +840,7 @@ The question tool used 813 source observations and retained 19 forms. It could p
 ## [E65](experiments/e65_choice) · fitting action scores jointly
 
 On 10,434 SODA prompts with an identifiable reference family, E65 matched 3,131 against E63's 2,680. Repeated use of the same action in adjacent turns fell from 517 to 178, while exact repeats within a session rose from 12 to 14. The comparison fails the predeclared repetition limit. A [trace](experiments/e65_choice/trace.csv) shows that the tone priority suppresses highly ranked alternatives.
+
+## [E66](experiments/e66_reactions) · learned choice within the observed tone
+
+The E63 action scores selected the reference reaction in 555/4,081 cases after replacing the priority of a single default with the best compatible score, up from 235. Repeats remained at 12 on the 500-conversation replay. Use E66 on E63 as the local review candidate. [Read 20 further rVSS conversations in blind order](experiments/e66_reactions/review-20.md).
