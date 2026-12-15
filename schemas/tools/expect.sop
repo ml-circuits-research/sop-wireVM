@@ -1,0 +1,21 @@
+@dialog.expectation core.type of=dialog.expectation closed=true
+@dialog.expectation.turn core.slot of=dialog.expectation key=turn kind=ref to=dialog.turn required=true
+@dialog.expectation.clause core.slot of=dialog.expectation key=clause kind=ref to=syntax.clause
+@dialog.expectation.relation core.slot of=dialog.expectation key=relation kind=string required=true
+@dialog.expectation.tier core.slot of=dialog.expectation key=tier kind=string required=true
+@dialog.expectation.support core.slot of=dialog.expectation key=support kind=string required=true
+@dialog.expectation.row core.slot of=dialog.expectation key=row kind=string required=true
+@dialog.expectation.tail core.slot of=dialog.expectation key=tail kind=string
+@dialog.follow core.type of=dialog.follow closed=true
+@dialog.follow.source core.slot of=dialog.follow key=source kind=ref to=dialog.expectation required=true
+@dialog.follow.first core.slot of=dialog.follow key=first kind=string required=true
+@dialog.follow.group core.slot of=dialog.follow key=group kind=string required=true
+@tool.expect core.type of=tool.expect extends=tool.call closed=true
+@tool.expect.source core.slot of=tool.expect key=source kind=ref to=dialog.turn required=true
+@tool.expect.arg tool.param twire="tool.expect" key="source" position=1 accepts=wire
+@tool.react-expected core.type of=tool.react-expected extends=tool.call closed=true
+@tool.react-expected.source core.slot of=tool.react-expected key=source kind=ref to=dialog.expectation required=true
+@tool.react-expected.arg tool.param twire="tool.react-expected" key="source" position=1 accepts=wire
+@tool.ask-about-expected core.type of=tool.ask-about-expected extends=tool.call closed=true
+@tool.ask-about-expected.source core.slot of=tool.ask-about-expected key=source kind=ref to=dialog.follow required=true
+@tool.ask-about-expected.arg tool.param twire="tool.ask-about-expected" key="source" position=1 accepts=wire

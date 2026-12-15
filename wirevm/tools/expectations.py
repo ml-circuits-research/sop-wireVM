@@ -96,3 +96,53 @@ def predict(table, levels):
         if k in table:
             return k[0], *table[k]
     return 'none', '', ()
+
+
+def last_event(sentences):
+    """The event is selected before looking up support, with no fallback to an older topic."""
+    for pos in reversed(range(len(sentences))):
+        levels, route, clause = project(sentences[pos])
+        if levels:
+            return levels, pos, clause
+    return {}, None, None
+
+
+class Expectations:
+    """Row IDs are zero-based references into the two versioned construction manifests."""
+    def __init__(self, triples, replies):
+        by_key = defaultdict(list)
+        for n, row in enumerate(triples):
+            support = int(row['support'])
+            if support < 2 or not row['tail']:
+                raise ValueError('unsourced consequence')
+            by_key[row['tier'], row['event']].append(
+                (row['relation'], row['tail'], support, f'expect-expectations-v1/{n}'))
+        self.outcomes = {}
+        self.relations = {}
+        for key, values in by_key.items():
+            votes = Counter()
+            for relation, _, count, _ in values:
+                votes[relation] += count
+            # Marginal relation votes reproduce the stage 3 order. Rank tails
+            # within relations so a returned pair always has joint support.
+            self.outcomes[key] = sorted(values, key=lambda v: (-votes[v[0]], v[0], -v[2], v[1]))
+        for row in replies:
+            key = row['tier'], row['event']
+            count = int(row['support'])
+            if count < 2:
+                raise ValueError('unsourced relation')
+            self.relations.setdefault(key, []).append(
+                (row['relation'], '', count, 'expect-replies-v1/'+row['row']))
+        for values in self.relations.values():
+            values.sort(key=lambda v: (-v[2], v[0]))
+
+    def lookup(self, levels):
+        keys = indices(levels)
+        def first(table):
+            return next(((k[0], table[k]) for k in keys if k in table), ('none', ()))
+        return first(self.relations), first(self.outcomes)
+
+    def forecast(self, levels):
+        reply, outcomes = self.lookup(levels)
+        tier, ranked = reply if reply[1] else outcomes
+        return tier, ranked[0][0] if ranked else '', outcomes[0], bool(reply[1])

@@ -46,3 +46,63 @@ class ExpectationKeys(TestCase):
         self.assertEqual(reply_evidence(['Okay.'],[graph],{'okay': {'a'}}),('a','assigned'))
         self.assertEqual(reply_evidence(['Okay.'],[graph],{'okay': {'a','b'}}),(None,'ambiguous'))
         self.assertEqual(reply_evidence(['Okay.'],[graph],{}),(None,'no_match'))
+
+
+class ExpectationRoute(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import csv
+        from wirevm.toolvss import ToolChat
+        from wirevm.tools import expect
+        cls.tool = expect
+        cls.bot = ToolChat('models/toolVSS-e60.zip')
+        with open('experiments/e54_expect/forms.csv') as f:
+            cls.forms = list(csv.DictReader(f))
+
+    def setUp(self):
+        self.bot.reset()
+
+    @skipUnless(SOURCE.exists(), 'event keys need WordNet')
+    def test_reply_relation_and_consequence_are_separate(self):
+        from wirevm.tools.expectations import Expectations
+        graphs = self.bot.reader.read(['I see.'])
+        levels = project(parse(graphs[0]))[0]
+        tier, event = indices(levels)[0]
+        pair = dict(tier=tier, event=event, relation='xReact', support=3, tail='happy')
+        votes = dict(tier=tier, event=event, relation='xAttr', support=5, row='40')
+        table = Expectations([pair], [votes])
+        self.assertEqual(table.forecast(levels), (tier,'xAttr',tier,True))
+        self.tool.install(self.bot, table, self.forms)
+        vm = self.tool.branch(self.bot, graphs)
+        a,b = [vm.wmem[k] for k in vm.proof['expectations']]
+        self.assertEqual((a.get('relation'), a.get('row'), a.get('tail')), ('xAttr','expect-replies-v1/40',None))
+        self.assertEqual((b.get('relation'), b.get('support'), b.get('tail')), ('xReact','3','happy'))
+        self.assertTrue(vm.halted)
+        self.tool.commit(self.bot, vm)
+        self.assertFalse(any(w.type in ('dialog.record','dialog.expectation') for w in self.bot.history.values()))
+
+    @skipUnless(SOURCE.exists(), 'event keys need WordNet')
+    def test_reaction_requires_current_evidence_and_respects_session_limits(self):
+        from wirevm.tools.expectations import Expectations
+        graphs = self.bot.reader.read(['I see.'])
+        levels = project(parse(graphs[0]))[0]
+        tier, event = indices(levels)[-1]
+        table = Expectations([dict(tier=tier,event=event,relation='xReact',tail='happy',support=3)], [])
+        self.tool.install(self.bot, table, self.forms)
+        vm = self.tool.branch(self.bot, graphs)
+        self.assertIn('tool.ask-about-expected', [w.type for w in vm.trace])
+        self.bot.kb['rules'] = ['questions']
+        vm = self.tool.branch(self.bot, graphs)
+        self.assertNotIn('?', self.tool.spoken(vm)[0])
+        self.assertEqual(table.forecast({}), ('none','','none',False))
+        self.assertEqual(table.forecast(levels), (tier,'xReact',tier,False))
+
+    def test_fragment_and_missing_do_not_create_an_event(self):
+        from wirevm.tools.expectations import Expectations
+        self.tool.install(self.bot, Expectations([], []), self.forms)
+        vm = self.tool.branch(self.bot, self.bot.reader.read(['Hi!']))
+        self.assertIn('tool.social', [w.type for w in vm.trace])
+        self.assertEqual(vm.proof['expectations'], [])
+        vm = self.tool.branch(self.bot, [])
+        self.assertIn('tool.clarify', [w.type for w in vm.trace])
+        self.assertTrue(self.tool.spoken(vm)[0])
