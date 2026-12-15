@@ -34,24 +34,19 @@ def courtesy(wires,role):
 def eligible(wires,act):
     if act in ('greet','bye'):
         return courtesy(wires,'greeting' if act=='greet' else 'farewell')
-    return focus.eligible(wires,act)
+    if act.startswith('self-'):
+        return bool(focus.tokens(wires) & focus.WORDS['listener']) and any(
+            w.get('form')=='interrogative' for w in wires)
+    return True
 
 
 def event(sentence):
-    root=focus.event(sentence)
+    root=focus.anchor(sentence,tense,C['time_marker'])
     if not root:
         return None
-    c=next(w for w in sentence if w.id==root['clause'])
-    tm=tense(c)
-    gaps=set(root['gaps'])
-    gaps.discard('next')
-    if tm=='past' and 'how' in gaps:
-        gaps.add('next')
-    if tm=='unknown':
-        gaps.difference_update(('where','when','how','next'))
-    if any(v.casefold() in C['time_marker'] for w in sentence for v in w.all('marker')):
-        gaps.discard('when')
-    return dict(root,tense=tm,gaps=sorted(gaps))
+    if root['tense']=='unknown':
+        root['gaps']=[gap for gap in root['gaps'] if gap=='why']
+    return root
 
 
 def affect(wires):

@@ -47,7 +47,7 @@ def grade(tag,answer,bot):
     return 'value',answer==tag+'.' and bool(bot.evidence or supported)
 
 
-def evaluate(model,tag):
+def evaluate(model,tag,output=ROOT):
     bot=open_chat(model,strategy='toolVSS')
     inputs=list(panel())
     texts=[s for _,_,text,_ in inputs for s in textdata.sentences(text)]
@@ -84,17 +84,19 @@ def evaluate(model,tag):
         rows.append([i,j,text,a,kind,passed,act,' '.join(w.type[5:] for w in bot.calls),str(bot.evidence or '')])
     report=dict(digest=hashlib.sha256(Path(model).read_bytes()).hexdigest(),totals=totals,
                 distinct=len({r[3] for r in rows if r[3]}),hits=hits,expected=expected,actions=types)
-    with (ROOT/(tag+'-panel.csv')).open('w') as f:
+    with (output/(tag+'-panel.csv')).open('w') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow(['session','turn','user','response','metric','passed','choice','calls','source'])
         w.writerows(rows)
-    (ROOT/(tag+'-panel.json')).write_text(json.dumps(report,indent=2)+'\n')
+    (output/(tag+'-panel.json')).write_text(json.dumps(report,indent=2)+'\n')
     print(tag,report,flush=True)
 
 
-def blind():
-    a,b=[list(csv.DictReader((ROOT/(tag+'-panel.csv')).open())) for tag in ('e48','e56')]
-    rng=random.Random(560013)
+def blind(tag='e56',output=ROOT,seed=560013):
+    with (ROOT/'e48-panel.csv').open() as src, (output/(tag+'-panel.csv')).open() as dst:
+        a,b=list(csv.DictReader(src)),list(csv.DictReader(dst))
+    assert len(a)==len(b)==160
+    rng=random.Random(seed)
     keys=['A']*10+['B']*10
     rng.shuffle(keys)
     intro=['# 20 conversations · blind review','',
@@ -107,8 +109,8 @@ def blind():
             x,y=[r[n]['response'] or '∅' for r in ((a,b) if key=='A' else (b,a))]
             intro.append(f"| {j+1} | {a[n]['user']} | {x} | {y} |")
         intro.extend(['','Preference ____   First awkward turn ____   Reason ____',''])
-    (ROOT/'review-20.md').write_text('\n'.join(intro).rstrip()+'\n')
-    with (ROOT/'review-key.csv').open('w') as f:
+    (output/'review-20.md').write_text('\n'.join(intro).rstrip()+'\n')
+    with (output/'review-key.csv').open('w') as f:
         csv.writer(f,lineterminator='\n').writerows([['session','e48_column'],*enumerate(keys,1)])
 
 

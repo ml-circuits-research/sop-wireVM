@@ -39,3 +39,23 @@ class DialoguePolicy(TestCase):
         self.assertIsNone(utterance.event(rows[3]))
         self.assertTrue(utterance.eligible(rows[6],'greet'))
         self.assertTrue(utterance.eligible(rows[7],'bye'))
+
+    def test_review_archive(self):
+        from experiments.e58_replies.assemble import assemble
+        from zipfile import ZipFile
+        from io import BytesIO
+        import numpy as np
+        with ZipFile(BytesIO(assemble())) as archive:
+            with np.load(BytesIO(archive.read('acts.npz')),allow_pickle=False) as policy:
+                self.assertEqual(policy['guarded'].tolist(),[1])
+                self.assertIn('affect_words',policy)
+
+    def test_tools_preserve_subject_and_ambiguity(self):
+        from wirevm.tools import detail
+        from wirevm import parse
+        wires=list(map(parse,self.bot.reader.read(['I lost my job.', 'You lost your job.', 'I am not happy.'])))
+        self.assertIsNone(detail.argument(wires[1]))
+        self.assertIsNone(detail.argument(wires[2]))
+        self.assertEqual(detail.bind('I lost my job.',wires[0],'job'),'I lost my {}.')
+        self.assertIsNone(detail.bind('I lost my job.',wires[0],'lost'))
+        self.assertIsNone(detail.bind('I lost my job. Job?',wires[0],'job'))

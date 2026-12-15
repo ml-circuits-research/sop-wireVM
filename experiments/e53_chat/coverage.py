@@ -4,6 +4,7 @@ from collections import Counter,defaultdict
 import csv,gzip,json,re
 from bank import ROOT,WORK
 from wirevm import corpus,parse
+from experiments.e53_chat import legacy
 from wirevm.tools import focus
 from experiments.e38_dialogue.mine import shape
 
@@ -34,14 +35,14 @@ def scan(i):
                 for t,sop in zip(y['texts'],y['circuits'],strict=True):
                     act=''
                     if ready and sop and not ('questions' in rules and '?' in t):
-                        if both and focus.eligible(wires,both):
+                        if both and legacy.eligible(wires,both):
                             act=both
                         elif t in BANK:
                             a,tense=BANK[t]
                             if a.startswith('event-'):
-                                if focus.licensed(a,tense,focus.event(sentences[-1])):
+                                if focus.licensed(a,tense,legacy.event(sentences[-1])):
                                     act=a
-                            elif focus.eligible(wires,a):
+                            elif legacy.eligible(wires,a):
                                 act=a
                     acts.append(act)
                     if act:

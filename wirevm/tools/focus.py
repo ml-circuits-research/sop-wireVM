@@ -25,7 +25,7 @@ def boundaries(sentences,prior=()):
     return sorted(rules)
 
 
-def event(sentence):
+def anchor(sentence, classify_tense, time_markers):
     graph={w.id:w for w in sentence}
     embedded={w.get('to') for w in sentence if w.type=='syntax.relation'}
     embedded.update(v for w in sentence if w.type=='syntax.clause'
@@ -42,18 +42,13 @@ def event(sentence):
     words=tokens(sentence)
     if words & WORDS['avoid'] or c.all('negation') or words & WORDS['why']:
         return None
-    if set(verbs) & WORDS['future']:
-        tense='future'
-    elif verbs[0] in WORDS['past'] or verbs[0].endswith('ed'):
-        tense='past'
-    else:
-        tense='present'
+    tense=classify_tense(c)
     gaps={'why'}
     if verbs[-1] not in WORDS['state']:
         gaps.add('how')
         if tense=='past':
             gaps.add('next')
-        if not words & (WORDS['time']|WORDS['when']|{'at','on','in'}) and not any(w.isdigit() for w in words):
+        if not words & (WORDS['time']|WORDS['when']|time_markers) and not any(w.isdigit() for w in words):
             gaps.add('when')
         if not words & WORDS['where']:
             gaps.add('where')
@@ -61,15 +56,13 @@ def event(sentence):
 
 
 def eligible(wires,act):
-    words=tokens(wires)
-    if act.startswith('self-'):
-        return bool(words & WORDS['listener']) and any(w.get('form')=='interrogative' for w in wires)
-    if act=='bye':
-        return bool(words & WORDS['farewell'] or {'good','night'}<=words or {'take','care'}<=words
-                    or {'see','you'}<=words)
-    if act=='greet':
-        return bool(words & WORDS['greeting'])
-    return True
+    from .utterance import eligible as check
+    return check(wires,act)
+
+
+def event(sentence):
+    from .utterance import event as current
+    return current(sentence)
 
 
 def licensed(act,tense,anchor):

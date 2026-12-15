@@ -814,3 +814,7 @@ A calibrated word count model and final-clause scope raised correct tone from 6/
 ## [E58](experiments/e58_replies) · refusal and repetition
 
 A session constraint decreased exact duplicate responses on the 20 development scripts from 7 to 1, with fewer questions. A 500-session SODA replay showed little change, 10 repeats to 8 and 66 distinct responses in 1,992 turns for both variants. The failed catalog operation now returns uncertainty. It still fails the task.
+
+## [E59](experiments/e59_grounding) · content transfer from a single typed nominal
+
+Three SODA patterns triggered on 1,327 of 1,264,254 adjacent test pairs. A syntactically valid shared noun can still carry a false premise. Keep these forms out of the conversation policy. [E58 local review with 20 blind pairs](experiments/e58_replies/review-20.md).
