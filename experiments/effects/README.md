@@ -49,6 +49,21 @@ The primary change in complete values was +0.70 percentage points on development
 
 The 539 missed development deliveries break down into 93 for which even supplied coordinates did not recover the recorded values, 292 further losses at coordinate selection and 154 exact values that failed to reach verified text. The single wrong delivery with coordinates supplied illustrates that agreeing surviving records can also identify the wrong item. A failed text check can occur in reading, decoding or the round trip.
 
+## Does increased capacity help?
+
+We [changed the two hidden widths](capacity.md) on the combined path ([paired observations](https://github.com/ml-circuits-research/sop-llm-dataset/tree/48e061d8ea5cf67687275c23c10bef04fc94d907/dataset/toolVSS)), from 128 and 96 to 768 and 384. Both selectors used the same automatic signals and order for 2,328 updates. The [original manifest](automatic-fit.json) gives 329,633 parameters and the [width study](capacity-fit.json) gives 2,826,625. The latter occupies 5,249,727 compressed bytes, kept in the external experiment directory only.
+
+| [Development](dev-capacity-results.json) | Original | Wider |
+|---|---:|---:|
+| Exact training signal, 13,197 nonempty cases | 10,988 | 10,961 |
+| Complete values, 1,007 requests | 622 | 611 |
+| Correct verified replies | 468 | 459 |
+| Wrong verified replies | 98 | 116 |
+| Withheld | 441 | 432 |
+| Unsolicited replies, 2,890 empty requests | 156 | 252 |
+
+The change in correct deliveries was −0.89 percentage points, 95% paired interval [−1.99, +0.20]. The change in wrong deliveries was +1.79 [+0.60, +3.03]. On the [earlier test population](test-capacity-results.json) correct deliveries went from 750 to 710 of 1,663, a change of −2.41 [−3.43, −1.35]. A lower average training loss did not translate to more exact training decisions. Keep the smaller model under this schedule. A single change in width with a single seed leaves the effect of other schedules and additional evidence open.
+
 ## What is observable in the teaching signal?
 
 [After scoring](observable.py), give the automatic label extractor the actual following reply on the scored turns. This measures label quality only. On development, [the extracted set](signal.json) matched 463/595 single requests and 200/412 multiple requests. It missed at least one requested dimension in 211/412 and introduced a new dimension in 227/2,890 turns with no recorded request. On the second population it matched 740/982 single and 310/681 multiple requests. A missing observation is weak evidence for rejecting a destination. A next hypothesis is to model partial observations explicitly and test whether this recovers joint goals without inflating unwanted deliveries.
@@ -80,3 +95,13 @@ python "$P/live.py" --split dev --index 0
 The verifier needs only the repositories and Python dependencies. Replay uses the [recorded automatic model files](../../models/toolVSS) when no external checkpoint is present. The redacted rerun uses the original GPU and environment for byte comparisons. Set EFFECT_GPU to change the GPU ordinal. Reproducing the earlier supervised comparison separately requires the original [bound weights](../e82_destinations/bound.json), and FIT_PYTHON with scikit-learn 1.9.1. Use `bash experiments/effects/replay.sh --prior`.
 
 The [live audit](live.json) replayed the combined path one observation at a time. It verified the selected sets, delivery decisions and history commits for 10,426 turns, including abstentions. It committed 722 and 1,196 replies respectively, including incorrect and unsolicited replies. Every observation starts a new session with the recorded result. No earlier generated answer can improve the subsequent measurement.
+
+To repeat the width comparison after replaying the original models, use the recorded environment. The score command checks the identity of all smaller-model selections on both populations before opening the references.
+
+~~~bash
+source experiments/effects/env.sh
+CUDA_VISIBLE_DEVICES=0 python "$P/capacity.py" train
+python "$P/capacity.py"
+python "$P/score_automatic.py" --capacity
+python "$P/verify.py"
+~~~
