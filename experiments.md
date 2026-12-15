@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Anticipating the next explicit user disclosure](experiments/next_disclosure/README.md). Conditioning the ranking of mandatory fields on the actual prefix raised test hits from 836 to 1,004 of 1,894 and reduced repeated coordinates from 172 to 49. Swapping decisions across 247 matched pairs dropped joint success from 81 to 9. A forced question would reach 72.48% of isolated SODA messages. Keep the ranking separate from permission to ask.
+
 [Locating a destination before the first operation](experiments/first_operation/README.md). Anticipating the next logged method on earlier turns raised pre-entry accuracy by 23.99 points [22.09, 25.84]. First operations with no premature proposal changed from 1,039 to 1,026 of 4,201. Retain the destination estimator for research. Missing evidence limited 1,856 of 3,027 correctly timed method choices.
 
 [Learning with incomplete observations](experiments/incomplete_memory/README.md). Hiding earlier machine values during half of training improved speech-only dependent pairs from 34 to 46 of 400, at the cost of 30 more incorrect proposals overall for 33 more exact proposals. With full observations the test lost three exact operations and gained 14 errors. Retain the previous model.
