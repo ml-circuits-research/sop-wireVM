@@ -6,7 +6,7 @@ from pathlib import Path
 import csv
 import re
 
-from .argument_sources import VOC, read_words, negative
+from .argument_sources import read_words, negative
 from .discourse import surface
 from .value_frames import kind
 

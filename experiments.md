@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Grounding user expressions at service entry](experiments/grounded_entry/README.md). With frozen neural weights, calendar interpretation and observed phrase associations improved complete paths from 305 to 484 of 4,201 on test and 125 to 283 of 2,482 on development. Removing associations dependent on individual accompanying argument values produced 492 and 272 paths. Retain the filtered variant offline for fewer wrong proposals on both sets. Premature and transactional mistakes remain. Both speakers' text still comes from the recorded path.
+
 [Argument sources and first disagreement](experiments/argument_sources/README.md). With the same learned parameters, evidence from answers, confirmations, explicit units and public defaults brought exact local operations from 1,773 to 2,114, errors from 1,229 to 1,095 and exact post-entry sequences from 640 to 817. Replaying from the first user message with results released only for matching proposals, 10 of the 341 gains survived. Complete call paths rose from 296 to 305 of 4,201 on test and stayed at 125 of 2,482 on development. Both speakers' messages remain recorded. Track the first disagreement alongside conditional accuracy and target entry evidence before scaling.
 
 [Task membership](experiments/active_goal/README.md). A learned continuity test preferred the native history for 93.38% of exchanges across services, falling to 54.11% when the operation and last exchange were held fixed. SODA exposure fell from 461 to 3 of 5,000 at a cost of 31 recorded disclosure hits. Keep the goal separate from the available actions.

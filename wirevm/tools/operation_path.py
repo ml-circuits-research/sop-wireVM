@@ -11,7 +11,7 @@ class PathPolicy:
         self.dialogue = dialogue
 
     @torch.inference_mode()
-    def global_choice(self,prefix):
+    def global_projection(self,prefix):
         """Build coordinates on demand from this history, including earlier proposals."""
         seen = 0
         points = [np.zeros(self.catalog.desc.shape[1],np.float32)]
@@ -34,8 +34,11 @@ class PathPolicy:
         c = self.catalog.methods[int(action)]
         if seen and self.catalog.methods[seen-1].service==c.service:
             return None
-        p = self.dialogue.interpreter.bind(prefix,c)
-        return (c.name,p.values) if p.complete else None
+        return self.dialogue.interpreter.bind(prefix,c)
+
+    def global_choice(self,prefix):
+        p = self.global_projection(prefix)
+        return (p.contract.name,p.values) if p and p.complete else None
 
     def choose(self,prefix):
         """Return the pair while both policies are on the same path."""

@@ -1,0 +1,67 @@
+{
+  "2_00066": {
+    "first_difference": 4,
+    "failed_at": {
+      "previous": 4
+    },
+    "anchors": {
+      "date": {
+        "source": "calendar",
+        "turn": 2,
+        "phrase": "today",
+        "inferred": "2019-03-01",
+        "expected": "2019-03-01"
+      },
+      "city": {
+        "source": "phrase",
+        "turn": 4,
+        "phrase": "la",
+        "inferred": "Los Angeles",
+        "expected": "Los Angeles"
+      }
+    },
+    "methods": [
+      "FindEvents",
+      "BuyEventTickets"
+    ]
+  },
+  "6_00065": {
+    "first_difference": 8,
+    "failed_at": {
+      "filtered": 8
+    },
+    "anchors": {
+      "is_unisex": {
+        "source": "phrase",
+        "turn": 4,
+        "phrase": "unisex",
+        "inferred": "True",
+        "expected": null
+      }
+    },
+    "methods": [
+      "FindProvider",
+      "FindProvider",
+      "BookAppointment",
+      "BookAppointment"
+    ]
+  },
+  "9_00034": {
+    "first_difference": 2,
+    "failed_at": {
+      "filtered": 2
+    },
+    "anchors": {
+      "free_entry": {
+        "source": "phrase",
+        "turn": 0,
+        "phrase": "free",
+        "inferred": "True",
+        "expected": null
+      }
+    },
+    "methods": [
+      "FindAttractions"
+    ]
+  }
+}
