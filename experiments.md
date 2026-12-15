@@ -74,6 +74,33 @@ the per-scenario grades and the [scoring protocol](experiments/e30_review/README
 The direct wire model remains the default to make testing possible. The
 conversational quality objective remains open.
 
+The other three depth variants have also finished the same 20 scenarios each.
+Across all six models the first breakdown was marked at turn one 93 times,
+turn two 24 times, turn three twice and turn four once. The 120 dialogues
+share 20 scenarios. These are dependent judgments and a single evaluator
+can be sensitive to presentation order.
+
+### Does E29 track who a name belongs to?
+
+A local trace of the published reader and predictor reproduced a six-turn
+failure reported by a visitor. Both name assignments were present in separate
+readings. The same source position supplied a name for two different owners.
+On the last turn all five previous exchanges were still present (72 of 88
+positions used before generation). The predictor copied a name from the prior
+correction. Correcting a typo gave the same six replies. The private transcript
+is excluded from this repository and from training.
+
+A separate [role check](experiments/e36_lexical/roles.mjs) uses eight new name
+pairs, both assignments and both statement orders, with a fresh session for
+each possessive question. On [64 generated replies](experiments/e36_lexical/roles.json)
+the expected name alone among the two candidates appeared for 5/32 visitor
+questions and 19/32 assistant questions. Only one of 32 paired contexts passed
+both string checks. Even that pair failed a reading of the actual sentences.
+The bot claimed the visitor's name for itself and then described a radio station.
+Manual inspection found no context where both answers correctly assigned the
+roles. This exploratory panel followed a reported failure. Do not infer a
+population error rate, or a general limit on VSA, from it.
+
 ### What changed in actual chat?
 
 In the 512 SODA sessions, moving from pre-curriculum wireVSS 6 to E29 wireVSS 12
@@ -554,6 +581,16 @@ Percentage point differences and 95% descriptive intervals from [5,000 paired se
 | wire12-8 minus wire | social | -1.53 [-4.07, +0.00] | +0.00 [-3.30, +3.06] | +9.78 [+0.00, +20.19] | +14.13 [+4.49, +24.30] |
 | point12-8 minus point | soda | -7.42 [-10.35, -4.36] | -6.25 [-7.91, -4.69] | +2.34 [+0.98, +3.81] | +1.95 [-0.49, +4.49] |
 | point12-8 minus point | social | -18.32 [-29.51, -7.56] | -8.70 [-15.91, -2.27] | +6.52 [+1.20, +12.33] | -4.35 [-12.64, +4.35] |
+
+### Complementary review group
+
+Three-way choices include 0 ties. Compare paired depths below.
+
+| Model | sense | specificity | continuity | consistency | flow | engagement | Wins /20 | No break /20 | Instruction /20 | Unread /200 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| wire6 | 1.05 | 1 | 1 | 1.05 | 1.05 | 1 | 20 | 0 | 9 | 0 |
+| point6 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 10 | 0 |
+| circuit12 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 16 | 0 |
 
 ### E32 source and request robustness
 
