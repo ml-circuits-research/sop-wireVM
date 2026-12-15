@@ -27,7 +27,8 @@ class Surfaces(dict):
             self.net=load(io.BytesIO(self.decoder))
         sop=self.reader.read([text])[0]
         if sop:
-            result=dialogue.assertion(self.net.decode(sop)[0])
+            raw=self.net.decode(sop)[0]
+            result=raw if text.endswith('?') else dialogue.assertion(raw)
             if result==text and self.reader.read([result])[0]==sop:
                 self[text]=dict(sop=sop,output=result)
                 return self[text]
@@ -41,7 +42,7 @@ class ToolChat:
         self.reader=reader or reading.Readings('rvss')
         with zipfile.ZipFile(folder or dialogue.ROOT/'models/toolVSS.zip') as src:
             meta=json.loads(src.read('manifest.json'))
-            if meta.get('strategy')!=self.strategy or meta.get('format')!=1:
+            if meta.get('strategy')!=self.strategy or meta.get('format') not in (1,2):
                 raise ValueError('incompatible toolVSS checkpoint')
             files={name:src.read(name) for name in meta['sha256']}
             if any(hashlib.sha256(data).hexdigest()!=meta['sha256'][k] for k,data in files.items()):
@@ -49,7 +50,16 @@ class ToolChat:
         if files['lexicon.csv']!=(dialogue.ROOT/'worlds/dialogue/lexicon.csv').read_bytes():
             raise ValueError('incompatible dialogue lexicon')
         self.model=Model.load(io.BytesIO(files['step.npz']))
-        if self.model.menu_names()!=toolvss.NAMES:
+        self.machine=toolvss.ToolVM
+        menu=toolvss.NAMES
+        if meta['format']==2:
+            from .tools import conversation
+            self.machine=conversation.ConversationVM
+            menu=conversation.NAMES
+            for name,digest in meta['dependencies'].items():
+                if hashlib.sha256((dialogue.ROOT/name).read_bytes()).hexdigest()!=digest:
+                    raise ValueError(f'changed dependency {name}')
+        if self.model.menu_names()!=menu:
             raise ValueError('incompatible menu')
         self.surfaces=Surfaces(files['decodeNL.zip'],self.reader)
         groups={}
@@ -62,6 +72,8 @@ class ToolChat:
         self.surfaces[question]=dict(sop=files['clarify.sop'].decode(),output=question)
         self.kb=dict(phrases=groups,options=[(k,t) for k,ts in groups.items() for t in ts],
                      certified=self.surfaces,fields=['address','city'],clarify=question)
+        self.keep_unanswered=meta["format"]==2
+        self.explain=False
         self.reset()
 
     def reset(self):
@@ -72,6 +84,7 @@ class ToolChat:
         self.index=0
         self.calls=[]
         self.evidence=None
+        self.explanation={}
 
     def attach_results(self,catalog,visible):
         """Attach a read-only snapshot. Only public visible fields are available before lookup."""
@@ -89,14 +102,27 @@ class ToolChat:
             raise ValueError('only user turns can be submitted')
         self.calls=[]
         self.evidence=None
+        self.explanation={}
         wires={}
         for i,sop in enumerate(user['circuits']):
             VM(ctxt=wires,name=f's{i}').remember(sop)
         current=serialize(list(wires.values()))
-        vm=toolvss.begin(self.kb,current,self.index,self.history,self.entries,self.previous)
+        vm=toolvss.begin(self.kb,current,self.index,self.history,self.entries,self.previous,machine=self.machine)
+        before=vm.fork() if self.explain else None
         self.model.solve(vm,max_steps=min(8,limit))
         self.calls=list(vm.trace)
+        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source') if k in vm.proof}
+        if self.explain:
+            self.explanation['decisions']=self._audit(before)
+            self.explanation['executed']=[str(w) for w in self.calls]
         if not vm.halted or sentences<1:
+            # The user really spoke, even if all attempted assistant actions failed.
+            # Commit only the untouched input. No partial tool result or invented reply.
+            if self.keep_unanswered:
+                for wire in dialogue.turn(current,self.index,'user'):
+                    self.history[wire.id]=wire
+                self.previous=[current,None]
+                self.index+=2
             return dict(text='',circuits=[],sentences=[],status='abstained',wires=0,drift=0)
         key=next(w.get('text') for w in vm.wmem.values() if w.type=='dialog.ready')
         text=self.surfaces[key]['output']
@@ -105,3 +131,24 @@ class ToolChat:
         self.index+=2
         self.evidence=vm.proof.get('source') or next((w.get('origin') for w in vm.wmem.values() if w.type=='dialog.row'),None)
         return dict(text=text,circuits=[output],sentences=[text],status='complete',wires=len(parse(output)),drift=0)
+
+    def _audit(self,vm):
+        """Re-score successful actions before execution, without altering session state."""
+        decisions=[]
+        for call in self.calls:
+            menu,points=self.model.choices(vm)
+            if len(menu)>1:
+                top=sorted(range(len(menu)),key=lambda i:-float(points[i]))[:3]
+                if menu[top[0]]!=(call.type,dict(call.refs())):
+                    raise RuntimeError('audit disagreed with the executed choice')
+                choices=[]
+                for i in top:
+                    name,args=menu[i]
+                    row=dict(action=name,references=args,probability=round(float(points[i]),6))
+                    wire=vm.wmem.get(args.get('source'))
+                    if wire and wire.type in ('dialog.intent','dialog.topic','dialog.finding'):
+                        row['argument']=str(wire)
+                    choices.append(row)
+                decisions.append(dict(call=call.id,legal=len(menu),top=choices))
+            vm.step(vm.call(call.type,**dict(call.refs())))
+        return decisions

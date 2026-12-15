@@ -1,0 +1,639 @@
+{
+  "single": {
+    "join": {
+      "attempts": 240,
+      "correct": 80,
+      "infer": 240,
+      "empty": 70,
+      "unsupported_claim": 0
+    },
+    "inherit": {
+      "attempts": 56,
+      "correct": 16,
+      "infer": 56,
+      "empty": 7,
+      "unsupported_claim": 0
+    },
+    "excluded": {
+      "attempts": 56,
+      "correct": 16,
+      "infer": 56,
+      "empty": 5,
+      "unsupported_claim": 0
+    },
+    "missing": {
+      "attempts": 56,
+      "correct": 24,
+      "infer": 56,
+      "empty": 5,
+      "unsupported_claim": 0
+    },
+    "conflict": {
+      "attempts": 56,
+      "correct": 16,
+      "infer": 56,
+      "empty": 8,
+      "unsupported_claim": 8
+    },
+    "universal": {
+      "attempts": 112,
+      "correct": 32,
+      "infer": 112,
+      "empty": 51,
+      "unsupported_claim": 0
+    },
+    "missing_rule": {
+      "attempts": 112,
+      "correct": 48,
+      "infer": 112,
+      "empty": 28,
+      "unsupported_claim": 0
+    },
+    "negation": {
+      "attempts": 24,
+      "correct": 24,
+      "infer": 24,
+      "empty": 0,
+      "unsupported_claim": 0
+    },
+    "class": {
+      "attempts": 100,
+      "correct": 99,
+      "infer": 100,
+      "empty": 1,
+      "unsupported_claim": 0
+    },
+    "inverse": {
+      "attempts": 100,
+      "correct": 100,
+      "infer": 100,
+      "empty": 0,
+      "unsupported_claim": 0
+    }
+  },
+  "paired": {
+    "n": 120,
+    "both": 40
+  },
+  "direct": {
+    "n": 40,
+    "correct_group": 35,
+    "positive_or_negative": 40,
+    "assessed": 40,
+    "empty": 0
+  },
+  "direct_masked": {
+    "n": 40,
+    "correct_group": 0,
+    "positive_or_negative": 0,
+    "assessed": 40,
+    "empty": 0
+  },
+  "scope": {
+    "n": 48,
+    "correct_group": 42,
+    "positive_or_negative": 4,
+    "assessed": 47,
+    "empty": 1
+  },
+  "scope_masked": {
+    "n": 48,
+    "correct_group": 40,
+    "positive_or_negative": 0,
+    "assessed": 47,
+    "empty": 1
+  },
+  "follow": {
+    "n": 300,
+    "correct_group": 293,
+    "exact": 223,
+    "empty": 0,
+    "same_head": 274
+  },
+  "social": {
+    "n": 273,
+    "correct_group": 194,
+    "exact": 86,
+    "empty": 8,
+    "same_head": 0
+  },
+  "session": {
+    "join": {
+      "n": 240,
+      "final": 71,
+      "all": 44
+    },
+    "inherit": {
+      "n": 56,
+      "final": 16,
+      "all": 15
+    },
+    "excluded": {
+      "n": 56,
+      "final": 16,
+      "all": 15
+    },
+    "missing": {
+      "n": 56,
+      "final": 46,
+      "all": 23
+    },
+    "conflict": {
+      "n": 56,
+      "final": 16,
+      "all": 15
+    },
+    "universal": {
+      "n": 112,
+      "final": 10,
+      "all": 8
+    },
+    "missing_rule": {
+      "n": 112,
+      "final": 51,
+      "all": 46
+    },
+    "negation": {
+      "n": 24,
+      "final": 24,
+      "all": 24
+    }
+  },
+  "sessions_paired": {
+    "n": 120,
+    "both": 33
+  },
+  "examples": {
+    "join": [
+      [
+        [
+          "Claire owns Eddie.",
+          "Eddie is a bicycle.",
+          "Fido is a dolphin.",
+          "Dan owns Fido."
+        ],
+        "Who owns a mammal?",
+        "Dan.",
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Eddie is a dolphin.",
+          "Fido is a bicycle.",
+          "Claire owns Eddie.",
+          "Dan owns Fido."
+        ],
+        "Who owns a mammal?",
+        "Claire.",
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Dan owns Rudy.",
+          "Mocha is a bicycle.",
+          "Julia owns Mocha.",
+          "Rudy is a dolphin."
+        ],
+        "Who owns a mammal?",
+        "Dan.",
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "inherit": [
+      [
+        [
+          "Fido is a kitten."
+        ],
+        "Is Fido a mammal?",
+        "Yes.",
+        "I don't know.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "unknown"
+      ],
+      [
+        [
+          "Fido is a dolphin."
+        ],
+        "Is Fido a mammal?",
+        "Yes.",
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is an elephant."
+        ],
+        "Is Fido a mammal?",
+        "Yes.",
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "excluded": [
+      [
+        [
+          "Fido is a kitten.",
+          "No mammal is a reptile."
+        ],
+        "Is Fido a reptile?",
+        "No.",
+        "I don't know.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "unknown"
+      ],
+      [
+        [
+          "Fido is a dolphin.",
+          "No mammal is a reptile."
+        ],
+        "Is Fido a reptile?",
+        "No.",
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is an elephant.",
+          "No mammal is a reptile."
+        ],
+        "Is Fido a reptile?",
+        "No.",
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "conflict": [
+      [
+        [
+          "Fido is a kitten.",
+          "Fido is not a mammal."
+        ],
+        "Is Fido a mammal?",
+        null,
+        "No.",
+        [
+          "tool.infer",
+          "tool.answer",
+          "tool.say",
+          "tool.halt"
+        ],
+        "refuted"
+      ],
+      [
+        [
+          "Fido is a dolphin.",
+          "Fido is not a mammal."
+        ],
+        "Is Fido a mammal?",
+        null,
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is an elephant.",
+          "Fido is not a mammal."
+        ],
+        "Is Fido a mammal?",
+        null,
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "universal": [
+      [
+        [
+          "Fido is a kitten.",
+          "Every mammal needs shelter."
+        ],
+        "Does Fido need shelter?",
+        "Yes.",
+        "I don't know.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "unknown"
+      ],
+      [
+        [
+          "Fido is a kitten.",
+          "Every mammal needs sleep."
+        ],
+        "Does Fido need sleep?",
+        "Yes.",
+        "I don't know.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "unknown"
+      ],
+      [
+        [
+          "Fido is a dolphin.",
+          "Every mammal needs shelter."
+        ],
+        "Does Fido need shelter?",
+        "Yes.",
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "missing": [
+      [
+        [
+          "Fido is a dolphin."
+        ],
+        "Is Fido a reptile?",
+        null,
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is an elephant."
+        ],
+        "Is Fido a reptile?",
+        null,
+        "I'm not sure.",
+        [
+          "tool.infer",
+          "tool.withhold",
+          "tool.say",
+          "tool.halt"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is a rabbit."
+        ],
+        "Is Fido a reptile?",
+        null,
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "missing_rule": [
+      [
+        [
+          "Fido is a dolphin."
+        ],
+        "Does Fido need shelter?",
+        null,
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is a dolphin."
+        ],
+        "Does Fido need sleep?",
+        null,
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ],
+      [
+        [
+          "Fido is an elephant."
+        ],
+        "Does Fido need shelter?",
+        null,
+        "",
+        [
+          "tool.infer"
+        ],
+        "ambiguous"
+      ]
+    ],
+    "class": [
+      [
+        [],
+        "Is every bracing an artifact?",
+        "Yes.",
+        "",
+        [
+          "tool.infer"
+        ],
+        "unsupported"
+      ]
+    ],
+    "direct": [
+      [
+        "I am disgusted.",
+        "negative",
+        "That's great!"
+      ],
+      [
+        "I'm disgusted.",
+        "negative",
+        "That's great!"
+      ],
+      [
+        "I feel disgusted.",
+        "negative",
+        "That's great!"
+      ]
+    ],
+    "scope": [
+      [
+        "I am not disgusted.",
+        "confirm",
+        "That's great!"
+      ],
+      [
+        "I'm not disgusted.",
+        "confirm",
+        "That's great!"
+      ],
+      [
+        "I never feel disgusted.",
+        "confirm",
+        "That's great!"
+      ]
+    ],
+    "follow": [
+      [
+        "I used different resources and combined them to create this map.",
+        "What kind of resources?",
+        "You're welcome."
+      ],
+      [
+        "This brings back so many memories.",
+        "What kind of memories?",
+        "You're welcome."
+      ],
+      [
+        "Bring me the head of the dragon who has been terrorizing our village for weeks now...",
+        "The dragon?",
+        "You're welcome."
+      ]
+    ],
+    "social": [
+      [
+        "Hi everyone, I'm so excited to read with you today.",
+        "Hi!",
+        "That's great!"
+      ],
+      [
+        "No problem, see you soon!",
+        "See you soon!",
+        "You're welcome."
+      ],
+      [
+        "I'm just so used to being treated like a second-class citizen, you know?",
+        "I'm sorry to hear that.",
+        "What kind of citizen?"
+      ]
+    ],
+    "sessions": [
+      [
+        [
+          "Claire owns Eddie.",
+          "Eddie is a bicycle.",
+          "Fido is a dolphin.",
+          "Dan owns Fido."
+        ],
+        [
+          "What kind of Claire?",
+          "A bicycle?",
+          "",
+          "Got it."
+        ],
+        "Who owns a mammal?",
+        "Dan.",
+        "I don't know."
+      ],
+      [
+        [
+          "Eddie is a dolphin.",
+          "Fido is a bicycle.",
+          "Claire owns Eddie.",
+          "Dan owns Fido."
+        ],
+        [
+          "I don't know.",
+          "Got it.",
+          "I understand.",
+          "I see."
+        ],
+        "Who owns a mammal?",
+        "Claire.",
+        "I'm not sure."
+      ],
+      [
+        [
+          "Dan owns Rudy.",
+          "Mocha is a bicycle.",
+          "Julia owns Mocha.",
+          "Rudy is a dolphin."
+        ],
+        [
+          "Got it.",
+          "I understand.",
+          "What kind of Mocha?",
+          ""
+        ],
+        "Who owns a mammal?",
+        "Dan.",
+        "I don't know."
+      ],
+      [
+        [
+          "Dan owns Rudy.",
+          "Rudy is a bicycle.",
+          "Mocha is a dolphin.",
+          "Julia owns Mocha."
+        ],
+        [
+          "Got it.",
+          "I understand.",
+          "What do you mean?",
+          "What do you mean by that?"
+        ],
+        "Who owns a mammal?",
+        "Julia.",
+        "A mammal?"
+      ]
+    ]
+  },
+  "model": "a783412f74722fc75053b04a0f1f08958ed6a6c1ea918816391bcd1124c7f5ec"
+}

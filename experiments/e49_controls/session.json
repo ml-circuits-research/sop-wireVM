@@ -1,0 +1,376 @@
+[
+  {
+    "reasoning": {
+      "status": "asserted",
+      "sources": [
+        [
+          "u0.s0.x0",
+          "u0.s0.x1",
+          "u0.s0.x2"
+        ]
+      ]
+    },
+    "decisions": [
+      {
+        "call": "t1",
+        "legal": 4,
+        "top": [
+          {
+            "action": "tool.infer",
+            "references": {
+              "source": "u0"
+            },
+            "probability": 0.996294
+          },
+          {
+            "action": "tool.topics",
+            "references": {
+              "source": "u0"
+            },
+            "probability": 0.003643
+          },
+          {
+            "action": "tool.assess",
+            "references": {
+              "source": "u0"
+            },
+            "probability": 5.8e-05
+          }
+        ]
+      },
+      {
+        "call": "t2",
+        "legal": 3,
+        "top": [
+          {
+            "action": "tool.ack",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.999997,
+            "argument": "@d1.finding dialog.finding status=\"asserted\" mode=\"verdict\""
+          },
+          {
+            "action": "tool.withhold",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 2e-06,
+            "argument": "@d1.finding dialog.finding status=\"asserted\" mode=\"verdict\""
+          },
+          {
+            "action": "tool.answer",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 1e-06,
+            "argument": "@d1.finding dialog.finding status=\"asserted\" mode=\"verdict\""
+          }
+        ]
+      }
+    ],
+    "executed": [
+      "@t1 tool.infer source=$u0",
+      "@t2 tool.ack source=$d1.finding",
+      "@t3 tool.vary source=$d2.draft",
+      "@t4 tool.say source=$d3.ready",
+      "@t5 tool.halt answer=$answer.x0"
+    ]
+  },
+  {
+    "reasoning": {
+      "status": "asserted",
+      "sources": [
+        [
+          "u2.s0.x0",
+          "u2.s0.x1",
+          "u2.s0.x2"
+        ]
+      ]
+    },
+    "decisions": [
+      {
+        "call": "t1",
+        "legal": 4,
+        "top": [
+          {
+            "action": "tool.infer",
+            "references": {
+              "source": "u2"
+            },
+            "probability": 0.999985
+          },
+          {
+            "action": "tool.topics",
+            "references": {
+              "source": "u2"
+            },
+            "probability": 1.2e-05
+          },
+          {
+            "action": "tool.resolve",
+            "references": {
+              "source": "u2"
+            },
+            "probability": 3e-06
+          }
+        ]
+      },
+      {
+        "call": "t2",
+        "legal": 3,
+        "top": [
+          {
+            "action": "tool.ack",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.993806,
+            "argument": "@d1.finding dialog.finding status=\"asserted\" mode=\"verdict\""
+          },
+          {
+            "action": "tool.withhold",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.005762,
+            "argument": "@d1.finding dialog.finding status=\"asserted\" mode=\"verdict\""
+          },
+          {
+            "action": "tool.answer",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.000432,
+            "argument": "@d1.finding dialog.finding status=\"asserted\" mode=\"verdict\""
+          }
+        ]
+      }
+    ],
+    "executed": [
+      "@t1 tool.infer source=$u2",
+      "@t2 tool.ack source=$d1.finding",
+      "@t3 tool.vary source=$d2.draft",
+      "@t4 tool.say source=$d3.ready",
+      "@t5 tool.halt answer=$answer.x0"
+    ]
+  },
+  {
+    "reasoning": {
+      "status": "supported",
+      "bindings": [
+        "Mia"
+      ],
+      "query": "@q logic.who predicate=\"own\" kind=\"wn31.n.01864419\"",
+      "sources": {
+        "p0": [
+          "u0.s0.x0",
+          "u0.s0.x1",
+          "u0.s0.x2"
+        ],
+        "p1": [
+          "u2.s0.x0",
+          "u2.s0.x1",
+          "u2.s0.x2"
+        ],
+        "q": [
+          "u4.s0.x0",
+          "u4.s0.x1",
+          "u4.s0.x2"
+        ]
+      },
+      "premises": [
+        "@p0 logic.link subject=\"Mia\" predicate=\"own\" object=\"Rex\"",
+        "@p1 logic.instanceOf entity=\"Rex\" kind=\"wn31.n.02115987\"",
+        "@q logic.who predicate=\"own\" kind=\"wn31.n.01864419\""
+      ],
+      "proofs": [
+        {
+          "sop": "@_witness_d9vtj6 logic.witness subject=\"Mia\" object=\"Rex\"",
+          "via": "join",
+          "from": [
+            "q",
+            "p0",
+            {
+              "sop": "@_parent_4afti4 logic.instanceOf entity=\"Rex\" kind=\"wn31.n.01864419\"",
+              "via": "inherit",
+              "from": [
+                "p1",
+                {
+                  "sop": "@wn31.n.02115987.class.wn31.n.01864419 logic.isA child=\"wn31.n.02115987\" parent=\"wn31.n.01864419\"",
+                  "via": "transitive",
+                  "from": [
+                    "wn31.n.02115987.to.wn31.n.02086723",
+                    "wn31.n.02086723.to.wn31.n.02085998",
+                    "wn31.n.02085998.to.wn31.n.02077948",
+                    "wn31.n.02077948.to.wn31.n.01889397",
+                    "wn31.n.01889397.to.wn31.n.01864419"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "call": "t1",
+        "legal": 4,
+        "top": [
+          {
+            "action": "tool.infer",
+            "references": {
+              "source": "u4"
+            },
+            "probability": 0.996866
+          },
+          {
+            "action": "tool.topics",
+            "references": {
+              "source": "u4"
+            },
+            "probability": 0.003065
+          },
+          {
+            "action": "tool.resolve",
+            "references": {
+              "source": "u4"
+            },
+            "probability": 6.9e-05
+          }
+        ]
+      },
+      {
+        "call": "t2",
+        "legal": 3,
+        "top": [
+          {
+            "action": "tool.answer",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 1.0,
+            "argument": "@d1.finding dialog.finding status=\"supported\" mode=\"binding\" answer=\"Mia\""
+          },
+          {
+            "action": "tool.withhold",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.0,
+            "argument": "@d1.finding dialog.finding status=\"supported\" mode=\"binding\" answer=\"Mia\""
+          },
+          {
+            "action": "tool.ack",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.0,
+            "argument": "@d1.finding dialog.finding status=\"supported\" mode=\"binding\" answer=\"Mia\""
+          }
+        ]
+      }
+    ],
+    "executed": [
+      "@t1 tool.infer source=$u4",
+      "@t2 tool.answer source=$d1.finding",
+      "@t3 tool.say source=$d2.ready",
+      "@t4 tool.halt answer=$answer.x0"
+    ]
+  },
+  {
+    "reasoning": {
+      "status": "unknown",
+      "bindings": [],
+      "query": "@q logic.instanceOf entity=\"Rex\" kind=\"wn31.n.01663732\"",
+      "sources": {
+        "p0": [
+          "u0.s0.x0",
+          "u0.s0.x1",
+          "u0.s0.x2"
+        ],
+        "p1": [
+          "u2.s0.x0",
+          "u2.s0.x1",
+          "u2.s0.x2"
+        ],
+        "q": [
+          "u6.s0.x0",
+          "u6.s0.x1",
+          "u6.s0.x2"
+        ]
+      },
+      "premises": [
+        "@p0 logic.link subject=\"Mia\" predicate=\"own\" object=\"Rex\"",
+        "@p1 logic.instanceOf entity=\"Rex\" kind=\"wn31.n.02115987\""
+      ],
+      "proofs": []
+    },
+    "decisions": [
+      {
+        "call": "t1",
+        "legal": 4,
+        "top": [
+          {
+            "action": "tool.infer",
+            "references": {
+              "source": "u6"
+            },
+            "probability": 0.999994
+          },
+          {
+            "action": "tool.topics",
+            "references": {
+              "source": "u6"
+            },
+            "probability": 5e-06
+          },
+          {
+            "action": "tool.resolve",
+            "references": {
+              "source": "u6"
+            },
+            "probability": 1e-06
+          }
+        ]
+      },
+      {
+        "call": "t2",
+        "legal": 3,
+        "top": [
+          {
+            "action": "tool.withhold",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 0.999991,
+            "argument": "@d1.finding dialog.finding status=\"unknown\" mode=\"verdict\""
+          },
+          {
+            "action": "tool.answer",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 8e-06,
+            "argument": "@d1.finding dialog.finding status=\"unknown\" mode=\"verdict\""
+          },
+          {
+            "action": "tool.ack",
+            "references": {
+              "source": "d1.finding"
+            },
+            "probability": 1e-06,
+            "argument": "@d1.finding dialog.finding status=\"unknown\" mode=\"verdict\""
+          }
+        ]
+      }
+    ],
+    "executed": [
+      "@t1 tool.infer source=$u6",
+      "@t2 tool.withhold source=$d1.finding",
+      "@t3 tool.say source=$d2.ready",
+      "@t4 tool.halt answer=$answer.x0"
+    ]
+  }
+]

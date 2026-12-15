@@ -1,0 +1,101 @@
+{
+  "scores": {
+    "n": 240,
+    "correct": 225,
+    "failed_not_called": 15,
+    "failed_after_loss": 0,
+    "empty_intermediate": 41
+  },
+  "examples": [
+    {
+      "utterances": [
+        [
+          "Dan owns Rudy.",
+          "Got it."
+        ],
+        [
+          "Rudy is a bicycle.",
+          "I understand."
+        ],
+        [
+          "Mocha is a mammal.",
+          "What do you mean?"
+        ],
+        [
+          "Julia owns Mocha.",
+          "What do you mean by that?"
+        ]
+      ],
+      "question": "Who owns a mammal?",
+      "expected": "Julia.",
+      "actual": "A mammal?",
+      "status": "not_called",
+      "actions": [
+        "tool.topics",
+        "tool.expand",
+        "tool.say",
+        "tool.halt"
+      ]
+    },
+    {
+      "utterances": [
+        [
+          "Benny is a bicycle.",
+          "Got it."
+        ],
+        [
+          "Claire owns Benny.",
+          "I understand."
+        ],
+        [
+          "Mocha is a mammal.",
+          "What do you mean?"
+        ],
+        [
+          "George owns Mocha.",
+          "What do you mean by that?"
+        ]
+      ],
+      "question": "Who owns a mammal?",
+      "expected": "George.",
+      "actual": "A mammal?",
+      "status": "not_called",
+      "actions": [
+        "tool.topics",
+        "tool.expand",
+        "tool.say",
+        "tool.halt"
+      ]
+    },
+    {
+      "utterances": [
+        [
+          "Benny is a mammal.",
+          "Got it."
+        ],
+        [
+          "Claire owns Benny.",
+          "I understand."
+        ],
+        [
+          "George owns Mocha.",
+          "What do you mean?"
+        ],
+        [
+          "Mocha is a bicycle.",
+          "What do you mean by that?"
+        ]
+      ],
+      "question": "Who owns a mammal?",
+      "expected": "Claire.",
+      "actual": "A mammal?",
+      "status": "not_called",
+      "actions": [
+        "tool.topics",
+        "tool.expand",
+        "tool.say",
+        "tool.halt"
+      ]
+    }
+  ]
+}

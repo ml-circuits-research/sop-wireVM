@@ -1,24 +1,21 @@
 # sop-wireVM
 
-We tested [toolVSS](docs/specs/DS/DS36-dialogue.md) as a dialogue strategy alongside wireVSS in the same Python client.<br>
-It handled all three simulated catalog cases for 100/100 records, but recalled both owners correctly in only 9/100 sessions with unfamiliar questions.<br>
-Use the [local model](models/toolVSS.zip) for experiments. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
-
-[Ontology support](experiments/e43_inference/README.md) is available for
-[offline data preparation](experiments/e44_discovery/README.md). [Answer checks](experiments/e45_meaning/README.md)
-and [replayable discovery](experiments/e46_proofs/README.md) use the same
-controlled contexts. The current chat model has not been trained to call these tools.
+We trained [toolVSS](experiments/e48_reasoning/README.md) on 14,757 verified examples for dialogue, reasoning, memory and catalog use.<br>
+[Evidence controls](experiments/e49_controls/README.md) passed 99/100 catalog triples. The original mixed reasoning panel scored 455/912.<br>
+Use the [local checkpoint](models/toolVSS-e48.zip) for bounded English dialogue. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue
 
 From this checkout with the Python dependencies installed and soplang-nlu alongside it, run
 
 ```sh
-SOPLANG_NLU_ROOT=../soplang-nlu python -m wirevm.converse --strategy toolVSS
+SOPLANG_NLU_ROOT=../soplang-nlu python -m wirevm.converse --strategy toolVSS --models models/toolVSS-e48.zip --explain
 ```
 
-Use `/reset` to clear the session. The Python entry point is
-`open_chat(strategy="toolVSS")` in `wirevm.converse`. For wireVSS use
+Use `/reset` to clear the session. Omit `--explain` to hide the evidence.
+The Python entry point for this model is
+`open_chat("models/toolVSS-e48.zip", strategy="toolVSS")`. Without an
+explicit checkpoint the default remains E42 in `wirevm.converse`. For wireVSS use
 `open_chat(path_to_python_bundle, strategy="wireVSS")`. Both accept a turn of
 syntax circuits and return text and circuits. The [E42 report](experiments/e42_toolvss/README.md)
 shows how to inspect actual calls and sources. The [experiment log](experiments.md)

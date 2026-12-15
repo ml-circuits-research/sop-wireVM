@@ -209,13 +209,21 @@ def main():
     ap.add_argument('--models',type=Path)
     ap.add_argument('--strategy',choices=['wireVSS','pointVSA','toolVSS'])
     ap.add_argument('--ask', action='append')
+    ap.add_argument('--explain', action='store_true',help='Print toolVSS evidence and competing calls to stderr.')
     args = ap.parse_args()
     if not args.models and args.strategy!='toolVSS':
         ap.error('supply --models with a Python bundle or --strategy toolVSS')
     bot = open_chat(args.models,strategy=args.strategy)
     reader=bot.reader if args.strategy=='toolVSS' else None
+    if args.explain:
+        if reader is None:
+            ap.error('--explain requires --strategy toolVSS')
+        bot.explain=True
     def respond(turn):
         reply=bot.respond(turn)
+        if args.explain:
+            import json,sys
+            print(json.dumps(bot.explanation,ensure_ascii=False),file=sys.stderr)
         print(reply['text'] or '['+reply['status']+']')
     if args.ask:
         for turn in read_turns(args.ask,reader=reader):

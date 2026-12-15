@@ -167,3 +167,18 @@ Publish small immutable manifests and bounded CSV parts in the dataset
 repository. Publish the browser version only after Python and JS agree on
 the chosen calls, state updates, syntax and rendering. A successful schema
 check alone cannot certify conversational quality.
+
+## E48 and E49 implementation
+
+The owner permits restricting the family by source module when discovering
+training labels. Every retained trace must still execute on the original
+inputs. At inference, hide the label and score the complete legal menu.
+See the [training sources](../../../experiments/e48_reasoning/README.md)
+and [evidence controls](../../../experiments/e49_controls/README.md).
+
+Format 2 retains a submitted user turn even when no assistant action
+completes. It leaves the assistant slot empty. Uncommitted tool results
+and generated assertions cannot supply user premises. The optional audit
+shows lexical counts, affected subject, scope, source references, proof
+paths and competing calls. A cue describes evidence about an utterance.
+It is never a stored fact about the user's emotional state.

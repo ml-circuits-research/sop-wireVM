@@ -1,0 +1,38 @@
+@dialog.finding core.type of=dialog.finding closed=true
+@dialog.finding.status core.slot of=dialog.finding key=status kind=string required=true
+@dialog.finding.mode core.slot of=dialog.finding key=mode kind=string required=true
+@dialog.finding.answer core.slot of=dialog.finding key=answer kind=string
+@dialog.cue core.type of=dialog.cue closed=true
+@dialog.cue.sign core.slot of=dialog.cue key=sign kind=string required=true
+@dialog.cue.owner core.slot of=dialog.cue key=owner kind=string required=true
+@dialog.cue.state core.slot of=dialog.cue key=state kind=string required=true
+@dialog.intent core.type of=dialog.intent closed=true
+@dialog.intent.group core.slot of=dialog.intent key=group kind=string required=true
+@dialog.intent.cue core.slot of=dialog.intent key=cue kind=ref to=dialog.cue required=true
+@dialog.topic core.type of=dialog.topic closed=true
+@dialog.topic.frame core.slot of=dialog.topic key=frame kind=string required=true
+@dialog.topic.noun core.slot of=dialog.topic key=noun kind=ref to=syntax.nominal required=true
+@tool.assess core.type of=tool.assess extends=tool.call closed=true
+@tool.assess.source core.slot of=tool.assess key=source kind=ref to=dialog.turn required=true
+@tool.assess.arg tool.param twire="tool.assess" key="source" position=1 accepts=wire
+@tool.present core.type of=tool.present extends=tool.call closed=true
+@tool.present.source core.slot of=tool.present key=source kind=ref to=dialog.intent required=true
+@tool.present.arg tool.param twire="tool.present" key="source" position=1 accepts=wire
+@tool.infer core.type of=tool.infer extends=tool.call closed=true
+@tool.infer.source core.slot of=tool.infer key=source kind=ref to=dialog.turn required=true
+@tool.infer.arg tool.param twire="tool.infer" key="source" position=1 accepts=wire
+@tool.answer core.type of=tool.answer extends=tool.call closed=true
+@tool.answer.source core.slot of=tool.answer key=source kind=ref to=dialog.finding required=true
+@tool.answer.arg tool.param twire="tool.answer" key="source" position=1 accepts=wire
+@tool.withhold core.type of=tool.withhold extends=tool.call closed=true
+@tool.withhold.source core.slot of=tool.withhold key=source kind=ref to=dialog.finding required=true
+@tool.withhold.arg tool.param twire="tool.withhold" key="source" position=1 accepts=wire
+@tool.ack core.type of=tool.ack extends=tool.call closed=true
+@tool.ack.source core.slot of=tool.ack key=source kind=ref to=dialog.finding required=true
+@tool.ack.arg tool.param twire="tool.ack" key="source" position=1 accepts=wire
+@tool.topics core.type of=tool.topics extends=tool.call closed=true
+@tool.topics.source core.slot of=tool.topics key=source kind=ref to=dialog.turn required=true
+@tool.topics.arg tool.param twire="tool.topics" key="source" position=1 accepts=wire
+@tool.expand core.type of=tool.expand extends=tool.call closed=true
+@tool.expand.source core.slot of=tool.expand key=source kind=ref to=dialog.topic required=true
+@tool.expand.arg tool.param twire="tool.expand" key="source" position=1 accepts=wire

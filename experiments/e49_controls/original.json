@@ -1,0 +1,103 @@
+{
+  "scores": {
+    "n": 240,
+    "correct": 207,
+    "failed_not_called": 15,
+    "failed_after_loss": 18,
+    "empty_intermediate": 47,
+    "discarded": 47,
+    "failed_unknown": 18
+  },
+  "examples": [
+    {
+      "utterances": [
+        [
+          "Dan owns Rudy.",
+          "Got it."
+        ],
+        [
+          "Rudy is a bicycle.",
+          "I understand."
+        ],
+        [
+          "Mocha is a mammal.",
+          "What do you mean?"
+        ],
+        [
+          "Julia owns Mocha.",
+          "What do you mean by that?"
+        ]
+      ],
+      "question": "Who owns a mammal?",
+      "expected": "Julia.",
+      "actual": "A mammal?",
+      "status": "not_called",
+      "actions": [
+        "tool.topics",
+        "tool.expand",
+        "tool.say",
+        "tool.halt"
+      ]
+    },
+    {
+      "utterances": [
+        [
+          "Mocha is a mammal.",
+          "Got it."
+        ],
+        [
+          "Mia admires Otis.",
+          "I understand."
+        ],
+        [
+          "Olivia admires Mocha.",
+          ""
+        ],
+        [
+          "Otis is a bicycle.",
+          ""
+        ]
+      ],
+      "question": "Who admires a mammal?",
+      "expected": "Olivia.",
+      "actual": "I don't know.",
+      "status": "unknown",
+      "actions": [
+        "tool.infer",
+        "tool.withhold",
+        "tool.say",
+        "tool.halt"
+      ]
+    },
+    {
+      "utterances": [
+        [
+          "Benny is a bicycle.",
+          "Got it."
+        ],
+        [
+          "Claire owns Benny.",
+          "I understand."
+        ],
+        [
+          "Mocha is a mammal.",
+          "What do you mean?"
+        ],
+        [
+          "George owns Mocha.",
+          "What do you mean by that?"
+        ]
+      ],
+      "question": "Who owns a mammal?",
+      "expected": "George.",
+      "actual": "A mammal?",
+      "status": "not_called",
+      "actions": [
+        "tool.topics",
+        "tool.expand",
+        "tool.say",
+        "tool.halt"
+      ]
+    }
+  ]
+}

@@ -32,8 +32,8 @@ def attach(catalog,visible):
     return entries
 
 
-def begin(kb,sop,index=2,history=None,entries=None,previous=()):
-    vm=ToolVM(kb=kb,ctxt={**(history or {}),**(entries or {})},name=f'p{index}')
+def begin(kb,sop,index=2,history=None,entries=None,previous=(),machine=ToolVM):
+    vm=machine(kb=kb,ctxt={**(history or {}),**(entries or {})},name=f'p{index}')
     vm.load(turn(sop,index,'user'))
     for offset,earlier in enumerate(reversed(previous),1):
         if earlier:

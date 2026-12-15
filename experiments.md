@@ -3,7 +3,7 @@
 ## Current direction · toolVSS
 
 Free generation stopped after [E36](experiments/e36_lexical/README.md) at
-36 modules. The public demo stays on E29. The [new local strategy](experiments/e42_toolvss/README.md)
+36 modules. The public demo stays on E29. The [first joint local strategy](experiments/e42_toolvss/README.md)
 uses the same Python session interface as wireVSS. It learns which legal
 operation to execute, sees its result and can choose again. The packaged
 decodeNL is the unchanged E29 Python decoder.
@@ -53,6 +53,28 @@ The [archive](dataset/toolVSS/proofs-v1/manifest.csv) adds annotations to
 existing examples. It contributes no new independent dialogue sessions.
 The next test should measure how often unrelated real prompts admit a
 justified solution and how often the model selects it without guidance.
+
+### Learned calls and their limits
+
+[E47](experiments/e47_soda/README.md) found zero complete E46 routes in
+6,929,113 SODA transitions under the strict grammar. That grammar accepts
+only a tiny fraction of the archived input shapes.
+
+[E48](experiments/e48_reasoning/README.md) trains toolVSS on the
+[v2 mixture](dataset/toolVSS/v2/manifest.csv). Its 14,757 examples
+include reasoning, social responses, noun follow-ups, memory and catalog
+queries. The same weights picked the intended group on 35/40 controlled
+tone prompts, falling to 0/40 with cue information masked. Direct emotion
+observations covered only 161/5,427 GoEmotions test comments. The original
+reasoning evaluation scored 455/912. The local checkpoint is experimental.
+
+[E49](experiments/e49_controls/README.md) tests whether output depends on
+the tool result. Swapping the hidden catalog field changed the answer
+correctly in 99/100 trials. Removing the two class facts caused withholding
+on 240/240 prompts. Storing unanswered user turns fixed 18 lost-context
+cases. For five additional single-sense classes both variants passed in
+94/97 multi-turn pairs. The ambiguous-species results remain separate.
+Read the [actual call trace](experiments/e49_controls/session.json).
 
 ## Earlier free dialogue experiments
 
