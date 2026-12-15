@@ -51,6 +51,8 @@ This addresses replayable deterministic operations. A human reply is a different
 
 ### Projection from the recorded trajectory
 
+[Learning changes of coordinates](../../../experiments/transport/README.md) tested one-hop evidence links onto new roles. The small end-to-end gain did not transfer reliably to new services. Even with the number of links supplied, a similarity learned on the schema descriptors frequently misranked the correct direction. A name can change while the effect stays invariant. Check invariance to renaming separately from sensitivity to changes in the consequences of actions.
+
 [The trajectory projection](../../../experiments/discourse/geometry.md) treats each contract role as an axis with an explicit set of candidate bindings. Preserve the turn and provenance of every binding. Estimate the reachable set before ranking. The [test on recorded conversations](../../../experiments/discourse/README.md) found that longer history recovered additional bindings while hurting selection on the common support. Future representations should distinguish a relation that transports evidence between roles from an unconstrained reuse of equal values. The current projection uses symbolic links and learned tree scores, with no vector similarity requirement.
 
 ## What should VSA do?

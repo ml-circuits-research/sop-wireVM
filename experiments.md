@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Transporting an observed value to a different role](experiments/transport/README.md) kept the proposal policy unchanged. The learned relation added 17 exact operations in 7,666 on a reserved split, none on new services. It added three in 13,239 on the prior test split. Even with the number of missing links supplied, ordering failed on most unseen services. No promotion. [Paired estimates](experiments/transport/dev.json) · [Transfer diagnostic](experiments/transport/test-rank.json).
+
 [From a trajectory to a proposed operation](experiments/discourse/README.md) uses all 42,297 recorded user turns of the SGD test split. Exact method and argument recovery rose from 5,543 to 6,571 out of 13,239 calls with the full prefix. False proposals rose from 411 to 644. Of 6,668 misses, 4,327 were unavailable in the projected space. Keep the local dialogue candidate unchanged. [Reproduction](experiments/discourse/method.md) · [Measurements](experiments/discourse/results.json).
 
 [Can we infer a map before seeing the destination?](experiments/navigation/reconstruction.md) Active replay plus four recorded walks recovered the observable dynamics of all 128 hidden maps. Every passive run needed missing evidence. A fixed path met the optimal deadline on 2/64 pairs. Time, current signal and progress sufficed on 47. Navigation with the reconstructed maps succeeded on all 64. These deterministic finite systems require at most one extra bit to remember the branch given a precomputed policy for each pair. The destination was supplied.
