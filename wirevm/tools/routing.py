@@ -70,6 +70,8 @@ def rank(policy,vm):
             row=policy['votes'][p]
             if row.sum()>=3 and np.count_nonzero(row)==1:
                 logits[row.argmax()]=logits.max()+1
+    if 'reaction_vocab' in policy and key<0:
+        vm.proof['reaction_open']=True
     if 'affect_map' in policy and key<0:
         from . import appraisal
         if 'context_strength' in policy:

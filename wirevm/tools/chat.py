@@ -262,6 +262,9 @@ def run(bot,base,limit,sentences):
     if 'tone_families' in bot.policy:
         from . import appraisal
         ranked=list(appraisal.supported(ranked,bot.policy,heard))
+    if 'reaction_vocab' in bot.policy:
+        from . import reaction_evidence
+        ranked=reaction_evidence.prefer(ranked,heard,bot.policy)
     if 'event_questions' in bot.kb:
         from . import event_questions
         ranked=list(event_questions.rank(ranked,heard))
