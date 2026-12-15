@@ -94,6 +94,18 @@ an unavailable field action on 7,954 of 10,004 scored items. On the remaining
 easier. On BoolQ, 62.30% for wireVSS 12 is essentially the 62.27% majority answer.
 These results offer little evidence of broad semantic generalization.
 
+### Does wireVSS use previous messages?
+
+[E35](experiments/e35_coherence/README.md) held the final user message fixed.
+With equal-length earlier exchanges and identical target actions, wireVSS 12
+preferred the true history in 73.50% of 932 comparisons (95% interval 70.49–76.29%).
+Its free replies shared a specific term with the current message 46 times in
+1,536 turns, compared with 9 after shuffling and 284 in reference replies.
+Replaying generated wires reproduced 143/143 inspected rare literal choices
+before decodeNL. In 77 the winning literal had less than 1% of the lexical
+probability mass. Only 1/131 E29 rVSS social replies reproduced an entire old
+E18 practice formula. This leaves lexical learning as a testable hypothesis.
+
 ### Where is information lost?
 
 An [earlier round-trip control](experiments/e19_circuits/README.md) recovered
