@@ -7,13 +7,58 @@ Training and test data, model weights, jobs and results have separate records be
 
 ## Review guide
 
-**Release plan.** Offer the three primary predictors for manual comparison around 08:00 CET.
-Use a common completed pass, record its number and verify local Python versus browser output.
-A test release is independent of the quality verdict. The early evidence is mixed.
-The single-pass whole-reply model seldom repeats an entire previous turn on SODA
-(0.88% of 1,024 follow-ups), but only 32.55% of 1,536 generated replies pass the
-joint syntax and realization check. This is insufficient evidence of coherent chat.
-See [measured results](#measured-results) for completed rows only.
+**All six predictors completed eight passes at 06:19 CET.** The [experimental browser
+release](models/e29/release.json) contains wireVSS 12, pointVSA 12 and circuitVSS 6.
+They were selected for comparable size before training. Use wireVSS first.
+Coherent, nonrepetitive small talk remains unresolved. See the [measured
+results](#measured-results) for completed panels, the [30 anonymous A/B pairs](experiments/e29_facts/blind-30.csv)
+for human review and the [generator](experiments/e29_facts/blind.py) for sampling.
+Use A, B, tie or neither per row. No score enters training.
+
+### Results relevant to the demo
+
+* E29 ran from 23:01 to 06:19 on one GB10. Each model had 109,216 updates.
+  wireVSS 12 improved on SODA development from 2.629 to 2.586 action perplexity
+  and from 89.28% to 91.96% correct-history preference. In the same comparison,
+  pointVSA 12 went from 79.28% to 75.88% and circuitVSS 6 from 73.61% to 69.90%.
+  The reference answer is supplied in this task. Model-dependent copy choices
+  and vocabulary coverage can affect its score. A correct history is easier to
+  recognize than an appropriate answer is to generate.
+* All six training losses declined. The two direct point objectives lost
+  held-out cosine by pass 8. This is consistent with overfitting or a change
+  in the training distribution. The data do not establish a capacity ceiling.
+  Depth alone does not yield a consistent benefit.
+* The first three science choice tests (ARC-Easy, ARC-Challenge, OpenBookQA)
+  are close to the uniform baseline. Do not infer broad factual understanding.
+  An unknown candidate label here concerns a held-out answer. The zero-unknown
+  check covers E29 training only.
+* [Browser parity](models/e29/parity.json) matched 45/45 outputs in text and
+  serialized SOP including one empty pointVSA prediction. The final Chromium
+  test exercised all three modes, spelling, both readers, ratings, reset, mobile
+  width and transcript export. Node also exercised all six model/reader combinations.
+  Input guards can make browser results differ from raw Python free generation.
+* In the [reader comparison](experiments/e29_facts/readers.json) on 131 social
+  turns, rVSS and brainVSS agreed on 118 readings after resolving local wire IDs to
+  relative offsets. They gave 110 identical nonempty replies. With the same full
+  sequence of readings, 100/100 agreed. Comparing stored spaCy readings against
+  rVSS gave 99 equal readings and 83 identical nonempty replies. These are
+  agreement measures. A small difference early can affect subsequent history.
+* In the radio studio session all three readers extracted “My hands are shaking.”
+  The wave of inappropriate approval came from predicted clauses already containing
+  “great” and “glad”. The realized reply was “That's great! I'm glad you like it.”
+  The same second sentence occurred in all four answers. See the [trace](experiments/e29_facts/studio.json).
+  An appropriate reaction is a prediction issue in this case. decodeNL realized
+  the predicted words. Other failures need their own diagnosis.
+
+### Next decisions
+
+Prioritize failures that change meaning and persist across turns. The next
+controlled comparison should separate more distinct dialogue histories from
+more repetitions of the same histories. Keep the three generators, data split
+and evaluation prompts fixed. Check whether a model actually needs the history
+by pairing two plausible contexts that share almost all the same words.
+Treat reversible byte codes as a separate training experiment. Recovering
+a supplied literal does not solve predicting which literal belongs in a reply.
 
 ### Questions raised during review
 
@@ -128,8 +173,7 @@ In E28 the circuitVSS checkpoint at 8,631 updates matches E19 byte for byte.
 The second pass reuses all 99,397,898 wires. It is excluded from the one-pass
 comparison. The three predictors use the same source inventory. circuitVSS
 has a different supervision unit, handles system messages as context and had
-a different final conversation practice in E19. We will record this limitation
-when comparing architectures. The E29 depth comparison matches examples within
+a different final conversation practice in E19. This limits direct attribution to architecture. The E29 depth comparison matches examples within
 each architecture. searchVSS was stopped on request at 28 shards and 709,029
 pairs. It does not participate in the comparison or conversation review.
 
@@ -186,7 +230,7 @@ the first clear break and the explanation. Human review remains useful for dispu
 * Compare manually judged and local-judge failures before using subjective scores for a release decision.
 
 Live job logs are in the sibling directory external-data/wirevm/e28, e29 and e30.
-No training grades, review dialogue or judge output enter optimization. The experimental demo will load only the selected architecture and reader.
+No training grades, review dialogue or judge output enter optimization. The experimental demo loads only the selected architecture and reader.
 
 ## Pre-registered depth comparison
 
@@ -263,6 +307,8 @@ Within each column, lower is better on the training objective. No validation sco
 | 4 | 52.6 | 1.06247 | 1.04546 | 0.18829 | 0.1848 | 0.40402 | 0.40352 |
 | 5 | 55.6 | 1.0351 | 1.01463 | 0.18446 | 0.18051 | 0.40137 | 0.40072 |
 | 6 | 55.5 | 1.0124 | 0.98854 | 0.18125 | 0.17685 | 0.39875 | 0.39788 |
+| 7 | 55.8 | 0.99259 | 0.96513 | 0.1785 | 0.17375 | 0.39591 | 0.39496 |
+| 8 | 55.1 | 0.9754 | 0.9437 | 0.17616 | 0.17098 | 0.39313 | 0.39186 |
 
 ### Context and prediction on SODA development dialogues
 
@@ -282,6 +328,12 @@ Each answer is scored with its own history and with a shifted history. A tie con
 | 4 | point12 | 970 | 76.91 | — | 0.7643 |
 | 4 | circuit6 | 970 | 72.78 | — | 0.413 |
 | 4 | circuit12 | 970 | 72.16 | — | 0.4137 |
+| 8 | wire6 | 970 | 90.52 | 2.619 | — |
+| 8 | wire12 | 970 | 91.96 | 2.586 | — |
+| 8 | point6 | 970 | 75.67 | — | 0.7575 |
+| 8 | point12 | 970 | 75.88 | — | 0.7594 |
+| 8 | circuit6 | 970 | 69.90 | — | 0.4011 |
+| 8 | circuit12 | 970 | 67.73 | — | 0.4051 |
 
 ### Confidence on literal values
 
@@ -293,6 +345,8 @@ Calibrate the smallest cutoff reaching 90% exact precision, with the real prior 
 | point12-1 | 0.325 | 7142 | 981 | 88.58 | 13.74 |
 | point6-4 | 0.33 | 7142 | 948 | 89.24 | 13.27 |
 | point12-4 | 0.34 | 7142 | 935 | 89.41 | 13.09 |
+| point6-8 | 0.325 | 7142 | 973 | 88.08 | 13.62 |
+| point12-8 | 0.35 | 7142 | 814 | 88.33 | 11.40 |
 
 ### Free generation
 
@@ -324,13 +378,17 @@ The [social check](experiments/e29_facts/social_curve.py) was added after pass 4
 | Model-pass | Syntax % | Empty % | Repeat % | Sentence repeat % | Detail % | Top ten % |
 | --- | --- | --- | --- | --- | --- | --- |
 | wire6-1 | 100.00 | 0.00 | 2.17 | 14.13 | 0.00 | 17.56 |
+| wire6-4 | 100.00 | 0.00 | 3.26 | 13.04 | 0.00 | 22.14 |
 | wire12-1 | 100.00 | 0.00 | 2.17 | 20.65 | 0.00 | 21.37 |
 | wire12-4 | 99.24 | 0.00 | 4.35 | 15.22 | 0.00 | 19.85 |
 | point6-1 | 71.76 | 19.08 | 11.96 | 15.22 | 1.14 | 55.66 |
+| point6-4 | 70.99 | 18.32 | 0.00 | 4.35 | 0.00 | 22.43 |
 | point12-1 | 70.99 | 22.90 | 5.44 | 9.78 | 1.14 | 44.55 |
 | point12-4 | 68.70 | 19.85 | 3.26 | 6.52 | 0.00 | 25.71 |
 | circuit6-1 | 38.17 | 3.05 | 21.74 | 36.96 | 0.00 | 62.20 |
+| circuit6-4 | 27.48 | 0.00 | 3.26 | 10.87 | 0.00 | 21.37 |
 | circuit12-1 | 32.82 | 4.58 | 14.13 | 33.70 | 0.00 | 53.60 |
+| circuit12-4 | 24.43 | 3.82 | 1.09 | 7.61 | 1.14 | 26.19 |
 
 ### Knowledge probes
 
@@ -361,9 +419,9 @@ Frozen [GPT-2 small reference](experiments/e33_bench/gpt2_reference.py). The ful
 
 | Task | Full n | Full % | Matched n | Matched % |
 | --- | --- | --- | --- | --- |
-| ARC-Easy | 2376 | 38.36 | — | — |
-| ARC-Challenge | 1172 | 23.58 | — | — |
-| OpenBookQA | 500 | 26.75 | — | — |
+| ARC-Easy | 2376 | 38.36 | 2376 | 38.36 |
+| ARC-Challenge | 1172 | 23.58 | 1172 | 23.58 |
+| OpenBookQA | 500 | 26.75 | 500 | 26.75 |
 | HellaSwag | 10042 | 29.48 | — | — |
 | BoolQ | 3270 | 46.42 | — | — |
 | WinoGrande | 1267 | 50.43 | — | — |
@@ -376,3 +434,17 @@ Frozen [GPT-2 small reference](experiments/e33_bench/gpt2_reference.py). The ful
 | logical_deduction | 300 | 19.33 | — | — |
 | riddle_sense | 16 | 6.25 | — | — |
 | BrainTeaser-WP | 393 | 17.43 | — | — |
+
+| Task | Scored | Unknown | Cut | Uniform % | Majority % | wire6 | wire12 | point6 | point12 | circuit6 | circuit12 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ARC-Easy | 2376 | 535 | 0 | 25.02 | 26.64 | 25.34 | 25.55 | 25.08 | 25.88 | 24.49 | 25.72 |
+| ARC-Challenge | 1172 | 258 | 0 | 25.02 | 26.54 | 24.57 | 24.91 | 24.40 | 23.29 | 25.34 | 24.66 |
+| OpenBookQA | 500 | 122 | 0 | 25.00 | 27.60 | 23.60 | 24.60 | 23.80 | 20.20 | 24.00 | 24.40 |
+
+Paired accuracy differences in percentage points for 12 minus 6 layers, with descriptive 95% intervals.
+
+| Task | wireVSS | pointVSA | circuitVSS |
+| --- | --- | --- | --- |
+| ARC-Easy | +0.21 [-0.97, +1.35] | +0.80 [-1.18, +2.69] | +1.22 [-0.21, +2.53] |
+| ARC-Challenge | +0.34 [-1.37, +1.96] | -1.11 [-3.75, +1.54] | -0.68 [-2.56, +1.11] |
+| OpenBookQA | +1.00 [-1.80, +3.60] | -3.60 [-7.60, +0.20] | +0.40 [-2.40, +3.20] |

@@ -1,8 +1,8 @@
 # sop-wireVM
 
-We are training wireVSS, pointVSA and circuitVSS and comparing 6 versus 12 layers.<br>
+We trained wireVSS, pointVSA and circuitVSS at 6 and 12 layers.<br>
 The [E29 curriculum](experiments/e29_facts/README.md) has 436,857 examples and 4,900,436 final reply wires per pass.<br>
-Compare the three primary models in the demo and track the [overnight experiments](experiments.md) and [anonymous review](experiments/e30_review/README.md).
+Compare the three [portable models](models/e29/release.json) in the [demo](https://ml-circuits-research.github.io/nlu-demo/) and track the [overnight experiments](experiments.md) and [anonymous review](experiments/e30_review/README.md).
 
 See also the [E18 masked review](experiments/e18_topics/README.md), [E23 knowledge pilot](experiments/e23_knowledge/README.md)
 and [E24 controlled exercises](experiments/e24_hundred/README.md).

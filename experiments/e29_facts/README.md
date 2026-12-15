@@ -70,7 +70,7 @@ whole histories at passes 1 and 4 and scores the 131 designated social turns.
 The final panel supplies the same measures for pass 8. This addition was
 specified after pass 4, with the training schedule and primary sizes unchanged.
 
-After all primary free generations, run `python experiments/e29_facts/blind.py`
-to produce 30 randomized pairs for manual review. The A/B order varies by
+With the primary archives available, run `python experiments/e29_facts/blind.py`
+to produce 30 randomized pairs for manual review. It can score only the required histories while the larger panel is running. The A/B order varies by
 item. The selection includes ten pairs per architecture comparison. The answer
 key stays in external-data. Human ratings do not affect the training run.

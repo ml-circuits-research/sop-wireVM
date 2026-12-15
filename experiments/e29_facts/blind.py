@@ -9,21 +9,33 @@ import itertools
 
 def main():
     place=base/'e29/blend'
-    names=['wire12-8','point12-8','circuit6-8']
+    names=['circuit6-8','point12-8','wire12-8']
     panel={(d,uid):ts for d,uid,ts in sessions() if d=='social'}
     candidates=[(uid,j) for (_,uid),ts in panel.items() for j,t in enumerate(ts) if t['group']=='social']
     assert len(candidates)==131
-    answers={}
-    for tag in names:
-        output=json.loads((base/f'e28/{tag}-free.json').read_text())
-        answers[tag]={uid:ts for d,uid,ts in output if d=='social'}
-        assert set(answers[tag])=={uid for _,uid in panel}
     key=place/'blind-seed'
     if not key.exists():key.write_bytes(os.urandom(32))
     rand=random.Random(key.read_bytes())
     rand.shuffle(candidates)
     pairs=[direction for a,b in itertools.combinations(names,2) for direction in ((a,b),(b,a)) for _ in range(5)]
     rand.shuffle(pairs)
+    # Selected histories can run independently while the full panel is still being scored.
+    answers={}
+    for tag in names:
+        cache=base/f'e28/{tag}-free.json'
+        if cache.exists():
+            output=json.loads(cache.read_text())
+        else:
+            sys.path.insert(0,str(root.parent/'e28_scale'))
+            from assess import predict,torch
+            assert not torch.cuda.is_available()
+            ends={}
+            for (uid,j),pair in zip(candidates[:30],pairs,strict=True):
+                if tag in pair:ends[uid]=max(ends.get(uid,0),j+1)
+            items=[('social',uid,panel['social',uid][:n]) for uid,n in ends.items()]
+            output=predict((tag,0,items))
+        answers[tag]={uid:ts for d,uid,ts in output if d=='social'}
+        print(tag,len(answers[tag]),flush=True)
     def render(uid,turn,tag):
         lines=[]
         for i,t in enumerate(panel['social',uid][:turn+1]):

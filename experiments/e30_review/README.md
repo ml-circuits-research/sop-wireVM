@@ -29,3 +29,11 @@ Before E29 training we added the remaining depths as a second anonymous
 group. This gives 120 dialogues across six models and 1,200 bot turns.
 [depth.py](depth.py) independently compares 60 anonymous pairs within families.
 Compare three-way wins inside the same group only. See the [ledger](../../experiments.md).
+
+The primary group uses wire12, point12 and circuit6. The alternate group
+uses the other three checkpoints. The same scenarios and shuffled presentation
+apply to both. [assist.py](assist.py) can produce later sessions in descending
+order in a separate process while the main job runs. It uses the same server
+and prompt protocol, a private rVSS cache and an atomic create-if-absent step.
+Run it first in the standard environment of run.sh, then with REVIEW_GROUP=alternate.
+No judge or visitor is part of the deployed chat.

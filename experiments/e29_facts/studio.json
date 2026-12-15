@@ -1,0 +1,215 @@
+{
+  "rvss": [
+    {
+      "turn": "1",
+      "user": "Hey there from the radio studio!",
+      "input": [
+        "@x0 syntax.clause form=fragment discourse=\"Hey\" modifier=\"there\"\n@x1 syntax.relation marker=\"from\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"the\" dependent=\"radio\" head=\"studio\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"thank you\" modifier=\"so\" modifier=\"much\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "Oh, thank you so much! I'm glad you like it."
+    },
+    {
+      "turn": "2",
+      "user": "It's my first time on air.",
+      "input": [
+        "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"'s\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"my\" dependent=\"first\" head=\"time\"\n@x3 syntax.relation marker=\"on\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"air\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"nice\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"see\" modifier=\"too\" complement=$w4\n@w4 syntax.nominal head=\"you\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "It's nice to see you too. I'm glad you like it."
+    },
+    {
+      "turn": "3",
+      "user": "My hands are shaking.",
+      "input": [
+        "@x0 syntax.nominal dependent=\"My\" head=\"hands\"\n@x1 syntax.clause form=declarative auxiliary=\"are\" verb=\"shaking\" subject=$x0"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "That's great! I'm glad you like it."
+    },
+    {
+      "turn": "4",
+      "user": "The broadcast went surprisingly well!",
+      "input": [
+        "@x0 syntax.nominal dependent=\"The\" head=\"broadcast\"\n@x1 syntax.clause form=declarative verb=\"went\" modifier=\"surprisingly\" modifier=\"well\" subject=$x0"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "I'm glad you like it."
+    },
+    {
+      "turn": "5",
+      "user": "Can we talk about you for a bit?",
+      "input": [
+        "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"talk\" subject=$x1\n@x1 syntax.nominal head=\"we\"\n@x2 syntax.relation marker=\"about\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"you\"\n@x4 syntax.relation marker=\"for\" from=$x0 to=$x5\n@x5 syntax.nominal dependent=\"a\" head=\"bit\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"help\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "Yeah, I'm just glad I could help."
+    },
+    {
+      "turn": "6",
+      "user": "Do you have a voice like mine?",
+      "input": [
+        "@x0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"have\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"a\" head=\"voice\"\n@x3 syntax.relation marker=\"like\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"mine\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Well\" auxiliary=\"'ve\" verb=\"got\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"time\"\n@w3 syntax.relation marker=\"for\" from=$w0 to=$w4\n@w4 syntax.nominal dependent=\"a\" head=\"bit\""
+      ],
+      "text": "Well, I've got some good time for a bit."
+    }
+  ],
+  "brainvss": [
+    {
+      "turn": "1",
+      "user": "Hey there from the radio studio!",
+      "input": [
+        "@x0 syntax.clause form=fragment discourse=\"Hey\" modifier=\"there\"\n@x1 syntax.relation marker=\"from\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"the\" dependent=\"radio\" head=\"studio\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"thank you\" modifier=\"so\" modifier=\"much\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "Oh, thank you so much! I'm glad you like it."
+    },
+    {
+      "turn": "2",
+      "user": "It's my first time on air.",
+      "input": [
+        "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"'s\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"my\" dependent=\"first\" head=\"time\"\n@x3 syntax.relation marker=\"on\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"air\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"nice\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"see\" modifier=\"too\" complement=$w4\n@w4 syntax.nominal head=\"you\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "It's nice to see you too. I'm glad you like it."
+    },
+    {
+      "turn": "3",
+      "user": "My hands are shaking.",
+      "input": [
+        "@x0 syntax.nominal dependent=\"My\" head=\"hands\"\n@x1 syntax.clause form=declarative auxiliary=\"are\" verb=\"shaking\" subject=$x0"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "That's great! I'm glad you like it."
+    },
+    {
+      "turn": "4",
+      "user": "The broadcast went surprisingly well!",
+      "input": [
+        "@x0 syntax.nominal dependent=\"The\" head=\"broadcast\"\n@x1 syntax.clause form=declarative verb=\"went\" modifier=\"surprisingly\" modifier=\"well\" subject=$x0"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "I'm glad you like it."
+    },
+    {
+      "turn": "5",
+      "user": "Can we talk about you for a bit?",
+      "input": [
+        "@x0 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"talk\" subject=$x1\n@x1 syntax.nominal head=\"we\"\n@x2 syntax.relation marker=\"about\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"you\"\n@x4 syntax.relation marker=\"for\" from=$x0 to=$x5\n@x5 syntax.nominal dependent=\"a\" head=\"bit\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"help\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "Yeah, I'm just glad I could help."
+    },
+    {
+      "turn": "6",
+      "user": "Do you have a voice like mine?",
+      "input": [
+        "@x0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"have\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"a\" head=\"voice\"\n@x3 syntax.relation marker=\"like\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"mine\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Well\" auxiliary=\"'ve\" verb=\"got\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"time\"\n@w3 syntax.relation marker=\"for\" from=$w0 to=$w4\n@w4 syntax.nominal dependent=\"a\" head=\"bit\""
+      ],
+      "text": "Well, I've got some good time for a bit."
+    }
+  ],
+  "spacy-direct": [
+    {
+      "turn": "1",
+      "user": "Hey there from the radio studio!",
+      "input": [
+        "@c1 syntax.clause form=fragment discourse=\"Hey\" modifier=\"there\"\n@r1 syntax.relation marker=\"from\" from=$c1 to=$n1\n@n1 syntax.nominal dependent=\"the\" dependent=\"radio\" head=\"studio\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=fragment discourse=\"Oh\" discourse=\"thank you\" modifier=\"so\" modifier=\"much\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "Oh, thank you so much! I'm glad you like it."
+    },
+    {
+      "turn": "2",
+      "user": "It's my first time on air.",
+      "input": [
+        "@n1 syntax.nominal head=\"It\"\n@c1 syntax.clause form=declarative verb=\"'s\" subject=$n1 complement=$n2\n@n2 syntax.nominal dependent=\"my\" dependent=\"first\" head=\"time\"\n@r1 syntax.relation marker=\"on\" from=$n2 to=$n3\n@n3 syntax.nominal head=\"air\""
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"It\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"nice\" subject=$w0\n@w2 syntax.relation marker=\"to\" from=$w1 to=$w3\n@w3 syntax.clause form=nonfinite verb=\"see\" modifier=\"too\" complement=$w4\n@w4 syntax.nominal head=\"you\"",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "It's nice to see you too. I'm glad you like it."
+    },
+    {
+      "turn": "3",
+      "user": "My hands are shaking.",
+      "input": [
+        "@n1 syntax.nominal dependent=\"My\" head=\"hands\"\n@c1 syntax.clause form=declarative auxiliary=\"are\" verb=\"shaking\" subject=$n1"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"That\"\n@w1 syntax.clause form=declarative verb=\"'s\" modifier=\"great\" subject=$w0",
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "That's great! I'm glad you like it."
+    },
+    {
+      "turn": "4",
+      "user": "The broadcast went surprisingly well!",
+      "input": [
+        "@n1 syntax.nominal dependent=\"The\" head=\"broadcast\"\n@c1 syntax.clause form=declarative verb=\"went\" modifier=\"surprisingly\" modifier=\"well\" subject=$n1"
+      ],
+      "output": [
+        "@w0 syntax.nominal head=\"I\"\n@w1 syntax.clause form=declarative verb=\"'m\" modifier=\"glad\" subject=$w0\n@w2 syntax.nominal head=\"you\"\n@w3 syntax.clause form=declarative verb=\"like\" subject=$w2 complement=$w4\n@w4 syntax.nominal head=\"it\"\n@w5 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "I'm glad you like it."
+    },
+    {
+      "turn": "5",
+      "user": "Can we talk about you for a bit?",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Can\" verb=\"talk\" subject=$n1\n@n1 syntax.nominal head=\"we\"\n@r1 syntax.relation marker=\"about\" from=$c1 to=$n2\n@n2 syntax.nominal head=\"you\"\n@r2 syntax.relation marker=\"for\" from=$c1 to=$n3\n@n3 syntax.nominal dependent=\"a\" head=\"bit\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Yeah\" verb=\"'m\" modifier=\"just\" modifier=\"glad\" subject=$w1\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.nominal head=\"I\"\n@w3 syntax.clause form=declarative auxiliary=\"could\" verb=\"help\" subject=$w2\n@w4 syntax.relation from=$w1 to=$w3"
+      ],
+      "text": "Yeah, I'm just glad I could help."
+    },
+    {
+      "turn": "6",
+      "user": "Do you have a voice like mine?",
+      "input": [
+        "@c1 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"have\" subject=$n1 complement=$n2\n@n1 syntax.nominal head=\"you\"\n@n2 syntax.nominal dependent=\"a\" head=\"voice\"\n@r1 syntax.relation marker=\"like\" from=$n2 to=$n3\n@n3 syntax.nominal head=\"mine\""
+      ],
+      "output": [
+        "@w0 syntax.clause form=declarative discourse=\"Well\" auxiliary=\"'ve\" verb=\"got\" subject=$w1 complement=$w2\n@w1 syntax.nominal head=\"I\"\n@w2 syntax.nominal dependent=\"some\" dependent=\"good\" head=\"time\"\n@w3 syntax.relation marker=\"for\" from=$w0 to=$w4\n@w4 syntax.nominal dependent=\"a\" head=\"bit\""
+      ],
+      "text": "Well, I've got some good time for a bit."
+    }
+  ]
+}
