@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Does the test require a change of plan?](experiments/navigation/README.md) A fixed sequence succeeds on all 300 solvable single-item catalog presentations without a learned policy. Exclude these results from claims about navigation. The new offline checker can reject a panel before training.
+
 [E83 · Multiple goals in one turn](experiments/e83_composition/README.md) composed verified memory operations under the same E81 projection. Both answers and references were right under all orderings in 332/400 controlled scenarios. A single-result policy could not meet that criterion. Reasoning stayed at 455/912. The local CLI includes a correction failure.
 
 [E82 · Destination sets](experiments/e82_destinations/protocol.md) tests projection to sets of requested fields followed by exact evaluation over previously returned service records. [E81 · Navigation](experiments/e81_navigation/README.md) separated a learned effect from the probability of a path. The learned effect improved a controlled memory test and hurt the selected social cases. [E80 · Dialogue memory](experiments/e80_context_graph/protocol.md) tests access to evidence and [chronology](experiments/e80_context_graph/intervention.json). [DS38](docs/specs/DS/DS38-predictive-navigation.md) gives the common hypothesis.
