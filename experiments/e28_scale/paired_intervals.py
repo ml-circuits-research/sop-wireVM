@@ -8,7 +8,7 @@ sys.path.insert(0,str(root.parent/'e25_point'))
 from panel import sessions,base,norm
 from quality import validate
 work=base/'e28'
-pairs=[('circuit1','circuit2')]
+pairs=[('circuit1','circuit2'),('wire','wire12-8'),('point','point12-8'),('circuit1','circuit6-8')]
 for family in ('wire','point','circuit'):
     pairs.append((family+'6-8',family+'12-8'))
 
@@ -30,17 +30,21 @@ def metrics(tag,inputs):
         data=[]
         for group in s:
             seen=set()
-            repeated=questions=valid=0
+            said=set()
+            repeated=questions=valid=sentences=0
             prev=False
             for r in group:
                 y=norm(r['text'])
                 repeated+=int(bool(y) and y in seen)
+                current={norm(s) for s in r['sentences'] if norm(s)}
+                sentences+=int(bool(current&said))
+                said.update(current)
                 valid+=int(next(flags))
                 seen.add(y)
                 now='?' in r['text']
                 questions+=int(prev and now)
                 prev=now
-            data.append([len(group),len(group)-1,valid,repeated,questions])
+            data.append([len(group),len(group)-1,valid,repeated,questions,sentences])
         result[panel]=np.array(data)
     return result
 
@@ -56,7 +60,7 @@ def run():
             assert np.array_equal(p[:,:2],q[:,:2])
             samples=np.random.default_rng(238).integers(len(p),size=(5000,len(p)))
             out[panel]={}
-            for col,name in enumerate(('syntax_valid','repeat','questions_in_row'),2):
+            for col,name in enumerate(('syntax_valid','repeat','questions_in_row','repeat_sentence'),2):
                 n=p[:,int(col>2)]
                 delta=q[:,col]-p[:,col]
                 vals=delta[samples].sum(1)/n[samples].sum(1)

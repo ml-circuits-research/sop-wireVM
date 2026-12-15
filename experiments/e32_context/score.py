@@ -8,6 +8,17 @@ sys.path.insert(0,str(root.parent/'e28_scale'))
 from assess import artifact,predict,torch
 
 def evaluate(tag):
+    # Keep completed prompts from the same immutable model on a resumed run.
+    receipt=work/(tag+'-scores.json')
+    answers=work/(tag+'-answers.json')
+    if receipt.exists() and answers.exists():
+        saved=json.loads(receipt.read_text())
+        assert saved['digest']==hashlib.sha256(artifact(tag).read_bytes()).hexdigest()
+        held=json.loads(answers.read_text())
+        assert [r['case'] for r in held]==json.loads((work/'cases.json').read_text())
+        assert len(held)==192
+        print(tag,'verified cached responses',flush=True)
+        return
     cases=json.loads((work/'cases.json').read_text())
     assert len(cases)==192 and all(all(x['circuits']) for x in cases)
     tasks=[]

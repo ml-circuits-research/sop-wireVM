@@ -38,6 +38,14 @@ def collect(base,keys,read,grades):
                 ids=[r[0] for r in data]
                 for tag,digest in info['sha256'].items():
                     if tag in grades:assert digest==grades[tag]['sha256']
+                # Compare on a common fully representable subset. Unknown is
+                # a wireVSS action marker, not a missing VSA input atom.
+                known=[row for row in data if not row[2]]
+                assert len(known)==info['n']-info['unknown']
+                if known and len(known)!=len(data):
+                    info['covered']=dict(n=len(known),gpt2=mean(scores[r[0]] for r in known),
+                         uniform=mean(1/len(r[4]['wire6-8']) for r in known),
+                         accuracy={k:mean(credit((r[1],r[4][k+'-8'])) for r in known) for k in keys})
                 results['bench'][name]=info
             else:ids=[]
         results['gpt2'][name]=dict(n=len(scores),accuracy=mean(scores),matched=len(ids),matched_accuracy=mean(scores[i] for i in ids) if ids else None)
@@ -58,8 +66,8 @@ def panel(x,keys,table,pct):
         text+=['### Paired effects on conversation',
                'Percentage point differences and 95% descriptive intervals from [5,000 paired session resamples](experiments/e28_scale/paired_intervals.py). '
                'These intervals describe test sample noise for fixed checkpoints. They omit uncertainty across training seeds.',
-               table(['Contrast','Panel','Syntax','Repeated reply','Consecutive questions'],
-                     [[pair,p,*[ci(v[k]) for k in ('syntax_valid','repeat','questions_in_row')]] for pair,panels in x['intervals'].items() for p,v in panels.items()])]
+               table(['Contrast','Panel','Syntax','Repeated reply','Consecutive questions','Repeated sentence'],
+                     [[pair,p,*[ci(v[k]) if k in v else '—' for k in ('syntax_valid','repeat','questions_in_row','repeat_sentence')]] for pair,panels in x['intervals'].items() for p,v in panels.items()])]
     alt=x['alternate']
     if alt:
         axes=('sense','specificity','continuity','consistency','flow','engagement')
@@ -95,6 +103,12 @@ def panel(x,keys,table,pct):
                'Paired accuracy differences in percentage points for 12 minus 6 layers, with descriptive 95% intervals.',
                table(['Task','wireVSS','pointVSA','circuitVSS'],
                      [[n,*[ci([d['paired'][k]['delta'],*d['paired'][k]['interval']]) for k in ('wire','point','circuit')]] for n,d in x['bench'].items()])]
+        text+=['Unknown counts items with an unavailable wireVSS action in at least one choice. Cut counts shortened prompts. '
+               'Uniform guesses uniformly over choices. Majority always guesses the most frequent gold index, which can be misleading on small or ordered splits.',
+               'Post-hoc coverage check using only items without missing actions. This changes the population and cannot isolate a causal vocabulary effect.',
+               table(['Task','Fully covered','Uniform %','GPT-2 %',*keys],
+                     [[n,c['n'],pct(c['uniform']),pct(c['gpt2']),*[pct(c['accuracy'][k]) for k in keys]]
+                      for n,d in x['bench'].items() if (c:=d.get('covered'))])]
     if x['last']:
         text+=[table(['LAMBADA first word','Scored','Correct','Empty','Accuracy %'],
                       [[k,d['read'],d['correct'],d['empty'],pct(d['correct']/d['read'])] for k,d in x['last'].items()])]

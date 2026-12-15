@@ -49,3 +49,10 @@ check for GPT-2. Its teacher-forced greedy subtoken match is a prefix test.
 It is stricter than guessing the first letter and does not test whether another
 subtoken would extend the word. The VSA bots generate text normally.
 No GPT weights, ratings or benchmark labels enter training or chat.
+
+The 13 choice panels ran after training on the local GPU while dialogue review
+was in progress. The queue reuses their completed results. A post-hoc analysis
+in the [ledger](../../experiments.md) excludes items with at least one unknown
+wireVSS action and scores all models, including the frozen GPT-2 reference,
+on the same remaining indices. Scores on this subset have a different denominator.
+LAMBADA free generation is a separate job.

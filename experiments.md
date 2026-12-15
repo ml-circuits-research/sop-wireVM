@@ -50,6 +50,42 @@ Use A, B, tie or neither per row. No score enters training.
   An appropriate reaction is a prediction issue in this case. decodeNL realized
   the predicted words. Other failures need their own diagnosis.
 
+### What changed in actual chat?
+
+In the 512 SODA sessions, moving from pre-curriculum wireVSS 6 to E29 wireVSS 12
+reduced full-answer repetition from 12.60% to 3.22% on 1,024 follow-ups. The ten most
+common answers fell from 46.68% to 11.85% of all nonempty replies. But repetition of
+at least one earlier sentence rose from 14.94% to 17.97%. The paired 95% session
+bootstrap intervals for these two repetition changes are [−11.52, −7.23] and
+[+0.20, +5.86] percentage points respectively. New-detail overlap fell from
+2.34% to 0.89% on 896 eligible turns. Short-answer recall fell from 92/100 to
+73/100. The old tone templates recognized zero of the final wire12 replies,
+so zero counted conflicts there provides no evidence of appropriate emotion.
+These contrasts combine changes in inventory, data, training duration and depth.
+
+The 13 choice tests are complete. On HellaSwag, wireVSS 12 scored 24.88% versus
+25.00% uniform and 29.51% for local GPT-2 small. One or more answer choices needed
+an unavailable field action on 7,954 of 10,004 scored items. On the remaining
+2,050, wireVSS 12 scored 28.20% and GPT-2 small 33.76%. The covered subset may be
+easier. On BoolQ, 62.30% for wireVSS 12 is essentially the 62.27% majority answer.
+These results offer little evidence of broad semantic generalization.
+
+### Where is information lost?
+
+An [earlier round-trip control](experiments/e19_circuits/README.md) recovered
+255/262 fully representable reference replies at 8,192 dimensions and 262/262
+at 16,384. There were 354 replies in total. All seven within-inventory errors at
+8,192 involved more than 40 wires. Increased dimension did not improve masked
+chat scores in that experiment. These are earlier models with a different inventory.
+
+For a unit target and a single unit prediction, minimizing expected cosine
+distance favors the normalized conditional mean when the mean is nonzero.
+If several plausible replies have incompatible structures, their mean direction
+can unbind into a mixture of fragments. This is a hypothesis about the observed
+failures. A weak context representation or limited model capacity could also
+produce generic or incoherent answers. The reference-point control bypasses the
+predictor and therefore cannot validate a particular explanation for its errors.
+
 ### Next decisions
 
 Prioritize failures that change meaning and persist across turns. The next
@@ -57,6 +93,10 @@ controlled comparison should separate more distinct dialogue histories from
 more repetitions of the same histories. Keep the three generators, data split
 and evaluation prompts fixed. Check whether a model actually needs the history
 by pairing two plausible contexts that share almost all the same words.
+Compare a single direction against several weighted reply directions at a
+matched parameter count. Score unrestricted generation, including empty replies,
+and test whether the learned weights actually select distinct modes. Avoid
+crediting an oracle selection made using the reference answer.
 Treat reversible byte codes as a separate training experiment. Recovering
 a supplied literal does not solve predicting which literal belongs in a reply.
 
@@ -361,6 +401,8 @@ On SODA, syntax checks decoded text and circuits together. Repeat counts a previ
 | point | 80.21 | 6.93 | 9.47 | 1.00 | 10.48 | 45.24 | 14.52 |
 | circuit1 | 32.55 | 0.88 | 4.10 | 0.11 | 27.67 | 12.73 | 1.30 |
 | circuit2 | 30.60 | 1.07 | 5.08 | 0.45 | 29.10 | 12.43 | 1.56 |
+| wire12-8 | 98.63 | 3.22 | 17.97 | 0.89 | 19.60 | 11.85 | 0.00 |
+| point12-8 | 72.79 | 0.68 | 11.43 | 0.11 | 11.00 | 7.56 | 8.72 |
 
 Social has 131 turns and 92 follow-ups. Recall requires the expected short answer. Only recognized replies count toward tone coverage. Conflicts are counted within coverage.
 
@@ -370,6 +412,8 @@ Social has 131 turns and 92 follow-ups. Recall requires the expected short answe
 | point | 90.84 | 9.78 | 0.00 | 0 | 83 | 1 |
 | circuit1 | 47.33 | 0.00 | 21.74 | 0 | 0 | 0 |
 | circuit2 | 41.22 | 0.00 | 15.22 | 0 | 0 | 0 |
+| wire12-8 | 98.47 | 1.09 | 14.13 | 73 | 0 | 0 |
+| point12-8 | 72.52 | 1.09 | 6.52 | 0 | 0 | 0 |
 
 ### Free generation over time
 
@@ -381,10 +425,12 @@ The [social check](experiments/e29_facts/social_curve.py) was added after pass 4
 | wire6-4 | 100.00 | 0.00 | 3.26 | 13.04 | 0.00 | 22.14 |
 | wire12-1 | 100.00 | 0.00 | 2.17 | 20.65 | 0.00 | 21.37 |
 | wire12-4 | 99.24 | 0.00 | 4.35 | 15.22 | 0.00 | 19.85 |
+| wire12-8 | 98.47 | 0.00 | 1.09 | 20.65 | 1.14 | 11.45 |
 | point6-1 | 71.76 | 19.08 | 11.96 | 15.22 | 1.14 | 55.66 |
 | point6-4 | 70.99 | 18.32 | 0.00 | 4.35 | 0.00 | 22.43 |
 | point12-1 | 70.99 | 22.90 | 5.44 | 9.78 | 1.14 | 44.55 |
 | point12-4 | 68.70 | 19.85 | 3.26 | 6.52 | 0.00 | 25.71 |
+| point12-8 | 72.52 | 12.98 | 1.09 | 6.52 | 1.14 | 16.67 |
 | circuit6-1 | 38.17 | 3.05 | 21.74 | 36.96 | 0.00 | 62.20 |
 | circuit6-4 | 27.48 | 0.00 | 3.26 | 10.87 | 0.00 | 21.37 |
 | circuit12-1 | 32.82 | 4.58 | 14.13 | 33.70 | 0.00 | 53.60 |
@@ -408,10 +454,23 @@ Of 47,755,265 supervised wires, 887,571 (1.86%) contained an unknown action in t
 
 Percentage point differences and 95% descriptive intervals from [5,000 paired session resamples](experiments/e28_scale/paired_intervals.py). These intervals describe test sample noise for fixed checkpoints. They omit uncertainty across training seeds.
 
-| Contrast | Panel | Syntax | Repeated reply | Consecutive questions |
-| --- | --- | --- | --- | --- |
-| circuit2 minus circuit1 | soda | -1.95 [-4.69, +0.72] | +0.20 [-0.49, +0.98] | -1.46 [-3.71, +0.88] |
-| circuit2 minus circuit1 | social | -6.11 [-18.98, +6.04] | +0.00 [+0.00, +0.00] | -6.52 [-19.00, +6.06] |
+| Contrast | Panel | Syntax | Repeated reply | Consecutive questions | Repeated sentence |
+| --- | --- | --- | --- | --- | --- |
+| circuit2 minus circuit1 | soda | -1.95 [-4.69, +0.72] | +0.20 [-0.49, +0.98] | -1.46 [-3.71, +0.88] | +0.98 [-0.59, +2.54] |
+| circuit2 minus circuit1 | social | -6.11 [-18.98, +6.04] | +0.00 [+0.00, +0.00] | -6.52 [-19.00, +6.06] | -1.09 [-6.17, +3.53] |
+| wire12-8 minus wire | soda | -1.30 [-2.02, -0.59] | -9.38 [-11.52, -7.23] | -0.98 [-3.61, +1.66] | +3.03 [+0.20, +5.86] |
+| wire12-8 minus wire | social | -1.53 [-4.07, +0.00] | +0.00 [-3.30, +3.06] | +9.78 [+0.00, +20.19] | +14.13 [+4.49, +24.30] |
+| point12-8 minus point | soda | -7.42 [-10.35, -4.36] | -6.25 [-7.91, -4.69] | +2.34 [+0.98, +3.81] | +1.95 [-0.49, +4.49] |
+| point12-8 minus point | social | -18.32 [-29.51, -7.56] | -8.70 [-15.91, -2.27] | +6.52 [+1.20, +12.33] | -4.35 [-12.64, +4.35] |
+
+### E32 source and request robustness
+
+The first column counts questions where both formulations contain an answer clue. Subsequent columns use the anonymous local judge. Full means all requested parts are supported. Each group of 12 uses the same articles. Extra counts replies with an additional unsupported claim.
+
+| Model | Both clues /36 | Closed /36 | One /36 | Two /12 | Three /12 | Reverse /12 | 9 first /12 | 9 last /12 | 18 first /12 | 18 last /12 | Wrong /348 | Extra /192 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| wire12 | 5 | — | — | — | — | — | — | — | — | — | — |
+| point12 | 0 | — | — | — | — | — | — | — | — | — | — |
 
 ### E33 public tasks
 
@@ -422,24 +481,34 @@ Frozen [GPT-2 small reference](experiments/e33_bench/gpt2_reference.py). The ful
 | ARC-Easy | 2376 | 38.36 | 2376 | 38.36 |
 | ARC-Challenge | 1172 | 23.58 | 1172 | 23.58 |
 | OpenBookQA | 500 | 26.75 | 500 | 26.75 |
-| HellaSwag | 10042 | 29.48 | — | — |
-| BoolQ | 3270 | 46.42 | — | — |
-| WinoGrande | 1267 | 50.43 | — | — |
+| HellaSwag | 10042 | 29.48 | 10004 | 29.51 |
+| BoolQ | 3270 | 46.42 | 3263 | 46.34 |
+| WinoGrande | 1267 | 50.43 | 1267 | 50.43 |
 | LAMBADA | 5153 | 2.15 | 5147 | 2.16 |
 | LAMBADA-plain | 5153 | 31.34 | 5147 | 31.34 |
-| analogical_similarity | 64 | 17.19 | — | — |
-| english_proverbs | 12 | 41.67 | — | — |
-| irony_identification | 19 | 42.11 | — | — |
-| metaphor_understanding | 46 | 54.35 | — | — |
-| logical_deduction | 300 | 19.33 | — | — |
-| riddle_sense | 16 | 6.25 | — | — |
-| BrainTeaser-WP | 393 | 17.43 | — | — |
+| analogical_similarity | 64 | 17.19 | 64 | 17.19 |
+| english_proverbs | 12 | 41.67 | 12 | 41.67 |
+| irony_identification | 19 | 42.11 | 19 | 42.11 |
+| metaphor_understanding | 46 | 54.35 | 46 | 54.35 |
+| logical_deduction | 300 | 19.33 | 300 | 19.33 |
+| riddle_sense | 16 | 6.25 | 16 | 6.25 |
+| BrainTeaser-WP | 393 | 17.43 | 393 | 17.43 |
 
 | Task | Scored | Unknown | Cut | Uniform % | Majority % | wire6 | wire12 | point6 | point12 | circuit6 | circuit12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ARC-Easy | 2376 | 535 | 0 | 25.02 | 26.64 | 25.34 | 25.55 | 25.08 | 25.88 | 24.49 | 25.72 |
 | ARC-Challenge | 1172 | 258 | 0 | 25.02 | 26.54 | 24.57 | 24.91 | 24.40 | 23.29 | 25.34 | 24.66 |
 | OpenBookQA | 500 | 122 | 0 | 25.00 | 27.60 | 23.60 | 24.60 | 23.80 | 20.20 | 24.00 | 24.40 |
+| HellaSwag | 10004 | 7954 | 0 | 25.00 | 25.75 | 24.44 | 24.88 | 25.16 | 24.33 | 24.15 | 24.95 |
+| BoolQ | 3263 | 0 | 94 | 50.00 | 62.27 | 62.27 | 62.30 | 62.27 | 62.18 | 61.63 | 61.35 |
+| WinoGrande | 1267 | 6 | 0 | 50.00 | 50.43 | 49.88 | 49.80 | 50.12 | 48.54 | 50.91 | 51.46 |
+| analogical_similarity | 64 | 0 | 64 | 14.29 | 18.75 | 15.62 | 15.62 | 17.19 | 17.19 | 14.06 | 17.19 |
+| english_proverbs | 12 | 0 | 0 | 24.58 | 33.33 | 50.00 | 33.33 | 41.67 | 16.67 | 8.33 | 8.33 |
+| irony_identification | 19 | 0 | 0 | 50.00 | 57.89 | 57.89 | 57.89 | 57.89 | 57.89 | 57.89 | 57.89 |
+| metaphor_understanding | 46 | 1 | 1 | 25.00 | 100.00 | 34.78 | 41.30 | 39.13 | 30.43 | 32.61 | 32.61 |
+| logical_deduction | 300 | 66 | 0 | 20.00 | 21.33 | 21.00 | 21.33 | 18.67 | 22.67 | 21.33 | 20.33 |
+| riddle_sense | 16 | 0 | 0 | 20.00 | 25.00 | 25.00 | 37.50 | 25.00 | 25.00 | 37.50 | 25.00 |
+| BrainTeaser-WP | 393 | 147 | 0 | 25.00 | 35.37 | 29.01 | 27.99 | 18.83 | 21.88 | 21.12 | 21.12 |
 
 Paired accuracy differences in percentage points for 12 minus 6 layers, with descriptive 95% intervals.
 
@@ -448,3 +517,28 @@ Paired accuracy differences in percentage points for 12 minus 6 layers, with des
 | ARC-Easy | +0.21 [-0.97, +1.35] | +0.80 [-1.18, +2.69] | +1.22 [-0.21, +2.53] |
 | ARC-Challenge | +0.34 [-1.37, +1.96] | -1.11 [-3.75, +1.54] | -0.68 [-2.56, +1.11] |
 | OpenBookQA | +1.00 [-1.80, +3.60] | -3.60 [-7.60, +0.20] | +0.40 [-2.40, +3.20] |
+| HellaSwag | +0.44 [+0.02, +0.87] | -0.83 [-1.61, -0.09] | +0.80 [+0.05, +1.55] |
+| BoolQ | +0.03 [+0.00, +0.09] | -0.09 [-0.21, +0.00] | -0.28 [-1.04, +0.49] |
+| WinoGrande | -0.08 [-1.97, +1.89] | -1.58 [-4.97, +1.58] | +0.55 [-1.18, +2.37] |
+| analogical_similarity | +0.00 [-14.06, +14.06] | +0.00 [-6.25, +6.25] | +3.12 [-7.81, +14.06] |
+| english_proverbs | -16.67 [-41.67, +0.00] | -25.00 [-58.33, +8.33] | +0.00 [+0.00, +0.00] |
+| irony_identification | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| metaphor_understanding | +6.52 [-4.35, +17.39] | -8.70 [-21.74, +4.35] | +0.00 [-6.52, +6.52] |
+| logical_deduction | +0.33 [-2.67, +3.33] | +4.00 [-1.67, +9.67] | -1.00 [-3.00, +1.00] |
+| riddle_sense | +12.50 [+0.00, +31.25] | +0.00 [-25.00, +25.00] | -12.50 [-31.25, +0.00] |
+| BrainTeaser-WP | -1.02 [-4.58, +2.54] | +3.05 [-0.51, +6.87] | +0.00 [-3.05, +2.80] |
+
+Unknown counts items with an unavailable wireVSS action in at least one choice. Cut counts shortened prompts. Uniform guesses uniformly over choices. Majority always guesses the most frequent gold index, which can be misleading on small or ordered splits.
+
+Post-hoc coverage check using only items without missing actions. This changes the population and cannot isolate a causal vocabulary effect.
+
+| Task | Fully covered | Uniform % | GPT-2 % | wire6 | wire12 | point6 | point12 | circuit6 | circuit12 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ARC-Easy | 1841 | 25.02 | 39.67 | 25.86 | 26.18 | 25.31 | 25.37 | 24.88 | 25.58 |
+| ARC-Challenge | 914 | 25.03 | 23.67 | 25.71 | 26.04 | 24.40 | 23.09 | 26.48 | 25.60 |
+| OpenBookQA | 378 | 25.00 | 26.12 | 22.22 | 24.60 | 24.34 | 20.37 | 23.54 | 25.13 |
+| HellaSwag | 2050 | 25.00 | 33.76 | 27.56 | 28.20 | 25.37 | 24.49 | 24.44 | 24.39 |
+| WinoGrande | 1261 | 50.00 | 50.36 | 49.80 | 49.72 | 50.04 | 48.53 | 50.91 | 51.47 |
+| metaphor_understanding | 45 | 25.00 | 55.56 | 35.56 | 42.22 | 40.00 | 28.89 | 33.33 | 33.33 |
+| logical_deduction | 234 | 20.25 | 20.51 | 23.50 | 22.65 | 18.80 | 22.65 | 21.79 | 20.09 |
+| BrainTeaser-WP | 246 | 25.00 | 22.15 | 23.58 | 21.54 | 17.48 | 17.07 | 20.73 | 19.51 |

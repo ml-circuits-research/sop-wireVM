@@ -37,3 +37,11 @@ order in a separate process while the main job runs. It uses the same server
 and prompt protocol, a private rVSS cache and an atomic create-if-absent step.
 Run it first in the standard environment of run.sh, then with REVIEW_GROUP=alternate.
 No judge or visitor is part of the deployed chat.
+
+Running several dense 8,192-component CPU scoring jobs together triggered
+memory compaction during E32. We stopped that worker pool after its first two
+complete model receipts. [Resume](resume.sh) waits for the active review to
+finish, reuses complete sessions and verifies the saved model digest and input
+cases for the context panel. The remaining article jobs run one worker at a time.
+An interrupted parent process can have a nonzero status even when the independent
+recovery succeeds. Inspect the per-panel receipts and resume.status.
