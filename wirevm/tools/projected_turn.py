@@ -110,6 +110,11 @@ class Interpreter:
         move,c = self.direction(prefix,anchor=anchor)
         if c is None:
             return Projection(move)
+        return self.bind(prefix,c,move=move)
+
+    @torch.inference_mode()
+    def bind(self,prefix,c,*,move=None):
+        """Resolve the arguments of a public method using only the supplied observations."""
         grid = self.project(prefix,c)
         logits = {}
         if grid:
