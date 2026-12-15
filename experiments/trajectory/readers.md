@@ -1,0 +1,8 @@
+# Does a more expensive reader improve the proposed operation?
+
+Question from the owner after the original trajectory results. The archive, three initializations, complete causal prefixes, training order, number of updates and calendar experiment stay fixed. Previously examined development and test populations. No choice of checkpoints on either population.
+
+1. Train the trajectory selector and typed binder with spaCy-direct en_core_web_lg as the sole change. Cross the training reader and inference reader with rVSS on both full populations. The main question for preparing data is the change in complete local proposals from training with spaCy while retaining rVSS at inference. Also count wrong local calls, false proposals without a call, proposals on departures, wrong transactions and exact sequences. Use dialogue bootstrap as before. Differences around zero are inconclusive. No equivalence margin has been specified.
+2. Take the first 160 test dialogues in ascending SHA-256 of dialogue ID. Read all unique surfaces afresh, with one pool of 16 CPU processes per reader, including startup. On the first frozen rVSS-trained calendar model, compare rVSS, spaCy-direct, brainVSS and the existing combVSS (brainVSS with rVSS). Each sees the same past operation records. This separate small sample tests latency and sensitivity to switching the inference reader. It cannot measure how well training a new model with brainVSS would work.
+
+Only regular soplang-nlu syntax readers are used. No generation, embedding model or additional annotator. The original trajectories and archives remain unchanged. Hold predictions separate from next-call references until all competing decisions on that population have been saved.
