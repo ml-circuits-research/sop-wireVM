@@ -23,7 +23,7 @@ def query(text):
 
 
 def inputs(rows,arm):
-    return [open_move.features(query(r['utterance']),r['previous'].split('+') if arm=='state' else ())
+    return [open_move.features(query(r['utterance']),r['previous'].split('+') if arm!='current' else (),lexical=arm=='words')
             for r in rows]
 
 
@@ -66,7 +66,7 @@ def fit(rows,names,arm):
     save = lambda p:p.detach().numpy().astype(np.float16)
     np.savez_compressed(path,table=save(lookup.weight),hidden=save(layers[0].weight),output=save(layers[2].weight),
                         first_bias=layers[0].bias.detach().numpy(),last_bias=layers[2].bias.detach().numpy(),
-                        names=np.asarray(names))
+                        names=np.asarray(names),**({'lexical':np.array(True)} if arm=='words' else {}))
     return dict(loss=losses,usable=len(valid),orders=orders,parameters=sum(p.numel() for p in params),
                 bytes=path.stat().st_size,sha=digest(path.read_bytes()))
 

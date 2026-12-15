@@ -182,3 +182,25 @@ and generated assertions cannot supply user premises. The optional audit
 shows lexical counts, affected subject, scope, source references, proof
 paths and competing calls. A cue describes evidence about an utterance.
 It is never a stored fact about the user's emotional state.
+
+## Interpreting the answer to an open question
+
+> “botii clasici d8nainte de LLMs nu aveau idei bune care potnfi ampliricate de straturile neuronale, de analiza noastra syntactucaz sa ii gwenralizam cumva?”
+
+[E76](../../../experiments/e76_open_move/README.md) tests the narrow case where the preceding system action is known. Earlier tests preserved the speaker in session history and changed later choices after observing tool results. They did not give a controlled estimate of the value of a pending dialogue move on ambiguous short replies. The event expectations in E54 describe likely consequences of world events, a different question.
+
+Three classic designs suggest a division of work.
+
+- [GoDiS](https://aclanthology.org/W00-0302/) associates short answers with questions under discussion. A dialogue can keep more than one issue open.
+- [RavenClaw](https://www.cs.cmu.edu/~air/papers/2003/ravenclaw.pdf) distinguishes task-specific steps from shared discourse behavior such as clarification, suspension and resumption.
+- [Hybrid Code Networks](https://aclanthology.org/P17-1062/) model decisions with a neural component while software tracks application state and constrains allowed actions.
+
+The controlled SGD result supports retaining a record of the assistant's own last operation. It supplied the known previous system act types from the corpus. It did not test recovery of a pending argument or any executed task. A lexical control gave essentially the same result on short utterances as the explicit syntax features. The reader remains useful for preserving roles and references, a separate property that needs its own test.
+
+### Proposed next integration, pending evaluation
+
+A conversational tool that actually asks a question can retain its source turn, addressed participant, expected property, value type and source event or offered object. Keep these references in dialogue state alongside the original clauses. They are tentative until the relevant reply arrives. The reader still supplies only syntax. No inferred interpretation changes the original assertion.
+
+For example, “Friday” can supply either the departure or the return date. The classifier proposes an answer to a previous request. A tool checks the open property, the participant, and the value's compatibility with that property. Only a compatible answer can bind that value. An explicit correction can supersede a binding with a new citation. A question back to the bot can suspend the request. A new topic or a refusal must not silently supply a value. If two pending questions fit equally well, request clarification. A predicted acknowledgment alone grants no authority to take an external action.
+
+Evaluate the same input with the earlier operation changed, removed or interrupted. Include new subject values, revised answers, changed participants and side questions. Compare exact argument, owner and source, erroneous assignments, question repetition and a completed read-only tool chain. Require each policy to see the result of its own preceding action. Keep corpus-provided prior actions as a separate diagnostic. A complete user-visible answer is the unit of success for that test.

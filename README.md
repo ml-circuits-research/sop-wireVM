@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [a persona evidence check](experiments/e75_persona/README.md) to avoid irrelevant toolVSS self-descriptions.<br>
-On CLINC, unwanted persona calls fell from 81 to 3 and correct direct persona calls fell from 121 to 101.<br>
+We tested [short-reply interpretation](experiments/e76_open_move/README.md) with and without the preceding system action.<br>
+Exact action recognition rose from 82.36% to 94.61% in task dialogues. Lexical features plus state performed similarly to explicit syntax plus state.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue

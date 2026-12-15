@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[E76 · Interpreting a short reply](experiments/e76_open_move/README.md) raised user-act set accuracy from 82.36% to 94.61% when the corpus supplied the previous system act types. The same network with lexical features and state scored 94.80%. Test explicit pending questions and binding from the bot's own actions next. This is an interpretation result. [Examples](experiments/e76_open_move/examples.csv) · [Protocol](experiments/e76_open_move/protocol.md) · [Controls](experiments/e76_open_move/secondary.json).
+
 [E75 · Evidence for persona facts](experiments/e75_persona/README.md) reduced unrelated persona answers from 81 to 3 of 5,251 on CLINC, at the cost of 20 of 121 correct persona calls. It changed 49/5,000 fresh SODA replies. Keep it experimental. [Actual text](experiments/e75_persona/soda-changes.csv) · [Counts](experiments/e75_persona/intents.json).
 
 [E74 · Cited reactions](experiments/e74_topics/README.md) trained on 214,156 SODA examples and changed 1/2,000 isolated replies and 0/200 turns in new dialogues. A hypothetical reflection repeats a self-insult as an assertion about the user. Keep thresholds fixed and stop. [Delivery](experiments/e74_topics/delivered.json) · [Diagnostics](experiments/e74_topics/diagnostic.csv).

@@ -12,20 +12,25 @@ def bucket(x):
 
 
 @lru_cache(maxsize=50000)
-def sentence(sop):
+def sentence(sop,lexical=False):
     wires = parse(sop)
     graph = {w.id:w for w in wires}
     values = []
     previous = ''
     for w in wires:
         tag = w.get('form',w.type)
-        values.append('node/'+tag)
+        if not lexical:
+            values.append('node/'+tag)
         for key,literal in w.strings():
             token = literal.casefold()
-            values.extend(('w/'+token,tag+'/'+key+'/'+token))
+            values.append('w/'+token)
+            if not lexical:
+                values.append(tag+'/'+key+'/'+token)
             if previous:
                 values.append('pair/'+previous+' '+token)
             previous = token
+        if lexical:
+            continue
         for role,ref in w.refs():
             target = graph.get(ref)
             if target:
@@ -35,16 +40,16 @@ def sentence(sop):
     return tuple(sorted({bucket(v) for v in values}))
 
 
-def features(circuits,system_acts=()):
+def features(circuits,system_acts=(),lexical=False):
     if not circuits or not all(circuits):
         return []
-    active = {i for sop in circuits for i in sentence(sop)}
+    active = {i for sop in circuits for i in sentence(sop,lexical)}
     active.update(bucket('previous-system/'+act) for act in system_acts)
     return sorted(active)
 
 
 def predict(weights,circuits,system_acts=()):
-    ids = features(circuits,system_acts)
+    ids = features(circuits,system_acts,lexical=bool(weights.get('lexical',False)))
     if not ids:
         return ''
     vector = weights['table'][ids].astype(np.float32).sum(axis=0)
