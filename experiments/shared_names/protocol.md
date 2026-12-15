@@ -1,0 +1,21 @@
+# Can one expression keep its meaning when the role changes?
+
+The [trace](../evidence_paths/README.md) shows that many required values cannot be recovered by preserving literal tokens alone. Hypothesis: a representation shared across roles can reduce the number of interpretations the binder has to learn separately. Compare resolution of an expression before binding with resolution only after the model has already chosen a literal. Require a gain on whole paths and track the risks of applying an association in the wrong context.
+
+## Learn once from operation logs
+
+Use the existing 16,142 training dialogues, without act, span or state annotations. For the initial call of each dialogue, extract one to three adjacent alphabetic words with support in the user's syntax, using the earlier positive evidence filter. Count each expression once per dialogue, across **all** roles and methods, including unrelated uses. A potential meaning is an actual argument value absent as a token sequence from all user speech in that prefix. Exclude truth values, dates, clocks and mixed alphanumeric values. For digits require the existing cardinal interpreter to agree on the entire span. For names exclude phrases which are just a subsequence of the canonical tokens. Exclude a candidate phrase containing a shorter retained expression with the same meaning.
+
+Keep a single meaning if the hit rate is a strict majority in each training half, the pooled 95% Wilson lower bound exceeds both half and the value's prior, and at least two distinct role names and two different services support the link. These are filters on training, not guarantees after testing many phrases. No exception for a particular field, alias, service or observation. Inspect the resulting table before proceeding. Stop for a review if the table is empty or obviously unusable.
+
+## Frozen comparison
+
+Use the retained scores-only selector and all earlier weights and thresholds. Apply the same table to the current episode's user utterances only. A value needs literal support for the original phrase. Overlapping incompatible edits abstain. Preserve the original user text, past calls, results and both speakers' original circuits. No response generation or service execution.
+
+* Original policy, without the shared table.
+* Late. For a selected exact literal with a matching user source in this episode, interpret the spelling after the policy has chosen. Require a source address in the chosen role, respect public enumerations and leave earlier machine references alone.
+* Early. Create an alternative surface with the replacements before binding and read it through the very same rVSS. If a new reading fails, keep the original. Only the interpreter that constructs the arguments sees the alternative history. Nominated methods, movement, destination, timing evidence and selector weights remain fixed. Recheck completeness, which can change the chosen method or whether a proposal is made. This is an additional interpretation of the original history. It is never presented as a new observation.
+
+Seal all decisions before joining the reference operations. Compare strict path completion, attained correct calls, first incorrect proposals, transactional errors, first operation, several operations, opening on unseen services, the local scorecard and exposure to the same 5,000 SODA messages. Inspect source transfer to roles and services unseen for each link, counting a recovered exact argument only when the old assignment missed it. Independently replay from opening. A call earns its recorded result only on an exact match. Both speakers' utterances remain recorded.
+
+Use 10,000 paired bootstrap samples of dialogues. Retain a variant offline if it improves strict completion on both development and test with the test interval above zero, and worsens neither all-prefix wrong proposals nor all-prefix wrong transactional proposals nor isolated social exposure on either panel. Prefer late unless early beats it in both panels and the paired test interval is strictly positive. Report reached errors even if all-prefix errors improve. This exploration uses repeatedly examined panels. No tuning on held results, model growth, deployment or claim of natural chat quality.
