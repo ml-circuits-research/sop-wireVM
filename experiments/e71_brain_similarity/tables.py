@@ -67,5 +67,37 @@ def summary(partial=False):
     return '\n'.join(block)
 
 
+def resources():
+    cost = read('latency')
+    intents, events = read('actions')['indices'], read('events')['indices']
+    size = read('context')['zip_bytes']
+    brain = cost['brain_zip']
+    shared = cost['shared_zip']+cost['stations']
+    header = ['Arm','Extra zip MB, shared / separate','Bytes per point','Extra ms with existing read',
+              'ms for standalone vector','Intent lookup ms','E60 index MB','E54 dense index MB']
+    lines = ['## Size and latency','',
+             'Median warmed CPU milliseconds per input. The two vector columns exclude lookup. The intent lookup uses one query at a time. Sizes are decimal MB. A has a variable number of sparse features, so point size is the median.',
+             '',row(header),row(['---']+['---:']*(len(header)-1))]
+    for arm in 'ABCDE':
+        v = cost[arm]
+        extra = size if arm=='E' else 0
+        alone = extra+(brain if arm in 'BCE' else 0)
+        intent_index = cost['e60_bytes'] if arm=='A' else intents[arm]['index_bytes']
+        event_bytes = 'none' if arm=='A' else f"{events[arm]['index_bytes']/1e6:.2f}"
+        lines.append(row([arm,f"{extra/1e6:.2f} / {alone/1e6:.2f}",f"{v['point_bytes']['median']:,.0f}",
+                          *[f"{v[t+'_ms']['median']:.3f}" for t in ('incremental','standalone','lookup')],
+                          f"{intent_index/1e6:.2f}",event_bytes]))
+    lines += ['',
+        f"Measured on {cost['architecture']}, CPU {cost['cores']}, one thread, 32 warmups and 1,000 readable E60 training prompts. The extra reader alone took {cost['reader_ms']['median']:.3f} ms median. {cost['missing']} prompts had no valid greedy brainVSS tree. We keep failed reads in the timing and skip unavailable points in the scan. [Full means, medians, p95 and bytes](latency.json).",
+        '',
+        f"The zip columns cover additional weights and word tables. They assume the existing soplang-nlu installation already provides its shared assets. A fresh installation also has a shared zip and station data totaling {shared/1e6:.2f} MB. The figures exclude application code, the Python and JS runtimes, existing toolVSS checkpoints and the common E54 table. E adds the compressed SODA table. Dense index sizes are resident FP32 arrays before filtering missing entries. The A intent index includes all of the E60 intent arrays.",
+        '',
+        'A extracts sparse features from the circuits that the policy already requires. No extra brainVSS call is needed. D can read the words directly. B, C and E use the same greedy parse. Incremental time assumes the circuit and per-token kind state are available in the reader process, including the cost of converting the circuit to a tree. The current JS API would need to expose that state for C. Standalone timing adds the actual paired brainVSS read to each sample, including reader IPC. It omits the measurement adapter’s disk writes and duplicate replay of kinds. Fetch and scan costs for the dense index are separate from the size of the reader. No browser speed is inferred.']
+    return '\n'.join(lines)
+
+
 if __name__=='__main__':
     print(summary('partial' in sys.argv))
+    if 'partial' not in sys.argv:
+        print()
+        print(resources())

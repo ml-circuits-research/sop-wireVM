@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [frozen MiniLM retrieval](experiments/e70_semantics/README.md) for memory, intents and event expectations.<br>
-Recall improved on synonyms. Wrong intent activations increased and retrieval on unseen event wording declined.<br>
+We compared [brainVSS retrieval](experiments/e71_brain_similarity/README.md) with the existing memory, intent and event tools.<br>
+Identical property fragments survived parsing. Comparing full messages lost over half of those matches in ranking.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue

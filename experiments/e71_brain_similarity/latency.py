@@ -6,7 +6,7 @@ from time import perf_counter_ns
 import numpy as np
 import stars71
 from stars71 import Bank, NLU, DIST
-from inputs import ROOT, WORK, read, speed_prompts
+from inputs import ROOT, WORK, read, speed_prompts, clinc
 from wirevm import parse
 from wirevm.tools import intent
 from wirevm.tools.brain_similarity import combine,Tracks
@@ -36,6 +36,19 @@ def extra(arm,encoder,x,kap):
     return combine(b,encoder.kinds(tree,kap) if arm=='C' else encoder.neighborhood(tree))
 
 
+def scan_three(index, point):
+    """Same standalone CPU top-three benchmark as E70, outside encoding timing."""
+    scores = index @ point
+    result = []
+    for _ in range(3):
+        idx = scores.argmax()
+        if scores[idx]<=0:
+            break
+        result.append(int(idx))
+        scores[idx] = -np.inf
+    return result
+
+
 def main():
     prompts = speed_prompts()
     pairs = prompts[:32]+prompts
@@ -54,8 +67,11 @@ def main():
                   shared_zip=(NLU/'models/release/shared.zip').stat().st_size,
                   stations=(NLU/'models/stations/webmeet-2026-11-27/model.json').stat().st_size,
                   e60_bytes=sum(v.nbytes for k,v in policy.items() if k.startswith('intent_')))
+    inventory = [t for _,t,_,c in clinc('train') if c]
     for arm in 'ABCDE':
         if arm!='A':
+            index = np.stack([bank(arm,t) for t in inventory])
+            index = index[index.any(axis=1)]
             encoder = Tracks(NLU,json.loads((DIST/'vocab.json').read_text()),np.load(DIST/'vec128.f16.npy'))
         warm, standalone, sizes, scan = [],[],[],[]
         for i,((t,c),x,kap) in enumerate(zip(pairs,records,shapes,strict=True)):
@@ -76,14 +92,17 @@ def main():
                     full = ms+x['read']
                 cached = bank(arm,t)
                 assert (point is None and not cached.any()) or np.allclose(point,cached,atol=1e-6)
+                if point is not None:
+                    _,lookup = timed(scan_three,index,point)
+                    if i>=32:
+                        scan.append(lookup)
             if i>=32:
                 warm.append(ms)
                 standalone.append(full)
                 if point is not None:
                     sizes.append(point.nbytes)
         report[arm] = dict(incremental_ms=stats(warm),standalone_ms=stats(standalone),point_bytes=stats(sizes))
-        if scan:
-            report['sparse_scan_ms'] = stats(scan)
+        report[arm]['lookup_ms'] = stats(scan)
         print(arm,report[arm],flush=True)
     (ROOT/'latency.json').write_text(json.dumps(report,indent=2)+'\n')
 
