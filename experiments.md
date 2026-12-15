@@ -790,3 +790,7 @@ Post-hoc coverage check using only items without missing actions. This changes t
 The exploratory family classifier only measures labels. On E42 held wording, 9/100 sessions passed normally, 74 with prescribed writes and 80 with all calls prescribed. A perfect projected fact plus prescribed calls reached 100. The index control is separate.
 
 Current plan after review — pause further deduction and proof work. Finish event questions, reflection, non-question acknowledgement, persona facts, greetings, farewells, requests and two-part replies. Guarantee a checked fallback. Measure sentence coverage and unexplained structures. Cap supervision per route, target roughly one third questions and freeze the checks and 20 dialogues before fitting. Keep the original ZIP and browser demo available for comparison.
+
+## [E53 status and E54 protocol](E53.status.md)
+
+E53 fixed-form coverage is 721,480/16,402,019 SODA sentences, including 1,842 event questions. No new policy was trained. E54 tests whether SODA event expectations provide usable content before further fitting. The first failed gate stops the experiment.

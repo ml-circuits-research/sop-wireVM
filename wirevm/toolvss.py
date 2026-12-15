@@ -22,9 +22,16 @@ class Surfaces(dict):
     def get(self,text,default=None):
         if text in self:
             return self[text]
+        self.renderer()
+        return self._realize(text,default)
+
+    def renderer(self):
         if self.net is None:
             from .decode_nl import load
             self.net=load(io.BytesIO(self.decoder))
+        return self.net
+
+    def _realize(self,text,default):
         sop=self.reader.read([text])[0]
         if sop:
             raw=self.net.decode(sop)[0]
@@ -42,7 +49,7 @@ class ToolChat:
         self.reader=reader or reading.Readings('rvss')
         with zipfile.ZipFile(folder or dialogue.ROOT/'models/toolVSS.zip') as src:
             meta=json.loads(src.read('manifest.json'))
-            if meta.get('strategy')!=self.strategy or meta.get('format') not in (1,2):
+            if meta.get('strategy')!=self.strategy or meta.get('format') not in (1,2,3):
                 raise ValueError('incompatible toolVSS checkpoint')
             files={name:src.read(name) for name in meta['sha256']}
             if any(hashlib.sha256(data).hexdigest()!=meta['sha256'][k] for k,data in files.items()):
@@ -52,7 +59,7 @@ class ToolChat:
         self.model=Model.load(io.BytesIO(files['step.npz']))
         self.machine=toolvss.ToolVM
         menu=toolvss.NAMES
-        if meta['format']==2:
+        if meta['format']>=2:
             from .tools import conversation
             self.machine=conversation.ConversationVM
             menu=conversation.NAMES
@@ -72,7 +79,15 @@ class ToolChat:
         self.surfaces[question]=dict(sop=files['clarify.sop'].decode(),output=question)
         self.kb=dict(phrases=groups,options=[(k,t) for k,ts in groups.items() for t in ts],
                      certified=self.surfaces,fields=['address','city'],clarify=question)
-        self.keep_unanswered=meta["format"]==2
+        self.keep_unanswered=meta["format"]>=2
+        self.policy=None
+        if meta['format']==3:
+            import numpy as np
+            from .tools import chat
+            self.machine=chat.ChatVM
+            chat.install(self.kb,files['bank.csv'])
+            with np.load(io.BytesIO(files['acts.npz']),allow_pickle=False) as policy:
+                self.policy=dict(policy)
         self.explain=False
         self.reset()
 
@@ -81,6 +96,7 @@ class ToolChat:
         self.previous=[]
         self.entries={}
         self.kb['catalog']={}
+        self.kb['rules']=[]
         self.index=0
         self.calls=[]
         self.evidence=None
@@ -96,10 +112,15 @@ class ToolChat:
         self.kb['catalog']=rows
 
     def respond(self,user,limit=72,sentences=4):
-        if not user['circuits'] or not all(user['circuits']):
-            raise ValueError('input has no complete reading')
         if user.get('role','user')!='user':
             raise ValueError('only user turns can be submitted')
+        if self.policy is not None and (limit<4 or sentences<1):
+            raise ValueError('toolVSS dialogue needs at least four calls and one sentence')
+        if not user['circuits'] or not all(user['circuits']):
+            if self.policy is not None:
+                from .tools import chat
+                return chat.unread(self)
+            raise ValueError('input has no complete reading')
         self.calls=[]
         self.evidence=None
         self.explanation={}
@@ -109,11 +130,19 @@ class ToolChat:
         current=serialize(list(wires.values()))
         vm=toolvss.begin(self.kb,current,self.index,self.history,self.entries,self.previous,machine=self.machine)
         before=vm.fork() if self.explain else None
-        self.model.solve(vm,max_steps=min(8,limit))
+        if self.policy is not None:
+            from .tools import chat
+            vm=chat.run(self,vm,min(8,limit),sentences)
+            if not vm.halted:
+                return chat.unread(self)
+            self.kb['rules']=vm.proof['rules']
+        else:
+            self.model.solve(vm,max_steps=min(8,limit))
         self.calls=list(vm.trace)
-        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source') if k in vm.proof}
+        self.explanation={k:vm.proof[k] for k in ('affect','reasoning','source','act','anchor','rules','ranking','refused') if k in vm.proof}
         if self.explain:
-            self.explanation['decisions']=self._audit(before)
+            if self.policy is None:
+                self.explanation['decisions']=self._audit(before)
             self.explanation['executed']=[str(w) for w in self.calls]
         if not vm.halted or sentences<1:
             # The user really spoke, even if all attempted assistant actions failed.
@@ -130,6 +159,10 @@ class ToolChat:
         self.previous=[current,output]
         self.index+=2
         self.evidence=vm.proof.get('source') or next((w.get('origin') for w in vm.wmem.values() if w.type=='dialog.row'),None)
+        if self.policy is not None and len(self.surfaces[key].get('sentences',()))>1:
+            from .textdata import sentences as split_text
+            return dict(text=text,circuits=self.surfaces[key]['sentences'],sentences=split_text(text),
+                        status='complete',wires=len(parse(output)),drift=0)
         return dict(text=text,circuits=[output],sentences=[text],status='complete',wires=len(parse(output)),drift=0)
 
     def _audit(self,vm):

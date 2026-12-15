@@ -1,0 +1,35 @@
+@dialog.move core.type of=dialog.move closed=true
+@dialog.move.group core.slot of=dialog.move key=group kind=string required=true
+@dialog.move.turn core.slot of=dialog.move key=turn kind=ref to=dialog.turn required=true
+@dialog.move.event core.slot of=dialog.move key=event kind=ref to=syntax.clause
+@dialog.parts core.type of=dialog.parts closed=true
+@dialog.parts.first core.slot of=dialog.parts key=first kind=string required=true
+@dialog.parts.second core.slot of=dialog.parts key=second kind=string required=true
+@dialog.parts.group core.slot of=dialog.parts key=group kind=string required=true
+@tool.listen core.type of=tool.listen extends=tool.call closed=true
+@tool.listen.source core.slot of=tool.listen key=source kind=ref to=dialog.turn required=true
+@tool.listen.arg tool.param twire="tool.listen" key="source" position=1 accepts=wire
+@tool.reflect core.type of=tool.reflect extends=tool.call closed=true
+@tool.reflect.source core.slot of=tool.reflect key=source kind=ref to=dialog.move required=true
+@tool.reflect.arg tool.param twire="tool.reflect" key="source" position=1 accepts=wire
+@tool.ask-event core.type of=tool.ask-event extends=tool.call closed=true
+@tool.ask-event.source core.slot of=tool.ask-event key=source kind=ref to=dialog.move required=true
+@tool.ask-event.arg tool.param twire="tool.ask-event" key="source" position=1 accepts=wire
+@tool.greet core.type of=tool.greet extends=tool.call closed=true
+@tool.greet.source core.slot of=tool.greet key=source kind=ref to=dialog.move required=true
+@tool.greet.arg tool.param twire="tool.greet" key="source" position=1 accepts=wire
+@tool.farewell core.type of=tool.farewell extends=tool.call closed=true
+@tool.farewell.source core.slot of=tool.farewell key=source kind=ref to=dialog.move required=true
+@tool.farewell.arg tool.param twire="tool.farewell" key="source" position=1 accepts=wire
+@tool.acknowledge core.type of=tool.acknowledge extends=tool.call closed=true
+@tool.acknowledge.source core.slot of=tool.acknowledge key=source kind=ref to=dialog.move required=true
+@tool.acknowledge.arg tool.param twire="tool.acknowledge" key="source" position=1 accepts=wire
+@tool.persona core.type of=tool.persona extends=tool.call closed=true
+@tool.persona.source core.slot of=tool.persona key=source kind=ref to=dialog.move required=true
+@tool.persona.arg tool.param twire="tool.persona" key="source" position=1 accepts=wire
+@tool.respond core.type of=tool.respond extends=tool.call closed=true
+@tool.respond.source core.slot of=tool.respond key=source kind=ref to=dialog.move required=true
+@tool.respond.arg tool.param twire="tool.respond" key="source" position=1 accepts=wire
+@tool.join core.type of=tool.join extends=tool.call closed=true
+@tool.join.source core.slot of=tool.join key=source kind=ref to=dialog.parts required=true
+@tool.join.arg tool.param twire="tool.join" key="source" position=1 accepts=wire
