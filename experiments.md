@@ -258,6 +258,11 @@ Within each column, lower is better on the training objective. No validation sco
 | Pass | Minutes | wire6 | wire12 | point6 | point12 | circuit6 | circuit12 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 54.0 | 1.26856 | 1.26204 | 0.2166 | 0.21509 | 0.42011 | 0.41963 |
+| 2 | 53.4 | 1.14707 | 1.13654 | 0.20027 | 0.19801 | 0.41074 | 0.41033 |
+| 3 | 52.7 | 1.09673 | 1.08304 | 0.19325 | 0.19026 | 0.40698 | 0.40659 |
+| 4 | 52.6 | 1.06247 | 1.04546 | 0.18829 | 0.1848 | 0.40402 | 0.40352 |
+| 5 | 55.6 | 1.0351 | 1.01463 | 0.18446 | 0.18051 | 0.40137 | 0.40072 |
+| 6 | 55.5 | 1.0124 | 0.98854 | 0.18125 | 0.17685 | 0.39875 | 0.39788 |
 
 ### Context and prediction on SODA development dialogues
 
@@ -271,6 +276,12 @@ Each answer is scored with its own history and with a shifted history. A tie con
 | 1 | point12 | 970 | 79.28 | — | 0.7655 |
 | 1 | circuit6 | 970 | 73.61 | — | 0.4172 |
 | 1 | circuit12 | 970 | 73.30 | — | 0.4177 |
+| 4 | wire6 | 970 | 90.31 | 2.626 | — |
+| 4 | wire12 | 970 | 89.69 | 2.602 | — |
+| 4 | point6 | 970 | 77.22 | — | 0.7633 |
+| 4 | point12 | 970 | 76.91 | — | 0.7643 |
+| 4 | circuit6 | 970 | 72.78 | — | 0.413 |
+| 4 | circuit12 | 970 | 72.16 | — | 0.4137 |
 
 ### Confidence on literal values
 
@@ -280,6 +291,8 @@ Calibrate the smallest cutoff reaching 90% exact precision, with the real prior 
 | --- | --- | --- | --- | --- | --- |
 | point6-1 | 0.335 | 7142 | 883 | 89.24 | 12.36 |
 | point12-1 | 0.325 | 7142 | 981 | 88.58 | 13.74 |
+| point6-4 | 0.33 | 7142 | 948 | 89.24 | 13.27 |
+| point12-4 | 0.34 | 7142 | 935 | 89.41 | 13.09 |
 
 ### Free generation
 
@@ -303,6 +316,21 @@ Social has 131 turns and 92 follow-ups. Recall requires the expected short answe
 | point | 90.84 | 9.78 | 0.00 | 0 | 83 | 1 |
 | circuit1 | 47.33 | 0.00 | 21.74 | 0 | 0 | 0 |
 | circuit2 | 41.22 | 0.00 | 15.22 | 0 | 0 | 0 |
+
+### Free generation over time
+
+The [social check](experiments/e29_facts/social_curve.py) was added after pass 4. It scores 131 social turns within the original scripts. Non-social turns remain in the model history. Detail measures rare word reuse. Repetition alone cannot establish coherence.
+
+| Model-pass | Syntax % | Empty % | Repeat % | Sentence repeat % | Detail % | Top ten % |
+| --- | --- | --- | --- | --- | --- | --- |
+| wire6-1 | 100.00 | 0.00 | 2.17 | 14.13 | 0.00 | 17.56 |
+| wire12-1 | 100.00 | 0.00 | 2.17 | 20.65 | 0.00 | 21.37 |
+| wire12-4 | 99.24 | 0.00 | 4.35 | 15.22 | 0.00 | 19.85 |
+| point6-1 | 71.76 | 19.08 | 11.96 | 15.22 | 1.14 | 55.66 |
+| point12-1 | 70.99 | 22.90 | 5.44 | 9.78 | 1.14 | 44.55 |
+| point12-4 | 68.70 | 19.85 | 3.26 | 6.52 | 0.00 | 25.71 |
+| circuit6-1 | 38.17 | 3.05 | 21.74 | 36.96 | 0.00 | 62.20 |
+| circuit12-1 | 32.82 | 4.58 | 14.13 | 33.70 | 0.00 | 53.60 |
 
 ### Knowledge probes
 

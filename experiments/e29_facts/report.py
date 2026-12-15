@@ -67,7 +67,16 @@ def collect():
             calibration=read(root.parent/'e34_reversible'/f'angles-{tag}.json')
             if calibration:angles[tag]=calibration
         development[str(epoch)]=curve
-    return dict(development=development,angles=angles,paired=paired,epochs=epochs,quality=grades,recall=recall,review=review,extra=extension.collect(base,keys,read,grades))
+    social={}
+    for epoch in (1,4):
+        for k in keys:
+            tag=f'{k}-{epoch}'
+            data=read(base/f'e29/blend/{tag}-social.json')
+            if data is not None:
+                assert data['denominators']['total']==131
+                assert development[str(epoch)][k]['sha256']==data['sha256']
+                social[tag]=data
+    return dict(social_curve=social,development=development,angles=angles,paired=paired,epochs=epochs,quality=grades,recall=recall,review=review,extra=extension.collect(base,keys,read,grades))
 
 
 def render(receipts):
@@ -137,6 +146,20 @@ def render(receipts):
                  'Only recognized replies count toward tone coverage. Conflicts are counted within coverage.',
                  table(['Model','Social syntax %','Repeat %','Consecutive questions %','Recall /100',
                         'Tone covered /112','Tone conflicts'],rows)]
+    if receipts['social_curve']:
+        rows=[]
+        for key in keys:
+            for epoch in (1,4,8):
+                tag=f'{key}-{epoch}'
+                data=grades.get(tag,{}).get('social') or receipts['social_curve'].get(tag)
+                if data:
+                    metrics=data['metrics']
+                    rows.append([tag,*[percent(metrics[m]) for m in ('syntax_valid','empty','repeat','repeat_sentence','new_detail','top10')]])
+        text+=['### Free generation over time',
+               'The [social check](experiments/e29_facts/social_curve.py) was added after pass 4. '
+               'It scores 131 social turns within the original scripts. Non-social turns remain in the model history. '
+               'Detail measures rare word reuse. Repetition alone cannot establish coherence.',
+               table(['Model-pass','Syntax %','Empty %','Repeat %','Sentence repeat %','Detail %','Top ten %'],rows)]
     facts=receipts['recall']
     if facts:
         text += ['### Knowledge probes',

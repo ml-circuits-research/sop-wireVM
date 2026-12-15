@@ -1,8 +1,8 @@
 # E30 · Long anonymous conversations
 
-We prepared 20 scenarios for three generators, with ten visitor turns and ten bot turns each.<br>
+We prepared 20 scenarios for six models in two groups of three, with ten visitor turns and ten bot turns each.<br>
 All openings passed rVSS reading. A local Qwen4 control review found the first wrong entity on turn two.<br>
-Preserve transcripts and evidence for human review. Keep the local model outside the three chatbots.
+Preserve transcripts and evidence for human review. Keep the local model outside the chatbots.
 
 [Scenarios](scenarios.csv) specify an opening and a private plan. The visitor adapts
 to each reply. The bot receives only rVSS readings of the messages, and generates

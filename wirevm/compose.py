@@ -26,7 +26,14 @@ class Compose:
         dtype = torch.float16 if vss.DEVICE == 'cuda' else torch.float32
         self.matrix = torch.empty((len(self.values), enc.dim), device=vss.DEVICE, dtype=dtype)
         for i in range(0, len(self.values), 1024):
-            block = np.stack([enc.value_code(STR, v) for v in self.values[i:i+1024]])
+            # Materializing the codebook should not keep a second 3 GiB table in
+            # the encoder cache for each CPU worker. Retain pre-existing atoms.
+            chunk = self.values[i:i+1024]
+            memo = getattr(enc, 'atoms', {})
+            new = ['literal:' + v for v in chunk if 'literal:' + v not in memo]
+            block = np.stack([enc.value_code(STR, v) for v in chunk])
+            for label in new:
+                memo.pop(label, None)
             self.matrix[i:i+len(block)].copy_(torch.from_numpy(block))
         self.types = {t: enc.atom('type:' + t) for t in enc.contract.slots}
         self.arity = np.stack([enc.atom('arity:' + str(i)) for i in range(max_slots+1)])

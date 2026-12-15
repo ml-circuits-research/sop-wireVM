@@ -63,3 +63,14 @@ and copy locations per action. It is not BPE perplexity. The point cosine includ
 sentence and turn markers. The circuit cosine covers the whole reply. Each measure
 is interpretable within its own architecture. Run the angle calibration separately
 for each pointVSA checkpoint. These probes never feed labels back into training.
+
+For a descriptive trajectory on the already-used social scripts, run
+`CUDA_VISIBLE_DEVICES='' python experiments/e29_facts/social_curve.py`. It generates
+whole histories at passes 1 and 4 and scores the 131 designated social turns.
+The final panel supplies the same measures for pass 8. This addition was
+specified after pass 4, with the training schedule and primary sizes unchanged.
+
+After all primary free generations, run `python experiments/e29_facts/blind.py`
+to produce 30 randomized pairs for manual review. The A/B order varies by
+item. The selection includes ten pairs per architecture comparison. The answer
+key stays in external-data. Human ratings do not affect the training run.
