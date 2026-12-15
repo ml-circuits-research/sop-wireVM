@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Can we infer a map before seeing the destination?](experiments/navigation/reconstruction.md) Active replay plus four recorded walks recovered the observable dynamics of all 128 hidden maps. Every passive run needed missing evidence. A fixed path met the optimal deadline on 2/64 pairs. Time, current signal and progress sufficed on 47. Navigation with the reconstructed maps succeeded on all 64. These deterministic finite systems require at most one extra bit to remember the branch given a precomputed policy for each pair. The destination was supplied.
+
 [Geometry of the finite navigation problem](experiments/navigation/geometry.md) derives binary predictive coordinates and recovers the full set of optimal moves from them. This is a verified known-map construction, with no language training.
 
 [Does the test require a change of plan?](experiments/navigation/README.md) A fixed sequence succeeds on all 300 solvable single-item catalog presentations without a learned policy. Exclude these results from claims about navigation. The new offline checker can reject a panel before training.

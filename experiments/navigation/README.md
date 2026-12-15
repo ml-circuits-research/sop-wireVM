@@ -4,7 +4,9 @@ We checked whether the catalog test requires a bot to change its actions after s
 Always looking up the answer succeeded in all 300 solvable single-item presentations, including those where the value was already visible.<br>
 Retire this panel as evidence for learned planning. Keep it for checking whether the tools return correct, supported values.
 
-[Exact geometry, adaptive routes and predictive coordinates](geometry.md) show how to solve the finite known-map problem. Learning the map from incomplete observations remains open.
+[Known maps and predictive coordinates](geometry.md) · [Learning a map before seeing the destination](reconstruction.md)
+
+With resets and active exploration, reconstructed maps supported optimal travel on all 64 pairs of finite mazes. Current observations, time and progress sufficed on 47 even with perfect maps. The method requested unavailable evidence on every passive log. These are results for deterministic dynamics. Learning the state and goals from language remains open.
 
 ## What we learned
 
