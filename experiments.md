@@ -4,7 +4,7 @@
 
 [Review status](E53.status.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
 
-[E67 and E68](experiments/e68_roles/README.md) tested follow-up questions. Neither structural variant retained half the original questions. [Review 20 changed replies](experiments/e68_roles/pooled/new-questions.md). E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. The owner resumed [E54](experiments/e54_expect/README.md). The revised stage 3 rule passed on literal consequences only. The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
+[E67 and E68](experiments/e68_roles/README.md) tested follow-up questions. Neither structural variant retained half the original questions. [Review 20 changed replies](experiments/e68_roles/pooled/new-questions.md). E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. [E54](experiments/e54_expect/README.md) stopped at stage 5. The gain on literal consequences did not carry over to the next reply. [20 failures](experiments/e54_expect/stage5-examples.md). The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
 
 
 
