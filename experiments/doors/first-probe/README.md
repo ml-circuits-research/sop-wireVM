@@ -1,17 +1,20 @@
-# Door probe · the request as an argument of the call
+# First probe · a tie on a split of the E70 panel
+
+> Kept as it was run, before the [experiment on the E72 material](../README.md). That experiment changes the end of a run and does not confirm the gain from the pair at depth 0.
 
 We kept every earlier turn in working memory as the reader wrote it and let the repository's own model choose a tie from a nominal of the question to a nominal of an earlier turn.<br>
 On eight fields never seen in training the right source was reached in 250 of 256 questions, against 139 to 165 when the model chose the answer wire directly.<br>
 Exploratory: a split of the published E70 panel, single copular statements, one speaker, no rendering.
 
-Checked out at sop-wireVM `05427645`, sop-llm-dataset `a8797965`. No file of either repository is changed.
+Run at sop-wireVM `05427645` and sop-llm-dataset `a8797965`. The scripts carry their own machine and register `tool.refer` themselves; they do not use `wirevm/tools/doors.py`.
 Python 3 with NumPy, one or two CPU cores, about 40 to 60 seconds per run.
 
 ```sh
-python3 door_probe.py    ../sop-wireVM ../sop-llm-dataset door_probe.json      # arms A and B, 20 runs
-python3 door_followup.py ../sop-wireVM ../sop-llm-dataset door_followup.json   # shallow pair, dead end, 8 runs
-python3 door_errors.py   ../sop-wireVM ../sop-llm-dataset                      # where arm B ties when wrong
-python3 -I count_exits.py ../sop-llm-dataset                                    # counts, no model
+cd experiments/doors/first-probe      # the scripts import each other by name
+python3 door_probe.py    ../../.. ../../../../sop-llm-dataset door_probe.json      # arms A and B, 20 runs
+python3 door_followup.py ../../.. ../../../../sop-llm-dataset door_followup.json   # shallow pair, dead end, 8 runs
+python3 door_errors.py   ../../.. ../../../../sop-llm-dataset                      # where arm B ties when wrong
+python3 count_exits.py ../../../../sop-llm-dataset                                 # counts, no model
 ```
 
 ## Setup
