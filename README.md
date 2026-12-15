@@ -4,6 +4,10 @@ We tested [toolVSS](docs/specs/DS/DS36-dialogue.md) as a dialogue strategy along
 It handled all three simulated catalog cases for 100/100 records, but recalled both owners correctly in only 9/100 sessions with unfamiliar questions.<br>
 Use the [local model](models/toolVSS.zip) for experiments. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
+[Ontology support](experiments/e43_inference/README.md) is available for
+[offline data preparation](experiments/e44_discovery/README.md). The current
+chat model has not been trained to call it.
+
 ## Local dialogue
 
 From this checkout with the Python dependencies installed and soplang-nlu alongside it, run

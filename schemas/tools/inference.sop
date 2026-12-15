@@ -1,0 +1,6 @@
+# Additional result type for the existing tool.deduce call.
+@logic.verdict core.type of=logic.verdict closed=true
+@logic.verdict.status core.slot of=logic.verdict key=status enum=supported enum=refuted enum=conflict enum=unknown enum=ambiguous enum=unsupported required=true
+@logic.verdict.question core.slot of=logic.verdict key=question kind=ref to=dialog.turn required=true
+@logic.verdict.topic core.slot of=logic.verdict key=topic kind=string many=true
+@logic.verdict.binding core.slot of=logic.verdict key=binding kind=string many=true

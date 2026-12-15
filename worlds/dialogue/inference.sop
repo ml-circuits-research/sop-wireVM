@@ -1,0 +1,30 @@
+# Positive rules over a single, caller-scoped set of premises. No closed-world negation.
+# Only subclass links compose. An instance never becomes a subclass.
+@d1 logic.isA child=?a parent=?b
+@d2 logic.isA child=?b parent=?c
+@d3 logic.isA child=?a parent=?c
+@different core.check fn=neq args=?a args=?c
+@transitive core.rule when=$d1 when=$d2 if=$different then=$d3
+
+@member logic.instanceOf entity=?e kind=?a
+@parent logic.instanceOf entity=?e kind=?b
+@inherit core.rule when=$member when=$d1 then=$parent
+
+# No A is B. Exclusion is symmetric. Missing evidence never creates a denial.
+@separate logic.disjoint left=?a right=?b
+@noB logic.excluded entity=?e kind=?b
+@noA logic.excluded entity=?e kind=?a
+@excludeRight core.rule when=$member when=$separate then=$noB
+@excludeLeft core.rule when=$parent when=$separate then=$noA
+@excludeChild core.rule when=$noB when=$d1 then=$noA
+
+# An explicit universal premise and an instance entail a relation.
+@universal logic.every kind=?a predicate=?v object=?y
+@relation logic.link subject=?e predicate=?v object=?y
+@apply core.rule when=$member when=$universal then=$relation
+
+# Which subject relates to an instance of a requested type?
+@goal logic.who predicate=?v kind=?b
+@target logic.instanceOf entity=?y kind=?b
+@witness logic.witness subject=?e object=?y
+@join core.rule when=$goal when=$relation when=$target then=$witness

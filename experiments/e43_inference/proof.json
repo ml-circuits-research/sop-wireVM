@@ -1,0 +1,80 @@
+{
+  "status": "supported",
+  "bindings": [
+    "Mia"
+  ],
+  "query": "@q logic.who predicate=\"own\" kind=\"wn31.n.01864419\"",
+  "sources": {
+    "p0": [
+      "x0",
+      "x1",
+      "x2"
+    ],
+    "p1": [
+      "x0",
+      "x1",
+      "x2"
+    ],
+    "p2": [
+      "x0",
+      "x1",
+      "x2"
+    ],
+    "p3": [
+      "x0",
+      "x1",
+      "x2"
+    ],
+    "q": [
+      "x0",
+      "x1",
+      "x2"
+    ]
+  },
+  "premises": [
+    "@p0 logic.link subject=\"Mia\" predicate=\"own\" object=\"Rex\"",
+    "@p1 logic.link subject=\"Dan\" predicate=\"own\" object=\"Leo\"",
+    "@p2 logic.instanceOf entity=\"Rex\" kind=\"wn31.n.02115987\"",
+    "@p3 logic.instanceOf entity=\"Leo\" kind=\"wn31.n.02837983\"",
+    "@q logic.who predicate=\"own\" kind=\"wn31.n.01864419\""
+  ],
+  "proofs": [
+    {
+      "sop": "@_witness_kxoj7l logic.witness subject=\"Mia\" object=\"Rex\"",
+      "via": "join",
+      "from": [
+        "q",
+        "p0",
+        {
+          "sop": "@_parent_4afti7 logic.instanceOf entity=\"Rex\" kind=\"wn31.n.01864419\"",
+          "via": "inherit",
+          "from": [
+            "p2",
+            {
+              "sop": "@wn31.n.02115987.class.wn31.n.01864419 logic.isA child=\"wn31.n.02115987\" parent=\"wn31.n.01864419\"",
+              "via": "transitive",
+              "from": [
+                "wn31.n.02115987.to.wn31.n.02086723",
+                "wn31.n.02086723.to.wn31.n.02085998",
+                "wn31.n.02085998.to.wn31.n.02077948",
+                "wn31.n.02077948.to.wn31.n.01889397",
+                "wn31.n.01889397.to.wn31.n.01864419"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "syntax": [
+    "@x0 syntax.nominal head=\"Mia\"\n@x1 syntax.clause form=declarative verb=\"owns\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Rex\"",
+    "@x0 syntax.nominal head=\"Dan\"\n@x1 syntax.clause form=declarative verb=\"owns\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Leo\"",
+    "@x0 syntax.nominal head=\"Rex\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"poodle\"",
+    "@x0 syntax.nominal head=\"Leo\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"bicycle\"",
+    "@x0 syntax.nominal head=\"Who\"\n@x1 syntax.clause form=interrogative verb=\"owns\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"a\" head=\"mammal\""
+  ],
+  "realized": {
+    "sop": "@x0 syntax.nominal head=\"Mia\"\n@x1 syntax.clause form=fragment complement=$x0",
+    "output": "Mia."
+  }
+}

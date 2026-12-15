@@ -98,6 +98,31 @@ single learned decision is evidence for routing only. The next comparison
 should require a second choice conditional on the result, such as choosing
 a field, changing a constraint or asking which of two records the user meant.
 
+## Reasoning on syntax circuits
+
+> "as vrea sa identificma clar mecanisme de reasonign pe firele syntax"
+>
+> "in timpul pregatuirii datelor sa apelezi dedcutiile astea"
+
+[E43](../../../experiments/e43_inference/README.md) connects a restricted
+part of [DS28](DS28-meaning.md) to [the rule engine](DS09-engines.md).
+The tool follows typed references to identify roles. A session assertion can
+bind a named entity to a WordNet sense. A graph walk returns ancestors and
+the actual edges traversed. The SOP engine applies membership inheritance,
+explicit universal premises, disjointness and joins on shared entities.
+The VM keeps a proof with the verdict. No automatic promotion of quoted,
+uncertain or model-generated statements to trusted facts is authorized.
+
+[E44](../../../experiments/e44_discovery/README.md) uses these operations
+outside the trained policy. A description may have a supported relation
+without a verified rendering or call sequence. A replayed binding may have
+a verified call without any learned choice. Record the two separately.
+Hold the question fixed and change relevant facts. Also reorder or change
+irrelevant facts, withhold a premise, reverse a relation and include
+conflicting evidence. Grade the effect and proof rather than requiring a
+single prescribed program. Only mixed, previously unseen scenarios can
+test the learned decision to invoke deduction.
+
 ## Discovery and evaluation
 
 Use [DS04](DS04-self-learning.md) with separate gates for value, speaker,

@@ -20,6 +20,22 @@ turns. A turn can include several calls. This count measures neither unique
 dialogues nor conversational quality. The local model still repeated “Why?”
 for a greeting, thanks and a farewell. [Reproduction and limitations](experiments/e42_toolvss/README.md).
 
+### Reasoning during toolVSS data preparation
+
+[E43](experiments/e43_inference/README.md) adds a compact WordNet companion
+and typed inference over rVSS output. The controlled forward and reverse
+classification check passed in 99/100 pairs with the graph, 0/100 without.
+The [proof](experiments/e43_inference/proof.json) connects an ownership
+statement to a mammal via five taxonomy links.
+
+[E44](experiments/e44_discovery/README.md) uses deduction before seeing
+reference answers. Multi-edge proofs added 92 supported ConceptNet rows
+(31 distinct relations) to 48 direct matches. Separately, the VM replayed
+1,000 synthetic examples in 500 pairs with swapped facts. They share one
+call pattern and test the operation only. The E42 model and public demo
+are unchanged. The next evaluation must require choosing among competing
+actions, including cases with missing or conflicting evidence.
+
 ## Earlier free dialogue experiments
 
 The main question is whether a visitor would want to keep talking to the chatbot.
