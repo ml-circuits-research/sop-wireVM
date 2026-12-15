@@ -18,7 +18,7 @@ class CatalogModel(nn.Module):
         self.support = nn.Linear(8+7*3,96,bias=False)
         self.score = nn.Linear(96,2)
 
-    def forward(self,series,points,matches,desc,frames):
+    def ratings(self,series,points,matches,desc,frames):
         pair = self.project(points[series[:,:,:2]]).flatten(2)
         candidates = self.project(desc)
         state,_ = self.history(self.dropout(pair))
@@ -27,7 +27,10 @@ class CatalogModel(nn.Module):
         local = torch.cat((a,b,(a+b).cumsum(1)),-1).log1p()
         support = self.support(torch.cat((frames[series[:,:,2]],local),-1))
         hidden = context.unsqueeze(2)+self.method(candidates)+support
-        rank,when = self.score(hidden.tanh()).unbind(-1)
+        return self.score(hidden.tanh()).unbind(-1)
+
+    def forward(self,series,points,matches,desc,frames):
+        rank,when = self.ratings(series,points,matches,desc,frames)
         ready = (rank.softmax(-1)*when.sigmoid()).sum(-1)
         return rank,ready
 

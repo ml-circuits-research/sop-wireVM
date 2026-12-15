@@ -25,7 +25,7 @@ def batch(x,ix):
     return (x['desc'][role],x['meta'][role],x['steps'][ix],x['history'][ix],x['links'][ix]),role!=0
 
 
-def train(x,arm):
+def train(x,arm,*,destination=OUT):
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
     net = Disclosure()
@@ -49,7 +49,7 @@ def train(x,arm):
         losses.append(round(total.item()/len(groups),6))
         assert np.isfinite(losses[-1])
         print(arm,epoch+1,losses[-1],round(monotonic()-start,2),flush=True)
-    path = OUT/(arm+'.npz')
+    path = destination/(arm+'.npz')
     np.savez_compressed(path,**{k:t.cpu().numpy() for k,t in net.state_dict().items()})
     with np.load(path,allow_pickle=False) as pkg:
         fresh = Disclosure()

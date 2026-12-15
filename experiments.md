@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Question relevance under service removal](experiments/question_value/README.md). At equal paired coverage, learned precision fell 3.53 points [−4.53, −2.55] relative to a product of confidence scores. Reject the learned estimator. The product still proposes a different service question when the necessary service disappears in 90 of its 430 live hits.
+
 [Anticipating the next explicit user disclosure](experiments/next_disclosure/README.md). Conditioning the ranking of mandatory fields on the actual prefix raised test hits from 836 to 1,004 of 1,894 and reduced repeated coordinates from 172 to 49. Swapping decisions across 247 matched pairs dropped joint success from 81 to 9. A forced question would reach 72.48% of isolated SODA messages. Keep the ranking separate from permission to ask.
 
 [Locating a destination before the first operation](experiments/first_operation/README.md). Anticipating the next logged method on earlier turns raised pre-entry accuracy by 23.99 points [22.09, 25.84]. First operations with no premature proposal changed from 1,039 to 1,026 of 4,201. Retain the destination estimator for research. Missing evidence limited 1,856 of 3,027 correctly timed method choices.

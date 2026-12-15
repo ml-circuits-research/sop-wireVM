@@ -26,7 +26,7 @@ def dataset(split,device):
     return torch.from_numpy(series).long().to(device),torch.from_numpy(targets).long().to(device),data
 
 
-def train(mode,series,targets,data):
+def train(mode,series,targets,data,*,destination=OUT):
     device = series.device
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
@@ -50,7 +50,7 @@ def train(mode,series,targets,data):
         assert np.isfinite(losses[-1])
         print(mode,epoch+1,losses[-1],round(monotonic()-start,2),flush=True)
     seconds = round(monotonic()-start,2)
-    name = OUT/(mode+'.npz')
+    name = destination/(mode+'.npz')
     np.savez_compressed(name,**{k:t.cpu().numpy() for k,t in model.state_dict().items()})
     copy = CatalogModel.load(name)
     assert all(torch.equal(a.cpu(),b) for a,b in zip(model.parameters(),copy.parameters(),strict=True))
