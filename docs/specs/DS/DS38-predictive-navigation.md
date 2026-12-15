@@ -24,7 +24,7 @@ The immutable substrate remains ordered SOP Lang syntax circuits, speakers, revi
 * An alternative has multiple acceptable solutions. Any supported one may finish the task.
 * Uncertainty represents competing interpretations of the request. Fulfilling one at random can be wrong. Seek evidence when different interpretations call for incompatible actions.
 
-For example, “Where is it and when does it close?” has two goals sharing a referent. A lookup may provide both fields. Two candidate places can agree on a closing time while differing in address. Only the second part needs disambiguation in that case. The same calculation applies to any relation and any field. A correction changes the evidence snapshot, invalidating exactly those conclusions whose support has changed.
+For example, “Where is it and when does it close?” has two goals sharing a referent. A lookup may provide both fields. Two candidate places can agree on a closing time while differing in address. Only the address needs disambiguation in that case. The same calculation applies to any relation and any field. A correction changes the evidence snapshot, invalidating exactly those conclusions whose support has changed.
 
 ## What is distance?
 

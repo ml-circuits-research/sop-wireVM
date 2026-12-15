@@ -103,3 +103,13 @@ def quote(source,offsets,start,end):
     if not 0<=i<j<=len(source):
         raise ValueError('missing source for candidate')
     return source[i:j],(i,j)
+
+
+def sentences(story):
+    # Keep offsets into the original text. Bound a reader input even in unpunctuated passages.
+    from .. import textdata
+    for segment in textdata.sentences(story):
+        words=list(re.finditer(r'\S+',segment))
+        for i in range(0,len(words),55):
+            chunk=segment[words[i].start():words[min(i+54,len(words)-1)].end()]
+            yield chunk

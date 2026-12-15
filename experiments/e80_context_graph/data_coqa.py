@@ -2,7 +2,8 @@
 from pathlib import Path
 from collections import Counter
 import csv,gzip,hashlib,io,json,os,sys,time
-from wirevm import reading,textdata
+from wirevm import reading
+from wirevm.tools.dialogue_space import sentences
 
 HERE=Path(__file__).resolve().parent
 CACHE=Path(os.environ.get('E80','../external-data/wirevm/e80'))
@@ -29,16 +30,6 @@ def rows(split):
         p.write_bytes(b)
     assert digest(p.read_bytes())==SHA[split]
     return pq.read_table(p).to_pylist()
-
-
-def sentences(story):
-    # Keep offsets into the original text. Bound a reader input even in unpunctuated passages.
-    import re
-    for segment in textdata.sentences(story):
-        words=list(re.finditer(r'\S+',segment))
-        for i in range(0,len(words),55):
-            chunk=segment[words[i].start():words[min(i+54,len(words)-1)].end()]
-            yield chunk
 
 
 def messages(row):
