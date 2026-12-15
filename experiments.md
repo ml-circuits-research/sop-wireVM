@@ -2,6 +2,10 @@
 
 ## Current direction · toolVSS
 
+[E83 · Multiple goals in one turn](experiments/e83_composition/README.md) composed verified memory operations under the same E81 projection. Both answers and references were right under all orderings in 332/400 controlled scenarios. A single-result policy could not meet that criterion. Reasoning stayed at 455/912. The local CLI includes a correction failure.
+
+[E82 · Destination sets](experiments/e82_destinations/protocol.md) tests projection to sets of requested fields followed by exact evaluation over previously returned service records. [E81 · Navigation](experiments/e81_navigation/README.md) separated a learned effect from the probability of a path. The learned effect improved a controlled memory test and hurt the selected social cases. [E80 · Dialogue memory](experiments/e80_context_graph/protocol.md) tests access to evidence and [chronology](experiments/e80_context_graph/intervention.json). [DS38](docs/specs/DS/DS38-predictive-navigation.md) gives the common hypothesis.
+
 [E79 · What can the bot say?](experiments/e79_prior_statement/README.md) offers a structural explanation for the limited effect of classifier work. On the two conversation cohorts, both the review and research versions returned fixed material on every turn. Forcing the available memory and inference tools separately found no dynamic value or proof in these ordinary sessions. The history classifier improved conditional reaction agreement by 0.49 points. See [DS37](docs/specs/DS/DS37-conversation-state.md) for the architecture and the distinction between representation, construction, choice and user experience.
 
 [E78 · What survives a clarification?](experiments/e78_answers/README.md) found that none of 22 fixed question and reply pairs changed output across different initial user messages. Of 503 possible transcript continuations, 12 followed the exact bot question. [Complete cases](experiments/e78_answers/aligned.csv) · [Results](experiments/e78_answers/probes.csv) · [38,374 training windows](experiments/e78_answers/tables.json).

@@ -15,6 +15,10 @@ ARCHIVE = Path('models/toolVSS-e48.zip')
 WEIGHTS = Path(os.getenv('WIREVM_DATA', '../external-data/wirevm'))/'e81/goal-vsa.npz'
 
 
+BUNDLED=Path(__file__).with_name('goal-vsa.npz')
+BUNDLED_SHA='389c662a98acebcae3df12e5f08a78975bbc54b764dd993e517d80d1e0fdf00e'
+
+
 def fit_archive(path):
     from fit_map import fit
     projection, _ = fit(None)
@@ -37,7 +41,9 @@ def details(vm):
 
 
 class Session:
-    def __init__(self, path=WEIGHTS, reader=None):
+    def __init__(self, path=BUNDLED, reader=None):
+        if path==BUNDLED and sha256(path.read_bytes()).hexdigest()!=BUNDLED_SHA:
+            raise ValueError('invalid bundled projection')
         self.bot = ToolChat(ARCHIVE, reader=reader)
         cache_levels(self.bot.model)
         with np.load(path, allow_pickle=False) as archive:
@@ -92,9 +98,7 @@ def main():
         fit_archive(WEIGHTS)
         if not args.say:
             return
-    if not WEIGHTS.exists():
-        parser.error('run with --fit once')
-    session = Session()
+    session = Session(WEIGHTS if args.fit else BUNDLED)
     messages = iter(args.say) if args.say else None
     while True:
         try:

@@ -47,7 +47,7 @@ Dashes denote joint scores over multiple queries or interventions with different
 
 ## Try the VSA projection locally
 
-Use the Spark Python and Node environment from [setup](../../spark/README.md), the sibling soplang-nlu and soplang-words-lib checkouts, and sop-llm-dataset for fitting. The [interactive experiment](chat.py) uses the frozen E48 ZIP and the VSA projection. No user-supplied destination enters the decision. The first command after setup refits and saves the projection locally. Thereafter run the second command. End input with Ctrl-D.
+Use the Spark Python and Node environment from [setup](../../spark/README.md), the sibling soplang-nlu and soplang-words-lib checkouts, and sop-llm-dataset for fitting. The [interactive experiment](chat.py) uses the frozen E48 ZIP and the VSA projection. No user-supplied destination enters the decision. The [95 KB projection](goal-vsa.npz) is included. The optional first command refits and saves a separate local copy. The second command always uses the included weights. End input with Ctrl-D.
 
 ```sh
 export PYTHONPATH=.:experiments/e48_reasoning:experiments/e38_dialogue:experiments/e37_planning
