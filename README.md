@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [toolVSS event expectations](experiments/e54_expect/README.md) on SODA dialogues.<br>
-Literal consequences gained 3.79 points, but the next reply relation lost 1.03 points on the small attributable subset.<br>
+We tested [frozen MiniLM retrieval](experiments/e70_semantics/README.md) for memory, intents and event expectations.<br>
+Recall improved on synonyms. Wrong intent activations increased and retrieval on unseen event wording declined.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue
