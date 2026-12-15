@@ -231,6 +231,9 @@ def run(bot,base,limit,sentences):
     keys=take(heard,'listen',next(iter(base.wmem)))
     options={heard.wmem[k].get('group'):k for k in keys}
     ranked=rank(bot.policy,heard)
+    if 'support_vocab' in bot.policy:
+        from . import intent
+        ranked=intent.supported(ranked,heard,bot.policy)
     if 'tone_families' in bot.policy:
         from . import appraisal
         ranked=list(appraisal.supported(ranked,bot.policy,heard))

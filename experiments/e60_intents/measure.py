@@ -56,6 +56,16 @@ def assess(bot,cases,seen,log):
     return report
 
 
+def write_changes(output,name,header,rows):
+    """Keep even the audit logs below 1,000 lines including the header."""
+    for pos in range(0,max(1,len(rows)),999):
+        suffix=f'-{pos//999:03}' if len(rows)>999 else ''
+        with (output/(name+'-changes'+suffix+'.csv')).open('w') as f:
+            w=csv.writer(f,lineterminator='\n')
+            w.writerow(header)
+            w.writerows(rows[pos:pos+999])
+
+
 def run(model,output=ROOT):
     name=model.stem
     base=WORK.parent/'e58/toolVSS-e58.zip'
@@ -75,17 +85,17 @@ def run(model,output=ROOT):
         print(panel_scores,replay,flush=True)
         report[path.stem]=dict(held=counts,scripts=panel_scores,soda=replay,catalog=cat)
     changes=Counter()
-    with (output/(name+'-changes.csv')).open('w') as f:
-        w=csv.writer(f,lineterminator='\n')
-        w.writerow(['index','gold','seen_literals','old_act','old_text','proposal','new_act','new_text'])
-        for left,right in zip(*paired,strict=True):
-            assert left[:3]==right[:3]
-            if left[4:]!=right[4:]:
-                w.writerow(left[:3]+left[4:]+right[3:])
-                changes['changed']+=1
-                if left[1]!='other':
-                    changes['gain']+=right[4]==left[1]
-                    changes['loss']+=left[4]==left[1]
+    header=['index','gold','seen_literals','old_act','old_text','proposal','new_act','new_text']
+    changed=[]
+    for left,right in zip(*paired,strict=True):
+        assert left[:3]==right[:3]
+        if left[4:]!=right[4:]:
+            changed.append(left[:3]+left[4:]+right[3:])
+            changes['changed']+=1
+            if left[1]!='other':
+                changes['gain']+=right[4]==left[1]
+                changes['loss']+=left[4]==left[1]
+    write_changes(output,name,header,changed)
     report['changes']=changes
     (output/(name+'-results.json')).write_text(json.dumps(report,indent=2)+'\n')
     evaluate(model,name,output)

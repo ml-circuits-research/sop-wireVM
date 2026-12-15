@@ -7,14 +7,18 @@ import numpy as np
 ROOT=Path(__file__).resolve().parent
 
 
-def build():
-    expected=json.loads((ROOT/'fit.json').read_text())['sha256']
+def build(*,supplement=None):
+    source=ROOT if supplement is None else supplement.parent
+    expected=json.loads((source/'fit.json').read_text())['sha256']
     with ZipFile(ROOT.parents[1]/'models/toolVSS-e60.zip') as z:
         files={key:z.read(key) for key in z.namelist()}
     with np.load(io.BytesIO(files['acts.npz']),allow_pickle=False) as old:
         policy=dict(old)
     with np.load(ROOT/'context.npz',allow_pickle=False) as new:
         policy.update(new)
+    if supplement is not None:
+        with np.load(supplement,allow_pickle=False) as additional:
+            policy.update(additional)
     contents=io.BytesIO()
     np.savez_compressed(contents,**policy)
     files['acts.npz']=contents.getvalue()
@@ -26,7 +30,7 @@ def build():
         for name,data in files.items():
             z.writestr(ZipInfo(name),data,compress_type=ZIP_DEFLATED)
     if hashlib.sha256(buf.getvalue()).hexdigest()!=expected:
-        raise ValueError('E62 archive SHA-256 mismatch')
+        raise ValueError('Archive SHA-256 mismatch')
     return buf.getvalue()
 
 

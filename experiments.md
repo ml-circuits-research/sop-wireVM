@@ -830,3 +830,7 @@ E60 made 112 upbeat responses to negative comments and four errors in the other 
 ## [E62](experiments/e62_context) · evidence across the current turn
 
 E62 reduced opposite reactions from 116 to 42 and increased matching signs from 509 to 814. Mixed script contrasts reached 5/6 and questions 36/160. The SODA replay lost variety (63 to 51 utterances), and the intent detector misread assistance by a third person as thanks. [Compare 20 scripts against E60](experiments/e62_context/review-20.md).
+
+## [E63](experiments/e63_support) · evidence for the selected action
+
+The eight monitored actions fired on 39/5,251 unrelated prompts, down from 140. Correct decisions fell from 193 to 186 out of 225. Only 43 of 101 removed responses became expressions of uncertainty. On the new [20 longer conversations](experiments/e63_support/review-20.md), E63 repeated itself more than E60. Keep E63 as a local candidate with two reproducible alternatives.
