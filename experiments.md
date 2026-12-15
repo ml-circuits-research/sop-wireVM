@@ -818,3 +818,11 @@ A session constraint decreased exact duplicate responses on the 20 development s
 ## [E59](experiments/e59_grounding) · content transfer from a single typed nominal
 
 Three SODA patterns triggered on 1,327 of 1,264,254 adjacent test pairs. A syntactically valid shared noun can still carry a false premise. Keep these forms out of the conversation policy. [E58 local review with 20 blind pairs](experiments/e58_replies/review-20.md).
+
+## [E60](experiments/e60_intents) · intent labels for existing tools
+
+The selected action was correct on 194/225 held direct requests and greetings against 88/225 for E58. Activations on unrelated requests increased by 0.34 points. Memory and catalog results held. [Local ZIP](models/toolVSS-e60.zip). The separate conversational scripts still scored 3/6 on contrast tone.
+
+## [E61](experiments/e61_tone) · lexical estimates and a strict reaction gate
+
+E60 made 112 upbeat responses to negative comments and four errors in the other direction. Requiring explicit evidence reduced the 116 opposite reactions to three, but sacrificed 442 matching signs. Both variants failed the frozen criterion. Retain E60.

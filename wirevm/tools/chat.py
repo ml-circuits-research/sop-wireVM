@@ -85,6 +85,13 @@ def listen(vm,call,src):
     anchor=utterance.event(sentences[-1])
     vm.proof.update(rules=rules,anchor=anchor,affect=old.observations(wires))
     options=available(vm.kb,wires,rules,anchor)
+    # An intent proposal can license indirect or unpunctuated requests. The execution
+    # constraints (KB fact, user limits, provenance, realization) still apply.
+    proposed=vm.proof.get('intent',{}).get('action')
+    if proposed and proposed not in options and proposed in vm.kb['bank']:
+        permitted_forms=choices(vm.kb,proposed,rules,anchor)
+        if permitted_forms:
+            options[proposed]=permitted_forms
     options['reflect']=[]
     vm.proof['options']=options
     result=[]
@@ -216,9 +223,17 @@ def rank(policy,vm):
 
 def run(bot,base,limit,sentences):
     heard=base.fork()
+    if 'intent_vocab' in bot.policy:
+        from . import intent
+        proposal=intent.observe(heard,bot.policy)
+        if proposal:
+            heard.proof['intent']=proposal
     keys=take(heard,'listen',next(iter(base.wmem)))
     options={heard.wmem[k].get('group'):k for k in keys}
     ranked=rank(bot.policy,heard)
+    if 'tone_families' in bot.policy:
+        from . import appraisal
+        ranked=list(appraisal.supported(ranked,bot.policy,heard))
     refused=[]
     guarded='guarded' in bot.policy
     recent=[w.get('text') for w in base.ctxt.values() if w.type=='dialog.ready'][-8:]

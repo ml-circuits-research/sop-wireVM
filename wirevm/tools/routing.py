@@ -78,4 +78,6 @@ def rank(policy,vm):
             pick=dict(policy['affect_actions']).get(cue['sign'])
             if pick:
                 logits[policy['names']==pick]=logits.max()+1
+    if 'intent' in vm.proof:
+        logits[policy['names']==vm.proof['intent']['action']]=logits.max()+1
     return [(str(policy['names'][i]),float(logits[i])) for i in np.argsort(-logits)]

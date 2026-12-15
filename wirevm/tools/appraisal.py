@@ -41,9 +41,26 @@ def assess(vm,policy):
     if not result:
         return
     c,words=result
+    if 'tone_map' in policy:
+        hits=[w for w in words if w in policy['tone_map']]
+        if len(hits)!=1:
+            return
+        w=hits[0]
+        label,counts,rating=policy['tone_map'][w]
+        return dict(clause=c.id,subject=c.get('subject'),word=w,sign=label,comments=counts,rating=rating)
     matches=[(w,policy['affect_map'][w]) for w in words if w in policy['affect_map']]
     if len(matches)!=1:
         return
     w,(label,values)=matches[0]
     return dict(clause=c.id,subject=c.get('subject'),word=w,sign=label,
                 comments=values[:3],reactions=values[3:])
+
+
+def supported(ranking,policy,vm):
+    """An explicit speech action can require stronger evidence than mere lexical overlap."""
+    classes=dict(policy['tone_families'])
+    evidence=vm.proof.get('appraisal',{}).get('sign')
+    for action,score in ranking:
+        first=action.split(':')[1] if action.startswith('join:') else action
+        if first not in classes or classes[first]==evidence:
+            yield action,score
