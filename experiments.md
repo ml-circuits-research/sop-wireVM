@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Task membership](experiments/active_goal/README.md). A learned continuity test preferred the native history for 93.38% of exchanges across services, falling to 54.11% when the operation and last exchange were held fixed. SODA exposure fell from 461 to 3 of 5,000 at a cost of 31 recorded disclosure hits. Keep the goal separate from the available actions.
+
 [Question relevance under service removal](experiments/question_value/README.md). At equal paired coverage, learned precision fell 3.53 points [−4.53, −2.55] relative to a product of confidence scores. Reject the learned estimator. The product still proposes a different service question when the necessary service disappears in 90 of its 430 live hits.
 
 [Anticipating the next explicit user disclosure](experiments/next_disclosure/README.md). Conditioning the ranking of mandatory fields on the actual prefix raised test hits from 836 to 1,004 of 1,894 and reduced repeated coordinates from 172 to 49. Swapping decisions across 247 matched pairs dropped joint success from 81 to 9. A forced question would reach 72.48% of isolated SODA messages. Keep the ranking separate from permission to ask.
