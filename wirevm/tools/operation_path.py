@@ -1,0 +1,52 @@
+"""Causal composition of the deployed research weights. No external calls."""
+import numpy as np
+import torch
+from .open_catalog import Catalog
+
+
+class PathPolicy:
+    def __init__(self,schema,catalog_model,dialogue):
+        self.catalog = Catalog(schema)
+        self.destination = catalog_model
+        self.dialogue = dialogue
+
+    @torch.inference_mode()
+    def global_choice(self,prefix):
+        """Build coordinates on demand from this history, including earlier proposals."""
+        seen = 0
+        points = [np.zeros(self.catalog.desc.shape[1],np.float32)]
+        matches = [self.catalog.empty]
+        series = []
+        for i,(_,sop,call) in enumerate(prefix):
+            vector,overlap = self.catalog.encode(sop)
+            points.append(vector)
+            matches.append(overlap)
+            if call:
+                seen = self.catalog.indices[call[0]]+1
+            if i%2==0:
+                series.append((i,i+1,seen))
+        rank,ready = self.destination(torch.tensor([series]),torch.from_numpy(np.stack(points)),
+                         torch.from_numpy(np.asarray(matches,dtype=np.float16)),
+                         torch.from_numpy(self.catalog.desc),torch.from_numpy(self.catalog.frames))
+        action,now = self.destination.choose(rank[:,-1],ready[:,-1])
+        if not bool(now):
+            return None
+        c = self.catalog.methods[int(action)]
+        if seen and self.catalog.methods[seen-1].service==c.service:
+            return None
+        p = self.dialogue.interpreter.bind(prefix,c)
+        return (c.name,p.values) if p.complete else None
+
+    def choose(self,prefix):
+        """Return the pair while both policies are on the same path."""
+        if not any(call for _,_,call in prefix):
+            proposal = self.global_choice(prefix)
+            return proposal,proposal
+        local = self.dialogue.propose(prefix)
+        p = local.projection
+        if p.movement==1:
+            proposal = self.global_choice(prefix)
+            return proposal,proposal
+        current = (p.contract.name,p.values) if p.complete else None
+        joint = (p.contract.name,local.values) if local.complete else None
+        return current,joint

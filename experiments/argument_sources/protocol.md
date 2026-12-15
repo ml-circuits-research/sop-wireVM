@@ -7,3 +7,7 @@ Keep all weights, movements and selected nonempty arguments fixed. Compare the r
 Keep the answer path with learned mention links, Boolean training targets, isolated sources and original separators in the same candidate. Only a stay can deliver a checked answer from the preceding observation. Verify that branch on the original disjoint evaluation half. Its demonstrations on the other half must never affect earlier method or argument choices. Record the cost of routing compared with calling the answer path independently.
 
 Freeze decisions before joining scores. Report exact local calls, wrong complete proposals over all eligible turns and exact post-entry sequences conditional on recorded history. Also count transactional errors and offsets from newly incorrect proposals. Resample by dialogue 10,000 times. Report domain concentration and the residual error budget. The protocol compares proposals and grounded replies on recorded prefixes. It does not evaluate autonomous dialogue.
+
+## Input check before joining references
+
+Inspecting proposed sources on development revealed nine assignments of a quantity to a recipient name. The field description mentions money as context. Require quantitative semantics in the role name itself and an adjacent unit from the public definition. Reset both snapshots before joining any call scores. Movements and the already checked routing are unaffected.

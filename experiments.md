@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Argument sources and first disagreement](experiments/argument_sources/README.md). With the same learned parameters, evidence from answers, confirmations, explicit units and public defaults brought exact local operations from 1,773 to 2,114, errors from 1,229 to 1,095 and exact post-entry sequences from 640 to 817. Replaying from the first user message with results released only for matching proposals, 10 of the 341 gains survived. Complete call paths rose from 296 to 305 of 4,201 on test and stayed at 125 of 2,482 on development. Both speakers' messages remain recorded. Track the first disagreement alongside conditional accuracy and target entry evidence before scaling.
+
 [Task membership](experiments/active_goal/README.md). A learned continuity test preferred the native history for 93.38% of exchanges across services, falling to 54.11% when the operation and last exchange were held fixed. SODA exposure fell from 461 to 3 of 5,000 at a cost of 31 recorded disclosure hits. Keep the goal separate from the available actions.
 
 [Question relevance under service removal](experiments/question_value/README.md). At equal paired coverage, learned precision fell 3.53 points [−4.53, −2.55] relative to a product of confidence scores. Reject the learned estimator. The product still proposes a different service question when the necessary service disappears in 90 of its 430 live hits.
