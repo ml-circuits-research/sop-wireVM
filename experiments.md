@@ -2,7 +2,7 @@
 
 ## Current direction · toolVSS
 
-[E70 · frozen MiniLM for retrieval only](experiments/e70_semantics/README.md) improved both-owner recall from 96 to 183 of 768 new sessions. E60 gained 13 targets and triggered 18 extra false activations. Nearest events gained 1,600 literal top-five hits overall, but lost 24 on 1,308 unseen heads. No policy was retrained or promoted.
+[E70 · frozen MiniLM for retrieval only](experiments/e70_semantics/README.md) improved both-owner recall from 96 to 183 of 768 new sessions. E60 gained 13 targets and triggered 18 extra false activations. Nearest events gained 1,600 literal top-five hits overall, but lost 24 on 1,308 unseen heads. The [matched source-removal check](experiments/e70_semantics/README.md#memory-when-the-fact-is-missing) exposed 384 unsupported memory citations in 1,536 questions with vector lookup versus zero with exact lookup. No policy was retrained or promoted.
 
 [Review status](E53.status.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
 

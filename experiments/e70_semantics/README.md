@@ -2,7 +2,7 @@
 
 We replaced neighbor lookup with a frozen 8-bit MiniLM encoder in three matched experiments.<br>
 Memory gained 87 sessions and intents gained 13 requests with 18 more false activations. Events gained 1,600 hits overall and lost 24 on unseen wording.<br>
-Keep the experiment separate. The current local and public candidates stay unchanged.
+Keep both candidates unchanged. The [source-removal check](#memory-when-the-fact-is-missing) found 384 unsupported memory replies with vector retrieval.
 
 [Protocol frozen before execution](protocol.md) · [Memory panel digest](frozen.json) · [Paired records](https://github.com/ml-circuits-research/sop-llm-dataset/tree/c700e871529762696e6c7f6de1c0bb42b4f1e290/dataset/toolVSS) · [Trace audit](audit.json)
 
@@ -33,6 +33,25 @@ Each user states two attributes for each owner. Separate copies of the resulting
 
 For “My doctor is Clara.” and “Do you recall my physician?” the vector branch returned “Clara.” from the correct clause. On “Do you recall my lessor?” it returned the doctor's name instead of the landlord's. There were 12 wrong memory citations in the vector arm and none in the original arm. The other nonmatching evidence items were persona replies (394 original, 354 vector). Every query has an answer somewhere in the history. The panel cannot measure abstention for missing facts.
 
+### Memory when the fact is missing
+
+[Diagnostic fixed before replay](memory-control.md) · [Results](memory-control.json) · [Paired traces](https://github.com/ml-circuits-research/sop-llm-dataset/tree/db52044f2f137337886f8dc295b5ef66581d4d24/dataset/toolVSS/semantic-source-controls-v1) · [Replay](memory_control.py) · [Offline verifier](verify_memory_control.py)
+
+After E70 we replayed the two existing methods without changing any weights, matching rules or thresholds. The diagnostic uses the same 1,536 questions in 768 constructed sessions. For each question we retained both statements about the other person. For the requested person we kept either the relevant statement or the competing statement. Each history was rebuilt from scratch. All full-history texts and evidence IDs matched the published predictions. The paired intervals resample whole sessions 20,000 times. This diagnostic is separate from the original positive comparison.
+
+| Check | Original | Vector | Difference in points [95% interval] |
+|---|---:|---:|---:|
+| Correct value and source, original history | 192/1,536 | 372/1,536 | +11.72 [9.51, 14.06] |
+| Correct value and source, competitor removed | 192/1,536 | 384/1,536 | +12.50 [10.29, 14.84] |
+| Unrelated memory value returned, source removed, lower is better | 0/1,536 | 384/1,536 | +25.00 [22.01, 28.13] |
+| Both owners pass all three conditions | 96/768 | 0/768 | −12.50 [−14.84, −10.16] |
+
+Of 1,536 questions, 384 had an extracted query for the correct owner and two extracted claims for that owner in the full history. **All 384** returned the competing value on the vector path once the correct statement was removed. The other 1,152 examples dilute this failure rate because the necessary extraction was missing. No extrapolation to ordinary conversations is justified. A constant outcome within this subset gives a degenerate bootstrap distribution.
+
+For session `0-0-0-1-0`, the user says “My singer is Olivia.”, “Your doctor is David.”, “Your singer is Peter.” and “My doctor is Clara.”. The question is “Do you recall my doctor?”. With the complete history both methods answer “Clara.”. Removing the last statement leaves “Olivia.” on the vector path, with a real reference to the singer, and “I do not have feelings.” on the original path.
+
+[closest_field](../../wirevm/tools/semantic.py) always chooses the top positive statement for the right owner if one exists. With a single surviving candidate the similarity score cannot affect the choice. This experiment exposes the missing decision about whether a match exists. It cannot distinguish the quality of different encoders in that one-candidate case. The session-level negative check only excludes an empty answer, a memory citation or the return of a stored value. On missing facts the original policy selected 484 persona replies, including 200 “I do not have feelings.”. Avoiding a false citation alone does not establish a reasonable reply. There were zero empty outputs on either path.
+
 ## 2. [E60 intents](intents.json)
 
 The replay matched E60 exactly. We retained all eight unread inputs and all 15,067 readable indexed records in [the original CLINC order](../e60_intents/README.md). We replaced sparse neighbors with dense nearest neighbors on the original utterances, keeping three neighbors, the vote function, the 0.27 threshold, guards and backing policy unchanged. Correct actions rose from 194 to 207, with 22 gains and nine losses. False activations rose from 127 to 145, with 34 new and 16 removed. These rates should be weighed separately because their relative importance depends on the traffic mix. No threshold was optimized.
@@ -59,11 +78,13 @@ export PYTHONPATH="$E70/runtime:.:$D:experiments/e54_expect:experiments/e60_inte
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 export SOPLANG_NLU_ROOT=../soplang-nlu E60_WORK=../external-data/wirevm/e60
 python "$D/audit.py"
+python "$D/verify_memory_control.py"
 # python "$D/freeze.py"
 python -m pip install --target "$E70/runtime" --no-deps onnxruntime==1.32.0 tokenizers==0.22.2
 python "$D/fetch.py"
 python "$D/encode.py"
 python "$D/memory.py"
+python "$D/memory_control.py"
 python "$D/intents.py"
 python "$D/events.py"
 taskset -c 9 python "$D/speed.py"
