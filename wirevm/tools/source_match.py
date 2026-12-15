@@ -110,6 +110,10 @@ class Support:
         if raw>=self.minimum['request']:
             return query
 
+    def consult(self,wires,turn,timeline):
+        query = self.query(wires,turn)
+        return self.find(query,timeline) if query else None
+
     def find(self,query,timeline):
         # Rank fields, never records by freshness alone. Keep all revisions of the
         # selected field for chronological denial and conflict resolution.
@@ -138,3 +142,63 @@ class Support:
         chosen = query[1] if query[1] in accepted else accepted[0]
         result = session.resolve((query[0],chosen),rows)
         return dict(result,**info)
+
+
+def projection(wires,turn):
+    """Return the governing nominal(s) of a request like the address of my friend."""
+    candidate = request_candidate(wires,turn)
+    if candidate is None:
+        return ()
+    index = {w.id:w for w in wires}
+    ref = next(w.id for w in wires if session.possessive(w,turn))
+    return tuple((link.get('marker','').casefold(),parent.get('head','').casefold())
+                 for link in wires if link.type=='syntax.relation' and link.get('to')==ref
+                 and (parent:=index.get(link.get('from'))) and parent.type=='syntax.nominal')
+
+
+class GroundedSupport(Support):
+    """An optional certificate for the attribute and the field being consulted."""
+    def __init__(self,model):
+        super().__init__(model)
+        self.projects = {tuple(link) for link in model['source_projection'].tolist()}
+
+    def features(self,query,claim):
+        owner,field = query
+        source = claim['field']
+        a,b = self.index.get(field),self.index.get(source)
+        shared = a is not None and b is not None and bool(self.senses[a]&self.senses[b])
+        return dict(bias=1,owner=int(owner==claim['owner']),exact=int(field==source),
+                    shared=int(field!=source and shared))
+
+    def query(self,wires,turn):
+        if any(key not in self.projects for key in projection(wires,turn)):
+            return None
+        return super().query(wires,turn)
+
+    def consult(self,wires,turn,timeline):
+        links = projection(wires,turn)
+        if any(key not in self.projects for key in links):
+            owner,field = request_candidate(wires,turn)[0]
+            return dict(owner=owner,field=field,status='unsupported',projection=links,unresolved=True)
+        query = super().query(wires,turn)
+        if query is None:
+            return None
+        answer = self.find(query,timeline)
+        if links:
+            answer['projection'] = links
+        if answer['status']!='found' and (links or answer.get('candidates')):
+            answer['unresolved'] = True
+        return answer
+
+    def find(self,query,timeline):
+        # A participant and a lexical witness are required in addition to the calibrated score.
+        result = super().find(query,timeline)
+        if result['status']=='found':
+            proof = self.features(query,result)
+            if not (proof['owner'] and (proof['exact'] or proof['shared'])):
+                return dict(owner=query[0],field=query[1],status='unsupported',requested=query[1])
+            result['basis'] = 'literal' if proof['exact'] else 'shared-sense'
+            if proof['shared']:
+                a,b = self.index[query[1]],self.index[result['field']]
+                result['senses'] = sorted(self.senses[a]&self.senses[b])
+        return result

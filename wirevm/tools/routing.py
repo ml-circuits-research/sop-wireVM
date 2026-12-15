@@ -22,6 +22,8 @@ def evidence(vm,previous=None):
     if query:
         states.add('record:'+query['status'])
         labels.add('owner:'+query['owner'])
+        if query.get('unresolved'):
+            states.add('unanswered-field')
     if any(w.type=='dialog.entry' for w in vm.ctxt.values()) and current&set(vm.kb['fields']):
         states.add('attached')
     if session.claim(last,header):

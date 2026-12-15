@@ -89,15 +89,16 @@ def lookup(vm,turn):
     """Return a transient result. Neither a citation nor a hypothesis can write a new fact."""
     sentences=clauses(vm.wmem,turn)
     matcher=vm.kb.get('source_matcher')
-    query=matcher.query(sentences[-1],turn) if matcher else request(sentences[-1],turn)
-    if not query:
-        return None
+    if not matcher:
+        query=request(sentences[-1],turn)
+        if not query:
+            return None
     prior=sorted((w for w in vm.ctxt.values() if w.type=='dialog.turn' and
                   w.get('speaker')=='user' and int(w.get('index'))<int(turn.get('index'))),
                  key=lambda w:int(w.get('index')),reverse=True)
     timeline=((h,sentences[:-1] if h is turn else clauses(vm.ctxt,h)) for h in [turn,*prior])
     if matcher:
-        return matcher.find(query,timeline)
+        return matcher.consult(sentences[-1],turn,timeline)
     return resolve(query,([claim(s,h) for s in ss] for h,ss in timeline))
 
 
