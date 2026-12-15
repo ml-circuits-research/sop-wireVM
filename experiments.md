@@ -2,6 +2,14 @@
 
 ## Current direction · toolVSS
 
+**[E50 · Current plan and review snapshot](experiments/e50_dialogue/README.md)**
+tracks the general dialogue work. [E48 on 80 turns](experiments/e50_dialogue/e48.csv)
+asked 64 questions and returned 13 empty replies. The next training run
+will compare conversational quality while preserving reasoning controls.
+See [E48](experiments/e48_reasoning/README.md) and
+[E49](experiments/e49_controls/README.md) for the latest completed work.
+
+
 Free generation stopped after [E36](experiments/e36_lexical/README.md) at
 36 modules. The public demo stays on E29. The [first joint local strategy](experiments/e42_toolvss/README.md)
 uses the same Python session interface as wireVSS. It learns which legal
