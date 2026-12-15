@@ -810,3 +810,7 @@ E56 selected source consultation on 1,000/1,000 controlled memory queries. On 16
 ## [E57](experiments/e57_affect) · final clause and tone
 
 A calibrated word count model and final-clause scope raised correct tone from 6/64 to 40/64 on a controlled test, or 12/32 versus 0/32 for both directions. In the 20 visible dialogue scripts only 3/6 contrasts passed. Eleven scoped cases still triggered a polar reaction. The E56 test suite passed 118 checks. [Reproducible supplement](experiments/e57_affect/affect.npz).
+
+## [E58](experiments/e58_replies) · refusal and repetition
+
+A session constraint decreased exact duplicate responses on the 20 development scripts from 7 to 1, with fewer questions. A 500-session SODA replay showed little change, 10 repeats to 8 and 66 distinct responses in 1,992 turns for both variants. The failed catalog operation now returns uncertainty. It still fails the task.

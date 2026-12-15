@@ -220,7 +220,14 @@ def run(bot,base,limit,sentences):
     options={heard.wmem[k].get('group'):k for k in keys}
     ranked=rank(bot.policy,heard)
     refused=[]
-    for act,score in ranked+[('ack',None)]:
+    guarded='guarded' in bot.policy
+    recent=[w.get('text') for w in base.ctxt.values() if w.type=='dialog.ready'][-8:]
+    restrict=None
+    for act,score in ranked+[('scope',None),('ack',None)]:
+        if not guarded and act=='scope' and score is None:
+            continue
+        if restrict and act not in restrict:
+            continue
         vm=heard.fork()
         try:
             if act in ('@inspect','@resolve','@infer'):
@@ -246,10 +253,22 @@ def run(bot,base,limit,sentences):
                 raise Refused('sentence budget')
             if len(vm.trace)>limit:
                 continue
+            if (guarded and score is not None and act in options and not act.startswith('self-')
+                    and text in recent and act not in ('scope','clarify','ack','greet','bye')):
+                # Trying an unrelated reaction to evade repetition can reverse the tone.
+                # Only another licensed event question or a neutral acknowledgement can replace it.
+                refused.append((act,'recent wording'))
+                alternatives={k for k in options if k.startswith('event-')} if act.startswith('event-') else set()
+                restrict=alternatives|{'ack','understand'}
+                continue
             vm.proof.update(act=act,score=score,ranking=ranked[:5],refused=refused)
             return vm
         except Refused as e:
             refused.append((act,str(e)))
+            if guarded and act=='@inspect' and vm.trace and vm.trace[0].type=='tool.inspect':
+                restrict={'scope','clarify'}
+            if guarded and act=='@consult' and vm.proof.get('lookup',{}).get('status')=='found':
+                restrict={'scope','clarify'}
     return base
 
 
