@@ -7,13 +7,9 @@ from unittest.mock import patch
 
 from bootstrap import published
 from encode import ROOT, panel, vectors
-from experiments.e37_planning.export import publish
-from experiments.e66_reactions.assemble_reactions import build
 from intervals import compare
-from memory import respond
 from wirevm import parse
 from wirevm.tools import session, semantic
-from wirevm.toolvss import ToolChat
 
 DOMAIN = 'toolVSS/semantic-source-controls-v1'
 ARMS = ('original','vector')
@@ -38,6 +34,7 @@ def fixture(row, owner):
 
 
 def replay(bot, statements, question, graphs, bank):
+    from memory import respond
     bot.reset()
     claims = []
     for s in statements:
@@ -81,6 +78,8 @@ def score(bot, row, owner, condition, kept, values, target, result):
 
 
 def records():
+    from experiments.e66_reactions.assemble_reactions import build
+    from wirevm.toolvss import ToolChat
     digest = json.loads((ROOT/'memory.json').read_text())['manifest_sha256']
     previous = {(r['id'],r['owner']):r for r in published('toolVSS/semantic-recall-v1',digest)}
     frozen = panel()
@@ -142,6 +141,7 @@ def summarize(data):
 
 
 def main():
+    from experiments.e37_planning.export import publish
     output = list(records())
     report = summarize(dict(zip(HEADER,row,strict=True)) for row in output)
     digest = publish(DOMAIN,HEADER,output)

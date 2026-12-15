@@ -70,7 +70,7 @@ On one ARM64 CPU core of the local GB10 system, 1,000 CLINC training prompts ave
 
 ## Reproduction
 
-Use the pinned sibling dataset, the existing E54 WordNet release and the local Python environment for wireVM. The public trace audit works without loading the encoder. It verifies the three paired comparisons including source citations. The freeze command is historical and refuses to overwrite its recorded digest.
+Use the pinned sibling dataset, the existing E54 WordNet release and the local Python environment for wireVM. The public trace audit works without loading the encoder. It verifies the three paired comparisons including source citations. The separate source-removal verifier also runs without a model bundle or external reading cache. It uses the E70 rVSS readings committed in Git. Both live replays produced identical source-control reports and trace manifests. The freeze command is historical and refuses to overwrite its recorded digest.
 
 ```bash
 export D=experiments/e70_semantics E70=../external-data/wirevm/e70
