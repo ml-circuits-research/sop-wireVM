@@ -106,6 +106,25 @@ before decodeNL. In 77 the winning literal had less than 1% of the lexical
 probability mass. Only 1/131 E29 rVSS social replies reproduced an entire old
 E18 practice formula. This leaves lexical learning as a testable hypothesis.
 
+### Morning follow-up · E36
+
+The [exact E26 protocol](experiments/e36_lexical/wire12-8-prior.json) on a separate
+test split holds the last message fixed. E29 wireVSS 12 prefers the earlier
+exchange in 1,970/2,633 original pairs (74.82%) and 2,180/2,918 with expanded
+coverage (74.71%). The E29 development swap also replaced the current message.
+
+The [matched lexical experiment](experiments/e36_lexical/README.md) started
+at 07:56 CET on 15 December. Both arms continue from wire12-8 on 145 SODA
+modules. They share initial predictions and receive the same optimizer steps.
+Only one arm has 16 learned parameters per literal and a shared projection.
+The primary comparisons are earlier-exchange preference, detail reuse and
+anonymous social dialogue review. Stage 49 is the declared endpoint.
+
+A separate [pointVSA test](experiments/e36_lexical/point-candidates.json) found
+the supplied literal among 10 alternatives in 2,191/7,142 slots, compared
+with 1,940/7,142 at rank one. The test supplies reference history and slot
+addresses. It does not determine the plausibility of other complete responses.
+
 ### Where is information lost?
 
 An [earlier round-trip control](experiments/e19_circuits/README.md) recovered

@@ -1,0 +1,128 @@
+We are comparing fixed and jointly learned literal codes during the same continuation of wireVSS 12.<br>
+Before continuation E29 favored the correct earlier exchange on 1,970 of the original 2,633 E26 pairs.<br>
+Keep the demo unchanged until the matched runs have blind chat, detail reuse and history results.
+
+## Fixed current message
+
+[Original E29 evaluation](../e29_facts/trajectory.py) replaced all three messages,
+including the current user turn, on the SODA development split. [E35](../e35_coherence/README.md)
+isolated the influence of the earlier exchange on that same split.
+
+Here [prior.py](prior.py) uses [the E26 sampler](../e25_point/history.py) on the
+separate 3,072 SODA test conversations. Replace just the first user/assistant
+exchange with the next one of the same length in wire positions. Keep the third
+message, fourth reply and absolute positions fixed. Count lower mean action
+cost for the supplied reply as a win. A tie within 1e-6 nats receives half credit.
+E29 adds literal strings with count one, hence they have the same preference
+for copying as out-of-vocabulary input. To match E26, exclude pairs requiring
+any of those extra strings as direct output actions. The separate no-copy subset on E29 support
+avoids comparisons where a literal would be spelled in one context and copied
+in the other.
+
+| E29 wire12-8 before training | Pairs | Wins | Real history preferred |
+|---|---:|---:|---:|
+| Original E26 support | 2,633 | 1,970 | 74.82% |
+| Expanded E29 support | 2,918 | 2,180 | 74.71% |
+| Expanded support, neither side copies | 2,811 | 2,092 | 74.42% |
+
+[Scores](wire12-8-prior.json) are conditional on a reference answer. No evidence
+of long-term memory or coherent generation follows from these scores alone.
+
+## Matched training design
+
+Both arms start with the same quantized E29 wire12-8 predictor. They continue
+training on **all 145 scale-soda modules** using the E28 turn conversion and
+train split. The E28 manifest counts 1,041,763 conversations with 94,636,213
+input and reply wires in those modules. This is re-exposure to dialogues used
+in pretraining. No manual formulas, factual QA, ratings, external text features
+or auxiliary search enter this additional pass. The control is trained equally
+long. A comparison to the earlier published weights alone would include the
+effects of extra exposure and the different domain mix.
+
+* Both have 12 layers at width 384, the same 2,048-dimensional wire point, the
+  same fixed 384-component lexical summary, and the same action inventory.
+  The fixed arm has 23,547,456 parameters. [The learned arm](lexical.py) adds
+  98,654 rows of 16 parameters and one 16 × 384 projection for 25,132,064 total.
+  A row corresponds to an exact literal string, including capitalization. Some
+  strings span multiple words. Inputs outside the inventory retain their fixed
+  encoding and copy route. This experiment does not change vocabulary coverage.
+* The same trainable residual is added to the lexical channel of a wire and
+  to the codebook used by the field GRU and its output scores. The input sums
+  residuals over available literals and divides by the square root of their
+  count. A zero table at initialization preserves the exact original function.
+  The extra IDs are only for lookup and are stripped before the transformer.
+  [check.py](check.py) checks both gradient paths, every index through float16
+  transport and identical starting hidden states and action book on a real input.
+* [Training](train.py) uses one stream with identical windows, batch size 16,
+  targets and update count for both arms, matched dropout seeds, AdamW,
+  backbone rate 0.00012, code table rate 0.002 and new projection rate 0.00012.
+  Both optimizers are saved after each group, including the final singleton.
+  The initial paired GPU loss agreed at 1.002278. The number of new parameters
+  and a single random seed limit attribution. A null result would weaken the
+  hypothesis for this intervention and training budget.
+* Stage 01 is an early engineering readout. Stage 12 is intermediate. **Stage 49**
+  is the primary endpoint. No selection of checkpoints by test scores.
+  [Free generation](free.py) reuses the original E25 scripts, 88-position input
+  policy, SOP decoder, copy mechanism, decodeNL and greedy generation after
+  rowwise int8 packing. Compare new-detail reuse on 896 eligible follow-ups,
+  E26 history preference and blind chat. Report syntax, repetition, recall and
+  tone coverage alongside these. [compare.py](compare.py) resamples paired
+  sessions. These intervals do not address seed variation or shared distractors.
+* [Blind review](blind.py) presents the same 131 social turns with each arm's
+  preceding answers, randomized order and masked names. A local Qwen judge
+  grades the last reply for naturalness, fit, continuity and appropriate detail.
+  Both acceptable and both poor are separate outcomes. Net preference is the
+  difference in wins divided by 131. Order, key and individual reasons stay
+  outside Git. The first 30 shuffled pairs also form a human review sheet.
+  No feedback is used in optimization. This is a previously used development
+  panel and a single automated reviewer, not an independent human benchmark.
+
+## Separate pointVSA diagnostic
+
+[point_candidates.py](point_candidates.py) replays 256 E34 evaluation conversations
+using the supplied earlier wires. For each string slot it ranks the 98,654
+inventory entries plus available user strings by unbound similarity. The wire
+rows require **every** literal to be present in its own top K. The last row
+also requires the predicted type, arity and ordered keys to match the reference.
+This is optimistic about combinations. It supplies the true prefix, ignores
+stop decisions, references and enum correctness, and does not choose a completed
+reply. Several different replies could be plausible.
+
+| Reference coverage | Eligible | First | Top 5 | Top 10 | Top 50 |
+|---|---:|---:|---:|---:|---:|
+| Literal with supplied address | 7,142 | 1,940 | 2,159 | 2,191 | 2,308 |
+| All literals on a wire | 4,642 | 1,457 | 1,618 | 1,637 | 1,695 |
+| Predicted shape and all literals | 4,642 | 1,385 | 1,530 | 1,541 | 1,581 |
+
+[Counts](point-candidates.json) reproduce E34 top one. Cosine regression
+toward a single normalized target favors the direction of the conditional
+mean of normalized targets in expectation. That fact does not establish how
+often this particular trained network confuses different continuations. A
+mixture of separately weighted predicted points could represent ambiguity.
+The current chat selects one shape and one set of values per point.
+
+## Reproduction
+
+Use the training environment in the repository root with the E28 progress
+manifest, E29 archives, E25 panel, sibling compressed dataset and the existing
+local evaluator. The scoring and judge jobs can wait on the training process
+in separate shells. Use the same external directory through all stages.
+
+```sh
+export PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+P=experiments/e36_lexical
+python "$P/prior.py" wire12-8
+CUDA_VISIBLE_DEVICES='' python "$P/check.py"
+CUDA_VISIBLE_DEVICES='' python "$P/point_candidates.py"
+bash "$P/run.sh" &
+until test -s ../external-data/wirevm/e36/train.status; do sleep 1; done
+bash "$P/score.sh" &
+until test -s ../external-data/wirevm/e36/score.status; do sleep 1; done
+bash "$P/judge.sh" &
+wait
+```
+
+For stage 01, start the scoring watcher alongside training to export the first
+checkpoint before the next group overwrites resume.pt. The stage 12 and 49
+predictors are exported by the trainer. Keep prior progress, optimizer,
+inspection data and unmasked grades in external-data/wirevm/e36.
