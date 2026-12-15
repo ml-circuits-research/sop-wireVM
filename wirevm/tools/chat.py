@@ -154,7 +154,11 @@ def speak(vm,call,src):
     group=src.get('group')
     options=vm.proof['options'][group]
     if group=='reflect':
-        text=reflect(vm,src)
+        if vm.proof.get('binding_check',{}).get('status')=='verified':
+            from . import grounded_reaction
+            text=grounded_reaction.realize(vm,src)
+        else:
+            text=reflect(vm,src)
     elif group=='event-evidence':
         text=options['question']
         if src.get('event')!=options['event'] or vm.kb['certified'][text]['output']!=text:
@@ -294,7 +298,12 @@ def run(bot,base,limit,sentences):
                 recall(vm)
                 vm.proof.update(rules=heard.proof['rules'],affect=heard.proof['affect'])
             elif act in options:
-                perform(vm,act,options[act])
+                execution=act
+                if 'binding_weights' in bot.policy:
+                    from . import grounded_reaction
+                    if grounded_reaction.offer(vm,bot.policy,act,recent):
+                        execution='reflect'
+                perform(vm,execution,options[execution])
             else:
                 continue
             ready=next(w for w in vm.wmem.values() if w.type=='dialog.ready')

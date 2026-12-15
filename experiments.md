@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[E74 · Cited reactions](experiments/e74_topics/README.md) trained on 214,156 SODA examples and changed 1/2,000 isolated replies and 0/200 turns in new dialogues. A hypothetical reflection repeats a self-insult as an assertion about the user. Keep thresholds fixed and stop. [Delivery](experiments/e74_topics/delivered.json) · [Diagnostics](experiments/e74_topics/diagnostic.csv).
+
 [E73 · Grounded attributes](experiments/e73_grounding/README.md) improved strict simulated triples from 65 to 630 of 768. In 96 source omissions toolVSS volunteered its own name. Scanning all 25 archived SODA test modules found no request this narrow identity tool could answer from that speaker's assertions. [Sources](experiments/e73_grounding/natural-claims.csv) · [Examples](experiments/e73_grounding/examples.csv).
 
 [E72 · Selecting a source](experiments/e72_support/README.md) improved paired simulated recall and withholding from 80 to 928 of 1,280, with 208 unsupported returns and a wrong name in all 40 age questions. No change in 200 SODA replies. Keep the optional scorer separate and require stronger evidence before answering. [Examples](experiments/e72_support/examples.csv) · [Protocol](experiments/e72_support/protocol.md).

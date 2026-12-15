@@ -1,7 +1,7 @@
 # sop-wireVM
 
-We tested [whether a remembered name answers the question](experiments/e73_grounding/README.md) in toolVSS.<br>
-630/768 simulated triples passed strict checks. Identity lookup found no usable source in 194,156 archived SODA conversations.<br>
+We tested [binding a reaction to a user clause](experiments/e74_topics/README.md) with toolVSS.<br>
+One reply changed in 2,000 isolated messages. All 20 longer dialogue pairs stayed identical.<br>
 Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
 
 ## Local dialogue

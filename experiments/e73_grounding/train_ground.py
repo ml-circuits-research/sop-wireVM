@@ -13,7 +13,7 @@ DELTA = HERE/'grounding.npz'
 BUNDLE = OUT/'toolVSS-e73.zip'
 
 
-def pack(p):
+def pack(p,experiment='E73'):
     parent = build('e63')
     with zipfile.ZipFile(io.BytesIO(parent)) as z:
         files = {name:z.read(name) for name in z.namelist()}
@@ -24,7 +24,7 @@ def pack(p):
     np.savez_compressed(blob,**params)
     files['acts.npz'] = blob.getvalue()
     meta = json.loads(files['manifest.json'])
-    meta['source_experiment'] = 'E73'
+    meta['source_experiment'] = experiment
     meta['sha256']['acts.npz'] = digest(files['acts.npz'])
     files['manifest.json'] = json.dumps(meta,sort_keys=True).encode()
     result = io.BytesIO()
