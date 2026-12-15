@@ -53,11 +53,13 @@ def vocabulary():
     return dict(acts=('@user', '@system', '@result'), shapes=(), tags=())
 
 
-def event(step, utterance, sop, lexicon, speaker, call=None):
+def event(step, utterance, sop, lexicon, speaker, call=None, codec=None):
     """One observed utterance, possibly accompanied by its own recorded machine step."""
     base = discourse.user(step, utterance, sop, lexicon)
     tag = {'USER': '@user', 'SYSTEM': '@system'}[speaker]
     links = tuple(replace(l, act=tag) for l in base.links)
+    if codec is not None:
+        links += codec.links(step, utterance, sop, tag)
     if not call:
         return replace(base, links=links)
     if speaker != 'SYSTEM':
@@ -130,3 +132,55 @@ class Trajectory:
                                     options, desc, desc*a, desc*b))
         logits = self.dense(np.tanh(self.dense(features, 'score.0')), 'score.2').ravel()
         return logits
+
+
+class Session:
+    """Walk an observed dialogue in speaker order. A proposal has no execution rights.
+
+    An input is always one current user utterance. Only the *previous* system
+    reply and operation are observed. The outer caller owns the reader and
+    must provide the correct pair of readings. There is no next-reply input.
+    """
+
+    def __init__(self, catalog, selector, binder, lexicon, codec=None):
+        self.methods = coordinates(catalog)
+        self.selector = selector
+        self.binder = binder
+        self.lexicon = lexicon
+        self.codec = codec
+        self.reset()
+
+    def reset(self):
+        self.selector.reset()
+        self.history = []
+        self.anchor = None
+
+    def observe(self, user, *, previous=None):
+        if bool(self.history) != (previous is not None):
+            raise ValueError('one prior reply is required after the first turn')
+        previous_sop = None
+        if previous is not None:
+            before, previous_sop, call = previous
+            if call:
+                name = call[0]
+                if name not in {c.name for c in self.methods.get(name[0], ())}:
+                    raise ValueError('unknown observed method')
+                self.anchor = name
+            self.history.append(event(len(self.history), before, previous_sop,
+                                      self.lexicon, 'SYSTEM', call, self.codec))
+        message, reading = user
+        self.history.append(event(len(self.history), message, reading, self.lexicon,
+                                  'USER', codec=self.codec))
+        opts = self.methods[self.anchor[0]] if self.anchor else ()
+        scores = self.selector.advance(previous_sop, reading, opts, self.anchor)
+        if scores is None:
+            return None
+        move = int(np.argmax(scores))
+        chosen = None
+        if move >= 2:
+            state = discourse.Position(self.history, vocabulary())
+            contract = opts[move-2]
+            if all(k in state.links for k in contract.required):
+                weights = self.binder([f for _, f in state.bindings(contract)])
+                chosen = select_bindings(state, contract, weights)
+        return move, chosen

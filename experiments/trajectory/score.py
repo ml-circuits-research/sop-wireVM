@@ -6,19 +6,18 @@ import numpy as np
 from outcomes import ALL, HEAD, HERE, OUT, PLAN, SEEDS, fetch, ledgers, sha
 
 
-def stats(groups, metrics):
+def stats(groups, metrics, arms=ALL, deltas=((2, 1), (1, 0), (2, 3))):
     """Each draw resamples clusters, sharing all seeds, numerators and denominators."""
     if not len(groups):
         return {}
     _, idx = np.unique(groups, return_inverse=True)
     m = len(metrics)
     size = idx.max()+1
-    deltas = [(2, 1), (1, 0), (2, 3)]
     k = 1+len(deltas)
     sums = np.zeros((size, m, k), np.float64)
     result = {}
     for i, (key, (use, score)) in enumerate(metrics.items()):
-        assert use.shape == (len(idx),) and score.shape == (len(idx), len(ALL), len(SEEDS))
+        assert use.shape == (len(idx),) and score.shape == (len(idx), len(arms), len(SEEDS))
         counts = score[use].sum(axis=0)
         record = dict(n=int(use.sum()), totals=counts.tolist())
         result[key] = record
@@ -44,7 +43,7 @@ def stats(groups, metrics):
             v = draws[:, i, j]
             q = np.nanquantile(v, [.025, .975])
             delta = sums[:, i, j+1].sum()/n
-            record[ALL[a]+'-'+ALL[b]] = [round(float(x)*100, 4) for x in (delta, *q)]
+            record[arms[a]+'-'+arms[b]] = [round(float(x)*100, 4) for x in (delta, *q)]
     return result
 
 
@@ -82,7 +81,7 @@ def report(rows):
         'read_unsolicited_prevented': (empty, (p != 0) & (read[:, None, None] == 4)),
     }
     result = dict(decisions=len(rows), bindable=int(cols['binds'].sum()),
-                  obligations=int(local.sum()), reachable=int(((cols['available'] & (1 << target)) != 0).sum()),
+                  obligations=int(local.sum()), proposal_for_true_method=int(((cols['available'] & (1 << target)) != 0).sum()),
                   original_reads=[int((read == i).sum()) for i in range(5)], turns=stats(names, tests))
     dialogs, idx = np.unique(names, return_inverse=True)
     has_local = np.bincount(idx, weights=local) > 0

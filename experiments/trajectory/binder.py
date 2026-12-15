@@ -27,12 +27,12 @@ def aliases(rows):
     return maps
 
 
-def observations(turns, syntax, methods, lexicon):
+def observations(turns, syntax, methods, lexicon, codec=None):
     events = []
     for i, (before, call), u, old in timeline(turns):
         if i:
-            events.append(t.event(i-1, before, syntax[before], lexicon, 'SYSTEM', call))
-        events.append(t.event(i, u, syntax[u], lexicon, 'USER'))
+            events.append(t.event(i-1, before, syntax[before], lexicon, 'SYSTEM', call, codec))
+        events.append(t.event(i, u, syntax[u], lexicon, 'USER', codec=codec))
         if old is not None:
             yield i, methods[old[0]], m.Position(events, t.vocabulary())
 
@@ -47,7 +47,7 @@ def inference(params, catalog):
     return m.make_lexicon(catalog, counts), m.Forest(params, 'bind')
 
 
-def fit():
+def fit(extension=None):
     from experiments.discourse.fit import train
     started = time.monotonic()
     schema, rows = source('train')
@@ -55,10 +55,12 @@ def fit():
     methods = t.coordinates(schema)
     counts = aliases(rows)
     lexicons = [m.make_lexicon(schema, c) for c in counts]
+    codecs = [extension(c, schema) if extension else None for c in counts]
+    label = 'framed' if extension else 'binder'
     samples = []
     local = 0
     for name, turns in rows:
-        for i, menu, state in observations(turns, syntax, methods, lexicons[1-side(name)]):
+        for i, menu, state in observations(turns, syntax, methods, lexicons[1-side(name)], codecs[1-side(name)]):
             call = turns[i+1][1]
             if call and call[0][0] == menu[0].service:
                 local += 1
@@ -70,13 +72,13 @@ def fit():
     params = train(data[:, 1:], data[:, 0].astype(np.uint8), 'bind')
     all_counts = counts[0]+counts[1]
     params['aliases'] = np.asarray(json.dumps(metadata(all_counts), separators=(',', ':')).encode())
-    dest = OUT/'binder.npz'
+    dest = OUT/(label+'.npz')
     np.savez_compressed(dest, **params)
     report = dict(protocol=PLAN, train=info, aliases=len(all_counts), local=local,
                   candidates=len(data), positives=int(data[:, 0].sum()), sha256=sha(dest.read_bytes()),
                   bytes=dest.stat().st_size, seconds=round(time.monotonic()-started, 2))
-    (HERE/'binder.json').write_text(json.dumps(report, indent=2)+'\n')
-    print('binder', report, flush=True)
+    (HERE/(label+'.json')).write_text(json.dumps(report, indent=2)+'\n')
+    print(label, report, flush=True)
 
 
 def bindings(inputs, scorer):
@@ -98,17 +100,20 @@ def bindings(inputs, scorer):
     return [by_state[s] for s, _ in inputs]
 
 
-def freeze(split):
-    fit_info = json.loads((HERE/'binder.json').read_text())
-    assert fit_info['protocol'] == PLAN and sha((OUT/'binder.npz').read_bytes()) == fit_info['sha256']
+def freeze(split, extension=None):
+    label = 'framed' if extension else 'binder'
+    fit_info = json.loads((HERE/(label+'.json')).read_text())
+    assert fit_info['protocol'] == PLAN and sha((OUT/(label+'.npz')).read_bytes()) == fit_info['sha256']
     schema, rows = source(split)
     syntax, info = read(rows)
     methods = t.coordinates(schema)
-    with np.load(OUT/'binder.npz', allow_pickle=False) as params:
+    with np.load(OUT/(label+'.npz'), allow_pickle=False) as params:
         lexicon, scorer = inference(params, schema)
+        counts = Counter({(tuple(span), k, v): n for span, k, v, n in json.loads(params['aliases'].item())})
+    codec = extension(counts, schema) if extension else None
     batch, keys, proposals = [], [], []
     for name, turns in rows:
-        for i, menu, state in observations(turns, syntax, methods, lexicon):
+        for i, menu, state in observations(turns, syntax, methods, lexicon, codec):
             keys.append((name, i))
             batch.append((state, menu))
         if len(batch) >= 512:
@@ -119,7 +124,8 @@ def freeze(split):
     data = [[None if p is None else [p.name, [[l.field, l.value, l.step, l.act] for l in p.bindings]]
              for p in opts] for opts in proposals]
     raw = json.dumps(data, separators=(',', ':')).encode()
-    (OUT/(split+'-bindings.json')).write_bytes(raw)
+    suffix = '-bindings' if not extension else '-'+extension.__name__
+    (OUT/(split+suffix+'.json')).write_bytes(raw)
     return dict(inputs=info, keys=sha(json.dumps(keys).encode()), sha256=sha(raw))
 
 
