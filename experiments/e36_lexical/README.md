@@ -60,8 +60,8 @@ effects of extra exposure and the different domain mix.
   The initial paired GPU loss agreed at 1.002278. The number of new parameters
   and a single random seed limit attribution. A null result would weaken the
   hypothesis for this intervention and training budget.
-* Stage 01 is an early engineering readout. Stage 12 is intermediate. **Stage 49**
-  is the primary endpoint. No selection of checkpoints by test scores.
+* Stage 01 is an early engineering readout. Stage 12 is intermediate. Stage 49 is the
+  planned endpoint subject to the resource decision below.
   [Free generation](free.py) reuses the original E25 scripts, 88-position input
   policy, SOP decoder, copy mechanism, decodeNL and greedy generation after
   rowwise int8 packing. Compare new-detail reuse on 896 eligible follow-ups,
@@ -76,6 +76,27 @@ effects of extra exposure and the different domain mix.
   outside Git. The first 30 shuffled pairs also form a human review sheet.
   No feedback is used in optimization. This is a previously used development
   panel and a single automated reviewer, not an independent human benchmark.
+
+## Resource decision at 36 modules
+
+Added at 08:18 CET after the stage 01 history scores were available and before
+any stage 12 training or results. The user proposed allowing an earlier switch
+to a 48-component variant and permitted extra GPU time to resolve small effects.
+The [decision](decision.py) compares B16 with fixed on the first 36 modules
+(stage 12). Require all three of the following before reallocating the control budget.
+
+1. More hits out of 896 eligible new details.
+2. Higher earlier-exchange preference on the original E26 subset of 2,633 pairs.
+3. More wins on the 131 anonymous comparisons, counting neither and tie as zero net.
+
+In addition require a positive lower endpoint of the paired 95% bootstrap
+interval for detail reuse or net blind preference. This is a resource heuristic
+under repeated evaluation. It does not establish a statistically confirmed
+architecture advantage. Keep the control under ties, weak evidence or a mixed
+result. Training can continue while a panel is pending. If the decision favors
+switching, retain the matched control receipts and compare B48 from the same
+E29 base against B16 at equal update counts. Both arms use the same reader and
+data order. Do not compare unequal exposure as an architecture effect.
 
 ## Separate pointVSA diagnostic
 

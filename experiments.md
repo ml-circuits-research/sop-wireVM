@@ -118,7 +118,10 @@ at 07:56 CET on 15 December. Both arms continue from wire12-8 on 145 SODA
 modules. They share initial predictions and receive the same optimizer steps.
 Only one arm has 16 learned parameters per literal and a shared projection.
 The primary comparisons are earlier-exchange preference, detail reuse and
-anonymous social dialogue review. Stage 49 is the declared endpoint.
+anonymous social dialogue review. Stage 49 is the planned endpoint. At 08:18 CET,
+after the first history readout, we added a [decision at 36 modules](experiments/e36_lexical/decision.py).
+Consider 48 components only if B16 leads on all three measures and the paired
+interval excludes zero in its favor on detail reuse or blind preference.
 
 A separate [pointVSA test](experiments/e36_lexical/point-candidates.json) found
 the supplied literal among 10 alternatives in 2,191/7,142 slots, compared
