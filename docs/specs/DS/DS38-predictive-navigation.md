@@ -49,6 +49,10 @@ Search over **transitions**, keeping actual argument bindings. Explore pure tool
 
 This addresses replayable deterministic operations. A human reply is a different source of uncertainty. Inferring a destination from syntax and transferring a state representation across unseen environments are still open.
 
+### Projection from the recorded trajectory
+
+[The trajectory projection](../../../experiments/discourse/geometry.md) treats each contract role as an axis with an explicit set of candidate bindings. Preserve the turn and provenance of every binding. Estimate the reachable set before ranking. The [test on recorded conversations](../../../experiments/discourse/README.md) found that longer history recovered additional bindings while hurting selection on the common support. Future representations should distinguish a relation that transports evidence between roles from an unconstrained reuse of equal values. The current projection uses symbolic links and learned tree scores, with no vector similarity requirement.
+
 ## What should VSA do?
 
 VSA can represent role, edge and participant together. Bind the label and value vectors, bundle the incident terms, retrieve a few candidate links. [Kleyko et al.](https://arxiv.org/abs/2111.06077) describe these operations and capacity limits. Preserve exact addresses, distinct alternatives, order and evidence alongside that sketch. A high cosine score cannot prove eligibility or predict cost without additional evidence. Distinguish three jobs experimentally.
