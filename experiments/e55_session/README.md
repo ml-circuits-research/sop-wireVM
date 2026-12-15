@@ -28,3 +28,21 @@ python -m unittest discover -s tests -p 'test_z_session.py'
 ```
 
 Passing a format 3 ZIP path to audit.py enables policy decisions for all turns. Each query starts from the same prior dialogue. The check requires the expected owner, property, source turn and a member clause, in addition to the exact text.
+
+## Unlisted properties and different syntax · E66
+
+[Results](unlisted.json) · [All 360 responses](unlisted.csv) · [Diagnostic](unlisted.py)
+
+On the unchanged E66 on E63 archive, cross ten nouns absent from `worlds/dialogue/session.csv` with two assignments of the same names, three statement forms and three question forms. Each session has two user statements, one per owner. Ask about both owners independently from that history. Both exact values must be returned with the correct source turn, clause, owner and property. This is a controlled test of language coverage with twenty familiar names. The two assignments are paired, not independent trials.
+
+| Assertion | Do you remember my mentor? | Who is my mentor? | Can you remind me who my mentor is? |
+|---|---:|---:|---:|
+| My mentor is Nina. | 20/20 | 0/20 | 0/20 |
+| Nina is my mentor. | 0/20 | 0/20 | 0/20 |
+| Nina works as my mentor. | 0/20 | 0/20 | 0/20 |
+
+All questions and statements were readable. The current property extractor recognizes only the first statement form in this set. The current request extractor accepts only the first question form. Replacing the property alone works in these examples. This explains why the earlier 500/500 controlled test did not establish general memory. No training or rule change followed the diagnostic.
+
+```bash
+SOPLANG_NLU_ROOT=../soplang-nlu python -m experiments.e55_session.unlisted
+```
