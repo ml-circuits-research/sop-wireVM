@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Reusing evidence under new field names](experiments/role_transfer/README.md). An additional 138 correct assignments yielded 53 exact local operations on test. Wrong proposals also rose by 48 without the evidence check. With the check, test gained 42 exact operations and development gained one. Open text remains unresolved.
+
 [Does the model know what it is missing?](experiments/obligations/README.md) Equal-coverage ranking improves from 990 to 1,266 exact proposals out of 1,435. Refusing all doubtful moves loses 88 exact trajectories. Keep the check offline. The [source audit](experiments/trajectory/reader-results.md#what-the-syntax-reader-may-be-losing) separates missing circuits from unsupported fields.
 
 [Reader cost and transfer](experiments/trajectory/reader-results.md). On the same 3,084 surfaces spaCy-direct ran 8.15 times as fast as rVSS. All 46 correct brainVSS calls were also correct with spaCy on the small panel. On the complete populations training with spaCy and predicting with rVSS changed exact local recovery by −0.22 and +0.79 points. The latter came with more wrong proposals. Use spaCy for offline preparation and test the intended reader before deployment.
