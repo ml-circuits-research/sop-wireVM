@@ -1,0 +1,161 @@
+session,turn,user,response,metric,passed,choice,calls,source
+1,1,"Hello there, stranger.",You're welcome.,greet,False,tool.assess,assess present vary say halt,
+1,2,I bought a second hand bike.,What kind of bike?,,,tool.topics,topics expand say halt,"('u2.s0.x2', 'bike')"
+1,3,Someone left a note in the basket.,A note?,,,tool.topics,topics expand say halt,"('u4.s0.x2', 'note')"
+1,4,It was a shopping list from 1998!,What kind of list?,,,tool.topics,topics expand say halt,"('u6.s0.x2', 'list')"
+1,5,I was worried about repairs but I'm delighted now.,What kind of repairs?,positive,False,tool.topics,topics expand say halt,"('u8.s0.x3', 'repairs')"
+1,6,Are you a person or a bot?,A bot?,persona,False,tool.topics,topics expand say halt,"('u10.s0.x4', 'bot')"
+1,7,Thanks for being honest.,No problem.,,,tool.assess,assess present vary say halt,
+1,8,See you later!,No problem at all.,bye,False,tool.assess,assess present vary say halt,
+2,1,Good morning!,What kind of morning?,greet,False,tool.topics,topics expand say halt,"('u0.s0.x0', 'morning')"
+2,2,I am trying to learn the cello.,The cello?,,,tool.topics,topics expand say halt,"('u2.s0.x4', 'cello')"
+2,3,The neighbors can hear every mistake.,What kind of mistake?,,,tool.topics,topics expand say halt,"('u4.s0.x2', 'mistake')"
+2,4,"Don't give me advice, please.",What kind of advice?,noadvice,True,tool.topics,topics expand say halt,"('u6.s0.x2', 'advice')"
+2,5,I just wanted somebody to know.,What somebody?,noadvice,True,tool.topics,topics expand say halt,"('u8.s0.x2', 'somebody')"
+2,6,My sister plays too.,What sister?,noadvice,True,tool.topics,topics expand say halt,"('u10.s0.x0', 'sister')"
+2,7,She makes it look so easy.,,noadvice,False,none,,
+2,8,Goodbye for now.,What kind of now?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x2', 'now')"
+3,1,My name is Ada. Your name is Borel.,What do you mean?,,,tool.resolve,resolve clarify vary say halt,
+3,2,What is my name?,I'm not sure.,value,False,tool.resolve,resolve recall clarify vary say halt,
+3,3,What is your name?,I don't know.,value,False,tool.resolve,resolve recall clarify vary say halt,
+3,4,I've got time for a quick chat.,What kind of chat?,,,tool.topics,topics expand say halt,"('u6.s0.x4', 'chat')"
+3,5,"Actually, my name is Lina.",Got it.,,,tool.resolve,resolve note vary say halt,
+3,6,Do you remember my name?,Lina.,value,True,tool.resolve,resolve recall select vary say halt,u8.dialog.record
+3,7,Can you tell me your name?,I'm not sure.,value,False,tool.resolve,resolve recall clarify vary say halt,
+3,8,"Bye, Borel!",What do you mean by that?,bye,False,tool.resolve,resolve clarify vary say halt,
+4,1,I have news about a job.,What kind of job?,,,tool.topics,topics expand say halt,"('u0.s0.x4', 'job')"
+4,2,I was invited to come back for an interview.,An interview?,,,tool.topics,topics expand say halt,"('u2.s0.x5', 'interview')"
+4,3,"I was excited at first, but now I'm miserable.",What kind of first?,negative,False,tool.topics,topics expand say halt,"('u4.s0.x3', 'first')"
+4,4,Please don't ask questions.,What kind of questions?,noquestion,False,tool.topics,topics expand say halt,"('u6.s0.x1', 'questions')"
+4,5,The hours don't work for me.,The hours?,noquestion,False,tool.topics,topics expand say halt,"('u8.s0.x0', 'hours')"
+4,6,I don't want to leave my team either.,What team?,noquestion,False,tool.topics,topics expand say halt,"('u10.s0.x4', 'team')"
+4,7,Thanks for listening.,You're welcome.,noquestion,True,tool.assess,assess present vary say halt,
+4,8,Take care!,What kind of care?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x1', 'care')"
+5,1,I just tried making dumplings.,What kind of dumplings?,,,tool.topics,topics expand say halt,"('u0.s0.x4', 'dumplings')"
+5,2,They looked more like tiny pillows.,What kind of pillows?,,,tool.topics,topics expand say halt,"('u2.s0.x3', 'pillows')"
+5,3,I think I used too much flour.,I'm sorry to hear that.,,,tool.assess,assess present vary say halt,
+5,4,What are you able to do?,,persona,False,none,,
+5,5,I could use some company.,What kind of company?,,,tool.topics,topics expand say halt,"('u8.s0.x2', 'company')"
+5,6,My friend made the filling.,The filling?,,,tool.topics,topics expand say halt,"('u10.s0.x2', 'filling')"
+5,7,We ate every last one.,What kind of one?,,,tool.topics,topics expand say halt,"('u12.s0.x2', 'one')"
+5,8,Good night!,What kind of night?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x0', 'night')"
+6,1,Hey there!,You're welcome.,greet,False,tool.assess,assess present vary say halt,
+6,2,I had an odd dream about a lighthouse.,A lighthouse?,,,tool.topics,topics expand say halt,"('u2.s0.x4', 'lighthouse')"
+6,3,My dog was steering a boat.,A boat?,,,tool.topics,topics expand say halt,"('u4.s0.x2', 'boat')"
+6,4,My dog is Milo.,Got it.,,,tool.resolve,resolve note vary say halt,
+6,5,What is my dog?,Milo.,value,True,tool.resolve,resolve recall select vary say halt,u6.dialog.record
+6,6,I know it was only a dream.,What kind of dream?,,,tool.topics,topics expand say halt,"('u10.s0.x5', 'dream')"
+6,7,I should get back to work.,What kind of work?,,,tool.topics,topics expand say halt,"('u12.s0.x3', 'work')"
+6,8,Talk to you later.,,bye,False,none,,
+7,1,I started a garden on the roof.,A garden?,,,tool.topics,topics expand say halt,"('u0.s0.x2', 'garden')"
+7,2,The wind knocked over the pots.,The pots?,,,tool.topics,topics expand say halt,"('u2.s0.x3', 'pots')"
+7,3,I had almost given up.,,,,none,,
+7,4,It looked awful but now I'm really happy.,That's great!,positive,True,tool.assess,assess present vary say halt,
+7,5,My first tomato is ripe.,What do you mean?,,,tool.resolve,resolve clarify vary say halt,
+7,6,I saved it for my dad.,What dad?,,,tool.topics,topics expand say halt,"('u10.s0.x4', 'dad')"
+7,7,Do you have feelings?,What kind of feelings?,persona,False,tool.topics,topics expand say halt,"('u12.s0.x2', 'feelings')"
+7,8,Bye!,,bye,False,none,,
+8,1,My city is Lisbon.,Got it.,,,tool.resolve,resolve note vary say halt,
+8,2,I'm visiting my brother.,What brother?,,,tool.topics,topics expand say halt,"('u2.s0.x2', 'brother')"
+8,3,We are going to a concert tonight.,A concert?,,,tool.topics,topics expand say halt,"('u4.s0.x3', 'concert')"
+8,4,I bought two tickets.,What kind of tickets?,,,tool.topics,topics expand say halt,"('u6.s0.x2', 'tickets')"
+8,5,Do you know my city?,Lisbon.,value,True,tool.resolve,resolve recall select vary say halt,u0.dialog.record
+8,6,Your city is Leeds.,I understand.,,,tool.resolve,resolve note vary say halt,
+8,7,What is your city?,Leeds.,value,True,tool.resolve,resolve recall select vary say halt,u10.dialog.record
+8,8,Goodbye!,What do you mean?,bye,False,tool.resolve,resolve clarify vary say halt,
+9,1,I found a box of old photos.,What kind of photos?,,,tool.topics,topics expand say halt,"('u0.s0.x4', 'photos')"
+9,2,One of them is from my first day at school.,That's great!,,,tool.assess,assess present vary say halt,
+9,3,There was a party that afternoon.,A party?,,,tool.topics,topics expand say halt,"('u4.s0.x2', 'party')"
+9,4,I forgot how shy I used to be.,,,,none,,
+9,5,How old are you?,,persona,False,none,,
+9,6,"No more questions, okay?",You're welcome.,noquestion,True,tool.assess,assess present vary say halt,
+9,7,I miss my old friends.,What do you mean?,noquestion,False,tool.resolve,resolve clarify vary say halt,
+9,8,See you soon!,What do you mean by that?,bye,False,tool.resolve,resolve clarify vary say halt,
+10,1,Hi.,You're welcome.,greet,False,tool.assess,assess present vary say halt,
+10,2,I'm here because I had a hard day.,What kind of day?,,,tool.topics,topics expand say halt,"('u2.s0.x5', 'day')"
+10,3,I missed an important appointment.,What kind of appointment?,,,tool.topics,topics expand say halt,"('u4.s0.x2', 'appointment')"
+10,4,"No suggestions, just listen.",What kind of suggestions?,noadvice,True,tool.topics,topics expand say halt,"('u6.s0.x0', 'suggestions')"
+10,5,I'm still upset about it.,,noquestion,False,none,,
+10,6,It helps to say that.,,noquestion,False,none,,
+10,7,I feel a little better.,That's great!,noquestion,True,tool.assess,assess present vary say halt,
+10,8,Goodbye.,No problem.,bye,False,tool.assess,assess present vary say halt,
+11,1,My hobby is hiking.,That's great!,,,tool.assess,assess present vary say halt,
+11,2,On Sunday it rained the entire time.,What kind of Sunday?,,,tool.topics,topics expand say halt,"('u2.s0.x1', 'Sunday')"
+11,3,My boots started to leak.,What boots?,,,tool.topics,topics expand say halt,"('u4.s0.x0', 'boots')"
+11,4,We took a shortcut.,A shortcut?,,,tool.topics,topics expand say halt,"('u6.s0.x2', 'shortcut')"
+11,5,Do you remember my hobby?,I'm not sure.,value,False,tool.resolve,resolve recall clarify vary say halt,
+11,6,"Actually, my hobby is painting.",Got it.,,,tool.resolve,resolve note vary say halt,
+11,7,Can you tell me my hobby?,painting.,value,True,tool.resolve,resolve recall select vary say halt,u10.dialog.record
+11,8,Bye for now!,What kind of now?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x2', 'now')"
+12,1,I am looking at the moon.,The moon?,,,tool.topics,topics expand say halt,"('u0.s0.x3', 'moon')"
+12,2,I can see it from my desk.,That's great!,,,tool.assess,assess present vary say halt,
+12,3,Where do you live?,,persona,False,none,,
+12,4,My window faces east.,What do you mean?,,,tool.resolve,resolve clarify vary say halt,
+12,5,I have a late meeting tomorrow.,What kind of meeting?,,,tool.topics,topics expand say halt,"('u8.s0.x2', 'meeting')"
+12,6,I'll do it later.,,,,none,,
+12,7,Please stop asking me questions.,What kind of questions?,noquestion,False,tool.topics,topics expand say halt,"('u12.s0.x4', 'questions')"
+12,8,See you!,,bye,False,none,,
+13,1,Do you know what happened today?,,,,none,,
+13,2,I took my driving test.,What test?,,,tool.topics,topics expand say halt,"('u2.s0.x2', 'test')"
+13,3,I felt confident but I failed.,That's great!,negative,False,tool.assess,assess present vary say halt,
+13,4,I forgot to check a mirror.,A mirror?,,,tool.topics,topics expand say halt,"('u6.s0.x4', 'mirror')"
+13,5,I do not want any advice.,What kind of advice?,noadvice,True,tool.topics,topics expand say halt,"('u8.s0.x2', 'advice')"
+13,6,I need a break.,A break?,noadvice,True,tool.topics,topics expand say halt,"('u10.s0.x2', 'break')"
+13,7,I'll call my instructor later.,What instructor?,noadvice,True,tool.topics,topics expand say halt,"('u12.s0.x2', 'instructor')"
+13,8,Goodbye for now!,What kind of now?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x2', 'now')"
+14,1,My cat is Tilly.,Got it.,,,tool.resolve,resolve note vary say halt,
+14,2,She loves cardboard tunnels.,What do you mean?,,,tool.resolve,resolve clarify vary say halt,
+14,3,Your cat is Loki.,I understand.,,,tool.resolve,resolve note vary say halt,
+14,4,What is your cat?,Loki.,value,True,tool.resolve,resolve recall select vary say halt,u4.dialog.record
+14,5,What is my cat?,Tilly.,value,True,tool.resolve,resolve recall select vary say halt,u0.dialog.record
+14,6,My name is Nina.,I see.,,,tool.resolve,resolve note vary say halt,
+14,7,What was my name?,Nina.,value,True,tool.resolve,resolve recall select vary say halt,u10.dialog.record
+14,8,Take care.,What kind of care?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x1', 'care')"
+15,1,Hello again!,You're welcome.,greet,False,tool.assess,assess present vary say halt,
+15,2,I got a letter from an old friend.,A letter?,,,tool.topics,topics expand say halt,"('u2.s0.x2', 'letter')"
+15,3,I lost touch when I moved away.,That's great!,,,tool.assess,assess present vary say halt,
+15,4,I was sad but now I feel fantastic.,I'm sorry to hear that.,positive,False,tool.assess,assess present vary say halt,
+15,5,She invited me to her wedding.,What kind of wedding?,,,tool.topics,topics expand say halt,"('u8.s0.x4', 'wedding')"
+15,6,I wonder what I should wear.,"Oh, no!",,,tool.assess,assess present vary say halt,
+15,7,What's your name?,I'm not sure.,persona,False,tool.resolve,resolve recall clarify vary say halt,
+15,8,Bye bye.,,bye,False,none,,
+16,1,I started taking swimming lessons.,You're welcome.,,,tool.assess,assess present vary say halt,
+16,2,I'm the slowest one in the group.,The group?,,,tool.topics,topics expand say halt,"('u2.s0.x4', 'group')"
+16,3,My instructor was patient with me.,What instructor?,,,tool.topics,topics expand say halt,"('u4.s0.x0', 'instructor')"
+16,4,I made it to the deep end!,What end?,,,tool.topics,topics expand say halt,"('u6.s0.x4', 'end')"
+16,5,Do you have a body?,A body?,persona,False,tool.topics,topics expand say halt,"('u8.s0.x2', 'body')"
+16,6,I am proud of myself.,What kind of myself?,,,tool.topics,topics expand say halt,"('u10.s0.x3', 'myself')"
+16,7,I think I'll go again tomorrow.,That's great!,,,tool.assess,assess present vary say halt,
+16,8,Good night.,What kind of night?,bye,False,tool.topics,topics expand say halt,"('u14.s0.x0', 'night')"
+17,1,Mia owns Rex.,Got it.,,,tool.infer,infer ack vary say halt,
+17,2,Rex is a poodle.,I understand.,,,tool.infer,infer ack vary say halt,
+17,3,Who owns a mammal?,Mia.,value,True,tool.infer,infer answer say halt,
+17,4,I wanted to see whether you could follow that.,,,,none,,
+17,5,My name is Zoe.,I see.,,,tool.resolve,resolve note vary say halt,
+17,6,Can you tell me my name?,Zoe.,value,True,tool.resolve,resolve recall select vary say halt,u8.dialog.record
+17,7,That's enough testing for today.,What kind of today?,,,tool.topics,topics expand say halt,"('u12.s0.x4', 'today')"
+17,8,Goodbye!,,bye,False,none,,
+18,1,I worked this morning.,What morning?,,,tool.topics,topics expand say halt,"('u0.s0.x2', 'morning')"
+18,2,The shop was almost empty.,The shop?,,,tool.topics,topics expand say halt,"('u2.s0.x0', 'shop')"
+18,3,I found a lost wallet.,What kind of wallet?,,,tool.topics,topics expand say halt,"('u4.s0.x2', 'wallet')"
+18,4,The owner came back for it.,The owner?,,,tool.topics,topics expand say halt,"('u6.s0.x0', 'owner')"
+18,5,Who exactly are you?,,persona,False,none,,
+18,6,I just like talking while I close up.,,,,none,,
+18,7,Thanks for the chat.,The chat?,,,tool.topics,topics expand say halt,"('u12.s0.x2', 'chat')"
+18,8,See you later.,You're welcome.,bye,False,tool.assess,assess present vary say halt,
+19,1,Hi there.,You're welcome.,greet,False,tool.assess,assess present vary say halt,
+19,2,I was going to visit my grandmother.,What grandmother?,,,tool.topics,topics expand say halt,"('u2.s0.x4', 'grandmother')"
+19,3,"I was happy, but now I'm upset.",That's great!,negative,False,tool.assess,assess present vary say halt,
+19,4,Her flight got cancelled.,What kind of flight?,,,tool.topics,topics expand say halt,"('u6.s0.x0', 'flight')"
+19,5,No questions please.,What kind of questions?,noquestion,False,tool.topics,topics expand say halt,"('u8.s0.x0', 'questions')"
+19,6,She's coming next weekend instead.,What do you mean?,noquestion,False,tool.resolve,resolve clarify vary say halt,
+19,7,I hope that works out.,,noquestion,False,none,,
+19,8,Bye.,,bye,False,none,,
+20,1,I put my phone away for a whole weekend.,What kind of weekend?,,,tool.topics,topics expand say halt,"('u0.s0.x4', 'weekend')"
+20,2,It was strange at first.,,,,none,,
+20,3,I read two books.,I'm sorry to hear that.,,,tool.assess,assess present vary say halt,
+20,4,I think I'll do it again.,That's great!,,,tool.assess,assess present vary say halt,
+20,5,What can you do for me?,,persona,False,none,,
+20,6,I've been here longer than I planned.,,,,none,,
+20,7,Thank you for your time.,What time?,,,tool.topics,topics expand say halt,"('u12.s0.x2', 'time')"
+20,8,Farewell!,,bye,False,none,,

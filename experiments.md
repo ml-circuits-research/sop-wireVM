@@ -802,3 +802,7 @@ The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable 
 ## [E55](experiments/e55_session) · consulting source turns independently of a previous social choice
 
 Forced consultation recovered both owners with evidence in 500/500 E38 diagnostic sessions. All 24 source and conflict controls passed. This tests a new session operation, separate from the stopped E54 experiment. Learned selection remains to be measured.
+
+## [E56](experiments/e56_policy) · mixed dialogue with a count-based routing policy
+
+E56 selected source consultation on 1,000/1,000 controlled memory queries. On 160 mixed turns, empty answers fell from 24 to zero. Tone after contrast remained 1/6 and repeated responses rose from 1 to 7. Hold the demo. [Blind pair review](experiments/e56_policy/review-20.md).

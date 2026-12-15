@@ -6,7 +6,7 @@ import numpy as np
 from .. import VM,Refused,parse,schema,serialize
 from ..sop import STR,REF,Wire
 from ..twires import register
-from . import conversation as old, dialogue, focus, moves, session
+from . import conversation as old, dialogue, focus, moves, session, utterance
 
 CONTRACT=dialogue.ROOT/'schemas/tools/chat.sop'
 TOOLS=schema.add_file(CONTRACT)
@@ -56,7 +56,7 @@ def permitted(kb,t,rules):
     if 'advice' in rules:
         if focus.WORDS['advice'] & set(moves.WORDS.findall(t.lower())):
             return False
-        if 'form=imperative' in kb['certified'][t]['sop'] or re.search(r'\b(should|must|ought)\b',t,re.I):
+        if 'form=imperative' in kb['certified'][t]['sop'] or utterance.C['advice_modal'] & set(moves.WORDS.findall(t.lower())):
             return False
     return True
 
@@ -67,7 +67,7 @@ def choices(kb,act,rules,anchor):
 
 
 def available(kb,wires,rules,anchor):
-    valid={a:ts for a in kb['bank'] if focus.eligible(wires,a)
+    valid={a:ts for a in kb['bank'] if utterance.eligible(wires,a)
            and (ts:=choices(kb,a,rules,anchor))}
     for a in PAIRABLE:
         reactions=[t for t in valid.get(a,()) if len(kb['certified'][t]['sentences'])==1]
@@ -82,7 +82,7 @@ def listen(vm,call,src):
     sentences=old.clauses(vm.wmem,src)
     wires=old.members(vm,src)
     rules=focus.boundaries(sentences,vm.kb.get('rules',()))
-    anchor=focus.event(sentences[-1])
+    anchor=utterance.event(sentences[-1])
     vm.proof.update(rules=rules,anchor=anchor,affect=old.observations(wires))
     options=available(vm.kb,wires,rules,anchor)
     options['reflect']=[]
@@ -206,6 +206,9 @@ def perform(vm,act,source):
 
 
 def rank(policy,vm):
+    if 'vocab' in policy:
+        from . import routing
+        return routing.rank(policy,vm)
     ids,w=moves.context(vm)
     scores=(w@policy['weights'][ids].astype(np.float32))*policy['scales']+policy['bias']
     return [(str(policy['names'][i]),float(scores[i])) for i in np.argsort(-scores)]
