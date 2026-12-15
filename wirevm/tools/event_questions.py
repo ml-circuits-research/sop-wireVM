@@ -157,14 +157,25 @@ def suggest(table,sentences,state,recent=()):
     if not ev:
         return
     options=[]
+    if 'roles' in table:
+        from . import argument_roles
+        shape=argument_roles.structure(sentences[-1],ev['clause'])
     for feature,ids in ev['features'].items():
         for row in table['events'].get(feature,()):
             q=row['question']
             if any(q in t for t in recent):
                 continue
             form=table['forms'][q]
-            if gap_open(form,ev,state):
-                options.append(dict(row,feature=feature,source=ids,actor=ev['actor'],event=ev['clause'],gap=form['gap']))
+            if not gap_open(form,ev,state):
+                continue
+            evidence={}
+            if 'roles' in table:
+                n=table['roles'].get(feature,{}).get(q,{}).get(shape,0)
+                if not n or not argument_roles.compatible(form,sentences[-1]):
+                    continue
+                evidence=dict(structure=shape,matching_contexts=n)
+            options.append(dict(row,feature=feature,source=ids,actor=ev['actor'],event=ev['clause'],
+                                gap=form['gap'],**evidence))
     if options:
         return max(options,key=lambda p:(p['score'],p['contexts'],p['feature'],p['question']))
 
