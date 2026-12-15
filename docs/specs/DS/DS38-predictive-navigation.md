@@ -57,6 +57,10 @@ This addresses replayable deterministic operations. A human reply is a different
 
 ## What should VSA do?
 
+The current [toolVSS observation study](../../../experiments/effects/README.md) uses public descriptions and locally observed associations. Given a relation R and evidence V, the possible positions are the rows of R compatible with V. Each query selects a set G of coordinates. A read is determined only when every selected coordinate has a single, nonempty value across all possible positions. The selected coordinates and the recorded values must be evaluated separately. A unique projected value can still be wrong if V itself was misread.
+
+The automatically observed change in spoken values is a noisy measurement of G. It can omit requested coordinates or add unsolicited ones. This distinction matters for learning a conjunction of destinations. The experiment starts after a result is supplied and has one fixed path for consulting it. Navigation among operations remains an independent question.
+
 VSA can represent role, edge and participant together. Bind the label and value vectors, bundle the incident terms, retrieve a few candidate links. [Kleyko et al.](https://arxiv.org/abs/2111.06077) describe these operations and capacity limits. Preserve exact addresses, distinct alternatives, order and evidence alongside that sketch. A high cosine score cannot prove eligibility or predict cost without additional evidence. Distinguish three jobs experimentally.
 
 | Question | Intervention | Outcome |

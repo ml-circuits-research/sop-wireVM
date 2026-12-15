@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Learning destinations from observable changes](experiments/effects/README.md) keeps the toolVSS name. Training on transcripts and logged effects reproduced the weights and 10,426 predictions after stripping dialogue annotations. On 1,007 reserved requests, local evidence alongside public descriptions changed complete values from 615 to 622 and correct verified responses from 465 to 468. The primary difference remains inconclusive. Wrong deliveries fell from 121 to 98, with more abstentions and worse recovery of multiple goals. The earlier supervised comparison remains separate. [Automatic protocol](experiments/effects/automatic.md) · [Local packs](models/toolVSS) · [Measurement of the teaching signal](experiments/effects/signal.json).
+
 [Transporting an observed value to a different role](experiments/transport/README.md) kept the proposal policy unchanged. The learned relation added 17 exact operations in 7,666 on a reserved split, none on new services. It added three in 13,239 on the prior test split. Even with the number of missing links supplied, ordering failed on most unseen services. No promotion. [Paired estimates](experiments/transport/dev.json) · [Transfer diagnostic](experiments/transport/test-rank.json).
 
 [From a trajectory to a proposed operation](experiments/discourse/README.md) uses all 42,297 recorded user turns of the SGD test split. Exact method and argument recovery rose from 5,543 to 6,571 out of 13,239 calls with the full prefix. False proposals rose from 411 to 644. Of 6,668 misses, 4,327 were unavailable in the projected space. Keep the local dialogue candidate unchanged. [Reproduction](experiments/discourse/method.md) · [Measurements](experiments/discourse/results.json).

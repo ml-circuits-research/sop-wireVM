@@ -1,0 +1,82 @@
+# toolVSS · learning destinations from observable changes
+
+We trained toolVSS to infer the requested coordinates from a transcript and a logged result, with no supplied intention labels or LLM in training.<br>
+On 1,007 reserved requests, local evidence alongside public descriptions changed exact verified deliveries from 465 to 468 and wrong deliveries from 121 to 98. Exact deliveries on multiple destinations fell from 140 to 127.<br>
+Keep this as an experimental toolVSS component. The improvement in total correct deliveries is inconclusive. The default local and public chat models remain unchanged.
+
+[Protocol](automatic.md) · [Fit](automatic-fit.json) · [Development](dev-results.json) · [Previously examined test population](test-results.json) · [Numeric ledgers](https://github.com/ml-circuits-research/sop-llm-dataset/blob/75e6eb8e4126f41ceda6c5395d5fc4d182f480e1/dataset/toolVSS/DISCOURSE.md#toolvss-and-the-destination-of-a-question) · [Compact weights](../../models/toolVSS)
+
+## What a destination means
+
+Let R be the observed relation, with one dimension for each declared field. A position is the set of rows of R still compatible with what was disclosed. A question asks for a subset G of dimensions. For each dimension in G, all surviving rows must support exactly one common value. An observation can resolve a coordinate without resolving the entire position.
+
+A record of the preceding operation is supplied. The learner predicts G. The [executor](../../wirevm/tools/effects.py) follows a fixed read-only path for each selected coordinate. It uses the existing consultation, reminder, speech and halt tools. A value has to survive rVSS, decodeNL and rereading unchanged apart from adding a final period. If any part fails, the session withholds the entire result. It never calls a generative model or an older policy on failure. The public chat application is separate.
+
+A correct delivery here means the whole set of field/value pairs agrees with the request and that the values reached verified text. The actual utterance can consist of several bare fragments, with ambiguity about which belongs to which field. These results measure neither naturalness nor the ability to choose a sequence of different operations. The recorded service and result snapshot fix the local map in advance.
+
+## What taught the model
+
+We used the [pinned Schema-Guided Dialogue corpus](https://github.com/google-research-datasets/dstc8-schema-guided-dialogue/tree/e852981ae34990f4358979625854259302feaa78) of simulated services with human-worded turns. The method requires ordinary transcripts and result logs. It does not require a person or an LLM to annotate those transcripts. The schema, existing rVSS and decodeNL still come from outside this learning procedure.
+
+1. [Discard annotations](streams.py) and retain speaker, text and logged service results. The public field descriptions and names identify candidate axes. Locate values in the preceding response by case-folded word spans. Reject competing or overlapping matches. Use the inferred visible constraints to narrow the relation.
+2. During training only, look at the subsequent response. A newly revealed coordinate is one whose value is recognizable there among the surviving records and whose field was absent from the earlier disclosures. Treat the new set as the target, even when empty. This can reward unsolicited answers and penalize requested information that was paraphrased or omitted.
+3. The [training split](automatic-fit.json) contained 49,531 observations from 16,001 dialogues, including 49,517 readable questions. There were 13,197 nonempty automatic targets, 2,824 with multiple fields, and 16,694 positive coordinates before masking unreadable inputs. No supplied training labels enter the automatic path. Retraining after explicitly stripping annotations gave byte-identical target hashes, model files and both sets of predictions on the recorded machine.
+4. [Both projections](automatic.py) start at the same random weights and receive the same batches. Each uses two 1,024-dimensional VSA channels for literal and role-bound evidence. The public description model gets zeros for the additional features. The combined model receives statistics of observed effects associated with query terms and structural roles, split by unique, ambiguous and already visible disclosures. Local profiles use consensus values across compatible records. They contain aggregate question evidence and supply no answer values.
+5. In training, a dialogue's profiles come from the opposite half of the training dialogues. For each evaluation population, even SHA-256 dialogue IDs supply local examples and odd ones are scored. Development had [3,642 support and 3,897 scored turns](dev-decisions.json), test had [6,493 and 6,529](test-decisions.json). Both prediction files were frozen before scoring. Public schema descriptions and local examples are available on maps unseen during training.
+
+## Paired results
+
+The development population was reserved for this comparison. It had been used on a different task. The earlier test population informed this study. The columns under supplied give away the intended coordinates to the same read and rendering path for diagnosis only.
+
+| Outcome | Population | Descriptions | Combined | Supplied |
+|---|---:|---:|---:|---:|
+| Development, complete requested dimensions | 1,007 | 650 | 660 | 1,007 |
+| Complete values before rendering | 1,007 | 615 | 622 | 914 |
+| Correct verified delivery | 1,007 | 465 | 468 | 697 |
+| Wrong or incomplete delivery | 1,007 | 121 | 98 | 1 |
+| Correct delivery, multiple destinations | 412 | 140 | 127 | 239 |
+| Correct delivery, new maps | 397 | 74 | 78 | 222 |
+| Any delivery without a request in this schema | 2,890 | 209 | 156 | 0 |
+| Earlier test, complete requested dimensions | 1,663 | 1,033 | 1,066 | 1,663 |
+| Complete values before rendering | 1,663 | 941 | 990 | 1,477 |
+| Correct verified delivery | 1,663 | 705 | 750 | 1,116 |
+| Wrong or incomplete delivery | 1,663 | 199 | 169 | 0 |
+| Correct delivery, multiple destinations | 681 | 198 | 192 | 369 |
+| Correct delivery, new maps | 1,132 | 503 | 552 | 817 |
+| Any delivery without a request in this schema | 4,866 | 334 | 277 | 0 |
+
+The primary change in complete values was +0.70 percentage points on development, 95% interval [−1.10, +2.47]. The change in correct deliveries was +0.30 [−1.31, +1.90]. Wrong deliveries fell by 2.28 points [−4.15, −0.40] while withheld replies on requests increased from 421 to 441. Correct deliveries on multiple destinations fell by 3.16 points [−5.62, −0.95]. The secondary population showed +2.95 [1.43, 4.47] on values and +2.71 [1.29, 4.13] on correct deliveries. Paired intervals resample whole dialogues 10,000 times, conditional on calibration and the observed schemas. They do not cover training randomness or new map families.
+
+The 539 missed development deliveries break down into 93 for which even supplied coordinates did not recover the recorded values, 292 further losses at coordinate selection and 154 exact values that failed to reach verified text. The single wrong delivery with coordinates supplied illustrates that agreeing surviving records can also identify the wrong item. A failed text check can occur in reading, decoding or the round trip.
+
+## What is observable in the teaching signal?
+
+[After scoring](observable.py), give the automatic label extractor the actual following reply on the scored turns. This measures label quality only. On development, [the extracted set](signal.json) matched 463/595 single requests and 200/412 multiple requests. It missed at least one requested dimension in 211/412 and introduced a new dimension in 227/2,890 turns with no recorded request. On the second population it matched 740/982 single and 310/681 multiple requests. A missing observation is weak evidence for rejecting a destination. A next hypothesis is to model partial observations explicitly and test whether this recovers joint goals without inflating unwanted deliveries.
+
+## Earlier supervised reference
+
+The [first comparison](protocol.md) learned associations automatically, then trained its final classifier on supplied targets and used annotated visible facts. It predates the requirement to remove these dependencies. Its results remain separate. The named VSA model had descriptions and no local examples. The hidden-name model had examples and no descriptions. These are unequal information budgets.
+
+| Earlier test requests | Complete values | Correct delivery | Wrong delivery |
+|---|---:|---:|---:|
+| Public names and descriptions | 1,296 | 914 | 231 |
+| Hidden names with observed profiles | 949 | 685 | 174 |
+| As above with profiles displaced | 2 | 2 | 771 |
+
+On 1,663 requests, hidden names changed delivery by −13.77 points [−16.03, −11.55] versus descriptions. It recovered 88 deliveries the named model missed and lost 317. [Checks](checks.json) preserved selected sets and lookup values on all 6,529 turns under relabeling and reordering. Replacing and erasing 1,624 selected hidden coordinates changed or blocked the read as required. These checks concern the executor and anonymous projection only. [Full results](results.json).
+
+## Reproduction
+
+From the repository root use the [NLP environment](../../spark/README.md), sibling checkouts of soplang-nlu, soplang-words-lib and sop-llm-dataset, and the [E37 archive](../e37_planning/services.py) at its pinned path. The automatic comparison uses PyTorch and NumPy. The checked-in models each have 329,633 parameters. The combined compressed pack is 617,195 bytes excluding the local observation index, reader and E66 rendering archive. The archive is reconstructed from Git if needed. No service is contacted.
+
+~~~bash
+source experiments/effects/env.sh
+python "$P/verify.py"
+bash "$P/replay.sh"
+bash "$P/redacted.sh"
+python "$P/live.py" --split dev --index 0
+~~~
+
+The verifier needs only the repositories and Python dependencies. Replay uses the [recorded automatic model files](../../models/toolVSS) when no external checkpoint is present. The redacted rerun uses the original GPU and environment for byte comparisons. Set EFFECT_GPU to change the GPU ordinal. Reproducing the earlier supervised comparison separately requires the original [bound weights](../e82_destinations/bound.json), and FIT_PYTHON with scikit-learn 1.9.1. Use `bash experiments/effects/replay.sh --prior`.
+
+The [live audit](live.json) replayed the combined path one observation at a time. It verified the selected sets, delivery decisions and history commits for 10,426 turns, including abstentions. It committed 722 and 1,196 replies respectively, including incorrect and unsolicited replies. Every observation starts a new session with the recorded result. No earlier generated answer can improve the subsequent measurement.
