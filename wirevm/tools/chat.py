@@ -92,12 +92,19 @@ def listen(vm,call,src):
         permitted_forms=choices(vm.kb,proposed,rules,anchor)
         if permitted_forms:
             options[proposed]=permitted_forms
+    if 'followups' in vm.kb:
+        from . import followup
+        candidate=followup.offer(vm,sentences)
+        if candidate:
+            options['event-bound']=candidate
     options['reflect']=[]
     vm.proof['options']=options
     result=[]
     for i,a in enumerate(sorted(options)):
         fields=[('group',STR,a),('turn',REF,src.id)]
-        if a.startswith(('event-','join:')):
+        if a=='event-bound':
+            fields.append(('event',REF,options[a]['event']))
+        elif a.startswith(('event-','join:')):
             fields.append(('event',REF,anchor['clause']))
         key='move'+str(i)
         vm.into_wmem(Wire(key,'dialog.move',fields),call.id)
@@ -141,6 +148,12 @@ def speak(vm,call,src):
     options=vm.proof['options'][group]
     if group=='reflect':
         text=reflect(vm,src)
+    elif group=='event-bound':
+        from . import followup
+        text=options['text']
+        if not followup.certified(vm.kb['certified'].get(text),options):
+            raise Refused('uncertified event question')
+        vm.proof['followup']=options
     elif group.startswith('join:'):
         return [dialogue.emit(vm,call,'parts',group=group,first=fresh(vm,options[0]),second=fresh(vm,options[1]))]
     elif group.startswith('self-'):
@@ -237,6 +250,9 @@ def run(bot,base,limit,sentences):
     if 'tone_families' in bot.policy:
         from . import appraisal
         ranked=list(appraisal.supported(ranked,bot.policy,heard))
+    if 'event-bound' in options:
+        from . import followup
+        ranked=followup.prefer(ranked)
     refused=[]
     guarded='guarded' in bot.policy
     recent=[w.get('text') for w in base.ctxt.values() if w.type=='dialog.ready'][-8:]

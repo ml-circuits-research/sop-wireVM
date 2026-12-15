@@ -834,3 +834,7 @@ E62 reduced opposite reactions from 116 to 42 and increased matching signs from 
 ## [E63](experiments/e63_support) · evidence for the selected action
 
 The eight monitored actions fired on 39/5,251 unrelated prompts, down from 140. Correct decisions fell from 193 to 186 out of 225. Only 43 of 101 removed responses became expressions of uncertainty. On the new [20 longer conversations](experiments/e63_support/review-20.md), E63 repeated itself more than E60. Keep E63 as a local candidate with two reproducible alternatives.
+
+## [E64](experiments/e64_questions) · follow-up questions from the speaker’s event
+
+The question tool used 813 source observations and retained 19 forms. It could propose a verified question on just 183 of 1,264,254 adjacent turns, with four new noun bindings. It changed zero of the 1,992 answers in the primary replay, below the required ten. Keep E63 for review. The [eight original probes](experiments/e64_questions/review-probes.csv) still reveal a greeting that is allowed but missed.
