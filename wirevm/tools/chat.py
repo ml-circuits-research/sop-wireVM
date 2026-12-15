@@ -29,6 +29,8 @@ def install(kb,raw):
 
 
 class ChatVM(old.ConversationVM):
+    event=staticmethod(utterance.event)
+
     def check(self,call):
         reason=super().check(call)
         if reason or call.type not in TYPES:
@@ -82,7 +84,7 @@ def listen(vm,call,src):
     sentences=old.clauses(vm.wmem,src)
     wires=old.members(vm,src)
     rules=focus.boundaries(sentences,vm.kb.get('rules',()))
-    anchor=utterance.event(sentences[-1])
+    anchor=vm.event(sentences[-1])
     vm.proof.update(rules=rules,anchor=anchor,affect=old.observations(wires))
     options=available(vm.kb,wires,rules,anchor)
     # An intent proposal can license indirect or unpunctuated requests. The execution

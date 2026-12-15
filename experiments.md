@@ -838,3 +838,7 @@ The eight monitored actions fired on 39/5,251 unrelated prompts, down from 140. 
 ## [E64](experiments/e64_questions) · follow-up questions from the speaker’s event
 
 The question tool used 813 source observations and retained 19 forms. It could propose a verified question on just 183 of 1,264,254 adjacent turns, with four new noun bindings. It changed zero of the 1,992 answers in the primary replay, below the required ten. Keep E63 for review. The [eight original probes](experiments/e64_questions/review-probes.csv) still reveal a greeting that is allowed but missed.
+
+## [E65](experiments/e65_choice) · fitting action scores jointly
+
+On 10,434 SODA prompts with an identifiable reference family, E65 matched 3,131 against E63's 2,680. Repeated use of the same action in adjacent turns fell from 517 to 178, while exact repeats within a session rose from 12 to 14. The comparison fails the predeclared repetition limit. A [trace](experiments/e65_choice/trace.csv) shows that the tone priority suppresses highly ranked alternatives.

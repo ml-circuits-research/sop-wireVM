@@ -47,7 +47,7 @@ def evidence(vm,previous=None):
     sign=utterance.affect(last)
     if sign!='unknown':
         labels.add('sign:'+sign)
-    event=utterance.event(last)
+    event=vm.event(last)
     if event:
         labels.add('tense:'+event['tense'])
         labels.update('gap:'+g for g in event['gaps'])

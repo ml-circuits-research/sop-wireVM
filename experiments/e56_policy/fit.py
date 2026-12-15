@@ -54,10 +54,11 @@ def archive_examples(name):
 
 
 def sample():
+    from experiments.e56_policy.archived import ReplayVM
     kb=e.bot.kb
     for name in ('social','persona'):
         for r in archive_examples(name):
-            vm=toolvss.begin(kb,multiline(r['input']),0,machine=chat.ChatVM)
+            vm=toolvss.begin(kb,multiline(r['input']),0,machine=ReplayVM)
             for call in parse(multiline(r['calls'])):
                 vm.step(vm.call(call.type,**dict(call.refs())))
             assert vm.halted
@@ -71,7 +72,7 @@ def sample():
             last=row['session']
             history={}
         t=multiline(row['syntax'])
-        vm=toolvss.begin(kb,t,int(row['turn']),history,machine=chat.ChatVM)
+        vm=toolvss.begin(kb,t,int(row['turn']),history,machine=ReplayVM)
         if row['task']=='note':
             keys=chat.take(vm,'listen',next(iter(vm.wmem)))
             chat.perform(vm,'ack',next(k for k in keys if vm.wmem[k].get('group')=='ack'))
@@ -85,16 +86,16 @@ def sample():
     data,queries,_=fixtures()
     for r in records('catalog'):
         attached=toolvss.attach(data,[v.split('/') for v in r['visible_fields'].split()])
-        vm=toolvss.begin(kb,queries[r['prompt']],entries=attached,machine=chat.ChatVM)
+        vm=toolvss.begin(kb,queries[r['prompt']],entries=attached,machine=ReplayVM)
         yield 'catalog','@inspect',routing.evidence(vm)
     for row in records('reason'):
         t=multiline(row['input'])
-        vm=toolvss.begin(kb,t,machine=chat.ChatVM)
+        vm=toolvss.begin(kb,t,machine=ReplayVM)
         yield 'reason','@infer',routing.evidence(vm)
     for row in records('social'):
         if row['family'].startswith('mood-'):
             act={'negative':'support','confirm':'ack'}.get(row['target'],row['target'])
-            vm=toolvss.begin(kb,multiline(row['input']),machine=chat.ChatVM)
+            vm=toolvss.begin(kb,multiline(row['input']),machine=ReplayVM)
             yield 'mood',act,routing.evidence(vm)
 
 
