@@ -66,3 +66,10 @@ source experiments/trajectory/env.sh
 python "$J/score.py" --verify
 python "$J/frame_score.py" --verify
 ```
+
+For the [support decomposition](support.json) and [post-score crossing](crossed.json), run the following after the original binders and ledgers are available.
+
+```bash
+python "$J/support.py"
+python "$J/crossed.py"
+```

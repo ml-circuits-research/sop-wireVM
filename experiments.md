@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Movement and argument grounding](experiments/trajectory/README.md). Training on 125,643 recorded next decisions without act labels improved paired movement recognition with older text. Grounding dates and clocks in a supplied frame improved exact test proposals from 19.91% to 42.28% with the same movement decisions. Only about 52% of emitted local proposals agree exactly with the record. Keep the [experimental ZIP](models/toolVSS/trajectory.zip) offline. The principal loss remains evidence outside the candidate set.
+
 [Attributing disclosure to the right observation](experiments/effects/provenance-results.md) cut unsolicited deliveries in each of five paired fits on both populations. The average complete response count stayed close to the earlier model. The first archived fit lost 9 and 28 complete replies respectively. Keep this as an experimental supervision rule.
 
 [Local mention links and quoted results](experiments/effects/linked-results.md). Ten GPU fits on 49,531 automatically labeled turns improved the complete requested set on schemas absent from fitting. At the first initialization, preserving the exact separators of retrieved values helped delivery on 555 of 699 paired position changes versus 292 with independent punctuation prediction. It also allowed more unsupported selections to reach the user. Retain as an opt-in tool result session.
