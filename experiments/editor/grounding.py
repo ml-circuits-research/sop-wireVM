@@ -22,7 +22,12 @@ def evidence(events):
     return (w.get('subject'),w.get('field'),w.get('status'),w.get('content','').casefold(),tested,unresolved,w.get('turn'))
 
 
-def score(before,gold,expected,prediction,row,metrics):
+def source(turn,origins):
+    if origins is None or turn is None:return turn
+    return str(origins.get(int(turn),'unmapped'))
+
+
+def score(before,gold,expected,prediction,row,metrics,origins=None):
     desired=changes(gold,expected)
     actual=changes(before,prediction.session)
     if desired:
@@ -33,6 +38,10 @@ def score(before,gold,expected,prediction,row,metrics):
         metrics['unexpected_write']=bool(actual)
     if actual:
         metrics['writes_without_support']=any(f not in desired for f in actual)
+        def binding(f):return (f[0],*f[2:])
+        matches={binding(f) for f in desired}
+        metrics['wrong_binding']=any(binding(f) not in matches for f in actual)
+        metrics['type_only']=metrics['writes_without_support'] and not metrics['wrong_binding']
     if 'tool.dialog-report ' not in row['calls']:
         got=evidence(prediction.events)
         metrics['unrequested_factual_reply']=bool(got and got[2] in ('known','yes','no'))
@@ -40,6 +49,7 @@ def score(before,gold,expected,prediction,row,metrics):
     reference=evidence(parse(row['trace']))
     assert reference is not None
     got=evidence(prediction.events)
+    if got:got=(*got[:-1],source(got[-1],origins))
     expected_subject,field,status,*_=reference
     reported=bool(got and got[2] in ('known','yes','no'))
     same=got==reference and metrics['answered']
@@ -55,6 +65,16 @@ def score(before,gold,expected,prediction,row,metrics):
         metrics['clarified_ambiguity' if status=='ambiguous' else 'recognized_unknown']=same
     else:
         metrics['known_grounded']=metrics['grounded']
+        if field!='parent':
+            address=expected_subject,field
+            known=gold.world.current().get(address)
+            stored=before.world.current().get(address)
+            available=bool(known and stored and stored.value.casefold()==known.value.casefold()
+                           and stored.positive==known.positive and stored.speaker==known.speaker
+                           and source(str(stored.turn),origins)==str(known.turn))
+            metrics['source_available']=available
+            metrics['miss_despite_source']=available and not metrics['grounded']
+            metrics['miss_without_source']=not available and not metrics['grounded']
         facts=[f for f in gold.world.journal if (f.subject,f.field)==(expected_subject,field)]
         if len(facts)>1 and status=='known':
             previous={f.value.casefold() for f in facts[:-1] if f.positive}-{reference[3]}

@@ -46,6 +46,15 @@ class Grounding(unittest.TestCase):
         self.assertTrue(metrics['wrong_source_turn'])
         self.assertFalse(metrics['grounded'])
 
+    def test_refused_turn_does_not_shift_evidence(self):
+        trace=self.answer('user','Rome')
+        self.row['trace']=trace.replace(' @t3',' turn=4 @t3')
+        result=SimpleNamespace(session=self.state,events=parse(trace.replace(' @t3',' turn=2 @t3')))
+        metrics={'answered':True}
+        scoring.score(self.state,self.state,self.state,result,self.row,metrics,{0:0,2:4})
+        self.assertTrue(metrics['grounded'])
+        self.assertFalse(metrics['wrong_source_turn'])
+
     def test_replaced_report(self):
         trace=self.answer('user','Rome')+' @d3 draw.result by=$t3 text="Rome." @d4 draw.result by=$t4 text="Hello."'
         self.assertIsNone(scoring.evidence(parse(trace)))

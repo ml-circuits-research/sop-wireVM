@@ -40,6 +40,8 @@ The [manifest](dataset.json) counts 642,908 supervised training requests, 18,028
 
 For the graph, an assertion carries the speaker and source turn number. Source text is available in session history. This audit checks the resolved subject and value against reference facts. It does not establish that every word in a social reply has evidence. The old name examples inherit their original annotations. Current name-generation probes include trained wording and cannot establish performance on unconstrained English.
 
+A refused call retains the VM index. When checking evidence, map each committed turn back to its position in the actual user history before comparing source indices. A previous uncommitted turn must not invalidate the next correct source. Re-evaluating toolVSS after this correction changed four evidence scores across 23,822 requests with no change to the programs, displayed responses or refusals. The report separates an error confined to an entity's category from an error in the actual fact binding. For property questions it also distinguishes a missing source before the question from a failure to use an available source.
+
 ## Transfer and source removal
 
 A [previously frozen set](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/toolVSS/semantic-memory-v1) has 768 synthetic cases with 24 role pairs. It tests two owners, different assignments and word order, and alternative role names. Some alternatives are broader or context-dependent, for example “sibling” for “brother”. The test uses the original pairing convention. Seven of the 768 distinct [input strings](transfer/support-inputs.json) occur in normalized form in training. No complete case from this panel was explicitly added to the training stream.

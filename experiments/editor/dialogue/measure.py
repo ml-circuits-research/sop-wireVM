@@ -5,6 +5,32 @@ from collections import Counter,defaultdict
 import shutil
 
 
+def attribution(original):
+    # Compare the resolved participant, not positional text or the order of two writes.
+    def bindings(program):
+        try:calls=parse(program)
+        except SopError:return {}
+        if [w.type for w in calls]!=['tool.dialog-field','tool.dialog-write']*2:return {}
+        if any(w.get('field')!='field.name' for w in calls[::2]):return {}
+        if [a.get('address') for a in calls[1::2]]!=['d1','d4']:return {}
+        return {w.get('subject'):v.get('value') for w,v in zip(calls[::2],calls[1::2])}
+    first={r['i']:r for r in original if r['turn']=='0'}
+    counts=defaultdict(Counter)
+    for r in original:
+        if 'answered' not in r['metrics']:continue
+        intro=first[r['i']]
+        want=bindings(intro['target'])
+        if len(want)!=2:continue
+        got=bindings(intro['program']) if not intro['error'] else {}
+        reversed_names=got==dict(zip(want,reversed(list(want.values()))))
+        name=counts[r['source']]
+        name.update(questions=1,matched_write=int(want==got),reversed_write=int(reversed_names),
+                    text_matches=int(r['metrics']['answered']),supported=int(r['metrics']['grounded']),
+                    text_matches_after_two_reversals=int(reversed_names and r['metrics'].get('wrong_subject',False)
+                                                          and r['metrics']['answered']))
+    return counts
+
+
 def summarize(mode):
     path=SPEC.parent/'comparison'
     rows=json.loads((WORK/(mode+'-test.json')).read_text())
@@ -45,7 +71,7 @@ def summarize(mode):
         for uid in sorted(keys,key=digest)[:3]:
             sample.append(dict(session=uid,family=family,turns=[
                 dict(user=r['text'],reply=r['reply'],error=r['error'],program=r['program']) for r in exchanges[uid]]))
-    detail=dict(model=mode,dataset=fingerprint(),control=totals(prior),original=totals(original),additional=totals(new),
+    detail=dict(model=mode,attribution=attribution(original),dataset=fingerprint(),control=totals(prior),original=totals(original),additional=totals(new),
                 separate_goals=info['wording'],by_family={k:totals(a) for k,a in groups.items()},
                 answers={k:{score:totals(a)[score] for score in ('answered','grounded')} for k,a in findings.items()},first_failure=novel,timing=info['timing'])
     (path/(mode+'.json')).write_text(json.dumps(detail,indent=2)+'\n')
@@ -62,7 +88,7 @@ def paired():
         r=json.loads((WORK/(m+'-test.json')).read_text())
         for row in r:
             # A rate among each model's own assertions has a different denominator across policies.
-            row['metrics']={k:v for k,v in row['metrics'].items() if k not in ('unsupported_answer','wrong_subject','wrong_field','wrong_source_turn','writes_without_support','unexpected_empty_board')}
+            row['metrics']={k:v for k,v in row['metrics'].items() if k not in ('unsupported_answer','wrong_subject','wrong_field','wrong_source_turn','writes_without_support','wrong_binding','type_only','unexpected_empty_board')}
             for key in ('success','complete','board','first_tool','unwanted','answered','grounded','unexpected_drawing'):
                 if key in row['metrics']:
                     group='additional' if row['source'].startswith('talk-') else 'original'

@@ -30,7 +30,7 @@ def choice_metrics(target,predicted):
     return ops,dict(first_tool=ops[:1]==wanted[:1],tool_sequence=match,tool_arguments=bound)
 
 
-def record(index,before,gold,expected,predicted,row):
+def record(index,before,gold,expected,predicted,row,origins=None):
     after=predicted.session
     target=parse(row['calls'])
     utterance=speech(target)
@@ -86,7 +86,7 @@ def record(index,before,gold,expected,predicted,row):
         if all(w.type.startswith('tool.draw-') for w in target):
             metrics['unexpected_dialogue_change']=before.world!=after.world
         from grounding import score
-        score(before,gold,expected,predicted,row,metrics)
+        score(before,gold,expected,predicted,row,metrics,origins)
         if row['source'].startswith('talk-'):
             metrics['facts']=expected.world.current()==after.world.current()
     return dict(i=index,source=row['source'],session=row['session'],turn=row['turn'],text=row['text'],
@@ -105,6 +105,8 @@ def run(m,split,batch,timing=None,*,paired_groups=None):
     groups=list(episodes((split,))) if paired_groups is None else paired_groups
     state=[restore(group[0]['state']) for group in groups]
     gold=state.copy()
+    # A rejected program rolls back the VM index. Match the actual user turn, not the count of commits.
+    origins=[{} for _ in groups]
     history=[() for _ in groups]
     success=[True]*len(groups)
     result=[]
@@ -124,7 +126,9 @@ def run(m,split,batch,timing=None,*,paired_groups=None):
             for i,y in zip(ids,outputs,strict=True):
                 row=groups[i][n]
                 expected,_=replay(gold[i],row)
-                rec=record(i,state[i],gold[i],expected,y,row)
+                if DIALOGUE and y.session.index!=state[i].index:
+                    origins[i][state[i].index]=gold[i].index
+                rec=record(i,state[i],gold[i],expected,y,row,origins[i])
                 success[i]&=rec['metrics']['success']
                 if n+1==len(groups[i]):
                     rec['metrics']['complete']=success[i]
