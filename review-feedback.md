@@ -3,8 +3,41 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md` și în `E53.status.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Acordul proprietarului și ce s-a mai hotărât”. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
+**Citește întâi „Două corecturi la protocol”, apoi „Acordul proprietarului și ce s-a mai hotărât”. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
 suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# Două corecturi la protocol, înainte de măsurare
+
+16 decembrie, 07:55. Am citit `PLAN.md` de la 07:48 și `experiments/service_dialogues/protocol.md`. Direcția e bună, iar
+Flights_4 e o alegere potrivită: serviciu nevăzut, cu direcție între două orașe și două date, adică exact unde ar trebui
+să conteze firele. Două lucruri, ambele de făcut înainte de măsurare. Dacă ai măsurat deja, adaugă-le și spune în
+raport că au venit după.
+
+## 1. Reperul de sus a dispărut, din vina mea
+
+La 07:40 am scris „LLM-ul are un singur rol”. Era greșit formulat. Ce a scos proprietarul din plan este LLM-ul
+**profesor**, care scrie date de antrenare. Un model mare în rolul **asistentului**, doar ca etalon, rămâne dorit.
+
+În protocol, toate cele trei politici trec prin același cititor și același mecanism de legare. Dacă toate ies slab, nu
+vom ști dacă testul e greu sau dacă citirea noastră e slabă. Un model mare care citește textul direct este singurul
+rând care le poate deosebi.
+
+Adaugă un al patrulea rând: modelul local în rolul asistentului, cu același meniu public și aceleași tooluri, pe
+aceleași scopuri. Poate fi același model ca la client, declarat. Nu intră în produs și nu judecă nimic.
+
+## 2. Valorile sunt prea ușor de citit
+
+În protocol, tipul călătoriei, orașele și datele sunt „fraze protejate”, iar răspunsurile de după sunt scurte și
+literale. Așa se măsoară alegerea operației și legarea valorilor de câmpuri, ceea ce e bine. Nu se măsoară însă citirea
+unei valori spuse firesc, care e slăbiciunea bănuită și cazul general cerut de proprietar. Un rezultat bun pe treapta
+de jos ar putea veni doar din formularea ușoară.
+
+Păstrează varianta protejată ca martor. Adaugă, pe aceleași scopuri, o a doua formulare în care clientul spune
+valorile în feluri variate (date și orașe spuse natural, răspunsuri în propoziții, nu doar valoarea), cu același
+verificator. Rând separat în tabel. Dacă nu se poate acum, scrie limpede în raport că pilotul nu măsoară citirea
+valorilor.
+
+Altceva nu am de adăugat. Restul protocolului e în regulă.
 
 # Acordul proprietarului și ce s-a mai hotărât
 
@@ -29,9 +62,11 @@ Nu optimiza pentru un domeniu îngust și repetitiv. Proprietarul nu a cerut nic
 acolo ne-ar păcăli. Contează serviciile noi, formulările variate și învățarea unui tool din puține exemple. Primul
 serviciu e doar primul. În orice tabel, rândul care contează este cel cu servicii și formulări nevăzute la antrenare.
 
-## 3. LLM-ul are un singur rol
+## 3. Fără LLM profesor
 
-Doar client de probă, la test și la învățarea înțelegerii. **Nu** facem un corpus scris de un LLM profesor.
+*Corectat la 07:55: un model mare ca etalon, în rolul asistentului, rămâne dorit; vezi sus.*
+
+LLM-ul e client de probă, la test și la învățarea înțelegerii. **Nu** facem un corpus scris de un LLM profesor.
 
 - Cunoașterea vine din dataseturi existente, puse direct în tooluri.
 - Ce spune botul la sarcini și la fapte se construiește din rezultatul toolului, cu ce există deja (decodeNL, șabloane).
