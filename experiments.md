@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Conditional operation decisions](experiments/alternative_paths/README.md). A method can be correct even when its proposed arguments fail. Predicting them separately with additional evidence improved completion over the fixed selector. A second argument assignment had no demonstrated advantage. The optional [compressed read-only package](models/toolVSS/conditional-reads.npz) averages the three primary fits. It completed 136 versus 105 development paths and 242 versus 191 test paths. First wrong reads fell from 721 to 602 on test. Omissions rose from 3,289 to 3,357. The general candidate and demo remain unchanged.
+
 [Decision costs](experiments/decision_costs/README.md) · [One owner table](E53.status.md#costul-deciziilor). Three additional probability floors on four fixed policies expose the cost of incorrect reads and transactions. At 60%, revised read-only reaches 211.3 complete test paths and 751.3 wrong reads, compared with 160 and 839 for the general reference. It loses multi-call paths on development. No operating point selected.
 
 [Interpreting arguments relative to the last call](experiments/operation_changes/README.md). The larger candidate sets and new assignment scorer make 44.3 of 45.3 newly solved read-only test paths possible. The policy also loses 10 earlier successes. Complete paths rise from 191 to 226.3, wrong reads from 721 to 867.7. On development the increase in completions is inconclusive. The explicit coordinates improve exact availability by 43 calls on test against a matched scorer but have no clear effect on complete paths. Unrestricted proposals solve 299 versus 225 paths with 87 versus 69 wrong transaction proposals. Keep the earlier policy. No change to the demo.
