@@ -77,23 +77,32 @@ class Interventions:
         self.max_fields = max_fields
 
     def observe(self,messages,actions):
-        if len(messages)!=len(actions)+1 or any(a.kind not in (Kind.REQUEST,Kind.CONFIRM) for a in actions):
-            raise ValueError('each follow-up must have a preceding intervention')
-        prefix,words = [],[]
-        for i,(text,sop) in enumerate(messages):
-            if i:
+        return self.menu(messages,actions,self.project(messages))
+
+    def project(self,messages):
+        """Nominations use only the available readings, independent of any binding changes."""
+        prefix = []
+        for text,sop in messages:
+            if prefix:
                 prefix.append(('',None,None))
             prefix.append((text,sop,None))
-            words.append(set(terms(sop)[0]))
-        opts = transitions(self.policy,prefix)
-        now = len(prefix)-1
+        return transitions(self.policy,prefix)
+
+    def menu(self,messages,actions,opts,revisions=None):
+        """Keep original estimates as features. Check eligibility on the actual bindings."""
+        if len(messages)!=len(actions)+1 or any(a.kind not in (Kind.REQUEST,Kind.CONFIRM) for a in actions):
+            raise ValueError('each follow-up must have a preceding intervention')
+        words = [set(terms(sop)[0]) for _,sop in messages]
+        now = 2*len(actions)
         current,earlier = words[-1],set().union(*words[:-1])
         last = actions[-1] if actions else None
         entries = {}
         for j,d in enumerate(opts.decisions):
             c = d.projection.contract
             keys = c.required+c.optional
-            values = d.values
+            values = d.values if revisions is None else revisions.get(c.name,d.values)
+            if not values.keys()<=set(keys):
+                raise ValueError('binding outside the nominated contract')
             missing = set(c.required)-values.keys()
             role = {}
             for i,k in enumerate(keys):
@@ -128,7 +137,7 @@ class Interventions:
                           len(asked&missing),len(asked&values.keys()),action in past,action==last,
                           bool(last and last.kind==Kind.CONFIRM),bool(last and last.kind==Kind.REQUEST))
                 entries[action] = (base,memory)
-            if d.complete:
+            if not missing:
                 action = Act.propose(c,values)
                 if action.follows(last):
                     add(action)

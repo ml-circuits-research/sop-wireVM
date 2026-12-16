@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Linking a value to the question that elicited it](experiments/matched_interventions/replies.md). With identical candidate values and a fixed action policy, both learned controls completed 724 of 3,013 test paths with interventions. Explicit links raise longer route availability from 250 to 261 relative to the paired control but completions fall from nine to seven. Of 261 attainable longer routes, 240 diverge at the first action. Wrong proposals increase. Keep the research reference.
+
 [Earlier interpretation with observed history](experiments/observed_history/README.md#earlier-interpretation-with-observed-history). Without system speech, combining the two changes completes 225 of 4,201 test dialogues compared with 160 retained, 189 with earlier interpretation and 191 after retraining. Of the 34 added to retraining alone, one requires several calls. Wrong proposals rise from 839 to 1,052 relative to the retained policy, including 69 transactional errors. This replay still supplies later user messages after silence. Keep the original policy.
 
 [Matching the action that elicited each user reply](experiments/matched_interventions/README.md). Starting with only the first user message, explicit intervention memory improved exact paths to the first operation from 630 to 689 of 3,013 test episodes with prior questions or confirmations. Only 9 of 1,254 episodes needing at least two succeeded. Swapping two eligible questions reduced next-step agreement from 44 to 32 of 140. The test leaves alternative continuations unknown and measures no complete conversation. Keep offline.

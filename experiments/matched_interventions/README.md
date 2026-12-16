@@ -109,6 +109,10 @@ This [retrospective check](evidence.md) uses a **privileged field index** from t
 
 All 12 exact test drafts combined records from multiple replies. On the 18 comparable test cases, reversing the record order preserved the result. Dropping any contributing turn prevented a full answer by construction. These controls check the assembly procedure. They cannot tell whether the user would have supplied the same information earlier. The 444 test openings without full evidence include unavailable and excluded values. The check adds **zero** successes to the trajectory score. Its limited coverage gives little basis for using literal replay to evaluate alternative routes.
 
+## Does a question help locate the answer?
+
+[Follow-up report and commands](replies.md). Changing how values are assigned made 261 longer test paths attainable compared with 150. The frozen policy reached only seven of them. Two learned variants completed the same 724 paths requiring an intervention, and both increased wrong proposals. Keep the earlier policy.
+
 ## Reproduction
 
 Use the [previous setup](../observed_history/README.md#reproduction) and the sibling dataset. The verification commands reconstruct the metrics and check the hash of every sequence of reached decisions against the separate live replay. Rebuilding requires the external input caches and parent weights. The two experimental weights are 96,740 and 96,867 bytes compressed. They stay in external storage.
