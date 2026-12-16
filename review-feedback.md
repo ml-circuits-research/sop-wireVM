@@ -38,6 +38,7 @@ se pierde printre ele. Tot ce e depășit se mută. Nimic nu se șterge.
 - Documentele de proiectare care explică lucruri arhivate.
 - `experiments.md`, istoricul lung. Îl înlocuiește indexul arhivei.
 - Scripturi, rapoarte și date de lucru pe care nu le mai folosește nimic.
+- `side-experiments/`, cu kitul labyrinthVSS. Proprietarul a hotărât la 13:04 că nu ne întoarcem la el.
 
 Regula este una singură: ce nu e folosit de cele trei strategii, de demo sau de testele lor pleacă în arhivă. Arhiva nu
 șterge nimic, deci nu e nevoie de judecată fină. La îndoială, muți.
@@ -61,7 +62,6 @@ Regula este una singură: ce nu e folosit de cele trei strategii, de demo sau de
 
 ## 5. Ce nu atingi
 
-- `side-experiments/`. Kitul labyrinthVSS este al proprietarului și el hotărăște.
 - Celelalte repo-uri: soplang-nlu, sop-llm-dataset, nlu-demo, webmeet-dataset.
 - Demo-ul public. Dacă mai are moduri pentru strategii arhivate, îl întrebi pe proprietar.
 - Acest fișier.
