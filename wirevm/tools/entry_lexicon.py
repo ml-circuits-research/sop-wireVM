@@ -2,17 +2,15 @@
 from collections import Counter,defaultdict
 from datetime import date
 from math import sqrt
-from pathlib import Path
-import csv
 import re
 
 from .argument_sources import read_words, negative
 from .discourse import surface
 from .value_frames import kind
 
-LANGUAGE = Path(__file__).resolve().parents[2]/'worlds/dialogue/entry-signals.csv'
-with LANGUAGE.open(encoding='utf-8') as f:
-    WORD = {row['role']:row['phrases'].split() for row in csv.DictReader(f)}
+from .language_core import ENTRY as LANGUAGE, inventory
+
+WORD = inventory()
 
 
 def parts(words):
@@ -59,7 +57,7 @@ class ObservedNames:
     def observe(self,half,utterances,contract,args):
         phrases = {p for text,sop in utterances for _,_,p in segments(text,sop)}
         days = {v for v in args.values() if kind(v)=='day'}
-        if len(days)==1 and (WORD['reference'][0],) in phrases:
+        if len(days)==1 and any((w,) in phrases for w in WORD['reference']):
             self.origin.update(days)
         for role in contract.required+contract.optional:
             value = args.get(role)

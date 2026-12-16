@@ -77,7 +77,7 @@ def bind(policy,prefix,context,c,move):
 
 
 @torch.inference_mode()
-def transitions(policy,prefix):
+def transitions(policy,prefix,*,binding_view=None):
     """All local actions, plus the three leading external actions before timing or binding."""
     if not prefix or len(prefix)%2!=1 or any(x[2] for x in prefix[::2]):
         raise ValueError('expected prefix ending with current user')
@@ -99,12 +99,16 @@ def transitions(policy,prefix):
     menu += [(int(j),None) for j in external]
     if not menu:
         raise ValueError('empty operation catalog')
-    context = m.context(prefix)
+    binding = prefix if binding_view is None else binding_view
+    if len(binding)!=len(prefix) or any(a!=b if i%2 else b[2] is not None
+                                        for i,(a,b) in enumerate(zip(prefix,binding))):
+        raise ValueError('binding view must preserve observed system turns and calls')
+    context = m.context(binding)
     serial = 0
     decisions,rows = [],[]
     for i,(a,step) in enumerate(menu):
         c = methods[a]
-        d,bindings = bind(policy,prefix,context,c,step)
+        d,bindings = bind(policy,binding,context,c,step)
         decisions.append(d)
         prior = (move==step if step is not None else move in (-1,1) and bool(now) and a==int(best))
         if prior and d.complete:

@@ -2,6 +2,10 @@
 
 ## Current direction · toolVSS
 
+[Dependence on language and system speech](experiments/language_core/README.md). Full, empty and learned inventories complete 545, 508 and 521 test paths. With system text hidden but matched service results retained, 153 of 545 survive and seven other paths complete. Only 18 of 281 multiple-call successes survive. An apparent temporal meaning learned from a single reference breaks under six of seven reference weekdays. See the [frame analysis](docs/specs/DS/DS38-predictive-navigation.md#local-frames-and-identifiability).
+
+[Shared names before assignment](experiments/shared_names/README.md). Early reinterpretation gains 60 net complete paths but increases errors. Late interpretation changes no test decision. Keep the existing research policy.
+
 [Evidence before assignment](experiments/evidence_paths/README.md). At the retained policy's first divergence 2,014 test calls lack at least one value under its role. In 505 all missing values occur in observed sources, sometimes after conversion. At these first divergences 795 of 2,435 values match compared with an expectation of 275 using other dialogues' values for the same method and role. Dropping the token support check still covers 505 calls. Test the projection from expression to canonical value upstream of action selection.
 
 [Choosing argument combinations](experiments/assignment_space/README.md). Holding the selected operation and timing fixed leaves at most 96 recoverable paths beyond 545 of 4,201. One learned distribution over observation sources produced different separate and joint assignments once in 7,977 proposals. Both decisions completed 524 paths and increased first wrong proposals from 1,177 to 1,203. Reject both. [Paired results](experiments/assignment_space/results.json) · [Sequential replay](experiments/assignment_space/replay.json) · [Role dependence](experiments/assignment_space/variation.json).

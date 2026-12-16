@@ -1,17 +1,15 @@
 """Evidence in already observed exchanges and the public operation contract."""
-import csv
 import re
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 
 from .destinations import terms
 from .discourse import surface
 from .effects import boolean_anchors
 
-LANGUAGE = Path(__file__).resolve().parents[2]/'worlds/dialogue/argument-language.csv'
-with LANGUAGE.open(encoding='utf-8') as f:
-    WORDS = {r['group']:r['terms'].split() for r in csv.DictReader(f)}
+from .language_core import ARGUMENT as LANGUAGE, inventory
+
+WORDS = inventory()
 NUMBERS = {w:i for i,w in enumerate(WORDS['units'])}
 NUMBERS.update({w:i*10 for i,w in enumerate(WORDS['tens'],2)})
 VOC = {k:frozenset(v) for k,v in WORDS.items()}
@@ -37,7 +35,7 @@ def read_words(sop):
 
 
 def negative(words):
-    return bool(VOC['negate'].intersection(words) or 't' in words)
+    return bool(VOC['negate'].intersection(words) or VOC['contraction'].intersection(words))
 
 
 def stance(words):

@@ -29,7 +29,7 @@ The [earlier entry audit](../first_operation/bottleneck.json) inspected the firs
 
 ## What changed inside the local interpreter
 
-The [source tool](../../wirevm/tools/argument_sources.py) adds witnesses to empty roles on transactional proposals after an observed acceptance. The earlier selector, typed interpretation, address model and revision scores stay fixed. We verified identical movement on every eligible step and identical earlier assignments for all 2,713 development and 3,535 test method choices. The additional mechanism uses [English cue data](../../worlds/dialogue/argument-language.csv), public contract terms, reader literals and the text in the current episode. It uses no service-specific table of target answers. The source policy is programmed. There was no training.
+The [source tool](../../wirevm/tools/argument_sources.py) adds witnesses to empty roles on transactional proposals after an observed acceptance. The earlier selector, typed interpretation, address model and revision scores stay fixed. We verified identical movement on every eligible step and identical earlier assignments for all 2,713 development and 3,535 test method choices. The additional mechanism uses [English cue data](../../worlds/dialogue/language-core.csv), public contract terms, reader literals and the text in the current episode. It uses no service-specific table of target answers. The source policy is programmed. There was no training.
 
 | Source used on test | Assignments | Correct value and method | Additional exact calls |
 |---|---:|---:|---:|

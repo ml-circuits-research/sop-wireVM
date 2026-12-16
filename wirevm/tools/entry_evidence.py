@@ -45,7 +45,7 @@ def dates(words,origin):
         w = words[i]
         start,j = i,i+1
         value = None
-        if words[i:i+len(WORD['after'])]==tuple(WORD['after']):
+        if WORD['after'] and words[i:i+len(WORD['after'])]==tuple(WORD['after']):
             value,j = origin+timedelta(days=2),i+len(WORD['after'])
         elif w in WORD['reference']:
             value = origin
@@ -57,7 +57,7 @@ def dates(words,origin):
             delta = (WEEK[w]-origin.weekday())%7
             prior = words[i-1] if i else None
             size = len(WORD['next_week'])
-            if words[j:j+size]==tuple(WORD['next_week']):
+            if size and words[j:j+size]==tuple(WORD['next_week']):
                 value,j = week0+timedelta(days=7+WEEK[w]),j+size
             elif prior in WORD['following']:
                 start,value = i-1,origin+timedelta(days=delta or 7)
