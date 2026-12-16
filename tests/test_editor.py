@@ -1,7 +1,9 @@
 """Execution tests on fixed readings. The tests provide calls, never parser output."""
 import subprocess
 import unittest
-from wirevm.reading import Readings
+import gzip
+import json
+from pathlib import Path
 from wirevm.sop import parse, serialize
 from wirevm.tools.editor import ALLOWED, PUBLIC, Canvas, Session, Refused
 
@@ -26,7 +28,10 @@ def close(vm):
 class EditorTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.readings = Readings('rvss').known
+        # The live reader cache is versioned and must not override the fixed test inputs.
+        fixture = Path(__file__).resolve().parents[1] / 'readings' / 'editor.jsonl.gz'
+        with gzip.open(fixture, 'rt') as stream:
+            cls.readings = {r['text']: r['sop'] for r in map(json.loads, stream) if r['reader'] == 'rvss'}
         cls.start = Session.start(Canvas.initial([('Cloud','blue'),('Gate','green'),('Hub','grey')]))
 
     def one(self,text=CREATE,s=None):

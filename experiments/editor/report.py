@@ -63,7 +63,7 @@ def add_breakdowns(rows):
         if 'tool.draw-delete' in ops:
             m['delete']=m['success']
 
-def blind(rows,modes):
+def blind(rows,modes,destination=HERE):
     # No selection on program correctness, agreement or output text.
     pool=[i for i,r in enumerate(rows[modes[0]]) if r['source']=='soda']
     selected=sorted(pool,key=lambda i:digest('editor-blind.731.'+rows[modes[0]][i]['session']))[:30]
@@ -83,11 +83,12 @@ def blind(rows,modes):
             response=row['reply'] or '∅'
             sheet.append(str(i)+'. '+response.replace('<','&lt;'))
         sheet.append('')
-    (HERE/'blind.md').write_text('\n'.join(sheet))
+    (destination/'blind.md').write_text('\n'.join(sheet))
     with (WORK/'blind-key.csv').open('w') as out:
         csv.writer(out).writerows(key)
 
 def main(modes):
+    if V2:raise ValueError('Use compare_all.py for editor-v2')
     output=dict(dataset=fingerprint(),replicates=B,interval='percentile 95%, resampled by session, conditional on fixed fit')
     for title,ending in [('requests',''),('dialogues','-wording')]:
         rows={m:json.loads((WORK/(m+'-test'+ending+'.json')).read_text()) for m in modes}

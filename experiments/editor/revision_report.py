@@ -1,5 +1,6 @@
 """Save small aggregates only. All model decisions come from compare.py free runs."""
 from shared import *
+from wirevm.sop import SopError
 
 
 def stats(rows):
@@ -27,7 +28,11 @@ def results(mode):
         return {w.get('owner'):w.get('name') for w in parse(code) if w.type=='tool.dialog-name'}
     def exchanged(r):
         expected=assignment(r['target'])
-        return assignment(r['program'])=={'p.user':expected['p.assistant'],'p.assistant':expected['p.user']}
+        try:
+            actual=assignment(r['program'])
+        except SopError:
+            return False
+        return actual=={'p.user':expected['p.assistant'],'p.assistant':expected['p.user']}
     by_turn[0]['exchanged']=sum(exchanged(r) for r in dialog if int(r['turn'])==0)
     return dict(original=stats(original),original_layouts=stats(filter(layout,original)),
                 extra=stats(new),by_source={k:stats(r for r in rows if r['source']==k)

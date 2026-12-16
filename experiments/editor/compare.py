@@ -12,6 +12,23 @@ def effect(session):
 def speech(calls):
     return [w.get('choice') for w in calls if w.type=='tool.dialog-reply']
 
+def choice_metrics(target,predicted):
+    # Compare proposed operations, including calls rejected by the executor. Never count the
+    # automatic render, SVG check or halt that the host adds after semantic calls.
+    try:
+        proposed=parse(predicted.raw) if predicted.raw else predicted.calls
+    except SopError:
+        proposed=[]
+    ops=predicted.attempts or tuple(w.type for w in proposed)
+    wanted=tuple(w.type for w in target)
+    def arguments(program):
+        # Sort different keys, preserve the order of repeated values for the same key.
+        return [(w.id,sorted(w.slots,key=lambda s:s[0])) for w in program]
+    match=ops==wanted
+    bound=match and arguments(target)==arguments(proposed)
+    return ops,dict(first_tool=ops[:1]==wanted[:1],tool_sequence=match,tool_arguments=bound)
+
+
 def record(index,before,gold,expected,predicted,row):
     after=predicted.session
     target=parse(row['calls'])
@@ -31,7 +48,17 @@ def record(index,before,gold,expected,predicted,row):
     ok=approved and same and message
     addresses={w.id for w in (*PUBLIC,*parse(row['state']),*parse(row['input']))}
     follows=any(ref not in addresses for w in target for _,ref in w.refs())
-    metrics=dict(success=ok,refusal=bool(predicted.error),empty=not bool(predicted.response.strip()))
+    ops,choices=choice_metrics(target,predicted)
+    metrics=dict(success=ok,refusal=bool(predicted.error),empty=not bool(predicted.response.strip()),**choices)
+    metrics['alternative_success']=ok and not choices['tool_sequence']
+    if not any(w.type=='tool.draw-clear' for w in target):
+        metrics['unexpected_clear']='tool.draw-clear' in ops and not predicted.error
+    if before.scene.objects and expected.scene.objects:
+        metrics['unexpected_empty_board']=not bool(after.scene.objects)
+    if len(target)>1:
+        metrics['multi_first_tool']=choices['first_tool']
+        metrics['multi_tool_sequence']=choices['tool_sequence']
+        metrics['multi_tool_arguments']=choices['tool_arguments']
     if edit:
         metrics['board']=approved and visible(after)==visible(expected)
     else:
@@ -49,7 +76,7 @@ def record(index,before,gold,expected,predicted,row):
         metrics['names']=ok
     return dict(i=index,source=row['source'],session=row['session'],turn=row['turn'],text=row['text'],
                 program=predicted.raw or single(predicted.calls),reply=predicted.response,error=predicted.error,
-                target=row['calls'],metrics=metrics)
+                target=row['calls'],proposed_tools=ops,metrics=metrics)
 
 def totals(rows):
     counts=defaultdict(list)
@@ -58,21 +85,28 @@ def totals(rows):
             counts[k].append(v)
     return {k:[sum(vs),len(vs)] for k,vs in counts.items()}
 
-def run(m,split,batch):
-    groups=list(episodes((split,)))
+def run(m,split,batch,timing=None,*,paired_groups=None):
+    loaded=time.monotonic()
+    groups=list(episodes((split,))) if paired_groups is None else paired_groups
     state=[restore(group[0]['state']) for group in groups]
     gold=state.copy()
     history=[() for _ in groups]
     success=[True]*len(groups)
     result=[]
     start=time.monotonic()
+    prediction_seconds=0.
+    batches=0
     for n in range(max(map(len,groups))):
         indices=[i for i,g in enumerate(groups) if len(g)>n]
         indices.sort(key=lambda i:len(groups[i][n]['syntax'])+len(scene_text(state[i])))
         for j in range(0,len(indices),batch):
             ids=indices[j:j+batch]
             xs=[Request(state[i],groups[i][n]['text'],groups[i][n]['syntax'],history[i]) for i in ids]
-            for i,y in zip(ids,m.run(xs),strict=True):
+            t=time.monotonic()
+            outputs=m.run(xs)
+            prediction_seconds+=time.monotonic()-t
+            batches+=1
+            for i,y in zip(ids,outputs,strict=True):
                 row=groups[i][n]
                 expected,_=replay(gold[i],row)
                 rec=record(i,state[i],gold[i],expected,y,row)
@@ -88,8 +122,13 @@ def run(m,split,batch):
             if j%(batch*20)==0:
                 print(len(result),'turns',round(time.monotonic()-start,1),'s',flush=True)
     result.sort(key=lambda r:(r['i'],int(r['turn'])))
-    assert len(result)==specification()['counts'][split+'.turns']
-    return result,time.monotonic()-start
+    assert len(result)==(specification()['counts'][split+'.turns'] if paired_groups is None else sum(map(len,groups)))
+    elapsed=time.monotonic()-start
+    if timing is not None:
+        timing.update(data_and_initial_boards=start-loaded,batch_limit=batch,batches=batches,
+                      model_and_execution=prediction_seconds,reference_and_other=elapsed-prediction_seconds,
+                      test_loop=elapsed)
+    return result,elapsed
 
 def panel(m,batch):
     import wording_test,course
@@ -141,20 +180,26 @@ def panel(m,batch):
                 rows[i]['metrics']['no_edit']=visible(s)==visible(before[i])
     return rows
 
-def evaluate(mode,m,split,batch):
-    data,seconds=run(m,split,batch)
+def evaluate(mode,m,split,batch,timing=None):
+    data,seconds=run(m,split,batch,timing)
     file=mode+'-'+split
     (WORK/(file+'.json')).write_text(json.dumps(data,ensure_ascii=False))
     report=dict(model=mode,partition=split,manifest=fingerprint(),seconds=seconds,counts=totals(data))
     print(report,flush=True)
     if split=='test':
+        t=time.monotonic()
         records=panel(m,batch)
+        if timing is not None:
+            timing.update(dialogue_panel=time.monotonic()-t,panel_requests=sum(len(r['log']) for r in records))
         (WORK/(file+'-wording.json')).write_text(json.dumps(records,ensure_ascii=False))
         report['wording']=totals(records)
         print(report['wording'])
+    if timing is not None:
+        report['timing']=timing
     (WORK/(file+'-report.json')).write_text(json.dumps(report,indent=2)+'\n')
 
 if __name__=='__main__':
     mode,split=sys.argv[1:3]
+    loading=time.monotonic()
     m=Gemma() if mode=='toolLLM' else Wires(mode,sys.argv[3] if len(sys.argv)>3 else 'cpu')
-    evaluate(mode,m,split,64 if mode=='toolLLM' else 96)
+    evaluate(mode,m,split,64 if mode=='toolLLM' else 96,dict(model_setup=time.monotonic()-loading))

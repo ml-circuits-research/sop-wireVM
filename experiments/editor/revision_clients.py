@@ -28,13 +28,17 @@ def pixels(n):
 def distance(d,n):
     return pixels(n)+(' to the ' if d in ('right','left') else ' ')+d
 
-def examples():
+def examples(*, familiar_test=False):
     for domain,count in SIZES.items():
         for i in range(count):
             uid=f'{domain}-{i}'
             r=random.Random('edit.243.'+uid)
             fold=r.randrange(100)
             split='train' if fold<90 else 'dev' if fold<95 else 'test'
+            # A diagnostic rendering of the same held-out scenes in training-style language.
+            # Use a separate generator for wording so the arguments stay unchanged.
+            paired=familiar_test and split=='test'
+            alt=random.Random('style.731.'+uid) if paired else None
             a,b,c,d,e,f=r.sample(NODES,6)
             x,y=r.randint(1,60),r.randint(1,34)
             h,v=r.choice(['left','right']),r.choice(['up','down'])
@@ -44,6 +48,7 @@ def examples():
                 return Case(domain,uid+key,split,tuple(scene),tuple(turns))
             def wording(*choices):
                 # The last phrasing is withheld for the test partition.
+                if paired:return alt.choice(choices[:-1])
                 return choices[-1] if split=='test' else r.choice(choices[:-1])
             if domain=='layouts':
                 style=list(LAYOUTS)[i%len(LAYOUTS)]
@@ -129,7 +134,7 @@ def examples():
                         'tail':(f'Move the start of the arrow pointing to {to} to the {side} of {a}.',(side,)),
                         'bend':(f'Bend {name} by pulling the line {distance(v,100+y)}.',(v,100+y))
                     }[op]
-                    if split=='test':line='Please '+line[0].lower()+line[1:]
+                    if split=='test' and not paired:line='Please '+line[0].lower()+line[1:]
                     yield item([(line,op,a,to,*extra)],'-'+str(j))
             elif domain=='typography':
                 n=r.randint(9,43)
@@ -140,9 +145,9 @@ def examples():
                 # Assign fresh names, perform unrelated edits and ask again. Vary the speaker queried.
                 person,bot=r.sample(sorted(set(PEOPLE)),2)
                 role='user' if i%2 else 'assistant'
-                if split=='train':
+                if split=='train' or paired:
                     intro=f'My name is {person} and your name is {bot}.'
-                    question=r.choice(['Who am I?','What was my name?','Tell me my name.'] if role=='user'
+                    question=(alt if paired else r).choice(['Who am I?','What was my name?','Tell me my name.'] if role=='user'
                         else ['Who are you called?','What name did I give you?','Tell me your name.'])
                 elif split=='dev':
                     intro=f'I am called {person}. You are called {bot}.'

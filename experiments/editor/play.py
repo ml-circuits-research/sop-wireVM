@@ -26,6 +26,8 @@ class Outcome:
     response:str=''
     error:str=''
     raw:str=''
+    # Retain the proposed tool identifiers even if the VM refuses an argument.
+    attempts:tuple=()
 
 def load_weights(name):
     p=str(WORK/(name+'.safetensors'))
@@ -130,6 +132,7 @@ class Wires:
                 return out
             for i,(op,*indices) in zip(todo,self.predict([reps[j] for j in todo])):
                 v,r=vms[i],reps[i]
+                candidate=None
                 try:
                     if op==0:
                         out[i]=complete(v)
@@ -144,10 +147,15 @@ class Wires:
                             raise Refused('missing typed argument')
                         refs[key]=ref
                     before=len(v.events)
-                    v.step(v.call(OPS[op],**refs))
+                    candidate=v.call(OPS[op],**refs)
+                    v.step(candidate)
                     r.add(v.events[before:])
                 except Refused as e:
-                    out[i]=Outcome(v.before,v.trace.copy(),error=str(e))
+                    proposals=v.trace if candidate is None or v.trace and v.trace[-1] is candidate else [*v.trace,candidate]
+                    attempts=tuple(w.type for w in proposals)
+                    if op and candidate is None:
+                        attempts+=(OPS[op],)
+                    out[i]=Outcome(v.before,v.trace.copy(),error=str(e),raw=single(proposals),attempts=attempts)
 
 class Gemma:
     def __init__(self):

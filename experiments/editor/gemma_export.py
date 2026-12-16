@@ -2,11 +2,20 @@
 import shutil,subprocess,sys
 from safetensors.torch import save_file
 from gemma_data import foundation
+from traces import V2
 from distribute import archive,load_weights,WORK,os,Path,sha256,json,load_file,fingerprint
 
 NOTICE=Path('models/editor/toolLLM')
 TOOLKIT=Path(os.getenv('LLAMA_CPP','../local-llm/llama.cpp')).resolve()
-LABEL='toolLLM - Modified FunctionGemma 270M - SOP WireVM editor-v1 fine-tune'
+EDITION='editor-v2' if V2 else 'editor-v1'
+LABEL=f'toolLLM - Modified FunctionGemma 270M - SOP WireVM {EDITION} fine-tune'
+
+def notices():
+    files={p.name:p.read_bytes() for p in sorted(NOTICE.glob('*.txt'))}
+    assert set(files)=={'Notice.txt','Terms.txt','Prohibited-Use.txt'}
+    files['Notice.txt']=files['Notice.txt'].replace(b'editor-v1',EDITION.encode())
+    assert EDITION.encode() in files['Notice.txt']
+    return files
 
 def convert():
     source=foundation()
@@ -22,8 +31,8 @@ def convert():
     for f in ('config.json','tokenizer.model','generation_config.json','special_tokens_map.json',
               'tokenizer_config.json','added_tokens.json'):
         shutil.copyfile(source/f,path/f)
-    for f in NOTICE.glob('*.txt'):
-        shutil.copyfile(f,path/f.name)
+    for name,body in notices().items():
+        (path/name).write_bytes(body)
     out=WORK/'assistant-f16.gguf'
     subprocess.run([sys.executable,TOOLKIT/'convert_hf_to_gguf.py',path,'--model-name',LABEL,
                     '--outfile',out,'--outtype','f16'],check=True)
@@ -39,12 +48,11 @@ def package(model):
     dest.mkdir(parents=True,exist_ok=True)
     info=dict(name=LABEL,dataset=fingerprint(),gguf=model.name,bytes=model.stat().st_size,
               sha256=sha256(model.read_bytes()).hexdigest(),parts=[])
-    notices={k.name:k.read_bytes() for k in sorted(NOTICE.glob('*.txt'))}
-    assert len(notices)==3
+    documents=notices()
     with model.open('rb') as f:
         while data:=f.read(48*1024*1024):
             name=f'toolLLM-{len(info["parts"])+1:02}.zip'
-            archive(dest/name,{**notices,'modified.gguf.part':data})
+            archive(dest/name,{**documents,'modified.gguf.part':data})
             info['parts'].append(dict(name=name,sha256=sha256((dest/name).read_bytes()).hexdigest(),
                                       bytes=(dest/name).stat().st_size))
     (dest/'model.json').write_text(json.dumps(info,indent=2)+'\n')

@@ -2,7 +2,7 @@
 
 Am executat 370.865 de cereri din [setul comun](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a5083987a5882a94c7d9c37ac15ea7f10d420373/dataset/assistant/editor-v2) și am antrenat ambele modele pe fire.<br>
 Pe cele 5.076 de cereri suplimentare, wireVSS rezolvă 80,4% și toolVSS 80,2%. Ambele inversează numele în cele 92 de dialoguri cu o prezentare reformulată.<br>
-Păstrăm [modelele noi](../../../models/editor/revision) separat de [versiunea publică](../selection/README.md). FunctionGemma are datele pregătite, dar nu are încă o antrenare pe această ediție.
+Păstrăm [modelele noi](../../../models/editor/revision) separat de [versiunea publică](../selection/README.md). Comparația cu FunctionGemma este [în curs](comparison).
 
 ## Ce pot demonstra datele
 
