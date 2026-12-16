@@ -3,9 +3,81 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Curățenie în repo: ce rămâne și ce se mută în arhivă”. „Reguli de lucru: întâi tot drumul, apoi bucățile”
-rămân valabile. Planul de experimente îl stabilește proprietarul direct cu tine; `NEXT-EXPERIMENTS.md` a fost retras la
-cererea lui. Toate celelalte secțiuni sunt istoric.**
+**De făcut numai când spune proprietarul: „De revizuit când spune proprietarul: ramura `claude/import-knowledge-worlds`”.
+Curățenia e făcută; secțiunea ei rămâne ca referință. „Reguli de lucru: întâi tot drumul, apoi bucățile” rămân valabile.
+Planul de experimente îl stabilește proprietarul direct cu tine. Toate celelalte secțiuni sunt istoric.**
+
+# De revizuit când spune proprietarul: ramura `claude/import-knowledge-worlds`
+
+16 decembrie, 17:00. Scris la cererea proprietarului. **Nu începe acum.** Ești ocupat cu editorul. Întreabă-l pe
+proprietar când să pornești acest review și nu uni nimic în `main` până nu spune el.
+
+## 1. De ce există ramura
+
+Proprietarul vrea ca sop-wireVM să își ajungă singur, iar două repo-uri vechi să poată fi declarate obsolete:
+sop-knowledge-worlds (schemele `w.*`, cunoașterea `k.*` și scripturile lor) și soplang-words-lib (motorul sopworld).
+Regula lui a fost: nu se pierde nimic. Totul a fost copiat identic, cu liste de amprente.
+
+## 2. Ce conține
+
+Șapte commit-uri peste `2b8c8cff`, ultimul fiind `b824889f`. O unire de probă cu `main` la `dedb9f94` a ieșit fără conflicte.
+
+| Ce | De unde | Unde | Dovadă |
+|---|---|---|---|
+| 65 de scheme de lumi | sop-knowledge-worlds `bd6f83a`, `docs/worlds` | `schemas/worlds/<lume>/schema.sop` | `schemas/worlds/MANIFEST.tsv`, 4.784 de fișiere |
+| Cunoașterea lumilor și indexurile | la fel | `worlds/<lume>/...`, `worlds/*.json` | același manifest |
+| Motorul sopworld 0.250.0 | soplang-words-lib `5384940` | `sopworld/` | `sopworld/MANIFEST.tsv`, 587 de fișiere |
+| Scripturi, surse, teste | restul din sop-knowledge-worlds | `tools/knowledge-worlds/` | `tools/knowledge-worlds/MANIFEST.tsv`, 388 de fișiere |
+
+Fișiere existente schimbate:
+
+- `wirevm/sop.py`: `parse(text, variables=True)` citește `?nume` ca valoare de fel nou, `VAR`. `parse()` simplu e
+  neschimbat și refuză în continuare variabilele într-un fapt.
+- Motorul din repo devine implicit, cu argumentul și `SOPWORLD_ROOT` păstrate: `tools/check-schemas.mjs`,
+  `tools/check-with-sopworld.mjs`, `tools/check-drawing-contract.mjs`, `tools/sopworld-engine.mjs`,
+  `tests/test_engine.py`, `tests/js/editor.test.mjs`, `experiments/editor/validate.mjs`,
+  `experiments/diagram_dialogue/env.sh` (`SOPWORLD_ROOT=sopworld`).
+- `wirevm/tools/engine.py`: două texte, niciun comportament.
+- `README.md`: fraza despre directoarele vecine.
+
+Fișiere noi în afara copiilor: `tests/test_world_schemas.py`, `tools/check-world-schemas.mjs`,
+`tools/knowledge-worlds-view.mjs`, `docs/migration/`.
+
+## 3. Ce am verificat eu
+
+- Cele trei manifeste, independent de agentul care a făcut copiile: fiecare fișier e identic cu sursa.
+- Testele unitare: 54 rulate, o singură picare, `test_no_new_grounding_word_lists` (`wirevm/tools/dialogue.py`,
+  linia 168). Pică și pe `main` și e a ta. Eroarea veche de la `test_all_contracts` a dispărut.
+- Testele motorului din `sopworld/`: 1.094 trec, 0 pică, la fel ca în repo-ul vechi.
+- Validatorul din `tools/knowledge-worlds/`: 1.552 de fișiere, 0 erori, la fel ca în repo-ul vechi.
+- Toate cele 65 de scheme se citesc cu `wirevm/sop.py` și se încarcă în motor.
+
+Am rulat pe o mașină fără GPU, fără PyTorch complet și fără demo. De aceea e nevoie de tine.
+
+## 4. Ce te rog să verifici
+
+1. **Că nu se strică nimic viu.** Testele tale, cu dependențele adevărate. Paritatea Python și JavaScript.
+   Construirea demo-ului. Scripturile de antrenare și de măsurare care citesc `env.sh`.
+2. **`SOPWORLD_ROOT=sopworld` e o cale relativă la rădăcina repo-ului.** Caută scripturi pornite din alt director.
+3. **Schimbarea din parser.** Felul `VAR` nu trebuie să ajungă în `wireseq`, în contracte sau în datele de antrenare.
+4. **Legăturile tari din `tools/knowledge-worlds-view.mjs`.** Vederea `docs/worlds` e refăcută cu legături tari, deci
+   un script care rescrie un fișier pe loc schimbă direct `worlds/` sau `schemas/worlds/`. Spune dacă e acceptabil.
+5. **Mărimea și licențele.** Ramura adaugă vreo 164 MB. Zece lumi au licențe „share-alike”; lista e în
+   `schemas/worlds/README.md`. Proprietarul știe.
+6. **`experiments/editor/validate.mjs`** e schimbat și de tine, și de ramură. Verifică rezultatul unirii.
+
+Scrie ce ai găsit în `PLAN.md`, scurt.
+
+## 5. Ce urmează, fiecare pas numai cu acordul proprietarului
+
+1. Unirea ramurii în `main`, fără force.
+2. Aplicarea în soplang-nlu a modificării din `docs/migration/soplang-nlu/` (cu `git am`) și rularea testelor de
+   acolo. Abia atunci soplang-nlu nu mai are nevoie de un checkout de sop-knowledge-worlds.
+3. O hotărâre despre testele proprii ale motorului: ele descarcă sop-knowledge-worlds la o versiune fixată, mai veche
+   decât cea adusă (`sopworld/repos.pin`, `sopworld/tools/worlds.mjs`).
+4. Punerea notelor `docs/migration/OBSOLETE-*.md` în cele două repo-uri vechi.
+
+Nu șterge ramura și nu rescrie istoricul ei.
 
 # Curățenie în repo: ce rămâne și ce se mută în arhivă
 
