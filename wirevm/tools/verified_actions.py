@@ -123,3 +123,17 @@ class Effects(nn.Module):
             raise ValueError('invalid score')
         best = int(score.argmax())
         return (choices[best] if score[best]>threshold else None),tuple(map(float,score))
+
+
+def with_contracts(catalog, messages, options, features, *, remap=None):
+    """Expose direct public matches separately from the learned catalog ranking."""
+    if not options:
+        return features
+    hits=np.stack([catalog.encode(sop)[1] for text,sop in messages])
+    # A single word repeated across messages should not look like distinct evidence.
+    focus=hits.max(0)
+    links=np.concatenate((hits[0], hits[-1], focus, focus-focus.max(0)),axis=1)
+    indices=[catalog.indices[choice.method] for choice in options]
+    if remap is not None:
+        indices=[remap[i] for i in indices]
+    return np.concatenate((features,links[indices]),axis=1)

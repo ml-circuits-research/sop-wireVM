@@ -3,13 +3,15 @@ from collections import Counter
 from multiprocessing import get_context
 from time import perf_counter
 import json
+import csv
+from urllib.parse import urlencode
 import numpy as np
 
 from episodes import WORK, HERE, record
 from outcome import target
 import context
 from wirevm.tools.intervention import Act
-from wirevm.tools.verified_actions import actions
+from wirevm.tools.verified_actions import actions, with_contracts
 
 
 def example(task):
@@ -29,7 +31,8 @@ def example(task):
         if not choices:
             continue
         outcomes = [target(tables,e,visible,c) for c in choices]
-        state.append((i,x,outcomes))
+        extra=with_contracts(context.actor(uid).parent.base.policy.catalog,messages,choices,x)
+        state.append((i,x,outcomes,choices,extra[:,x.shape[1]:]))
     return uid,state
 
 
@@ -40,9 +43,13 @@ def freeze():
     jobs=[(e,e.uid) for e in episodes]+[(None,k) for k in context.noise]
     start=perf_counter()
     x, labels, lengths, keys = [],[],[],[]
+    audit,signals=[],[]
     with get_context('fork').Pool(12) as pool:
         for j,(uid,states) in enumerate(pool.imap(example,jobs,chunksize=8)):
-            for step,features,results in states:
+            for step,features,results,choices,extra in states:
+                signals.append(extra)
+                audit.extend((uid,step,j,*c.method,c.field,urlencode(c.args),outcome)
+                             for j,(c,outcome) in enumerate(zip(choices,results,strict=True)))
                 keys.append((uid,step))
                 x.append(features)
                 lengths.append(len(results))
@@ -57,6 +64,11 @@ def freeze():
               menus=len(keys),shape=samples.shape,labels=dict(Counter(labels)),
               keys=context.b.q.sha(json.dumps(keys).encode()),
               digest=context.b.q.sha((WORK/'examples.npz').read_bytes()))
+    with (WORK/'action-labels.csv').open('w') as f:
+        w=csv.writer(f,lineterminator='\n')
+        w.writerow(('dialogue','step','index','service','method','question','arguments','outcome'))
+        w.writerows(audit)
+    np.save(WORK/'signals.npy',np.concatenate(signals),allow_pickle=False)
     print(info,flush=True)
     (HERE/'training.json').write_text(json.dumps(info,indent=2)+'\n')
 

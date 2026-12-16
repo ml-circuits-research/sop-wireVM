@@ -2,9 +2,9 @@
 
 [Current plan and questions for review](PLAN.md) · [Experiment reports](experiments.md)
 
-[We tested a held service](experiments/service_dialogues/README.md) with 96 customer goals and four assistants.<br>
-On complete standard requests, toolVSS stopped immediately in 50 cases with a verified solution already available.<br>
-Keep the local policy and [browser demo](https://ml-circuits-research.github.io/nlu-demo/) unchanged pending review.
+[We evaluated toolVSS](experiments/verified_actions/README.md) on 1,493 requests for services absent from training.<br>
+Repeated questions fell from 19.0% to 6.4%. Clean resolutions moved from 19.3% to 21.1% with inconclusive overall improvement.<br>
+Keep the [browser demo](https://ml-circuits-research.github.io/nlu-demo/) unchanged while testing how new tools can be taught by example.
 
 ## Local dialogue
 

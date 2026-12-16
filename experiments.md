@@ -2,6 +2,8 @@
 
 ## [Current plan](PLAN.md) · toolVSS
 
+[Verified read actions](experiments/verified_actions/README.md). Scoring alternative actions by observed effects reduced repeated questions. Evidence for more resolved requests across unseen services remains inconclusive. Earlier results using receipts from other sessions were invalidated and recomputed. The extra contract feature model regressed on services absent from development. [Next test with usage examples](experiments/tool_examples/protocol.md).
+
 [Service dialogues](experiments/service_dialogues/README.md). The client requested a carrier and a fare on an unseen service. On complete requests, toolVSS delivered 15 of 96 in standard wording and 61 of 96 in varied wording. A correct option was already available on 78 and 81. Completion alone missed redundant questions. [Next protocol, awaiting approval](experiments/service_dialogues/syntax.md).
 
 [Question training and limits of replay](experiments/question_budget/README.md). More passes improved training imitation, with no corresponding improvement in test completion. Most of the test conversations require a write unavailable to the read-only policy.

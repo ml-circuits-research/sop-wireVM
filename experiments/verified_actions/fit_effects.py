@@ -9,13 +9,15 @@ from episodes import WORK, HERE
 from wirevm.tools.verified_actions import Effects
 
 
-def fit():
+def fit(contracts=False):
     torch.set_num_threads(4)
     torch.manual_seed(731)
     path=WORK/'examples.npz'
     assert sha256(path.read_bytes()).hexdigest()==json.loads((HERE/'training.json').read_text())['digest']
     with np.load(path,allow_pickle=False) as f:
         x,y=map(torch.from_numpy,(f['x'],f['y']))
+    if contracts:
+        x=torch.cat([x,torch.from_numpy(np.load(WORK/'signals.npy',allow_pickle=False))],1)
     start=perf_counter()
     model=Effects(x.shape[1])
     model.prepare(x)
@@ -33,7 +35,7 @@ def fit():
             total+=cost.item()*len(batch)
         losses.append(round(total/len(y),6))
     model.eval()
-    output=WORK/'effects.npz'
+    output=WORK/('contracts.npz' if contracts else 'effects.npz')
     model.save(output)
     with torch.no_grad():
         assert torch.equal(model(x[:512]),Effects.load(output)(x[:512]))
@@ -41,7 +43,9 @@ def fit():
               parameters=sum(p.numel() for p in model.parameters()),loss=losses,
               sha256=sha256(output.read_bytes()).hexdigest(),bytes=output.stat().st_size)
     print(info,flush=True)
-    (HERE/'fit.json').write_text(json.dumps(info,indent=2)+'\n')
+    if contracts:
+        info['features']=sha256((WORK/'signals.npy').read_bytes()).hexdigest()
+    (HERE/('contracts-fit.json' if contracts else 'fit.json')).write_text(json.dumps(info,indent=2)+'\n')
 
 
 if __name__=='__main__':

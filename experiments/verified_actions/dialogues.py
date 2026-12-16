@@ -14,7 +14,8 @@ from outcome import check
 import context as ctx
 from wirevm.tools.ask_required import required, first_read
 from wirevm.tools.intervention import Act, Kind
-from wirevm.tools.verified_actions import Effects, actions
+from wirevm.tools.active_goal import Continuity
+from wirevm.tools.verified_actions import Effects, actions, with_contracts
 
 OLD='current'
 BASIC='required'
@@ -37,6 +38,8 @@ def plan(arm,history,own):
         call,ask=required(view,first_read(view,messages[0]),messages,own,False)
         return call,ask,1.,()
     menu,features=actions(ctx.b.r.actor,ctx.b.linked,messages,own)
+    if arm in ('contracts','permuted'):
+        features=with_contracts(catalog,messages,menu,features,remap=permutation if arm=='permuted' else None)
     pick,scores=model.decide(menu,features,threshold=0.)
     if pick is None:
         return None,None,0.,()
@@ -46,8 +49,12 @@ def plan(arm,history,own):
 
 
 def decide(arm,messages,own):
+    if arm in ('guarded','contracts_filtered'):
+        if not own and guard.membership([ctx.syntax[messages[0]]])<.5:
+            return None,None,0.,()
+        arm=threshold if arm=='guarded' else 'contracts'
     op,ask,p,menu=plan(arm if isinstance(arm,str) else 'effects',tuple(messages),tuple(own))
-    if isinstance(arm,float) and p<=arm:
+    if (isinstance(arm,float) and p<=arm) or (arm in ('contracts','permuted') and p<=.5):
         return None,None,p,menu
     return op,ask,p,menu
 
@@ -103,7 +110,7 @@ def conversation(e,arm):
         own.append(ask)
         messages.append(answer)
         visible.update(supplied)
-    return dict(track=track,verdict=verdict)
+    return dict(session=e.uid,track=track,verdict=verdict)
 
 
 @torch.inference_mode()
@@ -131,17 +138,32 @@ def load_model():
     return Effects.load(path)
 
 
-def evaluate(split):
-    global tables,arms,model
+def evaluate(split,extra=False):
+    global tables,arms,model,guard,threshold,catalog,permutation
     schema,tables,es,_=record(split)
     if split=='test':
         card=json.loads((HERE/'selection.json').read_text())
         assert card['weights']==json.loads((HERE/'fit.json').read_text())['sha256']
-        arms=(OLD,BASIC,*dict.fromkeys([.50,card['threshold']]))
+        threshold=card['threshold']
+        guard=Continuity.load('models/toolVSS/continuity.npz')
+        arms=(OLD,BASIC,*dict.fromkeys([.50,threshold]),'guarded')
     else:
         arms=(OLD,BASIC,*CUTS)
     ctx.init(split,schema)
-    model=load_model()
+    if extra:
+        from collections import defaultdict
+        path=WORK/'contracts.npz'
+        assert sha256(path.read_bytes()).hexdigest()==json.loads((HERE/'contracts-fit.json').read_text())['sha256']
+        model=Effects.load(path)
+        arms=('contracts','permuted')+(('contracts_filtered',) if split=='test' else ())
+        catalog=ctx.b.r.actor.parent.base.policy.catalog
+        groups=defaultdict(list)
+        for i,c in enumerate(catalog.methods):
+            groups[len(c.required)].append(i)
+        permutation={i:j for members in groups.values() for i,j in zip(members,members[1:]+members[:1])}
+    else:
+        model=load_model()
+    plan.cache_clear()
     start=perf_counter()
     with get_context('fork').Pool(12) as pool:
         output=[]
@@ -150,7 +172,7 @@ def evaluate(split):
             if i%400==0:
                 print(split,i,round(perf_counter()-start,1),flush=True)
         noise=list(pool.map(negative,ctx.noise,chunksize=10))
-    with (WORK/(split+'-dialogues.pkl')).open('wb') as f:
+    with (WORK/(split+('-contracts.pkl' if extra else '-dialogues.pkl'))).open('wb') as f:
         pickle.dump((output,noise),f)
     print(split,len(es),len(noise),round(perf_counter()-start,1),flush=True)
 
@@ -158,4 +180,6 @@ def evaluate(split):
 if __name__=='__main__':
     cli=argparse.ArgumentParser()
     cli.add_argument('split',choices=('dev','test'))
-    evaluate(cli.parse_args().split)
+    cli.add_argument('--contracts',action='store_true')
+    args=cli.parse_args()
+    evaluate(args.split,args.contracts)

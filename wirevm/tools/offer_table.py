@@ -47,3 +47,15 @@ class Table:
             return None, ''
         ref = receipt.rows[0]
         return ref, template.format(**self.rows[receipt.operation][ref])
+
+
+def session_read(table, session, operation, arguments):
+    """Partition service observations by caller before selecting even a single result."""
+    if not session or '@' in session:
+        raise ValueError('a single session identifier is required')
+    receipt = table.read(operation, arguments)
+    if receipt is None:
+        return None
+    rows = tuple(ref for ref in receipt.rows
+                 if any(source.partition('@')[0] == session for source in table.sources[ref]))
+    return Receipt(receipt.operation, receipt.arguments, rows)

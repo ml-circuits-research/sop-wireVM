@@ -36,3 +36,24 @@ class OfferTableTests(unittest.TestCase):
 
     def test_no_text_recovery_without_circuit(self):
         self.assertIsNone(single_value('Boston.',None,2019))
+
+    def test_session_isolation_checks_the_whole_id_even_for_shared_rows(self):
+        from wirevm.tools.offer_table import session_read
+        spec = self.table.spec[self.operation]
+        table = Table(dict(service_name='service',intents=[spec]),
+                      [(self.operation,'d@1',[self.row]),
+                       (self.operation,'dx@3',[self.row,self.other])])
+        def run(uid):
+            return session_read(table,uid,self.operation,dict(a='x')).rows
+        self.assertEqual(run('d'),(digest((self.operation,self.row)),))
+        self.assertEqual(len(run('dx')),2)
+        self.assertEqual(run('other'),())
+        for invalid in ('','d@1'):
+            with self.assertRaises(ValueError):
+                run(invalid)
+
+    def test_session_reads_retain_contract_and_defaults(self):
+        from wirevm.tools.offer_table import session_read
+        self.assertIsNone(session_read(self.table,'source',('service','buy'),dict(a='x')))
+        self.assertIsNone(session_read(self.table,'source',self.operation,{}))
+        self.assertEqual(session_read(self.table,'source',self.operation,dict(a='x',b='z')).rows,())

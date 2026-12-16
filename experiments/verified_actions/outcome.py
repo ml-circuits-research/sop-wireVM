@@ -1,17 +1,17 @@
 """Only the simulator may consult private facts. A dispatch receives no target IDs."""
 from functools import lru_cache
-from wirevm.tools.offer_table import digest
+from wirevm.tools.offer_table import digest,session_read
 
 
 @lru_cache(maxsize=50000)
-def execute(table, name, args):
-    return table.read(name,dict(args))
+def execute(table, session, name, args):
+    return session_read(table,session,name,dict(args))
 
 
 def check(tables, episode, visible, operation):
     name, args = operation
     table = tables.get(name[0])
-    read = execute(table,name,tuple(sorted(args.items()))) if table else None
+    read = execute(table,episode.uid if episode else "background",name,tuple(sorted(args.items()))) if table else None
     if read is None:
         return 'blocked',None
     if episode is None or name!=episode.name:
@@ -24,6 +24,8 @@ def check(tables, episode, visible, operation):
     defaults = spec['optional_slots']
     if any(k not in visible and v!=defaults.get(k) for k,v in args.items()):
         return 'unsupported',read
+    if any((defaults | args).get(k)!=v for k,v in episode.parameters.items() if v!='dontcare'):
+        return 'constraint',read
     if not read.rows:
         return 'empty',read
     ref = read.rows[0]

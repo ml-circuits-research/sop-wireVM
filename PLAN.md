@@ -1,8 +1,14 @@
 # toolVSS · De la cererea omului la un rezultat verificabil
 
-## În lucru după acordul proprietarului
+## Starea curentă pe 16 decembrie
 
-În [următoarea comparație](experiments/verified_actions/protocol.md) verificăm dacă toolVSS cere ce lipsește și folosește răspunsul pentru a obține informația dorită, pe mai multe servicii noi. Verificăm și cum sună conversația. Un model local citește dialoguri anonimizate pentru evaluare. Învățarea folosește rezultatul verificabil al acțiunilor.
+Vrem ca omul să primească o informație verificabilă, cu întrebări firești numai pentru ce lipsește. [Rezultate, conversații, limite și comenzi](experiments/verified_actions/README.md) · [Date pentru verificare](https://github.com/ml-circuits-research/sop-llm-dataset/blob/94adbe5d/dataset/toolVSS/VERIFIED-ACTIONS.md)
+
+Pe 1.493 de cereri pentru servicii absente din antrenare, învățarea din efectul imediat al acțiunilor reduce întrebările repetate de la 19,0% la 6,4% și apelurile greșite de la 6,6% la 3,8%. Rezolvările curate cresc de la 19,3% la 21,1%, IC 95% pentru diferență între −0,40 și +4,02 puncte. Insuficient pentru lansare. Filtrul inițial reduce activările de serviciu pe 5.000 de replici sociale de la 635 la 13, dar costă 8 rezolvări. Păstrăm filtrul în cercetare. Am invalidat primele rezultate din cauza amestecării surselor între sesiuni și am refăcut întregul calcul cu izolare și verificarea constrângerilor.
+
+**Unde se pierde dialogul.** În 558 din 1.205 cereri incomplete asistentul s-a oprit când avea o întrebare utilă disponibilă. Afișarea directă a potrivirilor cu descrierile contractelor pierde 45 de rezolvări față de scorul simplu pe cele 957 de cereri din servicii absente și la dezvoltare. Oprim varianta. Lectura oarbă cu Qwen4 nu confirmă naturalețea. În 28 din 64 de perechi verdictul se schimbă când schimbăm ordinea. Întrebările generate din identificatorii câmpurilor sunt vizibil stângace.
+
+**Ce facem în continuare.** [Când instalăm un tool, ajută 5 sau 20 de exemple de utilizare?](experiments/tool_examples/protocol.md) Măsurăm reușita întregii cereri, cu protecție împotriva repetării exemplelor. Separat, formularea trebuie să transmită corect ce cere sau oferă instrumentul, inclusiv unitățile disponibile. Demo-ul rămâne neschimbat.
 
 ## Primul pas încheiat pe 16 decembrie
 
@@ -77,7 +83,7 @@ Lucrăm întâi la cereri complete, apoi la informații lipsă. Urmează folosir
 - Comparăm toolVSS actual, o politică simplă care cere câmpurile obligatorii folosind același cititor, un asistent mai puternic cu aceleași instrumente și, dacă există unul comparabil, un model pe cuvinte de dimensiune apropiată, pregătit pe aceleași date. Toți primesc aceleași condiții inițiale și propriile continuări.
 - Predăm codul, datele și comenzile de reproducere, câteva conversații complete cu justificarea verdictului și un singur tabel pentru fiecare treaptă. Raportăm procente cu numitor și interval de încredere, erori executate, lungimea dialogului, cazuri nejudecabile, prima abatere, fidelitatea simulatorului și respingerile. Separăm serviciile văzute și nevăzute când există ambele.
 
-**Aici ne oprim pentru decizie.** Nu antrenăm un model nou în acest prim pas. Nu începem probe separate de navigare sau optimizări ale ordinii întrebărilor. Demo-ul rămâne neschimbat.
+**Acest pas s-a încheiat.** Primul pilot a folosit modelele înghețate. Proprietarul a autorizat apoi continuarea independentă, cu prioritate pentru utilitatea și naturalețea asistentului.
 
 ## 5. Ce aș corecta în propunere
 

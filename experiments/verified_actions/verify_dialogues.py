@@ -15,11 +15,12 @@ def deliver(tables,r):
         return 'I’m sorry, I couldn’t complete that search.',False
     name,args=last['op']
     table=tables[name[0]]
-    receipt=execute(table,name,tuple(sorted(args.items())))
+    receipt=execute(table,r["session"],name,tuple(sorted(args.items())))
     d=present(table,receipt)
     if not d.source:
         return d.text,False
     row=table.rows[name][d.source]
+    assert any(s.partition('@')[0]==r['session'] for s in table.sources[d.source])
     assert d.source==last['source'] and d.source in receipt.rows and d.source in table.sources
     visible=dict(line.split(' · ',1) for line in d.text.splitlines())
     assert len(visible)==len(d.fields)
@@ -57,9 +58,9 @@ def measure(e,arm,r,prior,tables):
                 direct=int(success and len(rows)==1))
 
 
-def read(split):
+def read(split,extra=False):
     _,tables,es,_=record(split)
-    with (WORK/(split+'-dialogues.pkl')).open('rb') as f:
+    with (WORK/(split+('-contracts.pkl' if extra else '-dialogues.pkl'))).open('rb') as f:
         traces,noise=pickle.load(f)
     scored=[]
     for e,(uid,results,prior) in zip(es,traces,strict=True):
