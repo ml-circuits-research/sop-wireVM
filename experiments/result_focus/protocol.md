@@ -1,0 +1,17 @@
+# Can a local frame recover the result under discussion?
+
+The previous ceiling includes at most 469 additional test paths when all earlier result values are made available after user speech, stable results and projected alternatives. The corresponding change on development is 564. Giving the evaluator access to arbitrary values overstates the information available. Here the agent may focus on just one jointly consistent row of the last result. It observes only that result, its own earlier call and the user's words. No historical system text supplies the focus target.
+
+## Demonstrations
+
+Use each pair of consecutive service calls. For a previous result with at least two rows, find the values of the next operation that occur in some but not all returned rows. Ignore values also supplied in the previous operation. Intersect the sets of matching rows. Use a training target only if exactly one row remains. The procedure on training produced 8,138 links among 19,337 multirow results followed by a call. Of the links, 4,772 point to row zero. Unlinked results are unknown. Do not score them as wrong or train against them. Scores on this subset establish recoverability of retrospective links only.
+
+## Identify the missing information
+
+Score the known row before any subsequent user evidence and after observing the user turns up to the next required action. Compare the first row, a shared score invariant to permutation of rows, and the same score with rank information. Both learned scorers see the same reader-supported tokens, comparisons against column values and structural counts, with no domain, role ID, dialogue or speaker text from the system. Each training example contributes both views. Use softmax over rows, the same initialization, seed 731, 12 passes and AdamW at 0.002. Public descriptions and observed utterances can distinguish rows. A fixed preference for the first row can arise from archive ordering. Report ties as abstentions. Check reversal of the rows and the subset with no user literal matching a distinguishing value. Compare with the visible system messages as a diagnostic of information withheld, never as training or policy inputs.
+
+## Whole-dialogue check
+
+Use the retained selector and original readings. Compare unchanged, first row, learned without rank and learned with rank. The rank-free arm is the primary semantic test. An unambiguous highest score proposes a provisional focus within the last result. Limit it to rows consistent with already explicit system speech when available. Bind under that hypothesis only. Never present a new system utterance, expose reference operations, modify stored history or contact a service. No validation of a real transaction is inferred. On each required decision access only the current prefix, even if the next call is much later or never occurs. Unlinked dialogues remain in evaluation.
+
+Use the combined study's four visible measures, hidden completion, multiple calls, first errors, wrong transactional proposals and isolated exposure. The first decision in an episode with no results cannot change. Keep the full population. Require improvement on hidden paths on both panels with positive paired 95% lower test bound, no regression in errors or the visible scorecard and no extra isolated proposals to recommend any change. Separate exposure to an arbitrary chosen result from information learned through dialogue. If the rank-free model cannot improve hidden paths or depends on row order, do not promote it. All inspected panels are research only.

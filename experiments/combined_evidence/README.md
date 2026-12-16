@@ -75,3 +75,29 @@ python "$CO/reach.py"
 python "$CO/run.py"
 python "$CO/evaluate.py"
 ```
+
+## How far could better evidence move the ceiling?
+
+This [additional diagnostic](visibility.md) follows every required operation on a reference-restored prefix. It gives the evaluator ideal timing and the correct method if available. It lets the evaluator remove optional extras and recombine values. The entries are cumulative ceilings, including every earlier source. Presence in a public list or in a returned row does not establish the intended value.
+
+| Allowed sources | Development | Test | Multiple calls on test |
+|---|---:|---:|---:|
+| One exact operation in either menu | 230 | 335 | 74 |
+| Recombine values already offered in each required role and any supplied optional role | 461 | 543 | 176 |
+| Also allow observed user literals, conversions, previous calls and stable result values | 571 | 763 | 353 |
+| Also use projected values across roles | 572 | 766 | 356 |
+| Also use any unfiltered result row | 1,136 | 1,235 | 825 |
+| Also supply public options and defaults | 1,419 | 1,797 | 1,330 |
+| Also use literal or converted values in previous system utterances | 1,636 | 2,149 | 1,654 |
+| Supply every value when the method is present | 2,041 | 2,725 | 2,194 |
+
+If public options are admitted before arbitrary result rows the test ceiling is 971. Giving access to all unfiltered rows first adds 469 whole test paths, all with several calls. Those rows can be mutually incompatible. The gain is a reason to study which row is in focus. It cannot be used as an estimate of achievable performance.
+
+At the first unavailable operation in each of the 3,156 test dialogues with an available method, 728 could be repaired by recombining role candidates, 447 more by direct observations, 5 more by transfers across the rest of the projected state, 440 more from any result row, 681 more from public options, 322 more from prior system speech and 533 still had a gap. Later failures are why the full-path comparison differs. [Counts](visibility.json) · [Per-call data](https://github.com/ml-circuits-research/sop-llm-dataset/blob/149710b0/dataset/toolVSS/DISCOURSE.md#observable-argument-bounds)
+
+```bash
+source experiments/combined_evidence/env.sh
+python "$CO/visibility.py" --verify
+# To rebuild
+python "$CO/visibility.py"
+```
