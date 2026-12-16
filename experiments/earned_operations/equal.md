@@ -1,0 +1,7 @@
+# Is a reduction in mistakes explained by a reduction in activity?
+
+This diagnostic follows the main fit and scoring. At the prescribed decision rule, explicit anticipation issued fewer incorrect proposals and also finished fewer dialogues than history. Do not change the rule or promote a model from this diagnostic.
+
+For a common set of opportunities, replay all archived prefixes without system words, even after a model's first mistake. Set K separately on each split equal to the previous priced selector's total number of nontransactional proposals on those prefixes. At each prefix take the highest predicted probability of any available read, without requiring it to beat waiting. Rank the prefixes by that score for each model. Take K prefixes, breaking ties by archive order. Count exact operation dictionaries, attempts when no operation was due and attempts when a transaction was due. This comparison knows the entire batch of scores but never uses targets to select candidates or a budget. It cannot be a live decision rule. Keep paired differences at the dialogue level conditional on the resulting selections.
+
+Separately compare the anticipation head with an empirical predictor of the three outcomes using only the number of user messages since the last operation and whether there has been an operation. Count on training only with one pseudocount per outcome, falling back to the training marginal if the pair is unseen. This estimates how much a simple measure of position explains. Use all archived hidden prefixes. No choice made by a model changes.
