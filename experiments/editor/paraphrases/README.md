@@ -60,7 +60,7 @@ P=experiments/editor/paraphrases
 bash "$P/submit.sh" replay-original-errors "$P/panel_replay.py"
 ```
 
-This uses only published records, reconstructs the scene from the original training session and checks both recorded outcomes. To capture subsequent cases from the private generation cache, run `inspect_failures.py` then `fail_panel.py --observations`. Run `panel_replay.py --observations` to verify the additional rVSS records independently. These records remain separate from the initial frozen three-reader panel. Preserve the input and mark a new reader revision explicitly if changing the engine. The English spaCy model used for this collection is en_core_web_lg 3.8.0. [Known failures](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md) tracks investigations.
+This uses only published records, reconstructs the scene from the original training session and checks both recorded outcomes. To capture subsequent cases from the private generation cache, run `inspect_failures.py` then `fail_panel.py --observations`. Run `reader_origins.py` after capture to keep the original logged refusal and to distinguish exact bindings from representative sessions in the earliest records. Use `panel_replay.py --observations` to verify the additional rVSS records independently. These records remain separate from the initial frozen three-reader panel. Preserve the input and mark a new reader revision explicitly if changing the engine. The English spaCy model used for this collection is en_core_web_lg 3.8.0. [Known failures](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md) tracks investigations.
 
 ### Coverage and source records
 

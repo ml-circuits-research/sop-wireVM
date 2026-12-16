@@ -3,7 +3,14 @@ from fail_panel import *
 import csv,gzip
 
 def validate(observations=False):
-    rows=list(existing('reader-observations' if observations else 'reader-cases'))
+    panel='reader-observations' if observations else 'reader-cases'
+    rows=list(existing(panel))
+    provenance=[r for r in existing('reader-origins') if r['panel']==panel]
+    bindings={r['case_id']:r['binding'] for r in provenance}
+    assert len(provenance)==len(bindings)
+    if bindings:
+        assert set(bindings)=={r['case_id'] for r in rows}
+        assert set(bindings.values())<={'expansion','logged','representative'}
     readers=['rvss'] if observations else STRATEGIES
     if observations:
         assert not {r['case_id'] for r in rows}.intersection(r['case_id'] for r in existing('reader-cases'))
@@ -31,6 +38,9 @@ def validate(observations=False):
                         if not parts:result[r['reader']]['missing_reading']+=not bool(r['syntax'])
             s=expected
     assert not cases
+    if bindings:
+        print('Board provenance',Counter(bindings.values()),'passed without changes',
+              Counter(bindings[r['case_id']] for r in rows if r['reader']=='rvss' and r['original_check']=='ok'))
     print(len(ids),'cases',len({r['text'] for r in rows}),'messages',dict(result))
 
 if __name__=='__main__':validate('--observations' in sys.argv)

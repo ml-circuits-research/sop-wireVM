@@ -30,6 +30,9 @@ def ask(batch,judge,*,staged=False):
         prompt="""In this editor a request to connect A to B creates a directed arrow from A to B. Changing perspective or word order is fine if the result stays unambiguous. Do not assume direction from mention order. Distinguish editing an existing object from making a new one.
 """+prompt
     verdict=call(judge,prompt,3800 if judge=='anthropic-haiku' else 1600,temperature=0.)
+    if not verdict.get('response',{}).get('choices'):
+        print(batch['raw'][:8],judge,'no upstream verdict',verdict.get('status'),flush=True)
+        return None
     answers={}
     if verdict.get('response',{}).get('choices') and verdict['response']['choices'][0].get('finish_reason')=='stop':
         for line in content(verdict).lower().splitlines():

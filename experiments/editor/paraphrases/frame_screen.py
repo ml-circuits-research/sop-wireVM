@@ -54,7 +54,7 @@ def one(p,retry=False):
     batch=read(p)
     judge='anthropic-haiku' if batch['engine']=='openai-luna' else 'openai-luna'
     if '--fresh' in sys.argv:judge='anthropic-haiku' if batch['engine']=='devin-flash' else 'devin-flash'
-    if retry:judge='devin-flash' if batch['engine']!='devin-flash' else 'anthropic-haiku'
+    if retry and '--unserved' not in sys.argv:judge='devin-flash' if batch['engine']!='devin-flash' else 'anthropic-haiku'
     if (HOME/'checked'/p.name).exists():return
     assert batch['engine']!=judge
     verdict=ask(batch,judge,staged=True)
@@ -71,6 +71,7 @@ def work(minutes,n,retry):
     seen=set()
     inbox=HOME/('framing-next' if '--fresh' in sys.argv else 'framing')
     pending=set()
+    if '--unserved' in sys.argv and not retry:raise ValueError('Use --retry with --unserved')
     producer=None
     if '--producer' in sys.argv:
         producer=json.loads((HOME/(sys.argv[sys.argv.index('--producer')+1]+'.id')).read_text())['id']
@@ -81,6 +82,9 @@ def work(minutes,n,retry):
                 if (HOME/'frame-failed'/p.name).exists()!=retry:continue
                 seen.add(p.name)
                 if (HOME/'checked'/p.name).exists():continue
+                if '--unserved' in sys.argv:
+                    failed=read(HOME/'frame-failed'/p.name)
+                    if (HOME/'raw'/failed['judge']/(failed['raw']+'.json.gz')).exists():continue
                 pending.add(pool.submit(one,p,retry))
                 if len(pending)>=n:break
             if pending:
