@@ -11,8 +11,40 @@ def fingerprint():
     return digest(SPEC.read_text())
 
 
+def fit_stream(spec,splits):
+    training=spec['training']
+    assert training['base_digest']==digest((HERE/'revision/dataset.json').read_text())
+    h=sha256()
+    counts=Counter()
+    with gzip.open(WORK/'stream.csv.gz','rb') as source:
+        def lines():
+            for line in source:
+                h.update(line)
+                yield line.decode()
+        ep=[]
+        for row in csv.DictReader(lines(),fieldnames=training['columns']):
+            flag=row['example']
+            assert flag in ('context','base','alternative') and row['split'] in ('train','dev')
+            assert flag=='base' or row['split']=='train'
+            counts[row['split'] if flag=='base' else flag]+=1
+            if row['turn']=='0' and ep:
+                if ep[0]['split'] in splits:yield ep
+                ep=[]
+            assert int(row['turn'])==len(ep)
+            if ep:
+                assert (row['source'],row['session'],row['split'])==(ep[0]['source'],ep[0]['session'],ep[0]['split'])
+            ep.append(row)
+        if ep and ep[0]['split'] in splits:yield ep
+    if h.hexdigest()!=training['stream'] or counts!=training['rows']:
+        raise ValueError('Training cache does not match the frozen stream')
+
+
 def episodes(splits=('train','dev')):
     spec=specification()
+    if VARIED and 'train' in splits:
+        yield from fit_stream(spec,splits)
+        splits=tuple(s for s in splits if s not in ('train','dev'))
+        if not splits:return
     for domain,stamp in [('public',spec['public']),*spec['manifests'].items()]:
         space=spec['base']['space'] if domain in spec.get('base',{}).get('domains',[]) else SPACE
         d=space+'/'+domain
@@ -71,6 +103,6 @@ def prepared(episode):
     scene=restore(episode[0]['state'])
     history=[]
     for r in episode:
-        yield scene,history.copy(),r
+        if r.get('example')!='context':yield scene,history.copy(),r
         scene,_=replay(scene,r)
         history.append((r['text'],r['response']))

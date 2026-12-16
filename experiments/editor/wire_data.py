@@ -42,7 +42,7 @@ ACCEPT=mask()
 def groups():
     batch=[]
     for episode in episodes():
-        batch.extend(episode)
+        batch.extend(row for row in episode if row.get('example')!='context')
         if len(batch)>=384:
             yield batch
             batch=[]
@@ -75,6 +75,10 @@ def prepare():
     types=np.fromiter((k[0] for k in keys),dtype=np.uint8)
     sizes=np.fromiter(((len(k)-1)//6 for k in keys),dtype=np.int32)
     print(len(lengths),len(keys),len(code),np.percentile(lengths,[0,50,95,100]),max(sizes),flush=True)
+    if VARIED:
+        from policies import POSITIONS
+        assert max(lengths)<=POSITIONS
+        assert len(dev)-sum(dev)==specification()['counts']['train.turns']
     np.savez(WORK/'wires.npz',features=code,types=types,sizes=sizes,wire=np.concatenate(flat),
              lens=np.asarray(lengths,np.int32),dev=dev,gold=np.concatenate(samples),digest=fingerprint())
 

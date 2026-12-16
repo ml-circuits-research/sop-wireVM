@@ -54,4 +54,5 @@ if __name__=='__main__':
     lens=np.diff(offsets)
     print('lengths',np.percentile(lens,[0,25,50,90,95,99,100]),'target',np.mean(lens-prefix))
     print(len(tokens),sum(valid),offsets[-1])
+    if VARIED:assert len(valid)-sum(valid)==specification()['counts']['train.turns']
     np.savez(WORK/'gemma-data.npz',tokens=np.concatenate(tokens),offsets=offsets,prefix=prefix,dev=valid,digest=fingerprint())

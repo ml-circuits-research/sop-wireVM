@@ -16,6 +16,12 @@ WORK = Path(os.environ['DR'])/('next' if V2 else 'common')
 DATA = Path(os.getenv('SOP_LLM_DATASET','../sop-llm-dataset'))/'dataset'
 SPACE = 'assistant/editor-v2' if V2 else 'assistant/editor-v1'
 SPEC = HERE/'revision/dataset.json' if V2 else HERE/'dataset.json'
+VARIED = os.environ.get('WIREVM_EDITOR_VARIATION')=='1'
+if VARIED:
+    if not V2 or os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')!='1':
+        raise RuntimeError('Varied inputs require editor-v2 with literal parts')
+    WORK=Path(os.environ['DR'])/'varied'
+    SPEC=HERE/'varied/dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):

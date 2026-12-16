@@ -8,10 +8,11 @@
   and no check is written by hand (`docs/specs/DS/DS32-three-architectures.md`). `experiments/baseline_m0/` is
   an archive of the first model, kept only to reproduce E1 to E7; do not import it from `wirevm/`.
 
-- **Teaching the machine a new TWire** (a new tool call, with its training data, fine-tuning, evaluation and
+- **Teaching a numeric TWire in the arithmetic benchmark** (a new tool call, with its training data, fine-tuning, evaluation and
   benchmark examples): follow `.claude/skills/teach-twire/SKILL.md`. Your work is the TWire tool module and a small
   teaching spec; the rest is `python3 -m wirevm.teach ...` commands with data-quality gates. Background:
   `docs/specs/DS/DS29-teaching-a-twire.md`.
+- **Stateful dialogue and diagram tools** use the editor pipeline. Declare wire contracts under `schemas/tools`, implement operations in `wirevm/tools`, and use `experiments/editor` for real reader inputs, verified multi-turn execution, shared training data and comparisons. Test effects and role-swapped situations on each model’s own history. See `experiments/editor/varied/README.md`.
 - Tests: `python3 -m unittest discover -s tests -p 'test_*.py'`. They must pass before and after a change. They
   run on readings kept in `readings/`; if a change makes them read new texts, run `python3 -m wirevm.reading`
   with `SOPLANG_NLU_ROOT` set, and commit the file it writes.

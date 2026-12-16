@@ -2,7 +2,13 @@
 
 [Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) pornește cu toolVSS. [Deschide toolLLM](https://ml-circuits-research.github.io/nlu-demo/?mode=toolLLM) sau alege wireVSS din Settings. Am verificat toate cele trei moduri direct pe GitHub Pages la [64e8354](https://github.com/ml-circuits-research/nlu-demo/commit/64e8354).
 
-## Ce arată comparația din 16 decembrie
+## Prioritatea curentă · dialog și desen în aceeași sesiune
+
+[Cele două modele VSS reantrenate](experiments/editor/varied/) rezolvă fiecare 101 din 128 de sarcini scurte. Ambele ratează cel puțin o cerere în fiecare dintre cele 240 de dialoguri mixte de 12 pași. Cu apelurile impuse, toate trec. Cele trei apeluri de dialog ale editorului actual aleg o replică, salvează un nume sau îl citesc.
+
+Următorul model trebuie să poată lega o entitate de alta, să păstreze sursa afirmației, să corecteze un fapt, să caute în ambele sensuri și să întrebe când lipsesc date. Selecția desenului și subiectul discuției au identități separate. Verificăm și dacă editarea se păstrează atunci când intervenim în conversație. Datele și comparația rămân comune celor trei strategii.
+
+## Comparația anterioară din 16 decembrie
 
 [Rezultatele și metoda](experiments/editor/revision/comparison/) sunt pentru modelele locale antrenate pe aceleași 345.324 de cereri. Păstrăm momentan versiunea publică. Niciun candidat nu domină toate probele.
 

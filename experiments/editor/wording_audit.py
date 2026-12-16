@@ -38,6 +38,7 @@ def audit():
     test=[]
     for episode in episodes(('train','test')):
         for r in episode:
+            if r.get('example')=='context':continue
             calls=parse(r['calls'])
             ops=tuple(w.type for w in calls)
             groups={'any',*ops,'source/'+r['source']}
@@ -56,9 +57,10 @@ def audit():
                 forms[k,split][template]+=1
     folder=SPEC.parent/'comparison'
     folder.mkdir(exist_ok=True)
-    with (SPEC.parent/'operator-coverage.csv').open() as f:
+    reference=HERE/'revision' if VARIED else SPEC.parent
+    with (reference/'operator-coverage.csv').open() as f:
         for r in csv.DictReader(f):
-            for split in ['train','test']:
+            for split in (['test'] if VARIED else ['train','test']):
                 assert totals[r['tool'],split]==int(r[split+'_requests'])
     with (folder/'wording.csv').open('w') as stream:
         out=csv.writer(stream,lineterminator='\n')

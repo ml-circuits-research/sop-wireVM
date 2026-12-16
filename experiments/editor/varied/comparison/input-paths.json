@@ -1,0 +1,62 @@
+{
+  "wireVSS": [
+    {
+      "text": "Arrange all nodes in a grid.",
+      "program": "@t1 tool.draw-inventory revision=$rev",
+      "status": "answer",
+      "layout": "row",
+      "gridMatchesDirect": false
+    },
+    {
+      "text": "arrange all nodes in a grid",
+      "program": "@t1 tool.draw-all revision=$rev\n@t2 tool.draw-layout members=$d1 axis=$p.grid",
+      "status": "changed",
+      "layout": "grid",
+      "gridMatchesDirect": true
+    },
+    {
+      "text": "grid layout",
+      "program": "@t1 tool.dialog-reply choice=$speech.explain source=$user",
+      "status": "chat",
+      "layout": "row",
+      "gridMatchesDirect": false
+    },
+    {
+      "text": "arrange all nodes in a tree",
+      "program": "@t1 tool.dialog-reply choice=$speech.future source=$user",
+      "status": "chat",
+      "layout": "row",
+      "gridMatchesDirect": false
+    }
+  ],
+  "toolVSS": [
+    {
+      "text": "Arrange all nodes in a grid.",
+      "program": "@t1 tool.draw-all revision=$rev\n@t2 tool.draw-layout members=$d1 axis=$p.grid",
+      "status": "changed",
+      "layout": "grid",
+      "gridMatchesDirect": true
+    },
+    {
+      "text": "arrange all nodes in a grid",
+      "program": "@t1 tool.draw-all revision=$rev\n@t2 tool.draw-layout members=$d1 axis=$p.grid",
+      "status": "changed",
+      "layout": "grid",
+      "gridMatchesDirect": true
+    },
+    {
+      "text": "grid layout",
+      "program": "@t1 tool.draw-inventory revision=$rev",
+      "status": "answer",
+      "layout": "row",
+      "gridMatchesDirect": false
+    },
+    {
+      "text": "arrange all nodes in a tree",
+      "program": "@t1 tool.draw-all revision=$rev\n@t2 tool.draw-layout members=$d1 axis=$p.tree",
+      "status": "changed",
+      "layout": "tree",
+      "gridMatchesDirect": false
+    }
+  ]
+}
