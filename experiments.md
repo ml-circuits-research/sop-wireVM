@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Earlier interpretation with observed history](experiments/observed_history/README.md#earlier-interpretation-with-observed-history). Without system speech, combining the two changes completes 225 of 4,201 test dialogues compared with 160 retained, 189 with earlier interpretation and 191 after retraining. Of the 34 added to retraining alone, one requires several calls. Wrong proposals rise from 839 to 1,052 relative to the retained policy, including 69 transactional errors. This replay still supplies later user messages after silence. Keep the original policy.
+
 [Matching the action that elicited each user reply](experiments/matched_interventions/README.md). Starting with only the first user message, explicit intervention memory improved exact paths to the first operation from 630 to 689 of 3,013 test episodes with prior questions or confirmations. Only 9 of 1,254 episodes needing at least two succeeded. Swapping two eligible questions reduced next-step agreement from 44 to 32 of 140. The test leaves alternative continuations unknown and measures no complete conversation. Keep offline.
 
 [Training with the history available at replay](experiments/observed_history/README.md). On the hidden test, matched training raises completions from 160 to 191 of 4,201 and increases wrong proposals from 839 to 966. Of 63 wrong transactional proposals, 39 occur where no call is due and 24 where the right call is unavailable. Visible completions drop from 545 to 396. Keep the earlier research policy.

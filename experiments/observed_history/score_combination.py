@@ -46,19 +46,31 @@ def build(split, ref, meta):
 
 def overlap(ref, rows, totals):
     success, wrong = [], []
+    multiple, errors_by_timing = Counter(), Counter()
     for _, path in groupby(zip(ref, rows, strict=True), key=lambda r: r[0]['dialogue']):
         live = [1]*len(ARMS)
         errors = [0]*len(ARMS)
+        required = 0
         for r, s in path:
+            required += bool(r['target'])
             for j, a in enumerate(ARMS):
                 if not live[j]:
                     continue
                 v = s['hidden_'+a]
                 assert 0 <= v <= 4
                 errors[j] = int(v in (1,3))
+                if a == 'together' and errors[j]:
+                    kind = 'transaction' if v == 3 else 'read'
+                    errors_by_timing[kind + ('_call_due' if r['target'] else '_no_call_due')] += 1
                 live[j] = int(v in (2,4) if r['target'] else v == 0)
         success.append(live)
         wrong.append(errors)
+        if required > 1:
+            multiple[''.join(map(str,live))] += 1
+    assert sum(errors_by_timing.values()) == totals['hidden_wrong']['totals'][-1]
+    assert sum(n for k,n in errors_by_timing.items() if k.startswith('transaction')) == totals['hidden_tx']['totals'][-1]
+    assert sum(multiple.values()) == totals['hidden_multiple']['n']
+    assert [sum(n for mask,n in multiple.items() if mask[j]=='1') for j in range(len(ARMS))] == totals['hidden_multiple']['totals']
     result = {}
     for k, series in (('hidden',success), ('hidden_wrong',wrong)):
         assert [sum(col) for col in zip(*series)] == totals[k]['totals']
@@ -69,6 +81,8 @@ def overlap(ref, rows, totals):
                          missed_from_components=sum((b or c) and not d for a,b,c,d in series),
                          versus_early=paired([d-b for a,b,c,d in series]),
                          versus_observed=paired([d-c for a,b,c,d in series]))
+    result['multiple_call_patterns'] = multiple
+    result['combined_errors_by_timing'] = errors_by_timing
     return result
 
 

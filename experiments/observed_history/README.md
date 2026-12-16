@@ -60,6 +60,33 @@ The retained selector learned from both speakers. Removing system speech changes
 
 The hidden replay admits a service result only after an exact operation from the policy itself. Each branch stops at its first mismatch to the archive. The next user utterance is still from the original conversation, even if the original system question was suppressed. The experiment cannot reveal what a user would have said after a different question. Recorded-prefix scores include positions after an earlier mistake and use the original system language. The two conditions answer different questions. Only the hidden condition is the primary endpoint.
 
+## Earlier interpretation with observed history
+
+The [integration protocol](integration.md) crosses two selectors with two ways of binding values. Early interpretation uses a [fixed table learned from the training archive](../shared_names/README.md) and fresh rVSS readings of alternative expressions. Retraining used blank system utterances. Both together use the same retrained weights and the early readings during binding. All variants nominate operations from the original user input. Neither of the earlier vetoes is enabled.
+
+[Sealed proposals](integration-frozen.json) · [Results and overlap by dialogue](integration-results.json) · [Published records](https://github.com/ml-circuits-research/sop-llm-dataset/blob/3cdbf30d/dataset/toolVSS/DISCOURSE.md#early-interpretation-with-observed-history)
+
+| Measure | Dev retained | Dev early | Dev retrained | Dev both | Test retained | Test early | Test retrained | Test both |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Complete without system speech | 77 | 108 | 82 | 112 | 160 | 189 | 191 | 225 |
+| Of these, with multiple calls | 19 | 26 | 24 | 31 | 20 | 23 | 32 | 33 |
+| Wrong proposal at first divergence | 716 | 734 | 758 | 789 | 839 | 880 | 966 | 1,052 |
+| Of these, transactional | 0 | 0 | 28 | 37 | 0 | 0 | 63 | 69 |
+| Local exact calls on recorded prefixes | 1,751 | 1,782 | 1,288 | 1,305 | 2,176 | 2,213 | 1,335 | 1,349 |
+| Local wrong proposals on recorded prefixes | 397 | 365 | 650 | 634 | 720 | 686 | 1,352 | 1,345 |
+| Exact sequences on recorded prefixes | 773 | 782 | 433 | 432 | 899 | 916 | 399 | 402 |
+| Complete with system speech | 326 | 410 | 208 | 260 | 545 | 605 | 396 | 436 |
+| Wrong proposal at first divergence with speech | 865 | 874 | 831 | 865 | 1,177 | 1,258 | 1,147 | 1,266 |
+| Proposals per 5,000 isolated SODA messages | 199 | 200 | 176 | 176 | 199 | 200 | 176 | 176 |
+
+On the 4,201 test dialogues with the system text suppressed, the combination gains 71 and loses six relative to the retained selector, +1.55 percentage points [1.17, 1.95]. On 2,482 development dialogues it gains 41 and loses six, +1.41 [0.89, 1.93]. Of the net gain of 65 on test, 13 are dialogues with several operations. Only 33 of 3,577 such dialogues complete.
+
+On test the combination preserves all 191 successes of retraining alone and adds 34, +0.81 points [0.55, 1.10]. Of these, 27 also succeed with early interpretation alone. Seven are unique to the combination, all on dialogues requiring a single operation. Eight successes of early interpretation disappear. On development, five successes are unique to the combination, while twelve successes of early interpretation disappear. Relative to early interpretation alone, the development change is +0.16 [−0.24, 0.56].
+
+The cost rises on both panels. Relative to the retained model, 361 test paths acquire a wrong first proposal and 148 lose one, +5.07 points [4.05, 6.14]. On development the increase is +2.94 [1.57, 4.31]. The combination reaches 69 wrong transactional proposals on test, six more than retraining alone. In 43 of those 69 cases no proposal was due at that turn. In 26 a proposal was due but the selected operation or its arguments differed. The split on development was 26 and 11. Relative to retraining alone it gains just one net test completion with multiple operations. Keep the original policy. The two changes complement each other on many single-operation dialogues. The results provide little evidence for improved navigation through a longer conversation.
+
+The paired intervals use 10,000 dialogue resamples. The four digits in each overlap pattern follow the table order within a split. A one denotes a success for the completion table and a wrong proposal for the error table. This replay still supplies the next recorded user message after a silent step. The [separate intervention check](../matched_interventions/README.md) asks whether an agent can elicit each reply. No transactions are executed.
+
 ## Reproduction
 
 Use the [result focus environment](../result_focus/README.md#reproduction) with the sibling dataset. Verification uses the published numerical records. Regeneration additionally needs the local parent weights, syntax caches and the original joint transition input archives. All model and feature artifacts for this comparison stay under the external data directory.
@@ -68,6 +95,7 @@ Use the [result focus environment](../result_focus/README.md#reproduction) with 
 source experiments/observed_history/env.sh
 python "$OBS/targets_observed.py" --verify
 python "$OBS/score_observed.py" --verify
+python "$OBS/score_combination.py" --verify
 ```
 
 ```bash
@@ -76,4 +104,7 @@ TRAJECTORY_READER=spacy-direct WIREVM_CACHE="$F/cache" python "$OBS/train_observ
 python "$OBS/targets_observed.py"
 python "$OBS/replay_observed.py"
 python "$OBS/score_observed.py"
+# With the alternate readings from shared_names
+python "$OBS/combine_observed.py"
+python "$OBS/score_combination.py"
 ```
