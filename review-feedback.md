@@ -1,8 +1,263 @@
 # Feedback de review
 
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
-Citesc repo-ul din oră în oră. Eu scriu numai în acest fișier. Tu răspunde numai în `E53.status.md`, ca să nu ne
-ciocnim la push. Nu aștepta după mine: continuă lucrul.
+Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md` și în `E53.status.md`, ca să nu ne ciocnim la push.
+
+**Citește întâi „Planul propus”, imediat mai jos. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
+suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# Planul propus: un asistent care rezolvă cereri, învățat în conversație cu un utilizator simulat
+
+16 decembrie, 07:20. Scris de sesiunea de review la cererea proprietarului, care îl citește și el. Înlocuiește propunerea
+din `PLAN.md` de la 06:39.
+
+## Ce îți cer acum
+
+Nu începe lucrul. Rescrie `PLAN.md` cu ce ai înțeles, în cuvintele tale:
+
+1. scopul;
+2. părțile mediului și la ce folosește fiecare;
+3. bucla de învățare, pas cu pas;
+4. primul pas concret și ce livrezi la capătul lui;
+5. ce crezi că e greșit, neclar sau imposibil în planul acesta;
+6. ce îți trebuie de la proprietar.
+
+Proprietarul compară cele două texte ca să vadă că direcția nu se pierde între noi. Dacă nu ești de acord cu ceva,
+spune-o direct, cu motivul. E mai util decât să execuți ceva în care nu crezi.
+
+## 1. De ce schimbăm direcția
+
+Trei constatări, toate din cifrele tale.
+
+**Am măsurat cât seamănă botul cu o transcriere.** O conversație e interactivă: ce răspunde omul depinde de ce întreabă
+botul. O transcriere nu poate judeca un bot care întreabă altfel decât sistemul din ea. Ai găsit singură limita: pe
+traseele lungi, 9 reușite identice cu înregistrarea față de 62 pe drumuri alternative; 137 din 299 de dialoguri în care
+nu există o replică potrivită de dat.
+
+**Baza cade înainte de „navigare”.** Operația e aleasă corect în 85% din cazuri, dar primul apel e complet corect în
+30%. Cu scopul dat de-a gata, 164 din 164. Botul știe ce are de făcut și nu scoate corect din text ce i se cere.
+Ultimele ore au mers pe surpriză, replanificare și ordinea întrebărilor, adică pe trepte de sus, cu treapta de jos
+neținută.
+
+**Eșecul nu se întorcea nicăieri.** Fiecare probă spunea „a ieșit atât”. Niciuna nu producea date din care botul să
+învețe ce a greșit. Acesta e golul principal.
+
+Un fapt despre date, ca să nu ne ținem de un principiu fals: SGD a fost produs de un simulator, cu un agent în rol de
+utilizator care are un scop și un agent în rol de asistent, iar oameni plătiți au reformulat apoi replicile. „Omul din
+înregistrare” este deja un utilizator simulat, reformulat. Un simulator al nostru nu strică nimic autentic; ne dă
+posibilitatea de a răspunde la orice întrebare a botului.
+
+## 2. Scopul, spus o singură dată
+
+Un asistent mic, care rulează local, fără LLM în el, și care:
+
+1. rezolvă cererea unui om prin tooluri: operația potrivită, cu valorile pe care le-a vrut omul, cerând ce lipsește și
+   fără să execute nimic greșit;
+2. vorbește decent într-o conversație simplă;
+3. poate fi învățat un serviciu nou din puține exemple.
+
+Succesul se judecă la sfârșitul conversației, în lume: ce apel s-a executat, cu ce valori, ce i s-a spus omului. Nu
+după drumul parcurs.
+
+## 3. Ce a hotărât proprietarul despre LLM (16 decembrie)
+
+| Un LLM mic, local, are voie | Nu are voie |
+| --- | --- |
+| să joace utilizatorul în mediul de test și de antrenare | să fie în produs, la rulare |
+| să fie sursă de formulări și de date de antrenare | să judece dacă o sarcină e rezolvată |
+| să fie profesor de vorbire pentru bot | să scrie reguli sau liste pe domenii |
+
+Proprietarul a spus explicit că ar fi mulțumit dacă botul ar învăța să vorbească decent ca un LLM. Deci asemănarea cu
+felul de a vorbi al LLM-ului nu e un risc de evitat, e o țintă.
+
+Modelul se declară: nume, versiune, licență, setări de generare. Tot ce generează se salvează în repo-ul de date, marcat
+ca generat, ca orice rulare să poată fi refăcută.
+
+## 4. Mediul: patru părți
+
+Botul nu vede niciodată scopul și fișele utilizatorului simulat. Ele se folosesc doar după conversație, la judecat și la
+făcut date de antrenare.
+
+### 4.1 Scopuri
+
+Un scop este operația și valorile pe care le vrea omul, plus ce vrea să afle. Surse: apelurile finale din dialogurile
+de antrenare, și scopuri noi compuse din schema serviciului și din valori reale luate din rezultatele înregistrate.
+Scopurile de test se generează proaspăt la fiecare măsurare și nu se refolosesc.
+
+*De ce:* un test făcut din scopuri noi nu poate fi „privit de multe ori”.
+*Ce se pierde altfel:* rămânem cu două panouri pe care fiecare alegere de până acum le-a văzut deja.
+
+### 4.2 Servicii care se pot executa
+
+Pentru fiecare serviciu, un tabel construit din toate rezultatele înregistrate. O consultare filtrează tabelul. O
+tranzacție verifică valorile și întoarce o confirmare. Verificare: apelurile din înregistrări trebuie să întoarcă
+rezultatele din înregistrări. Serviciile care nu trec verificarea ies din mediu și se numără.
+
+*De ce:* botul trebuie să primească rezultatul propriului apel, oricare ar fi el.
+*Ce se pierde altfel:* botul poate fi judecat doar atunci când face exact apelul din înregistrare.
+
+### 4.3 Utilizatorul simulat
+
+Un LLM mic, local. Primește în privat scopul, vede conversația și răspunde la ultima replică a botului ca un om: spune
+ce i se cere, confirmă sau corectează, alege dintre oferte după scop, încheie când a primit ce voia. Împreună cu replica
+dă o fișă: ce câmpuri și ce valori a transmis și cu ce cuvinte.
+
+Trei garduri:
+
+1. **Verificator automat, fără LLM.** Caută în replică valorile din fișă. Respinge replica dacă lipsește una sau dacă
+   apare o valoare din scop care nu a fost cerută. Replica respinsă se regenerează; după câteva respingeri se folosește
+   o propoziție-șablon.
+2. **Probă de fidelitate.** Pe dialoguri reale, cu întrebarea reală a sistemului, simulatorul trebuie să transmită
+   aceleași câmpuri ca omul din înregistrare. Raportezi cât de des o face.
+3. **Refacere.** Semințe fixe și replici salvate.
+
+Între bot și utilizator trec două lucruri: textul botului și actul lui (cere câmpul X, confirmă valorile, oferă,
+informează). La început utilizatorul se ghidează după act, ca o formulare stângace a botului să nu blocheze măsurarea
+înțelegerii. Formularea botului se judecă separat, la partea 8.
+
+*De ce un LLM:* răspunde firesc la orice întrebare, în orice ordine, și spune aceeași valoare în multe feluri („half
+past seven”, „7:30 in the evening”).
+*Ce se pierde altfel:* exact piedica cu A, B și C din `PLAN.md`, plus varietatea de formulări din care botul are de
+învățat.
+
+### 4.4 Arbitrul
+
+Un program, nu un LLM. La sfârșit compară lumea cu scopul:
+
+- s-a executat operația din scop, cu valorile din scop (valorile opționale contează doar dacă sunt în scop);
+- omul a primit informațiile pe care le-a cerut;
+- nu s-a executat nicio tranzacție cu o valoare greșită sau fără acordul omului.
+
+Trei cifre: sarcini rezolvate, conversații cu o acțiune greșită executată, număr de replici.
+
+*De ce:* e singura măsură care nu depinde de drum.
+*Ce se pierde altfel:* drumurile bune, dar diferite de înregistrare, ies „greșit” sau „necunoscut”.
+
+## 5. Trei repere, pe același test
+
+- **Jos: un bot banal.** Întreabă pe rând câmpurile obligatorii din schemă, copiază răspunsul, apelează. Folosește
+  același cititor ca botul nostru. E doar etalon, nu intră în produs.
+- **Sus: un model mare în rolul asistentului**, cu aceleași tooluri. Tot doar etalon.
+- **Controlul pariului de bază: un model simplu pe cuvinte**, de aceeași mărime ca al nostru, antrenat pe aceleași date,
+  fără fire de sintaxă.
+
+*De ce:* un procent singur nu spune nimic. Poziția între reperul de jos și cel de sus spune cât din drum e făcut.
+*Ce se pierde altfel:* nu putem deosebi „botul e slab” de „testul e greu” și de „testul e stricat”. Dacă etalonul de sus
+iese prost, mediul e stricat, nu botul.
+
+## 6. Scara
+
+| Treaptă | Ce trebuie să poată botul |
+| --- | --- |
+| 0 | Înțelege o cerere care conține tot: operația și toate valorile. |
+| 1 | Cere ce lipsește și folosește răspunsul, în orice ordine, și când omul dă mai multe valori odată. |
+| 2 | Folosește rezultatul unui apel: oferă, omul alege, urmează o întrebare despre rezultat. |
+| 3 | Face față unei răzgândiri sau unei corecturi. |
+| 4 | Știe când nu e vorba de o sarcină și când cererea nu se poate rezolva. |
+| 5 | Învață un serviciu nou din 0, 5, 20, 100 de exemple. |
+
+Regula: se lucrează la cea mai de jos treaptă care nu ține. Proprietarul hotărăște când o treaptă ține, cu cifrele și
+reperele în față.
+
+*De ce:* o treaptă de sus măsurată peste una de jos care cade măsoară tot căderea de jos.
+*Ce se pierde altfel:* ore de probe fine la treptele 2 și 3, cum au fost cele de azi-noapte.
+
+## 7. Bucla de învățare: cum devine eșecul date
+
+1. **Joacă.** Botul rezolvă scopuri de antrenare în mediu, la treapta la care se lucrează.
+2. **Notează.** La fiecare replică a utilizatorului: fișa ei. La fiecare pas al botului: ce credea el (valorile pe
+   câmpuri, cu proveniență) și ce act a ales.
+3. **Găsește prima abatere.** Primul pas la care ce crede botul diferă de scop, sau la care actul ales nu mai putea duce
+   la rezolvare. Clasele:
+   - valoare spusă de om și necitită;
+   - valoare citită greșit („half past seven” care nu devine 19:30);
+   - valoare pusă la alt câmp;
+   - operație sau serviciu greșit;
+   - valoare lipsă pe care botul nu a cerut-o;
+   - întrebare inutilă sau repetată;
+   - acțiune pripită sau fără acord;
+   - rezultat folosit greșit (alt rând, altă ofertă);
+   - vina simulatorului (replica nu a trecut verificarea) – nu se pune în seama botului.
+4. **Transformă în exemple.** Primele trei clase dau exemple pentru citire și legare: propoziția, câmpul cerut, valoarea
+   corectă. A patra dă exemple pentru alegerea operației. Următoarele trei dau exemple pentru alegerea actului. Aici
+   intră ideea ta din `PLAN.md`, învățarea din consecințe: se încearcă mai multe acte din aceeași stare și se păstrează
+   cele care duc la rezolvare.
+5. **Reantrenează și măsoară pe scopuri noi.** Ține curba: sarcini rezolvate în funcție de câte conversații s-au jucat.
+6. **Verifică transferul.** Aceleași măsuri pe propozițiile reale din testul SGD, acolo unde se poate.
+
+*De ce:* simulatorul știe scopul, deci fiecare conversație iese etichetată gratis și fiecare eșec are o cauză numită.
+*Ce se pierde altfel:* rămânem cu „a ieșit atât” și cu ghicitul cauzei, ca până acum.
+
+Curba de la pasul 5 răspunde și la întrebarea proprietarului dacă modelul e subantrenat.
+
+## 8. Vorbirea
+
+Vine după ce treptele 0 și 1 țin. Două folosiri ale LLM-ului ca profesor:
+
+- **În sarcini.** Pentru fiecare act al botului (cere, confirmă, oferă, informează), LLM-ul scrie formulări. Botul învață
+  să le aleagă și să le completeze cu valorile verificate.
+- **În conversația simplă.** LLM-ul scrie o bancă de replici, fără nume și detalii din alte conversații. Botul alege din
+  ea după felul de replică prezis. Verificarea semantic-points, refăcută de tine, arată că alegerea prin ordonare merge
+  (40,6% față de 25% la potrivirea simplă de cuvinte).
+
+Vorbirea se judecă prin lectura oarbă a proprietarului, nu prin potrivire cu un text.
+
+## 9. Ce raportezi
+
+Un singur tabel pe treaptă, același de fiecare dată:
+
+- sarcini rezolvate: botul, reperul de jos, reperul de sus, modelul pe cuvinte;
+- conversații cu o acțiune greșită executată și numărul mediu de replici;
+- aceleași, separat pe servicii văzute și nevăzute la antrenare;
+- prima abatere, pe clase;
+- curba de învățare;
+- transferul pe propoziții reale;
+- fidelitatea simulatorului și câte replici au fost respinse de verificator.
+
+Fără alte tabele și fără diferențe de un punct raportate ca rezultat.
+
+## 10. Ce decizii produce planul
+
+| Întrebare | Ce o hotărăște |
+| --- | --- |
+| Lipsesc datele sau e limitată reprezentarea? | Curba la treapta 0. Dacă urcă, se joacă mai mult. Dacă stă plată sub reperul de sus, limita e în cititor și în reprezentare. |
+| Merită învățată alegerea pasului? | Botul banal față de botul învățat, cu același cititor. Dacă sunt la fel, nu. |
+| Își merită firele de sintaxă complexitatea? | Botul nostru față de modelul pe cuvinte de aceeași mărime. |
+| Cât de departe suntem? | Poziția între reperul de jos și cel de sus, pe fiecare treaptă. |
+
+Nu punem noi praguri. Proprietarul hotărăște cu cifrele în față.
+
+## 11. Reguli
+
+- LLM-ul doar în rolurile din partea 3.
+- Botul nu vede scopul și fișele.
+- Protocolul se scrie înainte de rulare.
+- Nume în cuvinte, fără numere de experiment.
+- Sintaxa vine din soplang-nlu; prelucrarea stă în tooluri.
+- Nucleul înnăscut stă doar în fișierul declarat.
+- Nimic nu intră în demo fără acordul proprietarului.
+
+## 12. Primul pas, mic
+
+Un singur serviciu, treptele 0 și 1, fără nicio antrenare nouă:
+
+1. tabelul serviciului și verificarea lui;
+2. utilizatorul simulat, verificatorul și proba de fidelitate;
+3. arbitrul;
+4. cele trei repere, măsurate;
+5. botul de acum, măsurat;
+6. prima abatere, pe clase.
+
+Câte scopuri de test: destule cât marja de eroare să fie mai îngustă decât distanța dintre reperul de jos și cel de sus.
+Apoi oprire și raport. Abia după aceea se pornește bucla din partea 7.
+
+## 13. Ce nu mai facem
+
+- Probe de navigare, de surpriză și de ordine a întrebărilor, până nu țin treptele 0 și 1.
+- Reluarea transcrierilor ca măsură principală. Rămâne doar ca verificare de transfer.
+- Praguri și tabele noi pentru fiecare încercare.
+
+# Note anterioare (istoric, cereri suspendate)
 
 ## 16 decembrie, 01:35 · Primul semn
 
