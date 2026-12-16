@@ -153,3 +153,9 @@ benefit(h,o) = max_a E[U(a) | h,o] - E[U(a_old) | h,o]
 ```
 
 Assume the same actions remain feasible. An unlikely event can leave every action's ordering unchanged. A small shift near a decision boundary can reverse it. An estimated policy can also get worse after recalculation. [Matched observations](../../../experiments/local_frames/attention.md) test a restricted version by holding the available role questions fixed. The observed surprise signal alone did not identify a benefit. A future comparison needs real alternatives whose effects are observable, including evidence for when a candidate action is invalid. Keep missing transitions separate from verified refusals.
+
+### Reference, presentation and acceptance
+
+A set of alternatives returned by a tool, the subset presented by the agent, and the subset accepted by the user are three separate observations. Retain the actual presentation as part of the agent's own action. Reordering the unpresented alternatives should preserve an interpretation that has no dependence on order. A user can refer to a presented object and reject it. Require separate evidence for acceptance.
+
+In the [result focus study](../../../experiments/result_focus/README.md), keeping all returned rows but hiding the system's utterances removes the only individual utterances identifying the right row literally in 1,258 of 1,636 links. Other evidence may still distinguish the rows. A replay that removes the original presentation while keeping the user's response measures robustness to missing observations. It cannot tell us how the user would have reacted to an agent's own presentation. Record which decisions were actually reached and whether a correct reference also led to the right next action.

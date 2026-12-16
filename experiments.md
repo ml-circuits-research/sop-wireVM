@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Identifying the result in focus](experiments/result_focus/README.md). Without system speech all four policies completed the same 160 of 4,201 test paths. Ignoring list position improved recognition with user replies from 351 to 473 of 1,636 retrospective links. The resulting policy reached only 361 linked decisions. Even when it identified the correct row, only 6 of 125 next operations matched fully. Keep the previous policy.
+
 [Combined evidence](experiments/combined_evidence/README.md). With system text hidden the retained policy finishes 160 test paths, early interpretation 189, and both vetoes on early interpretation 100. Errors reached fall from 839 to 289 for the combination. Even perfect selection among the offered operations can finish only 335 paths without system text. Keep the same research reference.
 
 [Local observations and delayed credit](experiments/local_frames/README.md). First operations with all original follow-ups earned in order reached 1,195 using immediate credit and 1,038 using backward credit. These are simulated first operations. On 293 forced comparisons, recomputing only after a surprise did not improve the initial question ranking. No release.
