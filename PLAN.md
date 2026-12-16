@@ -4,19 +4,25 @@
 
 | Moment | toolVSS | Program simplu | Qwen4 local |
 |---|---:|---:|---:|
-| Înainte de exemple de desen | Nemăsurat | Nemăsurat | Nemăsurat |
-| După 20 de dialoguri propuse | Nemăsurat | Nemăsurat | Nemăsurat |
-| După 4.096 de dialoguri propuse | Nemăsurat | Nemăsurat | Nemăsurat |
+| Înainte de exemple de desen | 2/96 (2,1%) | 2/96 (2,1%) | 71/96 (74,0%) |
+| După cele 20 de dialoguri inițiale | 89/96 (92,7%) | 2/96 (2,1%) | 71/96 (74,0%) |
+| După 4.010 valide din 4.096 propuse | 96/96 (100%) | 2/96 (2,1%) | 71/96 (74,0%) |
+
+**WebMeet, probă separată de transfer. Doar 351/1.124 (31,2%) rezolvate integral.** Ultima cerere e originală. Contextul este reconstruit. Pe această probă am rulat doar modelul mare al pilotului. Alegerea operației greșite explică 763 din cele 773 de eșecuri.
+
+[Raport, comenzi și intervale](experiments/diagram_dialogue/) · [Exemple cu SVG](experiments/diagram_dialogue/examples/) · [Datele publicate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/df25389de15eb4bcef1225c4424ccac8a3a184b3/dataset/toolVSS/diagram-dialogue-v1)
+
+**Decizia așteptată.** Mă opresc după primul pilot. Propun ca următorul pas să fie învățarea separării operației și obiectelor cerute de restul frazei, cu formulări contrastive și verificarea desenului prin execuție. Fără o listă de excepții pentru cuvinte de politețe. Această alegere e reutilizabilă în dialog și la alte tooluri.
 
 [Regulile aprobate de proprietar](review-feedback.md#reguli-de-lucru-întâi-tot-drumul-apoi-bucățile) · [Protocol și împărțiri fixate înainte de măsurare](experiments/diagram_dialogue/protocol.md) · [Contracte](schemas/tools/drawing.sop) · [Istoricul](experiments.md) · [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/45128b36787c3eeec1908797d28bab34e0bbd4e1/PLAN.md)
 
-## Ce construim prima dată
+## Ipotezele și propunerea de pornire
 
 Un editor local. Omul scrie în chat și vede în dreapta desenul actualizat. Primul pas cuprinde o sarcină întreagă, în mai multe replici. **Înainte de măsurare**, mă aștept ca învățarea din dialoguri reușite să crească proporția de desene terminate, fiindcă modelul poate învăța când să ceară o informație și cum să folosească răspunsul pentru a continua.
 
 La întrebarea proprietarului despre volum am extins lotul înainte de primele scoruri. Mă aștept ca exemplele mai diverse să crească rezolvările integrale față de 20, inclusiv cu formulări noi. Lotul de test rămâne identic.
 
-Exemplu propus, încă neexecutat. Desenul conține API, Cache și DB. Doar Cache este albastru.
+Exemplu de interacțiune dorită, în afara probei măsurate care permite o singură editare per cerere. Desenul conține API, Cache și DB. Doar Cache este albastru.
 
 | Omul | Ce ar trebui să se întâmple |
 |---|---|
@@ -41,10 +47,14 @@ Repetăm cererea cu alt nod albastru și cu două noduri albastre. Schimbarea re
 3. Publicăm tabelul, câteva conversații întregi cu SVG, apeluri și prima abatere. Separăm obiectul, direcția sau proprietatea greșită, lipsa acțiunii, întrebarea inutilă, defectul vizual și oprirea prematură. Pentru fiecare componentă înlocuim doar rezultatul ei cu unul corect și rulăm restul dialogului. Raportăm schimbarea scorului principal. **Ne oprim aici pentru decizie.**
 4. În continuare alegem doar componenta cu cel mai mare câștig demonstrabil. Înainte scriem aici predicția, după scriem rezultatul. O singură încercare, apoi oprire. La un câștig mic sau cu interval de încredere care include zero, nu încercăm variante succesive.
 
-**Starea actuală.** Avem [contracte propuse și verificări de structură](tools/check-drawing-contract.mjs). Editorul, verificarea vizuală și dialogurile de desen rămân de implementat. Nu continuăm experimentele SGD. Păstrăm [chatul existent](wirevm/tools/chat.py) și [lista problemelor de citire](https://github.com/ml-circuits-research/soplang-nlu/blob/main/docs/handoffs/wirevm-readers.md).
+**Starea actuală.** Avem [13 contracte verificate](tools/check-drawing-contract.mjs), [editor local](wirevm/tools/drawing_scene.py), [verificator SVG](wirevm/tools/drawing_check.py) și [o sesiune interactivă](experiments/diagram_dialogue/draw.py). La o eroare vizuală editarea este anulată. Nu există încă reparare automată. Cererile măsurate sunt în engleză, cu nume de un cuvânt. Doar un subset al operațiilor din catalog a fost exersat. Citirile și confirmările sunt realizate prin tooluri, iar alegerea căutării, întrebării și editării este învățată. În testul controlat, după ascunderea obiectelor găsite, reușita integrală a scăzut de la 96/96 la 28/96, cu zero perechi rezolvate în ambele configurații. Diferența între 4.010 și 20 de dialoguri este +7,29 puncte procentuale, cu interval de 95% de la +1,04 la +14,58. Lotul mărit include și mai multe formulări. Nu continuăm experimentele SGD. Păstrăm [chatul existent](wirevm/tools/chat.py) și [lista problemelor de citire](https://github.com/ml-circuits-research/soplang-nlu/blob/main/docs/handoffs/wirevm-readers.md).
 
 Ulterior verificăm întrebările despre desen, conversația fără editări accidentale și un tool complet nou pentru grafice la 0, 5, 20 și 100 de exemple. [Comparația sintaxă–cuvinte](experiments/service_dialogues/syntax.md) și publicarea în demo așteaptă decizii separate. Comenzile proprietarului din demo rămân test independent.
 
 ## Verificare separată pe comenzi WebMeet
 
 Înaintea rulării, mă aștept ca programul învățat să păstreze editările anterioare mai ușor la o schimbare de culoare decât la o legătură între două obiecte numite, pe care nu a exersat-o direct. Folosim 1.124 de cereri originale în [dialoguri reconstruite](experiments/diagram_dialogue/protocol.md), separat de cele 96. Păstrăm webmeet-dataset intact.
+
+Diagnostic după prima măsurare. La 351 din 1.124 pe WebMeet mă aștept ca înlocuirea exclusiv a operației cu cea corectă să recupereze mai multe desene decât înlocuirea argumentelor. Am văzut „Thanks” luat drept nume de grup. Rulez aceleași intervenții separate ca la setul principal, fără a antrena sau modifica politica.
+
+Rezultat. Diferența între comenzi de culoare și conexiuni a fost mică, 30,4% față de 29,5%. Pe WebMeet, când arbitrul a indicat exclusiv operația corectă, modelul a terminat 1.101/1.124 (98,0%). Indicarea exclusiv a argumentelor, a referenților sau a clarificării potrivite a lăsat rezultatul la 351. Aceste reluări folosesc soluția pentru diagnostic. Toate cele 423 de cereri încheiate cu „Thanks!” au eșuat. Modelul a tratat „Thanks” drept nume. Nicio schimbare de politică după măsurare.

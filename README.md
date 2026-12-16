@@ -2,9 +2,9 @@
 
 [Current plan and questions for review](PLAN.md) · [Experiment reports](experiments.md)
 
-[We evaluated toolVSS](experiments/verified_actions/README.md) on 1,493 requests for services absent from training.<br>
-Repeated questions fell from 19.0% to 6.4%. Clean resolutions moved from 19.3% to 21.1% with inconclusive overall improvement.<br>
-The next application is a [diagram editor controlled through chat](PLAN.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) is unchanged.
+[toolVSS now edits a local diagram through conversation](experiments/diagram_dialogue/README.md) using typed calls, lookup, clarification and SVG verification.<br>
+It completed 96/96 controlled tasks and 351/1,124 reconstructed tasks ending with an original WebMeet request.<br>
+Review [action selection and actual drawings](experiments/diagram_dialogue/examples/) before expanding the editor. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) is unchanged.
 
 ## Local dialogue
 
@@ -98,6 +98,6 @@ SOPLANG_NLU_ROOT=../soplang-nlu python3 experiments/e1_toy/run.py      # reads i
 npm install && npm test                                   # the Node tools
 ```
 
-Python 3.10 or later with numpy; spaCy and `en_core_web_sm` for the reader that runs without soplang-nlu's
+Python 3.10 or later with NumPy. The drawing tests require Pillow and the DejaVu Sans font. Drawing model fitting also uses SciPy. Use spaCy and `en_core_web_sm` for the reader that runs without soplang-nlu's
 trained models. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and soplang-words-lib. Every
 command: [the plan](docs/specs/DS/DS08-plan.md#running-what-exists).
