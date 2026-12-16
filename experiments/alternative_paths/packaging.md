@@ -1,0 +1,7 @@
+# One runnable research candidate
+
+After the paired result, Both passes the predeclared mean rule on both panels. Its first seed by itself reaches 262 complete test paths but has 833 wrong reads, yielding a net of −571 compared with −530 for the previous priced policy. Selecting the most favorable seed from held results would bias the comparison.
+
+Use all three Both fits with equal weight. Store trainable selector parameters as binary16, keeping normalization and the frozen argument scorer in binary32. Restore binary32 for inference. Average probabilities of the final concrete decisions, including wait and unavailable, then apply the same read-only acceptance rule. The packaged entry point has no path for transaction proposals. Keep the earlier required name table, learned associations and argument scorer in the same compressed file. The existing reader and upstream nomination runtime remain prerequisites.
+
+This is a post-hoc packaging check on already inspected panels. No more fitting, cutoff selection or alternative packaging variants. Replay every hidden conversation one message at a time with the actual archive, stopping on first disagreement. Compare against the previous priced selector with the same rule for research use. Publish this archive for optional offline use only if both panels have more complete paths, higher completions minus first wrong reads and zero wrong transactions. Do not change the default, the historical cost display or the demo.
