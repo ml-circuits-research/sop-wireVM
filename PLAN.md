@@ -2,11 +2,24 @@
 
 [Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) pornește cu toolVSS. [Deschide toolLLM](https://ml-circuits-research.github.io/nlu-demo/?mode=toolLLM) sau alege wireVSS din Settings. Am verificat toate cele trei moduri direct pe GitHub Pages la [64e8354](https://github.com/ml-circuits-research/nlu-demo/commit/64e8354).
 
+## Ce arată comparația din 16 decembrie
+
+[Rezultatele și metoda](experiments/editor/revision/comparison/) sunt pentru modelele locale antrenate pe aceleași 345.324 de cereri. Păstrăm momentan versiunea publică. Niciun candidat nu domină toate probele.
+
+| Rezultat | wireVSS | toolVSS | toolLLM |
+| --- | ---: | ---: | ---: |
+| Primul tool corect, 13.213 cereri | 98,3% | 98,8% | 97,9% |
+| Cererea rezolvată, 13.213 cereri | 86,2% | 86,3% | 88,9% |
+| Dialoguri separate rezolvate până la capăt, din 128 | 98 | 70 | 62 |
+| Ținta mutată pe a treia săgeată, din 1.454 | 1.424 | 1.362 | 0 |
+
+toolLLM a indicat prima săgeată la toate cele 1.454 de comenzi inițiale. Generatorul folosea numai primele două săgeți ca ținte. [Modulul de înlocuire](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/assistant/editor-connection-order-v1) variază separat poziția vizuală și ordinea din date. Păstrează aceleași 25.831 de cereri de antrenare. Niciunul dintre cele trei modele comparate nu a văzut modulul corectat.
+
 ## Comenzile dictate și diversitatea limbajului
 
-[Comparația comună](experiments/editor/revision/comparison) urmărește primul tool, toată secvența, argumentele și efectul real. Pe 4.423 de sesiuni, schimbarea formulării de la cea de test la cea familiară ridică succesul pe cele 5.075 de cereri de la 80,4% la 99,9% pentru wireVSS și de la 80,2% la 98,3% pentru toolVSS. Este un diagnostic pe modelele locale, înainte de extinderea limbajului de antrenare.
+[Comparația comună](experiments/editor/revision/comparison) urmărește primul tool, toată secvența, argumentele și efectul real. Pe 4.423 de sesiuni, schimbarea formulării de la cea de test la cea familiară ridică succesul pe cele 5.075 de cereri de la 80,4% la 99,9% pentru wireVSS și de la 80,2% la 98,3% pentru toolVSS și de la 80,4% la 85,7% pentru toolLLM. Este un diagnostic pe modelele locale, înainte de extinderea limbajului de antrenare.
 
-[Datele suplimentare](experiments/editor/paraphrases) se construiesc separat prin Pworker. Numărăm formulările distincte după eliminarea valorilor, verificăm sensul cu alt model și reexecutăm instrucțiunile pe desenul de origine. Seturile de test și dezvoltare rămân fixe. Primele module din Git acoperă în special cereri frecvente.
+[Datele suplimentare](experiments/editor/paraphrases) se construiesc separat prin Pworker. Numărăm formulările distincte după eliminarea valorilor, verificăm sensul cu alt model și reexecutăm instrucțiunile pe desenul de origine. Seturile de test și dezvoltare rămân fixe. [Cele 102.517 de alternative distincte](https://github.com/ml-circuits-research/sop-llm-dataset/tree/1f68eb0e/dataset/assistant/editor-wording-v1) acoperă 11.609 cereri de antrenare. Numai 5.017 au ajuns la cel puțin zece variante. Exemplele cu defecte de citire rămân accesibile prin [registrul din soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md).
 
 Pagina publică etichetează sursa fiecărui mesaj în istoric. Direct execută operația editorului. Translated, vocea și tastatura trec prin model pentru textul obișnuit. Atenție la modelele publice vechi. În testul de browser, o cerere de aranjare a golit tabla cu toolVSS și o formulare diferită a produs același efect cu toolLLM. Se poate reveni din Direct cu Undo.
 
@@ -14,7 +27,7 @@ Pagina publică etichetează sursa fiecărui mesaj în istoric. Direct execută 
 
 * [Corecția publicată](experiments/editor/selection/README.md) păstrează ordinea obiectelor și vocabularul fiecărui model. Din 92 de aranjări în coloană, wireVSS rezolvă acum 92 față de 8, iar toolVSS 92 față de 9. Au rămas 3, respectiv 0 modificări nesolicitate din 3.459. Aceste rezultate sunt măsurate local. Pe pagina publică am verificat toate cele șase ordini pentru Client, API și Cache.
 * [Setul comun următor](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a5083987a5882a94c7d9c37ac15ea7f10d420373/dataset/assistant/editor-v2) aduce 98.237 de cereri de antrenare, cu un total de 345.324. Toate cele 370.865 de cereri din cele trei partiții trec reexecuția și schema.
-* [Rezultatele noilor antrenări](experiments/editor/revision/README.md) arată un câștig la gesturi. Ambele modele reproduc 12/12 în Chromium. Pe formulări diferite, wireVSS rezolvă 734/736 mutări și 581/650 redimensionări. toolVSS obține 692/736 și 538/650. Ambele inversează numele utilizatorului și asistentului în 92 de variante ale aceleiași prezentări. Antrenarea FunctionGemma pe aceeași ediție este în curs.
+* [Rezultatele noilor antrenări](experiments/editor/revision/README.md) arată un câștig la gesturi. Ambele modele reproduc 12/12 în Chromium. Pe formulări diferite, wireVSS rezolvă 734/736 mutări și 581/650 redimensionări. toolVSS obține 692/736 și 538/650. Ambele inversează numele utilizatorului și asistentului în 92 de variante ale aceleiași prezentări. toolLLM a rezolvat toate cele 552 de cereri din acest modul.
 * [Arhivele candidate](models/editor/revision) sunt separate. Următoarea problemă este păstrarea rolurilor când propoziția e reformulată. Pentru evaluare trebuie separate memoria și efectul local al fiecărei comenzi. Cele două modele au făcut corect 368/368 de editări într-o stare care avea deja numele inversate.
 
 ## Prima comparație, înaintea corecțiilor

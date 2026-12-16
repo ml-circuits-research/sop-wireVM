@@ -1,8 +1,8 @@
 # Shared dialogue and diagram calls
 
-We replayed 370,865 requests from the expanded set and compared two wire policies on 13,213 test requests.<br>
-Both solve all 92 original column layouts. The new local models reproduce all 12 regression gestures but swap the two names on one withheld introduction pattern.<br>
-Keep [the corrected public models](selection/README.md) separate from [the new training runs](revision/README.md) until the three policies can be compared on the same expanded set.
+We replayed 370,865 requests from the expanded set and compared three policies on 13,213 test requests.<br>
+toolLLM solved 88.9% of requests, toolVSS 86.3% and wireVSS 86.2%. On a separate set of 128 goal-driven dialogues, wireVSS completed 98, toolVSS 70 and toolLLM 62.<br>
+Keep [the public models](selection/README.md) separate from [the local candidates](revision/comparison/). The [new wording and board variants](paraphrases) are ready for a separate training run.
 
 ## Original editor-v1 experiment
 

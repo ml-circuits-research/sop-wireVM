@@ -41,4 +41,41 @@ def main(mode):
     (SPEC.parent/(mode+'-third-edge.json')).write_text(json.dumps(stats,indent=2)+'\n')
 
 
-if __name__=='__main__':main(sys.argv[1])
+def compare_sources():
+    """Use the main, uncompressed checkpoints and the same label exchange for all policies."""
+    assert V2
+    cases=list(swap(records(SPACE+'/studio-connections')))
+    report={'manifest':fingerprint(),'models':{}}
+    for mode in ['wireVSS','toolVSS','toolLLM']:
+        predictions=json.loads((WORK/(mode+'-test.json')).read_text())
+        primary=[x for x in predictions if x['source']=='studio-connections']
+        assert len(primary)==len(cases)
+        expected=Counter()
+        chosen=Counter()
+        errors=0
+        for x,(request,_) in zip(primary,cases,strict=True):
+            assert x['text']==request.text
+            call,=parse(x['target'])
+            expected[call.get('edge') or call.get('target')]+=1
+            try:program=parse(x['program'])
+            except SopError:program=[]
+            key=(program[0].get('edge') or program[0].get('target')) if program else None
+            chosen[key or 'missing']+=1
+            errors+=not x['metrics']['success']
+        model=Gemma() if mode=='toolLLM' else Wires(mode,'cuda')
+        success=0
+        for j in range(0,len(cases),64):
+            batch=cases[j:j+64]
+            outputs=model.run([r for r,_ in batch])
+            for (_,goal),out in zip(batch,outputs,strict=True):
+                success+=not out.error and effect(out.session)==effect(goal)
+        report['models'][mode]=dict(total=len(cases),requested=expected,chosen=chosen,
+                                    original_correct=len(cases)-errors,third_correct=success)
+        print(mode,report['models'][mode],flush=True)
+        del model
+    (SPEC.parent/'comparison'/'edge-bindings.json').write_text(json.dumps(report,indent=2)+'\n')
+
+
+if __name__=='__main__':
+    if sys.argv[1]=='--all':compare_sources()
+    else:main(sys.argv[1])

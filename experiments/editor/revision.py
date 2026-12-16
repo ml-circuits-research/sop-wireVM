@@ -7,7 +7,7 @@ from wirevm.tools.editor_scene import dimensions, OFFSETS, BOOK
 from freeze import validate, publish
 
 
-def board(case):
+def board(case,*,edge_order=None):
     s=Canvas.initial([(x,'blue') for x in case.scene[:5]])
     if case.domain=='connections':
         centre=case.turns[0][2]
@@ -16,7 +16,9 @@ def board(case):
         xy={centre:(0,0),**{k:(960,600*(j-1)) for j,k in enumerate(targets)}}
         s=replace(s,objects=tuple(replace(o,x=xy.get(o.label,(1600,0))[0],y=xy.get(o.label,(1600,0))[1])
                                    for o in s.objects))
-        for name in targets:
+        order=targets if edge_order is None else edge_order
+        assert sorted(order)==sorted(targets)
+        for name in order:
             s,_=s.add('edge','',start=ids[centre],end=ids[name])
     if case.domain=='layouts':
         s=replace(s,objects=tuple(replace(o,x=1800*j,y=180*j) for j,o in enumerate(s.nodes())))

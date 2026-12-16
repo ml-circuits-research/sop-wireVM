@@ -1,8 +1,8 @@
 # Ce învață modelele din comenzile noi de desen
 
-Am executat 370.865 de cereri din [setul comun](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a5083987a5882a94c7d9c37ac15ea7f10d420373/dataset/assistant/editor-v2) și am antrenat ambele modele pe fire.<br>
-Pe cele 5.076 de cereri suplimentare, wireVSS rezolvă 80,4% și toolVSS 80,2%. Ambele inversează numele în cele 92 de dialoguri cu o prezentare reformulată.<br>
-Păstrăm [modelele noi](../../../models/editor/revision) separat de [versiunea publică](../selection/README.md). Comparația cu FunctionGemma este [în curs](comparison).
+Am executat 370.865 de cereri din [setul comun](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a5083987a5882a94c7d9c37ac15ea7f10d420373/dataset/assistant/editor-v2) și am antrenat cele trei modele pe aceleași 345.324 de cereri.<br>
+Pe 13.213 cereri, toolLLM rezolvă 88,9%, toolVSS 86,3% și wireVSS 86,2%. Pe cele 128 de dialoguri separate, wireVSS încheie corect 98, toolVSS 70 și toolLLM 62.<br>
+Păstrăm [modelele noi](../../../models/editor/revision) separat de [versiunea publică](../selection/README.md). [Comparația completă](comparison) documentează diferențele dintre modele și problema alegerii săgeții.
 
 ## Ce pot demonstra datele
 
@@ -20,7 +20,7 @@ Am păstrat neschimbate partițiile vechi și am respins sesiuni întregi când 
 
 Modelul pe fire vede ordinea aparițiilor unei chei și rolurile capetelor fiecărei săgeți. O deplasare folosește axa și distanța furnizată de utilizator. Redimensionarea precizează marginea fixă sau centrul. O îndoire deplasează singurul punct de control al săgeții, pornind de la mijloc dacă acesta lipsește. Când sunt mai multe puncte, operația cere precizarea celui ales. Unghiurile arbitrare și traseele cu mai multe coturi nu sunt evaluate aici.
 
-## Rezultate din execuție
+## Rezultatele inițiale pentru cele două modele pe fire
 
 Am folosit șase treceri prin date, cu aceeași ordine și 8.094 de actualizări pentru fiecare model. Am ales minimul pierderii de dezvoltare, trecerea 4 pentru [wireVSS](wireVSS-fit.json) și 5 pentru [toolVSS](toolVSS-fit.json). La test se execută predicțiile modelului în ordine. Efectul se compară cu starea așteptată după fiecare cerere. O altă secvență de apeluri poate primi punctaj complet. La conversație, categoria de răspuns este doar un indicator aproximativ al naturaleții.
 
@@ -82,4 +82,4 @@ DB="$DR/next" EDITOR_CANDIDATE="$DR/next/dist" node ../nlu-demo/tests/gesture-la
 python "$N/revision_report.py"
 ```
 
-Conversia pentru FunctionGemma a păstrat exact serializarea apelurilor pe cele 357.652 de cereri de antrenare și dezvoltare. Acesta este un control al datelor. Nu avem rezultate toolLLM pe noul test.
+Conversia pentru FunctionGemma a păstrat exact serializarea apelurilor pe cele 357.652 de cereri de antrenare și dezvoltare. Acesta este un control al datelor. [Rezultatele toolLLM](comparison) includ timpii, alegerea operațiilor, efectul în editor și testul în Chromium.
