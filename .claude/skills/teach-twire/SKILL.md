@@ -1,130 +1,50 @@
 ---
 name: teach-twire
-description: Teach the wirevm machine a new TWire (a typed tool call) end to end - write the TWire as a tool module and a small teaching spec of templates, then generate problems, discover and verify traces, check data quality, fine-tune the existing model, evaluate it and add verified examples to the benchmark, all on CPU with no LLM. Use when asked to add a TWire, teach the model a new tool or operation, or make training data for one.
+description: Add or change a SOP wire, observation, relation or callable tool in WireVM. Check its contract, exercise the provider, obtain training examples by execution, train the relevant policies and test generalization in the actual application.
 ---
 
-# Teach the machine a new TWire
+# Teaching a wire or tool
 
-Your creative work is two files: the TWire (step 1) and its teaching spec (step 2). Everything after is
-commands. Do not write problems, traces or training code by hand; do not edit `wirevm/teach/` to make a gate
-pass; never lower a threshold. Background: `docs/specs/DS/DS29-teaching-a-twire.md`. Worked examples:
-`schemas/teach/rem.sop` (remainder) and `schemas/teach/max.sop` (maximum).
+Start with the effect the user can observe. Read AGENTS.md, the consuming application, a neighboring contract and its tests. Determine whether the requested change needs a new type, a new operation or an additional example of an existing operation.
 
-What the tooling can teach: a TWire whose contract the machine can offer (`vm.candidates`). The model
-(`wirevm/model.py`) is generic: a new TWire is one more symbol, nothing is written for it. Do not add hints,
-features or checks for the new TWire anywhere; if the model cannot learn it from the data, the data or the
-generic model must change, and that is a separate task: stop and say so.
+## 1. Scope
 
-## 1. Write the TWire (tool module and contract)
+| Change | What to implement and teach |
+| --- | --- |
+| A new value or relation in an existing vocabulary | Extend the typed data and train bindings if necessary. Keep the operation reusable across values. |
+| An observation, entity, relation or state wire | Declare fields and references. Identify its producer, consumers, provenance, lifetime and invalidation. Exercise it through its consumers. |
+| An executable action | Declare its arguments and possible results. Implement the provider, refusal semantics and state transition. Teach selection and binding together. |
+| A derived or composite operation | Show the simpler calls, where their inputs come from and which intermediate results are reusable. Test replacement of each available fact. |
 
-1. `schemas/tools/<short>.sop`: the contract, copied from `schemas/tools/rem.sop` with the name changed:
-   `core.type`, one `core.slot` and one `tool.param` wire per parameter (`accepts=num`). `tool.param` is a closed
-   type: no other keys.
-2. `wirevm/tools/<name>.py`, as `wirevm/tools/remainder.py`:
-   - `schema.add_file(...)` on the contract, then `register('tool.<name>', None, pure=..., fp=..., tier=3)`.
-   - `pure(a, b)`: the value, or `None` where it is undefined (refuse rather than return nonsense; the search
-     tries every pair of numbers).
-   - `fp(a, b)`: the same in the field Z_P if the operation is a polynomial; otherwise a hash of the two
-     arguments (`uninterpreted` in remainder.py), sorted first if the operation is symmetric.
-   - `commutative=True` only if `pure(a, b) == pure(b, a)` always. `solve` only if b is unique given a and
-     the result.
-3. Check it loads: `python3 -c "from wirevm.twires import load_tools, TWIRES; load_tools('wirevm.tools.<name>'); print(TWIRES['tool.<name>'].params)"`.
+Choose the smallest set of operations that composes across examples. Keep ontology entries and language variants as versioned data. State what the model chooses and what the runtime verifies. Look for conflicts with existing training examples before changing an action.
 
-## 2. Write the teaching spec (`schemas/teach/<short>.sop`)
+## 2. Contract and execution
 
-Copy `schemas/teach/rem.sop` and replace its content. The wire types and every key are documented in
-`schemas/teach/teach.sop`; read it once. A spec has:
-
-| Part | How many | Rules |
-| --- | --- | --- |
-| `teach.spec` | 1 | `twire`, `plugin`, `max_ops=2` (longest trace searched; 3 is slow without `solve`), `twins=3`, `contrast=0.4`, `distractor=0.3` |
-| `teach.words` | one per word slot | `from=NAMES/ITEMS/BOXES` (wirevm/toy.py) or `values=`; `test=` two or three items never used in training (at least for names and things) |
-| `use=true split=train` templates | 2 to 4 | different wordings; at least one with two steps (the TWire applied to a computed number) |
-| `use=false split=train` contrast templates | 2 to 4 | the same sentences with another question, or the TWire's cue words where the TWire is wrong; each must be solvable with `tool.add/sub/mul/div` or by halting on a number |
-| `split=test` templates | 1 use, 1 contrast | a wording never trained on |
-| `split=probe` templates | 0 to 3 | problems that break a shortcut you suspect (see 2.4); answered only, never trained, never gated |
-| `teach.seed` | 3 to 6 | written out in full by hand, answer worked out by hand; of train templates; cover both roles |
-
-Rules that the gates will otherwise teach you the hard way:
-
-1. **The answer formula must not use the TWire's code.** Write it from the meaning: `x - y * floor(x / y)`,
-   not a call. The pipeline labels problems with the formula and finds traces with the TWire, so a bug in
-   either shows up as a mismatch.
-2. **Ranges decide whether twins can separate.** Twins draw the numbers again from the same ranges. Use wide
-   ranges (two-digit numbers). If the TWire returns one of its arguments (max, min) or the result can equal a
-   simple combination on some numbers, add `flip=` (a condition the first twin must invert, e.g.
-   `flip="x > y"`) or a `require=` that excludes the coincidence.
-3. **A contrast's answer must differ from the TWire's answer** on every allowed number set (`require=`),
-   or the twins cannot tell them apart and the problem is dropped (`rem.sell` needs `x > 2 * y`).
-4. **Do not let one number property separate the roles.** If every use problem has a property no contrast
-   has (rem: "b does not divide a"), the model learns the property, not the question. Let the property vary
-   inside each role, and write a probe that holds it fixed.
-5. A sentence is its text only (`text=`, with slots). Its circuit is what soplang-nlu reads from the text;
-   you write no clause, no nominal. Write plain sentences the reader can read, and put each number next to
-   the thing it counts (`{x} {things}`): the machine lifts numbers from nominals. Texts with no valid circuit
-   are dropped and counted (gate `read_by_soplang_nlu`, at least 95%).
-6. Questions the model cannot answer for reasons unrelated to the TWire do not belong in training. The model
-   has learned nothing about a word it never saw, so an unseen word in a use template mostly fails. Put such
-   templates under `split=probe` with a comment saying why.
-
-## 3. Run
-
-Use a work directory under `runs/` (ignored by git). The whole pipeline, with the learning curve on two seeds
-and the benchmark update, in about two minutes on one core. Texts are read by soplang-nlu the first time
-(`SOPLANG_NLU_ROOT` must name a checkout; Python needs spaCy and `en_core_web_sm` for the default reader) and
-kept under `runs/readings/`:
+* Declare the type in the owning SOP module. Use typed references and preserve repeated slots, speaker, source turn, scope, uncertainty and ordering where applicable. For a call, use a subtype of `tool.call`, reference slots and matching ordered `tool.param` declarations. Register its implementation in the domain provider under `wirevm/tools`. Keep logic out of the generic VM and model.
+* Load the real provider. Supply the relevant schema files and one or more types to the shared check. For example, run from the repository root
 
 ```sh
-python3 -m wirevm.teach run schemas/teach/<short>.sop --report experiments/e6_teach/results/<short>.json
+WIREVM_EDITOR_VERSION=2 python3 -m wirevm.teach contract schemas/tools/editor.sop schemas/tools/gestures.sop --plugin wirevm.tools.editor --type draw.memory --type tool.draw-select
 ```
 
-Step by step (same work directory, `runs/teach/<short>` by default), when you are iterating on the spec:
+  This checks type declarations and registered parameters. Validate complete circuits through the owning SOP schema checker as well. A contract check cannot establish the quality of a policy.
+* Run valid calls, unsupported requests, wrong or stale references and realistic compositions. Test missing data, multiple plausible targets, corrections, reversals, refusal without side effects and a previously supplied intermediate result. Test read and write permissions if applicable.
+* For VM-backed transactions, `wirevm.teach.contracts.execute(vm, calls)` executes a demonstration in order, checking argument names and currently available references. Start with a fresh transaction. Commit only after the domain's completion and effect checks. Discard a failed transaction. For other runtimes use their execution adapter with the same guarantees.
 
-```sh
-python3 -m wirevm.teach generate schemas/teach/<short>.sop     # problems, twins; fails on a spec error
-python3 -m wirevm.teach discover --work runs/teach/<short>     # traces; prints dropped, by reason and template
-python3 -m wirevm.teach check --work runs/teach/<short>        # data gates
-python3 -m wirevm.teach finetune --work runs/teach/<short>     # from the saved base model, with replay
-python3 -m wirevm.teach evaluate --work runs/teach/<short>     # before/after, evaluation gates
-python3 -m wirevm.teach show --work runs/teach/<short> --split test_words   # what the model got wrong
-python3 -m wirevm.teach curve schemas/teach/<short>.sop        # learning curve and ablations, two seeds
-python3 -m wirevm.teach bench-add --work runs/teach/<short>    # verified held-out examples into benchmarks/teach/
-python3 -m wirevm.teach bench-check                            # every benchmark example replays
-python3 -m unittest discover -s tests -p 'test_*.py'
-```
+## 3. Evidence and examples
 
-Iterate with `generate`, `discover`, `check` until the data gates pass (seconds each); only then `run`.
+Write the task's success conditions independently of the tool implementation. Record the public initial state and user text; obtain syntax from soplang-nlu. Preserve failure cases for diagnosis. Use demonstrations, simulation, search or source annotations to propose calls. Execute the actual tools. Derive parameters from input, declared knowledge, public state and earlier outputs. Hide goals, reference calls, future replies and unobserved state from the policy. Compare the resulting facts, answer and side effects with the independent goal. A correct outcome can come from multiple programs.
 
-## 4. When a gate fails
+Make contrast examples with the same request and changed state, and the same state with changed request. Vary roles, phrasing, quantities and order. Include examples where the operation would be inappropriate. Keep families of near duplicates and whole conversations together across data splits. Identify inherited test material separately from fresh held-out material. Preserve semantically useful rows when a reader or runtime fails, with the failure and source recorded.
 
-Read the gate's `if_it_fails` text, then `discover.json` (`dropped`, `dropped_by_template`) or the failures
-(`show`). Fix the spec (or the TWire), never the threshold.
+Use the project's dataset locations, manifests, licenses and Pworker conventions. Archive originals and run artifacts separately from processed teaching data. Use the same verified examples for policies under comparison. Include existing skills and mixed sequences in training and evaluation.
 
-| Gate | Usual cause | Fix |
-| --- | --- | --- |
-| `seeds_agree` | a template renders other words than your seed, or the formula is wrong | compare the seed text with `generate`'s output; fix template, formula or seed |
-| `seeds_traced`, `traces_kept` | formula not reachable in `max_ops` steps; the TWire's `pure` refuses valid inputs; the TWire is wrong | run the seed by hand: `python3 -c "from wirevm.twires import TWIRES; ..."`; fix the TWire |
-| `use_problems_solvable_without_the_twire` | twins too similar (narrow ranges, the larger number always first) | widen ranges, add `flip=` |
-| `contrast_problems_solvable_with_the_twire` | the contrast's answer equals the TWire's answer on some numbers | `require=` that excludes them |
-| `held_out_words_in_train` | a `test=` item is also in a fixed text or a `from=` list used by another slot | choose other test items |
-| `contrast_share_off_by`, `smallest_template_share` | a template drops most of its problems | see `dropped_by_template` |
-| `top_argument_pattern_share`, `answer_at_one_position_share` | the TWire is always called on the same positions, or the answer is always the n-th number | add a template with another order, a two-step template, or keep `distractor` |
-| `*_use_solved` low | too few examples, or the cue is a word the model has not seen | add a use template whose wording is closer to the test wording; look at `show` |
-| `*_contrast_solved` low with `contrast_called` 0 | the model does not misuse the TWire but cannot answer the contrast for another reason | rule 2.6: move it to `split=probe`, say why in a comment, record the stopped report |
-| `*_contrast_called` high | the model calls the TWire where it should not | more or closer contrast templates |
-| `old_families_lost_points` | old skills lost | keep `--replay 1` (default); never fine-tune without replay |
-| `bench-add` refuses | an example's trace does not replay | the TWire changed after `discover`; run from `generate` again |
+## 4. Choose the actual training path
 
-If two fixes of the spec do not make a gate pass, stop and report the gate, its value and what you tried.
+* For stateful dialogue, drawings and their composition, follow [the editor workflow](../../../experiments/editor/README.md) and the latest experiment linked from [PLAN.md](../../../PLAN.md). Check public state, model inputs, per-step evidence, terminal effects, replay and schema validation. Run each policy with its own previous results. Verify the browser adapter when deploying.
+* For another domain, inspect its provider and trainer. Reuse the shared contract and replay checks. If an adapter is missing, implement only what connects real examples, runtime and trainer. Document which stages run automatically and which need a domain-specific goal check.
+* For the binary arithmetic benchmark alone, [the numeric example](../../../docs/specs/DS/DS29-teaching-a-twire.md) uses `python3 -m wirevm.teach arithmetic --help`. Its formulas, seeds, anti-shortcut checks and thresholds belong to that benchmark.
 
-## 5. Finish
+## 5. Verify and report
 
-1. All tests pass (`python3 -m unittest discover -s tests -p 'test_*.py'`); add the new TWire to
-   `tests/test_teach.py` in the same way as tool.max (a small `run_small` call), and to `forget_plugins`. The tests run on
-   readings kept in the repository: after adding yours, run `python3 -m wirevm.reading` with `SOPLANG_NLU_ROOT`
-   set, which runs the tests and keeps the readings they asked for in `readings/tests.jsonl.gz`.
-2. Commit: the tool module, the contract, the spec, the report under `experiments/e6_teach/results/`, and
-   `benchmarks/teach/` (small: at most 60 examples per TWire). Not `runs/`.
-3. Report, from the JSON report: the data gates, `evaluate.after` against `evaluate.before`, the curve at
-   10/50/200 for both seeds, the held-out wording and probe numbers (they are the honest limits), and every
-   spec change you made because of a gate.
+Run `python3 -m unittest discover -s tests -p 'test_*.py'` before and after changes, plus domain tests. Preserve the existing quality gates for the selected task. Compare old and new on the same frozen inputs with exact denominators, examples of errors, regressions and the actual command and results path. For multi-turn tasks report the first divergence, final outcome, unintended changes and recovery. Assess naturalness separately from task success. Publish compact models with compatible schemas, data fingerprints and deployment tests when a release is requested.

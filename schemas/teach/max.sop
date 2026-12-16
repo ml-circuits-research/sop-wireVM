@@ -1,5 +1,5 @@
 # Teaching spec for tool.max (wirevm/tools/maximum.py, contract schemas/tools/max.sop): of two amounts, the
-# larger one. Types: schemas/teach/teach.sop. Used by `python3 -m wirevm.teach run schemas/teach/max.sop`.
+# larger one. Types: schemas/teach/teach.sop. Used by `python3 -m wirevm.teach arithmetic run schemas/teach/max.sop`.
 # The answer of a tool.max problem is always one of the text's numbers, so the shortcut to rule out is "halt on
 # the first (or second) number". The twins draw both numbers again, and flip= makes the first twin's larger
 # number the other one, so no single number gives all their answers.
@@ -50,7 +50,7 @@
 # The question names the person: no computation, halt on that number. A probe, not a training contrast: M0
 # cannot learn it (no feature ties the name in the question to the subject of a sentence, so the two numbers
 # look the same to it). Trained on, it was solved 0% and stopped the run at the evaluation gate:
-# experiments/e6_teach/max-v1-named-contrast.sop, experiments/e6_teach/results/max-v1-stopped.json.
+# experiments/e6_teach/max-v1-named-contrast.sop, runs/teach/max-v1-stopped.json.
 @max.named teach.template of=$max use=false split=probe numbers="x=2..60 y=2..60" require="x != y" answer="y"
 @max.named.1 teach.sentence of=$max.named text="{A} has {x} {things}."
 @max.named.2 teach.sentence of=$max.named text="{B} has {y} {things}."

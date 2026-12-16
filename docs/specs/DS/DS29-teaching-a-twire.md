@@ -1,6 +1,8 @@
 [Specifications](../README.md) › DS29 Teaching a TWire
 
-# Teaching a TWire: from a small spec to a fine-tuned model and benchmark examples
+# Teaching a binary arithmetic operation
+
+For new wire types in any domain, start with [teach-twire](../../../.claude/skills/teach-twire/SKILL.md). This page describes the arithmetic benchmark and its original results.
 
 > **DS29.** Built and measured (E6).
 > **Requirements:** [UR-43](../UR.md#ur-43-quality-training-data-cheap-and-fast-on-cpu-a-skill-for-teaching-tools) · **Functions:** [FS-19](../FS.md#fs-19-teaching-the-system-to-use-a-new-tool) · **Qualities:** [NFS-04](../NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu), [NFS-05](../NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands)
@@ -13,7 +15,7 @@ This page: how a coding agent teaches the machine one new TWire with the skill `
 `wirevm/teach/`; the pipeline step by step; the spec format, with the real example; the data-quality gates and
 their thresholds; what was measured on two new TWires (`tool.rem`, `tool.max`): learning curves, regression on the
 old families, ablations; where a language model or an agent is needed and where not; and the limits. Code:
-`wirevm/teach/`; skill: `.claude/skills/teach-twire/SKILL.md`; results: `experiments/e6_teach/results/`.
+`wirevm/teach/`; skill: `.claude/skills/teach-twire/SKILL.md`; results: `archive/experiments/e6_teach/results/`.
 
 ## In one paragraph
 
@@ -47,15 +49,15 @@ weights stay valid. A TWire with other parameters needs work in `wirevm/policy.p
 | ---: | --- | --- | --- |
 | 1 | Write the TWire and its contract | (the agent) | `wirevm/tools/<name>.py`, `schemas/tools/<name>.sop` |
 | 2 | Write the spec | (the agent) | `schemas/teach/<name>.sop` |
-| 3 | Generate | `python3 -m wirevm.teach generate schemas/teach/rem.sop` | spec → `data.json`: problems of five splits, each with three twins |
-| 4 | Discover | `python3 -m wirevm.teach discover --work runs/teach/rem` | `data.json` → traces in `data.json`, `discover.json` (kept, dropped by reason and template) |
-| 5 | Check | `python3 -m wirevm.teach check --work runs/teach/rem` | → `gates.json`; a failing gate stops with what to look at |
-| 6 | Base model | `python3 -m wirevm.teach base --work runs/teach/rem` | → `base-seed1-<key>.npz`: the model trained on the 13 micro-world families; stands for "the model that exists" |
-| 7 | Fine-tune | `python3 -m wirevm.teach finetune --work runs/teach/rem` | base + new examples + as many old ones (replay) → `model.npz` |
-| 8 | Evaluate | `python3 -m wirevm.teach evaluate --work runs/teach/rem` | → `evaluate.json`: before and after, evaluation gates |
-| 9 | Learning curve | `python3 -m wirevm.teach curve schemas/teach/rem.sop` | → `curve.json`: 10 to 500 new problems, two seeds, three variants |
-| 10 | Benchmark | `python3 -m wirevm.teach bench-add --work runs/teach/rem` | → `benchmarks/teach/tool-rem.jsonl`, `manifest.json` |
-| all | Run everything | `python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json` | one JSON report; stops at the first failing gate |
+| 3 | Generate | `python3 -m wirevm.teach arithmetic generate schemas/teach/rem.sop` | spec → `data.json`: problems of five splits, each with three twins |
+| 4 | Discover | `python3 -m wirevm.teach arithmetic discover --work runs/teach/rem` | `data.json` → traces in `data.json`, `discover.json` (kept, dropped by reason and template) |
+| 5 | Check | `python3 -m wirevm.teach arithmetic check --work runs/teach/rem` | → `gates.json`; a failing gate stops with what to look at |
+| 6 | Base model | `python3 -m wirevm.teach arithmetic base --work runs/teach/rem` | → `base-seed1-<key>.npz`: the model trained on the 13 micro-world families; stands for "the model that exists" |
+| 7 | Fine-tune | `python3 -m wirevm.teach arithmetic finetune --work runs/teach/rem` | base + new examples + as many old ones (replay) → `model.npz` |
+| 8 | Evaluate | `python3 -m wirevm.teach arithmetic evaluate --work runs/teach/rem` | → `evaluate.json`: before and after, evaluation gates |
+| 9 | Learning curve | `python3 -m wirevm.teach arithmetic curve schemas/teach/rem.sop` | → `curve.json`: 10 to 500 new problems, two seeds, three variants |
+| 10 | Benchmark | `python3 -m wirevm.teach arithmetic bench-add --work runs/teach/rem` | → `benchmarks/teach/tool-rem.jsonl`, `manifest.json` |
+| all | Run everything | `python3 -m wirevm.teach arithmetic run schemas/teach/rem.sop --report runs/teach/rem.json` | one JSON report; stops at the first failing gate |
 
 `show --split test_wording` lists held-out problems the fine-tuned model gets wrong, with the calls it made;
 `bench-check` replays every benchmark example.
@@ -168,8 +170,8 @@ Commands (about two minutes each on one core once the texts are read; the number
 run on 2026-12-13 on circuits read by soplang-nlu):
 
 ```sh
-python3 -m wirevm.teach run schemas/teach/rem.sop --report experiments/e6_teach/results/rem.json
-python3 -m wirevm.teach run schemas/teach/max.sop --report experiments/e6_teach/results/max.json
+python3 -m wirevm.teach arithmetic run schemas/teach/rem.sop --report runs/teach/rem.json
+python3 -m wirevm.teach arithmetic run schemas/teach/max.sop --report runs/teach/max.json
 ```
 
 Each run: 600 generated training problems, 150 per held-out split, 100 probes, seed 1 for the final model;
