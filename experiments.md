@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Local observations and delayed credit](experiments/local_frames/README.md). First operations with all original follow-ups earned in order reached 1,195 using immediate credit and 1,038 using backward credit. These are simulated first operations. On 293 forced comparisons, recomputing only after a surprise did not improve the initial question ranking. No release.
+
 [Dependence on language and system speech](experiments/language_core/README.md). Full, empty and learned inventories complete 545, 508 and 521 test paths. With system text hidden but matched service results retained, 153 of 545 survive and seven other paths complete. Only 18 of 281 multiple-call successes survive. An apparent temporal meaning learned from a single reference breaks under six of seven reference weekdays. See the [frame analysis](docs/specs/DS/DS38-predictive-navigation.md#local-frames-and-identifiability).
 
 [Shared names before assignment](experiments/shared_names/README.md). Early reinterpretation gains 60 net complete paths but increases errors. Late interpretation changes no test decision. Keep the existing research policy.

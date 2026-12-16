@@ -140,3 +140,16 @@ A small model can choose among typed transformations if their observable predict
 The [language experiment](../../../experiments/language_core/README.md) illustrates the limitation. A fixed offset and a weekday coincide at the training anchor. A seven-day change preserves that coincidence. Changing the weekday breaks it. The [early interpretation experiment](../../../experiments/shared_names/README.md) also shows that the timing of a representation matters. Changing a surface after binding cannot restore a value that was never offered.
 
 A local policy needs to record its own intervention. The answer to an explicit question should update the requested role and its originating issue. An archived system question at the next step is unavailable until the policy itself has asked it. For a claim about navigation, a rollout must distinguish early arrival, missing information and an intervention that retrieves the missing observation. Keep recorded-prefix diagnostics separate from such a rollout.
+
+### A useful observation and a useful action
+
+In [local acquisition](../../../experiments/local_frames/README.md), the user is represented by a partial transition relation. The policy pays for the next observation by requesting a field. An available reply is evidence for a possible transition. Absence of that reply is ambiguous. The speaker could refuse, the dataset could be missing the branch or the extractor could have missed a disclosure. The experiment terminates in each case. Training a policy to abstain whenever no terminal can be reached therefore turns limitations of the simulator into behaviour. Among 8,105 target changes, 7,979 taught abstention.
+
+A prediction error is a property of an observation under a model. The value of paying attention is a property of the **decision**. For a local position h, observation o and utility U, a fully specified decision model would compare the value of updating the decision with the value of continuing the old one.
+
+```
+a_old = argmax_a E[U(a) | h]
+benefit(h,o) = max_a E[U(a) | h,o] - E[U(a_old) | h,o]
+```
+
+Assume the same actions remain feasible. An unlikely event can leave every action's ordering unchanged. A small shift near a decision boundary can reverse it. An estimated policy can also get worse after recalculation. [Matched observations](../../../experiments/local_frames/attention.md) test a restricted version by holding the available role questions fixed. The observed surprise signal alone did not identify a benefit. A future comparison needs real alternatives whose effects are observable, including evidence for when a candidate action is invalid. Keep missing transitions separate from verified refusals.
