@@ -1,12 +1,16 @@
 # toolVSS · De la cererea omului la un rezultat verificabil
 
+## În lucru după acordul proprietarului
+
+În [următoarea comparație](experiments/verified_actions/protocol.md) verificăm dacă toolVSS cere ce lipsește și folosește răspunsul pentru a obține informația dorită, pe mai multe servicii noi. Verificăm și cum sună conversația. Un model local citește dialoguri anonimizate pentru evaluare. Învățarea folosește rezultatul verificabil al acțiunilor.
+
 ## Primul pas încheiat pe 16 decembrie
 
 [Rezultate și conversații](experiments/service_dialogues/README.md) · [Feedbackul care a autorizat primul pas](review-feedback.md#1-acordul) · [Protocolul comparației cu și fără sintaxă](experiments/service_dialogues/syntax.md)
 
 Am ales Flights_4, un serviciu absent din antrenare. În 50 din 96 de cereri complete standard, toolVSS avea o variantă corectă și s-a oprit imediat. Am executat separat variantele pentru verificare. În toate cele 15 reușite din acel grup a cerut din nou informații cunoscute. Un serviciu și un client cooperant nu stabilesc calitatea conversației generale. Qwen4 a formulat cereri și a jucat separat rolul de asistent de comparație. Nu a dat note.
 
-**Oprire pentru decizie.** Propun să verificăm pe dialogurile salvate unde răspunsul devine nepotrivit, prin lectură oarbă de către un model local, separat de verificarea rezultatului. Apoi să izolăm de ce este abandonată o operație deja disponibilă. Comparația pentru economia de exemple rămâne pregătită ca protocol. Reparațiile cititoarelor se verifică în soplang-nlu pe loturi fixe cu versiuni noi. Nu am pornit o antrenare și nu am schimbat demo-ul.
+**Decizia după pilot.** Verificăm pe dialogurile salvate unde răspunsul devine nepotrivit, prin lectură oarbă de către un model local, separat de verificarea rezultatului. Apoi să izolăm de ce este abandonată o operație deja disponibilă. Comparația pentru economia de exemple rămâne pregătită ca protocol. Reparațiile cititoarelor se verifică în soplang-nlu pe loturi fixe cu versiuni noi. Demo-ul rămâne neschimbat.
 
 ## 1. Scopul
 
