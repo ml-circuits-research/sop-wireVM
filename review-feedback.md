@@ -3,9 +3,72 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame”. „Două corecturi la protocol” și
+**Citește întâi „Reguli de lucru: întâi tot drumul, apoi bucățile”, apoi „Hotărârea proprietarului: terenul de lucru devine
+un desenator de diagrame”. „Două corecturi la protocol” și
 „Acordul proprietarului” privesc primul pilot, care s-a încheiat. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
 suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# Reguli de lucru: întâi tot drumul, apoi bucățile
+
+16 decembrie, 09:05. Scris la cererea proprietarului. El a văzut că te blochezi pe câte o piesă și pierzi timpul
+optimizând-o, și vrea ca asta să nu se mai repete. Regulile de mai jos sunt aprobate de el. Se aplică la desenatorul de
+diagrame din secțiunea următoare, unde am corectat trei locuri.
+
+## 1. Ce s-a întâmplat
+
+Proprietarul mi-a arătat explicația ta și sunt de acord cu ea. Planul cerea ca asistentul să înțeleagă ce vrea omul,
+să știe ce îi lipsește, să aleagă o acțiune, să vadă rezultatul, să continue până rezolvă cererea și să învețe din
+reușita sau eșecul întregului drum. S-au construit un simulator, un mecanism care propune acțiuni și un model care
+estimează folosul imediat al unei acțiuni. Conversațiile se termină la primul apel. Nimic nu învață din ce urmează după
+rezultatul unui tool.
+
+O parte din vină e a mea. Eu am cerut pilotul cu un singur apel. Tot eu am scris la 08:55 „lucrezi la cea mai de jos
+treaptă care nu ține” și „măsoară treptele 1 și 2”, adică exact invitația de a șlefui o singură comandă.
+
+De ce se repetă: fiecare experiment dă un număr despre o piesă, iar cea mai mare clasă de eșecuri din acel număr arată
+ca următorul lucru de făcut. Nimic din felul de lucru nu te obligă să te uiți la drumul întreg. Regulile pun această
+obligație în felul de lucru, ca să nu depindă de atenție.
+
+## 2. Regulile
+
+**1. Întâi tot drumul.** Primul lucru construit este o sarcină întreagă, dusă de asistent de la prima frază a omului
+până la diagrama cerută, în mai mulți pași, cu rezultate de tool de care depinde pasul următor. Poate merge prost. Un
+drum întreg care merge prost arată unde e problema. O piesă care merge bine nu spune nimic despre drum.
+
+**2. Un singur număr mare.** Câte sarcini întregi se termină corect: diagrama cerută, cu regulile vizuale respectate.
+Lângă el stau cele două repere. Stă în capul `PLAN.md`, cu valoarea de după fiecare pas. Orice alt număr e diagnostic.
+
+**3. Învățarea vine din reușita întregului drum.** Toolurile rulează local, deci drumurile se pot încerca și verifica
+prin execuție. Semnalul de învățare este dacă drumul a ajuns la diagrama cerută, nu doar dacă un pas părea util pe
+moment. Cum împarți meritul pe pași alegi tu și scrii în protocol.
+
+**4. Înainte să lucrezi la o piesă, arată cât ar urca numărul mare dacă piesa ar fi perfectă.** Înlocuiești ieșirea
+piesei cu cea corectă și rulezi din nou sarcinile întregi. Lucrezi la piesa cu cel mai mare câștig. Dacă s-ar câștiga
+puțin, nu lucrezi la ea, oricât de urât arată eșecurile ei.
+
+**5. Scrie dinainte ce te aștepți să se miște.** Un rând în `PLAN.md` înaintea fiecărui experiment: ce va face numărul
+mare și de ce. După experiment, un rând cu ce s-a întâmplat. Dacă nu poți scrie primul rând, nu faci experimentul.
+
+**6. O încercare pe piesă, apoi întrebi.** Dacă numărul mare nu s-a mișcat, te oprești, scrii ce ai încercat și ce
+arată, și aștepți decizia proprietarului. Nu încerci o variantă.
+
+**7. Fiecare pas are un rezultat de arătat și se termină cu oprire.** Dacă primești mână liberă, regulile 1–6 rămân
+valabile.
+
+## 3. Semne că ai alunecat
+
+- Măsura experimentului e definită pe ceva mai scurt decât sarcina întreagă.
+- Raportul are mai multe numere „principale”.
+- Adaugi un filtru, un prag sau o variantă ca să repari o clasă de eșecuri din experimentul dinainte.
+- Deschizi un director nou de experiment pentru aceeași piesă.
+- Câștigul are un interval care include zero și plănuiești o variantă.
+
+La oricare dintre ele te oprești și scrii în `PLAN.md` ce s-a întâmplat.
+
+## 4. Ce fac eu
+
+La verificarea orară mă uit la un singur lucru: s-a mișcat numărul mare? Dacă văd două experimente la rând pe aceeași
+piesă, scriu aici.
 
 # Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame
 
@@ -78,7 +141,8 @@ variată, repere, eșecuri pe clase, conversații întregi publicate.
   de perechi, după cum ai măsurat chiar tu.
 - **Repere:** toolVSS, un program simplu, modelul local în rolul asistentului cu aceleași tooluri.
 
-Trepte, de jos în sus. Lucrezi la cea mai de jos care nu ține.
+Ce poate conține o sarcină, de la ușor la greu. *Corectat la 09:05:* acestea nu sunt etape de lucru. Nu șlefui prima
+treaptă înainte să existe drumul întreg; vezi „Reguli de lucru”.
 
 1. O comandă completă, un apel.
 2. Lipsește ceva și trebuie întrebat („leagă cache-ul”: de ce anume?).
@@ -92,6 +156,8 @@ Trepte, de jos în sus. Lucrezi la cea mai de jos care nu ține.
 
 - Fără LLM profesor, ca până acum. Un exemplu de învățare este: diagrama dinainte, comanda și apelul a cărui executare
   produce diagrama cerută. Eticheta vine din execuție.
+  *Adăugat la 09:05:* un exemplu poate fi și un drum întreg de apeluri care ajunge la diagrama cerută. Semnalul vine
+  din reușita drumului.
 - Formulările variate le dă clientul de probă. Scopurile și formulările de test sunt separate de cele de antrenare, iar
   separarea e publicată înainte.
 - Păstrează comenzile scrise de proprietar în demo ca probă separată, nefolosită la antrenare. E testul cel mai cinstit.
@@ -118,15 +184,22 @@ Trepte, de jos în sus. Lucrezi la cea mai de jos care nu ține.
 
 ## 8. Primul pas
 
-1. Scrie scurt în `PLAN.md` ce ai înțeles și ce faci, ca să vedem că direcția nu s-a pierdut pe drum.
-2. Construiește toolurile pentru noduri, săgeți, etichete, culori, mărimi, redenumire și grupuri, cu desenarea și
-   verificatorul vizual. Charturile pot veni după aceea, ca „tool nou”.
-3. Publică protocolul înainte de măsurare.
-4. Măsoară cele trei repere pe treptele 1 și 2. Întâi fără niciun exemplu din aceste tooluri, apoi după ce asistentul
-   le învață din puține exemple verificate. Mărimile le fixezi în protocol.
-5. Raportează un tabel pe treaptă, eșecurile pe clase (obiect greșit, direcție greșită, proprietate greșită, n-a făcut
-   nimic, a întrebat inutil, regulă vizuală încălcată) și câteva conversații întregi cu SVG-ul lor. Apoi oprește-te
-   pentru decizie.
+*Rescris la 09:05, după „Reguli de lucru”.*
+
+1. Scrie scurt în `PLAN.md` ce ai înțeles, ce faci și care e numărul mare.
+2. Construiește toolurile pentru noduri, săgeți, etichete, culori, mărimi, redenumire, grupuri și găsirea obiectului,
+   cu desenarea și verificatorul vizual. Charturile pot veni după aceea, ca „tool nou”.
+3. Generează sarcini întregi: o diagramă cerută care are nevoie de mai multe comenzi, spuse în mai multe replici, cu
+   cel puțin un rezultat de tool de folosit (un obiect găsit după descriere, o suprapunere semnalată) și cu o
+   informație lipsă sau o corectură. Mărimea sarcinilor o fixezi în protocol.
+4. Asistentul parcurge tot drumul: acționează, vede rezultatul, își actualizează ce știe, continuă și se oprește când a
+   terminat. Poate fi stângaci.
+5. Publică protocolul înainte de măsurare.
+6. Măsoară numărul mare pentru cele trei repere. Întâi fără niciun exemplu din aceste tooluri, apoi după ce asistentul
+   învață din puține drumuri întregi verificate.
+7. Raportează numărul mare, unde cade prima abatere de pe drum, pe clase (obiect greșit, direcție greșită, proprietate
+   greșită, n-a făcut nimic, a întrebat inutil, regulă vizuală încălcată, s-a oprit prea devreme), cât ar urca numărul
+   mare dacă fiecare piesă ar fi perfectă și câteva conversații întregi cu SVG-ul lor. Apoi oprește-te pentru decizie.
 
 # Două corecturi la protocol, înainte de măsurare
 
