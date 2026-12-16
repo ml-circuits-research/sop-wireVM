@@ -1,0 +1,7 @@
+# Can the ordering relation cross from a description to a new role name?
+
+This is exploratory, following inspection of the previous counts and catalog labels on both panels. Learning from argument names alone recovered the direction of date pairs with previously observed names. The test contains a service with a date pair absent under those names on training. A new word in a field name can already be known in another contract's description.
+
+Use the earlier two-half voting rule on training only. Remove words present on both sides of each training pair before counting, separately for the names and the public descriptions. For each token use the direction if one source teaches it or both agree. Ignore contradictions. Drop both handwritten directional groups and all manually supplied service terms. Measure both orientations with this same lexicon, including the reversed control. At inference consult only field names. Evaluate the order predictions on two distinct dates separately for field pairs absent from the training pairs, and on the full trajectory scorecard. Do not tune the vote threshold. The order check supplies the identities of the two roles. The trajectory check does not.
+
+A second check omits the entire target pair of field names from training, including the corresponding descriptions. Record how many unique pairs the rule covers and how often it abstains. A thousand applications of the same naming convention are not a thousand independently discovered relations.
