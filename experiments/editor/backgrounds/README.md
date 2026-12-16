@@ -2,7 +2,7 @@
 
 Changing only the board in the [previous comparison](../references/comparison/) could turn a grounded answer into an unrelated reply.<br>
 After retraining, toolVSS obtained 170 of 192 grounded single-person answers on the demo board, up from zero. The eight-node result fell from 181 to 173.<br>
-Keep this as a controlled regression result. A pass on these two question forms cannot establish general conversation quality.
+Keep the previous public model. The full result regressed and the new policy edited drawings more often during dialogue.
 
 ## First comparison
 
@@ -18,6 +18,27 @@ We reran the [identical panel](../references/people.json) with the [previous mod
 On the demo board, 13 out of 192 ambiguous requests still elicited an assertion. With no person, the four controls produced “I don’t know that yet.” on every board. None had the correct evidence path. In one trace, the model looked up a role literally called “their”. This is a remaining error even though the answer sounds reasonable. In contrast, the single-lawyer example now resolves “their” to the person named Joyce on all four boards.
 
 The earlier model failed after the input changed with weights fixed. That observation tests sensitivity to irrelevant state. Catastrophic forgetting would require evidence that further training displaced a previously learned skill. The retrained checkpoint here starts from scratch.
+
+## Main test before adding WordNet
+
+Both policies were trained from scratch on the same number of requests, with six passes. Development loss selected [epoch 5 before](../references/comparison/toolVSS-fit.json) and [epoch 2 after](comparison/toolVSS-fit.json). Both use their own state. This comparison measures the two selected checkpoints, not a pure causal effect of one feature. For example, varied input lengths also change minibatch composition.
+
+| Measure | [Previous toolVSS](../references/comparison/toolVSS-total.json) | [Varied boards](comparison/toolVSS-total.json) |
+| --- | ---: | ---: |
+| Requests completed / 29,097 | 21,301 (73.2%) | 19,785 (68.0%) |
+| Correct requested board effects / 12,877 | 12,688 | 12,431 |
+| Unrequested drawing edits during dialogue / 14,013 | 1 | 51 |
+| Grounded answers / 5,013 | 3,644 | 3,375 |
+| Correct updates through a pronoun / 240 | 56 | 3 |
+| All steps in separate drawing panel / 128 | 82 | 102 |
+
+The [per-family results](comparison/toolVSS.json) and [previous scores](../references/comparison/toolVSS.json) locate 959 of the 1,516 additional missed requests in the 5,275 reference turns. Mistakes limited to the type in executed writes rose from 874 to 1,342 on these turns. The main test and the supplementary role panel have different vocabularies and requests. The main test covers a much wider range of actions.
+
+## Main dialogue sessions with the same role lookup
+
+The [previous](../references/comparison/toolVSS-lexicon.json) and [new](comparison/toolVSS-lexicon.json) models also ran the 15,884 dialogue and mixed turns with the same optional WordNet catalog. Among 1,200 reference sessions, complete success fell from 768 to 586. Correct updates through pronouns fell from 165 to 123 of 240. Assertions when there was no unique person rose from 16 to 84 of 240. In the separate 1,200 initial sessions, complete success fell from 815 to 777. The higher score on the short board intervention does not establish a better assistant.
+
+Keep both results. Do not promote this toolVSS checkpoint. No further training variation is justified by the small panel alone.
 
 ## Training data
 

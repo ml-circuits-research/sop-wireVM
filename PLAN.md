@@ -20,6 +20,8 @@ Am testat o sursă externă pentru tipul rolului. Toolul de relații consultă W
 
 Prima măsurare după reantrenare, cu aceeași ontologie și aceleași două formulări ale întrebării, este [aici](experiments/editor/backgrounds/#first-comparison). Pentru toolVSS, pe configurația de start a demo-ului, răspunsurile susținute despre o singură persoană cresc de la 0 la 170 din 192. Clarificările corecte când sunt două persoane cresc de la 0 la 178 din 192. Pe tabla inițială cu opt noduri scad de la 181 la 173 și de la 179 la 177. Este o probă locală pe modele necomprimate.
 
+**Decizie pentru toolVSS.** [Comparația integrală](experiments/editor/backgrounds/#main-test-before-adding-wordnet) exclude această versiune de la publicare. Fără WordNet, reușita pe cele 29.097 de cereri a scăzut de la 73,2% la 68,0%. Cu aceeași versiune WordNet, reușita integrală pe cele 1.200 de sesiuni de referințe a scăzut de la 768 la 586. În 84 din 240 de situații fără o persoană identificată univoc a dat un răspuns factual, față de 16 anterior. Schimbarea tablei la inferență a scos în evidență o dependență de context irelevant. Reantrenarea de la zero a redus sensibilitatea la această schimbare pe proba îngustă, dar a introdus alte pierderi. Nu avem un test de uitare după antrenare succesivă.
+
 ## Prioritatea curentă · dialog și desen în aceeași sesiune
 
 [Ontologia, operațiile și planul de antrenare mixtă](experiments/editor/dialogue/plan.md) pornesc de la [inventarul surselor](experiments/editor/dialogue/inventory.json). Relațiile și evenimentele se păstrează în starea conversației, separat de selecția și istoricul desenului.
