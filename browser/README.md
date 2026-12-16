@@ -1,5 +1,36 @@
 # Browser inference
 
+One toolVSS policy chooses a speech act or a diagram operation on each decision.<br>
+The live Chromium check switched between chat and edits in a pending clarification and exported the result.<br>
+Use the default [demo](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) for manual review. Dialogue quality remains unmeasured for this checkpoint.
+
+## Joint model
+
+[Training receipt](../experiments/diagram_dialogue/drawing-chat.json) · [Policy](drawing-model.mjs) · [Actions](drawing.mjs) · [SVG](drawing-svg.mjs)
+
+The speech bank is read through soplang-nlu and verified when opening the ZIP. Only the selected reader and policy load at runtime. Text choices and edits share a listwise objective over applicable calls. The context matrix uses int8 values and one floating-point scale per action, with separate float32 values for argument weights and the VSA projection. The variable number of admissible calls is handled by indexing state and action scores before normalization.
+
+To rebuild in the diagram experiment environment, keep sop-llm-dataset, soplang-nlu and nlu-demo as sibling checkouts. The restore and discovery commands are needed only when the training paths are absent. Rebuilding replaces the mixed policy and its receipt. CUDA reductions can vary in the last digits. The shipped ZIP has a fixed digest.
+
+```bash
+source experiments/diagram_dialogue/env.sh
+python "$DD/archive.py" restore
+python "$DD/wording_archive.py" restore
+python "$DD/wording_fit.py" original
+python "$DD/wording_fit.py" varied
+python "$DD/mixed_fit.py" prepare
+python "$DD/mixed_fit.py" train
+cd ../nlu-demo
+node scripts/build.mjs
+node tests/drawing-browser.mjs 'https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS'
+```
+
+The browser test uses playwright-core and Chromium. To check the local build, serve the docs directory and replace the URL with its localhost address. The optional earlier drawing-only comparison uses `python browser/drawing-fixtures.py` from sop-wireVM and `node tests/drawing-parity.mjs` from nlu-demo with the earlier checkpoint. The 459 identical decisions on 128 archived input sequences refer only to that port.
+
+The vendored MIT module [drawing-hashes.mjs](drawing-hashes.mjs) bundles blake2b from @noble/hashes/blake2.js, shake256 from @noble/hashes/sha3.js and sha256 from @noble/hashes/sha2.js at 1.8.0 using esbuild 0.25.12 with `--bundle --format=esm --platform=browser --minify`. See [license](drawing-hashes.LICENSE).
+
+## Earlier text generators
+
 We compared portable and Python inference on identical rVSS inputs using three intermediate predictors.<br>
 All 45 decoded outputs matched in text and SOP on this small portability check.<br>
 Run parity again for the E29 release and judge the dialogue separately.

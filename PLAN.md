@@ -1,4 +1,17 @@
-# toolVSS · Desenarea unei diagrame prin conversație
+# toolVSS · Chat și desen în același model
+
+[Demo public](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) · [Versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/43103640fcb752a32dddd640c90cb7c39731adce) · [ZIP mixt](models/toolVSS/drawing-chat.zip) · [Datele antrenării](experiments/diagram_dialogue/drawing-chat.json)
+
+**Decizia proprietarului după pilot.** „Fă un model care e antrenat și pe desen și pe răspunsuri de text […] evaluarea o facem apoi.” Am păstrat rezultatele de mai jos ca istoric pentru desenatorul separat. Nu avem încă un scor de calitate pentru varianta mixtă.
+
+Modelul vede aceeași tablă, citirea SOP, căutarea și clarificarea deschisă. La fiecare alegere, 42 de acțiuni de dialog concurează cu operațiile permise pe desen. O singură funcție învățată acordă scorurile. O intervenție socială păstrează întrebarea deschisă și lasă tabla intactă. O editare este aplicată numai după verificarea scenei și a SVG-ului. Interpretarea cererii poate fi greșită chiar dacă SVG-ul este valid.
+
+- **Antrenare** pe 55.528 de situații de decizie din traseele de desenare și 52.700 de intrări verbale. Acestea din urmă cuprind 51.050 de exemple sociale, 870 despre asistent și 780 de cereri CLINC din antrenare. Cele 5.208 întreruperi sunt incluse în cei 52.700. Asocierea mesajului social cu o stare de desen este simulată, fără a pretinde că avem conversații mixte reale. Modelul nu a primit replica așteptată la intrare.
+- **Ieșire verbală** prin instrumente de salut, rămas-bun, confirmare, reacție, întrebare și prezentare. Alegerea categoriei este învățată. Cele 197 de formulări provin din [banca de replici](experiments/e53_chat/bank.csv) cu [descrierea capabilităților demo](worlds/dialogue/board-persona.csv). Fiecare are o citire rVSS verificată. Formulările aceleiași categorii se folosesc pe rând. Răspunsurile la operații descriu rezultatul editorului. Lipsesc memoria conversațională generală și generarea liberă.
+- **Model** cu 1.275.465 coeficienți, inclusiv 1.024 de coordonate VSA, 16.384 de indicii de context pe 63 de acțiuni și 242.249 ponderi de argument. Un singur softmax, L-BFGS pe GPU, 45 de iterații. Ponderile de context sunt cuantizate pe 8 biți la export. ZIP de 3.219.319 octeți. Cititorul și datele lui se încarcă separat.
+- **Verificare de funcționare** pe pagina publică în Chromium cu rVSS. „Draw an arrow from the blue node.” → „Which node should the arrow point to?” → „Thanks!” → „You're welcome.” → „To API.” → „Client → API.” Au funcționat etichetarea, Undo, Redo, exportul SVG și o tablă inițial goală. [Testul executat](https://github.com/ml-circuits-research/nlu-demo/blob/4310364/tests/drawing-browser.mjs). Detaliile de reproducere sunt în [browser](browser/README.md).
+
+## Rezultate anterioare · doar desen
 
 **63 din 128 de dialoguri încheiate corect (49,2%)** cu date extinse. Pe aceleași cereri, Qwen4 local a rezolvat 94 (73,4%). Cele două antrenări aprobate sunt încheiate.
 
