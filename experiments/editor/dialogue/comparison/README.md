@@ -6,6 +6,27 @@ Keep these results separate. A high simulator score alone does not justify chang
 
 [Data, evaluation and commands](../README.md) · [toolVSS counts](toolVSS.json) · [24 preselected session transcripts](toolVSS-examples.json) · [source-removal results](../transfer/toolVSS-support.json)
 
+## Shared evaluation
+
+| Fixed panel | [toolVSS](toolVSS.json) | [wireVSS](wireVSS.json) |
+| --- | ---: | ---: |
+| Full success on the prior 13,213 requests | 11,671 | 11,786 |
+| Separate 128 interactive goals | 84 | 101 |
+| Full success on 1,200 new simulated sessions | 814 | 770 |
+| Supported answer or appropriate abstention on 3,321 questions | 2,837 | 2,780 |
+| Supported final answer on 1,200 sessions | 1,053 | 996 |
+| Correct explicit property after revision, out of 150 | 122 | 112 |
+| Repeated an obsolete value out of 150 | 5 | 11 |
+| Unrequested visible edit during 6,697 dialogue turns | 17 | 0 |
+| All 12 steps in 240 familiar diagnostic runs | [178](../transfer/dialogue-toolVSS.json) | [234](../transfer/dialogue-wireVSS.json) |
+| Independent role questions with matching answer text, out of 1,536 | 315 | 512 |
+| Independent role questions with supporting fact, out of 1,536 | [178](../transfer/toolVSS-support.json) | [100](../transfer/wireVSS-support.json) |
+| Assertions after removing the relevant fact, out of 1,536 | 465 | 725 |
+
+Across 96 distinct four-statement histories, [toolVSS](../transfer/toolVSS-origins.json) preserved 59 of 192 target statements and [wireVSS](../transfer/wireVSS-origins.json) preserved 33. More correct strings can coincide with fewer correctly attributed answers. [Examples from wireVSS](wireVSS-examples.json) use the same sessions as the toolVSS examples. The simulator, the familiar diagnostic runs and the independent panel test different distributions.
+
+[The compact ZIPs](../../../../models/editor/dialogue/release.json) use a common 13,987-byte catalog and separate weights for [toolVSS](../../../../models/editor/dialogue/toolVSS.zip) and [wireVSS](../../../../models/editor/dialogue/wireVSS.zip). The development loss selected epochs 6 and 4 respectively out of six. For [runtime parity](parity.json), compare the two quantized policies and reference execution in Python and JavaScript under Node. Each matched on 469 checks from 276 sessions covering all 58 operations. Three toolVSS checks were matching refusals. Agreement checks the port. The results above use uncompressed models.
+
 ## What failed in toolVSS
 
 * In the 92 earlier editor sessions with the same two-part introduction, the program bound both names to the opposite participant in all 92. In 48 it also asked for the opposite person's name on lookup. All 48 displayed the expected string but used the wrong person. The reading of “Call me Grace. I will call you Marco.” retains both verbs, pronouns and names. A systematic policy mistake, not 92 different wordings.

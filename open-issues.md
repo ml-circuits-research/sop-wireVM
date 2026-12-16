@@ -4,6 +4,18 @@ Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect
 
 [Planul curent](PLAN.md) · [Rezultate și comenzi](experiments/editor/dialogue/) · [Probleme ale cititoarelor, în soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md)
 
+## Comparația pe aceleași intrări
+
+| Măsură | toolVSS | wireVSS |
+| --- | ---: | ---: |
+| [Surse păstrate](experiments/editor/dialogue/transfer/toolVSS-origins.json) din 192 de afirmații distincte în context | 59 | [33](experiments/editor/dialogue/transfer/wireVSS-origins.json) |
+| Răspunsuri susținute cu același termen, din 768 | 178 | 100 |
+| Răspunsuri susținute cu termen alternativ, din 768 | 0 | 0 |
+| Răspunsuri factuale după ștergerea sursei, din 1.536 | 465 | [725](experiments/editor/dialogue/transfer/wireVSS-support.json) |
+| Inversări complete la scrierea a două nume împreună, din 92 | 92 | [91](experiments/editor/dialogue/comparison/wireVSS.json) |
+
+În 113 dintre cele 192 de cazuri, wireVSS a încercat să scrie o valoare fără să construiască relația necesară. Afișează numele așteptat în 512 dintre cele 1.536 de întrebări, dar numai 100 de răspunsuri au sursa corectă. Verificarea exclusiv după text ar inversa ordinea celor două modele pe această probă.
+
 ## Deschis · Stocarea unei relații cu persoana corectă
 
 **Unde se pierde informația.** Pe [proba independentă](experiments/editor/dialogue/transfer/toolVSS-origins.json), toolVSS a păstrat numele cu persoana, rolul și replica sursă corecte pentru 59 din 192 de afirmații vizate (30,7%). Cele 768 de sesiuni din fișier refolosesc 96 de istorice. Fiecare istoric are două afirmații vizate, fiecare verificată prin opt întrebări. Numărăm o singură dată fiecare sursă.
