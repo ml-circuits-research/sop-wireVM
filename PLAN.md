@@ -1,5 +1,15 @@
 # toolVSS · Desenarea unei diagrame prin conversație
 
+## Alegerea operației din formulări noi · 16 decembrie, înainte de antrenare
+
+**Măsura principală devine numărul de dialoguri încheiate corect pe testul nou.** Un dialog include cereri formulate diferit la fiecare pas, iar o intervenție care nu cere o editare trebuie să lase desenul intact. Raportăm separat perechile cu aceeași distribuție a numelor, familiile cu verbe noi, comenzile WebMeet și mesajele fără editare. Cele 96 de sarcini din pilot rămân martor.
+
+Predicție înainte de măsurare. Cu rolurile cititorului și fără regula majusculei, dar cu datele vechi, mă aștept să persiste confuziile între operații. Aceeași politică antrenată și pe cereri variate ale clientului local ar trebui să rezolve mai multe dialoguri întregi și să modifice mai rar desenul când nu i se cere. Mă aștept ca verbele complet noi să rămână dificile.
+
+Urmăm [reviewul aprobat](review-feedback.md). Publicăm selecția, amprentele și procedura înainte de cele două antrenări. Qwen4 scrie doar mesaje de client la construcția datelor. Ca reper separat alege operații pe același test, fără acces la ținte. Nicio modificare a politicii după scoruri.
+
+## Pilotul anterior · rezultat de control
+
 **Măsura principală este procentul de sarcini rezolvate integral.** Din toate sarcinile de test fixate înainte, câte se termină cu exact modificările cerute, fără alte modificări și cu un SVG care trece verificarea vizuală? O oprire prematură, o citire eșuată sau un desen lipsă rămân în numitor.
 
 | Moment | toolVSS | Program simplu | Qwen4 local |
