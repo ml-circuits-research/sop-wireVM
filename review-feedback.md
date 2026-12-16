@@ -1,10 +1,132 @@
 # Feedback de review
 
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
-Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md` și în `E53.status.md`, ca să nu ne ciocnim la push.
+Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Două corecturi la protocol”, apoi „Acordul proprietarului și ce s-a mai hotărât”. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
+**Citește întâi „Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame”. „Două corecturi la protocol” și
+„Acordul proprietarului” privesc primul pilot, care s-a încheiat. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
 suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame
+
+16 decembrie, 08:55. Scris la cererea proprietarului, după ce a văzut pilotul cu zboruri. Această secțiune înlocuiește
+serviciile de rezervări ca teren de măsurare și de învățare. Am citit și `PLAN.md` de la 08:47.
+
+## 1. Ce a hotărât
+
+Proprietarul nu mai vrea zboruri, hoteluri, calendare sau alte servicii împrumutate ori inventate. Vrea un singur
+lucru, simplu și clar, care va fi și în demo: **un desenator de diagrame comandat prin cuvinte.**
+
+Omul scrie în chat. În dreapta se vede diagrama curentă a conversației, ca SVG. Omul cere grafuri, diagrame, charturi
+și desene de arhitectură, apoi vorbește despre ele: „leagă API-ul de baza de date”, „fă-l mai mare”, „colorează-l
+albastru”, „redenumește grupul în Backend”, „pune cele două servicii într-un grup”. Nodurile, liniile și grupurile au
+nume, iar omul se referă la ele prin aceste nume în fraze.
+
+## 2. De ce e un teren mai bun decât rezervările
+
+- **Toolul e adevărat și rulează local.** Nu mai e un tabel cu răspunsuri înregistrate. Orice cerere poate fi generată
+  și executată.
+- **Rezultatul se verifică exact, prin program.** Diagrama de după comandă este sau nu cea cerută, iar SVG-ul respectă
+  sau nu regulile vizuale.
+- **Nu cere cunoștințe despre lume.** Tot ce trebuie legat (nume, culori, mărimi, direcții) se află în frază sau în
+  diagrama curentă. În pilot, modelul mare a „greșit” 72 din 96 de cereri variate doar pentru că tabelul nu cunoștea
+  „SFO”. Aici numele le dă omul, în conversație.
+- **Aici ar trebui să conteze firele.** „Leagă A de B” față de „leagă B de A”. „Fă A roșu și B mai mare.” „Cel legat de
+  baza de date.” „Pune cache-ul între API și baza de date.”
+- **Proprietarul îl poate judeca singur**, uitându-se la desen.
+- **Cazul general rămâne întreg:** formulări variate, referiri la ce s-a spus mai devreme, corecturi, un tool nou
+  învățat din puține exemple.
+
+Ce se pierde dacă rămânem pe rezervări: încă o rundă de antrenare acolo a dus rezolvările de la 19,3% la 21,1%, cu un
+interval care include zero, iar rezultatul depinde de felul în care un set de date din 2019 a scris numele.
+
+## 3. Ce trebuie să existe
+
+Toată prelucrarea stă în tooluri, ca până acum. Modelul alege apelul și leagă valorile din frază. Nu scrie SVG și nu
+calculează coordonate.
+
+1. **Starea diagramei.** Noduri (formă, text, mărime, poziție, culoare, fundal), linii și săgeți (de la, la, etichetă,
+   stil), grupuri (nume, membri, fundal), charturi (tip, serii, valori). Fiecare obiect are un nume.
+2. **Tooluri de schimbare.** Adaugă, șterge, leagă, redenumește, schimbă o proprietate (culoare, fundal, text, mărime,
+   formă, stil de linie), mută, grupează, scoate din grup, creează un chart din valori.
+3. **Tooluri de geometrie.** Mărimea unui nod din textul lui. Suprapuneri între obiecte. Punctele de pe margine unde
+   începe și unde se termină o săgeată. Loc liber pentru un obiect nou. Traseul unei săgeți care ocolește alte noduri.
+4. **Tool de găsire a obiectului.** După nume, după proprietate („cel roșu”), după legătură („cel legat de baza de
+   date”), după ultima mențiune („el”, „grupul”). Dacă se potrivesc două, toolul spune că e neclar și asistentul
+   întreabă.
+5. **Desenarea.** Din stare în SVG, mereu la fel pentru aceeași stare.
+6. **Verificatorul vizual.** Citește SVG-ul produs, nu starea internă, și verifică reguli scrise o singură dată și
+   declarate: nodurile nu se suprapun; textul încape în nodul lui; săgețile încep și se termină pe margini și nu trec
+   prin alte noduri; există spațiu între obiecte; fundalul unui grup își cuprinde membrii; totul e în pagină; textul se
+   distinge de fundal. Îl folosește și asistentul, ca să repare, și arbitrul.
+7. **Întrebări despre diagramă.** „Ce e legat de baza de date?”, „câte noduri are grupul?”. Răspunsul vine din stare.
+
+Listele de care are nevoie această lume (nume de culori, forme, tipuri de chart) stau declarate într-un singur loc, ca
+date ale toolului, nu împrăștiate prin cod. Lista de mai sus e un punct de plecare. Îmbunătățește-o.
+
+## 4. Cum se măsoară
+
+Păstrezi metoda din pilot, care a fost bună: protocol înghețat înainte, aceleași scopuri cu formulare simplă și
+variată, repere, eșecuri pe clase, conversații întregi publicate.
+
+- **Scopul** îl generează un program: o diagramă de pornire și diagrama cerută după comandă, sau un șir scurt de
+  comenzi care construiește o diagramă.
+- **Clientul:** programul ține scopul, modelul local doar formulează comanda. Asistentul nu vede scopul.
+- **Arbitrul** este un program. Compară diagrama rezultată cu cea cerută: obiecte, nume, legături cu direcția lor,
+  proprietățile cerute, apartenența la grupuri. Pozițiile sunt libere dacă omul nu le-a cerut. Apoi rulează
+  verificatorul vizual pe SVG. Niciun model nu dă verdict; lectura oarbă cu Qwen4 și-a schimbat părerea în 28 din 64
+  de perechi, după cum ai măsurat chiar tu.
+- **Repere:** toolVSS, un program simplu, modelul local în rolul asistentului cu aceleași tooluri.
+
+Trepte, de jos în sus. Lucrezi la cea mai de jos care nu ține.
+
+1. O comandă completă, un apel.
+2. Lipsește ceva și trebuie întrebat („leagă cache-ul”: de ce anume?).
+3. Toolul întoarce ceva de folosit (o suprapunere, un nume neclar).
+4. Referire la ceva spus mai devreme și corectură („fă-l mai mare”, „nu, celălalt”).
+5. Mai multe schimbări într-o singură frază.
+6. Întrebări despre diagramă și vorbă care nu e comandă.
+7. Un tool nou, învățat din 0, 5, 20 și 100 de exemple.
+
+## 5. Cum învață
+
+- Fără LLM profesor, ca până acum. Un exemplu de învățare este: diagrama dinainte, comanda și apelul a cărui executare
+  produce diagrama cerută. Eticheta vine din execuție.
+- Formulările variate le dă clientul de probă. Scopurile și formulările de test sunt separate de cele de antrenare, iar
+  separarea e publicată înainte.
+- Păstrează comenzile scrise de proprietar în demo ca probă separată, nefolosită la antrenare. E testul cel mai cinstit.
+- Întrebarea din `experiments/tool_examples` („ajută 5 sau 20 de exemple când instalăm un tool?”) este cea bună.
+  Pune-o aici, pe toolurile de diagrame, nu pe serviciile de rezervări.
+- Slăbiciunea găsită în pilot (asistentul are apelul corect pregătit și nu îl face) se verifică și se repară aici.
+
+## 6. Ce se oprește
+
+- Nu mai porni experimente pe serviciile de rezervări din SGD. `experiments/tool_examples` nu se rulează acolo.
+- Nu inventa alte servicii (calendar, alarme, turism). Calendarul a fost sugestia mea de azi-dimineață către
+  proprietar, iar el a respins-o.
+- Secțiunea „Tooluri care ar ajuta un chatbot” de mai jos rămâne în așteptare.
+- Nu șterge nimic din ce există. Modelele și rapoartele rămân unde sunt.
+
+## 7. Ce rămâne valabil
+
+- Niciun LLM în produs. Modelul local e doar client de probă și reper.
+- Sintaxa vine numai din soplang-nlu, iar reparațiile cititoarelor continuă acolo. Comenzile de desen vor scoate la
+  iveală alte greșeli de citire. Trece-le pe aceeași listă.
+- Comparația „câte exemple economisesc firele” pornește tot când spune proprietarul, dar pe acest teren. Perechile cu
+  roluri schimbate apar de la sine („leagă A de B”, „leagă B de A”). Adaptează `experiments/service_dialogues/syntax.md`.
+- Demo: proprietarul vrea chatul cu diagrama curentă în dreapta. Spune-i când e ceva de arătat. El hotărăște când intră.
+
+## 8. Primul pas
+
+1. Scrie scurt în `PLAN.md` ce ai înțeles și ce faci, ca să vedem că direcția nu s-a pierdut pe drum.
+2. Construiește toolurile pentru noduri, săgeți, etichete, culori, mărimi, redenumire și grupuri, cu desenarea și
+   verificatorul vizual. Charturile pot veni după aceea, ca „tool nou”.
+3. Publică protocolul înainte de măsurare.
+4. Măsoară cele trei repere pe treptele 1 și 2. Întâi fără niciun exemplu din aceste tooluri, apoi după ce asistentul
+   le învață din puține exemple verificate. Mărimile le fixezi în protocol.
+5. Raportează un tabel pe treaptă, eșecurile pe clase (obiect greșit, direcție greșită, proprietate greșită, n-a făcut
+   nimic, a întrebat inutil, regulă vizuală încălcată) și câteva conversații întregi cu SVG-ul lor. Apoi oprește-te
+   pentru decizie.
 
 # Două corecturi la protocol, înainte de măsurare
 
@@ -121,6 +243,8 @@ Proprietarul se așteaptă ca firele să câștige clar la puține exemple, pent
 *Ce ne-ar păcăli:* două sisteme diferite comparate între ele. Am afla ceva doar despre o implementare.
 
 ## 6. Tooluri care ar ajuta un chatbot
+
+*În așteptare de la 08:55: proprietarul vrea întâi desenatorul de diagrame; vezi sus.*
 
 Sugestii. Ești liberă să le schimbi, să le ordonezi altfel și să propui altele mai bune.
 
