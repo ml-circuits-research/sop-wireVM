@@ -4,7 +4,7 @@
 
 [Proprietarul a aprobat prima măsurare](review-feedback.md#1-acordul). Aleg **Flights_4**, un serviciu nou dintr-un domeniu cunoscut. Trebuie ales între zbor dus și dus-întors, păstrată direcția între două orașe, distinse datele și comunicată o ofertă reală din copia locală. [Protocolul](experiments/service_dialogues/protocol.md) fixează ce vom considera reușită. Întrebarea pe termen lung este dacă putem învăța un serviciu nou din puține exemple.
 
-Programul ține scopul clientului. Qwen4 îi dă doar formularea. Asistentul comunică informații din rezultatele instrumentelor prin șabloane cu sursă. Verdictul este verificabil în cod. Comparația folosește și două politici programate. Îngheț cititoarele pentru această măsurare și separ erorile lor pentru reparație în soplang-nlu. Pregătesc protocolul pentru a măsura câte exemple economisește sintaxa. După raport mă opresc pentru decizie. Antrenarea și demo-ul rămân în pauză.
+Programul ține scopul clientului. Qwen4 îi dă formularea. [Corectura primită înaintea măsurării](review-feedback.md#două-corecturi-la-protocol-înainte-de-măsurare) adaugă același model într-o sesiune independentă ca asistent de referință și încă o formulare cu valori exprimate variat. Asistentul comunică informații din rezultatele instrumentelor prin șabloane cu sursă. Verdictul este verificabil în cod. Comparația folosește și două politici programate. Îngheț cititoarele pentru această măsurare și separ erorile lor pentru reparație în soplang-nlu. Pregătesc protocolul pentru a măsura câte exemple economisește sintaxa. După raport mă opresc pentru decizie. Antrenarea și demo-ul rămân în pauză.
 
 ## 1. Scopul
 
@@ -33,7 +33,7 @@ Păstrăm dialogurile și fișele generate, marcate ca atare, în `sop-llm-datas
 
 ### Câtă inteligență cer simulatorului
 
-Folosesc **Qwen4-35B-A3B Q4_K_M** local doar pentru formulările clientului. Cunoașterea și replicile sociale provin din sursele existente. Fiecare informație livrată trebuie să poată fi urmărită până la sursă.
+Folosesc **Qwen4-35B-A3B Q4_K_M** local pentru formulările clientului și, separat, ca reper de evaluare. Nu generează date de instruire pentru asistent. Cunoașterea și replicile sociale provin din sursele existente. Fiecare informație livrată trebuie să poată fi urmărită până la sursă.
 
 Aș da programului care simulează utilizatorul responsabilitatea de a ține minte scopul și de a verifica ce oferte sunt acceptabile. LLM-ul are libertate de exprimare în aceste limite. Îi cer să poată spune același lucru în mai multe feluri, să urmărească o referință, să exprime o corectură și să refuze o ofertă incompatibilă. Nu îi cer să rezolve sarcina în locul asistentului. Un simulator care repară singur întrebările greșite ale asistentului ar face testul prea ușor.
 
