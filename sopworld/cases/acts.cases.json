@@ -1,0 +1,710 @@
+[
+ {
+  "id": "acts.make.one",
+  "stage": "acting",
+  "source": "handover/acts executor",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    },
+    "expect": {
+     "ok": true,
+     "added": [
+      "w_seating_table1"
+     ]
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.make.amount",
+  "stage": "acting",
+  "source": "handover/acts executor: make 2 tables",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "amount": 2
+    },
+    "expect": {
+     "ok": true,
+     "added": [
+      "w_seating_table1",
+      "w_seating_table2"
+     ]
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.make.into",
+  "stage": "acting",
+  "source": "handover/acts executor: a guest at table 1",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "ann",
+     "in": "$box1"
+    },
+    "expect": {
+     "ok": true,
+     "added": [
+      "item1"
+     ]
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@item core.type of=item extends=std.schema.thing closed=true\n@item.name core.slot of=item key=name required=true\n@item.in core.slot of=item key=in type=box\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask\n@k.item std.schema.kind of=item world=toy acts=make acts=ask"
+ },
+ {
+  "id": "acts.change.value",
+  "stage": "acting",
+  "source": "handover/acts executor: table 2 blue",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_seating_table2",
+     "attr": "shape",
+     "value": "square"
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "w_seating_table2",
+       "key": "shape",
+       "from": "round",
+       "to": "square"
+      }
+     ]
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.change.more",
+  "stage": "acting",
+  "source": "handover/acts executor: 2 more seats",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "box1",
+     "attr": "room",
+     "by": "more",
+     "amount": 2
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "box1",
+       "key": "room",
+       "from": "4",
+       "to": "6"
+      }
+     ]
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@box.room core.slot of=box key=room kind=integer min=1 max=12 step=1 default=4\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask"
+ },
+ {
+  "id": "acts.remove.set.undo",
+  "stage": "acting",
+  "source": "handover/acts executor: remove all the tables, one undo step",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w.seating.table",
+     "set": "all"
+    },
+    "expect": {
+     "ok": true,
+     "removed": 2
+    }
+   },
+   {
+    "act": "undo",
+    "args": {},
+    "expect": {
+     "ok": true,
+     "count": {
+      "w.seating.table": 2
+     }
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.redo.ends",
+  "stage": "acting",
+  "source": "handover/acts executor: a new act ends the redo",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "undo",
+    "args": {}
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "redo",
+    "args": {},
+    "expect": {
+     "ok": false
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.limit.max",
+  "stage": "acting",
+  "source": "handover/acts executor: at most 8 boxs",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box",
+     "amount": 8
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    },
+    "expect": {
+     "ok": false,
+     "why": "at most 8 box"
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask\n@lim std.schema.limit of=box max=8"
+ },
+ {
+  "id": "acts.limit.range",
+  "stage": "acting",
+  "source": "handover/acts executor: seats from 1 to 12",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "box1",
+     "attr": "room",
+     "value": 99
+    },
+    "expect": {
+     "ok": false,
+     "kind": "domain"
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@box.room core.slot of=box key=room kind=integer min=1 max=12 step=1 default=4\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask"
+ },
+ {
+  "id": "acts.limit.capacity",
+  "stage": "acting",
+  "source": "handover/acts executor: room for 0 more guests",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "box1",
+     "attr": "room",
+     "value": 2
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "a",
+     "in": "$box1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "b",
+     "in": "$box1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "c",
+     "in": "$box1"
+    },
+    "expect": {
+     "ok": false
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@box.room core.slot of=box key=room kind=integer min=1 max=12 step=1 default=4\n@item core.type of=item extends=std.schema.thing closed=true\n@item.name core.slot of=item key=name required=true\n@item.in core.slot of=item key=in type=box\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask\n@k.item std.schema.kind of=item world=toy acts=make acts=ask\n@cap std.schema.capacity of=box key=room holds=item via=in"
+ },
+ {
+  "id": "acts.limit.capacity.shrink",
+  "stage": "acting",
+  "source": "handover/acts executor: a table with 2 guests cannot have 1 seat",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "a",
+     "in": "$box1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "b",
+     "in": "$box1"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "box1",
+     "attr": "room",
+     "value": 1
+    },
+    "expect": {
+     "ok": false
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@box.room core.slot of=box key=room kind=integer min=1 max=12 step=1 default=4\n@item core.type of=item extends=std.schema.thing closed=true\n@item.name core.slot of=item key=name required=true\n@item.in core.slot of=item key=in type=box\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask\n@k.item std.schema.kind of=item world=toy acts=make acts=ask\n@cap std.schema.capacity of=box key=room holds=item via=in"
+ },
+ {
+  "id": "acts.why.act",
+  "stage": "replying",
+  "source": "handover/acts executor: why is table 1 blue",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_seating_table1",
+     "attr": "shape",
+     "value": "square"
+    }
+   },
+   {
+    "why": [
+     "w_seating_table1",
+     "shape"
+    ],
+    "expect": {
+     "how": "action",
+     "action": "change"
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.why.default",
+  "stage": "replying",
+  "source": "handover/acts executor: white because it is the default",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "why": [
+     "w_seating_table1",
+     "shape"
+    ],
+    "expect": {
+     "how": "default"
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "acts.copy.group.save",
+  "stage": "acting",
+  "source": "handover/acts executor: copy, group, save and load",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "copy",
+    "args": {
+     "thing": "w_seating_table1"
+    },
+    "expect": {
+     "ok": true,
+     "added": [
+      "w_seating_table2"
+     ]
+    }
+   },
+   {
+    "act": "save",
+    "args": {
+     "name": "two"
+    },
+    "expect": {
+     "ok": true
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_seating_table2"
+    }
+   },
+   {
+    "act": "load",
+    "args": {
+     "name": "two"
+    },
+    "expect": {
+     "ok": true,
+     "count": {
+      "w.seating.table": 2
+     }
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "route.kind",
+  "stage": "routing",
+  "source": "sopworld",
+  "steps": [
+   {
+    "route": {
+     "action": "make",
+     "args": {
+      "kind": "w.seating.guest"
+     }
+    },
+    "expect": {
+     "world": "w.seating"
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "route.none",
+  "stage": "routing",
+  "source": "sopworld",
+  "steps": [
+   {
+    "turn": [
+     {
+      "action": "make",
+      "args": {
+       "kind": "dragon"
+      }
+     }
+    ],
+    "expect": {
+     "status": "unknown"
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "fill.ask",
+  "stage": "filling",
+  "source": "sopworld",
+  "steps": [
+   {
+    "turn": [
+     {
+      "action": "change",
+      "args": {
+       "thing": "x"
+      }
+     }
+    ],
+    "expect": {
+     "status": "ask"
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "defect.make.required",
+  "stage": "acting",
+  "source": "reviewer 02:45 (knowledge repo on 0.26.0): make without a required attribute",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest"
+    },
+    "expect": {
+     "ok": true,
+     "added": [
+      "w_seating_guest1"
+     ],
+     "asks": [
+      "name"
+     ]
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "defect.undo.after.remove",
+  "stage": "acting",
+  "source": "reviewer 02:45 (knowledge repo on 0.26.0): undo right after remove",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_seating_table1"
+    },
+    "expect": {
+     "ok": true,
+     "count": {
+      "w.seating.table": 1
+     }
+    }
+   },
+   {
+    "act": "undo",
+    "args": {},
+    "expect": {
+     "ok": true,
+     "count": {
+      "w.seating.table": 2
+     }
+    }
+   }
+  ],
+  "world": "w.seating"
+ },
+ {
+  "id": "view.zoom.implicit",
+  "stage": "acting",
+  "source": "reviewer 03:10 item 1: \"zoom in\" names no thing; the view's state has zoom; read on the published w.map",
+  "steps": [
+   {
+    "act": "change",
+    "args": {
+     "attr": "zoom",
+     "by": 1
+    },
+    "expect": {
+     "ok": true,
+     "added": [
+      "view_w_map"
+     ]
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "attr": "layer",
+     "value": "borders"
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "view_w_map",
+       "key": "layer",
+       "from": "none",
+       "to": "borders"
+      }
+     ]
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "attr": "zoom",
+     "value": 12
+    },
+    "expect": {
+     "ok": false,
+     "why": "at most 10"
+    }
+   }
+  ],
+  "world": "w.map"
+ },
+ {
+  "id": "ask.which.rel",
+  "stage": "replying",
+  "source": "reviewer 03:10 item 3: who sits at table 1; does guest1 sit at table1",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "box"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "ann",
+     "in": "$box1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "item",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "kind": "item",
+     "rel": "in",
+     "of": "box1"
+    },
+    "expect": {
+     "ok": true,
+     "result": {
+      "shape": "list",
+      "things": [
+       "item1"
+      ]
+     }
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "item1",
+     "rel": "in",
+     "of": "box1"
+    },
+    "expect": {
+     "ok": true,
+     "result": {
+      "shape": "yes/no",
+      "answer": true
+     }
+    }
+   }
+  ],
+  "wires": "@box core.type of=box extends=std.schema.thing closed=true\n@toy std.schema.world name=toy doc=\"an invented example\"\n@item core.type of=item extends=std.schema.thing closed=true\n@item.name core.slot of=item key=name required=true\n@item.in core.slot of=item key=in type=box\n@k.box std.schema.kind of=box world=toy acts=make acts=change acts=ask\n@k.item std.schema.kind of=item world=toy acts=make acts=ask"
+ }
+]

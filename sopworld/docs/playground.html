@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sopworld Playground</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.0</small></a>
+  <nav aria-label="Documentation"><a href="index.html">Overview</a><a href="language.html">Language</a><a href="reference.html">Reference</a><a href="semantics.html">Semantics</a><a href="api.html">API</a><a href="glossary.html">Glossary</a><a href="kinds-of-worlds.html">Kinds of worlds</a><a href="integration.html">Integration</a><a href="capabilities.html">Capabilities</a><a href="quickstart.html">Quickstart</a><a href="modules.html">Modules</a><a href="patterns.html">Patterns</a><a href="host-contract.html">Host contract</a><a href="lessons.html">Lessons</a><a href="decisions.html">Decisions</a><a href="generalisation.html">Generalisation</a><a href="literature.html">Literature</a><a href="instance-state.html">Instance state</a><a href="semantic-frame.html">Semantic frames</a><a href="playground.html" aria-current="page">Playground</a></nav>
+</header>
+<main class="wide">
+<h1>Playground</h1>
+<p class="lead">A world running in this page from the single-file build. Pick an example, tell it facts, and click an option to answer what it asks.</p>
+
+<div class="pg">
+ <section>
+  <h2>1. Matrix</h2>
+  <label for="preset">Example world</label>
+  <select id="preset"></select>
+  <label for="matrix">Slots, rules and denies</label>
+  <textarea id="matrix" rows="16" spellcheck="false"></textarea>
+  <label for="solver">Solver</label>
+  <select id="solver"><option value="cdcl">cdcl (default)</option><option value="backtrack">backtrack</option></select>
+  <div class="row"><button type="button" id="load" class="primary">Load matrix into a new world</button></div>
+ </section>
+ <section>
+  <h2>2. Tell and ask</h2>
+  <label for="facts">Facts to tell</label>
+  <textarea id="facts" rows="7" spellcheck="false"></textarea>
+  <div class="row">
+   <button type="button" id="tell" class="primary">Tell</button>
+   <button type="button" id="complete">Complete</button>
+   <button type="button" id="solve">Solve</button>
+   <button type="button" id="choose">Choose a full solution</button>
+  </div>
+  <label for="query">Pattern, goal or wire id</label>
+  <textarea id="query" rows="3" spellcheck="false"></textarea>
+  <div class="row">
+   <button type="button" id="ask">Ask</button>
+   <button type="button" id="abduce">Abduce</button>
+   <button type="button" id="explain">Explain id</button>
+   <button type="button" id="retract">Retract id</button>
+  </div>
+  <h2>Open keys</h2>
+  <ul id="open"></ul>
+ </section>
+ <section>
+  <h2>3. The world</h2>
+  <p id="status"></p>
+  <pre id="state"></pre>
+  <h2>What happened</h2>
+  <div id="log" aria-live="polite"></div>
+ </section>
+</div>
+
+</main>
+<footer>sopworld 0.250.0 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
+<script type="module" src="playground.js"></script>
+</body>
+</html>
