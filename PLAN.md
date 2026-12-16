@@ -5,13 +5,16 @@
 | Moment | toolVSS | Program simplu | Qwen4 local |
 |---|---:|---:|---:|
 | Înainte de exemple de desen | Nemăsurat | Nemăsurat | Nemăsurat |
-| După puține dialoguri verificate | Nemăsurat | Nemăsurat | Nemăsurat |
+| După 20 de dialoguri propuse | Nemăsurat | Nemăsurat | Nemăsurat |
+| După 4.096 de dialoguri propuse | Nemăsurat | Nemăsurat | Nemăsurat |
 
 [Regulile aprobate de proprietar](review-feedback.md#reguli-de-lucru-întâi-tot-drumul-apoi-bucățile) · [Protocol și împărțiri fixate înainte de măsurare](experiments/diagram_dialogue/protocol.md) · [Contracte](schemas/tools/drawing.sop) · [Istoricul](experiments.md) · [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/45128b36787c3eeec1908797d28bab34e0bbd4e1/PLAN.md)
 
 ## Ce construim prima dată
 
 Un editor local. Omul scrie în chat și vede în dreapta desenul actualizat. Primul pas cuprinde o sarcină întreagă, în mai multe replici. **Înainte de măsurare**, mă aștept ca învățarea din dialoguri reușite să crească proporția de desene terminate, fiindcă modelul poate învăța când să ceară o informație și cum să folosească răspunsul pentru a continua.
+
+La întrebarea proprietarului despre volum am extins lotul înainte de primele scoruri. Mă aștept ca exemplele mai diverse să crească rezolvările integrale față de 20, inclusiv cu formulări noi. Lotul de test rămâne identic.
 
 Exemplu propus, încă neexecutat. Desenul conține API, Cache și DB. Doar Cache este albastru.
 

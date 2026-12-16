@@ -43,6 +43,13 @@ STANDARD={
  'answer_to':'The destination is XNAME.',
  'which':'I mean XNAME.'}
 
+TRAIN_FORMS={k:[v] for k,v in VERBS.items()}
+with (HERE/'command_forms.csv').open() as f:
+    for row in csv.DictReader(f):
+        TRAIN_FORMS[row['intent']].append(row['template'])
+VOLUME=4096
+
+
 def forms():
     # Qwen4 wording only. Exclude copies, ambiguities and extra assumptions before scoring.
     select=dict(group=[0,1,2],add=[0,1,2],rename=[0,2],colour=[0],large=[0,1,2],**{
@@ -77,6 +84,8 @@ def make(train,number,variant,style,words):
     r.shuffle(initial)
     def line(key,x='',y='',z=''):
         phrase=(VERBS if train else STANDARD)[key] if style!='varied' else r.choice(words[key])
+        if train and number>=20:
+            phrase=r.choice(TRAIN_FORMS[key])
         return (phrase.replace('XNAME',x).replace('YNAME',y).replace('ZNAME',z)
                 .replace('COLOUR',paint if key=='colour' else colour))
     start='group' if (number//2)%2==0 else 'add'
@@ -105,12 +114,16 @@ def make(train,number,variant,style,words):
     extra=dict(text=line(key,d,value),change=[key,d,value])
     turns=[prefix,link,edit,extra] if number%2==0 else [link,edit,prefix,extra]
     family=('train' if train else 'held')+str(number)
+    if train and number>=20:
+        # Keep references valid. Corrections always follow the original link.
+        turns=r.choice([[prefix,extra,link,edit],[link,edit,prefix,extra],
+                        [prefix,link,edit,extra],[prefix,link,edit]])
     return Task(f'{family}-{variant}-{style}',family,style,initial,turns)
 
 
 def groups():
     words=json.loads((HERE/'held-forms.json').read_text())
-    return dict(train=[make(True,i,i%2 if i%8<6 else 1,'train',words) for i in range(20)],
+    return dict(train=[make(True,i,i%2 if i%8<6 else 1,'train',words) for i in range(VOLUME)],
                 test=[make(False,i,v,style,words) for i in range(24) for v in range(2)
                       for style in ('standard','varied')])
 
@@ -124,6 +137,10 @@ def freeze():
         assert len(stamps[split])==len(tasks)
         print(split,len(tasks))
     assert not set(TRAIN_NAMES)&set(HELD_NAMES)
+    previous=json.loads((HERE/'split.json').read_text())
+    assert previous['test']==stamps['test']
+    assert previous['train'].items()<=stamps['train'].items()
+    assert len({(tuple(sorted(t.nodes)),str([s['change'] for s in t.turns])) for t in pack['train']})==VOLUME
     (HERE/'split.json').write_text(json.dumps(stamps,indent=2)+'\n')
     reader=Readings('rvss')
     messages=sorted({s[k] for rows in pack.values() for t in rows for s in t.turns for k in ('text','reply') if k in s})
