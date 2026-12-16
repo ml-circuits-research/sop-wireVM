@@ -1,0 +1,61 @@
+# Probleme deschise în WireVM
+
+Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect, logic și susținut de informațiile disponibile în momentul întrebării. O formulare simplă este acceptabilă. La fiecare constatare păstrăm modelul, proba, exemplul, ipoteza și verificarea necesară pentru închidere.
+
+[Planul curent](PLAN.md) · [Rezultate și comenzi](experiments/editor/dialogue/) · [Probleme ale cititoarelor, în soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md)
+
+## Deschis · Stocarea unei relații cu persoana corectă
+
+**Unde se pierde informația.** Pe [proba independentă](experiments/editor/dialogue/transfer/toolVSS-origins.json), toolVSS a păstrat numele cu persoana, rolul și replica sursă corecte pentru 59 din 192 de afirmații vizate (30,7%). Cele 768 de sesiuni din fișier refolosesc 96 de istorice. Fiecare istoric are două afirmații vizate, fiecare verificată prin opt întrebări. Numărăm o singură dată fiecare sursă.
+
+| Ce s-a întâmplat la afirmație | Surse |
+| --- | ---: |
+| Valoare și sursă disponibile la întrebare | 59 |
+| Scriere propusă fără a lega rolul de participant | 54 |
+| Nicio operație de scriere sau corecție | 36 |
+| Executorul a refuzat programul | 25 |
+| Alt cuvânt în locul rolului | 9 |
+| Alt cuvânt în locul valorii | 9 |
+
+La „David is my doctor.” a memorat „doctor” drept nume. La „David is your doctor.” a răspuns „Oh, really?” fără să rețină relația. Aceste erori apar înainte ca modelul să vadă întrebarea.
+
+**De verificat.** Variază independent ordinea cuvintelor, persoana, rolul și valoarea. Verifică starea imediat după afirmație și înaintea întrebării. Compară cu aceeași întrebare pusă după stocarea corectă impusă. Păstrează separat erorile de citire, alegere a operației și legare a argumentelor.
+
+## Deschis · Două denumiri pentru aceeași relație
+
+„My doctor is Clara.” urmat de „Who is my physician?” cere să identificăm o relație deja introdusă. În [implementarea actuală](wirevm/tools/conversation.py), cheia conține participantul și cuvântul folosit pentru rol. `user/doctor` și `user/physician` sunt adrese diferite.
+
+| Întrebări pe aceleași istorice, toolVSS | Sursa corectă exista | Răspuns cu sursa corectă |
+| --- | ---: | ---: |
+| Se repetă termenul | 236/768 | 178/768 (23,2%) |
+| Termen alternativ | 236/768 | 0/768 (0%) |
+
+[Rezultatul combinat](experiments/editor/dialogue/transfer/toolVSS-support.json) este 178/1.536 (11,6%). Eliminarea termenilor alternativi lasă **590 de ratări din 768**. Dintre acestea, 532 nu aveau sursa corectă și 58 au ratat în ciuda unei surse disponibile. Un eventual câștig prin rezolvarea sinonimelor trebuie măsurat separat.
+
+**Ipoteză de testat.** Păstrăm formularea originală și o legăm de un rol stabil folosind dovezi lexicale și contextul. O operație ar putea propune relații candidate dintre cele existente. Modelul ar alege sau ar cere o clarificare. Un termen mai larg nu garantează identitatea. „Sibling” poate desemna mai multe persoane, chiar dacă „brother” desemnează una singură în conversație. Evităm înlocuirile globale și învățarea listei din test.
+
+**De verificat.** Aceeași stare, întâi cu termen identic, apoi cu sinonim, termen mai larg, doi referenți posibili și sursă eliminată. Măsurăm și răspunsurile greșite apărute după extinderea potrivirii.
+
+## Deschis · Răspunsuri afirmate fără sursă
+
+După eliminarea propoziției relevante și reexecutarea istoricului, toolVSS a dat un răspuns factual în 465 din 1.536 de întrebări (30,3%). În 979 de cazuri a indicat explicit lipsa informației. Restul includ alte replici și refuzuri. Un apel valid poate citi un fapt real despre altcineva.
+
+**De verificat.** Repetă întrebarea cu și fără sursă, păstrând persoana distractoare. Verifică subiectul, proprietatea, valoarea și proveniența. Raportează simultan răspunsurile susținute și afirmațiile fără suport ca să nu premiem refuzul permanent.
+
+## Deschis · Inversarea vorbitorului și a interlocutorului
+
+În [cele 92 de sesiuni ale editorului](experiments/editor/dialogue/comparison/toolVSS.json) cu aceeași formulare „Call me Grace. I will call you Marco.” și nume variate, toolVSS a inversat ambele atribuiri în toate cazurile. În 48 a inversat și interogarea. Textul afișat părea corect, deși a consultat persoana greșită. Aceste cazuri repetă o construcție, deci nu estimează rata generală.
+
+**De verificat.** Schimbă independent ordinea enunțurilor și a întrebărilor. Include una sau mai multe afirmații într-un singur mesaj. Verifică fiecare scriere înainte de a evalua răspunsul.
+
+## Reproducere și actualizare
+
+Comenzile pornesc din rădăcină, după [pregătirea datelor și a modelului](experiments/editor/dialogue/README.md#run). Așteaptă terminarea fiecărei comenzi. Ultima citește traseele locale salvate de penultima.
+
+```sh
+dialogue dialogue/measure toolVSS
+dialogue dialogue/support toolVSS
+dialogue dialogue/source_audit toolVSS
+```
+
+Când se rezolvă o problemă, adăugăm aici revizia, testul de regresie și rezultatul înainte și după pe aceleași intrări. Păstrăm exemplele inițiale.

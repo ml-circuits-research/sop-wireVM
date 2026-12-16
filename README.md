@@ -12,7 +12,7 @@ Use the [browser demo](https://ml-circuits-research.github.io/nlu-demo/) to insp
 
 See the [comparison, confidence intervals and gesture tests](experiments/editor/results.md) and [30 blind examples](experiments/editor/blind.md). For precise mouse edits use Direct. In Translated the three models missed the exact distance on all eight relative moves.
 
-Most drawing requests are simulated. A correct action on this test does not measure conversational fluency. [Plan](PLAN.md) · [Protocol](experiments/editor/protocol.md) · [Shared data and reproduction](experiments/editor/README.md) · [Requirements](docs/specs/README.md) · [Research history and retirement revisions](archive/README.md)
+Most drawing requests are simulated. A correct action on this test does not measure conversational fluency. [Plan](PLAN.md) · [Open issues](open-issues.md) · [Protocol](experiments/editor/protocol.md) · [Shared data and reproduction](experiments/editor/README.md) · [Requirements](docs/specs/README.md) · [Research history and retirement revisions](archive/README.md)
 
 ## Run
 

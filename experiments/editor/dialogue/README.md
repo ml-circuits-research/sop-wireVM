@@ -77,6 +77,7 @@ Each submit returns a job ID. Wait for success after each dependency.
 | Fine-tune and evaluate FunctionGemma | `dialogue language` |
 | Check JavaScript replay and both quantized policies | `dialogue parity` |
 | Check provenance and remove the source for each question | `dialogue dialogue/support toolVSS` and repeat with wireVSS and toolLLM |
+| Count each distinct statement in context once | `dialogue dialogue/source_audit toolVSS` after the source-removal run |
 | Compare and time all policies | `dialogue score` |
 
 To use the published data, start from the combined earlier stream described in [varied](../varied/) and export its test inputs as above. Run `dialogue dialogue/rebuild --install` instead of the migration, scenario generation, assembly and publication steps. This verifies each file, the unchanged text and SVG on replacements, and the final stream SHA-256 before installing the local cache.
