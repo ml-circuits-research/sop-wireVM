@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Learning a reply's meaning from training calls](experiments/answer_interpretation/README.md). A [source audit](experiments/value_origin/README.md) found an alternate wording for 266 of 394 missing arguments on a supplied-question panel. A learned table and a 5,569-parameter comparator raised mean exact first operations from 687.6 to 746.4 of 3,013 test paths requiring at least one exchange. Wrong proposals across the full panel rose from 340.2 to 355.6. Every new strict error came from a prior stop. Keep the experiment offline.
+
 [Learning from independent question sequences](experiments/independent_requests/README.md). In five paired initializations, allowing the same conditional routes for both policies, mean successes on the 1,254 historically long test paths rose from 65 to 74.4. Eight of 9.4 additional successes used a single intervention. Longer real sequences show no clear gain. Exposure on social inputs increased. Keep the original policy.
 
 [Combining earned replies for assignment](experiments/answer_frame/README.md). Reversing two or more independent exchanges changed argument assignments in 157 of 485 shared nominations in a forced test. Reinterpreting earned replies together during autonomous use left mean completions requiring multiple interventions at 16.8 and increased wrong proposals. Keep this change offline.
