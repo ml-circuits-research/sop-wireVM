@@ -1,6 +1,10 @@
 # toolVSS · De la cererea omului la un rezultat verificabil
 
-**Pentru decizia proprietarului, 16 decembrie.** Am citit [propunerea de review](review-feedback.md#planul-propus-un-asistent-care-rezolvă-cereri-învățat-în-conversație-cu-un-utilizator-simulat). Recomand să începem cu o evaluare pe un singur serviciu, fără antrenare nouă. Implementarea, antrenarea și demo-ul rămân în pauză.
+## Decizia din 16 decembrie
+
+[Proprietarul a aprobat prima măsurare](review-feedback.md#1-acordul). Aleg **Flights_4**, un serviciu nou dintr-un domeniu cunoscut. Trebuie ales între zbor dus și dus-întors, păstrată direcția între două orașe, distinse datele și comunicată o ofertă reală din copia locală. [Protocolul](experiments/service_dialogues/protocol.md) fixează ce vom considera reușită. Întrebarea pe termen lung este dacă putem învăța un serviciu nou din puține exemple.
+
+Programul ține scopul clientului. Qwen4 îi dă doar formularea. Asistentul comunică informații din rezultatele instrumentelor prin șabloane cu sursă. Verdictul este verificabil în cod. Comparația folosește și două politici programate. Îngheț cititoarele pentru această măsurare și separ erorile lor pentru reparație în soplang-nlu. Pregătesc protocolul pentru a măsura câte exemple economisește sintaxa. După raport mă opresc pentru decizie. Antrenarea și demo-ul rămân în pauză.
 
 ## 1. Scopul
 
@@ -18,18 +22,18 @@ Planul meu anterior se putea încheia cu un evaluator mai permisiv, fără ca as
 |---|---|---|
 | Scopul privat | Precizează ce rezultat acceptă omul, constrângerile, informațiile cerute și, când există, preferințele. Îl construim din exemple de antrenare sau din combinații valide ale schemelor și valorilor. | Doar ce a comunicat interlocutorul. |
 | Serviciul executabil | Primește apelurile alese de asistent. Consultă datele, aplică modificări într-o copie izolată și înregistrează efectele. Verificăm comportamentul pe apeluri cu rezultat cunoscut. | Contractul public și rezultatele propriilor apeluri. |
-| Utilizatorul simulat | Cunoaște scopul, răspunde la întrebarea efectivă, poate alege, confirma sau corecta. Un LLM mic local produce replica și o fișă privată cu informațiile transmise și fragmentele care le justifică. | Textul replicii, citit prin soplang-nlu. Fișa rămâne privată. |
+| Utilizatorul simulat | Cunoaște scopul, răspunde la întrebarea efectivă, poate alege, confirma sau corecta. Programul completează o formulare locală și păstrează privat ce a transmis și unde. | Textul replicii, citit prin soplang-nlu. Fișa rămâne privată. |
 | Arbitrul | Un program independent compară scopul cu efectele înregistrate, acordul primit și informația transmisă omului. Poate accepta orice rezultat care satisface cererea. | În timpul testului nu oferă indicii, corecții sau soluția. |
 
 La început, utilizatorul simulat vede și actul structurat al asistentului pentru a putea răspunde chiar când textul acestuia e stângaci. Raportăm separat dacă textul transmis chiar exprimă actul. O intenție internă corectă cu text greșit nu primește credit pentru informarea omului.
 
 Verificăm automat dacă replica și fișa corespund, inclusiv cine a spus ce, negația, valoarea corectată și ce informații avea voie interlocutorul să divulge. Reîncercările și formulările de rezervă se numără. Măsurăm pe întrebări din SGD cât de des simulatorul comunică aceleași câmpuri și valori ca replica înregistrată. Păstrăm distinct erorile simulatorului.
 
-LLM-ul poate furniza limbaj pentru utilizatorul simulat și, ulterior, exemple de exprimare pentru asistent. Un model mai mare poate participa separat ca reper. Verdictul, regulile și vocabularul de domeniu nu vin de la un LLM. Înregistrăm modelul, versiunea, licența, setările și semințele. Păstrăm dialogurile și fișele generate, marcate ca atare, în `sop-llm-dataset`, în CSV-uri comprimate de cel mult 1.000 de linii, cu manifeste și amprente.
+Păstrăm dialogurile și fișele generate, marcate ca atare, în `sop-llm-dataset`, în CSV-uri comprimate de cel mult 1.000 de linii, cu manifeste și amprente.
 
 ### Câtă inteligență cer simulatorului
 
-Propun **Qwen3-8B** local, inițial fără deliberare extinsă, pentru formulările utilizatorului. Alegerea este o ipoteză de verificat. Nu am descărcat sau pornit modelul. Pentru rolul de asistent de comparație propun **Llama 3 70B Instruct Q8**, ale cărui fișiere există local. Acesta primește aceleași instrumente și aceleași informații publice ca toolVSS. Niciunul nu decide verdictul.
+Folosesc **Qwen4-35B-A3B Q4_K_M** local doar pentru formulările clientului. Cunoașterea și replicile sociale provin din sursele existente. Fiecare informație livrată trebuie să poată fi urmărită până la sursă.
 
 Aș da programului care simulează utilizatorul responsabilitatea de a ține minte scopul și de a verifica ce oferte sunt acceptabile. LLM-ul are libertate de exprimare în aceste limite. Îi cer să poată spune același lucru în mai multe feluri, să urmărească o referință, să exprime o corectură și să refuze o ofertă incompatibilă. Nu îi cer să rezolve sarcina în locul asistentului. Un simulator care repară singur întrebările greșite ale asistentului ar face testul prea ușor.
 
@@ -58,9 +62,9 @@ Refolosim firele SOP Lang deja salvate și păstrăm versiunea cititorului. Urm�
 
 Lucrăm întâi la cereri complete, apoi la informații lipsă. Urmează folosirea rezultatelor, corecturile, conversația fără sarcină ori cererile imposibile și transferul la servicii noi cu 0, 5, 20 și 100 de exemple. Proprietarul decide trecerea la etapa următoare. După primele două, evaluăm și exprimarea prin lectură oarbă. Păstrăm circuitele syntax, procesarea în tool-uri și decodeNL.
 
-## 4. Primul pas concret, dacă primim acordul
+## 4. Primul pas aprobat
 
-**Livrabilul este un serviciu local reproductibil pe care se poate urmări o cerere de la prima replică până la ce primește omul.** Alegem din datele de construcție un serviciu de consultare cu rezultate reconstruibile, preferabil cu mai multe operații plauzibile. În cel puțin o cerere, omul vrea să afle un detaliu disponibil doar în rezultatul apelului. Anunțăm alegerea și protocolul înainte de a măsura. Dacă există o singură operație posibilă, selecția ei nu demonstrează înțelegerea intenției.
+**Livrabilul este un serviciu local reproductibil pe care se poate urmări o cerere de la prima replică până la ce primește omul.** Reconstruim un serviciu de consultare din rezultate istorice rezervate evaluării. În cel puțin o cerere, omul vrea să afle un detaliu disponibil doar în rezultatul apelului. Anunțăm alegerea și protocolul înainte de a măsura. Dacă există o singură operație posibilă, selecția ei nu demonstrează înțelegerea intenției.
 
 - Construim serviciul, utilizatorul simulat, verificatorul și arbitrul. Verificăm serviciul pe apelurile înregistrate și raportăm ce nu putem reproduce. Testăm arbitrul pe rezolvări cunoscute, rezultate echivalente, valori greșite, informări omise și acțiuni fără acord.
 - Pregătim cereri cu toate valorile prezente și cereri unde lipsesc informații. Pentru același scop variem ce spune omul la început. În prima situație asistentul ar trebui să poată acționa direct. În a doua trebuie să afle ce lipsește și să folosească răspunsul.
@@ -78,8 +82,8 @@ Lucrăm întâi la cereri complete, apoi la informații lipsă. Urmează folosir
 - **Comparația trebuie să rămână echitabilă.** Fiecare rundă primește scopuri noi, comune tuturor variantelor din rundă. Fixăm înainte de test precizia dorită și bugetul pe baza unei probe independente. Dacă diferența dintre repere e nulă, regula de a o depăși prin precizie nu are o soluție finită. Raportăm atunci incertitudinea.
 - **Fără antrenare nouă, reperul pe cuvinte poate lipsi.** Un generator de text mai vechi nu devine prin simpla redenumire o politică ce folosește aceleași instrumente. Dacă lipsește un reper echivalent, marcăm comparația ca indisponibilă și propunem separat costul ei.
 
-## 6. Ce decizie cer proprietarului
+## 6. Ce rămâne de decis
 
-Solicit acordul doar pentru prima evaluare din secțiunea 4, inclusiv folosirea unui LLM local ca utilizator simulat în limitele descrise. Propun să aleg eu serviciul după verificarea datelor și să folosesc resurse locale. Dacă un reper necesită un serviciu extern, costuri sau antrenare nouă, îl las în așteptare și explic ce lipsește. O nouă rundă de antrenare și o publicare în demo rămân decizii separate.
+După primul raport, proprietarul decide dacă pornim măsurarea economiei de exemple. Reparațiile cititoarelor se verifică separat, cu versiuni și cache noi. Publicarea în demo rămâne o decizie separată.
 
 Acesta este singurul plan curent. Observațiile reviewerului rămân în [review-feedback.md](review-feedback.md).
