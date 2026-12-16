@@ -4,7 +4,7 @@
 
 [We evaluated toolVSS](experiments/verified_actions/README.md) on 1,493 requests for services absent from training.<br>
 Repeated questions fell from 19.0% to 6.4%. Clean resolutions moved from 19.3% to 21.1% with inconclusive overall improvement.<br>
-Keep the [browser demo](https://ml-circuits-research.github.io/nlu-demo/) unchanged while testing how new tools can be taught by example.
+The next application is a [diagram editor controlled through chat](PLAN.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) is unchanged.
 
 ## Local dialogue
 
