@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Learning from a set of supported questions](experiments/supported_questions/README.md). Across five paired fits, 103.2 to 117.8 of 1,254 historically long test paths succeed under both simulated reply orders. Of the 14.6 additional successes, 11.8 use a single intervention. No clear improvement with two or more interventions. The overall strict test score fell and social exposure increased. Keep offline.
+
 [Evidence for a whole operation](experiments/proposal_evidence/README.md). From 16,142 autonomous training attempts, 4,356 eligible decisions were available. At equal proposal count the checker gained 2.2 exact first operations on test but lost 8.2 on development. Even perfect ranking could recover no extra test paths with two or more prior interventions. Reject the checker.
 
 [Identical openings](experiments/indistinguishable_openings/README.md). In 1,254 long test dialogues, 181 historical first actions were absent from the menus, identical observations force at least 57 more misses and the actors matched 122.2 first steps. Allowing independent alternatives with the same actors gives 177 unavailable, 33 inevitable misses and 392.2 matches. This measures the effect of the evaluation rule only.
