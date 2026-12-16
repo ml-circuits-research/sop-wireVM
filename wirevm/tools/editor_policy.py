@@ -1,0 +1,191 @@
+"""Public, incremental circuit representation for both wire policies.
+
+Only a static schema action or a live wire can be chosen. The indices used inside a
+batch are local addresses in working memory, never predictions of text offsets.
+"""
+from collections import defaultdict
+from functools import lru_cache
+from .. import schema
+from ..sop import REF
+from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
+from .editor_scene import INK, BOOK
+from .drawing_policy import graph
+
+HOST = frozenset(k for k in ALLOWED if k=='tool.draw-render' or k=='tool.draw-check' or k=='tool.halt')
+OPS = [None,*sorted(ALLOWED-HOST)]
+SLOTS = [[key for key,_ in schema.PARAMS[op]] if op else [] for op in OPS]
+CLASSES = [None,*sorted({TYPES[op,key] for op,keys in zip(OPS,SLOTS) for key in keys}|set(OBJECT_TYPES))]
+S = len(PUBLIC)
+BINS = 16384
+D = 1024
+
+
+@lru_cache(200000)
+def bucket(text):
+    # The same UTF-8 feature hashing in Python and the JS runtime.
+    n = 2166136261
+    for b in text.encode():
+        n = ((n ^ b)*16777619) & 0xffffffff
+    return 1+n%(BINS-1)
+
+
+@lru_cache(32768)
+def pair(role,value):
+    return bucket(role),bucket(value),bucket(role+'='+value)
+
+
+def type_id(w):
+    return CLASSES.index(w.type) if w.type in CLASSES else 0
+
+
+def const_features(w):
+    return (pair('type',w.type),pair('constant',w.id))
+
+
+def mask():
+    result = []
+    for op,keys in zip(OPS,SLOTS):
+        rows=[]
+        for key in keys:
+            target = TYPES[op,key]
+            rows.append([actual==target or target=='draw.object' and actual in OBJECT_TYPES
+                         for actual in CLASSES])
+        while len(rows)<3:
+            rows.append([False]*len(CLASSES))
+        result.append(rows)
+    return result
+
+
+class Representation:
+    """Wire roles, links, observed slots, and evidence for a handle. No raw text."""
+    def __init__(self,state,inputs):
+        self.memory = {w.id:w for w in PUBLIC}
+        self.memory.update((w.id,w) for w in (*state,*inputs))
+        self.address = {w.id:i for i,w in enumerate(PUBLIC)}
+        self.features = []
+        self.handles = []
+        self.types = []
+        self.paths = defaultdict(set)
+        self.evidence = defaultdict(set)
+        self.properties = defaultdict(list)
+        self.highlight = defaultdict(set)
+        self.labels = set()
+        self.history = []
+        for w in state:
+            if w.type in OBJECT_TYPES:
+                self.labels.add(w.get('label').lower())
+            if w.type=='draw.view':
+                self.properties[w.get('object')].append(w)
+            if w.type=='draw.pending' or w.type=='draw.focus':
+                for k,v in w.refs():
+                    self.highlight[v].add(w.type+'/'+k)
+        for w in inputs:
+            for k,v in w.refs():
+                self.paths[v].add(w.type+'/'+k)
+        syntax = ' '.join(str(w) for w in inputs if w.type.startswith('syntax.'))
+        for value,role,links in graph(syntax):
+            self.evidence[value].add(pair('mention',role))
+            for verb,path in links:
+                self.evidence[value].add(pair('path',path))
+                self.evidence[value].add(pair('verb-path',verb+path))
+        for w in state:
+            self.append(w,'state')
+        for w in inputs:
+            self.append(w,'input')
+        self.decision()
+
+    def abstract(self,v):
+        if v in self.labels:
+            return '$object'
+        if v in INK:
+            return '$colour'
+        if v in BOOK['shape']:
+            return '$shape'
+        if v.isdecimal():
+            return '$number'
+        return v
+
+    def describe(self,w,source):
+        yield pair('type',w.type)
+        yield pair('source',source)
+        for k in sorted(self.paths[w.id]):
+            yield pair('incoming',k)
+        for k in sorted(self.highlight[w.id]):
+            yield pair('marked',k)
+        for name,t,value in w.slots:
+            role = w.type+'/'+name
+            if t==REF:
+                target = self.memory[value]
+                yield pair(role,target.type)
+                if target.type=='draw.value':
+                    yield pair(role,target.get('text').lower())
+                if target.type in OBJECT_TYPES:
+                    for item in sorted(self.evidence[target.get('label').lower()]):
+                        yield pair(role+'/binding',str(item[2]))
+                if value in self.address and self.address[value]<S:
+                    yield pair(role,value)
+                if value in self.address and self.address[value]>=S:
+                    yield pair(role+'/distance',str(len(self.features)+S-self.address[value]))
+            else:
+                value = value.lower()
+                yield pair(role,value)
+                if w.type.startswith('syntax.'):
+                    yield pair('word',value)
+                    yield pair('abstract/'+name,self.abstract(value))
+                if w.type=='draw.value' or w.type in OBJECT_TYPES and name=='label':
+                    yield pair('class',self.abstract(value))
+                    yield from sorted(self.evidence[value])
+        for view in self.properties[w.id]:
+            for k,val in view.strings():
+                if k!='label' and val:
+                    yield pair('property/'+k,val)
+                    if val.lower() in self.evidence:
+                        yield pair('matched',k)
+                        yield from sorted(self.evidence[val.lower()])
+
+    def append(self,w,source):
+        if w.id in self.address:
+            raise ValueError('duplicate id '+w.id)
+        self.address[w.id]=S+len(self.features)
+        self.handles.append(w.id)
+        self.types.append(type_id(w))
+        self.features.append(tuple(self.describe(w,source)))
+
+    def decision(self):
+        self.features.append((pair('control','choose'),pair('calls',str(len(self.history))),
+                              pair('last',self.history[-1] if self.history else 'start')))
+        self.types.append(0)
+        self.handles.append(None)
+
+    def add(self,events):
+        self.memory.update((w.id,w) for w in events)
+        for w in events:
+            if w.type.startswith('tool.'):
+                self.history.append(w.type)
+            self.append(w,'execution')
+        self.decision()
+
+    def target(self,w):
+        if not w:
+            return len(self.features)-1,0,-1,-1,-1
+        action=OPS.index(w.type)
+        params=[self.address[w.get(key)] for key in SLOTS[action]]
+        assert all(0<=p<S+len(self.features)-1 for p in params)
+        return (len(self.features)-1,action,*params,*([-1]*(3-len(params))))
+
+
+def demonstration(state,inputs,trace):
+    rep=Representation(state,inputs)
+    answers=[]
+    group=[]
+    for w in trace:
+        if w.type.startswith('tool.'):
+            if group:
+                rep.add(group)
+                group=[]
+            if w.type in HOST:
+                break
+            answers.append(rep.target(w))
+        group.append(w)
+    answers.append(rep.target(None))
+    return rep,answers

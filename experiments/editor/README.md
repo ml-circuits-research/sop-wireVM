@@ -58,3 +58,27 @@ source experiments/diagram_dialogue/env.sh
 python experiments/editor/gemma_data.py
 python experiments/editor/gemma_fit.py 2
 ```
+
+## Wire policies and execution
+
+Both models use the same reader circuits and the same typed references. Each wire has a 1,024-component bipolar role–value bundle plus 80 learned features from hashed role–value pairs. toolVSS scores the next call using a sum of projected wires and the current decision marker. wireVSS uses five causal Transformer layers of width 192. Both select the tool and its live argument references. They execute one call and read its result before deciding whether to continue. The first call sees no results. FunctionGemma emits a complete SOP program from text and the public board. It has to anticipate any new handles. The executor checks every reference in order. The reader supplies literal provenance to the executor for all three.
+
+Training supplies the demonstrated prefix. Execution supplies only the model's own previous actions and actual observations. The development loss selects one epoch per model. A refusal rolls back the turn and counts as a failure even when an unchanged diagram would match the reference.
+
+```sh
+source experiments/diagram_dialogue/env.sh
+python experiments/editor/wire_data.py
+python experiments/editor/bind.py
+for mode in toolVSS wireVSS
+do
+    python experiments/editor/wire_fit.py "$mode" 6
+    python experiments/editor/compare.py "$mode" dev
+done
+MEASURE_INT8=1 python experiments/editor/distribute.py catalog toolVSS wireVSS
+for mode in toolVSS wireVSS toolLLM
+do
+    python experiments/editor/compare.py "$mode" test
+done
+```
+
+Reports live at `$DR/common/<mode>-<split>-report.json`. The test includes the separately frozen 128-task dialogue panel. The raw outputs stay in external storage.

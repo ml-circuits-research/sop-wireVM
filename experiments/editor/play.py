@@ -1,0 +1,153 @@
+"""Free-running inference. The only inputs are the request, public state and the model's own history."""
+from dataclasses import dataclass
+import torch
+from safetensors import safe_open
+from safetensors.torch import load_file
+from bind import atoms, bind, np
+from shared import *
+from policies import EditorPolicy, POSITIONS
+from wirevm.tools.editor_policy import (Representation, type_id, S, OPS, SLOTS,
+                                        const_features, D, mask)
+from wirevm.sop import SopError
+
+LIMIT=12
+
+@dataclass(frozen=True)
+class Request:
+    session:Session
+    text:str
+    syntax:str
+    history:tuple=()
+
+@dataclass
+class Outcome:
+    session:Session
+    calls:list
+    response:str=''
+    error:str=''
+    raw:str=''
+
+def load_weights(name):
+    p=str(WORK/(name+'.safetensors'))
+    with safe_open(p,framework='pt') as f:
+        assert f.metadata()['dataset']==fingerprint()
+    return load_file(p)
+
+def complete(vm,raw=''):
+    if not vm.trace:
+        raise Refused('empty program')
+    calls=vm.trace.copy()
+    return Outcome(close(vm),calls,vm.response,raw=raw)
+
+def verify(request,program):
+    vm=request.session.begin(request.syntax)
+    try:
+        calls=parse(program)
+        if not 1<=len(calls)<=LIMIT:
+            raise Refused('empty or too long')
+        for i,w in enumerate(calls,1):
+            if w.type not in OPS or w.id!='t'+str(i):
+                raise Refused('invalid tool or call ID')
+            vm.step(w)
+        return complete(vm,program)
+    except (Refused,SopError) as e:
+        return Outcome(request.session,vm.trace.copy(),error=str(e),raw=program)
+
+class Wires:
+    def __init__(self,mode,device='cpu',weights=None):
+        self.m=EditorPolicy(mode)
+        self.m.load_state_dict(load_weights(mode) if weights is None else weights)
+        self.m.to(device).eval()
+        self.device=device
+        self.basis=atoms()
+        self.public=[const_features(w) for w in PUBLIC]
+        self.allowed=mask()
+
+    @torch.inference_mode()
+    def predict(self,reps):
+        lens=np.array([len(r.features) for r in reps])
+        bank={((0,0,0),):0}
+        for features in self.public:
+            bank[features]=len(bank)
+        ids=np.zeros((len(reps),max(lens)),np.int64)
+        kinds=np.zeros((len(reps),S+max(lens)),np.int64)
+        kinds[:,:S]=[type_id(w) for w in PUBLIC]
+        for i,r in enumerate(reps):
+            ids[i,:lens[i]]=[bank.setdefault(f,len(bank)) for f in r.features]
+            kinds[i,S:S+lens[i]]=r.types
+        count=np.array([len(f) for f in bank])
+        start=count.cumsum()-count
+        features=np.asarray([v for f in bank for v in f],np.int32)
+        if max(count)<=127:
+            vectors=bind(self.basis,features,start)
+        else:
+            vectors=np.add.reduceat(self.basis[features[:,0]]*self.basis[features[:,1]],start,axis=0,dtype=np.int32)
+        cols=np.arange(max(count))
+        terms=features[np.where(cols<count[:,None],start[:,None]+cols,0),2]
+        def gpu(data):
+            return torch.as_tensor(data,device=self.device)
+        table=self.m.embed(gpu(vectors),gpu(terms).long(),gpu(count))
+        ops,slots=self.m(table,gpu(ids),gpu(kinds),gpu(np.arange(len(reps))),gpu(lens-1))
+        return torch.cat([ops.argmax(-1)[:,None],slots.argmax(-1)],-1).tolist()
+
+    def run(self,requests):
+        vms=[r.session.begin(r.syntax) for r in requests]
+        reps=[Representation(v.state,v.messages) for v in vms]
+        out=[None]*len(vms)
+        while True:
+            todo=[]
+            for i,r in enumerate(reps):
+                if out[i] is None:
+                    if len(r.features)>POSITIONS:
+                        out[i]=Outcome(vms[i].before,vms[i].trace,error='context limit')
+                    else:
+                        todo.append(i)
+            if not todo:
+                return out
+            for i,(op,*indices) in zip(todo,self.predict([reps[j] for j in todo])):
+                v,r=vms[i],reps[i]
+                try:
+                    if op==0:
+                        out[i]=complete(v)
+                        continue
+                    if len(v.trace)>=LIMIT:
+                        raise Refused('call limit')
+                    refs={}
+                    for j,key in enumerate(SLOTS[op]):
+                        k=indices[j]
+                        ref=PUBLIC[k].id if k<S else r.handles[k-S]
+                        if not ref or not self.allowed[op][j][type_id(r.memory[ref])]:
+                            raise Refused('missing typed argument')
+                        refs[key]=ref
+                    before=len(v.events)
+                    v.step(v.call(OPS[op],**refs))
+                    r.add(v.events[before:])
+                except Refused as e:
+                    out[i]=Outcome(v.before,v.trace.copy(),error=str(e))
+
+class Gemma:
+    def __init__(self):
+        from gemma_data import tokenizer
+        from gemma_fit import foundation_model
+        self.codec=tokenizer()
+        self.m=foundation_model()
+        missing,extra=self.m.load_state_dict(load_weights('gemma'),strict=False)
+        assert not extra and set(missing)=={'model.embed_tokens.weight','lm_head.weight'},missing
+        self.m.eval()
+
+    @torch.inference_mode()
+    def run(self,requests):
+        from gemma_data import encode
+        seq=[encode(self.codec,r.session,r.history,r.text) for r in requests]
+        width=max(map(len,seq))
+        x=torch.as_tensor([[0]*(width-len(v))+v for v in seq],device='cuda')
+        y=self.m.generate(input_ids=x,attention_mask=(x!=0).long(),max_new_tokens=384,
+                          do_sample=False,eos_token_id=106,pad_token_id=0,use_cache=True,
+                          top_p=None,top_k=None,temperature=None)
+        result=[]
+        for r,tokens in zip(requests,y[:,width:].tolist()):
+            if 106 not in tokens:
+                result.append(Outcome(r.session,[],error='token limit'))
+            else:
+                result.append(verify(r,self.codec.decode(tokens[:tokens.index(106)])))
+        return result

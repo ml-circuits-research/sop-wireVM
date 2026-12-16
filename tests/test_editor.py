@@ -32,6 +32,34 @@ class EditorTest(unittest.TestCase):
     def one(self,text=CREATE,s=None):
         return (s or self.start).begin(self.readings[text])
 
+    def test_decisions_see_only_executed_prefix(self):
+        from wirevm.tools.editor_policy import Representation, demonstration, S, OPS, SLOTS
+        v = self.one()
+        rep = Representation(v.state, v.messages)
+        self.assertNotIn('obj4', rep.address)
+        self.assertNotIn('d1', rep.address)
+        prefixes = [rep.features.copy()]
+        for tool, params in [('node', dict(name='literal.Sun')),
+                             ('set', dict(target='obj4', property='p.shape', value='literal.star')),
+                             ('set', dict(target='obj4', property='p.colour', value='literal.red'))]:
+            index = len(v.events)
+            call(v, tool, **params)
+            rep.add(v.events[index:])
+            prefixes.append(rep.features.copy())
+        close(v)
+        memory, answers = demonstration(v.state, v.messages, v.events)
+        self.assertEqual(memory.features, rep.features)
+        self.assertEqual(len(answers), len(prefixes))
+        self.assertIsNone(OPS[answers[-1][1]])
+        for (step, op, *args), expected in zip(answers, prefixes):
+            self.assertEqual(memory.features[:step+1], expected)
+            for i, key in enumerate(SLOTS[op]):
+                self.assertLess(args[i], S+step)
+                if key == 'target':
+                    self.assertEqual(memory.handles[args[i]-S], 'obj4')
+        self.assertLess(answers[0][0], memory.address['obj4']-S)
+        self.assertNotIn('tool.draw-render', memory.history)
+
     def test_all_contracts(self):
         runs=[]
         def new(*args,**kw):
