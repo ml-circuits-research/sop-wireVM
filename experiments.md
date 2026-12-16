@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Forecasting the remaining questions](experiments/remaining_questions/README.md). On 1,254 longer test paths, joint prediction of method and requested fields at the opening improved from 425 to 586. Both trained policies completed the same nine paths. Among the 586 correct forecasts, 85 paths had every recorded choice available and 11 of those matched the first action. Keep the original offline policy. Alternative questions need an independent way to observe their consequences.
+
 [Linking a value to the question that elicited it](experiments/matched_interventions/replies.md). With identical candidate values and a fixed action policy, both learned controls completed 724 of 3,013 test paths with interventions. Explicit links raise longer route availability from 250 to 261 relative to the paired control but completions fall from nine to seven. Of 261 attainable longer routes, 240 diverge at the first action. Wrong proposals increase. Keep the research reference.
 
 [Earlier interpretation with observed history](experiments/observed_history/README.md#earlier-interpretation-with-observed-history). Without system speech, combining the two changes completes 225 of 4,201 test dialogues compared with 160 retained, 189 with earlier interpretation and 191 after retraining. Of the 34 added to retraining alone, one requires several calls. Wrong proposals rise from 839 to 1,052 relative to the retained policy, including 69 transactional errors. This replay still supplies later user messages after silence. Keep the original policy.
