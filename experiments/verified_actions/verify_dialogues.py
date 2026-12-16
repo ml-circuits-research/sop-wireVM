@@ -31,7 +31,9 @@ def measure(e,arm,r,prior,tables):
     rows=r['track']
     label=r['verdict']
     report,shown=deliver(tables,r)
-    success=label=='result' and shown
+    printed={line.split(' · ',1)[0] for line in report.splitlines() if ' · ' in line}
+    requested={k.replace('_',' ').capitalize() for k in e.requested}
+    success=label=='result' and shown and requested<=printed
     extra=sum(t['other'] for t in rows)
     repeated=sum(t['repeat'] for t in rows)
     joint=[(a,b) for a,b in zip(prior,prior[1:])]
