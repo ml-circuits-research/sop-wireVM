@@ -18,18 +18,16 @@ def tokenizer():
     return codec
 
 
-def encode(codec,s,history,text):
-    clean=lambda x:x.replace('<','‹').replace('>','›')
-    history=[(clean(a),clean(b)) for a,b in history]
-    return [codec.bos_id(),*codec.encode(prompt(scene_text(s),history,clean(text)))]
+def encode(codec,s,text):
+    return [codec.bos_id(),*codec.encode(prompt(scene_text(s),text))]
 
 
 def part(i):
     records=[]
     codec=tokenizer()
     for episode in CHUNKS[i]:
-        for s,history,r in prepared(episode):
-            inputs=encode(codec,s,history,r['text'])
+        for s,r in prepared(episode):
+            inputs=encode(codec,s,r['text'])
             target=codec.encode(r['calls'])
             if codec.decode(target)!=r['calls']:
                 raise ValueError('lossy SOP tokenization')
@@ -55,4 +53,4 @@ if __name__=='__main__':
     print('lengths',np.percentile(lens,[0,25,50,90,95,99,100]),'target',np.mean(lens-prefix))
     print(len(tokens),sum(valid),offsets[-1])
     if VARIED:assert len(valid)-sum(valid)==specification()['counts']['train.turns']
-    np.savez(WORK/'gemma-data.npz',tokens=np.concatenate(tokens),offsets=offsets,prefix=prefix,dev=valid,digest=fingerprint())
+    np.savez(WORK/'gemma-data.npz',tokens=np.concatenate(tokens),offsets=offsets,prefix=prefix,dev=valid,digest=fingerprint(),input_contract='current-request-and-state')

@@ -8,6 +8,7 @@
   and no check is written by hand (`docs/specs/DS/DS32-three-architectures.md`). `experiments/baseline_m0/` is
   an archive of the first model, kept only to reproduce E1 to E7; do not import it from `wirevm/`.
 
+- In dialogue and drawing, all strategies use the current request and committed world state only. Do not feed earlier messages, their syntax or rendered replies to a policy, including toolLLM. Keep transcript export and offline replay separate. Tools resolve mentions, maintain outstanding questions and verify claims against their sources. Check both the tool alone and how the learned policy calls it. See [the current contract](experiments/editor/references/).
 - For a new SOP wire, observation, relation or callable tool, follow the general [teach-twire guide](.claude/skills/teach-twire/SKILL.md). Use the checks and training path of the consuming application. Stateful dialogue and drawing use `experiments/editor`. The arithmetic benchmark is separate.
 - Tests: `python3 -m unittest discover -s tests -p 'test_*.py'`. They must pass before and after a change. They
   run on readings kept in `readings/`; if a change makes them read new texts, run `python3 -m wirevm.reading`

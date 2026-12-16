@@ -1,4 +1,4 @@
-"""Shared records. Only the three input fields and previous dialogue are visible at decision time."""
+"""Shared records. Training and inference see the current request and structured state."""
 from dataclasses import asdict,replace
 from collections import Counter
 from hashlib import sha256
@@ -26,6 +26,16 @@ if DIALOGUE:
     assert VARIED
     WORK=Path(os.environ['DR'])/'dialogue'
     SPEC=HERE/'dialogue/dataset.json'
+STATE=os.environ.get('WIREVM_EDITOR_STATE')=='1'
+if STATE:
+    if not DIALOGUE:raise RuntimeError('the state dataset requires both tool families')
+    WORK=Path(os.environ['DR'])/'state'
+    SPEC=HERE/'state/dataset.json'
+REFERENCES=os.environ.get('WIREVM_EDITOR_REFERENCES')=='1'
+if REFERENCES:
+    if not STATE:raise RuntimeError('reference tools require structured state')
+    WORK=Path(os.environ['DR'])/'reference-dialogue'
+    SPEC=HERE/'references/dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):
@@ -86,9 +96,22 @@ def renderer_version(row):
     return 2 if row['source'].startswith(('studio-','talk-')) else 1
 
 
+def archive_suffix(vm,s,prefix=()):
+    """Only for checksumming pre-state archives. No runtime session receives this record."""
+    if STATE or not s.pending:return ()
+    if prefix:return prefix
+    from wirevm.tools.dialogue import turn
+    return tuple(turn(list(vm.messages[1:1+len(vm.messages[0].all('member'))]),vm.before.index,'user'))
+
+
 def replay(s,row):
-    if single(context(s))!=row['state']:
-        raise ValueError('history mismatch')
+    archived=()
+    if not STATE and s.pending:
+        archived=tuple(parse(row['state']))[len(tuple(context(s))):]
+        if archived and (archived[0].type!='dialog.turn' or any(not w.type.startswith('syntax.') for w in archived[1:])):
+            raise ValueError('unexpected archival suffix')
+    if single((*context(s),*archived))!=row['state']:
+        raise ValueError('state mismatch')
     vm=s.begin(row['syntax'],svg_version=renderer_version(row))
     for w in parse(row['calls']):
         if w.type not in ('tool.draw-render','tool.draw-check','tool.halt'):
@@ -96,7 +119,8 @@ def replay(s,row):
         else:
             raise ValueError('unexpected model call')
     s=close(vm)
-    assert single(vm.events)==row['trace'] and hash_scene(s)==row['state_sha256']
+    post=single((*context(s),*archive_suffix(vm,s,archived)))
+    assert single(vm.events)==row['trace'] and digest(post)==row['state_sha256']
     assert vm.response==row['response']
     assert (digest(vm.svg) if vm.svg else '')==row['svg_sha256']
     return s,vm

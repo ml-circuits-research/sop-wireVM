@@ -29,10 +29,9 @@ export function sceneText(s){
   if(s.last)bits.push('last edit '+s.last)
   return bits.join('\n')
 }
-export function prompt(session,history,text){
+export function prompt(session,text){
   const clean=s=>s.replaceAll('<','‹').replaceAll('>','›')
-  const prior=history.map(([a,b])=>'User '+clean(a)+'\nAssistant '+clean(b)+'\n').join('')
-  return '<start_of_turn>user\n'+prior+'Board\n'+sceneText(session)+'\nRequest '+clean(text)+'<end_of_turn>\n<start_of_turn>model\n'
+  return '<start_of_turn>user\nBoard\n'+clean(sceneText(session))+'\nRequest '+clean(text)+'<end_of_turn>\n<start_of_turn>model\n'
 }
 
 function trace(vm){
@@ -95,7 +94,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
   const c=(await unpack(catalog)).get('catalog.json')
   const policy=mode==='toolLLM'?null:await network(model,wasm,c)
   check(policy?policy.mode===mode:typeof generate==='function','Missing or incompatible model')
-  let s,history
+  let s
   function snapshot(){
     const svg=render(c,s.scene)
     verifyImage(c,s.scene,svg)
@@ -105,7 +104,6 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
   }
   function reset(nodes=seed){
     s=start(initial(nodes))
-    history=[]
     return snapshot()
   }
   function undo(){
@@ -132,7 +130,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
           rep.add(vm.step(action))
         }
       }else{
-        raw=await generate(s,history,text)
+        raw=await generate(prompt(s,text))
         for(const action of parseProgram(raw))vm.step(action)
       }
       const result=vm.finish()
@@ -144,16 +142,12 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
         // Explicit UI actions update the board and selection but are not dialogue demonstrations.
         s={...result.session,index:s.index}
       }
-      if(!command){
-        s=result.session
-        history.push([text,result.response])
-      }
+      if(!command)s=result.session
       const shown=lesson?lesson.parts.map(p=>p.body).join('\n'):command?.kind==='layout'?'Applied the '+command.preset+' layout.':answer
       return {text:shown,bindings,rawResponse:result.response,status,trace:trace(vm),board:snapshot(),lesson,
         program:program(result.requested),output,sentences:output.length?[result.response]:[],wires:result.calls.length}
     }catch(error){
       // Keep a rejected proposal visible. Never replace it with a different plan.
-      if(!command)history.push([text,''])
       return {bindings,text:'No change. '+error.message,status:'refused',trace:vm?trace(vm):[],program:raw||(vm?program(vm.calls):''),
         board:snapshot(),output:[],sentences:[],wires:vm?.calls.length??0}
     }

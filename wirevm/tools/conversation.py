@@ -1,5 +1,6 @@
 """Session graph tools. All meaning assignments are calls made by the policy."""
 from dataclasses import dataclass, replace
+from typing import NamedTuple
 from ..sop import Wire, STR, ATOM, REF
 from ..vm import Refused
 from .editor_scene import BOOK
@@ -21,6 +22,7 @@ class World:
     journal: tuple = ()
     topic: str = ''
     waiting: tuple = ()
+    clarification: tuple = ()
 
     def current(self):
         """A negative statement removes only what it contradicts."""
@@ -39,7 +41,7 @@ class World:
 
     def view(self):
         return (tuple(sorted((k,f.value,f.positive,f.category) for k,f in self.current().items())),
-                self.topic,self.waiting)
+                self.topic,self.waiting,self.clarification)
 
 
 def context(world):
@@ -54,9 +56,43 @@ def context(world):
                    ('speaker',STR,f.speaker),('polarity',STR,'positive' if f.positive else 'negative')])
     if world.topic:
         yield Wire('topic','talk.topic',[('target',STR,world.topic)])
+    if world.clarification:
+        field,keys=world.clarification
+        yield Wire('clarification','talk.clarification',[('field',STR,field)]+[('candidate',STR,k) for k in keys])
     if world.waiting:
         yield Wire('open','talk.pending',[('subject',STR,world.waiting[0]),
                      ('category',STR,world.waiting[1]),('field',STR,world.waiting[2])])
+
+
+class Binding(NamedTuple):
+    key: str
+    category: str
+    basis: str
+    candidates: tuple
+    source_turn: int | None
+
+
+def resolve(world,mention,turn):
+    """Resolve before consulting any requested property. The result can be a set or be empty."""
+    profile=BOOK['talk-reference'].get(mention.casefold())
+    if not profile:raise Refused('not a supported pronoun')
+    if profile=='speaker' or profile=='listener':
+        return Binding(turn.get(profile),'person',profile,(),int(turn.get('index')))
+    links=world.links()
+    types=profile.split()
+    candidates=tuple(k for k,(kind,_) in links.items() if '/' in k and kind in types)
+    if not candidates:return Binding('?','unknown','missing',(),None)
+    key=world.topic
+    if len(candidates)==1:
+        key=candidates[0]
+        basis='unique'
+    elif key in candidates and sum(links[k][1]==links[key][1] for k in candidates)==1:
+        # Two entities introduced together have equal priority even if one write was last.
+        basis='topic'
+    else:
+        return Binding('*','unknown','ambiguous',candidates,None)
+    kind,n=links[key]
+    return Binding(key,kind,basis,candidates,n)
 
 
 def pronouns(key):
@@ -117,6 +153,26 @@ def perform(vm,call,answer):
             key,=candidates
             return [entity(key,links[key][0])]
         return [entity('*' if candidates else '?','unknown')]
+    if op=='resolve':
+        k,kind,basis,candidates,n=resolve(world,evidence('mention'),vm.wmem['user'])
+        person=entity(k,kind)
+        slots=[('entity',REF,person),('mention',REF,args['mention'].id),('basis',STR,basis)]
+        slots.extend(('candidate',STR,c) for c in candidates)
+        if n is not None:slots.append(('turn',ATOM,str(n)))
+        return [person,emit('binding',slots)]
+    if op=='pick':
+        if not world.clarification:raise Refused('no open reference')
+        field,keys=world.clarification
+        choice=evidence('choice').casefold()
+        matches=[]
+        for key in keys:
+            named=facts.get((key,'name'))
+            if key.rsplit('/',1)[-1]==choice or (named and named.positive and named.value.casefold()==choice):
+                matches.append(key)
+        if len(matches)!=1:raise Refused('choice does not identify one candidate')
+        key,=matches
+        person=entity(key,links[key][0])
+        return [person,address(person,'field.'+field)]
     if op=='resume':
         key=world.topic or '?'
         return [entity(key,links.get(key,('unknown',))[0])]
@@ -154,7 +210,15 @@ def perform(vm,call,answer):
     field=pred.get('name')
     old=facts.get((key,field))
     if op=='read' or op=='test':
-        if key=='*':return finding(key,field,'ambiguous')
+        if key=='*':
+            if op=='read':
+                binding=next((w for w in vm.events if w.type=='talk.binding' and w.get('entity')==subject.id),None)
+                if binding:
+                    vm.world=replace(world,clarification=(field,tuple(binding.all('candidate'))))
+            return finding(key,field,'ambiguous')
+        if world.clarification and field==world.clarification[0] and key in world.clarification[1]:
+            world=replace(world,clarification=())
+            vm.world=world
         if old is None:return finding(key,field,'unknown')
         vm.world=replace(world,topic=key)
         if op=='test':
@@ -187,7 +251,7 @@ def perform(vm,call,answer):
         return answer(responses['repeat'])
     fact=Fact(key,category,field,value,vm.before.index,vm.wmem['user'].get('speaker'),op!='deny')
     waiting=world.waiting if world.waiting!=(key,category,field) else ()
-    vm.world=World((*world.journal,fact),key,waiting)
+    vm.world=replace(world,journal=(*world.journal,fact),topic=key,waiting=waiting)
     if field=='name':
         vm.names=tuple((k,v,n) for k,v,n in vm.names if k!=key)
         current=vm.world.current().get((key,field))

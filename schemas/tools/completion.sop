@@ -1,0 +1,4 @@
+# Supply only the missing endpoint. The open question binds the direction and the other endpoint.
+@tool.draw-complete-link core.type of=tool.draw-complete-link extends=tool.call closed=true
+@tool.draw-complete-link.choice core.slot of=tool.draw-complete-link key=choice kind=ref to=draw.node required=true present=true
+@tool.draw-complete-link.choice.accepts tool.param twire="tool.draw-complete-link" key="choice" position=1 accepts=wire

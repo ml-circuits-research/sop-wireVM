@@ -18,6 +18,8 @@ DIALOGUE = os.environ.get('WIREVM_EDITOR_DIALOGUE')=='1'
 if DIALOGUE:
     if not V2:raise ValueError('Dialogue requires the current drawing tools')
     CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/conversation.sop').read_text())]
+    if os.environ.get('WIREVM_EDITOR_REFERENCES')=='1':
+        CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/references.sop').read_text())]
 PUBLIC = tuple(w for w in CATALOG if w.type!='draw.entry')
 for w in CATALOG:
     if w.type=='draw.entry':

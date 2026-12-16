@@ -7,7 +7,7 @@ import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
 const {parseCircuit}=await import('../../../nlu-demo/docs/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
-const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
+const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
 const dest=v2?work+'/dist/':'models/editor/'
 const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
 const replayOnly=process.argv.includes('--replay')
@@ -21,14 +21,14 @@ for(const mode of ['replay',...Object.keys(models)]){
   let ok=0,errors=0,refused=0
   for(const f of fixtures){
     const {scene,names,pending,focus,last}=f.before
-    const s={scene,names,pending,focus,last,index:f.index,back:f.back,forward:f.forward,previous:f.previous,initial:f.initial}
+    const s={scene,names,pending,focus,last,index:f.index,back:f.back,forward:f.forward,initial:f.initial}
     if(c.dialogue)s.world=f.before.world
     const vm=begin(c,parseCircuit,s,f.input.map(x=>reading(parseCircuit,x)))
     const seen=mode==='replay'?{program:f.gold,refused:false,response:f.response,after:f.expected}:f[mode]
     let crashed,actual
     try{
       if(mode==='replay'){
-        assert.equal(prompt(s,f.history,f.text),f.prompt)
+        assert.equal(prompt(s,f.text),f.prompt)
         for(const call of parseProgram(f.gold))vm.step(call)
       }else{
         const rep=represent(c,vm.state,vm.inputs),choose=models[mode].begin()

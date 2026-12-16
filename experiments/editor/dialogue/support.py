@@ -62,31 +62,31 @@ def run(mode):
             yield from model.run(requests[i:i+48])
     # Reuse a history only for exactly equal public inputs. No other question enters it.
     initial=Canvas.initial([('Client','blue'),('Cache','grey')])
-    branches={(): (Session.start(initial),(),{},[])}
+    branches={(): (Session.start(initial),{},[])}
     for n in range(1,5):
         keys=sorted({seq[:n] for _,_,_,seq in tasks if len(seq)>=n})
         requests=[]
         for seq in keys:
-            s,h,_,_=branches[seq[:-1]]
+            s,_,_=branches[seq[:-1]]
             t=seq[-1]
-            requests.append(Request(s,t,texts[t],h))
+            requests.append(Request(s,t,texts[t]))
         for seq,y in zip(keys,predict(requests),strict=True):
-            prev,h,origins,lines=branches[seq[:-1]]
+            prev,origins,lines=branches[seq[:-1]]
             # A refused step can leave the turn index unchanged. Only a committed step is a source.
             origins=dict(origins)
             if y.session.index!=prev.index:origins[prev.index]=n-1
-            branches[seq]=(y.session,h+((seq[-1],y.response),),origins,
+            branches[seq]=(y.session,origins,
                            [*lines,dict(text=seq[-1],response=y.response,error=y.error,calls=y.raw or single(y.calls))])
     requests=[]
     for row,owner,removed,seq in tasks:
-        s,h,_,_=branches[seq]
+        s,_,_=branches[seq]
         question=row[owner+'_question']
-        requests.append(Request(s,question,texts[question],h))
+        requests.append(Request(s,question,texts[question]))
     totals=defaultdict(Counter)
     outcomes={}
     trace=[]
     for (row,owner,removed,seq),out in zip(tasks,predict(requests),strict=True):
-        before,_,origins,lines=branches[seq]
+        before,origins,lines=branches[seq]
         target=owner+'/'+row['field']
         name=row[owner+'_value']
         stored=before.world.current().get((target,'name'))

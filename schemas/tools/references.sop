@@ -1,0 +1,17 @@
+# Typed, inspectable resolution. A mention comes from the current reader.
+@tool.dialog-resolve core.type of=tool.dialog-resolve extends=tool.call closed=true
+@tool.dialog-resolve.mention core.slot of=tool.dialog-resolve key=mention kind=ref to=draw.value required=true present=true
+@tool.dialog-resolve.mention.param tool.param twire="tool.dialog-resolve" key="mention" position=1 accepts=wire
+@tool.dialog-pick core.type of=tool.dialog-pick extends=tool.call closed=true
+@tool.dialog-pick.choice core.slot of=tool.dialog-pick key=choice kind=ref to=draw.value required=true present=true
+@tool.dialog-pick.choice.param tool.param twire="tool.dialog-pick" key="choice" position=1 accepts=wire
+
+@talk.binding core.type of=talk.binding closed=true
+@talk.binding.entity core.slot of=talk.binding key=entity kind=ref to=talk.entity required=true present=true
+@talk.binding.mention core.slot of=talk.binding key=mention kind=ref to=draw.value required=true present=true
+@talk.binding.basis core.slot of=talk.binding key=basis kind=string required=true present=true
+@talk.binding.candidate core.slot of=talk.binding key=candidate kind=string many=true
+@talk.binding.turn core.slot of=talk.binding key=turn kind=number
+@talk.clarification core.type of=talk.clarification closed=true
+@talk.clarification.field core.slot of=talk.clarification key=field kind=string required=true present=true
+@talk.clarification.candidate core.slot of=talk.clarification key=candidate kind=string many=true required=true present=true

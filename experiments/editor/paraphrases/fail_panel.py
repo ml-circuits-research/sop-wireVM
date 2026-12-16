@@ -30,7 +30,7 @@ def outcome(scene,row,expected,syntax,parts):
         if missing:return 'missing '+' '.join(missing)
         for w in parse(row['calls']):vm.step(w)
         after=close(vm)
-        if replace(after,previous=expected.previous)!=expected or vm.response!=row['response'] or single(vm.events)!=row['trace']:
+        if after!=expected or vm.response!=row['response'] or single(vm.events)!=row['trace']:
             return 'different effect'
         return 'ok'
     except Refused as e:return 'refusal '+str(e)

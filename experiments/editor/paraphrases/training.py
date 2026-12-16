@@ -26,6 +26,7 @@ def alternatives(sources=None):
 def rerender(base,edits):
     start=restore(base[0]['state'])
     original=start
+    suffix=()
     result=[]
     for i,row in enumerate(base):
         original,_=replay(original,row)
@@ -36,12 +37,13 @@ def rerender(base,edits):
             assert normalized(row['text'])!=normalized(alt['text'])
             current.update(text=alt['text'],syntax=alt['syntax'])
         vm=start.begin(current['syntax'],literal_parts=True,svg_version=2 if row['source'].startswith('studio-') else 1)
-        current.update(state=single(vm.state),input=single(vm.messages))
+        current.update(state=single((*vm.state,*suffix)),input=single(vm.messages))
         for w in parse(current['calls']):vm.step(w)
         start=close(vm)
-        assert replace(start,previous=original.previous)==original
+        assert start==original
         assert vm.response==row['response'] and single(vm.events)==row['trace']
-        current.update(state_sha256=hash_scene(start))
+        suffix=archive_suffix(vm,start,suffix)
+        current.update(state_sha256=digest(single((*context(start),*suffix))))
         result.append(current)
     assert set(edits)<=set(range(len(base)))
     return result

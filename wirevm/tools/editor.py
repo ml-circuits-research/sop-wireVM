@@ -26,10 +26,21 @@ if V2:
     NEW += schema.add_file(extra)
     TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(extra.read_text())
                   if w.type=='core.slot'})
+if os.environ.get('WIREVM_EDITOR_STATE')=='1':
+    completion = ROOT/'schemas/tools/completion.sop'
+    NEW += schema.add_file(completion)
+    TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(completion.read_text())
+                  if w.type=='core.slot'})
 DIALOGUE_TOOLS = set()
 if DIALOGUE:
     graph_contract = ROOT/'schemas/tools/conversation.sop'
     DIALOGUE_TOOLS = set(schema.add_file(graph_contract))
+    if 'talk-reference' in BOOK:
+        reference_contract = ROOT/'schemas/tools/references.sop'
+        DIALOGUE_TOOLS.update(schema.add_file(reference_contract))
+        TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(reference_contract.read_text())
+                      if w.type=='core.slot'})
+    DIALOGUE_TOOLS.difference_update(BOOK['talk-replacement'])
     NEW = [t for t in NEW if t not in BOOK['talk-replacement']] + sorted(DIALOGUE_TOOLS)
     TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(graph_contract.read_text())
                   if w.type=='core.slot'})
@@ -54,7 +65,6 @@ class Session:
     names: tuple = ()
     last: str = ''
     index: int = 0
-    previous: tuple = ()
     world: conversation.World = conversation.World()
 
     @classmethod
@@ -110,7 +120,6 @@ def context(s):
         yield from conversation.context(s.world)
     for i,(owner,v,n) in enumerate(s.names if not DIALOGUE else ()):
         yield Wire('memory'+str(i),'draw.memory',[('owner',STR,owner),('value',STR,v),('turn',ATOM,str(n))])
-    yield from s.previous
 
 
 def perception(syntax, index, *, literal_parts=False):
@@ -327,7 +336,7 @@ class Editor(DrawingVM):
             anchor = refs.get('anchor','')
             self.pending = (field,anchor,self.matches)
             question = BOOK['issue'][field]
-            if field=='which' and self.matches:
+            if (field=='which' and self.matches) or (anchor and len(self.matches)>1):
                 question = 'Which one, '+' or '.join(self.scene.get(k).label for k in self.matches)+'?'
             slots = [('field',STR,field)]+([('anchor',REF,anchor)] if anchor else [])
             slots += [('candidate',REF,k) for k in self.matches]
@@ -360,6 +369,17 @@ class Editor(DrawingVM):
             if op=='inventory':
                 lines.extend(f'{name} = {v:g}' for name,v in self.scene.bars)
             return answer(' / '.join(lines) or 'The board is empty.',objects=[o.id for o in items])
+        if op=='complete-link':
+            if not self.pending:
+                raise Refused('no open link')
+            field,anchor,candidates=self.pending
+            choice=refs['choice']
+            if not anchor or (field!='from' and field!='to'):
+                raise Refused('missing direction or anchor')
+            if len(candidates)>1 and choice not in candidates:
+                raise Refused('not one of the proposed nodes')
+            refs={field:choice,'to' if field=='from' else 'from':anchor}
+            op='arrow'
         return self.edit(call,op,refs,answer)
 
     def edit(self,call,op,refs,answer):
@@ -420,10 +440,7 @@ class Editor(DrawingVM):
         last = s.last
         if self.revision!='rev':
             last = ' '.join(w.get('text') for w in self.events if w.type=='draw.result' and w.get('status')=='changed')
-        previous = ()
-        if self.pending:
-            previous = s.previous or tuple(turn(list(self.messages[1:1+len(self.messages[0].all('member'))]),s.index,'user'))
-        return Session(self.scene,s.initial,self.focus,back,forward,self.pending,self.names,last,s.index+2,previous,self.world)
+        return Session(self.scene,s.initial,self.focus,back,forward,self.pending,self.names,last,s.index+2,self.world)
 
 
 def run(vm,call):

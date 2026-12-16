@@ -132,6 +132,8 @@ def mask():
 class Representation:
     """Wire roles, links, observed slots, and evidence for a handle. No raw text."""
     def __init__(self,state,inputs,ordered=V2 or os.environ.get("WIREVM_EDITOR_ORDER")=="joint"):
+        if any(not w.type.startswith('draw.') and not w.type.startswith('talk.') for w in state):
+            raise ValueError('model state must contain only board and world observations')
         self.ordered = ordered
         self.occurrences = occurrences(inputs)
         self.candidates = {}

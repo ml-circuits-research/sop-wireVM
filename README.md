@@ -4,6 +4,10 @@ Three policies turn chat and diagram requests into typed SOP tool calls.<br>
 The common execution test covers 8,137 requests. A second test requires all steps of each of 128 dialogues.<br>
 Use the [browser demo](https://ml-circuits-research.github.io/nlu-demo/) to inspect calls, change a drawing and compare mouse edits with translated requests.
 
+[Current work on pronouns and clarification](experiments/editor/references/) · [State-only input](experiments/editor/state/) · [Open issues](open-issues.md)
+
+The browser now passes only the current request and committed state. The table gives historical results with the previous input convention. The new reference models have separate reports.
+
 | Strategy | Input and prediction | Code | Distribution | Requests solved | Dialogues solved |
 |---|---|---|---|---:|---:|
 | toolVSS | Syntax wires and scene, scores the next call and arguments | [Policy](experiments/editor/policies.py) | [2.14 MB ZIP](models/editor/toolVSS.zip) | [7,031 (86.4%)](experiments/editor/toolVSS-test-report.json) | 74/128 |

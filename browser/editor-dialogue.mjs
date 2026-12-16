@@ -2,7 +2,7 @@
 import {wire,atom,str,ref,get} from './editor-wires.mjs'
 import {requireThat as check} from './editor-scene.mjs'
 
-export const emptyWorld=()=>({journal:[],topic:'',waiting:[]})
+export const emptyWorld=()=>({journal:[],topic:'',waiting:[],clarification:[]})
 const lower=x=>x.toLowerCase()
 const slot=(key,field)=>JSON.stringify([key,field])
 const fill=(pattern,vars)=>pattern.replace(/\{(\w+)\}/g,(_,name)=>vars[name])
@@ -20,11 +20,14 @@ function view(world){
 
 export function dialogueText(world){
   const lines=[]
-  for(const f of view(world).facts.values()){
-    lines.push(f.subject+' ('+f.category+') '+f.field+(f.positive?' is ':' is not ')+fmtKey(f.value)+' turn '+f.turn)
+  const {facts,links}=view(world)
+  for(const [key,f] of links)if(key.includes('/'))lines.push('relation '+key+' ('+f.category+') turn '+f.turn)
+  for(const f of facts.values()){
+    lines.push(f.subject+' ('+f.category+') '+f.field+(f.positive?' is ':' is not ')+fmtKey(f.value)+' turn '+f.turn+' speaker '+f.speaker)
   }
   if(world.topic)lines.push('topic '+world.topic)
   if(world.waiting.length)lines.push('question '+world.waiting.join(' '))
+  if(world.clarification?.length)lines.push('clarify '+world.clarification[0]+' '+world.clarification[1].join(' '))
   return lines
 }
 
@@ -47,6 +50,10 @@ export function dialogueContext(world){
   if(world.waiting.length){
     const [key,category,field]=world.waiting
     state.push(wire('open','talk.pending',str('subject',key),str('category',category),str('field',field)))
+  }
+  if(world.clarification?.length){
+    const [field,keys]=world.clarification
+    state.push(wire('clarification','talk.clarification',str('field',field),...keys.map(k=>str('candidate',k))))
   }
   return state
 }
@@ -87,6 +94,44 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       if(found.length!==1)return entity(found.length?'*':'?','unknown')
       return entity(found[0].subject,links.get(found[0].subject).category)
     }
+    if(op==='resolve'){
+      const profile=book['talk-reference'][lower(literal('mention'))]
+      check(typeof profile==='string','Not a supported pronoun')
+      const kinds=profile.split(' ')
+      let basis,selected,category='unknown',at,candidates=[]
+      if(profile==='speaker'||profile==='listener'){
+        basis=profile
+        selected=get(mem.get('user'),profile)
+        category='person'
+        at=index
+      }else{
+        candidates=[...links.keys()].filter(k=>k.includes('/')&&kinds.includes(links.get(k).category))
+        if(!candidates.length){selected='?';basis='missing'}
+        else if(candidates.length===1){selected=candidates[0];basis='unique'}
+        else if(candidates.includes(world.topic)&&candidates.filter(k=>links.get(k).turn===links.get(world.topic).turn).length===1){
+          selected=world.topic
+          basis='topic'
+        }else{selected='*';basis='ambiguous'}
+        if(links.has(selected)){
+          category=links.get(selected).category
+          at=links.get(selected).turn
+        }
+      }
+      const person=entity(selected,category)
+      return emit('binding',ref('entity',person),ref('mention',args.mention),str('basis',basis),
+        ...candidates.map(k=>str('candidate',k)),...(at===undefined?[]:[atom('turn',at)]))
+    }
+    if(op==='pick'){
+      check(world.clarification?.length,'No open reference')
+      const [field,keys]=world.clarification,choice=lower(literal('choice'))
+      const matches=keys.filter(k=>{
+        const f=facts.get(slot(k,'name'))
+        return k.split('/').at(-1)===choice||(f?.positive&&lower(f.value)===choice)
+      })
+      check(matches.length===1,'Choice does not identify one candidate')
+      const key=matches[0]
+      return address(entity(key,links.get(key).category),'field.'+field)
+    }
     if(op==='resume')return entity(world.topic||'?',links.get(world.topic)?.category??'unknown')
     if(op==='pending'){
       check(world.waiting.length,'There is no open question')
@@ -111,7 +156,14 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
     const key=get(subject,'key'),category=get(subject,'category'),field=get(pred,'name')
     const old=facts.get(slot(key,field))
     if(op==='read'||op==='test'){
-      if(key==='*')return finding(key,field,'ambiguous')
+      if(key==='*'){
+        if(op==='read'){
+          const binding=[...mem.values()].find(w=>w.type==='talk.binding'&&get(w,'entity')===subject.id)
+          if(binding)world={...world,clarification:[field,binding.slots.filter(t=>t[0]==='candidate').map(t=>t[2])]}
+        }
+        return finding(key,field,'ambiguous')
+      }
+      if(world.clarification?.[0]===field&&world.clarification[1].includes(key))world={...world,clarification:[]}
       if(!old)return finding(key,field,'unknown')
       world={...world,topic:key}
       if(op==='test'){
@@ -142,7 +194,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
     const fact={subject:key,category,field,value,turn:index,speaker:get(mem.get('user'),'speaker'),positive:op!=='deny'}
     const [at,kind,what]=world.waiting
     const waiting=at===key&&kind===category&&what===field?[]:world.waiting
-    world={journal:[...world.journal,fact],topic:key,waiting}
+    world={...world,journal:[...world.journal,fact],topic:key,waiting}
     if(field==='name'){
       names=names.filter(([k])=>k!==key)
       const current=view(world).facts.get(slot(key,field))

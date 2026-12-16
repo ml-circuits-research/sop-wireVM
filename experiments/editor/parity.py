@@ -33,17 +33,15 @@ def examples():
     fixtures=[]
     for episode in sample():
         s=restore(episode[0]['state'])
-        history=()
         for row in episode:
-            x=Request(s,row['text'],row['syntax'],history)
+            x=Request(s,row['text'],row['syntax'])
             after,vm=replay(s,row)
-            fixture=dict(before=scene(s),initial=asdict(s.initial),previous=[vars(w) for w in s.previous],
+            fixture=dict(before=scene(s),initial=asdict(s.initial),
                 index=s.index,back=[[asdict(a),b] for a,b in s.back],forward=[[asdict(a),b] for a,b in s.forward],
                 text=x.text,input=[serialize(parse(a)) for a in x.syntax.split(' || ')],gold=row['calls'],
-                response=row['response'],expected=scene(after),prompt=prompt(scene_text(s),history,x.text),history=history)
+                response=row['response'],expected=scene(after),prompt=prompt(scene_text(s),x.text))
             fixtures.append((x,fixture))
             s=after
-            history+=((x.text,row['response']),)
     for mode in ([] if '--replay' in sys.argv else ['toolVSS','wireVSS']):
         _,weights=quantize(mode)
         m=Wires(mode,weights=weights)

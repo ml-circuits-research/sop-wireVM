@@ -1,5 +1,7 @@
 # Shared SOP editor comparison
 
+The [current reference protocol](references/) supersedes the historical input rule below. For every policy, only the current request, committed structured state and observations already returned in this transaction may enter a decision. Transcripts are display and offline audit data.
+
 Frozen before fitting. A client requests a change or a spoken response. A model produces one or more SOP tool calls. The same VM executes every strategy. No word ordinals, private target, source, goal family or future observation is an input. Public constants, stable IDs, named literals with their evidence and committed history are available to every policy.
 
 * toolLLM starts at FunctionGemma 270M and uses user text plus a text view of public context. No syntax analysis is supplied to its model.

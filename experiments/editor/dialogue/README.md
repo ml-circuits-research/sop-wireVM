@@ -50,6 +50,8 @@ Each question starts from the same four recorded statements, independently for t
 
 ## Run
 
+This is the historical graph experiment. Reproduce the original training code at [36fecb9c](https://github.com/ml-circuits-research/sop-wireVM/tree/36fecb9c/experiments/editor/dialogue). For new training follow the [current input contract](../references/).
+
 Activate the project Python environment and start from the repository root. Use the verified caches described under [varied](../varied/). The input files, traces and work directories for each version are separate. Set the editor environment before checking registration.
 
 ```sh

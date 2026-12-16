@@ -16,6 +16,12 @@ Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect
 
 În 113 dintre cele 192 de cazuri, wireVSS a încercat să scrie o valoare fără să construiască relația necesară. Afișează numele așteptat în 512 dintre cele 1.536 de întrebări, dar numai 100 de răspunsuri au sursa corectă. Verificarea exclusiv după text ar inversa ordinea celor două modele pe această probă.
 
+## Deschis · Referința după o schimbare a subiectului
+
+[Controlul](experiments/editor/state/control.py) separă persoana, interlocutorul, obiectele și o cerere de clarificare. [Operațiile noi](experiments/editor/references/) folosesc clase gramaticale și tema activă. Nu cunosc genul unei persoane din nume. Colectivele și pluralul, citatele, două persoane având același rol, posesia în lanț și mai multe întrebări concurente rămân limite. O valoare găsită în baza de fapte nu trebuie să decidă la cine se referă pronumele.
+
+În probele noi verificăm separat trei lucruri. A fost salvat corect faptul inițial? A fost selectat referentul corect sau s-a cerut o clarificare justificată? A fost reluată proprietatea cerută, cu sursa potrivită? Majoritatea formulărilor punctuale reapar și la antrenare. Nu generalizăm rezultatul la dialog liber.
+
 ## Deschis · Stocarea unei relații cu persoana corectă
 
 **Unde se pierde informația.** Pe [proba independentă](experiments/editor/dialogue/transfer/toolVSS-origins.json), toolVSS a păstrat numele cu persoana, rolul și replica sursă corecte pentru 59 din 192 de afirmații vizate (30,7%). Cele 768 de sesiuni din fișier refolosesc 96 de istorice. Fiecare istoric are două afirmații vizate, fiecare verificată prin opt întrebări. Numărăm o singură dată fiecare sursă.

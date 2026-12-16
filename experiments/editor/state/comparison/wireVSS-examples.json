@@ -1,0 +1,1346 @@
+[
+  {
+    "session": "talk-test-775",
+    "family": "talk-confusion",
+    "turns": [
+      {
+        "user": "My goat is called Helen.",
+        "reply": "Your goat’s name is Helen.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.goat kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Helen"
+      },
+      {
+        "user": "Your goat is called Iris.",
+        "reply": "My goat’s name is Iris.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.goat kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Iris"
+      },
+      {
+        "user": "Whose goat is Helen?",
+        "reply": "Yours.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Helen @t2 tool.dialog-owner subject=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Whose goat is Iris?",
+        "reply": "Mine.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Iris @t2 tool.dialog-owner subject=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Your goat's colour is gold.",
+        "reply": "My goat is gold.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.goat kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-write address=$d2 value=$literal.gold"
+      },
+      {
+        "user": "What colour is it?",
+        "reply": "gold.",
+        "error": "",
+        "program": "@t1 tool.dialog-resume source=$user @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What is Helen's color?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Helen @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-423",
+    "family": "talk-confusion",
+    "turns": [
+      {
+        "user": "My parrot's name happens to be Fimono.",
+        "reply": "Your parrot’s name is Fimono.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.parrot kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Fimono"
+      },
+      {
+        "user": "Your parrot's name happens to be Pam.",
+        "reply": "My parrot’s name is Pam.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.parrot kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Pam"
+      },
+      {
+        "user": "Whose parrot is Fimono?",
+        "reply": "Yours.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Fimono @t2 tool.dialog-owner subject=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Whose parrot is Pam?",
+        "reply": "Mine.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Pam @t2 tool.dialog-owner subject=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Your parrot's color is yellow.",
+        "reply": "My parrot is yellow.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.parrot kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-write address=$d2 value=$literal.yellow"
+      },
+      {
+        "user": "Connect Vuliti to Nemifa.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Remove Vifisi.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "Can you recall its colour?",
+        "reply": "yellow.",
+        "error": "",
+        "program": "@t1 tool.dialog-resume source=$user @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Can you recall Fimono's colour?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.Fimono kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-911",
+    "family": "talk-confusion",
+    "turns": [
+      {
+        "user": "Draw an arrow from Disena to Movapo.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "My pet is named Detemu.",
+        "reply": "Your pet’s name is Detemu.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.pet kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Detemu"
+      },
+      {
+        "user": "Your pet's name is Pavoke.",
+        "reply": "My pet’s name is Pavoke.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.pet kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Pavoke"
+      },
+      {
+        "user": "Remove Muveba.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "Whose pet is Detemu?",
+        "reply": "Yours.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Detemu @t2 tool.dialog-owner subject=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Whose pet is Pavoke?",
+        "reply": "Mine.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Pavoke @t2 tool.dialog-owner subject=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Your pet's colour is red.",
+        "reply": "My pet is red.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.pet kind=$kind.animal @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-write address=$d2 value=$literal.red"
+      },
+      {
+        "user": "What is its color?",
+        "reply": "red.",
+        "error": "",
+        "program": "@t1 tool.dialog-resume source=$user @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What colour is Detemu?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Detemu @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-730",
+    "family": "talk-events",
+    "turns": [
+      {
+        "user": "My exam was late because of heat.",
+        "reply": "Your exam is on heat.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.exam kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-write address=$d2 value=$literal.heat"
+      },
+      {
+        "user": "Select the node named Dudovo.",
+        "reply": "Selected Dudovo (rounded, grey, medium, x=0, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj1"
+      },
+      {
+        "user": "Daniel will be at my exam with me.",
+        "reply": "Your exam is with Daniel.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.exam kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-write address=$d2 value=$literal.Daniel"
+      },
+      {
+        "user": "My exam is over in Lisbon.",
+        "reply": "Your exam is in Lisbon.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.exam kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-write address=$d2 value=$literal.Lisbon"
+      },
+      {
+        "user": "In which city is my exam?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.exam kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-test address=$d2 value=$literal.city @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What made my exam run late?",
+        "reply": "heat.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.exam kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Change its colour to red.",
+        "reply": "set Dudovo.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj1 property=$p.colour value=$literal.red"
+      },
+      {
+        "user": "Who will be with me at my exam?",
+        "reply": "Daniel.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.exam kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Undo.",
+        "reply": "undo Dudovo.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Redo.",
+        "reply": "redo Dudovo.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "Connect Dudovo to Lanuri.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Remove Rudunu.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-842",
+    "family": "talk-events",
+    "turns": [
+      {
+        "user": "My conference is in Lisbon.",
+        "reply": "Your conference is in Lisbon.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.conference kind=$kind.activity @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-write address=$d2 value=$literal.Lisbon"
+      },
+      {
+        "user": "Illness delayed my conference.",
+        "reply": "Illness delayed your conference.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.conference kind=$kind.activity @t2 tool.dialog-field subject=$d1 field=$field.cause @t3 tool.dialog-write address=$d2 value=$literal.Illness"
+      },
+      {
+        "user": "My conference is with Maya.",
+        "reply": "Your conference is with Maya.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.conference kind=$kind.activity @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-write address=$d2 value=$literal.Maya"
+      },
+      {
+        "user": "What is my conference's location?",
+        "reply": "Lisbon.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.conference kind=$kind.activity @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Why was my conference delayed?",
+        "reply": "Illness.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.conference kind=$kind.activity @t2 tool.dialog-field subject=$d1 field=$field.cause @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Who is my conference with?",
+        "reply": "Maya.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.conference kind=$kind.activity @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-138",
+    "family": "talk-events",
+    "turns": [
+      {
+        "user": "Daniel is joining me for my meeting.",
+        "reply": "Your meeting is with Daniel.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.meeting kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-write address=$d2 value=$literal.Daniel"
+      },
+      {
+        "user": "My meeting's location is Chicago.",
+        "reply": "Your meeting is in Chicago.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.meeting kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-write address=$d2 value=$literal.Chicago"
+      },
+      {
+        "user": "My meeting is on Tuesday.",
+        "reply": "Your meeting is on Tuesday.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.meeting kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-write address=$d2 value=$literal.Tuesday"
+      },
+      {
+        "user": "Who is joining me for my meeting?",
+        "reply": "Daniel.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.meeting kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What is my meeting's location?",
+        "reply": "Chicago.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.meeting kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "When is my meeting?",
+        "reply": "Tuesday.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.meeting kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-341",
+    "family": "talk-lookup",
+    "turns": [
+      {
+        "user": "Select the node named Dinepo.",
+        "reply": "Selected Dinepo (rounded, grey, medium, x=0, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj1"
+      },
+      {
+        "user": "My tutor is named Ada.",
+        "reply": "Your tutor’s name is Ada.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Ada"
+      },
+      {
+        "user": "Change its colour to purple.",
+        "reply": "set Dinepo.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj1 property=$p.colour value=$literal.purple"
+      },
+      {
+        "user": "Your tutor's name is Molly.",
+        "reply": "My tutor’s name is Molly.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Molly"
+      },
+      {
+        "user": "Ada is feeling worried.",
+        "reply": "Your tutor is feeling worried.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Ada @t2 tool.dialog-field subject=$d1 field=$field.feeling @t3 tool.dialog-write address=$d2 value=$literal.worried"
+      },
+      {
+        "user": "Molly feels frustrated.",
+        "reply": "My tutor is feeling frustrated.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Molly @t2 tool.dialog-field subject=$d1 field=$field.feeling @t3 tool.dialog-write address=$d2 value=$literal.frustrated"
+      },
+      {
+        "user": "Undo that.",
+        "reply": "undo Dinepo.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Redo that.",
+        "reply": "redo Dinepo.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "Connect Dinepo to Fisuku.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Delete Kanibo.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "How does Ada feel?",
+        "reply": "worried.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Ada @t2 tool.dialog-field subject=$d1 field=$field.feeling @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "How does Molly feel?",
+        "reply": "frustrated.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Molly @t2 tool.dialog-field subject=$d1 field=$field.feeling @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-613",
+    "family": "talk-lookup",
+    "turns": [
+      {
+        "user": "My coach's name happens to be Safobi.",
+        "reply": "Your coach’s name is Safobi.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.coach kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Safobi"
+      },
+      {
+        "user": "Your brother's name happens to be Luna.",
+        "reply": "My brother’s name is Luna.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.brother kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Luna"
+      },
+      {
+        "user": "Click on Vododo.",
+        "reply": "Selected Vododo (rounded, grey, medium, x=320, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj2"
+      },
+      {
+        "user": "Make it red.",
+        "reply": "set Vododo.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj2 property=$p.colour value=$literal.red"
+      },
+      {
+        "user": "Undo that.",
+        "reply": "undo Vododo.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Safobi enjoys fishing as a hobby.",
+        "reply": "Your coach’s hobby is fishing.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Safobi @t2 tool.dialog-field subject=$d1 field=$field.hobby @t3 tool.dialog-write address=$d2 value=$literal.fishing"
+      },
+      {
+        "user": "Redo.",
+        "reply": "redo Vododo.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "Draw an arrow from Didumu to Vododo.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Luna enjoys painting as a hobby.",
+        "reply": "My brother’s hobby is painting.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Luna @t2 tool.dialog-field subject=$d1 field=$field.hobby @t3 tool.dialog-write address=$d2 value=$literal.painting"
+      },
+      {
+        "user": "Can you tell me Safobi's hobby?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.hobby @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Remove Rudeso.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "Can you tell me Luna's hobby?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.hobby @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-989",
+    "family": "talk-lookup",
+    "turns": [
+      {
+        "user": "Select the node named Fuvefi.",
+        "reply": "Selected Fuvefi (rounded, grey, medium, x=0, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj1"
+      },
+      {
+        "user": "Change its colour to purple.",
+        "reply": "set Fuvefi.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj1 property=$p.colour value=$literal.purple"
+      },
+      {
+        "user": "My tutor's name is Eva.",
+        "reply": "Your tutor’s name is Eva.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Eva"
+      },
+      {
+        "user": "Your neighbor is named James.",
+        "reply": "My neighbor’s name is James.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.James"
+      },
+      {
+        "user": "Undo that.",
+        "reply": "undo Fuvefi.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Redo.",
+        "reply": "redo Fuvefi.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "Connect Fuvefi to Taburi.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Remove Vidunu.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "Eva's hobby is swimming.",
+        "reply": "Your tutor’s hobby is swimming.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Eva @t2 tool.dialog-field subject=$d1 field=$field.hobby @t3 tool.dialog-write address=$d2 value=$literal.swimming"
+      },
+      {
+        "user": "James's hobby is writing.",
+        "reply": "My neighbor’s hobby is writing.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.James @t2 tool.dialog-field subject=$d1 field=$field.hobby @t3 tool.dialog-write address=$d2 value=$literal.writing"
+      },
+      {
+        "user": "What does Eva do for fun?",
+        "reply": "swimming.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.Eva @t2 tool.dialog-field subject=$d1 field=$field.hobby @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What does James do for fun?",
+        "reply": "writing.",
+        "error": "",
+        "program": "@t1 tool.dialog-find mention=$literal.James @t2 tool.dialog-field subject=$d1 field=$field.hobby @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-894",
+    "family": "talk-mixed",
+    "turns": [
+      {
+        "user": "Select the node named Rudubu.",
+        "reply": "Selected Rudubu (rounded, grey, medium, x=0, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj1"
+      },
+      {
+        "user": "Change its colour to purple.",
+        "reply": "set Rudubu.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj1 property=$p.colour value=$literal.purple"
+      },
+      {
+        "user": "Undo.",
+        "reply": "undo Rudubu.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Redo that.",
+        "reply": "redo Rudubu.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "My name is Phil.",
+        "reply": "Your name is Phil.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name @t2 tool.dialog-write address=$d1 value=$literal.Phil"
+      },
+      {
+        "user": "Connect Rudubu to Tukife.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "You are called Lily.",
+        "reply": "My name is Lily.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-write address=$d1 value=$literal.Lily"
+      },
+      {
+        "user": "My neighbor is named Rosa.",
+        "reply": "Your neighbor’s name is Rosa.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Rosa"
+      },
+      {
+        "user": "So, What is your name?",
+        "reply": "Lily.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "What is my neighbor called?",
+        "reply": "Rosa.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Remove Supiko.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "By the way, What is my name?",
+        "reply": "Phil.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-1014",
+    "family": "talk-mixed",
+    "turns": [
+      {
+        "user": "Select the node named Kavoti.",
+        "reply": "Selected Kavoti (rounded, grey, medium, x=0, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj1"
+      },
+      {
+        "user": "Make it orange.",
+        "reply": "set Kavoti.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj1 property=$p.colour value=$literal.orange"
+      },
+      {
+        "user": "My name is Boris.",
+        "reply": "Your name is Boris.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name @t2 tool.dialog-write address=$d1 value=$literal.Boris"
+      },
+      {
+        "user": "Undo the last change.",
+        "reply": "undo Kavoti.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Your name is Ann.",
+        "reply": "My name is Ann.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-write address=$d1 value=$literal.Ann"
+      },
+      {
+        "user": "My neighbor's name is Ben.",
+        "reply": "Your neighbor’s name is Ben.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Ben"
+      },
+      {
+        "user": "Do you remember your name?",
+        "reply": "Ann.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Redo.",
+        "reply": "redo Kavoti.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "Do you remember my neighbor's name?",
+        "reply": "Ben.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Draw an arrow from Kavoti to Delume.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "By the way, What is my name?",
+        "reply": "Boris.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Remove Reneto.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-758",
+    "family": "talk-mixed",
+    "turns": [
+      {
+        "user": "Click on Sonavi.",
+        "reply": "Selected Sonavi (rounded, grey, medium, x=0, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj1"
+      },
+      {
+        "user": "Paint it red.",
+        "reply": "set Sonavi.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj1 property=$p.colour value=$literal.red"
+      },
+      {
+        "user": "I am named Alba.",
+        "reply": "Your name is Alba.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name @t2 tool.dialog-write address=$d1 value=$literal.Alba"
+      },
+      {
+        "user": "Undo.",
+        "reply": "undo Sonavi.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Redo.",
+        "reply": "redo Sonavi.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "You are named Ken.",
+        "reply": "My name is Ken.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-write address=$d1 value=$literal.Ken"
+      },
+      {
+        "user": "My brother's name happens to be Amy.",
+        "reply": "Your brother’s name is Amy.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.brother kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Amy"
+      },
+      {
+        "user": "Oh, Can you recall your name?",
+        "reply": "Ken.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Can you recall my brother's name?",
+        "reply": "Amy.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.brother kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "By the way, Can you recall my name?",
+        "reply": "Alba.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Draw an arrow from Sonavi to Mibiti.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Delete Vepalu.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-432",
+    "family": "talk-profile",
+    "turns": [
+      {
+        "user": "Your home is in Milan.",
+        "reply": "I live in Milan.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.city @t2 tool.dialog-write address=$d1 value=$literal.Milan"
+      },
+      {
+        "user": "Select the node named Nodepo.",
+        "reply": "Selected Nodepo (rounded, grey, medium, x=640, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj3"
+      },
+      {
+        "user": "I am based in Helsinki.",
+        "reply": "You live in Helsinki.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.city @t2 tool.dialog-write address=$d1 value=$literal.Helsinki"
+      },
+      {
+        "user": "Change its colour to green.",
+        "reply": "set Nodepo.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj3 property=$p.colour value=$literal.green"
+      },
+      {
+        "user": "Undo.",
+        "reply": "undo Nodepo.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "My tutor is named Joel.",
+        "reply": "Your tutor’s name is Joel.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Joel"
+      },
+      {
+        "user": "Where do you live?",
+        "reply": "Milan.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.city @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Where am I based?",
+        "reply": "Helsinki.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.city @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Redo it.",
+        "reply": "redo Nodepo.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "What is my tutor's name?",
+        "reply": "Joel.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Draw an arrow from Bapese to Darete.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Remove Vefivi.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-864",
+    "family": "talk-profile",
+    "turns": [
+      {
+        "user": "You are based in Vienna.",
+        "reply": "I live in Vienna.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.city @t2 tool.dialog-write address=$d1 value=$literal.Vienna"
+      },
+      {
+        "user": "My home is in London.",
+        "reply": "You live in London.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.city @t2 tool.dialog-write address=$d1 value=$literal.London"
+      },
+      {
+        "user": "My tutor is called Maya.",
+        "reply": "Your tutor’s name is Maya.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Maya"
+      },
+      {
+        "user": "Where do you live?",
+        "reply": "Vienna.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.city @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Where am I based?",
+        "reply": "London.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.city @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Do you remember my tutor's name?",
+        "reply": "Maya.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-1192",
+    "family": "talk-profile",
+    "turns": [
+      {
+        "user": "My job is engineer.",
+        "reply": "You work as an engineer.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.work @t2 tool.dialog-write address=$d1 value=$literal.engineer"
+      },
+      {
+        "user": "Your job is translator.",
+        "reply": "I work as a translator.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.work @t2 tool.dialog-write address=$d1 value=$literal.translator"
+      },
+      {
+        "user": "My wife's name is Visabo.",
+        "reply": "Your wife’s name is Visabo.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.wife kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Visabo"
+      },
+      {
+        "user": "What is my job?",
+        "reply": "engineer.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.work @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "What is your job?",
+        "reply": "translator.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.work @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "What is my wife called?",
+        "reply": "Visabo.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.wife kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-660",
+    "family": "talk-questions",
+    "turns": [
+      {
+        "user": "Can you recall my phone's name?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.phone kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Ask me for the name of my phone.",
+        "reply": "What is your phone’s name?",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.phone kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-ask address=$d2"
+      },
+      {
+        "user": "Judith.",
+        "reply": "Your phone’s name is Judith.",
+        "error": "",
+        "program": "@t1 tool.dialog-pending source=$user @t2 tool.dialog-write address=$d2 value=$literal.Judith"
+      },
+      {
+        "user": "Can you recall my phone's name?",
+        "reply": "Judith.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.phone kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-516",
+    "family": "talk-questions",
+    "turns": [
+      {
+        "user": "In which city is my appointment?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.appointment kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-test address=$d2 value=$literal.city @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Ask me for the location of my appointment.",
+        "reply": "Where is your appointment?",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.appointment kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-ask address=$d2"
+      },
+      {
+        "user": "It is Vienna.",
+        "reply": "Your appointment is in Vienna.",
+        "error": "",
+        "program": "@t1 tool.dialog-pending source=$user @t2 tool.dialog-write address=$d2 value=$literal.Vienna"
+      },
+      {
+        "user": "In which city is my appointment?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.appointment kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.place @t3 tool.dialog-test address=$d2 value=$literal.city @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-340",
+    "family": "talk-questions",
+    "turns": [
+      {
+        "user": "Connect Sapoki to Fepoko.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "What colour is my scarf?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.scarf kind=$kind.concept @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Delete Sekaka.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "Ask me about my scarf's colour.",
+        "reply": "What colour is your scarf?",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.scarf kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-ask address=$d2"
+      },
+      {
+        "user": "It is white.",
+        "reply": "Your scarf is white.",
+        "error": "",
+        "program": "@t1 tool.dialog-pending source=$user @t2 tool.dialog-write address=$d2 value=$literal.white"
+      },
+      {
+        "user": "What colour is my scarf?",
+        "reply": "white.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.scarf kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-387",
+    "family": "talk-revision",
+    "turns": [
+      {
+        "user": "My neighbor is named Gabriela.",
+        "reply": "Your neighbor’s name is Gabriela.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Gabriela"
+      },
+      {
+        "user": "Sorry, I meant that my neighbor's name is Liam.",
+        "reply": "Thanks for the correction. Your neighbor’s name is Liam.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-correct address=$d2 value=$literal.Liam"
+      },
+      {
+        "user": "Click on Nidube.",
+        "reply": "Selected Nidube (rounded, grey, medium, x=960, y=0).",
+        "error": "",
+        "program": "@t1 tool.draw-select target=$obj4"
+      },
+      {
+        "user": "Change its colour to purple.",
+        "reply": "set Nidube.",
+        "error": "",
+        "program": "@t1 tool.draw-set target=$obj4 property=$p.colour value=$literal.purple"
+      },
+      {
+        "user": "Undo.",
+        "reply": "undo Nidube.",
+        "error": "",
+        "program": "@t1 tool.draw-undo revision=$rev"
+      },
+      {
+        "user": "Is my neighbor's name Gabriela?",
+        "reply": "No.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-test address=$d2 value=$literal.Gabriela @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Is my neighbor's name Liam?",
+        "reply": "Yes.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.group @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-test address=$d2 value=$literal.Liam @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Redo that.",
+        "reply": "redo Nidube.",
+        "error": "",
+        "program": "@t1 tool.draw-redo revision=$rev"
+      },
+      {
+        "user": "Connect Birure to Ranuda.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Delete Nidube.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "Do you remember my neighbor's name?",
+        "reply": "Liam.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.concept @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-491",
+    "family": "talk-revision",
+    "turns": [
+      {
+        "user": "I am fond of chess.",
+        "reply": "You are chess years old.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.age @t2 tool.dialog-write address=$d1 value=$literal.chess"
+      },
+      {
+        "user": "Correction, I am fond of swimming.",
+        "reply": "Thanks for the correction. You are swimming years old.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.age @t2 tool.dialog-correct address=$d1 value=$literal.swimming"
+      },
+      {
+        "user": "Do I like swimming?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.likes @t2 tool.dialog-test address=$d1 value=$literal.swimming @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "Do I like chess?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.likes @t2 tool.dialog-test address=$d1 value=$literal.chess @t3 tool.dialog-report finding=$d2"
+      },
+      {
+        "user": "What am I fond of?",
+        "reply": "swimming.",
+        "error": "",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.age @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-27",
+    "family": "talk-revision",
+    "turns": [
+      {
+        "user": "My neighbor likes football.",
+        "reply": "Your neighbor is with football.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-write address=$d2 value=$literal.football"
+      },
+      {
+        "user": "Correction, my neighbor likes cake.",
+        "reply": "Thanks for the correction. Your neighbor is with cake.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-correct address=$d2 value=$literal.cake"
+      },
+      {
+        "user": "Does my neighbor like cake?",
+        "reply": "Yes.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-test address=$d2 value=$literal.cake @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Does my neighbor like football?",
+        "reply": "No.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-test address=$d2 value=$literal.football @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What does my neighbor love?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.likes @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "My neighbor's preference is not cake.",
+        "reply": "Thanks for clarifying.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-deny address=$d2 value=$literal.cake"
+      },
+      {
+        "user": "What does my neighbor like?",
+        "reply": "I don’t know that yet.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.event @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-25",
+    "family": "talk-roles",
+    "turns": [
+      {
+        "user": "My warehouse is named Luca.",
+        "reply": "Your warehouse’s name is Luca.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.warehouse kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Luca"
+      },
+      {
+        "user": "Your warehouse is called Mark.",
+        "reply": "My warehouse’s name is Mark.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.warehouse kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Mark"
+      },
+      {
+        "user": "Connect Davunu to Fovaru.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "Do you remember my warehouse's name?",
+        "reply": "Luca.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.warehouse kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Delete Nenulo.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      },
+      {
+        "user": "What is your warehouse's name?",
+        "reply": "Mark.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.warehouse kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-937",
+    "family": "talk-roles",
+    "turns": [
+      {
+        "user": "Your choir's name is Maria.",
+        "reply": "My choir’s name is Maria.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.choir kind=$kind.concept @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Maria"
+      },
+      {
+        "user": "Draw an arrow from Denuki to Sibivi.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "My choir is named Ian.",
+        "reply": "Your choir’s name is Ian.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.choir kind=$kind.concept @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Ian"
+      },
+      {
+        "user": "Do you remember your choir's name?",
+        "reply": "Maria.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.choir kind=$kind.concept @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "What is my choir called?",
+        "reply": "Ian.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.choir kind=$kind.concept @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Remove Delene.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      }
+    ]
+  },
+  {
+    "session": "talk-test-809",
+    "family": "talk-roles",
+    "turns": [
+      {
+        "user": "Your garden is named Hilda.",
+        "reply": "My garden’s name is Hilda.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.garden kind=$kind.place @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Hilda"
+      },
+      {
+        "user": "My garden is named Iris.",
+        "reply": "Your garden’s name is Iris.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.garden kind=$kind.place @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Iris"
+      },
+      {
+        "user": "What is your garden called?",
+        "reply": "Hilda.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.garden kind=$kind.place @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Draw an arrow from Kavari to Lumika.",
+        "reply": "arrow.",
+        "error": "",
+        "program": "@t1 tool.draw-arrow from=$obj1 to=$obj2"
+      },
+      {
+        "user": "What is my garden's name?",
+        "reply": "Iris.",
+        "error": "",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.garden kind=$kind.place @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      },
+      {
+        "user": "Delete Resuru.",
+        "reply": "delete.",
+        "error": "",
+        "program": "@t1 tool.draw-delete target=$obj4"
+      }
+    ]
+  }
+]

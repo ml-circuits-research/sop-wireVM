@@ -124,6 +124,8 @@ function evidenceOf(syntax,pair,ordered){
   return v=>evidence.get(v)?.values()??[]
 }
 export function represent(config,state,inputs){
+  if(state.some(w=>!w.type.startsWith('draw.')&&!w.type.startsWith('talk.')))
+    throw Error('Expected only board and world observations')
   const pair=hasher(config.bins)
   const labels=new Set(),paths=new Map(),properties=new Map(),highlight=new Map()
   const handles=[],types=[],features=[],address=new Map(),history=[]

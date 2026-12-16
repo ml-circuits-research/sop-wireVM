@@ -177,7 +177,6 @@ def test(mode):
     gold=[reference(d) for d in cases]
     m=Gemma() if mode=='toolLLM' else Wires(mode,'cuda')
     states=list(map(start,cases))
-    histories=[() for _ in cases]
     logs=[[] for _ in cases]
     for n in range(max(map(len,gold))):
         active=[i for i,d in enumerate(cases) if n<len(d['texts'])]
@@ -186,14 +185,13 @@ def test(mode):
             req=[]
             for i in chunk:
                 text=cases[i]['texts'][n]
-                req.append(Request(states[i],text,data['syntax'][text],histories[i]))
+                req.append(Request(states[i],text,data['syntax'][text]))
             valid=[q for q in req if q.syntax]
             got=iter(m.run(valid) if valid else [])
             for i,q in zip(chunk,req):
                 y=next(got) if q.syntax else Outcome(q.session,[],error='reader')
                 hit,local=judge(cases[i],n,q.session,y,gold[i][n])
                 states[i]=y.session
-                histories[i]+=((q.text,y.response),)
                 logs[i].append(dict(hit=hit,local=local,reply=y.response,problem=y.error,
                                     calls=[str(w) for w in y.calls]))
         print('turn',n+1,'complete',flush=True)

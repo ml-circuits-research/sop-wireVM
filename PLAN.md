@@ -4,13 +4,21 @@
 
 [Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
 
+## Regula de lucru pentru toate cele trei modele
+
+Modelul vede cererea de acum și starea structurată produsă de tooluri. Transcrierea rămâne pentru interfață și audit. Nici replicile anterioare, nici sintaxa lor nu intră la model. Toolurile rezolvă referințele și păstrează faptele cu sursă, tema, întrebările fără răspuns și operațiile incomplete. Modelul alege apelurile și referințele din cererea curentă. Dacă două persoane sunt posibile, existența unui răspuns pentru una nu este dovadă că despre ea s-a întrebat.
+
+1. [Intrare fără istoric](experiments/editor/state/) cu rezultate de control pentru toolVSS și wireVSS. Am întrerupt antrenarea veche a lui toolLLM, care încă citea transcrierea.
+2. [Legarea pronumelor](experiments/editor/references/) și continuarea întrebărilor după clarificări. Am adăugat 20.000 de sesiuni de antrenare și 1.200 de test. Toate cele trei strategii folosesc aceleași 730.491 de cereri de antrenare. Evaluăm separat starea obținută, originea răspunsurilor, clarificările și modificările de desen.
+3. Modelele din demo și rezultatele lor istorice se disting de măsurătorile pe datele noi. Verificăm fiecare arhivă și execuția în JavaScript înainte de înlocuire.
+
 ## Prioritatea curentă · dialog și desen în aceeași sesiune
 
 [Ontologia, operațiile și planul de antrenare mixtă](experiments/editor/dialogue/plan.md) pornesc de la [inventarul surselor](experiments/editor/dialogue/inventory.json). Relațiile și evenimentele se păstrează în starea conversației, separat de selecția și istoricul desenului.
 
 [Cele două modele VSS reantrenate](experiments/editor/varied/) rezolvă fiecare 101 din 128 de sarcini scurte. Ambele ratează cel puțin o cerere în fiecare dintre cele 240 de dialoguri mixte de 12 pași. Cu apelurile impuse, toate trec. Cele trei apeluri de dialog ale editorului actual aleg o replică, salvează un nume sau îl citesc.
 
-Următorul model trebuie să poată lega o entitate de alta, să păstreze sursa afirmației, să corecteze un fapt, să caute în ambele sensuri și să întrebe când lipsesc date. Selecția desenului și subiectul discuției au identități separate. Verificăm și dacă editarea se păstrează atunci când intervenim în conversație. Datele și comparația rămân comune celor trei strategii.
+Toolurile trebuie să lege o entitate de alta, să păstreze sursa afirmației, să corecteze un fapt, să caute în ambele sensuri și să întrebe când lipsesc date. Selecția desenului și subiectul discuției au identități separate. Verificăm și dacă editarea se păstrează atunci când intervenim în conversație. Datele și comparația rămân comune celor trei strategii.
 
 [Prima implementare](experiments/editor/dialogue/) are 13 operații noi, 8 categorii de entități și 15 proprietăți. [Testul cu apeluri impuse](experiments/editor/dialogue/transfer/scripted-dialogue.json) verifică execuția. În comparația între modele, prioritatea este corectitudinea susținută de date. Un răspuns despre altă persoană care conține accidental valoarea căutată e o eroare de atribuire. Numărăm separat răspunsurile fără suport, scrierile accidentale, folosirea unui fapt corectat, clarificările și efectele asupra desenului.
 

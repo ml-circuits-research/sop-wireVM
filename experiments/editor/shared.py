@@ -39,14 +39,24 @@ def fit_stream(spec,splits):
         raise ValueError('Training cache does not match the frozen stream')
 
 
-def dialogue_stream(spec,splits):
+def dialogue_stream(spec,splits,source=WORK):
     training=spec['training']
     if (training['base_digest']!=digest((HERE/'varied/dataset.json').read_text()) or
             training['contract']!=digest(Path('schemas/tools/conversation.sop').read_text())):
         raise ValueError('incompatible dialogue source')
+    if STATE and source==WORK:
+        if (training.get('input_contract')!='current-request-and-state' or
+                training.get('completion')!=digest(Path('schemas/tools/completion.sop').read_text()) or
+                training.get('source_manifest')!=digest((HERE/'dialogue/dataset.json').read_text())):
+            raise ValueError('state-only training inputs required')
+    if REFERENCES and source==WORK:
+        if (training.get('parent')!=digest((HERE/'state/dataset.json').read_text()) or
+                training.get('grammar')!=digest(Path('worlds/editor/references.sop').read_text()) or
+                training.get('references')!=digest(Path('schemas/tools/references.sop').read_text())):
+            raise ValueError('changed reference contracts')
     h=sha256()
     counts=Counter()
-    with gzip.open(WORK/'stream.csv.gz','rb') as f:
+    with gzip.open(source/'stream.csv.gz','rb') as f:
         def lines():
             for line in f:
                 h.update(line)
@@ -116,10 +126,16 @@ def scene_text(s):
         field,anchor,ids=s.pending
         bits.append('waiting '+field+' '+anchor+' '+' '.join(ids))
     if DIALOGUE:
+        for key,(category,n) in s.world.links().items():
+            if '/' in key:
+                bits.append('relation '+key+' ('+category+') turn '+str(n))
         for f in s.world.current().values():
-            bits.append(f'{f.subject} ({f.category}) {f.field} {"is" if f.positive else "is not"} {json.dumps(f.value)} turn {f.turn}')
+            bits.append(f'{f.subject} ({f.category}) {f.field} {"is" if f.positive else "is not"} {json.dumps(f.value)} turn {f.turn} speaker {f.speaker}')
         if s.world.topic:bits.append('topic '+s.world.topic)
         if s.world.waiting:bits.append('question '+' '.join(s.world.waiting))
+        if s.world.clarification:
+            field,keys=s.world.clarification
+            bits.append('clarify '+field+' '+' '.join(keys))
     for owner,name,n in s.names if not DIALOGUE else ():
         bits.append(f'{owner} named {name}')
     bits.append(f'rev {s.scene.revision} undo {len(s.back)} redo {len(s.forward)}')
@@ -128,15 +144,14 @@ def scene_text(s):
     return '\n'.join(bits)
 
 
-def prompt(scene,history,text):
-    prior=''.join('User '+a+'\nAssistant '+b+'\n' for a,b in history)
-    return '<start_of_turn>user\n'+prior+'Board\n'+scene+'\nRequest '+text+'<end_of_turn>\n<start_of_turn>model\n'
+def prompt(scene,text):
+    def clean(s):
+        return s.replace('<','‹').replace('>','›')
+    return '<start_of_turn>user\nBoard\n'+clean(scene)+'\nRequest '+clean(text)+'<end_of_turn>\n<start_of_turn>model\n'
 
 
 def prepared(episode):
     scene=restore(episode[0]['state'])
-    history=[]
     for r in episode:
-        if r.get('example')!='context':yield scene,history.copy(),r
+        if r.get('example')!='context':yield scene,r
         scene,_=replay(scene,r)
-        history.append((r['text'],r['response']))

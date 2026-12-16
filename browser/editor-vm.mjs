@@ -35,7 +35,7 @@ export function context(c,s){
   s.scene.bars.forEach((entry,i)=>state.push(bar('bar'+i,entry)))
   if(c.dialogue)state.push(...dialogueContext(s.world??emptyWorld()))
   else s.names.forEach((entry,i)=>state.push(memory('memory'+i,entry)))
-  return state.concat(s.previous)
+  return state
 }
 function describe(o){
   return o.kind==='node'?o.label+' ('+o.shape+', '+o.colour+', '+o.size+', x='+o.x+', y='+o.y+')':o.kind+' '+(o.label||o.id)
@@ -53,9 +53,9 @@ function stacks(s,op,changed){
   return changed?{back:[...s.back,last],forward:[]}:{}
 }
 export function control(s,op){
-  if(op==='undo'&&s.pending)return {...s,pending:null,previous:[]}
+  if(op==='undo'&&s.pending)return {...s,pending:null}
   const [scene,focus]=direction(s,op)
-  return {...s,...stacks(s,op,true),scene,focus,pending:null,previous:[],last:op+'.'}
+  return {...s,...stacks(s,op,true),scene,focus,pending:null,last:op+'.'}
 }
 export function parseProgram(program){
   const calls=[]
@@ -128,7 +128,17 @@ export function begin(c,parse,s,sentences,provided=[]){
     }
     const from=events.length
     const by=call(type,args)
-    const op=type.slice(type.indexOf('-')+1)
+    let op=type.slice(type.indexOf('-')+1)
+    if(op==='complete-link'){
+      check(pending,'No open link')
+      const [field,anchor,ids]=pending
+      check((field==='from'||field==='to')&&anchor,'Missing direction or anchor')
+      check(ids.length<2||ids.includes(a.choice),'Not one of the proposed nodes')
+      a[field]=a.choice
+      a[field==='from'?'to':'from']=anchor
+      delete a.choice
+      op='arrow'
+    }
     function answer(text,status='answer',ids=[],removed=[]){
       check(text,'Empty response')
       response=text
@@ -186,7 +196,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     }else if(op==='ask'||op==='ask-link'){
       pending=[a.problem,a.anchor||'',matches]
       put(question(id(),pending))
-      const custom=a.problem==='which'&&matches.length
+      const custom=(a.problem==='which'&&matches.length)||(a.anchor&&matches.length>1)
       answer(custom?'Which one, '+matches.map(k=>item(k).label).join(' or ')+'?':c.book.issue[a.problem],'question')
     }else if(op==='select'){
       focus=a.target
@@ -260,8 +270,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     check(response&&['draw.result','draw.outcome'].includes(lastWire.type)&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
     call('tool.halt',{answer:lastWire.id})
     const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last
-    const previous=!pending?[]:s.previous.length?s.previous:turn(inputs.slice(1,1+all(inputs[0],'member').length),s.index,'user')
-    const session={...s,...stacks(s,history,changed),scene,focus,pending,names,previous,last,index:s.index+2}
+    const session={...s,...stacks(s,history,changed),scene,focus,pending,names,last,index:s.index+2}
     if(c.dialogue)session.world=world
     return {session,requested,calls,events,changed,response,reply,svg}
   }

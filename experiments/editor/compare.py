@@ -87,6 +87,24 @@ def record(index,before,gold,expected,predicted,row,origins=None):
             metrics['unexpected_dialogue_change']=before.world!=after.world
         from grounding import score
         score(before,gold,expected,predicted,row,metrics,origins)
+        if REFERENCES and ('tool.dialog-resolve ' in row['calls'] or 'tool.dialog-pick ' in row['calls']):
+            # A coincidentally right name or generic clarification is not a verified reference.
+            want=next(w for w in parse(row['trace']) if w.type=='talk.entity')
+            got=next((w for w in predicted.events if w.type=='talk.entity'),None)
+            kind='pick' if 'tool.dialog-pick ' in row['calls'] else 'resolve'
+            matched=any(w.type=='tool.dialog-'+kind for w in predicted.calls)
+            key=want.get('key')
+            correct=bool(approved and got and key==got.get('key') and want.get('category')==got.get('category'))
+            metrics[kind+'_called']=matched
+            metrics[kind+'_entity']=correct
+            if 'grounded' in metrics:
+                proof=metrics['grounded'] and correct and expected.world.clarification==after.world.clarification
+                metrics[kind+'_grounded']=proof
+                if key=='*' or key=='?':
+                    metrics['ambiguous_resolved' if key=='*' else 'missing_resolved']=proof
+                    metrics['assertion_on_unresolved']=metrics['factual_answer_given']
+            elif 'write_correct' in metrics:
+                metrics['pronoun_write']=metrics['write_correct'] and correct
         if row['source'].startswith('talk-'):
             metrics['facts']=expected.world.current()==after.world.current()
     return dict(i=index,source=row['source'],session=row['session'],turn=row['turn'],text=row['text'],
@@ -107,7 +125,6 @@ def run(m,split,batch,timing=None,*,paired_groups=None):
     gold=state.copy()
     # A rejected program rolls back the VM index. Match the actual user turn, not the count of commits.
     origins=[{} for _ in groups]
-    history=[() for _ in groups]
     success=[True]*len(groups)
     result=[]
     start=time.monotonic()
@@ -118,7 +135,7 @@ def run(m,split,batch,timing=None,*,paired_groups=None):
         indices.sort(key=lambda i:len(groups[i][n]['syntax'])+len(scene_text(state[i])))
         for j in range(0,len(indices),batch):
             ids=indices[j:j+batch]
-            xs=[Request(state[i],groups[i][n]['text'],groups[i][n]['syntax'],history[i]) for i in ids]
+            xs=[Request(state[i],groups[i][n]['text'],groups[i][n]['syntax']) for i in ids]
             t=time.monotonic()
             outputs=m.run(xs)
             prediction_seconds+=time.monotonic()-t
@@ -137,7 +154,6 @@ def run(m,split,batch,timing=None,*,paired_groups=None):
                 result.append(rec)
                 gold[i]=expected
                 state[i]=y.session
-                history[i]+=((row['text'],y.response),)
             if j%(batch*20)==0:
                 print(len(result),'turns',round(time.monotonic()-start,1),'s',flush=True)
     result.sort(key=lambda r:(r['i'],int(r['turn'])))
@@ -154,15 +170,13 @@ def panel(m,batch):
     readings=json.loads((Path(os.environ['NX'])/'inputs.json').read_text())
     tasks=wording_test.test()
     states=[Session.start(Canvas.initial(t.nodes)) for t in tasks]
-    history=[() for _ in tasks]
     rows=[dict(i=i,style=t.style,log=[],metrics={'all_steps':True}) for i,t in enumerate(tasks)]
     def ask(user):
         ids=list(user)
         for k in range(0,len(ids),batch):
             group=ids[k:k+batch]
-            xs=[Request(states[i],user[i],readings[user[i]],history[i]) for i in group]
+            xs=[Request(states[i],user[i],readings[user[i]]) for i in group]
             for i,y in zip(group,m.run(xs),strict=True):
-                history[i]+=((user[i],y.response),)
                 states[i]=y.session
                 rows[i]['log'].append(dict(text=user[i],program=y.raw or single(y.calls),reply=y.response,error=y.error))
     for n in range(max(len(t.turns) for t in tasks)):
@@ -175,12 +189,19 @@ def panel(m,batch):
                 continue
             s=states[i]
             valid=False
-            if s.pending and s.pending[0]==step['question'] and visible(s)==visible(before[i]) and not rows[i]['log'][-1]['error']:
+            if s.pending and visible(s)==visible(before[i]) and not rows[i]['log'][-1]['error']:
                 field,anchor,options=s.pending
-                if field=='which':
-                    valid=len(options)>1 and any(s.scene.get(k).label in step['change'][1:3] for k in options)
-                else:
-                    valid=bool(anchor) and s.scene.get(anchor).label==step['change'][1]
+                if step['question']=='which' and STATE:
+                    # The generic clarification now also records which endpoint was missing.
+                    a,b=step['change'][1:3]
+                    if anchor and field in ('from','to') and len(options)>1:
+                        expected,missing=(a,b) if field=='to' else (b,a)
+                        valid=s.scene.get(anchor).label==expected and any(s.scene.get(k).label==missing for k in options)
+                elif field==step['question']:
+                    if field=='which':
+                        valid=len(options)>1 and any(s.scene.get(k).label in step['change'][1:3] for k in options)
+                    else:
+                        valid=bool(anchor) and s.scene.get(anchor).label==step['change'][1]
             if valid:
                 replies[i]=step['reply']
             rows[i]['metrics']['asked']=valid

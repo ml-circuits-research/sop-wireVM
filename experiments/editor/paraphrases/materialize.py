@@ -56,7 +56,7 @@ def verify(chunk,*,literal_parts=False):
             for call in parse(row['calls']):vm.step(call)
             after=close(vm)
             # The stored surface of a pending user's last question may differ, never the pending choice.
-            if replace(after,previous=expected.previous)!=expected or vm.response!=row['response'] or (
+            if after!=expected or vm.response!=row['response'] or (
                     single(vm.events)!=row['trace'] or (digest(vm.svg) if vm.svg else '')!=row['svg_sha256']):
                 errors.append((idx,task,'different execution'))
                 continue

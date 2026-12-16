@@ -1,4 +1,4 @@
-"""Free-running inference. The only inputs are the request, public state and the model's own history."""
+"""Free-running inference. The only inputs are the request and public state."""
 from dataclasses import dataclass
 import torch
 from safetensors import safe_open
@@ -17,7 +17,6 @@ class Request:
     session:Session
     text:str
     syntax:str
-    history:tuple=()
 
 @dataclass
 class Outcome:
@@ -171,7 +170,7 @@ class Gemma:
     @torch.inference_mode()
     def run(self,requests):
         from gemma_data import encode
-        seq=[encode(self.codec,r.session,r.history,r.text) for r in requests]
+        seq=[encode(self.codec,r.session,r.text) for r in requests]
         width=max(map(len,seq))
         x=torch.as_tensor([[0]*(width-len(v))+v for v in seq],device='cuda')
         y=self.m.generate(input_ids=x,attention_mask=(x!=0).long(),max_new_tokens=384,

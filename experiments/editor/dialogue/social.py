@@ -10,8 +10,8 @@ def compare(mode):
     runs={}
     inputs=None
     measures={}
-    for edition in ('varied','dialogue'):
-        base=WORK.parent/edition
+    for edition in (('state','references') if REFERENCES else ('dialogue','state') if STATE else ('varied','dialogue')):
+        base=WORK.parent/('reference-dialogue' if edition=='references' else edition)
         all_rows=json.loads((base/(mode+'-test.json')).read_text())
         rows=[r for r in all_rows if r['source']=='soda']
         expected=json.loads((base/(mode+'-test-report.json')).read_text())
@@ -48,12 +48,12 @@ def examples(mode):
     for row,sop in zip(rows,readings,strict=True):
         if row['turn']=='0':
             s=Session.start(Canvas.initial([('Client','blue'),('API','teal'),('Cache','green')]))
-            history=()
-        assert int(row['turn'])==len(history)
+            turn=0
+        assert int(row['turn'])==turn
         if not sop:raise ValueError(row)
-        y,=m.run([Request(s,row['text'],sop,history)])
+        y,=m.run([Request(s,row['text'],sop)])
         out.append(dict(**row,syntax=sop,program=y.raw or single(y.calls),response=y.response,error=y.error))
-        history+=((row['text'],y.response),)
+        turn+=1
         s=y.session
     (WORK/(mode+'-local-chat.json')).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
     print('local replay',mode,len(rows))

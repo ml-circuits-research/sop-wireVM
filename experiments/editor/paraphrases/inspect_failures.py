@@ -25,7 +25,7 @@ def examples():
             row['missing']=[v for w in parse(r['calls']) for _,v in w.refs() if v.startswith('literal.') and v not in {a.id for a in vm.messages}]
             for call in parse(r['calls']):vm.step(call)
             after=close(vm)
-            row['error']='other effect' if replace(after,previous=expected.previous)!=expected else 'ok'
+            row['error']='other effect' if after!=expected else 'ok'
         except Refused as exc:row['error']=str(exc)
         rows.append(row)
     from gateway import save

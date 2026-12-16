@@ -58,7 +58,7 @@ export function initial(list){
   return {...scene,revision:0,layout:{axis:'row',order:nodes(scene).map(o=>o.id),manual:false}}
 }
 export function start(scene){
-  return {scene,initial:scene,focus:'',back:[],forward:[],pending:null,names:[],last:'',index:0,previous:[]}
+  return {scene,initial:scene,focus:'',back:[],forward:[],pending:null,names:[],last:'',index:0}
 }
 // Coordinates are relative to the first node. Use the largest actual box for spacing.
 export const layouts=['row','column','grid','ring','hub','tree','flow']

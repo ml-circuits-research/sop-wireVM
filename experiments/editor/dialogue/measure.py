@@ -39,9 +39,13 @@ def summarize(mode):
     original=[r for r in rows if not r['source'].startswith('talk-')]
     new=[r for r in rows if r['source'].startswith('talk-')]
     assert len(original)==13213 and len(new)==specification()['counts']['test.additional_turns']
-    prior=json.loads((WORK.parent/'varied'/(mode+'-test.json')).read_text())
-    assert all([a[k] for k in ('source','session','turn','text')]==[b[k] for k in ('source','session','turn','text')]
-               for a,b in zip(original,prior,strict=True))
+    # The former models could use earlier syntax on open questions. Do not treat those
+    # outputs as the control for an identical input contract.
+    prior=None
+    if not STATE:
+        prior=json.loads((WORK.parent/'varied'/(mode+'-test.json')).read_text())
+        assert all([a[k] for k in ('source','session','turn','text')]==[b[k] for k in ('source','session','turn','text')]
+                   for a,b in zip(original,prior,strict=True))
     groups=defaultdict(list)
     findings=defaultdict(list)
     exchanges=defaultdict(list)
@@ -52,10 +56,14 @@ def summarize(mode):
         exchanges[r['session']].append(r)
         groups[family].append(r)
         groups['unseen' if normalized(r['text']) not in training else 'seen'].append(r)
-        domain=('roles','forms','values')[int(r['session'].split('-')[-1])//8%3]
-        groups['split-'+domain].append(r)
+        if family.startswith('talk-reference-'):
+            groups['references'].append(r)
+        else:
+            domain=('roles','forms','values')[int(r['session'].split('-')[-1])//8%3]
+            groups['split-'+domain].append(r)
+            groups['initial-dialogue'].append(r)
         if 'answered' in r['metrics']:
-            for kind in ('owner','test','find','resume'):
+            for kind in ('owner','test','find','resume','resolve','pick'):
                 if 'tool.dialog-'+kind+' ' in r['target']:findings[kind].append(r)
         if 'tool.draw-' in r['target']:groups['drawing'].append(r)
         else:groups['dialogue'].append(r)
@@ -71,7 +79,7 @@ def summarize(mode):
         for uid in sorted(keys,key=digest)[:3]:
             sample.append(dict(session=uid,family=family,turns=[
                 dict(user=r['text'],reply=r['reply'],error=r['error'],program=r['program']) for r in exchanges[uid]]))
-    detail=dict(model=mode,attribution=attribution(original),dataset=fingerprint(),control=totals(prior),original=totals(original),additional=totals(new),
+    detail=dict(model=mode,attribution=attribution(original),dataset=fingerprint(),control=totals(prior) if prior else None,original=totals(original),additional=totals(new),
                 separate_goals=info['wording'],by_family={k:totals(a) for k,a in groups.items()},
                 answers={k:{score:totals(a)[score] for score in ('answered','grounded')} for k,a in findings.items()},first_failure=novel,timing=info['timing'])
     (path/(mode+'.json')).write_text(json.dumps(detail,indent=2)+'\n')
