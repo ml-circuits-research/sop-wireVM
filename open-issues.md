@@ -6,7 +6,7 @@ Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect
 
 ## Deschis · Desenul influențează greșit dialogul
 
-[Controlul pe 388 de sesiuni](experiments/editor/references/comparison/) păstrează textul, analiza, apelurile așteptate și tipurile din WordNet. Pe cererile cu o singură persoană, toolVSS trece de la 181/192 pe tabla cu opt noduri la 0/192 pe tabla inițială din demo. wireVSS trece de la 172 la 148. Într-un exemplu, „their” a ajuns o relație nouă. Pe tabla cu opt noduri modelul a cerut corect să fie identificată persoana. Repetăm proba după ce variem desenul la antrenare doar pentru dialoguri independente de desen.
+[Controlul pe 388 de sesiuni](experiments/editor/references/comparison/) păstrează textul, analiza, apelurile așteptate și tipurile din WordNet. Pe cererile cu o singură persoană, toolVSS trece de la 181/192 pe tabla cu opt noduri la 0/192 pe tabla inițială din demo. wireVSS trece de la 172 la 148. Într-un exemplu, „their” a ajuns o relație nouă. Pe tabla cu opt noduri modelul a cerut corect să fie identificată persoana. [După variația desenului în antrenare](experiments/editor/backgrounds/#first-comparison), toolVSS răspunde corect la 170 din 192 de cereri pe tabla din demo. În 13 din 192 de cazuri ambigue alege încă un nume fără justificare. În absența unei persoane, toate cele patru controale primesc un răspuns prudent, dar niciunul nu are traseul de dovezi corect. Într-un caz, modelul caută rolul „their”.
 
 ## Deschis · O persoană omisă poate transforma o întrebare ambiguă într-o certitudine falsă
 

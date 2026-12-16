@@ -18,6 +18,8 @@ Modelul vede cererea de acum și starea structurată produsă de tooluri. Transc
 
 Am testat o sursă externă pentru tipul rolului. Toolul de relații consultă WordNet înainte de prima scriere când toate sensurile substantivului indică aceeași categorie. Pe cele 48 de roluri ale [testului separat](experiments/editor/references/people.json), îmbunătățirea depinde de tabla pe care a fost rulat testul. Aceeași întrebare despre aceeași persoană ajunge să fie rezolvată diferit după schimbarea unui desen fără legătură. Păstrăm modelele ca referință locală. [Antrenarea cu table variate](experiments/editor/backgrounds/) schimbă numai desenul inițial în 107.498 de sesiuni de antrenare. Păstrăm exact aceleași cereri, apeluri și răspunsuri. Verificăm dacă diferența dispare pe proba înghețată și dacă se păstrează capacitatea de a edita.
 
+Prima măsurare după reantrenare, cu aceeași ontologie și aceleași două formulări ale întrebării, este [aici](experiments/editor/backgrounds/#first-comparison). Pentru toolVSS, pe configurația de start a demo-ului, răspunsurile susținute despre o singură persoană cresc de la 0 la 170 din 192. Clarificările corecte când sunt două persoane cresc de la 0 la 178 din 192. Pe tabla inițială cu opt noduri scad de la 181 la 173 și de la 179 la 177. Este o probă locală pe modele necomprimate.
+
 ## Prioritatea curentă · dialog și desen în aceeași sesiune
 
 [Ontologia, operațiile și planul de antrenare mixtă](experiments/editor/dialogue/plan.md) pornesc de la [inventarul surselor](experiments/editor/dialogue/inventory.json). Relațiile și evenimentele se păstrează în starea conversației, separat de selecția și istoricul desenului.
