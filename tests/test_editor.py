@@ -32,6 +32,12 @@ class EditorTest(unittest.TestCase):
     def one(self,text=CREATE,s=None):
         return (s or self.start).begin(self.readings[text])
 
+    def test_roles_survive_wire_permutation(self):
+        from wirevm.tools.editor_policy import graph
+        sop = self.readings[CREATE]
+        self.assertTrue(any(paths for word,key,paths in graph(sop) if word=='cloud'))
+        self.assertEqual(graph(sop),graph('\n'.join(reversed(sop.splitlines()))))
+
     def test_decisions_see_only_executed_prefix(self):
         from wirevm.tools.editor_policy import Representation, demonstration, S, OPS, SLOTS
         v = self.one()

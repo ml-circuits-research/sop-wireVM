@@ -12,7 +12,6 @@ from .dialogue import turn
 from .drawing_scene import CAT,Scene,ROOT
 from .drawing_check import issues
 from .drawing_svg import render
-from .dialogue_space import pieces
 
 PATH=ROOT/'schemas/tools/drawing.sop'
 NAMES=schema.add_file(PATH)

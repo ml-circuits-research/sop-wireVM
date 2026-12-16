@@ -6,10 +6,9 @@ batch are local addresses in working memory, never predictions of text offsets.
 from collections import defaultdict
 from functools import lru_cache
 from .. import schema
-from ..sop import REF
+from ..sop import REF, parse
 from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
 from .editor_scene import INK, BOOK
-from .drawing_policy import graph
 
 HOST = frozenset(k for k in ALLOWED if k=='tool.draw-render' or k=='tool.draw-check' or k=='tool.halt')
 OPS = [None,*sorted(ALLOWED-HOST)]
@@ -18,6 +17,40 @@ CLASSES = [None,*sorted({TYPES[op,key] for op,keys in zip(OPS,SLOTS) for key in 
 S = len(PUBLIC)
 BINS = 16384
 D = 1024
+
+
+@lru_cache(32768)
+def graph(sop):
+    """For each literal retain its own role, governing verb and referential path.
+    The order of wires, surface offsets, capitalization and neighboring tokens are irrelevant.
+    """
+    wires=parse(sop or '')
+    objects={w.id:w for w in wires}
+    outgoing=defaultdict(list)
+    direct=defaultdict(set)
+    for w in wires:
+        for key,ref in w.refs():
+            outgoing[w.id].append((key,ref))
+        # Relations are themselves wires with references to their two endpoints.
+        for a in w.all('from'):
+            for b in w.all('to'):
+                if a in objects and b in objects:
+                    outgoing[a].append((w.type+'/'+str(w.get('marker','')).casefold(),b))
+    for root in wires:
+        for v in root.all('verb'):
+            todo=[(root.id,'',frozenset())]
+            while todo:
+                key,path,visited=todo.pop()
+                if key in visited:
+                    continue
+                direct[key].add((v.casefold(),path))
+                for role,dest in outgoing[key]:
+                    todo.append((dest,path+'/'+role,visited|{key}))
+    result=[]
+    for w in wires:
+        for k,value in w.strings():
+            result.append((value.casefold(),w.type+'/'+k,tuple(sorted(direct[w.id]))))
+    return tuple(sorted(result))
 
 
 @lru_cache(200000)

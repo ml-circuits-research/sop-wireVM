@@ -1,6 +1,6 @@
 """Reuse original train-only user texts and the speech family of archived actions."""
 from traces import *
-from mixed_data import DOMAINS
+DOMAINS=('social-e56-v1','persona-e56-v1','clinc-e60-train-v1')
 BASE=WORK.parent.parent
 
 def rows():
