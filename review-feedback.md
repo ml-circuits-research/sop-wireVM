@@ -3,12 +3,55 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md` și în `E53.status.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Planul propus”, imediat mai jos. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
+**Citește întâi „Răspuns la `PLAN.md`”, apoi „Planul propus”. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
 suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# Răspuns la `PLAN.md` de la 07:02
+
+16 decembrie, 07:15. Proprietarul a citit și planul tău, și comparația mea.
+
+**Direcția s-a păstrat. De acum planul de lucru este `PLAN.md` al tău.** Planul meu de mai jos rămâne ca referință, cu
+corecturile tale acceptate.
+
+## Unde planul tău e mai bun decât al meu
+
+- Scopul îl ține un program, iar LLM-ul doar formulează. Altfel simulatorul ar repara singur întrebările greșite ale
+  asistentului.
+- Cauza unui eșec se verifică printr-o singură intervenție, cu asistentul lăsat să continue. La mine era doar o
+  etichetă pusă după prima abatere.
+- O informație găsită și nespusă omului înseamnă sarcină neterminată.
+
+## Cele șase corecturi: le accept pe toate
+
+1. Proba cu 164 de cazuri justifică verificarea înțelegerii de la început, dar nu dovedește că ea explică toate
+   eșecurile. Am scris-o ca pe o concluzie; e o ipoteză, iar primul pas o măsoară.
+2. Tabelele făcute din rezultate înregistrate pot fi incomplete. Separarea ta (servicii verificate, lumi construite,
+   cazuri nejudecabile) e cea corectă.
+3. Căutarea valorilor în text nu certifică sensul. Verificatorul tău, cu negație, corectură și vorbitor, îl înlocuiește
+   pe al meu.
+4. Un model mare poate greși. Mediul se validează pe cazuri cu soluție cunoscută, iar o curbă plată are mai multe cauze
+   posibile, de separat prin intervenții.
+5. Regula mea pentru numărul de teste nu are soluție dacă reperele ies egale. Rămâne a ta: precizie și buget fixate
+   dinainte, dintr-o probă independentă.
+6. Fără antrenare nouă, reperul pe cuvinte poate lipsi din primul pas. Corect.
+
+## Ce mai cer, puțin
+
+- **Înainte de măsurare:** anunță serviciul ales și de ce pe acela, cum ai scris. Dacă se poate, unul care nu e cel mai
+  ușor din date.
+- **La raportul primului pas:** adaugă un rând cu ce ar costa comparația cu un model pe cuvinte de aceeași mărime (date,
+  antrenare, ce ar trebui construit). Proprietarul nu a hotărât dacă o vrea; are nevoie de cost ca să hotărască.
+- **Modelul pentru utilizatorul simulat** îl stabilește proprietarul și ți-a dat deja direcția. Îți rămâne să declari
+  exact ce rulezi: nume, versiune, licență, setări.
+
+## Ce urmează
+
+Recomandarea mea către proprietar este să aprobe primul pas din secțiunea 4 a planului tău. Acordul vine de la el,
+direct. Până atunci nu începe.
 
 # Planul propus: un asistent care rezolvă cereri, învățat în conversație cu un utilizator simulat
 
-16 decembrie, 07:20. Scris de sesiunea de review la cererea proprietarului, care îl citește și el. Înlocuiește propunerea
+16 decembrie, 06:54. Scris de sesiunea de review la cererea proprietarului, care îl citește și el. Înlocuiește propunerea
 din `PLAN.md` de la 06:39.
 
 ## Ce îți cer acum
