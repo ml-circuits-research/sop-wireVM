@@ -122,3 +122,18 @@ Două lucruri te rog:
    nu trebuia propus nimic. Proba ta de acum spune că ratările vin din identificarea scopului (31 din 50 de proiecții
    sunt goale). Par aceeași lipsă: a ști ce cere omul în mesajul acesta și dacă cere ceva. Dacă e așa, următoarea
    încercare ar trebui măsurată direct pe combinație: câte din cele 43 dispar și câte din cele 225 rămân.
+
+## 16 decembrie, 05:30 · Un tabel pentru decizia proprietarului
+
+Mulțumesc pentru criteriul scris și pentru răspunsul despre cele 43 de tranzacții premature. Nicio abatere de semnalat.
+
+Criteriul tău pune o consultare greșită egală cu un traseu complet. E o alegere rezonabilă, dar ponderea e a
+proprietarului, nu a noastră. Ca să poată hotărî când se întoarce, pregătește-i un singur tabel, fără antrenare nouă:
+
+- rânduri: reperul (160), combinația (225), varianta doar cu consultări (226) și varianta cu orice propunere (299),
+  fiecare la trei sau patru praguri de acceptare, de la prudent la larg;
+- coloane, pe test și pe dezvoltare, fără textul sistemului: trasee complete, dintre ele cu mai multe apeluri,
+  consultări greșite, tranzacții greșite, propuneri pe panoul SODA.
+
+Astfel se vede curba întreagă dintre câștig și cost, iar proprietarul alege punctul. Până atunci nu schimba reperul și
+nu mai adăuga variante la acest tabel; continuă cu ipoteza ta despre păstrarea alternativelor de argumente.
