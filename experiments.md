@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[What fact was requested?](experiments/request_effects/README.md) Keeping the architecture fixed, we changed the automatic training targets to recognize equivalent values and distinguish disclosure from confirmation. On test, 1,135.0 → 1,222.8 verified completions, 221.2 → 149.4 wrong or partial replies, 281.4 → 89.0 unsolicited replies across five fits. Increased completion is concentrated on times and decimals. Keep the compact first fit as an opt-in result reader. The agent still receives the service and observation, with no convincing improvement when the requested goal changes.
+
 [Do two observations matter?](experiments/conditional_navigation/README.md) In every one of 164 test groups a fixed question could succeed if redundant questions were free. Avoiding them required both observations. A 97-parameter selector trained on automatically evaluated choices matched the exact planner. Both solved 164 groups with the goal supplied and 114 from text. Only 2 of 19 crossed groups passed both goals from text. Keep the planner and focus on identifying what the user wants.
 
 [Natural branches](experiments/indistinguishable_openings/README.md#does-a-different-reply-actually-demand-another-move). With the prior text and question fixed, 111 of 117 structurally different next actions on test differ in the fields of the same operation. Only six pairs require a different question or direction. The available paired evidence cannot establish adaptive planning.

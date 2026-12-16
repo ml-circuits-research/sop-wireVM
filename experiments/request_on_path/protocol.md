@@ -1,0 +1,13 @@
+# Can a detected request prevent a premature operation on an earned trajectory?
+
+Reviewer prompt, [04:25](../../review-feedback.md). Return to the original hidden-speech replay with the combined interpretation and matched training. On test, 225 complete dialogues, 1,052 wrong proposals including 69 transactional, of which 43 appeared with no operation due. Do not assume any of these are requests for information.
+
+## Rule proposed for an offline candidate
+
+Report the frontier in terms of the owner's relative costs. As a provisional comparison give one credit for a net completed path and one debit for each net extra incorrect nontransactional proposal. Require a positive balance in both development and test and no increase in erroneous transactional proposals on either, relative to the retained baseline. Show all raw numbers, including the absolute occurrence of transactional errors. Count first divergences only. This choice of comparison weights is for research. The owner decides deployment costs and any permissions. No transaction may be executed here.
+
+## Intervention
+
+Keep the combined actor fixed. When it proposes an operation immediately after earning a nonempty result, first run the frozen directional request projection on that result and the current question. There is no prior system text. Supply empty disclosure constraints. Use the disjoint half of each split as in the support procedure, reversing support sides for the even evaluation half. Suppress the proposal only if an actual verified complete value reply can be delivered under these constraints. Apply the same condition to every proposed operation. Keep the original proposal otherwise. Inspect an upper bound on the 43 cases by access to the preceding result, whether a request was recorded and whether the projection was active. Report false suppressions of correct operations, affected successes, the 43 premature proposals removed and the 225 retained. Independently check the case where activity alone would have intercepted a proposal. A user might request information while also asking for an operation. A recorded absence of a call does not authorize a reply.
+
+An intercepted proposal when the recording had no call leaves the combination's original trajectory. Report the interception and mark continuations unknown unless re-executed. Never award a complete trajectory just for withholding a bad proposal. An intercepted correct proposal is an omission. Count wrong or unsolicited responses at interceptions separately. Observations, unmodified actor choices and reference calls come from the sealed integration and original dialogue archive. Evaluation labels are never inputs. Do not claim a solution for full chat.
