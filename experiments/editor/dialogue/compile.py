@@ -133,6 +133,17 @@ def groups():
 def compile_data():
     global READINGS
     with gzip.open(WORK/'readings.csv.gz','rt') as f:READINGS=dict(csv.reader(f))
+    # A failed parse is a reader diagnostic. Keep the request and the session intact.
+    missing=[text for text,sop in READINGS.items() if not sop]
+    reader=Readings('brainvss')
+    original=Readings('rvss').cache_key
+    with gzip.open(WORK/'reader-errors.csv.gz','wt') as out:
+        report=csv.writer(out,lineterminator='\n')
+        report.writerow(['text','reader','reason','alternate','alternate_syntax'])
+        for text,sop in zip(missing,reader.read(missing),strict=True):
+            report.writerow([text,original,'missing reading',reader.cache_key,sop])
+            READINGS[text]=sop
+    print('rVSS missing',len(missing),'read by brainVSS',sum(bool(READINGS[t]) for t in missing),flush=True)
     counts=Counter()
     causes=Counter()
     size=Counter()

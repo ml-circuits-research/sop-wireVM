@@ -16,11 +16,16 @@ def check_block(sessions):
         s=restore(rows[0]['state'])
         for n,r in enumerate(rows):
             assert n==int(r['turn'])
-            vm=s.begin(r['syntax'],svg_version=2 if r['source'].startswith('studio-') else 1)
+            vm=s.begin(r['syntax'],svg_version=renderer_version(r))
             execute(vm,parse(r['calls']))
             s=close(vm)
             assert single(vm.messages)==r['input'] and single(vm.state)==r['state']
-            assert single(vm.events)==r['trace'] and s.scene==vm.scene and hash_scene(s)==r['state_sha256']
+            if single(vm.events)!=r['trace']:
+                actual=single(vm.events)
+                expected=r['trace']
+                start=next((j for j,(a,b) in enumerate(zip(actual,expected)) if a!=b),min(len(actual),len(expected)))
+                raise ValueError((r['source'],r['session'],r['text'],actual[max(0,start-48):start+90],expected[max(0,start-48):start+90]))
+            assert s.scene==vm.scene and hash_scene(s)==r['state_sha256'],r['session']
             assert vm.response==r['response'] and (digest(vm.svg) if vm.svg else '')==r['svg_sha256']
             print(single((*vm.state,*vm.messages,*vm.events)),file=raw)
     result=subprocess.run(['node',str(HERE/'validate.mjs')],input=raw.getvalue(),text=True,capture_output=True)
@@ -116,9 +121,15 @@ def assemble():
         failures=list(reader)
         if failures:
             manifests['diagnostics']=publish(MODULE+'/diagnostics',header,failures)
+    with gzip.open(WORK/'reader-errors.csv.gz','rt') as log:
+        reader=csv.reader(log)
+        header=next(reader)
+        alternates=[[*row[:-1],' '.join(row[-1].splitlines())] for row in reader]
+        if alternates:
+            manifests['reader-errors']=publish(MODULE+'/reader-errors',header,alternates)
     training=wording['train',True]|wording['train',False]
     summary=dict(counts=counts,manifests=manifests,public=public,space=MODULE,by_source=sources,
-                 additional_calls=calls,diagnostics=len(failures),replayed=stamp['turns'],
+                 additional_calls=calls,diagnostics=len(failures),reader_errors=len(alternates),replayed=stamp['turns'],
                  text_diagnostic={split:dict(unique=len(wording[split,True]),
                      unseen=len(wording[split,True]-training)) for split in ('train','dev','test')},
                  training=dict(base_digest=digest(BASE.read_text()),columns=FIELDS,stream=h.hexdigest(),

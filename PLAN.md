@@ -12,6 +12,8 @@ Următorul model trebuie să poată lega o entitate de alta, să păstreze sursa
 
 [Prima implementare](experiments/editor/dialogue/) are 13 operații noi, 8 categorii de entități și 15 proprietăți. [Testul cu apeluri impuse](experiments/editor/dialogue/transfer/scripted-dialogue.json) verifică execuția. În comparația între modele, prioritatea este corectitudinea susținută de date. Un răspuns despre altă persoană care conține accidental valoarea căutată e o eroare de atribuire. Numărăm separat răspunsurile fără suport, scrierile accidentale, folosirea unui fapt corectat, clarificările și efectele asupra desenului.
 
+[Datele comune](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/assistant/editor-dialogue-v1) păstrează 447.841 de cereri anterioare și adaugă 195.067 în 22.016 sesiuni sintetice. Am verificat prin reexecuție și schemă toate cele 249.781 de rânduri noi sau migrate, inclusiv dezvoltarea și testul. Din cele trei cereri fără citire rVSS, brainVSS le-a citit pe toate. Textele și ambele versiuni de cititor sunt în registrul de erori. Testul separat are 1.200 de conversații noi și 10.609 cereri. Reușita execuției cu apeluri impuse nu arată încă dacă modelul alege corect.
+
 ## Comparația anterioară din 16 decembrie
 
 [Rezultatele și metoda](experiments/editor/revision/comparison/) sunt pentru modelele locale antrenate pe aceleași 345.324 de cereri. Păstrăm momentan versiunea publică. Niciun candidat nu domină toate probele.

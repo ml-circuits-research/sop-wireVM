@@ -30,7 +30,7 @@ DIALOGUE_TOOLS = set()
 if DIALOGUE:
     graph_contract = ROOT/'schemas/tools/conversation.sop'
     DIALOGUE_TOOLS = set(schema.add_file(graph_contract))
-    NEW = [t for t in NEW if t not in ('tool.dialog-name','tool.dialog-recall')] + sorted(DIALOGUE_TOOLS)
+    NEW = [t for t in NEW if t not in BOOK['talk-replacement']] + sorted(DIALOGUE_TOOLS)
     TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(graph_contract.read_text())
                   if w.type=='core.slot'})
 ALLOWED = frozenset([*BASE,*NEW,'tool.halt'])

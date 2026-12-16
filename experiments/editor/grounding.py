@@ -11,11 +11,15 @@ def evidence(events):
     by_id={w.id:w for w in events}
     reports=[w for w in events if w.type=='tool.dialog-report']
     if not reports:return None
+    # A later tool can replace a previous answer. Credit only the displayed report.
+    last=next((w for w in reversed(events) if w.type=='draw.result'),None)
+    if last is not None and last.get('by')!=reports[-1].id:return None
     w=by_id[reports[-1].get('finding')]
-    tested=next((a.get('value') for a in reversed(events) if a.type=='tool.dialog-test'),None)
+    cause=next((a for a in reversed(events[:events.index(w)]) if a.type.startswith('tool.')),None)
+    tested=cause.get('value') if cause and cause.type=='tool.dialog-test' else None
     # A generic "unknown" can be emitted while looking for the wrong named party.
     unresolved=tuple(x.get('mention') for x in events if x.type=='tool.dialog-find') if w.get('subject') in ('?','*') else ()
-    return (w.get('subject'),w.get('field'),w.get('status'),w.get('content','').casefold(),tested,unresolved)
+    return (w.get('subject'),w.get('field'),w.get('status'),w.get('content','').casefold(),tested,unresolved,w.get('turn'))
 
 
 def score(before,gold,expected,prediction,row,metrics):
@@ -29,7 +33,10 @@ def score(before,gold,expected,prediction,row,metrics):
         metrics['unexpected_write']=bool(actual)
     if actual:
         metrics['writes_without_support']=any(f not in desired for f in actual)
-    if 'tool.dialog-report ' not in row['calls']:return
+    if 'tool.dialog-report ' not in row['calls']:
+        got=evidence(prediction.events)
+        metrics['unrequested_factual_reply']=bool(got and got[2] in ('known','yes','no'))
+        return
     reference=evidence(parse(row['trace']))
     assert reference is not None
     got=evidence(prediction.events)
@@ -42,6 +49,7 @@ def score(before,gold,expected,prediction,row,metrics):
         metrics['unsupported_answer']=not same
         metrics['wrong_subject']=got[0]!=expected_subject
         metrics['wrong_field']=got[1]!=field
+        metrics['wrong_source_turn']=got[-1]!=reference[-1]
     if status in ('ambiguous','unknown'):
         metrics['invented_on_missing']=reported
         metrics['clarified_ambiguity' if status=='ambiguous' else 'recognized_unknown']=same

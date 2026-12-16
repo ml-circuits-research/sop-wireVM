@@ -39,7 +39,7 @@ def store(row,vm):
 def migrate(group):
     s=restore(group[0]['state'])
     for r in group:
-        vm=s.begin(r['syntax'],svg_version=2 if r['source'].startswith('studio-') else 1)
+        vm=s.begin(r['syntax'],svg_version=renderer_version(r))
         old=r['calls']
         if 'tool.dialog-name ' in old or 'tool.dialog-recall ' in old:
             for call in parse(old):

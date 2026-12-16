@@ -81,10 +81,15 @@ def restore(state):
         raise ValueError('initial state is not reproducible')
     return s
 
+def renderer_version(row):
+    """The first editor used the original connector router. Preserve its archived SVG hashes."""
+    return 2 if row['source'].startswith(('studio-','talk-')) else 1
+
+
 def replay(s,row):
     if single(context(s))!=row['state']:
         raise ValueError('history mismatch')
-    vm=s.begin(row['syntax'],svg_version=2 if row['source'].startswith('studio-') else 1)
+    vm=s.begin(row['syntax'],svg_version=renderer_version(row))
     for w in parse(row['calls']):
         if w.type not in ('tool.draw-render','tool.draw-check','tool.halt'):
             vm.step(w)

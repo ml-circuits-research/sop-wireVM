@@ -37,6 +37,19 @@ class Grounding(unittest.TestCase):
         self.assertTrue(m['answered'] and m['wrong_subject'] and m['unsupported_answer'])
         self.assertFalse(m['grounded'])
 
+    def test_same_surface_wrong_evidence_turn(self):
+        trace=self.answer('user','Rome')
+        self.row['trace']=trace.replace(' @t3',' turn=2 @t3')
+        result=SimpleNamespace(session=self.state,events=parse(trace.replace(' @t3',' turn=0 @t3')))
+        metrics={'answered':True}
+        scoring.score(self.state,self.state,self.state,result,self.row,metrics)
+        self.assertTrue(metrics['wrong_source_turn'])
+        self.assertFalse(metrics['grounded'])
+
+    def test_replaced_report(self):
+        trace=self.answer('user','Rome')+' @d3 draw.result by=$t3 text="Rome." @d4 draw.result by=$t4 text="Hello."'
+        self.assertIsNone(scoring.evidence(parse(trace)))
+
     def test_old_value(self):
         m=self.assess('user','Paris')
         self.assertTrue(m['stale_answer'])
