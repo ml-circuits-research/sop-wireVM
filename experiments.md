@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Questions before the first read](experiments/earned_replies/README.md). Of 242 completed test paths, 173 followed at least one unasked plain request before the first call. Requiring an exact question for each reply, the field objective reaches 742 correct first reads after questions versus 720 for the earlier questioner. It gets 6 versus 8 on the 1,254 longer paths. The matched whole-question control gets 720 and 9, with 167 wrong reads versus 188 for field credit. The strict test fails to demonstrate greater depth. The separate disjoint-response simulation adds 86 single-request completions versus 83 for the earlier questioner, a difference of +3 [−5, 11]. No promotion.
+
 [Conditional operation decisions](experiments/alternative_paths/README.md). A method can be correct even when its proposed arguments fail. Predicting them separately with additional evidence improved completion over the fixed selector. A second argument assignment had no demonstrated advantage. The optional [compressed read-only package](models/toolVSS/conditional-reads.npz) averages the three primary fits. It completed 136 versus 105 development paths and 242 versus 191 test paths. First wrong reads fell from 721 to 602 on test. Omissions rose from 3,289 to 3,357. The general candidate and demo remain unchanged.
 
 [Decision costs](experiments/decision_costs/README.md) · [One owner table](E53.status.md#costul-deciziilor). Three additional probability floors on four fixed policies expose the cost of incorrect reads and transactions. At 60%, revised read-only reaches 211.3 complete test paths and 751.3 wrong reads, compared with 160 and 839 for the general reference. It loses multi-call paths on development. No operating point selected.
