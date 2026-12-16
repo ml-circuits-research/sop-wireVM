@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Decision costs](experiments/decision_costs/README.md) · [One owner table](E53.status.md#costul-deciziilor). Three additional probability floors on four fixed policies expose the cost of incorrect reads and transactions. At 60%, revised read-only reaches 211.3 complete test paths and 751.3 wrong reads, compared with 160 and 839 for the general reference. It loses multi-call paths on development. No operating point selected.
+
 [Interpreting arguments relative to the last call](experiments/operation_changes/README.md). The larger candidate sets and new assignment scorer make 44.3 of 45.3 newly solved read-only test paths possible. The policy also loses 10 earlier successes. Complete paths rise from 191 to 226.3, wrong reads from 721 to 867.7. On development the increase in completions is inconclusive. The explicit coordinates improve exact availability by 43 calls on test against a matched scorer but have no clear effect on complete paths. Unrestricted proposals solve 299 versus 225 paths with 87 versus 69 wrong transaction proposals. Keep the earlier policy. No change to the demo.
 
 [Anticipating the next decision](experiments/earned_operations/README.md). On the same recurrent model, teaching a forecast of the next available action reduced wrong proposals from 570.3 to 521.7 and complete paths from 211 to 195.7 on test. At fixed volume the reset model improved ranking by 195.3 exact reads over the old ranking. The gain did not survive transfer to an online cutoff learned on training only. Keep the previous policy and stop tuning this selector. No new chat release.

@@ -1,0 +1,5 @@
+# Display the costs of four existing policies
+
+[Owner decision requested in review](../../review-feedback.md). No training, no selection, no new policy in this table. Retain the original system with 160 completions, the combined selector with 225, the revised priced read-only system with 226.3 and the revised unrestricted simulation with 299. Average the last two over the existing three fits. No system speech. Require exact earlier operations to see their results. Stop at first mismatch. Count complete paths, of which multiple calls, wrong reads, wrong transaction proposals and operations on the same 5,000 isolated SODA prompts.
+
+Use each existing decision as published and apply only an additional minimum top probability of 0.90, 0.75, 0.60 or none. A rejected action yields silence with no substitution. The priced read policy continues to require its original probability test and exclude transactions. These are scores from each policy, without a probability calibration guarantee. Verify the no-extra-filter rows against the previous results. The same SODA figure applies to both service panels. Do not use this display to choose thresholds on held data.
