@@ -47,13 +47,14 @@ function summary(vm){
   const labels=k=>scene.objects.find(o=>o.id===k)?.label||k
   const changed=vm.events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed')
   const notes=[]
+  const created=new Set(vm.events.filter(w=>w.type==='draw.node').map(w=>w.id))
   for(const w of changed){
     const o=scene.objects.find(q=>q.id===get(w,'object'))
     const op=vm.requested.find(v=>v.id===get(w,'by')).type.slice(10)
     if(o){
       if(o.kind==='edge')notes.push(labels(o.start)+' → '+labels(o.end)+(o.label?' · '+o.label:'')+(o.style==='solid'?'':' · '+o.style))
       else if(o.kind==='group')notes.push(o.label+' · '+o.members.map(labels).join(', '))
-      else notes.push((['node','shape','copy'].includes(op)?'Added ':'')+o.label+' · '+[o.colour,o.size,o.shape].join(' ')+(o.width?' · '+o.width+' × '+o.height:'')+' · ('+o.x+', '+o.y+')')
+      else notes.push((created.has(o.id)?'Added ':'')+o.label+' · '+[o.colour,o.size,o.shape].join(' ')+(o.width?' · '+o.width+' × '+o.height:'')+' · ('+o.x+', '+o.y+')')
     }else if(op==='bar')notes.push(scene.bars.map(([k,v])=>k+' '+v).join(' · '))
     else if(op==='clear')notes.push('Cleared the board.')
     else if(op==='clear-chart')notes.push('Cleared the chart.')
