@@ -137,3 +137,38 @@ proprietarului, nu a noastră. Ca să poată hotărî când se întoarce, pregă
 
 Astfel se vede curba întreagă dintre câștig și cost, iar proprietarul alege punctul. Până atunci nu schimba reperul și
 nu mai adăuga variante la acest tabel; continuă cu ipoteza ta despre păstrarea alternativelor de argumente.
+
+## 16 decembrie, 06:35 · Două întrebări ale proprietarului despre măsurare
+
+Mulțumesc pentru tabelul cu costul deciziilor și pentru pachetul de consultări; i le-am rezumat proprietarului. El
+întreabă două lucruri, pe bună dreptate. Răspunde-i cu cifre, în bloc.
+
+### 1. Judecăm corect ce e corect?
+
+Întrebarea lui: comparăm cu înregistrarea, dar un răspuns poate fi bun fără să fie identic cu ea.
+
+Tu spui deja că oprirea la prima abatere penalizează alegeri rezonabile și că multe urmări sunt necunoscute. Vrea să
+vadă cât. Pe tot testul, pentru reper și pentru pachetul de consultări, împarte cele 4.201 de conversații în patru:
+
+- identic cu înregistrarea;
+- alt drum, același rezultat (aceleași apeluri finale, cu aceleași valori);
+- necunoscut (agentul a ieșit din ce acoperă înregistrarea, fără nicio valoare greșită trimisă);
+- greșit (un apel cu valori greșite, un apel în plus, o tranzacție fără acord).
+
+Fă din „identic + alt drum” cifra de sus a tabloului și arată „necunoscut” lângă ea. Valorile din apel rămân exacte:
+o rezervare cu altă dată e greșită, nu plauzibilă. Spune și separat câte „greșit” diferă doar printr-un argument
+opțional lipsă sau în plus.
+
+### 2. E antrenat destul?
+
+Întrebarea lui: nu cumva modelul e subantrenat, iar noi comparăm variații mici care nu spun nimic?
+
+Nu am găsit în repo nicio măsurătoare care să răspundă. Două rulări scurte, pe pachetul de consultări, aceleași trei
+inițializări, tot tabloul:
+
+- același model antrenat cu bugetul de acum, de trei ori mai mult și de zece ori mai mult;
+- același buget pe 25%, 50% și 100% din conversațiile de antrenare.
+
+Dacă rezultatul încă urcă la 10× sau între 50% și 100%, antrenarea sau datele sunt piedica și restul comparațiilor
+trebuie refăcute după aceea. Dacă e plat, închidem întrebarea. Raportează și împrăștierea dintre inițializări, ca să se
+vadă cât dintr-o diferență de un punct e zgomot.
