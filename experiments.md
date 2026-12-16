@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Training with the history available at replay](experiments/observed_history/README.md). On the hidden test, matched training raises completions from 160 to 191 of 4,201 and increases wrong proposals from 839 to 966. Of 63 wrong transactional proposals, 39 occur where no call is due and 24 where the right call is unavailable. Visible completions drop from 545 to 396. Keep the earlier research policy.
+
 [Identifying the result in focus](experiments/result_focus/README.md). Without system speech all four policies completed the same 160 of 4,201 test paths. Ignoring list position improved recognition with user replies from 351 to 473 of 1,636 retrospective links. The resulting policy reached only 361 linked decisions. Even when it identified the correct row, only 6 of 125 next operations matched fully. Keep the previous policy.
 
 [Combined evidence](experiments/combined_evidence/README.md). With system text hidden the retained policy finishes 160 test paths, early interpretation 189, and both vetoes on early interpretation 100. Errors reached fall from 839 to 289 for the combination. Even perfect selection among the offered operations can finish only 335 paths without system text. Keep the same research reference.

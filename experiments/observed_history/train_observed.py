@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from multiprocessing import get_context
 from time import perf_counter
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -67,6 +68,7 @@ def learn(meta):
     src,prev = pack.arrays('train')
     with np.load(data,allow_pickle=False) as z:
         raw,x,mask = original.tensors(z)
+        offsets = z['steps']
     rows = q.load(labels)
     assert [(uid,len(y)) for uid,y in rows]==[(uid,len(y)) for uid,y in prev]
     y = torch.tensor([k for _,a in rows for k in a])
@@ -74,17 +76,18 @@ def learn(meta):
     assert len(y)==164982 and ((y==0)==(ref==0)).all()
     assert meta['width']==int(src['width'])
     # Identical initial observations must give identical proposal matrices.
-    with np.load(data,allow_pickle=False) as z:
-        for j,(_,a) in enumerate(rows):
-            i = 0 if j==0 else i+len(rows[j-1][1])
-            l,r = z['steps'][i:i+2]
-            p,s = src['steps'][i:i+2]
-            assert a[0]==prev[j][1][0] and np.array_equal(src['features'][p:s],z['features'][l:r])
+    i = 0
+    matrix = raw.numpy()
+    for j,(_,a) in enumerate(rows):
+        start,end = offsets[i:i+2]
+        p,s = src['steps'][i:i+2]
+        assert a[0]==prev[j][1][0] and np.array_equal(src['features'][p:s],matrix[start:end])
+        i += len(a)
     changes = dict(waits=int((y==0).sum()),absent=int((y==1).sum()),available=int((y>=2).sum()),
                    gained=int(((y>=2)&(ref==1)).sum()),lost=int(((ref>=2)&(y==1)).sum()))
     print(changes,flush=True)
-    original.STORE=STORE
-    fit=original.fit('observed',raw,x,mask,y,meta['width'])
+    with patch.object(original,'STORE',STORE):
+        fit=original.fit('observed',raw,x,mask,y,meta['width'])
     assert fit['parameters']==q.load(pack.HERE/'fit.json')['scores']['parameters']
     return dict(protocol=PLAN,source=q.sha((pack.HERE/'train.json').read_bytes()),
                 **meta,**changes,model=fit)

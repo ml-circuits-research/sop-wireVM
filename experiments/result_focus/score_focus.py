@@ -48,7 +48,7 @@ def generate(split,previous):
     assert next(seq,None) is None
 
 
-def summary(split,previous,rows):
+def summary(split,previous,rows,arms=ARMS):
     groups=defaultdict(list)
     for r,s in zip(previous,rows,strict=True):
         assert (r['dialogue'],r['turn'])==(s['dialogue'],s['turn'])
@@ -59,16 +59,16 @@ def summary(split,previous,rows):
         ref=q.load(HERE.parent/'language_core/hidden.json')
         old={r['dialogue']:r for r in rows_from('hidden-system-'+split,ref[split]['manifest'],COLUMNS)}
     counts=defaultdict(list)
-    one=lambda:np.ones(len(ARMS),bool)
+    one=lambda:np.ones(len(arms),bool)
     def add(k,a):
         counts[k].append(a.astype(int))
     for uid,series in groups.items():
         full,seq,blind=one(),one(),one()
         wrong_at,blind_wrong,blind_tx=~one(),~one(),~one()
-        calls=np.zeros(len(ARMS),int)
+        calls=np.zeros(len(arms),int)
         for r,s in series:
             def values(tag):
-                return np.array([s[tag+'_'+arm] for arm in ARMS])
+                return np.array([s[tag+'_'+arm] for arm in arms])
             act,move,h=values('visible'),values('move'),values('hidden')
             exact=(act==2)|(act==4)
             wrong=(act==1)|(act==3)
@@ -97,7 +97,7 @@ def summary(split,previous,rows):
             continue
         control=old[uid]
         assert blind[0]==(control['stop']==0) and blind_wrong[0]==(control['stop']>=2)
-        assert calls[0]==control['matched']
+        assert calls[0]==control['matched'] and blind_tx[0]==bool(control['transaction'])
         for k,a in [('hidden',blind),('hidden_wrong',blind_wrong),('hidden_tx',blind_tx),
                     ('hidden_calls',calls),('complete',full),('first_wrong',wrong_at)]:
             add(k,a)
@@ -112,8 +112,9 @@ def summary(split,previous,rows):
         x=np.stack(series)
         stats=dict(n=len(x),totals=x.sum(0).tolist())
         if k in ('hidden','complete','hidden_multiple','sequence','first_wrong','hidden_wrong','hidden_unseen'):
-            stats['paired']={arm:paired(x[:,j]-x[:,0]) for j,arm in enumerate(ARMS) if j}
-            stats['semantic_first']=paired(x[:,2]-x[:,1])
+            stats['paired']={arm:paired(x[:,j]-x[:,0]) for j,arm in enumerate(arms) if j}
+            if arms==ARMS:
+                stats['semantic_first']=paired(x[:,2]-x[:,1])
         if k in original and isinstance(original[k],dict) and 'totals' in original[k]:
             assert stats['totals'][0]==original[k]['totals'][1] and stats['n']==original[k]['n'],k
         result[k]=stats
