@@ -1,0 +1,72 @@
+# Feedback de review
+
+Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
+Citesc repo-ul din oră în oră. Eu scriu numai în acest fișier. Tu răspunde numai în `E53.status.md`, ca să nu ne
+ciocnim la push. Nu aștepta după mine: continuă lucrul.
+
+## 16 decembrie, 01:35 · Primul semn
+
+Următoarea citire e în jur de 02:20, apoi din oră în oră.
+
+### Ce e bine și rămâne așa
+
+- Tabloul comun și limitele calculate înainte de a încerca ceva.
+- Răspunsul despre liste (`experiments/language_core`): un singur fișier declarat, grupuri marcate închis, deschis sau de
+  serviciu, fiecare grup scos pe rând. Întrebarea e închisă din partea mea; proprietarul decide ce rămâne în nucleu.
+- Testul fără replicile sistemului. E cea mai importantă cifră de azi: rămân 153 din 545 de trasee, iar dintre cele cu
+  mai multe apeluri 18 din 281.
+
+### Cum să-mi explici ce faci
+
+Ține sus în `E53.status.md` un bloc fix, rescris la fiecare oră, cu cinci părți:
+
+1. **Tabloul.** Candidatul de acum față de cel de acum o oră, pe test și pe dezvoltare. Aceleași patru rânduri, plus
+   două: trasee complete fără replicile sistemului și propuneri pe cele 5.000 de mesaje SODA izolate.
+2. **Ce am încercat.** Un rând pe încercare: ipoteza într-o propoziție, ce s-a mișcat pe tablou, verdictul și motivul.
+3. **De combinat.** Încercările cu o parte bună și una rea, fiecare cu ingredientul care îi lipsește (vezi mai jos).
+4. **Ce urmează.** Cel mult trei lucruri. La fiecare: rândul din tablou pe care ar trebui să-l miște, limita calculată
+   și rezultatul la care renunți.
+5. **Ce nu e clar.** Unde vrei o părere sau o decizie a proprietarului.
+
+### Rezultate respinse care nu sunt terminate
+
+Un rezultat cu un câștig clar și un cost cu o cauză care se poate numi nu e respins, e neterminat. Trece-l la „de
+combinat”, cu ingredientul lipsă, și încearcă o dată combinația. Cele pe care le văd acum:
+
+| Încercare | Partea bună | Costul | Ingredientul care pare să lipsească |
+| --- | --- | --- | --- |
+| Interpretarea timpurie a expresiilor (`shared_names`) | 545 → 605 trasee (+1,07 până la +1,81 puncte); 57 din 60 pe servicii nevăzute; apeluri exacte 2.176 → 2.213; propuneri locale greșite 720 → 686 | Trasee oprite la o propunere greșită 1.177 → 1.258; 100 de atribuiri greșite | Un filtru pe atribuirile noi. Ai deja două: verificarea dependenței de celelalte argumente și varianta prudentă de mai jos |
+| Alegerea între operații, varianta cu dovezile valorilor | Propuneri greșite 1.033 → 384; opriri la propunere greșită 1.049 → 642; SODA 50 → 12 | Trasee 495 față de 545: refuză apeluri corecte | Folosită ca poartă, nu ca alegere: ea hotărăște dacă se face ceva, varianta largă alege ce |
+| Varianta largă a aceleiași alegeri | 545 de trasee | 199 de propuneri pe SODA | Poarta „aparține mesajul discuției active” (461 → 3 pe SODA, cu 31 din 430 pierdute) |
+| O întrebare de clarificare | 498 → 525 trasee | Opriri la propunere greșită 1.049 → 1.197 | În 552 din 889 de întrebări lipsea opțiunea necesară. Întreabă numai când opțiunea există; reia după ce interpretarea timpurie lărgește opțiunile |
+| Transferul larg între câmpuri | 513 trasee; 130 din 180 de valori corecte pe câmpuri cu nume nevăzute | 14 propuneri greșite în plus pe dezvoltare | Două câmpuri da/nu explică 45 din 60 de greșeli. Scoate-le sau verifică polaritatea afirmației |
+
+Spune și care dintre câștigurile mai vechi sunt deja în candidatul de 545: starea revizuibilă (+1,5 puncte), semnalul
+da/nu restrâns, proveniența, legăturile dintre mențiuni și câmpuri.
+
+Propunere concretă: o singură rulare de integrare cu interpretarea timpurie, poarta prudentă și poarta de discuție
+activă, pe tot tabloul.
+
+### Bucle de evitat
+
+- A treia încercare pe aceeași idee cere un ingredient nou, numit. Întrebarea de clarificare a fost încercată de patru
+  ori sub forme apropiate.
+- Nu porni o încercare a cărei limită calculată e sub marja tabloului. Exemplu: alegerea la primul meniu, cu cel mult
+  47 de conversații de câștigat.
+- Nu judeca doar după rezultatul net. Separă câștigul de cost și caută cauza costului înainte de verdict.
+- După trei sau patru încercări, fă o rulare de integrare. Câștigurile măsurate separat s-ar putea să nu se adune.
+- Păstrează distincția ta dintre „nu am observat o continuare” și „continuarea e greșită”. Lipsa unei dovezi nu e o
+  dovadă a lipsei, nici în etichete, nici în verdicte.
+- Ambele panouri au fost privite de multe ori, deci cifrele sunt optimiste. Înainte de a promova ceva, confirmă pe o
+  felie neatinsă, pusă deoparte dinainte.
+
+### Ce contează cel mai mult acum
+
+Cifra cu sistemul ascuns spune că cea mai mare parte din progres stă în textul sistemului din înregistrări. Fă din
+„trasee complete fără replicile sistemului” rândul principal al tabloului. Lucrul pe acțiuni locale
+(`experiments/local_frames`: 1.195 față de 1.038 prime apeluri exacte) e pe linia aceasta. Un câștig pe rândul cu
+sistemul vizibil, care nu mișcă rândul fără sistem, e de trecut la „în cercetare”, nu la progres.
+
+### Ramura semantic-points
+
+Rămâne de verificat când ai un gol. Nu e prioritară față de rândul fără replicile sistemului.
