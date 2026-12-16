@@ -60,6 +60,8 @@ def attributes(item, revision):
     w,h,_ = dimensions(item) if item.kind=='node' else (0,0,0)
     for k,v in dict(x=item.x,y=item.y,width=w,height=h).items():
         slots.append((k,ATOM,str(v)))
+    if item.font:
+        slots.append(('font',ATOM,str(item.font)))
     if item.kind=='edge':
         slots += [('from',REF,item.start),('to',REF,item.end)]
     slots += [('member',REF,k) for k in item.members]

@@ -39,6 +39,8 @@ def scene_text(s):
             desc=f'{o.shape} {o.size} {o.x},{o.y}'
             if o.width:
                 desc+=f' {o.width}x{o.height}'
+            if o.font:
+                desc+=f' font {o.font}'
         bits.append(name+' '+desc+' '+o.colour+(' fill '+o.background if o.background else ''))
     if s.scene.bars:
         bits.append('bars '+', '.join(k+' '+str(v) for k,v in s.scene.bars))

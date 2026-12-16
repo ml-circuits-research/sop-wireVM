@@ -20,7 +20,7 @@ export function measure(c,text,size){
   return Math.ceil(length*size/32)
 }
 export function dimensions(c,o){
-  const ratio=Number(c.book.scale[o.size]),size=round(17*ratio)
+  const ratio=Number(c.book.scale[o.size]),size=o.font||round(17*ratio)
   let w=Math.max(round(156*ratio),measure(c,o.label,size)+42)
   if(Object.hasOwn(c.book.wide,o.shape))w*=2
   const h=Object.hasOwn(c.book.equal,o.shape)?w:round(86*ratio)
@@ -47,7 +47,7 @@ function add(scene,kind,name,attrs={}){
   const id='obj'+(scene.serial+1),list=nodes(scene)
   const x=kind!=='node'||!list.length?0:Math.max(...list.map(o=>o.x))+step
   const item={id,kind,label:name,colour:'grey',background:'',size:'medium',shape:'rounded',style:'solid',
-    members:[],start:'',end:'',x,y:0,width:0,height:0,...attrs}
+    members:[],start:'',end:'',x,y:0,width:0,height:0,font:0,...attrs}
   return [{...scene,objects:[...scene.objects,item],serial:scene.serial+1,revision:scene.revision+1},id]
 }
 export function initial(list){
@@ -57,6 +57,55 @@ export function initial(list){
 }
 export function start(scene){
   return {scene,initial:scene,focus:'',back:[],forward:[],pending:null,names:[],last:'',index:0,previous:[]}
+}
+// Coordinates are relative to the first node. Use the largest actual box for spacing.
+export const layouts=['row','column','grid','ring','hub','tree','flow']
+function arrange(c,seq,objects,axis){
+  const n=seq.length,rects=seq.map(o=>dimensions(c,o))
+  const w=Math.max(...rects.map(r=>r[0])),h=Math.max(...rects.map(r=>r[1]))
+  let cells
+  if(axis==='row')cells=seq.map((_,i)=>[i*Math.max(step,w+48),0])
+  else if(axis==='column')cells=seq.map((_,i)=>[0,i*Math.max(step,h+48)])
+  else if(axis==='grid'){
+    const cols=Math.ceil(Math.sqrt(n))
+    cells=seq.map((_,i)=>[(i%cols)*(w+96),Math.floor(i/cols)*(h+88)])
+  }else if(axis==='ring'||axis==='hub'){
+    const hub=Number(axis==='hub'),count=n-hub,gap=Math.sqrt(w*w+h*h)+68
+    const radius=Math.ceil(Math.max(hub*gap,count>1?gap/(2*Math.sin(Math.PI/count)):gap))
+    cells=hub?[[0,0]]:[]
+    for(let i=0;i<count;i++){
+      const angle=2*Math.PI*i/count
+      cells.push([round(radius*Math.sin(angle)),-round(radius*Math.cos(angle))])
+    }
+  }else if(axis==='tree'||axis==='flow'){
+    const children=new Map(seq.map(o=>[o.id,[]])),incoming=new Set()
+    for(const {start,end} of objects)if(children.has(start)&&children.has(end)){
+      children.get(start).push(end)
+      incoming.add(end)
+    }
+    let queue=[...children.keys()].filter(k=>!incoming.has(k))
+    const levels=new Map(queue.map(k=>[k,0]))
+    for(const root of [null,...children.keys()]){
+      if(root){
+        if(levels.has(root))continue
+        queue=[root]
+        levels.set(root,0)
+      }
+      for(const node of queue)for(const child of children.get(node))if(!levels.has(child)){
+        levels.set(child,levels.get(node)+1)
+        queue.push(child)
+      }
+    }
+    const rows=[],positions=new Map()
+    for(const [key,depth] of levels)(rows[depth]??=[]).push(key)
+    rows.forEach((row,d)=>row.forEach((k,i)=>{
+      const offset=2*i-row.length+1
+      positions.set(k,axis==='tree'?[Math.floor(offset*(w+76)/2),d*(h+112)]:[d*(w+128),Math.floor(offset*(h+76)/2)])
+    }))
+    cells=seq.map(o=>positions.get(o.id))
+  }else throw Error('Unknown layout')
+  const x=seq[0].x-cells[0][0],y=seq[0].y-cells[0][1]
+  return seq.map((o,i)=>({...o,x:x+cells[i][0],y:y+cells[i][1]}))
 }
 export function edit(config,scene,op,a){
   const {book,ink,cat}=config
@@ -100,8 +149,7 @@ export function edit(config,scene,op,a){
       require(!objects.some(o=>o.members.some(k=>a.members.includes(k))),'Already grouped')
       return add(scene,'group',a.name,{members:[...a.members].sort()})
     }
-    require(a.axis==='row'||a.axis==='column','Unknown axis')
-    return update(seq.map((o,i)=>({...o,x:seq[0].x+(a.axis==='row'?i*step:0),y:seq[0].y+(a.axis==='column'?i*step:0)})))
+    return update(arrange(config,seq,objects,a.axis))
   }
   if(op==='clear'||op==='clear-chart')return [next({bars:[],objects:op==='clear'?[]:objects}),'']
   if(op==='bar'){
@@ -130,11 +178,13 @@ export function edit(config,scene,op,a){
   }
   if(op==='rename'||op==='set'&&a.property==='label'){
     const name=op==='rename'?a.name:a.value
-    label(scene,name,id)
+    if(name!==''||item.kind!=='edge'||op==='rename')label(scene,name,id)
     return change(item,{label:name})
   }
   if(op==='set'){
     const key=a.property,v=lower(a.value)
+    if(key==='font'&&item.kind==='node')return change(item,{font:v==='auto'?0:number(v,1,maxExtent)})
+    if(key==='background'&&item.kind!=='edge'&&v==='auto')return change(item,{background:''})
     if(key==='shape'&&item.kind==='node'&&Object.hasOwn(book.shape,v))
       return change(item,{shape:book.shape[v],width:0,height:0})
     if((key==='colour'||key==='background')&&Object.hasOwn(ink,v)){
@@ -148,8 +198,8 @@ export function edit(config,scene,op,a){
   }
   node(id)
   if(op==='copy'){
-    const {shape,colour,background,size,width,height,y}=item
-    return add(scene,'node',fresh(scene,item.label+' copy'),{shape,colour,background,size,width,height,y})
+    const {shape,colour,background,size,width,height,y,font}=item
+    return add(scene,'node',fresh(scene,item.label+' copy'),{shape,colour,background,size,width,height,y,font})
   }
   if(op==='scale'){
     const delta=Number(book.delta[a.direction])

@@ -3,7 +3,7 @@ from ..sop import parse
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from math import isfinite
+from math import isfinite, ceil, sqrt, cos, sin, pi
 from .drawing_scene import ROOT, CAT, Scene, Item
 from .drawing_svg import measure
 from ..vm import Refused
@@ -28,12 +28,13 @@ class Figure(Item):
     y: int = 0
     width: int = 0
     height: int = 0
+    font: int = 0
 
 
 @lru_cache(32768)
 def dimensions(item):
     ratio = SIZES[item.size]
-    font = round(17*ratio)
+    font = item.font or round(17*ratio)
     wide = max(round(156*ratio), measure(item.label,font)+42)
     if item.shape in BOOK['wide']:
         wide *= 2
@@ -41,6 +42,68 @@ def dimensions(item):
     if item.shape in BOOK['equal']:
         high = wide
     return item.width or wide, item.height or high, font
+
+
+def arrange(seq, objects, axis):
+    """Layout a selection in stable order, preserving handles, links and the first centre."""
+    n = len(seq)
+    if n < 2 or len({o.id for o in seq}) != n:
+        raise Refused('select at least two distinct nodes')
+    w = max(dimensions(o)[0] for o in seq)
+    h = max(dimensions(o)[1] for o in seq)
+    dx,dy = max(STEP,w+48),max(STEP,h+48)
+    if axis == 'row':
+        cells = [(i*dx,0) for i in range(n)]
+    elif axis == 'column':
+        cells = [(0,i*dy) for i in range(n)]
+    elif axis == 'grid':
+        cols = ceil(sqrt(n))
+        cells = [(i%cols*(w+96),i//cols*(h+88)) for i in range(n)]
+    elif axis == 'ring' or axis == 'hub':
+        hub = int(axis=='hub')
+        count = n-hub
+        gap = sqrt(w*w+h*h)+68
+        radius = ceil(max(hub*gap,gap/(2*sin(pi/count)) if count>1 else gap))
+        cells = [(0,0)]*hub
+        for i in range(count):
+            angle = 2*pi*i/count
+            cells.append((round(radius*sin(angle)), -round(radius*cos(angle))))
+    elif axis == 'tree' or axis == 'flow':
+        # A breadth-first forest. In cycles the earliest remaining node starts the next component.
+        children = {o.id:[] for o in seq}
+        incoming = set()
+        for o in objects:
+            if o.start in children and o.end in children:
+                children[o.start].append(o.end)
+                incoming.add(o.end)
+        levels = {}
+        queue = [k for k in children if k not in incoming]
+        levels.update(dict.fromkeys(queue,0))
+        for root in [None,*children]:
+            if root:
+                if root in levels:
+                    continue
+                queue = [root]
+                levels[root] = 0
+            for node in queue:
+                for child in children[node]:
+                    if child not in levels:
+                        levels[child] = levels[node]+1
+                        queue.append(child)
+        rows = defaultdict(list)
+        for k,depth in levels.items():
+            rows[depth].append(k)
+        positions = {}
+        for depth,keys in rows.items():
+            for j,key in enumerate(keys):
+                offset = 2*j-len(keys)+1
+                positions[key] = ((offset*(w+76))//2,depth*(h+112)) if axis=='tree' else (
+                                  depth*(w+128),(offset*(h+76))//2)
+        cells = [positions[o.id] for o in seq]
+    else:
+        raise Refused('unsupported layout')
+    x,y = seq[0].x-cells[0][0],seq[0].y-cells[0][1]
+    return [replace(o,x=x+i,y=y+j) for o,(i,j) in zip(seq,cells)]
 
 
 def numeric(raw, low, high, integral=False):
@@ -106,6 +169,12 @@ class Canvas(Scene):
         if op == 'set':
             item = self.get(a['target'])
             prop, val = a['property'], a['value']
+            if prop == 'font' and item.kind == 'node':
+                return self.changed(replace(item,font=0 if val=='auto' else numeric(val,1,MAX_EXTENT,True)))
+            if prop == 'background' and item.kind != 'edge' and val == 'auto':
+                return self.changed(replace(item,background=''))
+            if prop == 'label' and item.kind == 'edge' and val == '':
+                return self.changed(replace(item,label=''))
             if prop == 'shape' and item.kind == 'node':
                 shape = BOOK['shape'].get(val.casefold())
                 if not shape:
@@ -131,12 +200,7 @@ class Canvas(Scene):
             return self.changed(replace(edge,start=src.id))
         if op=='layout':
             seq = [self.get(k,'node') for k in a['members']]
-            axis = a['axis']
-            if (axis!='row' and axis!='column') or len(seq)<2:
-                raise Refused('unsupported layout')
-            x,y = seq[0].x,seq[0].y
-            dx,dy = (STEP,0) if axis == 'row' else (0,STEP)
-            return self.update(*(replace(o,x=x+dx*i,y=y+dy*i) for i,o in enumerate(seq)))
+            return self.update(*arrange(seq,self.objects,a['axis']))
         if op=='bar':
             name = a['label'].strip()
             if not name or len(name)>40 or not name.isprintable():
@@ -155,7 +219,7 @@ class Canvas(Scene):
         item = self.get(a['target'],'node')
         if op == 'copy':
             return self.add('node', self.fresh(item.label+' copy'),shape=item.shape,colour=item.colour,
-                            background=item.background,size=item.size,width=item.width,height=item.height,y=item.y)
+                            background=item.background,size=item.size,width=item.width,height=item.height,font=item.font,y=item.y)
         if op == 'scale':
             d = int(BOOK['delta'].get(a['direction'],0))
             if not d:

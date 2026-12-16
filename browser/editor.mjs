@@ -1,6 +1,9 @@
 // Identical public board, evidence checks, tool contracts and transaction boundaries for all three strategies.
 import {unpack,network} from './editor-network.mjs'
-import {initial,start,requireThat as check} from './editor-scene.mjs'
+import {guide,shortcut} from './editor-guide.mjs'
+import {compareGesture} from './editor-intent.mjs'
+import {direct} from './editor-controls.mjs'
+import {initial,start,dimensions,layouts,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
 import {represent,reading,get,serialize} from './editor-wires.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
@@ -9,6 +12,7 @@ export function sceneText(s){
   const bits=[]
   for(const o of s.scene.objects){
     let desc=o.shape+' '+o.size+' '+o.x+','+o.y+(o.width?' '+o.width+'x'+o.height:'')
+    if(o.font)desc+=' font '+o.font
     if(o.kind==='edge')desc=o.start+'->'+o.end+' '+o.style
     if(o.kind==='group')desc='group '+o.members.join(' ')
     bits.push(o.id+' '+JSON.stringify(o.label)+' '+desc+' '+o.colour+(o.background?' fill '+o.background:''))
@@ -42,7 +46,17 @@ function trace(vm){
 // Display summaries are derived only from committed state and executed calls.
 // The raw tool replies remain in the trace and in the text policy's context.
 function summary(vm){
-  if(!vm.changed)return vm.response
+  if(!vm.changed){
+    if(vm.requested.at(-1).type==='tool.draw-select'){
+      const {scene,focus}=vm.session
+      const item=scene.objects.find(o=>o.id===focus)
+      if(item?.kind==='edge'){
+        const label=id=>scene.objects.find(o=>o.id===id).label
+        return 'Selected '+(item.label?item.label+' · ':'')+label(item.start)+' → '+label(item.end)+'.'
+      }
+    }
+    return vm.response
+  }
   const {scene}=vm.session
   const labels=k=>scene.objects.find(o=>o.id===k)?.label||k
   const changed=vm.events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed')
@@ -51,10 +65,13 @@ function summary(vm){
   for(const w of changed){
     const o=scene.objects.find(q=>q.id===get(w,'object'))
     const op=vm.requested.find(v=>v.id===get(w,'by')).type.slice(10)
-    if(o){
+    if(op==='layout'){
+      const count=scene.objects.filter(o=>o.kind==='node').length
+      notes.push('Updated the layout. '+count+' nodes on the board.')
+    }else if(o){
       if(o.kind==='edge')notes.push(labels(o.start)+' → '+labels(o.end)+(o.label?' · '+o.label:'')+(o.style==='solid'?'':' · '+o.style))
       else if(o.kind==='group')notes.push(o.label+' · '+o.members.map(labels).join(', '))
-      else notes.push((created.has(o.id)?'Added ':'')+o.label+' · '+[o.colour,o.width?'':o.size,o.shape].filter(Boolean).join(' ')+(o.width?' · '+o.width+' × '+o.height:'')+' · ('+o.x+', '+o.y+')')
+      else notes.push((created.has(o.id)?'Added ':'')+o.label+' · '+[o.colour,o.width?'':o.size,o.shape].filter(Boolean).join(' ')+(o.width?' · '+o.width+' × '+o.height:'')+(o.font?' · text '+o.font+' px':'')+' · ('+o.x+', '+o.y+')')
     }else if(op==='bar')notes.push(scene.bars.map(([k,v])=>k+' '+v).join(' · '))
     else if(op==='clear')notes.push('Cleared the board.')
     else if(op==='clear-chart')notes.push('Cleared the chart.')
@@ -78,7 +95,8 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
   function snapshot(){
     const svg=render(c,s.scene)
     verifyImage(c,s.scene,svg)
-    return {svg,objects:s.scene.objects,bars:s.scene.bars,revision:s.scene.revision,canUndo:!!(s.back.length||s.pending),
+    const objects=s.scene.objects.map(o=>o.kind==='node'?{...o,extent:dimensions(c,o)}:o)
+    return {svg,objects,focus:s.focus,layouts,ink:c.ink,shapes:Object.keys(c.book.primitives),styles:Object.keys(c.cat.style),bars:s.scene.bars,revision:s.scene.revision,canUndo:!!(s.back.length||s.pending),
       canRedo:!!s.forward.length&&!s.pending,pending:s.pending?.[0]||''}
   }
   function reset(nodes=seed){
@@ -95,12 +113,13 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
     return snapshot()
   }
   async function respond(input,text,command){
-    let vm,raw=''
+    let vm,raw='',bindings=[]
     try{
-      vm=begin(c,parse,s,input.map(sop=>reading(parse,sop)))
-      if(command){
-        check(['help','examples'].includes(command),'Unsupported control')
-        vm.step({type:'tool.draw-'+command,args:{source:'user'}})
+      const plan=command?direct(s,command):null
+      bindings=plan?.provided.map(serialize)??[]
+      vm=begin(c,parse,s,input.map(sop=>reading(parse,sop)),plan?.provided)
+      if(plan){
+        for(const action of plan.steps)vm.step(action)
       }else if(policy){
         const rep=represent(c,vm.state,vm.inputs),choose=policy.begin()
         for(;;){
@@ -115,21 +134,40 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
       const result=vm.finish()
       const answer=summary({...result,before:s}),output=result.reply?[result.reply]:[]
       const last=result.requested.at(-1).type
-      const catalog=last==='tool.draw-help'?c.book.help:last==='tool.draw-examples'?c.book.example:null
+      const lesson=last==='tool.draw-help'||last==='tool.draw-examples'?guide(s.scene,text,command?.topic):null
       const status=result.changed?'changed':result.reply?'chat':s.pending&&!result.session.pending?'resolved':result.session.pending?'question':'answer'
+      if(command&&(result.changed||command.kind==='select'||command.kind==='cancel')){
+        // Explicit UI actions update the board and selection but are not dialogue demonstrations.
+        s={...result.session,index:s.index}
+      }
       if(!command){
         s=result.session
         history.push([text,result.response])
       }
-      return {text:answer,rawResponse:result.response,status,trace:trace(vm),board:snapshot(),catalog,exampleList:last==='tool.draw-examples',
+      const shown=lesson?lesson.parts.map(p=>p.body).join('\n'):command?.kind==='layout'?'Applied the '+command.preset+' layout.':answer
+      return {text:shown,bindings,rawResponse:result.response,status,trace:trace(vm),board:snapshot(),lesson,
         program:program(result.requested),output,sentences:output.length?[result.response]:[],wires:result.calls.length}
     }catch(error){
       // Keep a rejected proposal visible. Never replace it with a different plan.
       if(!command)history.push([text,''])
-      return {text:'No change. '+error.message,status:'refused',trace:vm?trace(vm):[],program:raw||(vm?program(vm.calls):''),
+      return {bindings,text:'No change. '+error.message,status:'refused',trace:vm?trace(vm):[],program:raw||(vm?program(vm.calls):''),
         board:snapshot(),output:[],sentences:[],wires:vm?.calls.length??0}
     }
   }
+  function evaluateGesture(gesture){
+    const before=s
+    let reference
+    if(gesture.via==='translated'){
+      // Dry run against the same immutable parent. No results enter the selected model or history.
+      try{
+        const {provided,steps}=direct(before,gesture)
+        const vm=begin(c,parse,before,[],provided)
+        for(const action of steps)vm.step(action)
+        reference=vm.finish()
+      }catch(error){reference={error:error.message}}
+    }
+    return result=>compareGesture(gesture.via,before,s,result,reference)
+  }
   reset()
-  return {snapshot,reset,undo,redo,respond}
+  return {snapshot,reset,undo,redo,respond,shortcut,evaluateGesture}
 }

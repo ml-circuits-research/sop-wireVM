@@ -80,6 +80,20 @@ class EditorTest(unittest.TestCase):
         crowded,_ = crowded.edit('dimensions',dict(target='obj1',width='650',height='120'))
         self.assertIn('overlap obj1 obj2',check(render(crowded),crowded))
 
+    def test_layout_preserves_a_cycle_and_an_isolated_node(self):
+        from wirevm.tools.editor_svg import check, render
+        scene = self.start.scene
+        scene,_ = scene.add('node','Spark',shape='star')
+        for a,b in [(1,2),(2,1),(1,3)]:
+            scene,_ = scene.add('edge','',start='obj'+str(a),end='obj'+str(b))
+        scene,_ = scene.edit('set',dict(target='obj1',property='font',value='22'))
+        self.assertEqual(scene.get('obj1').font,22)
+        for preset in ('row','column','grid','tree','flow','ring','hub'):
+            result,_ = scene.edit('layout',dict(members=[o.id for o in scene.nodes()],axis=preset))
+            self.assertFalse(check(render(result),result),preset)
+            self.assertEqual(result.objects[4:],scene.objects[4:])
+            self.assertEqual(result.get('obj1').font,22)
+
     def test_all_contracts(self):
         runs=[]
         def new(*args,**kw):

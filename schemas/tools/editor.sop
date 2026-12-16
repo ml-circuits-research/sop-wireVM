@@ -19,6 +19,7 @@
 @draw.view.y core.slot of=draw.view key=y kind=number required=true present=true
 @draw.view.width core.slot of=draw.view key=width kind=number required=true present=true
 @draw.view.height core.slot of=draw.view key=height kind=number required=true present=true
+@draw.view.font core.slot of=draw.view key=font kind=number
 @draw.view.from core.slot of=draw.view key=from kind=ref to=draw.node
 @draw.view.to core.slot of=draw.view key=to kind=ref to=draw.node
 @draw.view.member core.slot of=draw.view key=member kind=ref to=draw.node many=true
@@ -143,6 +144,8 @@
 @tool.draw-dimensions.height core.slot of=tool.draw-dimensions key=height kind=ref to=draw.value required=true present=true
 @tool.draw-dimensions.height.accepts tool.param twire="tool.draw-dimensions" key="height" position=3 accepts=wire
 
+# axis names a preset. row, column, grid, ring, hub, tree and flow accept a selection of two or more nodes.
+# A direct selection can be supplied as a draw.selection sourced from the current user turn.
 @tool.draw-layout core.type of=tool.draw-layout extends=tool.call closed=true
 @tool.draw-layout.members core.slot of=tool.draw-layout key=members kind=ref to=draw.selection required=true present=true
 @tool.draw-layout.members.accepts tool.param twire="tool.draw-layout" key="members" position=1 accepts=wire

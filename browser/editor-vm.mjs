@@ -10,6 +10,7 @@ function view(c,id,o,rev){
   const props=Object.keys(c.cat.property).filter(k=>k!=='label').map(k=>str(k==='background'?'fill':k,o[k]))
   return wire(id,'draw.view',ref('object',o.id),ref('revision',rev),str('label',o.label),...props,
     atom('x',o.x),atom('y',o.y),atom('width',w),atom('height',h),
+    ...(o.font?[atom('font',o.font)]:[]),
     ...(o.kind==='edge'?[ref('from',o.start),ref('to',o.end)]:[]),...o.members.map(k=>ref('member',k)))
 }
 function question(id,[field,anchor,ids]){
@@ -74,8 +75,8 @@ export function parseProgram(program){
   check(calls.length&&calls.at(-1).type,'Incomplete program')
   return calls
 }
-export function begin(c,parse,s,sentences){
-  const state=context(c,s),inputs=perception(c,sentences,s.index)
+export function begin(c,parse,s,sentences,provided=[]){
+  const state=context(c,s),inputs=[...perception(c,sentences,s.index),...provided]
   const mem=new Map(),calls=[],events=[]
   for(const w of [...c.public,...state,...inputs]){
     check(!mem.has(w.id),'Duplicate input wire')
