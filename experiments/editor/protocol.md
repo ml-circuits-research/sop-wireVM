@@ -1,0 +1,11 @@
+# Shared SOP editor comparison
+
+Frozen before fitting. A client requests a change or a spoken response. A model produces one or more SOP tool calls. The same VM executes every strategy. No word ordinals, private target, source, goal family or future observation is an input. Public constants, stable IDs, named literals with their evidence and committed history are available to every policy.
+
+* toolLLM starts at FunctionGemma 270M and uses user text plus a text view of public context. No syntax analysis is supplied to its model.
+* toolVSS scores typed calls over the VSA representation of the reader analysis and context.
+* wireVSS uses a Transformer over wires. Operation and argument predictions select references that already exist. No free-form answer training.
+* Each policy may return several calls per turn. A continuation may see only earlier observations. Rendering, checking the staged SVG and ending a transaction are common VM operations. Report user decisions separately from these compulsory checks.
+* Freeze a manifest for all three. Use all retained training episodes in the shared core. Split once by whole session. Keep adjacent exchanges together. CLINC official test and the existing 128-task wording panel stay outside fitting. Withhold exact normalized owner prompts by digest. Separate weak labels and synthetic fixtures from recorded user text. An executable demonstration is not evidence of intent recognition.
+* Use the same held-out episodes, initial state and action budget (12 semantic calls per turn). Report held-out board-equivalent success, complete episode success, unintended changes on read-only turns, clarification and dialogue family accuracy, refusals and empty answers. Score outcomes after execution including unrelated objects, direction, name, style, relative positions, session names, outstanding questions and chart values. Compare multiple valid implementations via state. Report the 128 earlier tasks separately. Use a blind sample to assess fluency. A speech family match is a proxy only.
+* Give paired differences and 95% confidence intervals resampled by episode. Use validation for checkpoint choice. Only inspect held-out outputs once per fixed run. Include counts, training time, distribution size and limitations. No deployment in this comparison.

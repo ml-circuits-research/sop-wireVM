@@ -1,0 +1,204 @@
+"""Persistent, two-dimensional drawing state. No language model or text routing."""
+from ..sop import parse
+from collections import defaultdict
+from dataclasses import dataclass, replace
+from functools import lru_cache
+from math import isfinite
+from .drawing_scene import ROOT, CAT, Scene, Item
+from .drawing_svg import measure
+from ..vm import Refused
+
+BOOK = defaultdict(dict)
+CATALOG = parse((ROOT/'worlds/editor/catalog.sop').read_text())
+PUBLIC = tuple(w for w in CATALOG if w.type!='draw.entry')
+for w in CATALOG:
+    if w.type=='draw.entry':
+        BOOK[w.get('category')][w.get('name')] = w.get('content')
+INK = CAT['colour'] | BOOK['colour']
+SIZES = {k:float(v) for k,v in BOOK['scale'].items()}
+OFFSETS = {k:tuple(map(int,v.split())) for k,v in BOOK['direction'].items()}
+STEP = 320
+
+
+@dataclass(frozen=True)
+class Figure(Item):
+    x: int = 0
+    y: int = 0
+    width: int = 0
+    height: int = 0
+
+
+@lru_cache(32768)
+def dimensions(item):
+    ratio = SIZES[item.size]
+    font = round(17*ratio)
+    wide = max(round(156*ratio), measure(item.label,font)+42)
+    if item.shape in BOOK['wide']:
+        wide *= 2
+    high = round(86*ratio)
+    if item.shape in BOOK['equal']:
+        high = wide
+    return item.width or wide, item.height or high, font
+
+
+def numeric(raw, low, high, integral=False):
+    try:
+        n = float(raw)
+    except (ValueError, TypeError):
+        raise Refused('expected a number') from None
+    if not isfinite(n) or not low <= n <= high or integral and n != int(n):
+        raise Refused('number out of range')
+    return int(n) if integral else n
+
+
+@dataclass(frozen=True)
+class Canvas(Scene):
+    bars: tuple = ()
+
+    def nodes(self):
+        return [o for o in self.objects if o.kind == 'node']
+
+    def add(self, kind, label, **kw):
+        if kind != 'edge' or label:
+            self.check_name(label)
+        if kind == 'node':
+            kw.setdefault('x', max((o.x for o in self.nodes()), default=-STEP)+STEP)
+        key = 'obj'+str(self.serial+1)
+        fig = Figure(key, kind, label, **kw)
+        return replace(self, objects=(*self.objects,fig), revision=self.revision+1, serial=self.serial+1), key
+
+    def update(self, *figures):
+        changes = {o.id:o for o in figures}
+        return replace(self, objects=tuple(changes.get(o.id,o) for o in self.objects),
+                       revision=self.revision+1), figures[0].id
+
+    def fresh(self, base):
+        labels = {o.label.casefold() for o in self.objects}
+        i = 1
+        while True:
+            label = base if i == 1 else f'{base} {i}'
+            if label.casefold() not in labels:
+                return label
+            i += 1
+
+    def delete(self, item):
+        removed = {item.id}
+        remaining = []
+        for obj in self.objects:
+            if obj == item or item.id in (obj.start,obj.end):
+                continue
+            if item.id in obj.members:
+                members = tuple(k for k in obj.members if k not in removed)
+                if len(members) < 2:
+                    continue
+                obj = replace(obj,members=members)
+            remaining.append(obj)
+        return replace(self, objects=tuple(remaining), revision=self.revision+1), item.id
+
+    def edit(self, op, a):
+        if op == 'shape':
+            kind = BOOK['shape'].get(a['shape'].casefold())
+            if not kind:
+                raise Refused('unknown shape')
+            return self.add('node',self.fresh(a['shape'].capitalize()),shape=kind)
+        if op == 'set':
+            item = self.get(a['target'])
+            prop, val = a['property'], a['value']
+            if prop == 'shape' and item.kind == 'node':
+                shape = BOOK['shape'].get(val.casefold())
+                if not shape:
+                    raise Refused('unknown shape')
+                return self.changed(replace(item, shape=shape, width=0, height=0))
+            if (prop=='colour' or prop=='background') and val.casefold() in INK:
+                if item.kind == 'edge' and prop == 'background':
+                    raise Refused('no edge background')
+                return self.changed(replace(item,**{prop:val.casefold()}))
+            if prop == 'size' and item.kind == 'node' and val in SIZES:
+                return self.changed(replace(item,size=val,width=0,height=0))
+            if prop == 'style':
+                a = dict(a,value=val.casefold())
+        if op == 'delete':
+            return self.delete(self.get(a['target']))
+        if op=='reverse' or op=='reconnect':
+            edge = self.get(a['edge'],'edge')
+            if op == 'reverse':
+                return self.changed(replace(edge,start=edge.end,end=edge.start))
+            src = self.get(a['start'],'node')
+            if src.id == edge.end:
+                raise Refused('self link')
+            return self.changed(replace(edge,start=src.id))
+        if op=='layout':
+            seq = [self.get(k,'node') for k in a['members']]
+            axis = a['axis']
+            if (axis!='row' and axis!='column') or len(seq)<2:
+                raise Refused('unsupported layout')
+            x,y = seq[0].x,seq[0].y
+            dx,dy = (STEP,0) if axis == 'row' else (0,STEP)
+            return self.update(*(replace(o,x=x+dx*i,y=y+dy*i) for i,o in enumerate(seq)))
+        if op=='bar':
+            name = a['label'].strip()
+            if not name or len(name)>40 or not name.isprintable():
+                raise Refused('bad label')
+            bars = dict(self.bars)
+            bars[name] = numeric(a['amount'],0,1e9)
+            return replace(self,bars=tuple(bars.items()),revision=self.revision+1), None
+        if op=='clear' or op=='clear-chart':
+            return replace(self,objects=() if op=='clear' else self.objects,
+                           bars=(),revision=self.revision+1), None
+        match op:
+            case 'at' | 'scale' | 'dimensions' | 'copy' | 'move' | 'place' | 'swap':
+                pass
+            case _:
+                return super().edit(op,a)
+        item = self.get(a['target'],'node')
+        if op == 'copy':
+            return self.add('node', self.fresh(item.label+' copy'),shape=item.shape,colour=item.colour,
+                            background=item.background,size=item.size,width=item.width,height=item.height,y=item.y)
+        if op == 'scale':
+            d = int(BOOK['delta'].get(a['direction'],0))
+            if not d:
+                raise Refused('unknown scale direction')
+            if item.width:
+                w,h = (round(v*1.25**d) for v in (item.width,item.height))
+                if min(w,h)<24 or max(w,h)>4096:
+                    raise Refused('size limit')
+                return self.changed(replace(item,width=w,height=h))
+            i = list(SIZES).index(item.size)+d
+            if not 0 <= i < len(SIZES):
+                raise Refused('size limit')
+            return self.changed(replace(item,size=list(SIZES)[i]))
+        if op == 'dimensions':
+            w,h = numeric(a['width'],24,4096,True),numeric(a['height'],24,4096,True)
+            if (item.shape=='circle' or item.shape=='square') and w != h:
+                raise Refused('equal sides required')
+            return self.changed(replace(item,width=w,height=h))
+        if op == 'at':
+            x,y = numeric(a['x'],-100000,100000,True),numeric(a['y'],-100000,100000,True)
+            return self.changed(replace(item,x=x,y=y))
+        if op == 'swap':
+            other = self.get(a['other'],'node')
+            if other == item:
+                raise Refused('same node')
+            return self.update(replace(item,x=other.x,y=other.y),replace(other,x=item.x,y=item.y))
+        origin = self.get(a['anchor'],'node') if op == 'place' else item
+        if op == 'place' and origin == item:
+            raise Refused('self placement')
+        rel = a.get('relation',a.get('position'))
+        if op=='move' and rel not in OFFSETS:
+            xs,ys = zip(*((o.x,o.y) for o in self.nodes()))
+            limits = dict(bottom=(item.x,max(ys)+STEP),top=(item.x,min(ys)-STEP),
+                          farleft=(min(xs)-STEP,item.y),farright=(max(xs)+STEP,item.y))
+            if rel not in limits:
+                raise Refused('unknown direction')
+            x,y = limits[rel]
+            return self.changed(replace(item,x=x,y=y))
+        if rel not in OFFSETS or (op=='move' and OFFSETS[rel]==(0,0)):
+            raise Refused('unknown direction')
+        dx,dy = OFFSETS[rel]
+        x = item.x if rel == 'row' else origin.x+dx*STEP
+        y = item.y if rel == 'column' else origin.y+dy*STEP
+        occupied = {(o.x,o.y) for o in self.nodes() if o != item}
+        while (x,y) in occupied:
+            x += (dx or int(rel=='row'))*STEP
+            y += (dy or int(rel=='column'))*STEP
+        return self.changed(replace(item,x=x,y=y))

@@ -129,6 +129,9 @@ def menu(frame):
 
 
 class DrawingVM(VM):
+    def run_drawing(self, call):
+        return execute(self, call)
+
     def check(self,call):
         why=super().check(call)
         if why or call.type not in NAMES:
@@ -243,7 +246,7 @@ def execute(vm,call):
 
 
 for name in NAMES:
-    register(name,None,execute,tier=3)
+    register(name,None,lambda vm,call: vm.run_drawing(call),tier=3)
 
 
 def apply(frame,choice):

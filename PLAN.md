@@ -1,4 +1,20 @@
-# toolVSS · Chat și desen în același model
+# Asistentul cu editor · comparația pe date comune
+
+La cererea proprietarului, toolLLM folosește FunctionGemma 270M cu text și context. toolVSS și wireVSS folosesc firele cititorului. Toate trei învață aceleași apeluri SOP, pot cere mai multe acțiuni într-o replică și folosesc același executor. Datele cu poziții de cuvinte și prototipul FLAN au fost retrase înainte de acest experiment.
+
+[Protocol](experiments/editor/protocol.md) · [Executor și limite](experiments/editor/README.md) · [Rezultatele pregătirii](experiments/editor/dataset.json) · [Date comune](https://github.com/ml-circuits-research/sop-llm-dataset/tree/f6a3168a8411a9848c586544add64898fca03922/dataset/assistant/editor-v1)
+
+| Etapă | Rezultat până acum |
+| --- | --- |
+| Editor Python | 46 tipuri de apel, inclusiv dialog, verificare și oprire. 27 circuite de control. 392 teste trecute |
+| Date | 247.087 replici de antrenare, 7.831 dezvoltare, 8.137 test. 61.847 replici au mai multe apeluri |
+| Verificare | Toate cele 263.055 de rânduri au trecut reexecuția și verificarea SOP. Nicio cerere normalizată comună între împărțiri |
+| Modele | Antrenarea toolLLM a început. Urmează toolVSS și wireVSS. Demo-ul existent folosește încă modelul anterior |
+
+Cele mai multe comenzi de desen sunt simulate. Scenele WebMeet sunt reconstruite. Etichetele de conversație sunt aproximative. Scorul de selecție al apelurilor nu stabilește naturalețea conversației. Proba separată cu 128 de dialoguri rămâne pentru comenzi reformulate, corecturi și clarificări. Arhivarea din review se tratează separat, după verificarea dependențelor celor trei strategii.
+
+## Istoric · demo-ul mixt anterior
+
 
 [Demo public](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) · [Versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/43103640fcb752a32dddd640c90cb7c39731adce) · [ZIP mixt](models/toolVSS/drawing-chat.zip) · [Datele antrenării](experiments/diagram_dialogue/drawing-chat.json)
 

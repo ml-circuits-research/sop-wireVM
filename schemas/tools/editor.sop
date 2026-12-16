@@ -1,0 +1,229 @@
+# Editor extensions. Load after wirevm, dialogue and drawing.
+# The public palette and the user reading supply draw.value. Word offsets are never arguments.
+# draw.view is an immutable snapshot. The latest revision wins. IDs are never reused.
+# All writes in a turn are staged until draw-render, draw-check and halt.
+# Results of read-only operations, questions and changes point back to their call.
+
+@draw.palette core.type of=draw.palette closed=true
+
+@draw.view core.type of=draw.view closed=true
+@draw.view.object core.slot of=draw.view key=object kind=ref to=draw.object required=true present=true
+@draw.view.revision core.slot of=draw.view key=revision kind=ref to=draw.revision required=true present=true
+@draw.view.label core.slot of=draw.view key=label kind=string required=true present=true
+@draw.view.colour core.slot of=draw.view key=colour kind=string required=true present=true
+@draw.view.fill core.slot of=draw.view key=fill kind=string required=true present=true
+@draw.view.shape core.slot of=draw.view key=shape kind=string required=true present=true
+@draw.view.size core.slot of=draw.view key=size kind=string required=true present=true
+@draw.view.style core.slot of=draw.view key=style kind=string required=true present=true
+@draw.view.x core.slot of=draw.view key=x kind=number required=true present=true
+@draw.view.y core.slot of=draw.view key=y kind=number required=true present=true
+@draw.view.width core.slot of=draw.view key=width kind=number required=true present=true
+@draw.view.height core.slot of=draw.view key=height kind=number required=true present=true
+@draw.view.from core.slot of=draw.view key=from kind=ref to=draw.node
+@draw.view.to core.slot of=draw.view key=to kind=ref to=draw.node
+@draw.view.member core.slot of=draw.view key=member kind=ref to=draw.node many=true
+
+@draw.focus core.type of=draw.focus closed=true
+@draw.focus.object core.slot of=draw.focus key=object kind=ref to=draw.object required=true present=true
+
+@draw.history core.type of=draw.history closed=true
+@draw.history.undo core.slot of=draw.history key=undo kind=number required=true present=true
+@draw.history.redo core.slot of=draw.history key=redo kind=number required=true present=true
+@draw.history.last core.slot of=draw.history key=last kind=string required=true present=true
+
+@draw.pending core.type of=draw.pending closed=true
+@draw.pending.field core.slot of=draw.pending key=field kind=string required=true present=true
+@draw.pending.anchor core.slot of=draw.pending key=anchor kind=ref to=draw.node
+@draw.pending.candidate core.slot of=draw.pending key=candidate kind=ref to=draw.node many=true
+
+@draw.bar core.type of=draw.bar closed=true
+@draw.bar.label core.slot of=draw.bar key=label kind=string required=true present=true
+@draw.bar.amount core.slot of=draw.bar key=amount kind=number required=true present=true
+
+@draw.result core.type of=draw.result closed=true
+@draw.result.by core.slot of=draw.result key=by kind=ref to=tool.call required=true present=true
+@draw.result.revision core.slot of=draw.result key=revision kind=ref to=draw.revision required=true present=true
+@draw.result.status core.slot of=draw.result key=status enum=changed enum=answer enum=question enum=unchanged required=true present=true
+@draw.result.text core.slot of=draw.result key=text kind=string required=true present=true
+@draw.result.object core.slot of=draw.result key=object kind=ref to=draw.object many=true
+@draw.result.removed core.slot of=draw.result key=removed kind=string many=true
+
+@draw.memory core.type of=draw.memory closed=true
+@draw.memory.owner core.slot of=draw.memory key=owner kind=string required=true present=true
+@draw.memory.value core.slot of=draw.memory key=value kind=string required=true present=true
+@draw.memory.turn core.slot of=draw.memory key=turn kind=number required=true present=true
+
+@tool.dialog-reply core.type of=tool.dialog-reply extends=tool.call closed=true
+@tool.dialog-reply.choice core.slot of=tool.dialog-reply key=choice kind=ref to=dialog.choice required=true present=true
+@tool.dialog-reply.choice.accepts tool.param twire="tool.dialog-reply" key="choice" position=1 accepts=wire
+@tool.dialog-reply.source core.slot of=tool.dialog-reply key=source kind=ref to=dialog.turn required=true present=true
+@tool.dialog-reply.source.accepts tool.param twire="tool.dialog-reply" key="source" position=2 accepts=wire
+
+@tool.dialog-name core.type of=tool.dialog-name extends=tool.call closed=true
+@tool.dialog-name.owner core.slot of=tool.dialog-name key=owner kind=ref to=draw.value required=true present=true
+@tool.dialog-name.owner.accepts tool.param twire="tool.dialog-name" key="owner" position=1 accepts=wire
+@tool.dialog-name.name core.slot of=tool.dialog-name key=name kind=ref to=draw.value required=true present=true
+@tool.dialog-name.name.accepts tool.param twire="tool.dialog-name" key="name" position=2 accepts=wire
+
+@tool.dialog-recall core.type of=tool.dialog-recall extends=tool.call closed=true
+@tool.dialog-recall.owner core.slot of=tool.dialog-recall key=owner kind=ref to=draw.value required=true present=true
+@tool.dialog-recall.owner.accepts tool.param twire="tool.dialog-recall" key="owner" position=1 accepts=wire
+
+@tool.draw-pair core.type of=tool.draw-pair extends=tool.call closed=true
+@tool.draw-pair.first core.slot of=tool.draw-pair key=first kind=ref to=draw.node required=true present=true
+@tool.draw-pair.first.accepts tool.param twire="tool.draw-pair" key="first" position=1 accepts=wire
+@tool.draw-pair.second core.slot of=tool.draw-pair key=second kind=ref to=draw.node required=true present=true
+@tool.draw-pair.second.accepts tool.param twire="tool.draw-pair" key="second" position=2 accepts=wire
+
+@tool.draw-include core.type of=tool.draw-include extends=tool.call closed=true
+@tool.draw-include.selection core.slot of=tool.draw-include key=selection kind=ref to=draw.selection required=true present=true
+@tool.draw-include.selection.accepts tool.param twire="tool.draw-include" key="selection" position=1 accepts=wire
+@tool.draw-include.member core.slot of=tool.draw-include key=member kind=ref to=draw.node required=true present=true
+@tool.draw-include.member.accepts tool.param twire="tool.draw-include" key="member" position=2 accepts=wire
+
+@tool.draw-select core.type of=tool.draw-select extends=tool.call closed=true
+@tool.draw-select.target core.slot of=tool.draw-select key=target kind=ref to=draw.object required=true present=true
+@tool.draw-select.target.accepts tool.param twire="tool.draw-select" key="target" position=1 accepts=wire
+
+@tool.draw-shape core.type of=tool.draw-shape extends=tool.call closed=true
+@tool.draw-shape.shape core.slot of=tool.draw-shape key=shape kind=ref to=draw.value required=true present=true
+@tool.draw-shape.shape.accepts tool.param twire="tool.draw-shape" key="shape" position=1 accepts=wire
+
+@tool.draw-copy core.type of=tool.draw-copy extends=tool.call closed=true
+@tool.draw-copy.target core.slot of=tool.draw-copy key=target kind=ref to=draw.node required=true present=true
+@tool.draw-copy.target.accepts tool.param twire="tool.draw-copy" key="target" position=1 accepts=wire
+
+@tool.draw-delete core.type of=tool.draw-delete extends=tool.call closed=true
+@tool.draw-delete.target core.slot of=tool.draw-delete key=target kind=ref to=draw.object required=true present=true
+@tool.draw-delete.target.accepts tool.param twire="tool.draw-delete" key="target" position=1 accepts=wire
+
+@tool.draw-reverse core.type of=tool.draw-reverse extends=tool.call closed=true
+@tool.draw-reverse.edge core.slot of=tool.draw-reverse key=edge kind=ref to=draw.edge required=true present=true
+@tool.draw-reverse.edge.accepts tool.param twire="tool.draw-reverse" key="edge" position=1 accepts=wire
+
+@tool.draw-reconnect core.type of=tool.draw-reconnect extends=tool.call closed=true
+@tool.draw-reconnect.edge core.slot of=tool.draw-reconnect key=edge kind=ref to=draw.edge required=true present=true
+@tool.draw-reconnect.edge.accepts tool.param twire="tool.draw-reconnect" key="edge" position=1 accepts=wire
+@tool.draw-reconnect.start core.slot of=tool.draw-reconnect key=start kind=ref to=draw.node required=true present=true
+@tool.draw-reconnect.start.accepts tool.param twire="tool.draw-reconnect" key="start" position=2 accepts=wire
+
+@tool.draw-scale core.type of=tool.draw-scale extends=tool.call closed=true
+@tool.draw-scale.target core.slot of=tool.draw-scale key=target kind=ref to=draw.node required=true present=true
+@tool.draw-scale.target.accepts tool.param twire="tool.draw-scale" key="target" position=1 accepts=wire
+@tool.draw-scale.direction core.slot of=tool.draw-scale key=direction kind=ref to=draw.value required=true present=true
+@tool.draw-scale.direction.accepts tool.param twire="tool.draw-scale" key="direction" position=2 accepts=wire
+
+@tool.draw-place core.type of=tool.draw-place extends=tool.call closed=true
+@tool.draw-place.target core.slot of=tool.draw-place key=target kind=ref to=draw.node required=true present=true
+@tool.draw-place.target.accepts tool.param twire="tool.draw-place" key="target" position=1 accepts=wire
+@tool.draw-place.relation core.slot of=tool.draw-place key=relation kind=ref to=draw.value required=true present=true
+@tool.draw-place.relation.accepts tool.param twire="tool.draw-place" key="relation" position=2 accepts=wire
+@tool.draw-place.anchor core.slot of=tool.draw-place key=anchor kind=ref to=draw.node required=true present=true
+@tool.draw-place.anchor.accepts tool.param twire="tool.draw-place" key="anchor" position=3 accepts=wire
+
+@tool.draw-swap core.type of=tool.draw-swap extends=tool.call closed=true
+@tool.draw-swap.target core.slot of=tool.draw-swap key=target kind=ref to=draw.node required=true present=true
+@tool.draw-swap.target.accepts tool.param twire="tool.draw-swap" key="target" position=1 accepts=wire
+@tool.draw-swap.other core.slot of=tool.draw-swap key=other kind=ref to=draw.node required=true present=true
+@tool.draw-swap.other.accepts tool.param twire="tool.draw-swap" key="other" position=2 accepts=wire
+
+@tool.draw-at core.type of=tool.draw-at extends=tool.call closed=true
+@tool.draw-at.target core.slot of=tool.draw-at key=target kind=ref to=draw.node required=true present=true
+@tool.draw-at.target.accepts tool.param twire="tool.draw-at" key="target" position=1 accepts=wire
+@tool.draw-at.x core.slot of=tool.draw-at key=x kind=ref to=draw.value required=true present=true
+@tool.draw-at.x.accepts tool.param twire="tool.draw-at" key="x" position=2 accepts=wire
+@tool.draw-at.y core.slot of=tool.draw-at key=y kind=ref to=draw.value required=true present=true
+@tool.draw-at.y.accepts tool.param twire="tool.draw-at" key="y" position=3 accepts=wire
+
+@tool.draw-dimensions core.type of=tool.draw-dimensions extends=tool.call closed=true
+@tool.draw-dimensions.target core.slot of=tool.draw-dimensions key=target kind=ref to=draw.node required=true present=true
+@tool.draw-dimensions.target.accepts tool.param twire="tool.draw-dimensions" key="target" position=1 accepts=wire
+@tool.draw-dimensions.width core.slot of=tool.draw-dimensions key=width kind=ref to=draw.value required=true present=true
+@tool.draw-dimensions.width.accepts tool.param twire="tool.draw-dimensions" key="width" position=2 accepts=wire
+@tool.draw-dimensions.height core.slot of=tool.draw-dimensions key=height kind=ref to=draw.value required=true present=true
+@tool.draw-dimensions.height.accepts tool.param twire="tool.draw-dimensions" key="height" position=3 accepts=wire
+
+@tool.draw-layout core.type of=tool.draw-layout extends=tool.call closed=true
+@tool.draw-layout.members core.slot of=tool.draw-layout key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-layout.members.accepts tool.param twire="tool.draw-layout" key="members" position=1 accepts=wire
+@tool.draw-layout.axis core.slot of=tool.draw-layout key=axis kind=ref to=draw.value required=true present=true
+@tool.draw-layout.axis.accepts tool.param twire="tool.draw-layout" key="axis" position=2 accepts=wire
+
+@tool.draw-bar core.type of=tool.draw-bar extends=tool.call closed=true
+@tool.draw-bar.label core.slot of=tool.draw-bar key=label kind=ref to=draw.value required=true present=true
+@tool.draw-bar.label.accepts tool.param twire="tool.draw-bar" key="label" position=1 accepts=wire
+@tool.draw-bar.amount core.slot of=tool.draw-bar key=amount kind=ref to=draw.value required=true present=true
+@tool.draw-bar.amount.accepts tool.param twire="tool.draw-bar" key="amount" position=2 accepts=wire
+
+@tool.draw-ask-link core.type of=tool.draw-ask-link extends=tool.call closed=true
+@tool.draw-ask-link.problem core.slot of=tool.draw-ask-link key=problem kind=ref to=draw.issue required=true present=true
+@tool.draw-ask-link.problem.accepts tool.param twire="tool.draw-ask-link" key="problem" position=1 accepts=wire
+@tool.draw-ask-link.anchor core.slot of=tool.draw-ask-link key=anchor kind=ref to=draw.node required=true present=true
+@tool.draw-ask-link.anchor.accepts tool.param twire="tool.draw-ask-link" key="anchor" position=2 accepts=wire
+
+@tool.draw-count core.type of=tool.draw-count extends=tool.call closed=true
+@tool.draw-count.kind core.slot of=tool.draw-count key=kind kind=ref to=draw.value required=true present=true
+@tool.draw-count.kind.accepts tool.param twire="tool.draw-count" key="kind" position=1 accepts=wire
+
+@tool.draw-inspect core.type of=tool.draw-inspect extends=tool.call closed=true
+@tool.draw-inspect.target core.slot of=tool.draw-inspect key=target kind=ref to=draw.object required=true present=true
+@tool.draw-inspect.target.accepts tool.param twire="tool.draw-inspect" key="target" position=1 accepts=wire
+
+@tool.draw-clear core.type of=tool.draw-clear extends=tool.call closed=true
+@tool.draw-clear.revision core.slot of=tool.draw-clear key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-clear.revision.accepts tool.param twire="tool.draw-clear" key="revision" position=1 accepts=wire
+
+@tool.draw-clear-chart core.type of=tool.draw-clear-chart extends=tool.call closed=true
+@tool.draw-clear-chart.revision core.slot of=tool.draw-clear-chart key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-clear-chart.revision.accepts tool.param twire="tool.draw-clear-chart" key="revision" position=1 accepts=wire
+
+@tool.draw-reset core.type of=tool.draw-reset extends=tool.call closed=true
+@tool.draw-reset.revision core.slot of=tool.draw-reset key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-reset.revision.accepts tool.param twire="tool.draw-reset" key="revision" position=1 accepts=wire
+
+@tool.draw-undo core.type of=tool.draw-undo extends=tool.call closed=true
+@tool.draw-undo.revision core.slot of=tool.draw-undo key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-undo.revision.accepts tool.param twire="tool.draw-undo" key="revision" position=1 accepts=wire
+
+@tool.draw-redo core.type of=tool.draw-redo extends=tool.call closed=true
+@tool.draw-redo.revision core.slot of=tool.draw-redo key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-redo.revision.accepts tool.param twire="tool.draw-redo" key="revision" position=1 accepts=wire
+
+@tool.draw-inventory core.type of=tool.draw-inventory extends=tool.call closed=true
+@tool.draw-inventory.revision core.slot of=tool.draw-inventory key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-inventory.revision.accepts tool.param twire="tool.draw-inventory" key="revision" position=1 accepts=wire
+
+@tool.draw-explain core.type of=tool.draw-explain extends=tool.call closed=true
+@tool.draw-explain.revision core.slot of=tool.draw-explain key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-explain.revision.accepts tool.param twire="tool.draw-explain" key="revision" position=1 accepts=wire
+
+@tool.draw-help core.type of=tool.draw-help extends=tool.call closed=true
+@tool.draw-help.source core.slot of=tool.draw-help key=source kind=ref to=dialog.turn required=true present=true
+@tool.draw-help.source.accepts tool.param twire="tool.draw-help" key="source" position=1 accepts=wire
+
+@tool.draw-examples core.type of=tool.draw-examples extends=tool.call closed=true
+@tool.draw-examples.source core.slot of=tool.draw-examples key=source kind=ref to=dialog.turn required=true present=true
+@tool.draw-examples.source.accepts tool.param twire="tool.draw-examples" key="source" position=1 accepts=wire
+
+@tool.draw-cancel core.type of=tool.draw-cancel extends=tool.call closed=true
+@tool.draw-cancel.source core.slot of=tool.draw-cancel key=source kind=ref to=dialog.turn required=true present=true
+@tool.draw-cancel.source.accepts tool.param twire="tool.draw-cancel" key="source" position=1 accepts=wire
+
+@tool.draw-export core.type of=tool.draw-export extends=tool.call closed=true
+@tool.draw-export.revision core.slot of=tool.draw-export key=revision kind=ref to=draw.revision required=true present=true
+@tool.draw-export.revision.accepts tool.param twire="tool.draw-export" key="revision" position=1 accepts=wire
+
+@draw.evidence core.type of=draw.evidence closed=true
+@draw.evidence.turn core.slot of=draw.evidence key=turn kind=ref to=dialog.turn required=true present=true
+@draw.evidence.source core.slot of=draw.evidence key=source kind=ref required=true present=true many=true
+
+@draw.entry core.type of=draw.entry closed=true
+@draw.entry.category core.slot of=draw.entry key=category kind=string required=true
+@draw.entry.name core.slot of=draw.entry key=name kind=string required=true
+@draw.entry.content core.slot of=draw.entry key=content kind=string required=true
+@draw.phrase core.type of=draw.phrase closed=true
+@draw.phrase.group core.slot of=draw.phrase key=group kind=string required=true
+@draw.phrase.source core.slot of=draw.phrase key=source kind=string required=true
+@draw.phrase.text core.slot of=draw.phrase key=text kind=string required=true
+@draw.phrase.syntax core.slot of=draw.phrase key=syntax kind=string required=true
+@draw.result.utterance core.slot of=draw.result key=utterance kind=ref to=dialog.turn

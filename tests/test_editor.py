@@ -1,0 +1,163 @@
+"""Execution tests on fixed readings. The tests provide calls, never parser output."""
+import subprocess
+import unittest
+from wirevm.reading import Readings
+from wirevm.sop import parse, serialize
+from wirevm.tools.editor import ALLOWED, PUBLIC, Canvas, Session, Refused
+
+CREATE = 'Add a red star named Sun and connect it to Cloud.'
+ASK = 'Draw an arrow from the blue node.'
+DATA = 'Plot North 12 and South 23.'
+COORD = 'At 50 and 60, width 200 and height 120.'
+
+
+def call(vm, op, **kv):
+    return vm.step(vm.call('tool.'+op if op.startswith('dialog-') else 'tool.draw-'+op,**kv))
+
+
+def close(vm):
+    if vm.revision!='rev':
+        key,=call(vm,'render',revision=vm.revision)
+        call(vm,'check',image=key)
+    vm.step(vm.call('tool.halt',answer=vm.events[-1].id))
+    return vm.finish()
+
+
+class EditorTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.readings = Readings('rvss').known
+        cls.start = Session.start(Canvas.initial([('Cloud','blue'),('Gate','green'),('Hub','grey')]))
+
+    def one(self,text=CREATE,s=None):
+        return (s or self.start).begin(self.readings[text])
+
+    def test_all_contracts(self):
+        runs=[]
+        def new(*args,**kw):
+            vm = self.one(*args,**kw)
+            runs.append(vm)
+            return vm
+
+        v = new()
+        call(v,'node',name='literal.Sun')
+        node = v.focus
+        for k,value in [('shape','literal.star'),('colour','literal.red')]:
+            call(v,'set',target=node,property='p.'+k,value=value)
+        call(v,'arrow',**{'from':node,'to':'obj1'})
+        edge = v.focus
+        s = close(v)
+        self.assertIn('data-shape="star"',v.svg)
+        self.assertEqual(s.scene.get(edge).start,node)
+        self.assertEqual(s.scene.get(node).colour,'red')
+        self.assertEqual(len(s.back),1)
+        v = new('Name the arrow Open.',s)
+        call(v,'rename',target=edge,name='literal.Open')
+        call(v,'redirect',edge=edge,to='obj2')
+        call(v,'reverse',edge=edge)
+        call(v,'reconnect',edge=edge,start='obj1')
+        s = close(v)
+        self.assertEqual((s.scene.get(edge).start,s.scene.get(edge).end),('obj1',node))
+        v = new('Move Cloud above Sun.',s)
+        call(v,'place',target='obj1',anchor=node,relation='p.above')
+        s = close(v)
+        self.assertLess(s.scene.get('obj1').y,s.scene.get(node).y)
+        v = new(CREATE,s)
+        call(v,'delete',target=node)
+        s = close(v)
+        self.assertEqual(len(s.scene.objects),3)
+        for op,count in [('undo',5),('redo',3),('clear',0),('reset',3)]:
+            v = new(CREATE,s)
+            call(v,op,revision=v.revision)
+            s = close(v)
+            self.assertEqual(len(s.scene.objects),count)
+        v = new()
+        call(v,'shape',shape='literal.star')
+        call(v,'scale',target=v.focus,direction='p.grow')
+        call(v,'move',target=v.focus,position='p.down')
+        call(v,'swap',target='obj2',other='obj1')
+        call(v,'copy',target='obj2')
+        call(v,'remove',target=v.focus)
+        close(v)
+        v = new(COORD)
+        call(v,'at',target='obj1',x='literal.50',y='literal.60')
+        call(v,'dimensions',target='obj1',width='literal.200',height='literal.120')
+        self.assertEqual(close(v).scene.get('obj1').width,200)
+        v = new()
+        pair,=call(v,'pair',first='obj1',second='obj2')
+        all_nodes,=call(v,'include',selection=pair,member='obj3')
+        call(v,'layout',members=all_nodes,axis='p.column')
+        call(v,'group',members=all_nodes,name='literal.Sun')
+        call(v,'ungroup',target=v.focus)
+        close(v)
+        v = new(DATA)
+        for k,n in [('North','12'),('South','23')]:
+            call(v,'bar',label='literal.'+k,amount='literal.'+n)
+        s=close(v)
+        self.assertEqual(dict(s.scene.bars),{'North':12,'South':23})
+        v = new(DATA,s)
+        call(v,'clear-chart',revision='rev')
+        self.assertFalse(close(v).scene.bars)
+        v = new(ASK)
+        call(v,'find',query='literal.blue')
+        call(v,'ask-link',anchor='obj1',problem='issue.to')
+        s=close(v)
+        self.assertEqual(s.pending[:2],('to','obj1'))
+        v = new('Hello!',s)
+        call(v,'dialog-reply',source='user',choice='speech.greet')
+        s=close(v)
+        self.assertTrue(v.reply_syntax)
+        self.assertTrue(s.pending)
+        v = new('To Cloud.',s)
+        call(v,'cancel',source='user')
+        self.assertFalse(close(v).pending)
+        v = new('My name is Pat.')
+        call(v,'dialog-name',owner='p.user',name='literal.Pat')
+        v = new('Which node?',close(v))
+        call(v,'dialog-recall',owner='p.user')
+        self.assertEqual(v.response,'Pat.')
+        close(v)
+        for op,params in [('ask',dict(problem='issue.target')),('select',dict(target='obj2')),
+                          ('help',dict(source='user')),('examples',dict(source='user')),
+                          ('explain',dict(revision='rev')),('count',dict(kind='p.node')),
+                          ('inventory',dict(revision='rev')),('inspect',dict(target='obj1'))]:
+            v = new('Show me the commands.')
+            call(v,op,**params)
+            self.assertTrue(v.response)
+            self.assertEqual(close(v).scene,self.start.scene)
+        v = new()
+        image,=call(v,'export',revision='rev')
+        call(v,'check',image=image)
+        close(v)
+        self.assertEqual({w.type for v in runs for w in v.trace},ALLOWED)
+        lines = [PUBLIC]+[(*v.state,*v.messages,*v.events) for v in runs]
+        data = ''.join(' '.join(map(str,row))+'\n' for row in lines)
+        subprocess.run(['node','experiments/editor/validate.mjs'],input=data,text=True,check=True)
+
+    def test_atomicity_and_types(self):
+        v = self.one()
+        call(v,'node',name='literal.Sun')
+        for bad in ('@z tool.draw-arrow from=$obj4 to=$obj4','@z tool.draw-delete target=$literal.Sun',
+                    '@z tool.draw-reset revision=$rev','@z tool.draw-node name="Sun"',
+                    '@z tool.draw-node name=$literal.Sun name=$literal.red',
+                    '@z tool.draw-node name=$notyet'):
+            with self.assertRaises(Refused):
+                v.step(parse(bad)[0])
+        with self.assertRaises(Refused):
+            v.step(v.call('tool.halt',answer=v.events[-1].id))
+        with self.assertRaises(Refused):
+            v.finish()
+        self.assertEqual(len(self.start.scene.objects),3)
+        branch = v.fork()
+        call(branch,'delete',target='obj4')
+        with self.assertRaises(Refused):
+            call(branch,'inspect',target='obj4')
+        self.assertTrue(v.scene.get('obj4'))
+
+    def test_no_overlapping_commit(self):
+        v=self.one(COORD)
+        for k in ('obj1','obj2'):
+            call(v,'at',target=k,x='literal.50',y='literal.60')
+        with self.assertRaisesRegex(Refused,'overlap'):
+            close(v)
+        self.assertFalse(v.halted)

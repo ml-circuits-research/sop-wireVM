@@ -1,0 +1,18 @@
+import {readFileSync} from 'node:fs'
+import {createInterface} from 'node:readline'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+const {World} = await import(pathToFileURL(resolve(process.env.SOPWORLD_ROOT || '../soplang-words-lib','src/index.mjs')))
+const root = new World()
+const syntax = resolve(process.env.SOPLANG_NLU_ROOT || '../soplang-nlu','schemas/syntax/schema.sop')
+for (const path of [syntax,'schemas/wirevm.sop','schemas/tools/dialogue.sop','schemas/tools/drawing.sop','schemas/tools/editor.sop']) {
+  root.load(readFileSync(path,'utf8'))
+}
+let n=0
+for await (const line of createInterface({input:process.stdin})) {
+  const base = n===0 ? root : root.fork()
+  const result=base.tell(line)
+  if(!result.ok) throw new Error('record '+n+' '+JSON.stringify(result.violations).slice(0,600))
+  n++
+}
+console.log(n-1,'editor circuits accepted')

@@ -1,0 +1,181 @@
+"""Shared records. Only the three input fields and previous dialogue are visible at decision time."""
+from dataclasses import asdict,replace
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+import csv,gzip,io,json,os,re,random
+from wirevm.sop import parse,serialize
+from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
+from wirevm.tools.editor_scene import Figure
+from wirevm.tools.editor_svg import check,render
+from wirevm.reading import Readings
+from wirevm.corpus import multiline
+
+HERE = Path(__file__).resolve().parent
+WORK = Path(os.environ['DR'])/'common'
+DATA = Path(os.getenv('SOP_LLM_DATASET','../sop-llm-dataset'))/'dataset'
+SPACE = 'assistant/editor-v1'
+HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
+BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
+def digest(text):
+    return sha256(text.encode()).hexdigest()
+
+def normalized(text):
+    return ' '.join(re.findall(r'\w+',text.casefold()))
+
+def reserved(text):
+    return digest(normalized(text)) in BLOCKED
+
+def records(module):
+    f = Path('dataset')/module/'manifest.csv'
+    with f.open() as stream:
+        for entry in csv.DictReader(stream):
+            raw=gzip.decompress((DATA/module/entry['part']).read_bytes())
+            if digest(raw.decode())!=entry['sha256_uncompressed'] or raw.count(b'\n')!=int(entry['records'])+1:
+                raise ValueError(module)
+            yield from csv.DictReader(io.StringIO(raw.decode()))
+
+def single(wires):
+    return ' '.join(map(str,wires))
+
+def hash_scene(s):
+    return digest(single(context(s)))
+
+def close(vm):
+    if vm.revision!='rev' or vm.trace[-1].type=='tool.draw-export':
+        if vm.trace[-1].type=='tool.draw-export':
+            image=vm.events[-1].id
+        else:
+            image,=vm.step(vm.call('tool.draw-render',revision=vm.revision))
+        vm.step(vm.call('tool.draw-check',image=image))
+    vm.step(vm.call('tool.halt',answer=vm.events[-1].id))
+    return vm.finish()
+
+def restore(state):
+    """First board of an episode, supplied by the application (undo history starts empty)."""
+    wires=parse(state)
+    types={w.id:w.type for w in wires}
+    objects=[]
+    for w in wires:
+        if w.type!='draw.view':
+            continue
+        key=w.get('object')
+        o=Figure(key,types[key][5:],w.get('label'),w.get('colour'),w.get('fill'),
+                 w.get('size'),w.get('shape'),w.get('style'),tuple(w.all('member')),w.get('from',''),
+                 w.get('to',''),int(w.get('x')),int(w.get('y')))
+        objects.append(o)
+    scene=Canvas(tuple(objects),revision=0,serial=len(objects))
+    s=Session.start(scene)
+    if single(context(s))!=state:
+        raise ValueError('initial state is not reproducible')
+    return s
+
+def replay(s,row):
+    if single(context(s))!=row['state']:
+        raise ValueError('history mismatch')
+    vm=s.begin(row['syntax'])
+    for w in parse(row['calls']):
+        if w.type not in ('tool.draw-render','tool.draw-check','tool.halt'):
+            vm.step(w)
+        else:
+            raise ValueError('unexpected model call')
+    s=close(vm)
+    assert single(vm.events)==row['trace'] and hash_scene(s)==row['state_sha256']
+    assert vm.response==row['response']
+    assert (digest(vm.svg) if vm.svg else '')==row['svg_sha256']
+    return s,vm
+
+def literal(vm,text):
+    options=[w for w in vm.messages if w.type=='draw.value' and w.get('text').casefold()==text.casefold()]
+    exact=[w for w in options if w.get('text')==text]
+    if len(exact or options)!=1:
+        raise Refused('literal missing or ambiguous')
+    return (exact or options)[0].id
+
+def obj(vm,name,kind=None):
+    matches=[o.id for o in vm.scene.objects if o.label.casefold()==name.casefold() and (kind is None or o.kind==kind)]
+    if len(matches)!=1:
+        raise Refused('ambiguous or missing object')
+    return matches[0]
+
+def do(vm,op,**args):
+    return vm.step(vm.call(('tool.' if op.startswith('dialog-') else 'tool.draw-')+op,**args))
+
+def link(vm,a,b):
+    do(vm,'arrow',**{'from':a},to=b)
+    e=vm.scene.get(vm.focus)
+    assert (e.start,e.end)==(a,b)
+
+def paint(vm,target,key,value):
+    do(vm,'set',target=target,property='p.'+key,value=literal(vm,value))
+
+def group(vm,a,b,name):
+    pair,=do(vm,'pair',first=a,second=b)
+    do(vm,'group',members=pair,name=literal(vm,name))
+
+def utter(vm,choice):
+    do(vm,'dialog-reply',source='user',choice='speech.'+choice)
+    if not vm.reply_syntax or vm.scene!=vm.before.scene:
+        raise ValueError('incomplete speech action')
+
+class Episode:
+    def __init__(self,source,uid,scene,readings=None):
+        self.source,self.uid=source,uid
+        self.readings=readings
+        self.session=Session.start(replace(scene,revision=0))
+        self.rows=[]
+
+    def turn(self,text,run,syntax=None):
+        if reserved(text):
+            raise Refused('reserved')
+        syntax=syntax or (self.readings or {}).get(text)
+        if not syntax:
+            raise Refused('no syntax')
+        syntax=' || '.join(single(parse(part)) for part in re.split(r'\s+\|\|\s+',syntax))
+        vm=self.session.begin(syntax)
+        run(vm)
+        if not vm.trace or len(vm.trace)>12:
+            raise Refused('action budget')
+        calls=single(vm.trace)
+        self.session=close(vm)
+        if not vm.response.strip():
+            raise ValueError('empty answer')
+        row=dict(zip(HEADER,['',self.source,self.uid,str(len(self.rows)),text,syntax,single(vm.state),
+                            calls,single(vm.events),vm.response,hash_scene(self.session),
+                            digest(vm.svg) if vm.svg else ''],strict=True))
+        if any('\r' in v or '\n' in v for v in row.values()):
+            raise Refused('multiline field')
+        self.rows.append(row)
+        return vm
+
+def scene_for(uid,names,avoid=()):
+    from clients import NAMES
+    r=random.Random(uid)
+    pool=list(dict.fromkeys(names))
+    used={k.casefold() for k in [*names,*avoid]}
+    extras=r.sample([n for n in NAMES if n.casefold() not in used],r.randint(1,4))
+    pool.extend(extras)
+    r.shuffle(pool)
+    shades=['blue','grey','purple','green','orange','teal']
+    scene=Canvas.initial([(name,r.choice(shades)) for name in pool])
+    # The same layout distribution for speech, single edits and composite commands.
+    return replace(scene,objects=tuple(replace(o,y=r.choice([0,0,320,-320])) for o in scene.objects))
+
+def output(name,producer):
+    stats=Counter()
+    with gzip.open(WORK/(name+'.csv.gz'),'wt') as f:
+        w=csv.DictWriter(f,fieldnames=HEADER,lineterminator='\n')
+        w.writeheader()
+        for uid,make in producer:
+            try:
+                ep=make()
+            except Refused as exc:
+                stats['drop.'+str(exc).split(' obj')[0]]+=1
+                continue
+            w.writerows(ep.rows)
+            stats['sessions']+=1
+            stats['turns']+=len(ep.rows)
+            if stats['sessions']%20000==0:
+                print(name,stats,flush=True)
+    print(name,stats,flush=True)
+    (WORK/(name+'.counts')).write_text(json.dumps(stats,indent=2))

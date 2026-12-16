@@ -1,0 +1,60 @@
+# Shared dialogue and diagram calls
+
+We replayed every turn in a fresh transaction and checked each circuit with SOP World.<br>
+263,055 turns produced 351,452 requested calls, with more than one call on 61,847 turns.<br>
+Train on the common training split. Evaluate execution and conversation separately.
+
+[Dataset](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/assistant/editor-v1) · [Design](protocol.md) · [Counts and hashes](dataset.json) · [Contracts](../../schemas/tools/editor.sop) · [Base drawing calls](../../schemas/tools/drawing.sop)
+
+## What the editor can do
+
+All calls use SOP references. The editor loads the public catalog and the scene before lifting literals from the readings. A repeated literal retains all possible sources. Changing a node by reference keeps its identity after renaming. A newly created object is visible to the next call. Unknown references, duplicate fields, stale revisions, invalid argument types and overlapping nodes are rejected. A refusal leaves the parent session intact.
+
+| Task | Calls after the tool.draw- prefix |
+| --- | --- |
+| Create and change objects | node, shape, rename, set, scale, dimensions, copy |
+| Choose and organize | find, select, pair, include, group, ungroup |
+| Place and align | move, at, place, swap, layout |
+| Connect | arrow, redirect, reverse, reconnect. Use set for line style and label |
+| Delete | remove refuses referenced objects. delete also removes incident edges and repairs groups |
+| History | undo, redo, clear, reset to starting board |
+| Questions | inspect, count, inventory, explain, ask, ask-link, cancel |
+| Catalog | help, examples |
+| Bar charts | bar with two supplied literals, clear-chart |
+| Transaction | render, export, check, followed by tool.halt |
+
+The remaining calls are tool.dialog-name, tool.dialog-recall and tool.dialog-reply. Name memory distinguishes user, assistant and other named roles. The speech tool selects from 197 archived rVSS readings in 42 groups. It supplies the assistant turn in syntax. Editor notifications and name confirmations are operational text. Help and examples are read-only. No model generates the notification text.
+
+## Boundaries
+
+This Python implementation supports a diagram editor, positive or zero bar values and a finite dialogue inventory. Its SVG checks cover identities, visible labels, node separation, basic contrast, edge membership and chart values. They do not guarantee optimal connector routing, perfect group geometry, absence of edge crossings or human satisfaction. WebMeet includes requests for avatars, illustrations, multi-page documents and advanced charts outside this scope. The existing browser demo has a separate release and does not acquire these capabilities automatically.
+
+## Reproduction
+
+From the repository root, set the data directory as in the diagram pilot. The build uses the previous processed archives, the pinned WebMeet checkout, original CLINC training data, the existing local dialogue extractions and rVSS. No fitting occurs in these commands. Prebuilt compressed records allow training without those extraction caches.
+
+```sh
+source experiments/diagram_dialogue/env.sh
+python -m unittest discover -s tests -p 'test_editor.py'
+python experiments/editor/clients.py
+python experiments/editor/build.py
+python experiments/editor/dialogues.py
+python experiments/editor/speech.py
+python experiments/editor/web.py
+python experiments/editor/mixed.py
+python experiments/editor/freeze.py
+```
+
+The circuit checker receives the public constants once and a new fork for every input, state and causal trace. During the replay, the VM rebuilds each transaction and compares all observed wires, responses, state hashes and rendered SVG hashes. The archived task families also compare against independent expected scenes. Simulated edit examples, matched WebMeet requests and inferred speech families have weaker semantic supervision. A successful replay establishes executability only.
+
+The tooling uses WireVM's registered stateful calls. The numeric teaching command for a pure arithmetic TWire does not implement stateful edits, user turns or SVG validation. The normal language-inventory checks and original tests remain active.
+
+## FunctionGemma
+
+Use the original BF16 [Google checkpoint](https://huggingface.co/google/functiongemma-270m-it) or the verified [Unsloth distribution](https://huggingface.co/unsloth/functiongemma-270m-it/tree/79eaaa84125b897f5a0ad6638362b864fec813ad). Both weights and the original SentencePiece model are checked against the Google hashes. The alternative fast-tokenizer configuration is unused. Set FUNCTIONGEMMA_ROOT to the directory containing model.safetensors and tokenizer.model. Adapt the 100,326,016 Transformer parameters and freeze only the tied input and output embedding. Use the unmodified vocabulary and compute loss on the complete serialized calls plus the end-of-turn marker.
+
+```sh
+source experiments/diagram_dialogue/env.sh
+python experiments/editor/gemma_data.py
+python experiments/editor/gemma_fit.py 2
+```
