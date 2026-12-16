@@ -10,6 +10,11 @@ def scene(s):
                 last=s.last,undo=len(s.back),redo=len(s.forward))
 
 def sample():
+    if '--people' in sys.argv:
+        from itertools import groupby
+        meta=json.loads((HERE/'references/people.json').read_text())
+        assert digest((Path('dataset')/meta['module']/'manifest.csv').read_text())==meta['manifest']
+        return [list(ep) for _,ep in groupby(records(meta['module']),key=lambda r:r['session'])]
     # Take two examples of each tool and a random dev sample. Include complete sessions.
     hits=Counter()
     chosen=[]
@@ -31,8 +36,15 @@ def sample():
 
 def examples():
     fixtures=[]
+    people='--people' in sys.argv
+    if people:
+        import zipfile
+        from types import MappingProxyType
+        with zipfile.ZipFile(WORK/'typed'/'catalog.zip') as archive:
+            types=MappingProxyType(json.loads(archive.read('catalog.json'))['book']['talk-role-types'])
     for episode in sample():
         s=restore(episode[0]['state'])
+        if people:s=replace(s,role_types=types)
         for row in episode:
             x=Request(s,row['text'],row['syntax'])
             after,vm=replay(s,row)
@@ -49,7 +61,7 @@ def examples():
             batch=fixtures[i:i+48]
             for y,(_,f) in zip(m.run([x for x,f in batch]),batch,strict=True):
                 f[mode]=dict(program=single(y.calls),refused=bool(y.error),after=scene(y.session),response=y.response)
-    (WORK/('replay.json' if '--replay' in sys.argv else 'parity.json')).write_bytes(packed([f for _,f in fixtures]))
+    (WORK/('people-parity.json' if people else 'replay.json' if '--replay' in sys.argv else 'parity.json')).write_bytes(packed([f for _,f in fixtures]))
     print('turns',len(fixtures))
 
 if __name__=='__main__':

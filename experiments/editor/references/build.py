@@ -38,9 +38,9 @@ def program(vm,g):
         invoke('report',finding=finding)
 
 
-def run(case):
+def run(case,initial=None):
     split,source,uid,steps=case
-    session=Session.start(Canvas.initial(board(uid)))
+    session=Session.start(Canvas.initial(board(uid) if initial is None else initial))
     out=[]
     expected={}
     for turn,g in enumerate(steps):

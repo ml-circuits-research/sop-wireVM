@@ -49,6 +49,9 @@ def dialogue_stream(spec,splits,source=WORK):
                 training.get('completion')!=digest(Path('schemas/tools/completion.sop').read_text()) or
                 training.get('source_manifest')!=digest((HERE/'dialogue/dataset.json').read_text())):
             raise ValueError('state-only training inputs required')
+    if BACKGROUNDS and source==WORK:
+        if training.get('reference_parent')!=digest((HERE/'references/dataset.json').read_text()):
+            raise ValueError('incorrect parent for board variation')
     if REFERENCES and source==WORK:
         if (training.get('parent')!=digest((HERE/'state/dataset.json').read_text()) or
                 training.get('grammar')!=digest(Path('worlds/editor/references.sop').read_text()) or

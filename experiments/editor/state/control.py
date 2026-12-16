@@ -112,6 +112,23 @@ def check():
             return fact(s,8,'meeting','event','time','Monday')
 
         assert question(meeting(start),'?')[1]=='I don’t know that yet.'
+        # Only the tool looks up a role. No material from the ontology is an extra policy input.
+        from types import MappingProxyType
+        from wirevm.tools.role_types import CATEGORIES
+        entries=parse(CATEGORIES.read_text())
+        assert all(any(w.id=='kind.'+e.get('content') for w in PUBLIC) for e in entries)
+        lines.append(single(entries))
+        typed=replace(start,role_types=MappingProxyType({'friend':'person'}))
+        assert inputs(start)==inputs(typed)
+        misclassified=fact(start,1,'friend','animal','name','Ada')
+        classified=fact(typed,1,'friend','animal','name','Ada')
+        assert question(meeting(misclassified),'?')[1]=='I don’t know that yet.'
+        assert question(meeting(classified),'user/friend')[1]=='I don’t know that yet.'
+        assert classified.role_types is typed.role_types
+        # An existing identity has precedence over a later hint, even when reintroduced.
+        again=fact(replace(classified,role_types=MappingProxyType({'friend':'animal'})),1,
+                   'friend','animal','name','Ada')
+        assert again.world.links()['user/friend'][0]=='person'
         friend=fact(start,1,'friend','person','name','Ada')
         vm=friend.begin(readings[2])
         person,=do(vm,'dialog-find',mention=literal(vm,'Ada'))

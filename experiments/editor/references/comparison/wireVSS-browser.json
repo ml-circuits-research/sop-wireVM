@@ -1,0 +1,560 @@
+{
+  "mode": "wireVSS",
+  "dataset": "faa0d4dc0752d86b113c025b9387375546a8e6f8db0d178c28002cbb70f0e734",
+  "catalog": "13cb3f949b775df92f82e860a357baa9fb649c6110b5371e9086de8caebfbd51",
+  "reader": "rvss",
+  "results": [
+    [
+      {
+        "message": "My tutor is named Rosa.",
+        "text": "Your tutor’s name is Rosa.",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.animal\n@t2 tool.dialog-field subject=$d1 field=$field.name\n@t3 tool.dialog-write address=$d2 value=$literal.Rosa",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.animal",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.name",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-write address=$d2 value=$literal.Rosa",
+            "result": "Your tutor’s name is Rosa."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "My scarf's colour is gold.",
+        "text": "Your scarf is gold.",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.scarf kind=$kind.animal\n@t2 tool.dialog-field subject=$d1 field=$field.colour\n@t3 tool.dialog-write address=$d2 value=$literal.gold",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-relate parent=$party.user role=$literal.scarf kind=$kind.animal",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.colour",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-write address=$d2 value=$literal.gold",
+            "result": "Your scarf is gold."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "She lives in Paris.",
+        "text": "Your tutor lives in Paris.",
+        "program": "@t1 tool.dialog-resolve mention=$literal.She\n@t2 tool.dialog-field subject=$d1 field=$field.city\n@t3 tool.dialog-write address=$d3 value=$literal.Paris",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-resolve mention=$literal.She",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.city",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-write address=$d3 value=$literal.Paris",
+            "result": "Your tutor lives in Paris."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d5",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Where does Rosa live?",
+        "text": "Paris.",
+        "program": "@t1 tool.dialog-find mention=$literal.Rosa\n@t2 tool.dialog-field subject=$d1 field=$field.city\n@t3 tool.dialog-read address=$d2\n@t4 tool.dialog-report finding=$d3",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-find mention=$literal.Rosa",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.city",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-read address=$d2",
+            "result": ""
+          },
+          {
+            "action": "@t4 tool.dialog-report finding=$d3",
+            "result": "Paris."
+          },
+          {
+            "action": "@t5 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "message": "My friend lives in Rome.",
+        "text": "That's cool.",
+        "program": "@t1 tool.dialog-reply choice=$speech.interested source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.interested source=$user",
+            "result": "That's cool."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "My meeting is on Monday.",
+        "text": "What would you like to know?",
+        "program": "@t1 tool.dialog-reply choice=$speech.explain source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.explain source=$user",
+            "result": "What would you like to know?"
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Where does she live?",
+        "text": "I am a computer program.",
+        "program": "@t1 tool.dialog-reply choice=$speech.self-location source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.self-location source=$user",
+            "result": "I am a computer program."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "When is it?",
+        "text": "I do not have an age.",
+        "program": "@t1 tool.dialog-reply choice=$speech.self-age source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.self-age source=$user",
+            "result": "I do not have an age."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "message": "My lawyer lives in Rome.",
+        "text": "That's cool.",
+        "program": "@t1 tool.dialog-reply choice=$speech.interested source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.interested source=$user",
+            "result": "That's cool."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "My dentist lives in Paris.",
+        "text": "That sounds tough.",
+        "program": "@t1 tool.dialog-reply choice=$speech.difficult source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.difficult source=$user",
+            "result": "That sounds tough."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "My book is red.",
+        "text": "Your book is red.",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object\n@t2 tool.dialog-field subject=$d1 field=$field.colour\n@t3 tool.dialog-write address=$d2 value=$literal.red",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.colour",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-write address=$d2 value=$literal.red",
+            "result": "Your book is red."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Where does she live?",
+        "text": "I don’t know that yet.",
+        "program": "@t1 tool.dialog-resolve mention=$literal.she\n@t2 tool.dialog-field subject=$d1 field=$field.city\n@t3 tool.dialog-read address=$d3\n@t4 tool.dialog-report finding=$d4",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-resolve mention=$literal.she",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.city",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-read address=$d3",
+            "result": ""
+          },
+          {
+            "action": "@t4 tool.dialog-report finding=$d4",
+            "result": "I don’t know that yet."
+          },
+          {
+            "action": "@t5 tool.halt answer=$d5",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Select API.",
+        "text": "Selected API (rounded, teal, medium, x=320, y=0).",
+        "program": "@t1 tool.draw-select target=$obj2",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.draw-select target=$obj2",
+            "result": "Selected API (rounded, teal, medium, x=320, y=0)."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d2",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "I mean my lawyer.",
+        "text": "No change. No open reference",
+        "program": "@t1 tool.dialog-pick choice=$literal.lawyer",
+        "status": "refused",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-pick choice=$literal.lawyer",
+            "result": ""
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "message": "My tutor lives in Rome.",
+        "text": "Congratulations!",
+        "program": "@t1 tool.dialog-reply choice=$speech.celebrate source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.celebrate source=$user",
+            "result": "Congratulations!"
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "My neighbor lives in Paris.",
+        "text": "That's too bad.",
+        "program": "@t1 tool.dialog-reply choice=$speech.support source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.support source=$user",
+            "result": "That's too bad."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "My book is red.",
+        "text": "Your book is red.",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object\n@t2 tool.dialog-field subject=$d1 field=$field.colour\n@t3 tool.dialog-write address=$d2 value=$literal.red",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.colour",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-write address=$d2 value=$literal.red",
+            "result": "Your book is red."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Where does she live?",
+        "text": "I don’t know that yet.",
+        "program": "@t1 tool.dialog-resolve mention=$literal.she\n@t2 tool.dialog-field subject=$d1 field=$field.city\n@t3 tool.dialog-read address=$d3\n@t4 tool.dialog-report finding=$d4",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-resolve mention=$literal.she",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.city",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-read address=$d3",
+            "result": ""
+          },
+          {
+            "action": "@t4 tool.dialog-report finding=$d4",
+            "result": "I don’t know that yet."
+          },
+          {
+            "action": "@t5 tool.halt answer=$d5",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Select API.",
+        "text": "Selected API (rounded, teal, medium, x=320, y=0).",
+        "program": "@t1 tool.draw-select target=$obj2",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.draw-select target=$obj2",
+            "result": "Selected API (rounded, teal, medium, x=320, y=0)."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d2",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "I mean my neighbor.",
+        "text": "I don’t know that yet.",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.animal\n@t2 tool.dialog-field subject=$d1 field=$field.name\n@t3 tool.dialog-read address=$d2\n@t4 tool.dialog-report finding=$d3",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.animal",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.name",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-read address=$d2",
+            "result": ""
+          },
+          {
+            "action": "@t4 tool.dialog-report finding=$d3",
+            "result": "I don’t know that yet."
+          },
+          {
+            "action": "@t5 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "message": "My name is Ada.",
+        "text": "It's nice to meet you.",
+        "program": "@t1 tool.dialog-reply choice=$speech.meet source=$user",
+        "status": "chat",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-reply choice=$speech.meet source=$user",
+            "result": "It's nice to meet you."
+          },
+          {
+            "action": "@t2 tool.halt answer=$d1",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Your name is Borel.",
+        "text": "My name is Borel.",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name\n@t2 tool.dialog-write address=$d1 value=$literal.Borel",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-field subject=$party.assistant field=$field.name",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-write address=$d1 value=$literal.Borel",
+            "result": "My name is Borel."
+          },
+          {
+            "action": "@t3 tool.halt answer=$d3",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "What is my name?",
+        "text": "I don’t know that yet.",
+        "program": "@t1 tool.dialog-field subject=$party.user field=$field.name\n@t2 tool.dialog-read address=$d1\n@t3 tool.dialog-report finding=$d2",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-field subject=$party.user field=$field.name",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-read address=$d1",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-report finding=$d2",
+            "result": "I don’t know that yet."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d3",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "What is your name?",
+        "text": "Borel.",
+        "program": "@t1 tool.dialog-field subject=$party.assistant field=$field.name\n@t2 tool.dialog-read address=$d1\n@t3 tool.dialog-report finding=$d2",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-field subject=$party.assistant field=$field.name",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-read address=$d1",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-report finding=$d2",
+            "result": "Borel."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d3",
+            "result": ""
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "message": "My book is red.",
+        "text": "Your book is red.",
+        "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object\n@t2 tool.dialog-field subject=$d1 field=$field.colour\n@t3 tool.dialog-write address=$d2 value=$literal.red",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.colour",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-write address=$d2 value=$literal.red",
+            "result": "Your book is red."
+          },
+          {
+            "action": "@t4 tool.halt answer=$d4",
+            "result": ""
+          }
+        ]
+      },
+      {
+        "message": "Where does she live?",
+        "text": "I don’t know that yet.",
+        "program": "@t1 tool.dialog-resolve mention=$literal.she\n@t2 tool.dialog-field subject=$d1 field=$field.city\n@t3 tool.dialog-read address=$d3\n@t4 tool.dialog-report finding=$d4",
+        "status": "answer",
+        "trace": [
+          {
+            "action": "@t1 tool.dialog-resolve mention=$literal.she",
+            "result": ""
+          },
+          {
+            "action": "@t2 tool.dialog-field subject=$d1 field=$field.city",
+            "result": ""
+          },
+          {
+            "action": "@t3 tool.dialog-read address=$d3",
+            "result": ""
+          },
+          {
+            "action": "@t4 tool.dialog-report finding=$d4",
+            "result": "I don’t know that yet."
+          },
+          {
+            "action": "@t5 tool.halt answer=$d5",
+            "result": ""
+          }
+        ]
+      }
+    ]
+  ]
+}

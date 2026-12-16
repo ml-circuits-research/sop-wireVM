@@ -10,7 +10,7 @@ def compare(mode):
     runs={}
     inputs=None
     measures={}
-    for edition in (('state','references') if REFERENCES else ('dialogue','state') if STATE else ('varied','dialogue')):
+    for edition in (('references','backgrounds') if BACKGROUNDS else ('state','references') if REFERENCES else ('dialogue','state') if STATE else ('varied','dialogue')):
         base=WORK.parent/('reference-dialogue' if edition=='references' else edition)
         all_rows=json.loads((base/(mode+'-test.json')).read_text())
         rows=[r for r in all_rows if r['source']=='soda']

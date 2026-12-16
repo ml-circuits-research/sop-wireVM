@@ -86,7 +86,9 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       const parent=get(arg('parent'),'key'),role=lower(literal('role'))
       check(!role.includes('/')&&parent!=='?'&&parent!=='*','The relation needs one parent')
       const key=parent+'/'+role
-      return entity(key,links.get(key)?.category??get(arg('kind'),'name'))
+      const types=book['talk-role-types']
+      const lexical=types&&Object.hasOwn(types,role)?types[role]:undefined
+      return entity(key,links.get(key)?.category??lexical??get(arg('kind'),'name'))
     }
     if(op==='find'){
       const match=lower(literal('mention'))

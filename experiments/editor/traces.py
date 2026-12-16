@@ -36,6 +36,11 @@ if REFERENCES:
     if not STATE:raise RuntimeError('reference tools require structured state')
     WORK=Path(os.environ['DR'])/'reference-dialogue'
     SPEC=HERE/'references/dataset.json'
+BACKGROUNDS=os.environ.get('WIREVM_EDITOR_BACKGROUNDS')=='1'
+if BACKGROUNDS:
+    if not REFERENCES:raise RuntimeError('background variation requires reference tools')
+    WORK=Path(os.environ['DR'])/'backgrounds'
+    SPEC=HERE/'backgrounds/dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):

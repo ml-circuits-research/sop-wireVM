@@ -4,6 +4,14 @@ Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect
 
 [Planul curent](PLAN.md) · [Rezultate și comenzi](experiments/editor/dialogue/) · [Probleme ale cititoarelor, în soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md)
 
+## Deschis · Desenul influențează greșit dialogul
+
+[Controlul pe 388 de sesiuni](experiments/editor/references/comparison/) păstrează textul, analiza, apelurile așteptate și tipurile din WordNet. Pe cererile cu o singură persoană, toolVSS trece de la 181/192 pe tabla cu opt noduri la 0/192 pe tabla inițială din demo. wireVSS trece de la 172 la 148. Într-un exemplu, „their” a ajuns o relație nouă. Pe tabla cu opt noduri modelul a cerut corect să fie identificată persoana. Repetăm proba după ce variem desenul la antrenare doar pentru dialoguri independente de desen.
+
+## Deschis · O persoană omisă poate transforma o întrebare ambiguă într-o certitudine falsă
+
+O tipizare greșită exclude uneori una dintre cele două persoane înainte de rezolvare. Dacă „neighbor” e înregistrat ca grup, iar „tutor” ca persoană, „she” pare să aibă un singur candidat. Cu tipurile din WordNet, wireVSS dă încă 109 răspunsuri factuale pe cele 240 de cereri fără referent unic, față de 102 fără ele. Tipurile incerte trebuie păstrate ca ipoteze. Trebuie măsurate împreună clarificările corecte, afirmațiile nejustificate și întrebările inutile atunci când răspunsul este cunoscut.
+
 ## Comparația pe aceleași intrări
 
 | Măsură | toolVSS | wireVSS |

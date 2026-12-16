@@ -42,7 +42,7 @@ def prepare():
     print(meta,flush=True)
 
 
-def run(mode):
+def run(mode,lexicon=False):
     from play import Wires,Gemma,Request
     meta=json.loads((DEST/'support-inputs.json').read_text())
     assert digest((Path('dataset')/meta['module']/'manifest.csv').read_text())==meta['manifest']
@@ -62,7 +62,14 @@ def run(mode):
             yield from model.run(requests[i:i+48])
     # Reuse a history only for exactly equal public inputs. No other question enters it.
     initial=Canvas.initial([('Client','blue'),('Cache','grey')])
-    branches={(): (Session.start(initial),{},[])}
+    start=Session.start(initial)
+    label=mode
+    if lexicon:
+        from wirevm.tools.role_types import from_wordnet
+        types=from_wordnet(Path(os.getenv('WIREVM_WORDNET','../sop-knowledge-worlds/sources/wordnet/raw/wordnet31')))
+        start=replace(start,role_types=types)
+        label+='-lexicon'
+    branches={(): (start,{},[])}
     for n in range(1,5):
         keys=sorted({seq[:n] for _,_,_,seq in tasks if len(seq)>=n})
         requests=[]
@@ -115,12 +122,13 @@ def run(mode):
                          response=out.response,program=out.raw or single(out.calls),error=out.error,evidence=got,counts=counts))
     summary=dict(dataset=fingerprint(),panel=STAMP,model=mode,metrics=totals,
                  both=sum(all(outcomes[row['id'],k] for k in OWNERS) for row in panel()),pairs=768)
-    with gzip.open(WORK/(mode+'-support.json.gz'),'wt') as f:json.dump(trace,f)
-    (DEST/(mode+'-support.json')).write_text(json.dumps(summary,indent=2)+'\n')
+    if lexicon:summary['lexicon']=digest(json.dumps(dict(types),sort_keys=True))
+    with gzip.open(WORK/(label+'-support.json.gz'),'wt') as f:json.dump(trace,f)
+    (DEST/(label+'-support.json')).write_text(json.dumps(summary,indent=2)+'\n')
     print(mode,totals['all'],summary['both'],flush=True)
 
 
 if __name__=='__main__':
     assert DIALOGUE
     if sys.argv[1]=='prepare':prepare()
-    else:run(sys.argv[1])
+    else:run(sys.argv[1],'--lexicon' in sys.argv)

@@ -144,7 +144,10 @@ def perform(vm,call,answer):
         if '/' in role or parent=='?' or parent=='*':
             raise Refused('relation requires one identifiable parent')
         key=parent+'/'+role
-        if key in links:category=links[key][0]
+        if key in links:
+            category=links[key][0]
+        elif vm.before.role_types is not None:
+            category=vm.before.role_types.get(role,category)
         return [entity(key,category)]
     if op=='find':
         match=evidence('mention').casefold()

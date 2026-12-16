@@ -7,6 +7,19 @@ import unittest
 
 
 class ConversationControl(unittest.TestCase):
+    def test_lexical_type_needs_agreement_across_all_senses(self):
+        from wirevm.tools.role_types import consensus
+        types=consensus([
+            '  License line',
+            '00000001 18 n 03 role 0 Helper 0 visitor 0 000 | definition',
+            '00000002 18 n 02 visitor 0 multi_word 0 000 | definition',
+            '00000003 06 n 01 role 0 000 | definition',
+            '00000004 03 n 01 helper 0 000 | unsupported sense',
+        ],{'18':'person','06':'object'})
+        self.assertEqual(dict(types),{'visitor':'person','multi word':'person'})
+        with self.assertRaises(TypeError):
+            types['helper']='person'
+
     def test_structured_references_without_transcript(self):
         root=Path(__file__).resolve().parents[1]
         editor=root/'experiments/editor'

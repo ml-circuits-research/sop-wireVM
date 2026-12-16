@@ -1,5 +1,6 @@
 """One transaction per turn, with typed arguments from the public scene, KB and reader."""
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from collections.abc import Mapping
 from hashlib import sha256
 from pathlib import Path
 
@@ -66,6 +67,8 @@ class Session:
     last: str = ''
     index: int = 0
     world: conversation.World = conversation.World()
+    # A read-only, application-supplied ontology. Never part of the model input or the transcript.
+    role_types: Mapping[str,str] | None = field(default=None,repr=False,compare=False)
 
     @classmethod
     def start(cls, scene=None):
@@ -440,7 +443,7 @@ class Editor(DrawingVM):
         last = s.last
         if self.revision!='rev':
             last = ' '.join(w.get('text') for w in self.events if w.type=='draw.result' and w.get('status')=='changed')
-        return Session(self.scene,s.initial,self.focus,back,forward,self.pending,self.names,last,s.index+2,self.world)
+        return Session(self.scene,s.initial,self.focus,back,forward,self.pending,self.names,last,s.index+2,self.world,s.role_types)
 
 
 def run(vm,call):

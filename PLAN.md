@@ -12,6 +12,12 @@ Modelul vede cererea de acum și starea structurată produsă de tooluri. Transc
 2. [Legarea pronumelor](experiments/editor/references/) și continuarea întrebărilor după clarificări. Am adăugat 20.000 de sesiuni de antrenare și 1.200 de test. Toate cele trei strategii folosesc aceleași 730.491 de cereri de antrenare. Evaluăm separat starea obținută, originea răspunsurilor, clarificările și modificările de desen.
 3. Modelele din demo și rezultatele lor istorice se disting de măsurătorile pe datele noi. Verificăm fiecare arhivă și execuția în JavaScript înainte de înlocuire.
 
+## Legarea pronumelor și rolul tablei
+
+[Rezultatele, comenzile și exemplele din browser](experiments/editor/references/comparison/) separă calitatea faptelor deja salvate de alegerea următorului apel. Cu starea anterioară verificată, ambele modele VSS salvează corect 240 din 240 de actualizări formulate cu pronume. Cu propriile înregistrări reușesc 56 și 204. Verificarea cu stare corectă este doar un diagnostic.
+
+Am testat o sursă externă pentru tipul rolului. Toolul de relații consultă WordNet înainte de prima scriere când toate sensurile substantivului indică aceeași categorie. Pe cele 48 de roluri ale [testului separat](experiments/editor/references/people.json), îmbunătățirea depinde de tabla pe care a fost rulat testul. Aceeași întrebare despre aceeași persoană ajunge să fie rezolvată diferit după schimbarea unui desen fără legătură. Păstrăm modelele ca referință locală. [Antrenarea cu table variate](experiments/editor/backgrounds/) schimbă numai desenul inițial în 107.498 de sesiuni de antrenare. Păstrăm exact aceleași cereri, apeluri și răspunsuri. Verificăm dacă diferența dispare pe proba înghețată și dacă se păstrează capacitatea de a edita.
+
 ## Prioritatea curentă · dialog și desen în aceeași sesiune
 
 [Ontologia, operațiile și planul de antrenare mixtă](experiments/editor/dialogue/plan.md) pornesc de la [inventarul surselor](experiments/editor/dialogue/inventory.json). Relațiile și evenimentele se păstrează în starea conversației, separat de selecția și istoricul desenului.

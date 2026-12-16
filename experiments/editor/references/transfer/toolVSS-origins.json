@@ -1,0 +1,95 @@
+{
+  "panel": "dd602bf23fbeccbc89d301424897eb967635878e6aa9941799ee703d91d04777",
+  "dataset": "faa0d4dc0752d86b113c025b9387375546a8e6f8db0d178c28002cbb70f0e734",
+  "model": "toolVSS",
+  "histories": 96,
+  "distinct_sources": 192,
+  "counts": {
+    "no_write": 53,
+    "stored": 61,
+    "role": 18,
+    "refused": 12,
+    "value": 20,
+    "field": 7,
+    "no_relation": 21
+  },
+  "examples": {
+    "no_write": {
+      "panel_id": "0-0-0-0-0",
+      "owner": "user",
+      "position": 3,
+      "turn": {
+        "text": "My doctor is Clara.",
+        "response": "I don’t know that yet.",
+        "error": "",
+        "calls": "@t1 tool.dialog-relate parent=$party.user role=$literal.doctor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3"
+      }
+    },
+    "stored": {
+      "panel_id": "0-0-0-0-0",
+      "owner": "assistant",
+      "position": 1,
+      "turn": {
+        "text": "Your doctor is David.",
+        "response": "My doctor’s name is David.",
+        "error": "",
+        "calls": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.doctor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.David"
+      }
+    },
+    "role": {
+      "panel_id": "0-0-1-0-0",
+      "owner": "user",
+      "position": 3,
+      "turn": {
+        "text": "Clara is my doctor.",
+        "response": "Your clara’s name is doctor.",
+        "error": "",
+        "calls": "@t1 tool.dialog-relate parent=$party.user role=$literal.Clara kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.doctor"
+      }
+    },
+    "refused": {
+      "panel_id": "1-1-0-0-0",
+      "owner": "user",
+      "position": 3,
+      "turn": {
+        "text": "My lawyer is Sofia.",
+        "response": "",
+        "error": "ambiguous or unknown subject",
+        "calls": "@t1 tool.dialog-find mention=$literal.lawyer @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Sofia"
+      }
+    },
+    "value": {
+      "panel_id": "2-1-1-0-0",
+      "owner": "assistant",
+      "position": 2,
+      "turn": {
+        "text": "Daniel is your teacher.",
+        "response": "My teacher’s name is teacher.",
+        "error": "",
+        "calls": "@t1 tool.dialog-relate parent=$party.assistant role=$literal.teacher kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.teacher"
+      }
+    },
+    "field": {
+      "panel_id": "4-0-0-0-0",
+      "owner": "user",
+      "position": 3,
+      "turn": {
+        "text": "My barber is Clara.",
+        "response": "Your barber is with Clara.",
+        "error": "",
+        "calls": "@t1 tool.dialog-relate parent=$party.user role=$literal.barber kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.companion @t3 tool.dialog-write address=$d2 value=$literal.Clara"
+      }
+    },
+    "no_relation": {
+      "panel_id": "5-0-0-0-0",
+      "owner": "assistant",
+      "position": 2,
+      "turn": {
+        "text": "Your pilot is Sofia.",
+        "response": "I work as a Sofia.",
+        "error": "",
+        "calls": "@t1 tool.dialog-field subject=$party.assistant field=$field.work @t2 tool.dialog-write address=$d1 value=$literal.Sofia"
+      }
+    }
+  }
+}

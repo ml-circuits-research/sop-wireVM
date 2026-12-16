@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 import {unpack,network} from '../../browser/editor-network.mjs'
 import {reading,represent,serialize} from '../../browser/editor-wires.mjs'
 import {begin,parseProgram} from '../../browser/editor-vm.mjs'
@@ -7,14 +7,15 @@ import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
 const {parseCircuit}=await import('../../../nlu-demo/docs/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
-const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
-const dest=v2?work+'/dist/':'models/editor/'
+const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'/backgrounds':process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
+const people=process.argv.includes('--people')
+const dest=people?work+'/typed/':v2?work+'/dist/':'models/editor/'
 const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
 const replayOnly=process.argv.includes('--replay')
 const models={}
 for(const mode of (replayOnly?[]:['toolVSS','wireVSS']))
   models[mode]=await network(await bytes(dest+mode+'.zip'),await bytes('browser/kernels.wasm'),c)
-const fixtures=JSON.parse(await readFile(work+(replayOnly?'/replay.json':'/parity.json')))
+const fixtures=JSON.parse(await readFile(work+(people?'/people-parity.json':replayOnly?'/replay.json':'/parity.json')))
 const totals={}
 for(const mode of ['replay',...Object.keys(models)]){
   const start=performance.now()
@@ -60,4 +61,12 @@ for(const mode of ['replay',...Object.keys(models)]){
   totals[mode]={ok,errors,refused,seconds:(performance.now()-start)/1000}
   console.log(mode,totals[mode])
   if(errors)process.exitCode=1
+}
+if(process.env.WIREVM_EDITOR_REFERENCES==='1'&&!process.exitCode&&!replayOnly){
+  const folder=process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'backgrounds':'references'
+  const command='conversation_run.py '+folder+' '+(people?'typed':'parity')
+  const checks=Object.fromEntries(Object.entries(totals).map(([mode,{ok,errors,refused}])=>
+    [mode,{matched:ok,mismatch:errors,refused_in_both:refused}]))
+  const target=new URL('./'+folder+'/'+(people?'people-checks':'checks')+'.json',import.meta.url)
+  await writeFile(target,JSON.stringify({command,checks},null,2)+'\n')
 }
