@@ -3,6 +3,7 @@ from ..sop import parse
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from functools import lru_cache
+import re
 from math import isfinite, ceil, sqrt, cos, sin, pi
 from .drawing_scene import ROOT, CAT, Scene, Item
 from .drawing_svg import measure
@@ -29,6 +30,9 @@ class Figure(Item):
     width: int = 0
     height: int = 0
     font: int = 0
+    tail: int | None = None
+    tip: int | None = None
+    route: str = ''
 
 
 @lru_cache(32768)
@@ -169,6 +173,20 @@ class Canvas(Scene):
         if op == 'set':
             item = self.get(a['target'])
             prop, val = a['property'], a['value']
+            if item.kind == 'edge' and (prop=='tail' or prop=='tip'):
+                return self.changed(replace(item,**{prop:None if val=='auto' else numeric(val,0,359,True)}))
+            if item.kind == 'edge' and prop=='route':
+                if val=='auto':
+                    return self.changed(replace(item,route=''))
+                if not re.fullmatch(r'-?\d+,-?\d+( -?\d+,-?\d+)*',val):
+                    raise Refused('use x,y pairs for the bends')
+                for v in re.split('[ ,]',val):
+                    numeric(v,-100000,100000,True)
+                for pair in val.split():
+                    x,y = map(int,pair.split(','))
+                    if any(2*abs(n.x-x)<dimensions(n)[0] and 2*abs(n.y-y)<dimensions(n)[1] for n in self.nodes()):
+                        raise Refused('place bends outside nodes')
+                return self.changed(replace(item,route=val))
             if prop == 'font' and item.kind == 'node':
                 return self.changed(replace(item,font=0 if val=='auto' else numeric(val,1,MAX_EXTENT,True)))
             if prop == 'background' and item.kind != 'edge' and val == 'auto':
@@ -193,7 +211,8 @@ class Canvas(Scene):
         if op=='reverse' or op=='reconnect':
             edge = self.get(a['edge'],'edge')
             if op == 'reverse':
-                return self.changed(replace(edge,start=edge.end,end=edge.start))
+                return self.changed(replace(edge,start=edge.end,end=edge.start,tail=edge.tip,tip=edge.tail,
+                                            route=' '.join(reversed(edge.route.split()))))
             src = self.get(a['start'],'node')
             if src.id == edge.end:
                 raise Refused('self link')

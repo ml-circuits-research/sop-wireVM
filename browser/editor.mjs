@@ -14,6 +14,7 @@ export function sceneText(s){
     let desc=o.shape+' '+o.size+' '+o.x+','+o.y+(o.width?' '+o.width+'x'+o.height:'')
     if(o.font)desc+=' font '+o.font
     if(o.kind==='edge')desc=o.start+'->'+o.end+' '+o.style
+    if(o.kind==='edge')for(const k of ['tail','tip','route'])if(o[k]!=null&&o[k]!=='')desc+=' '+k+' '+o[k]
     if(o.kind==='group')desc='group '+o.members.join(' ')
     bits.push(o.id+' '+JSON.stringify(o.label)+' '+desc+' '+o.colour+(o.background?' fill '+o.background:''))
   }
@@ -95,8 +96,8 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
   function snapshot(){
     const svg=render(c,s.scene)
     verifyImage(c,s.scene,svg)
-    const objects=s.scene.objects.map(o=>o.kind==='node'?{...o,extent:dimensions(c,o)}:o)
-    return {svg,objects,focus:s.focus,layouts,ink:c.ink,shapes:Object.keys(c.book.primitives),styles:Object.keys(c.cat.style),bars:s.scene.bars,revision:s.scene.revision,canUndo:!!(s.back.length||s.pending),
+    const objects=s.scene.objects.map(o=>o.kind==='node'?{...o,extent:dimensions(c,o),primitive:c.book.primitives[o.shape]}:o)
+    return {svg,objects,focus:s.focus,layouts,ink:c.ink,outlines:c.book.outline,details:c.book.detail,shapes:Object.keys(c.book.primitives),styles:Object.keys(c.cat.style),bars:s.scene.bars,revision:s.scene.revision,canUndo:!!(s.back.length||s.pending),
       canRedo:!!s.forward.length&&!s.pending,pending:s.pending?.[0]||''}
   }
   function reset(nodes=seed){
@@ -166,7 +167,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
         reference=vm.finish()
       }catch(error){reference={error:error.message}}
     }
-    return result=>compareGesture(gesture.via,before,s,result,reference)
+    return result=>compareGesture(c,gesture.via,before,s,result,reference)
   }
   reset()
   return {snapshot,reset,undo,redo,respond,shortcut,evaluateGesture}

@@ -73,7 +73,7 @@ def restore(state):
 def replay(s,row):
     if single(context(s))!=row['state']:
         raise ValueError('history mismatch')
-    vm=s.begin(row['syntax'])
+    vm=s.begin(row['syntax'],svg_version=1)
     for w in parse(row['calls']):
         if w.type not in ('tool.draw-render','tool.draw-check','tool.halt'):
             vm.step(w)
@@ -132,7 +132,7 @@ class Episode:
         if not syntax:
             raise Refused('no syntax')
         syntax=' || '.join(single(parse(part)) for part in re.split(r'\s+\|\|\s+',syntax))
-        vm=self.session.begin(syntax)
+        vm=self.session.begin(syntax,svg_version=1)
         run(vm)
         if not vm.trace or len(vm.trace)>12:
             raise Refused('action budget')

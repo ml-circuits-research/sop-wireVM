@@ -11,6 +11,8 @@ function view(c,id,o,rev){
   return wire(id,'draw.view',ref('object',o.id),ref('revision',rev),str('label',o.label),...props,
     atom('x',o.x),atom('y',o.y),atom('width',w),atom('height',h),
     ...(o.font?[atom('font',o.font)]:[]),
+    ...(o.tail!=null?[atom('tail',o.tail)]:[]),...(o.tip!=null?[atom('tip',o.tip)]:[]),
+    ...(o.route?[str('route',o.route)]:[]),
     ...(o.kind==='edge'?[ref('from',o.start),ref('to',o.end)]:[]),...o.members.map(k=>ref('member',k)))
 }
 function question(id,[field,anchor,ids]){

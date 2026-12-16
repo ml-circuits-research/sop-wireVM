@@ -134,7 +134,7 @@ class Representation:
             return '$colour'
         if v in BOOK['shape']:
             return '$shape'
-        if v.isdecimal():
+        if v.isdecimal() or (v.startswith(('+', '-')) and v[1:].isdecimal()):
             return '$number'
         return v
 

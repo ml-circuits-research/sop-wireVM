@@ -33,6 +33,10 @@ def scene_text(s):
         name=o.id+' '+json.dumps(o.label,ensure_ascii=False)
         if o.kind=='edge':
             desc=f'{o.start}->{o.end} {o.style}'
+            for key in ('tail','tip','route'):
+                v=getattr(o,key)
+                if v is not None and v!='':
+                    desc+=f' {key} {v}'
         elif o.kind=='group':
             desc='group '+' '.join(o.members)
         else:

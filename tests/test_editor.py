@@ -38,6 +38,15 @@ class EditorTest(unittest.TestCase):
         self.assertTrue(any(paths for word,key,paths in graph(sop) if word=='cloud'))
         self.assertEqual(graph(sop),graph('\n'.join(reversed(sop.splitlines()))))
 
+    def test_signed_integer_class(self):
+        from wirevm.tools.editor_policy import Representation
+        v = self.one()
+        rep = Representation(v.state, v.messages)
+        for word in ('30', '-30', '+20'):
+            self.assertEqual(rep.abstract(word), '$number')
+        for word in ('-', '--30', '30-40', 'AB-30'):
+            self.assertEqual(rep.abstract(word), word)
+
     def test_decisions_see_only_executed_prefix(self):
         from wirevm.tools.editor_policy import Representation, demonstration, S, OPS, SLOTS
         v = self.one()
@@ -229,3 +238,46 @@ class EditorTest(unittest.TestCase):
         with self.assertRaisesRegex(Refused,'overlap'):
             close(v)
         self.assertFalse(v.halted)
+
+
+class ConnectorTest(unittest.TestCase):
+    def test_bends_attachments_and_rollback(self):
+        from wirevm.tools.editor_svg import render,check
+        from wirevm.tools.editor_geometry import connector, clear, rect
+        from wirevm.tools.editor import attributes
+        scene=Canvas.initial([('Client','blue'),('API','green'),('Cache','grey')])
+        scene,key=scene.edit('arrow',{'from':'obj1','to':'obj3'})
+        edge=scene.get(key)
+        path=connector(edge,scene)
+        self.assertGreater(len(path),2)
+        self.assertTrue(all(clear(p,q,[rect(scene.get('obj2'))]) for p,q in zip(path,path[1:])))
+        def setprop(name,value):
+            return scene.edit('set',dict(target=key,property=name,value=value))[0]
+        for prop,val in [('route','160,-150 500,-160'),('tail','270'),('tip','90')]:
+            scene=setprop(prop,val)
+        self.assertIn('route',[k for k,t,v in attributes(scene.get(key),'rev')])
+        path=connector(scene.get(key),scene)
+        self.assertEqual(path[0],(0,-43))
+        self.assertEqual(path[-1],(640,43))
+        self.assertIn((160,-150),path)
+        self.assertIn((500,-160),path)
+        scene,_=scene.edit('at',dict(target='obj3',x='540',y='320'))
+        self.assertEqual(connector(scene.get(key),scene)[-1],(540,363))
+        scene,_=scene.edit('reverse',dict(edge=key))
+        self.assertEqual(scene.get(key).route,'500,-160 160,-150')
+        self.assertEqual(scene.get(key).tip,270)
+        for value in ('320,0','x,10','1,2 3','100001,0'):
+            with self.assertRaises(Refused):
+                setprop('route',value)
+        self.assertEqual(check(render(scene),scene),())
+
+    def test_palette(self):
+        from wirevm.tools.editor_scene import BOOK
+        from wirevm.tools.editor_svg import render,check
+        for shape in BOOK['primitives']:
+            with self.subTest(shape=shape):
+                scene=Canvas.initial([('X','blue'),('Y','grey')])
+                if shape!='rounded':
+                    scene,_=scene.edit('set',dict(target='obj1',property='shape',value=shape))
+                scene,_=scene.edit('arrow',{'from':'obj1','to':'obj2'})
+                self.assertEqual(check(render(scene),scene),())

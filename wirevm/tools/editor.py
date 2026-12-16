@@ -47,8 +47,8 @@ class Session:
         scene = scene or Canvas()
         return cls(scene,scene)
 
-    def begin(self, syntax):
-        return Editor(self,syntax)
+    def begin(self, syntax, *, svg_version=2):
+        return Editor(self,syntax,svg_version)
 
 
 def attributes(item, revision):
@@ -63,6 +63,12 @@ def attributes(item, revision):
     if item.font:
         slots.append(('font',ATOM,str(item.font)))
     if item.kind=='edge':
+        if item.tail is not None:
+            slots.append(('tail',ATOM,str(item.tail)))
+        if item.tip is not None:
+            slots.append(('tip',ATOM,str(item.tip)))
+        if item.route:
+            slots.append(('route',STR,item.route))
         slots += [('from',REF,item.start),('to',REF,item.end)]
     slots += [('member',REF,k) for k in item.members]
     return slots
@@ -132,7 +138,8 @@ def describe(o):
 
 class Editor(DrawingVM):
     """The immutable parent session changes only when finish() succeeds."""
-    def __init__(self, session, syntax):
+    def __init__(self, session, syntax, svg_version=2):
+        self.svg_version = svg_version
         super().__init__(capacity=4096)
         self.before = session
         self.scene = session.scene
@@ -253,7 +260,7 @@ class Editor(DrawingVM):
                 return answer('I don’t know that name yet.','question')
             return answer(value+'.')
         if op=='render' or op=='export':
-            self.svg = render(self.scene)
+            self.svg = render(self.scene,self.svg_version)
             image = self.add('svg',[('by',REF,call.id),('revision',REF,self.revision),
                         ('digest',STR,sha256(self.svg.encode()).hexdigest())],call.id)
             return [image]

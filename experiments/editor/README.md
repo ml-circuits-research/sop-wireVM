@@ -107,3 +107,9 @@ Run coverage.py to recompute the counts. Run report.py after all three test runs
 Direct turns mouse and inspector values into sourced input wires. Translated sends an English description through the selected model. Its direct comparison executes on an isolated snapshot and cannot supply arguments to the prediction. Save chat keeps both effects. The legend is a live view outside the exported SVG. The seven layouts share one call. The training set covers row and column. The other presets are available directly and can fail in translation.
 
 The [edge audit](edge-coverage.csv) counts label and style calls on existing arrows. In the training data none of these calls had multiple arrows available. Run python experiments/editor/edge_coverage.py to reproduce it. This is a coverage limitation even when the SVG is valid.
+
+## Geometry and reproduction
+
+The 23 outlines come from [the editor catalog](../../worlds/editor/catalog.sop). The two additional mouse gestures for nodes use the existing draw-at and draw-dimensions contracts. The two calls commit as one gesture. For an edge, draw-set accepts a tail angle, tip angle or route. Angles run clockwise from the positive X axis and stay relative to the node centre. A route lists user-supplied bends in board coordinates. Auto clears the corresponding constraint. Reversing an edge reverses the bends and swaps its attachment angles. Automatic routing searches around node bounds. It can still encounter crowded areas, edge crossings or label collisions.
+
+The new renderer changes SVG bytes. Replaying [editor-v1](traces.py) uses the version 1 path and label algorithm so both the original trace and SVG digests remain mandatory. The current editor uses version 2. The model comparison used the same frozen execution behaviour for all three strategies before adding interactive routing. The new shapes, attachment controls and bend gestures were outside the fitted examples.

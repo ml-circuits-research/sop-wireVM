@@ -47,7 +47,7 @@ function add(scene,kind,name,attrs={}){
   const id='obj'+(scene.serial+1),list=nodes(scene)
   const x=kind!=='node'||!list.length?0:Math.max(...list.map(o=>o.x))+step
   const item={id,kind,label:name,colour:'grey',background:'',size:'medium',shape:'rounded',style:'solid',
-    members:[],start:'',end:'',x,y:0,width:0,height:0,font:0,...attrs}
+    members:[],tail:null,tip:null,route:'',start:'',end:'',x,y:0,width:0,height:0,font:0,...attrs}
   return [{...scene,objects:[...scene.objects,item],serial:scene.serial+1,revision:scene.revision+1},id]
 }
 export function initial(list){
@@ -137,7 +137,8 @@ export function edit(config,scene,op,a){
   }
   if(['redirect','reverse','reconnect'].includes(op)){
     const edge=find(a.edge,'edge')
-    if(op==='reverse')return change(edge,{start:edge.end,end:edge.start})
+    if(op==='reverse')return change(edge,{start:edge.end,end:edge.start,tail:edge.tip,tip:edge.tail,
+      route:edge.route?.split(' ').reverse().join(' ')})
     const start=op==='redirect'?edge.start:node(a.start).id,end=op==='redirect'?node(a.to).id:edge.end
     require(start!==end,'Self link')
     return change(edge,{start,end})
@@ -183,6 +184,17 @@ export function edit(config,scene,op,a){
   }
   if(op==='set'){
     const key=a.property,v=lower(a.value)
+    if(item.kind==='edge'&&['tail','tip','route'].includes(key)){
+      if(v==='auto')return change(item,{[key]:key==='route'?'':null})
+      if(key!=='route')return change(item,{[key]:number(v,0,359)})
+      require(/^-?\d+,-?\d+( -?\d+,-?\d+)*$/.test(v),'Use x,y pairs for the bends.')
+      for(const n of v.split(/[ ,]/))number(n,-100000,100000)
+      for(const point of v.split(' ')){
+        const [x,y]=point.split(',').map(Number)
+        require(!nodes(scene).some(n=>2*Math.abs(n.x-x)<dimensions(config,n)[0]&&2*Math.abs(n.y-y)<dimensions(config,n)[1]),'Place bends outside nodes.')
+      }
+      return change(item,{route:v})
+    }
     if(key==='font'&&item.kind==='node')return change(item,{font:v==='auto'?0:number(v,1,maxExtent)})
     if(key==='background'&&item.kind!=='edge'&&v==='auto')return change(item,{background:''})
     if(key==='shape'&&item.kind==='node'&&Object.hasOwn(book.shape,v))

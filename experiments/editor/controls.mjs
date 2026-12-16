@@ -59,6 +59,22 @@ for(const key of guide(s.scene,'Help').topics){
   assert.ok(lesson.parts.some(p=>p.example))
   assert.ok(lesson.parts.some(p=>!p.example))
 }
+const routed='obj4'
+apply('properties',{target:routed,fields:{route:'-400,-500 170,-510',tail:270,tip:90}})
+assert.equal(s.scene.objects[3].tail,270)
+assert.equal(s.scene.objects[3].tip,90)
+apply('reverse',{target:routed})
+assert.equal(s.scene.objects[3].route,'170,-510 -400,-500')
+assert.equal(s.scene.objects[3].tail,90)
+apply('properties',{target:routed,fields:{route:'auto',tail:'auto',tip:'auto'}})
+assert.equal(s.scene.objects[3].route,'')
+assert.throws(()=>apply('properties',{target:routed,fields:{route:'oops'}}),/pairs/)
+assert.throws(()=>apply('properties',{target:routed,fields:{tip:360}}),/range/)
+for(const shape of Object.keys(c.book.primitives)){
+  s=start(initial([]))
+  apply('node',{label:'Item',shape})
+  assert.equal(s.scene.objects[0].shape,shape)
+}
 const input=rows.map(row=>row.map(serialize).join(' ')).join('\n')+'\n'
 const validator=spawnSync(process.execPath,['experiments/editor/validate.mjs'],{input,encoding:'utf8'})
 assert.equal(validator.status,0,validator.stderr)

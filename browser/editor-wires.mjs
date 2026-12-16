@@ -114,7 +114,7 @@ export function represent(config,state,inputs){
     if(labels.has(v))return '$object'
     if(Object.hasOwn(config.ink,v))return '$colour'
     if(Object.hasOwn(config.book.shape,v))return '$shape'
-    return /^\p{Decimal_Number}+$/u.test(v)?'$number':v
+    return /^[+-]?\p{Decimal_Number}+$/u.test(v)?'$number':v
   }
   function append(w,source){
     register(w)

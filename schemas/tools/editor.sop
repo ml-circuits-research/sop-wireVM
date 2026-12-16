@@ -20,6 +20,11 @@
 @draw.view.width core.slot of=draw.view key=width kind=number required=true present=true
 @draw.view.height core.slot of=draw.view key=height kind=number required=true present=true
 @draw.view.font core.slot of=draw.view key=font kind=number
+# Optional draw-set properties on edges. Clockwise degrees from +x on the outline.
+# A route is an ordered list of absolute x,y pairs separated by spaces. Set auto to release a constraint.
+@draw.view.tail core.slot of=draw.view key=tail kind=number
+@draw.view.tip core.slot of=draw.view key=tip kind=number
+@draw.view.route core.slot of=draw.view key=route kind=string
 @draw.view.from core.slot of=draw.view key=from kind=ref to=draw.node
 @draw.view.to core.slot of=draw.view key=to kind=ref to=draw.node
 @draw.view.member core.slot of=draw.view key=member kind=ref to=draw.node many=true

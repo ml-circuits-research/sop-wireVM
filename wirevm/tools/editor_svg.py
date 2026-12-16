@@ -1,6 +1,6 @@
 """Render the staged 2D scene. Check the actual SVG before accepting an edit."""
 from functools import lru_cache
-from math import sin, cos, pi
+from .editor_geometry import polygon, connector, midpoint
 from itertools import combinations
 from xml.etree import ElementTree as ET
 from .drawing_svg import element, box, label, tint, measure
@@ -26,16 +26,16 @@ def shape(g,o,fill,ink):
     elif BOOK['primitives'][o.shape]=='box':
         box(g,x-w//2,y-h//2,w,h,fill,ink,14 if o.shape=='rounded' else 0)
     else:
-        n = dict(star=10,triangle=3,diamond=4,pentagon=5,hexagon=6,octagon=8)[o.shape]
-        def point(i):
-            a = 2*pi*i/n
-            r = .51 if o.shape=='star' and i%2 else 1
-            return f'{round(x+w/2*r*sin(a))},{round(y-h/2*r*cos(a))}'
-        element(g,'polygon',points=' '.join(map(point,range(n))),**attrs)
+        def points(key):
+            return ' '.join(f'{x},{y}' for x,y in polygon(o,BOOK[key].get(o.shape)))
+        element(g,'polygon',points=points('outline'),**attrs)
+        if o.shape in BOOK['detail']:
+            element(g,'polyline',points=points('detail'),fill='none',stroke=ink,stroke_width=2)
     label(g,o.label,x,y+round(size*.34),size,text_colour(fill))
 
 
-def arrow(g,edge,scene):
+def dataset_path(edge,scene):
+    """Byte-exact polyline generation for the signed editor-v1 training traces only."""
     a,b = scene.get(edge.start),scene.get(edge.end)
     dx,dy = b.x-a.x,b.y-a.y
     side = 1 if dx>0 else -1
@@ -58,22 +58,34 @@ def arrow(g,edge,scene):
                for o in scene.nodes()):
             lane = min(bounds(o)[0] for o in scene.nodes())-60
             path = [(a.x-aw//2,a.y),(lane,a.y),(lane,b.y),(b.x-bw//2,b.y)]
+    return path
+
+
+def arrow(g,edge,path,version):
     attrs = dict(fill='none',stroke=INK[edge.colour],stroke_width=3,marker_end='url(#arrow)')
     if edge.style!='solid':
         attrs['stroke_dasharray'] = '7 5' if edge.style=='dashed' else '2 5'
     element(g,'polyline',points=' '.join(f'{x},{y}' for x,y in path),**attrs)
     if edge.label:
-        x,y = (sum(pair)//2 for pair in zip(*path[1:3]))
+        if version==1:
+            x,y = (sum(pair)//2 for pair in zip(*path[1:3]))
+        else:
+            x,y = midpoint(path)
         w = measure(edge.label,15)+10
         box(g,x-w//2,y-14,w,26,'#ffffff','none',5)
         label(g,edge.label,x,y+5,15,'#101522')
 
 
 @lru_cache(4096)
-def render(scene):
+def render(scene,version=2):
     positions = {o.id:bounds(o) for o in scene.nodes()}
     pad = max([130]+[measure(o.label,16)+50 for o in scene.objects if o.kind!='node'])
-    left,top,right,bottom = zip(*(positions.values() or [(0,0,120,60)]))
+    route = dataset_path if version==1 else connector
+    paths = {o.id:route(o,scene) for o in scene.objects if o.kind=='edge'}
+    rects = list(positions.values())
+    if version!=1:
+        rects.extend((x,y,x,y) for path in paths.values() for x,y in path)
+    left,top,right,bottom = zip(*(rects or [(0,0,120,60)]))
     x,y = min(left)-pad,min(top)-pad
     w,h = max(right)+pad-x,max(bottom)+pad-y
     if scene.bars:
@@ -97,7 +109,7 @@ def render(scene):
         elif o.kind=='edge':
             g.set('data-from',o.start)
             g.set('data-to',o.end)
-            arrow(g,o,scene)
+            arrow(g,o,paths[o.id],version)
         else:
             g.set('data-shape',o.shape)
             shape(g,o,fill,ink)

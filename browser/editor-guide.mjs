@@ -77,12 +77,12 @@ export function guide(scene,text,topic){
     arrows:[
       'An arrow has a start, an end and an optional label. Let’s connect '+from+' to '+to+', then name the connection.',
       ...examples(...starter,'Connect '+from+' to '+to+'.','Label the arrow Next.','Make the arrow dotted.'),
-      'Have several arrows? Click the exact line or pick it in Objects. You can change either end, reverse it, or set a solid, dashed or dotted line. Legend lists the connections.'
+      'Have several arrows? Click the exact line or pick it in Objects. You can change either end, reverse it, or set a solid, dashed or dotted line. Drag the line to add a bend. Drag either end around a shape or onto another node. Auto route clears bends and attachments. Legend lists the connections.'
     ],
     editing:[
       'Choose an object on the canvas to inspect its properties. Try adding a star, changing its colour and moving it.',
       ...examples('Add a star named '+spark+'.','Make '+spark+' bigger and red.',a?'Move '+spark+' below '+a+'.':'Move '+spark+' right.'),
-      'In Properties you can set exact dimensions and text size independently. Drag a node to move it. Apply commits the form as one undoable edit.'
+      'In Properties you can set exact dimensions and text size independently. Drag a node to move it or pull a corner to resize it. Move Properties by its title. Try + Add for the full gallery. Apply commits the form as one undoable edit.'
     ],
     layout:[
       'Start with two or more nodes. Row and column line them up. Grid packs them into rows. Ring places the nodes around a circle.',
