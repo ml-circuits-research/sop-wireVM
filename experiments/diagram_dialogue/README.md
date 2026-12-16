@@ -1,5 +1,11 @@
 # toolVSS · Desen prin conversație
 
+[Rezultatul actual pe 128 de dialoguri noi](wording-report.md) · [Exemple actuale](wording-examples/)
+
+## Pilot anterior
+
+Pentru reproducerea pilotului folosiți [codul de la 0058cd5f](https://github.com/ml-circuits-research/sop-wireVM/tree/0058cd5f/experiments/diagram_dialogue). Între timp meniul și reprezentarea intrării s-au schimbat.
+
 Am antrenat alegerea apelurilor din efectul lor asupra desenului, cu rVSS la intrare și un editor local care produce SVG.<br>
 Modelul a terminat 96/96 de dialoguri controlate și 351/1.124 de dialoguri reconstruite cu ultima comandă din WebMeet.<br>
 Oprim pilotul pentru review. Alegerea operației la formulări diferite este problema principală observată.

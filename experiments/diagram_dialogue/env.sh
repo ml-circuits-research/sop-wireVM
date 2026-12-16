@@ -3,3 +3,5 @@ export SOPLANG_NLU_ROOT=../soplang-nlu SOPWORLD_ROOT=../soplang-words-lib WIREVM
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=".:$DD"
 mkdir -p "$DR" "$WIREVM_CACHE"
 export PYTHONPATH="$DR/deps:$PYTHONPATH"
+export NX="$DR/wording"
+mkdir -p "$NX"

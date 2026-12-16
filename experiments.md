@@ -2,6 +2,8 @@
 
 ## [Current plan](PLAN.md) · toolVSS
 
+[Role-based action selection](experiments/diagram_dialogue/wording-report.md). The two approved fits completed 60 and 63 out of 128 held-out dialogues. The confidence interval includes zero. No training follow-up. [Request and action confusion table](experiments/diagram_dialogue/operation-confusions.csv).
+
 [Diagram dialogue](experiments/diagram_dialogue/README.md). Independent evaluation of complete drawings after training from successful execution. The original 20 examples yield 89/96, the larger set yields 96/96 and hiding lookup results drops that to 28/96. An additional 1,124 WebMeet requests in reconstructed dialogues exposed poor transfer, with 351 successes. The final action was available in all cases. A diagnostic with the correct operation supplied yielded 1,101 successes. Paused for review. [Results](experiments/diagram_dialogue/results.json) · [Diagnostic](experiments/diagram_dialogue/transfer-diagnostic.json)
 
 [Verified read actions](experiments/verified_actions/README.md). Scoring alternative actions by observed effects reduced repeated questions. Evidence for more resolved requests across unseen services remains inconclusive. Earlier results using receipts from other sessions were invalidated and recomputed. The extra contract feature model regressed on services absent from development. [Earlier service example protocol](experiments/tool_examples/protocol.md). Service experiments are closed. Further work on learning new tools moves to the [diagram editor](PLAN.md).

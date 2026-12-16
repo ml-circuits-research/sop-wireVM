@@ -2,9 +2,9 @@
 
 [Current plan and questions for review](PLAN.md) · [Experiment reports](experiments.md)
 
-[toolVSS now edits a local diagram through conversation](experiments/diagram_dialogue/README.md) using typed calls, lookup, clarification and SVG verification.<br>
-It completed 96/96 controlled tasks and 351/1,124 reconstructed tasks ending with an original WebMeet request.<br>
-Review [action selection and actual drawings](experiments/diagram_dialogue/examples/) before expanding the editor. The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) is unchanged.
+[toolVSS draws through conversation](experiments/diagram_dialogue/wording-report.md) with a syntax reader, a learned policy and a typed local editor.<br>
+It completed 60/128 new tasks with the initial data and 63/128 with additional wording. Qwen4 completed 94/128.<br>
+Training is paused for review. Inspect [actual diagrams](experiments/diagram_dialogue/wording-examples/) before relying on edits.
 
 ## Local dialogue
 

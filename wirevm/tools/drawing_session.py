@@ -11,7 +11,7 @@ class Session:
     def __init__(self,nodes=(),reader=None):
         self.scene=Scene.initial(nodes)
         self.reader=reader or Readings('rvss')
-        self.choose=Policy(Model.load(ROOT/'models/toolVSS/drawing.zip'))
+        self.choose=Policy(Model.load(ROOT/'models/toolVSS/drawing-wording.zip'))
         self.history=()
         self.pending=None
 

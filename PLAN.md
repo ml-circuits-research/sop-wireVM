@@ -1,6 +1,45 @@
 # toolVSS · Desenarea unei diagrame prin conversație
 
-## Alegerea operației din formulări noi · 16 decembrie, înainte de antrenare
+**63 din 128 de dialoguri încheiate corect (49,2%)** cu date extinse. Pe aceleași cereri, Qwen4 local a rezolvat 94 (73,4%). Cele două antrenări aprobate sunt încheiate.
+
+| Rezolvări | Toate | Verbe noi | Perechi | WebMeet | Fără editare |
+|---|---:|---:|---:|---:|---:|
+| Reper lexical | 0/128 | 0/32 | 0/32 | 0/32 | 0/32 |
+| Qwen4 | 94/128 | 29/32 | 23/32 | 20/32 | 22/32 |
+| toolVSS cu roluri și date inițiale | 60/128 | 28/32 | 16/32 | 16/32 | 0/32 |
+| toolVSS cu roluri și date extinse | 63/128 | 24/32 | 14/32 | 14/32 | 11/32 |
+
+**Concluzie.** Diferența de +2,34 puncte procentuale are intervalul de 95% de la −6,40 la +11,11. Datele suplimentare au îmbunătățit oprirea, dar la dialogurile încheiate cu o editare reușita a scăzut de la 60/96 la 52/96. Dintre cele 19 mesaje fără editare la care a ajuns modelul extins, 6 au schimbat desenul. Nu există câștig general demonstrat. Oprim antrenările. Proprietarul a cerut ulterior un demo pentru evaluare proprie, fără o nouă variantă a politicii.
+
+[Raport și reproducere](experiments/diagram_dialogue/wording-report.md) · [Dialoguri cu SVG](experiments/diagram_dialogue/wording-examples/) · [Confuzii între operații](experiments/diagram_dialogue/operation-confusions.csv) · [Date verificate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/13b04795/dataset/toolVSS/diagram-wording-v1)
+
+| Ajutor din soluția privată | Date inițiale | Date extinse |
+|---|---:|---:|
+| Niciunul | 60 | 63 |
+| Operația de editare sau oprirea | 76 | 70 |
+| Argumentele editării | 83 | 79 |
+| Căutarea și alegerea obiectelor | 60 | 63 |
+| Clarificarea corectă | 65 | 85 |
+| Redarea fără respingeri, deja realizată | 60 | 63 |
+
+La 24 de clarificări modelul extins cere sursa săgeții când lipsește destinația. Totuși, toate lipsurile din test sunt de același fel. Nu putem lua 85 drept dovadă a unei metode generale. Nicio variantă suplimentară nu a fost încercată.
+
+## Ce trebuie știut dinainte
+
+**Operațiile executabile trebuie declarate.** Avem nevoie de contract, implementare și exemple pentru alegere. Nu trebuie enumerate toate formulările. Transferul la un tool nou încă nu a fost măsurat. **Nu putem lega încă toate constrângerile** dintr-o conversație.
+
+| Legătură | Exemplu | Stare și ce lipsește |
+|---|---|---|
+| Obiect și valoare explicite | „Make cake red” | Disponibil prin referință și valoare |
+| Obiect după culoare | „the blue node” | Căutare disponibilă, întrebarea de dezambiguizare poate greși |
+| Rezultatul unui pas anterior | „Redirect that arrow to Delta” | Se poate referi la o săgeată existentă. Alegerea între mai multe săgeți nu a fost antrenată |
+| Răspuns la o întrebare | „To Delta” | Poate lega răspunsul de câmpul cerut. Mai sunt necesare exemple echilibrate de roluri |
+| Mai multe cuvinte unite de cititor | „Swap the name Panel for West” | Cititorul trebuie să separe numele și relația |
+| Constrângere relativă | „Same colour as Delta” | Lipsește citirea proprietății sursă ca argument reutilizabil și antrenarea compunerii |
+| Preferință persistentă | „Keep databases on the left” | Lipsesc domeniul de valabilitate, păstrarea și verificarea regulii |
+| Mai multe modificări simultane | „Add X and connect it to Y” | Lipsește descompunerea în scopuri și verificarea lor împreună |
+
+## Alegerea operației din formulări noi · predicție consemnată înaintea antrenării
 
 **Măsura principală devine numărul de dialoguri încheiate corect pe testul nou.** Un dialog include cereri formulate diferit la fiecare pas, iar o intervenție care nu cere o editare trebuie să lase desenul intact. Raportăm separat perechile cu aceeași distribuție a numelor, familiile cu verbe noi, comenzile WebMeet și mesajele fără editare. Cele 96 de sarcini din pilot rămân martor.
 
@@ -26,7 +65,7 @@ La verificarea fără antrenare pe cele 1.124 de exemple vechi, acțiunea corect
 
 [Raport, comenzi și intervale](experiments/diagram_dialogue/) · [Exemple cu SVG](experiments/diagram_dialogue/examples/) · [Datele publicate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/df25389de15eb4bcef1225c4424ccac8a3a184b3/dataset/toolVSS/diagram-dialogue-v1)
 
-**Decizia așteptată.** Mă opresc după primul pilot. Propun ca următorul pas să fie învățarea separării operației și obiectelor cerute de restul frazei, cu formulări contrastive și verificarea desenului prin execuție. Fără o listă de excepții pentru cuvinte de politețe. Această alegere e reutilizabilă în dialog și la alte tooluri.
+**Decizia din pilotul inițial, între timp luată.** Propun ca următorul pas să fie învățarea separării operației și obiectelor cerute de restul frazei, cu formulări contrastive și verificarea desenului prin execuție. Fără o listă de excepții pentru cuvinte de politețe. Această alegere e reutilizabilă în dialog și la alte tooluri.
 
 [Regulile aprobate de proprietar](review-feedback.md#reguli-de-lucru-întâi-tot-drumul-apoi-bucățile) · [Protocol și împărțiri fixate înainte de măsurare](experiments/diagram_dialogue/protocol.md) · [Contracte](schemas/tools/drawing.sop) · [Istoricul](experiments.md) · [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/45128b36787c3eeec1908797d28bab34e0bbd4e1/PLAN.md)
 
