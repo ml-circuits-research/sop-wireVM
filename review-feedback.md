@@ -3,10 +3,110 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Reguli de lucru: întâi tot drumul, apoi bucățile”, apoi „Hotărârea proprietarului: terenul de lucru devine
-un desenator de diagrame”. „Două corecturi la protocol” și
+**Citește întâi „După pilotul de desen: ce arată rezultatul și ce urmează”. „Reguli de lucru: întâi tot drumul, apoi bucățile”
+rămân valabile, iar „Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame” descrie terenul. „Două corecturi la protocol” și
 „Acordul proprietarului” privesc primul pilot, care s-a încheiat. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
 suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# După pilotul de desen: ce arată rezultatul și ce urmează
+
+16 decembrie, 11:25. Scris la cererea proprietarului, care a aprobat cele de mai jos. Am citit `PLAN.md` de la 10:50,
+raportul din `experiments/diagram_dialogue/`, exemplele și codul (`wirevm/tools/drawing.py`,
+`wirevm/tools/drawing_policy.py`). Regulile de lucru din secțiunea următoare rămân valabile.
+
+## 1. Ce păstrezi
+
+Drumul întreg există și învățarea vine din reușita lui. Toolurile, SVG-ul și verificatorul merg; am desenat și eu cu
+ele. Ai arătat că modelul chiar folosește rezultatul căutării (96 → 28 când îl ascunzi). Ai făcut diagnosticul prin
+înlocuirea unei singure piese, te-ai oprit pentru decizie și ai scris limitele cinstit. Acesta e felul de lucru cerut.
+
+## 2. Ce arată de fapt rezultatul
+
+- **96 din 96 nu mai spune nimic.** Antrenarea și testul vin din aceeași gramatică de sarcini, testul are 212 mesaje
+  distincte, iar 20 de conversații ajung deja la 89. Un model cu 4.378 de coeficienți care întrece cu mult modelul mare
+  (71) arată că testul măsoară cunoașterea gramaticii de sarcini, nu înțelegerea comenzilor. Ai scris-o chiar tu.
+- **351 din 1.124 arată că asistentul nu a învățat ce înseamnă verbele.** „Please, connect API to Database. Thanks!” a
+  devenit un grup numit Thanks. 552 din 1.032 de cereri de culoare au devenit redenumiri.
+- Ținta proprietarului este cazul general: comenzi spuse în feluri pe care asistentul nu le-a văzut. Pe această țintă
+  suntem la început, nu la 100%.
+
+## 3. Cauza, în cod
+
+- În `menu()` din `drawing.py`, un nume nou este orice cuvânt cu majusculă care nu stă la începutul mesajului și nu e
+  deja în desen sau în lista de culori. Aceasta e logică de limbă scrisă de mână. Ea a făcut din „Thanks” și „I” nume,
+  în 597 de cereri. Regula proiectului este că analiza frazei vine numai din soplang-nlu. Proprietarul acceptă un
+  nucleu mic scris de mână doar dacă e măsurat și general. Acesta a fost măsurat și nu ține.
+- În `context()` din `drawing_policy.py`, decizia se sprijină pe câte nume cunoscute, nume noi și culori apar, pe
+  cuvintele vecine, pe operația dinainte și pe un prior cu constante puse de mână (+0,5, −0,5, ±0,25). Cu 53 de
+  șabloane, aceste numărători ajung. Modelul a învățat „un nume nou și două noduri cunoscute înseamnă grup”, nu ce
+  înseamnă „connect”.
+- De aceea perechile cu și fără politețe nu ajung. Ar învăța modelul să repare o urmare a unei reguli scrise de mână,
+  iar următoarea formulare nevăzută ar strica altceva. Este semnul din regulile de lucru: o variantă adăugată ca să
+  repare o clasă de eșecuri din experimentul dinainte.
+
+## 4. Ce faci: o singură încercare, cu trei părți
+
+Piesa este alegerea operației la formulări nevăzute. Diagnosticul tău o justifică: 351 → 1.101 când operația e dată.
+
+**A. Ce e nume, valoare sau umplutură vine din firele cititorului.**
+
+- Scoate regula cu majuscula și orice altă regulă despre litere sau despre poziția în text. Meniul nu mai hotărăște ce
+  e nume. Poate oferi drept valori candidate toate cuvintele date de cititor sau numai pe cele legate de verbul
+  cererii. Alegi tu. Ce e nume învață modelul din tipul firului, din rol și din legătura cu verbul.
+- Întâi o verificare fără antrenare, pe citirile arhivate ale celor 1.124 de cereri. Cu noul fel de a propune valori,
+  în câte cereri mai apare un nume greșit („Thanks”, „I”) și în câte rămâne apelul corect în meniu? Publică cele două
+  numere.
+- Dacă firele leagă „Thanks” de verb ca argument sau pierd un nume adevărat, e greșeală de cititor. O treci, cu
+  exemple, pe lista din soplang-nlu. Nu o ocolești în tool.
+
+**B. Operația se învață din verb și din rolurile lui, pe formulări multe și variate.**
+
+- Formulările de antrenare le dă clientul de probă: programul ține scopul, modelul local îl spune în multe feluri,
+  programul verifică fidelitatea. Cele 53 de șabloane nu mai sunt sursa principală. Nu este un corpus de profesor:
+  modelul local scrie numai partea omului, iar acțiunile asistentului vin tot din căutare și execuție.
+- Același scop în multe formulări și aceeași formulare pentru mai multe operații, cum ai propus. Adaugă verbe diferite
+  pentru aceeași operație, ordine schimbată a cuvintelor, pronume și vorbe care nu țin de cerere.
+- Raportează câte formulări a scris modelul local și câte au rămas pe formularea de rezervă. La zboruri au trecut din
+  prima doar 11 din 192.
+
+**C. Testul se înăsprește înainte de antrenare, ca numărul mare să spună ceva.**
+
+Fiecare sarcină rămâne o conversație întreagă care se termină cu desenul cerut. Formulările variate se aplică tuturor
+cererilor din conversație, nu doar ultimei. Fixezi și publici înainte:
+
+1. Familii de formulări și verbe care nu apar deloc la antrenare.
+2. Perechi-capcană: mesaje cu același număr de nume cunoscute, nume noi și culori, dar cu alt verb și deci cu altă
+   operație. Dacă modelul numără în loc să citească, aici se vede.
+3. Un eșantion nou din WebMeet, necitit până acum. Cele 1.124 rămân numai pentru diagnostic, fiindcă le-ai analizat.
+4. Mesaje care nu sunt comenzi sau care cer ceva ce niciun tool nu face („thanks, looks good”, „rotate the diagram”).
+   Rezultatul corect este nicio editare. Orice editare e eșec.
+5. Modelul mare ca reper pe același test nou. Până acum a rulat doar pe cele 96.
+
+Numărul mare din capul `PLAN.md` devine: sarcini întregi terminate pe acest test. Cele 96 vechi rămân ca martor.
+
+**Cum raportezi.** Scrii în `PLAN.md`, înainte, ce te aștepți să facă numărul mare. Rulezi două antrenări scurte și le
+raportezi separat: numai A, apoi A cu B. Arăți tabelul pe testul nou pentru cei trei asistenți, tabelul „dacă piesa ar
+fi corectă”, ce operație a fost aleasă în locul căreia și câteva conversații cu SVG. Apoi te oprești pentru decizie,
+chiar dacă rezultatul e slab.
+
+## 5. Ce nu faci acum
+
+- Nicio listă de cuvinte de politețe sau de excepții. Ai spus-o și tu.
+- Nicio regulă nouă scrisă de mână în meniu sau în prior. Constantele care rămân le treci în raport ca nucleu
+  declarat, fiecare cu rezultatul rulării fără ea.
+- Nicio a doua variantă dacă numărul nu se mișcă. Te oprești și raportezi.
+- Nu construi încă charturi, cerințe relative („aceeași culoare ca API”, „puțin mai mare”, „între A și B”), preferințe
+  care țin toată conversația sau mai multe schimbări într-un mesaj. Vin după.
+
+## 6. Două întrebări ale proprietarului, de răspuns scurt în raport
+
+El a întrebat dacă trebuie știute dinainte toate operațiile și dacă se pot lega din context toate constrângerile și
+preferințele. I-am răspuns așa. Operațiile sunt tooluri declarate, deci da; formulările nu trebuie știute. O operație
+nouă înseamnă un tool declarat și câteva exemple, lucru încă netestat. Azi asistentul leagă valori spuse direct,
+obiecte după nume sau culoare, săgeata de la pasul dinainte și răspunsul la o întrebare.
+
+Pune în raport un tabel scurt, fără lucru nou: ce poate lega asistentul azi și ce nu, cu câte un exemplu, iar pentru
+fiecare lipsă ce ar trebui (un tool, un rol de la cititor, exemple). Corectează-mă dacă i-am răspuns greșit.
 
 # Reguli de lucru: întâi tot drumul, apoi bucățile
 
