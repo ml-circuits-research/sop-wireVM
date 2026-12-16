@@ -16,7 +16,7 @@ Most drawing requests are simulated. A correct action on this test does not meas
 
 ## Run
 
-With sibling checkouts of [nlu-demo](https://github.com/ml-circuits-research/nlu-demo), soplang-nlu and soplang-words-lib, use the packaged demo or run the active tests. Python requires the numerical, PyTorch and Pillow dependencies of the editor. Node requires version 22.13 or newer.
+With sibling checkouts of [nlu-demo](https://github.com/ml-circuits-research/nlu-demo) and soplang-nlu, use the packaged demo or run the active tests; the sopworld engine (formerly soplang-words-lib) is in `sopworld/`. Python requires the numerical, PyTorch and Pillow dependencies of the editor. Node requires version 22.13 or newer.
 
 ```sh
 python3 -m http.server 8789 --bind 127.0.0.1 --directory ../nlu-demo/docs
