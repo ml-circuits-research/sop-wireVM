@@ -49,3 +49,26 @@ The sibling ledgers retain split-local equality identifiers, menus as acceptance
 source experiments/answer_interpretation/env.sh
 python experiments/indistinguishable_openings/openings.py --verify
 ```
+
+## Does a different reply actually demand another move?
+
+The [branch audit](branches.md) holds the exact preceding user texts and the entire sequence of structured actions fixed, including the question just asked. The group ends before the new user observation. Both next actions must have representations. We compare pairs with different replies and count the first change in the recorded next action. Exact arguments alone do not constitute a new direction.
+
+| Next required change | Training pairs | Development pairs | Test pairs |
+|---|---:|---:|---:|
+| Kind of action, service or method | 49 | 0 | 2 |
+| Requested fields of the same question service | 57 | 4 | 4 |
+| Fields present on the same operation | 709 | 13 | 111 |
+| Argument values alone | 1,809 | 62 | 280 |
+| No action change | 333 | 17 | 35 |
+
+The first three rows span 184 distinct prefixes in training, 12 on development and 33 on test. Pairs can share dialogues. For the 111 test pairs with a different set of operation arguments, 83 involve a single service and method. Of these 111 pairs, all five original policies with the reply interpreter reached 103. Four policies reproduced both complete operations in 98 pairs and one in 95. On development the corresponding count is four of 13 under every seed.
+
+The remaining test evidence for actual routing is two direction changes and four changed questions. No policy reaches the two direction changes. One policy reaches one changed question pair and fails to match both sides. All other exposures are zero. None of the four development pairs requiring different questions is reached. A large score on the pooled set would mostly measure the presence of arguments in a familiar method. The six routing pairs are inadequate for estimating adaptive planning. No model was fitted on them.
+
+These are natural comparisons, not interventions that randomize a user's reply. The recorded system may realize the same structured question with different wording. The observer only sees the structured act. [Counts and replay by seed](branches.json) use the [independent replay](../answer_interpretation/README.md) with the original action policies. Run from the repository root with the archive, cached readings and fitted parents.
+
+```bash
+source experiments/supported_questions/env.sh
+python experiments/indistinguishable_openings/branches.py --verify
+```

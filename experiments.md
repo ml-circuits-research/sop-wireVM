@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Natural branches](experiments/indistinguishable_openings/README.md#does-a-different-reply-actually-demand-another-move). With the prior text and question fixed, 111 of 117 structurally different next actions on test differ in the fields of the same operation. Only six pairs require a different question or direction. The available paired evidence cannot establish adaptive planning.
+
 [Learning from a set of supported questions](experiments/supported_questions/README.md). Across five paired fits, 103.2 to 117.8 of 1,254 historically long test paths succeed under both simulated reply orders. Of the 14.6 additional successes, 11.8 use a single intervention. No clear improvement with two or more interventions. The overall strict test score fell and social exposure increased. Keep offline.
 
 [Evidence for a whole operation](experiments/proposal_evidence/README.md). From 16,142 autonomous training attempts, 4,356 eligible decisions were available. At equal proposal count the checker gained 2.2 exact first operations on test but lost 8.2 on development. Even perfect ranking could recover no extra test paths with two or more prior interventions. Reject the checker.
