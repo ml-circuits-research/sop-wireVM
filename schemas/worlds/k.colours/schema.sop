@@ -1,0 +1,54 @@
+# k.colours: what is known about colours: the family of a colour name, whether it is light or dark, warm or cool,
+# which colours mix into which, which colour is its opposite on the colour wheel, and things that typically have
+# the colour. So that "what colour is a banana", "what do red and yellow make", "a darker blue" can be answered by
+# lookup. The home of every colour name (KR2, reviewer 14:45): the 141 CSS names with their exact RGB and 29 common
+# names with a usual one (moved from k.values.colour), the 11 basic colour terms marked basic=true.
+# sources: hand-core 1 (hand-written in this repository); css-colors 2.1.1 (MIT, shard colours-css)
+# license: CC0-1.0
+# script: tools/colours-shapes-core.mjs, tools/values-core.mjs (the colour names)
+
+@k.colours core.module name=k.colours version=2 imports=k.named exports=colour exports=basic exports=mix core.source="hand-core 1"
+
+# A colour, named by its common English name. `family` is the basic colour it belongs to (a basic colour is its
+# own family: red; scarlet is a red), where it has one (alice blue has none); `basic=true` marks the 11 basic colour
+# terms of English (Berlin and Kay 1969: black, white, grey, red, orange, yellow, green, blue, purple, pink, brown);
+# `css` is the CSS keyword of a CSS colour; `rgb` its exact value ("#DC143C"), `rgb_about` a usual value of a name
+# that has no fixed one (mustard), never both; `tone` says whether it is `light`, `medium` or `dark` among colours;
+# `temperature` whether painters call it `warm`, `cool` or `neutral`; `lighter` and `darker` name a lighter and a
+# darker colour of the same family, where there is a common name for one; `complement` names the colour opposite
+# on the colour wheel (basic colours of the wheel only); `kind=metallic` says that the colour shines like metal
+# (gold, silver). `thing` names things that typically have the colour
+# (many; the name of a k.objects object where there is one). Tone, temperature and family are said for the 33
+# colours of shard colours (and some more); a colour name of CSS may have only its value.
+@k.colours.colour core.type of=k.colours.colour extends=k.named.labelled shared=true closed=true core.source="hand-core 1"
+@k.colours.colour.name core.slot of=k.colours.colour key=name id=true required=true kind=atom kind=string core.source="hand-core 1"
+@k.colours.colour.family core.slot of=k.colours.colour key=family enum=black enum=white enum=grey enum=red enum=orange enum=yellow enum=green enum=blue enum=purple enum=pink enum=brown kind=atom type=k.colours.basic by=name core.source="hand-core 1"
+@k.colours.colour.basic core.slot of=k.colours.colour key=basic kind=boolean core.source="hand-core 1"
+@k.colours.colour.css core.slot of=k.colours.colour key=css kind=atom core.source="hand-core 1"
+@k.colours.colour.rgb core.slot of=k.colours.colour key=rgb kind=string core.source="hand-core 1"
+@k.colours.colour.rgb_about core.slot of=k.colours.colour key=rgb_about excludes=rgb kind=string core.source="hand-core 1"
+@k.colours.colour.tone core.slot of=k.colours.colour key=tone enum=light enum=medium enum=dark core.source="hand-core 1"
+@k.colours.colour.temperature core.slot of=k.colours.colour key=temperature enum=warm enum=cool enum=neutral core.source="hand-core 1"
+@k.colours.colour.lighter core.slot of=k.colours.colour key=lighter kind=atom kind=string type=k.colours.colour by=name core.source="hand-core 1"
+@k.colours.colour.darker core.slot of=k.colours.colour key=darker kind=atom kind=string type=k.colours.colour by=name core.source="hand-core 1"
+@k.colours.colour.complement core.slot of=k.colours.colour key=complement kind=atom kind=string type=k.colours.colour by=name core.source="hand-core 1"
+@k.colours.colour.kind core.slot of=k.colours.colour key=kind enum=metallic enum=primary enum=secondary enum=neutral core.source="hand-core 1"
+@k.colours.colour.thing core.slot of=k.colours.colour key=thing many=true kind=atom kind=string type=k.objects.object by=name core.source="hand-core 1"
+# `first`: a name that also names a thing (violet, rose, coral, lemon) but that people mean as the colour first, so a reader keeps it a colour word.
+@k.colours.colour.first core.slot of=k.colours.colour key=first kind=boolean core.source="hand-core 1"
+
+# The basic view: the colours with basic=true, one fact each, by rule (written out by tools/derive.mjs). A slot that
+# takes only a basic colour joins it (`type=k.colours.basic by=name`): k.values.coloured, k.drawing.part, the family.
+@k.colours.basic core.type of=k.colours.basic shared=true closed=true core.source="hand-core 1"
+@k.colours.basic.name core.slot of=k.colours.basic key=name id=true required=true kind=atom kind=string core.source="hand-core 1"
+@k.colours.basic.derived core.slot of=k.colours.basic key=derived kind=boolean core.source="hand-core 1"
+@k.colours.basic.rule.colour k.colours.colour name=?name basic=true
+@k.colours.basic.rule.basic k.colours.basic name=?name
+@k.colours.basic.rule core.rule when=$k.colours.basic.rule.colour then=$k.colours.basic.rule.basic core.source="hand-core 1"
+
+# What two colours of paint give when they are mixed: `a` and `b` (in the order of the alphabet, so that a pair is
+# said once) give `gives`. All three are names of colours of this world.
+@k.colours.mix core.type of=k.colours.mix shared=true closed=true core.source="hand-core 1"
+@k.colours.mix.a core.slot of=k.colours.mix key=a id=true required=true kind=atom kind=string type=k.colours.colour by=name core.source="hand-core 1"
+@k.colours.mix.b core.slot of=k.colours.mix key=b id=true required=true kind=atom kind=string type=k.colours.colour by=name core.source="hand-core 1"
+@k.colours.mix.gives core.slot of=k.colours.mix key=gives required=true kind=atom kind=string type=k.colours.colour by=name core.source="hand-core 1"

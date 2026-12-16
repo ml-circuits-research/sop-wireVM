@@ -1,0 +1,117 @@
+# k.faces/shards/plain-eyes: the variants of the slot `eyes` in the style `plain` (the side on the viewer's left; the other side is its mirror image): features, and parts with a primitive shape, a box in the frame of the face, a draw order and colours; points for lines and polygons.
+# sources: hand-core 1 (hand-written in this repository)
+# license: CC0-1.0
+# script: tools/faces-core.mjs
+
+# eyes: round
+@k.faces.plain.eyes.round k.faces.variant slot=eyes name=round style=plain shape=round size=medium feel=open core.source="hand-core 1"
+@k.faces.plain.eyes.round.white k.faces.part slot=eyes of=round name=white shape=circle x=32 y=37 w=10 h=10 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.round.iris k.faces.part slot=eyes of=round name=iris shape=circle x=34.5 y=39.5 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.round.pupil k.faces.part slot=eyes of=round name=pupil shape=circle x=36 y=41 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+
+# eyes: dot
+@k.faces.plain.eyes.dot k.faces.variant slot=eyes name=dot style=plain size=small kind=dot core.source="hand-core 1"
+@k.faces.plain.eyes.dot.pupil k.faces.part slot=eyes of=dot name=pupil shape=circle x=35 y=40 w=4 h=4 z=1 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+
+# eyes: large
+@k.faces.plain.eyes.large k.faces.variant slot=eyes name=large style=plain shape=round size=large feel=open age=child core.source="hand-core 1"
+@k.faces.plain.eyes.large.white k.faces.part slot=eyes of=large name=white shape=circle x=30.5 y=35.5 w=13 h=13 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.large.iris k.faces.part slot=eyes of=large name=iris shape=circle x=33.5 y=38.5 w=7 h=7 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.large.pupil k.faces.part slot=eyes of=large name=pupil shape=circle x=35.5 y=40.5 w=3 h=3 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.large.glint k.faces.part slot=eyes of=large name=glint shape=circle x=38 y=39 w=1.6 h=1.6 z=4 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+
+# eyes: oval
+@k.faces.plain.eyes.oval k.faces.variant slot=eyes name=oval style=plain shape=oval feel=wide feel=open core.source="hand-core 1"
+@k.faces.plain.eyes.oval.white k.faces.part slot=eyes of=oval name=white shape=oval x=30 y=38 w=14 h=8 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.oval.iris k.faces.part slot=eyes of=oval name=iris shape=circle x=34.5 y=39.5 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.oval.pupil k.faces.part slot=eyes of=oval name=pupil shape=circle x=36 y=41 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+
+# eyes: narrow
+@k.faces.plain.eyes.narrow k.faces.variant slot=eyes name=narrow style=plain feel=narrow core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white k.faces.part slot=eyes of=narrow name=white shape=polygon x=30 y=40 w=14 h=4 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.iris k.faces.part slot=eyes of=narrow name=iris shape=circle x=35 y=40 w=4 h=4 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.pupil k.faces.part slot=eyes of=narrow name=pupil shape=circle x=36.2 y=41.2 w=1.6 h=1.6 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white.p1 k.faces.point part=$k.faces.plain.eyes.narrow.white n=1 x=30 y=42 core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white.p2 k.faces.point part=$k.faces.plain.eyes.narrow.white n=2 x=34 y=40 core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white.p3 k.faces.point part=$k.faces.plain.eyes.narrow.white n=3 x=40 y=40 core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white.p4 k.faces.point part=$k.faces.plain.eyes.narrow.white n=4 x=44 y=42 core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white.p5 k.faces.point part=$k.faces.plain.eyes.narrow.white n=5 x=40 y=44 core.source="hand-core 1"
+@k.faces.plain.eyes.narrow.white.p6 k.faces.point part=$k.faces.plain.eyes.narrow.white n=6 x=34 y=44 core.source="hand-core 1"
+
+# eyes: closed
+@k.faces.plain.eyes.closed k.faces.variant slot=eyes name=closed style=plain feel=closed core.source="hand-core 1"
+@k.faces.plain.eyes.closed.lid k.faces.part slot=eyes of=closed name=lid shape=arc x=31 y=41 w=12 h=3 z=1 colour=black rgb="#1A1A1A" opens=up core.source="hand-core 1"
+
+# eyes: happy
+@k.faces.plain.eyes.happy k.faces.variant slot=eyes name=happy style=plain feel=closed feel=smiling core.source="hand-core 1"
+@k.faces.plain.eyes.happy.lid k.faces.part slot=eyes of=happy name=lid shape=arc x=31 y=39 w=12 h=4 z=1 colour=black rgb="#1A1A1A" opens=down core.source="hand-core 1"
+
+# eyes: surprised
+@k.faces.plain.eyes.surprised k.faces.variant slot=eyes name=surprised style=plain shape=round size=large feel=surprised feel=open core.source="hand-core 1"
+@k.faces.plain.eyes.surprised.white k.faces.part slot=eyes of=surprised name=white shape=circle x=30.5 y=35.5 w=13 h=13 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.surprised.iris k.faces.part slot=eyes of=surprised name=iris shape=circle x=35 y=40 w=4 h=4 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.surprised.pupil k.faces.part slot=eyes of=surprised name=pupil shape=circle x=36.2 y=41.2 w=1.6 h=1.6 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+
+# eyes: sleepy
+@k.faces.plain.eyes.sleepy k.faces.variant slot=eyes name=sleepy style=plain feel=closed kind="half closed" core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.white k.faces.part slot=eyes of=sleepy name=white shape=oval x=30 y=38 w=14 h=8 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.iris k.faces.part slot=eyes of=sleepy name=iris shape=circle x=34.5 y=40 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.pupil k.faces.part slot=eyes of=sleepy name=pupil shape=circle x=36 y=41.5 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.lid k.faces.part slot=eyes of=sleepy name=lid shape=rectangle x=29.5 y=36.5 w=15 h=5.5 z=4 colour=pink colour=brown tint=skin core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.lid_edge k.faces.part slot=eyes of=sleepy name=lid_edge shape=line x=30 y=42 w=14 h=0 z=5 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.lid_edge.p1 k.faces.point part=$k.faces.plain.eyes.sleepy.lid_edge n=1 x=30 y=42 core.source="hand-core 1"
+@k.faces.plain.eyes.sleepy.lid_edge.p2 k.faces.point part=$k.faces.plain.eyes.sleepy.lid_edge n=2 x=44 y=42 core.source="hand-core 1"
+
+# eyes: lashes
+@k.faces.plain.eyes.lashes k.faces.variant slot=eyes name=lashes style=plain shape=round feel=open kind=lashes core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.white k.faces.part slot=eyes of=lashes name=white shape=circle x=32 y=38 w=10 h=10 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.iris k.faces.part slot=eyes of=lashes name=iris shape=circle x=34.5 y=40.5 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.pupil k.faces.part slot=eyes of=lashes name=pupil shape=circle x=36 y=42 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_1 k.faces.part slot=eyes of=lashes name=lash_1 kind=lash shape=line x=30 y=36.5 w=2 h=3 z=4 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_2 k.faces.part slot=eyes of=lashes name=lash_2 kind=lash shape=line x=34 y=35.5 w=1 h=2.5 z=4 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_3 k.faces.part slot=eyes of=lashes name=lash_3 kind=lash shape=line x=39 y=35.5 w=1 h=2.5 z=4 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_1.p1 k.faces.point part=$k.faces.plain.eyes.lashes.lash_1 n=1 x=32 y=39.5 core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_1.p2 k.faces.point part=$k.faces.plain.eyes.lashes.lash_1 n=2 x=30 y=36.5 core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_2.p1 k.faces.point part=$k.faces.plain.eyes.lashes.lash_2 n=1 x=35 y=38 core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_2.p2 k.faces.point part=$k.faces.plain.eyes.lashes.lash_2 n=2 x=34 y=35.5 core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_3.p1 k.faces.point part=$k.faces.plain.eyes.lashes.lash_3 n=1 x=39 y=38 core.source="hand-core 1"
+@k.faces.plain.eyes.lashes.lash_3.p2 k.faces.point part=$k.faces.plain.eyes.lashes.lash_3 n=2 x=40 y=35.5 core.source="hand-core 1"
+
+# eyes: square
+@k.faces.plain.eyes.square k.faces.variant slot=eyes name=square style=plain shape=square kind=robot core.source="hand-core 1"
+@k.faces.plain.eyes.square.socket k.faces.part slot=eyes of=square name=socket shape=square x=31.5 y=36.5 w=11 h=11 z=1 colour=black rgb="#3A3A3A" core.source="hand-core 1"
+@k.faces.plain.eyes.square.light k.faces.part slot=eyes of=square name=light shape=square x=33.5 y=38.5 w=7 h=7 z=2 colour=yellow colour=blue tint=eyes core.source="hand-core 1"
+
+# eyes: soft round
+@k.faces.plain.eyes.soft_round k.faces.variant slot=eyes name="soft round" style=plain shape=round size=large feel=open kind=robot core.source="hand-core 1"
+@k.faces.plain.eyes.soft_round.eye k.faces.part slot=eyes of="soft round" name=eye shape=circle x=31 y=35.5 w=12 h=12 z=1 colour=black colour=blue tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.soft_round.glint k.faces.part slot=eyes of="soft round" name=glint shape=circle x=36 y=37.5 w=3.6 h=3.6 z=2 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.soft_round.small_glint k.faces.part slot=eyes of="soft round" name=small_glint kind=glint shape=circle x=33 y=42 w=1.8 h=1.8 z=3 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+
+# eyes: downcast
+@k.faces.plain.eyes.downcast k.faces.variant slot=eyes name=downcast style=plain feel=open kind="looking down" core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.white k.faces.part slot=eyes of=downcast name=white shape=oval x=30 y=38 w=14 h=8 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.iris k.faces.part slot=eyes of=downcast name=iris shape=circle x=34.5 y=41 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.pupil k.faces.part slot=eyes of=downcast name=pupil shape=circle x=36 y=43 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.lid k.faces.part slot=eyes of=downcast name=lid shape=rectangle x=29.5 y=36.5 w=15 h=3.5 z=4 colour=pink colour=brown tint=skin core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.lid_edge k.faces.part slot=eyes of=downcast name=lid_edge shape=line x=30 y=40 w=14 h=0 z=5 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.lid_edge.p1 k.faces.point part=$k.faces.plain.eyes.downcast.lid_edge n=1 x=30 y=40 core.source="hand-core 1"
+@k.faces.plain.eyes.downcast.lid_edge.p2 k.faces.point part=$k.faces.plain.eyes.downcast.lid_edge n=2 x=44 y=40 core.source="hand-core 1"
+
+# eyes: looking up
+@k.faces.plain.eyes.looking_up k.faces.variant slot=eyes name="looking up" style=plain feel=open kind="looking up" core.source="hand-core 1"
+@k.faces.plain.eyes.looking_up.white k.faces.part slot=eyes of="looking up" name=white shape=oval x=30 y=37 w=14 h=9 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.looking_up.iris k.faces.part slot=eyes of="looking up" name=iris shape=circle x=34.5 y=37.5 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.looking_up.pupil k.faces.part slot=eyes of="looking up" name=pupil shape=circle x=36 y=38.5 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+
+# eyes: looking out
+@k.faces.plain.eyes.looking_out k.faces.variant slot=eyes name="looking out" style=plain feel=open kind="looking aside" core.source="hand-core 1"
+@k.faces.plain.eyes.looking_out.white k.faces.part slot=eyes of="looking out" name=white shape=oval x=30 y=38 w=14 h=8 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.looking_out.iris k.faces.part slot=eyes of="looking out" name=iris shape=circle x=31.5 y=39.5 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.looking_out.pupil k.faces.part slot=eyes of="looking out" name=pupil shape=circle x=32.5 y=41 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"
+
+# eyes: looking in
+@k.faces.plain.eyes.looking_in k.faces.variant slot=eyes name="looking in" style=plain feel=open kind="looking aside" core.source="hand-core 1"
+@k.faces.plain.eyes.looking_in.white k.faces.part slot=eyes of="looking in" name=white shape=oval x=30 y=38 w=14 h=8 z=1 colour=white rgb="#FFFFFF" core.source="hand-core 1"
+@k.faces.plain.eyes.looking_in.iris k.faces.part slot=eyes of="looking in" name=iris shape=circle x=37.5 y=39.5 w=5 h=5 z=2 colour=blue colour=brown tint=eyes core.source="hand-core 1"
+@k.faces.plain.eyes.looking_in.pupil k.faces.part slot=eyes of="looking in" name=pupil shape=circle x=39.5 y=41 w=2 h=2 z=3 colour=black rgb="#1A1A1A" core.source="hand-core 1"

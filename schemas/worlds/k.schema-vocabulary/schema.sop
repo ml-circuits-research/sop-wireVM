@@ -1,0 +1,41 @@
+# k.schema-vocabulary: published vocabulary terms and exact structured source values
+# sources: hand-core 1 (mechanical graph interchange schema)
+# license: CC0-1.0
+# script: none
+
+@k.schema-vocabulary core.module name=k.schema-vocabulary version=1 exports=snapshot exports=term exports=value exports=reference exports=relation exports=shard core.source="hand-core 1"
+
+@k.schema-vocabulary.snapshot core.type of=k.schema-vocabulary.snapshot closed=true
+@k.schema-vocabulary.snapshot.release core.slot of=k.schema-vocabulary.snapshot key=release kind=string present=true
+@k.schema-vocabulary.snapshot.origin core.slot of=k.schema-vocabulary.snapshot key=origin kind=string present=true
+@k.schema-vocabulary.snapshot.revision core.slot of=k.schema-vocabulary.snapshot key=revision kind=string present=true
+@k.schema-vocabulary.snapshot.digest core.slot of=k.schema-vocabulary.snapshot key=digest kind=string present=true
+@k.schema-vocabulary.snapshot.bytes core.slot of=k.schema-vocabulary.snapshot key=bytes kind=integer present=true
+@k.schema-vocabulary.snapshot.nodes core.slot of=k.schema-vocabulary.snapshot key=nodes kind=integer present=true
+
+@k.schema-vocabulary.term core.type of=k.schema-vocabulary.term closed=true
+@k.schema-vocabulary.term.identifier core.slot of=k.schema-vocabulary.term key=identifier kind=string present=true
+@k.schema-vocabulary.term.iri core.slot of=k.schema-vocabulary.term key=iri kind=string present=true
+@k.schema-vocabulary.term.ordinal core.slot of=k.schema-vocabulary.term key=ordinal kind=integer present=true
+
+@k.schema-vocabulary.value core.type of=k.schema-vocabulary.value closed=true
+@k.schema-vocabulary.value.owner core.slot of=k.schema-vocabulary.value key=owner kind=ref type=k.schema-vocabulary.snapshot type=k.schema-vocabulary.term type=k.schema-vocabulary.value present=true
+@k.schema-vocabulary.value.predicate core.slot of=k.schema-vocabulary.value key=predicate kind=string
+@k.schema-vocabulary.value.ordinal core.slot of=k.schema-vocabulary.value key=ordinal kind=integer present=true
+@k.schema-vocabulary.value.mode core.slot of=k.schema-vocabulary.value key=mode kind=string present=true
+@k.schema-vocabulary.value.lexical core.slot of=k.schema-vocabulary.value key=lexical kind=string
+
+@k.schema-vocabulary.reference core.type of=k.schema-vocabulary.reference closed=true
+@k.schema-vocabulary.reference.iri core.slot of=k.schema-vocabulary.reference key=iri kind=string present=true
+@k.schema-vocabulary.reference.resolved core.slot of=k.schema-vocabulary.reference key=resolved enum=true enum=false present=true
+@k.schema-vocabulary.relation core.type of=k.schema-vocabulary.relation closed=true
+@k.schema-vocabulary.relation.subject core.slot of=k.schema-vocabulary.relation key=subject kind=ref type=k.schema-vocabulary.term present=true
+@k.schema-vocabulary.relation.predicate core.slot of=k.schema-vocabulary.relation key=predicate kind=string present=true
+@k.schema-vocabulary.relation.target core.slot of=k.schema-vocabulary.relation key=target kind=ref type=k.schema-vocabulary.reference present=true
+@k.schema-vocabulary.relation.identifier core.slot of=k.schema-vocabulary.relation key=identifier kind=string present=true
+@k.schema-vocabulary.relation.ordinal core.slot of=k.schema-vocabulary.relation key=ordinal kind=integer present=true
+
+@k.schema-vocabulary.shard core.type of=k.schema-vocabulary.shard closed=true
+@k.schema-vocabulary.shard.filename core.slot of=k.schema-vocabulary.shard key=filename kind=string present=true
+@k.schema-vocabulary.shard.digest core.slot of=k.schema-vocabulary.shard key=digest kind=string present=true
+@k.schema-vocabulary.shard.bytes core.slot of=k.schema-vocabulary.shard key=bytes kind=integer present=true

@@ -1,0 +1,54 @@
+# k.city-records: schema for the pinned GeoNames city and country tables
+# sources: hand-core 1 (schema for published gazetteer fields)
+# license: CC0-1.0
+# script: none
+
+@k.city-records core.module name=k.city-records version=1 exports=city exports=country exports=asset core.source="hand-core 1"
+@k.city-records.city core.type of=k.city-records.city closed=true
+@k.city-records.city.geoname_id core.slot of=k.city-records.city key=geoname_id kind=string id=true present=true
+@k.city-records.city.name core.slot of=k.city-records.city key=name kind=string present=true
+@k.city-records.city.ascii_name_source core.slot of=k.city-records.city key=ascii_name_source kind=string present=true
+@k.city-records.city.alternate_names_source core.slot of=k.city-records.city key=alternate_names_source kind=string present=true
+@k.city-records.city.latitude_source core.slot of=k.city-records.city key=latitude_source kind=string present=true
+@k.city-records.city.longitude_source core.slot of=k.city-records.city key=longitude_source kind=string present=true
+@k.city-records.city.feature_class_source core.slot of=k.city-records.city key=feature_class_source kind=string present=true
+@k.city-records.city.feature_code_source core.slot of=k.city-records.city key=feature_code_source kind=string present=true
+@k.city-records.city.country_code core.slot of=k.city-records.city key=country_code kind=string present=true
+@k.city-records.city.secondary_country_codes_source core.slot of=k.city-records.city key=secondary_country_codes_source kind=string present=true
+@k.city-records.city.admin1_code_source core.slot of=k.city-records.city key=admin1_code_source kind=string present=true
+@k.city-records.city.admin2_code_source core.slot of=k.city-records.city key=admin2_code_source kind=string present=true
+@k.city-records.city.admin3_code_source core.slot of=k.city-records.city key=admin3_code_source kind=string present=true
+@k.city-records.city.admin4_code_source core.slot of=k.city-records.city key=admin4_code_source kind=string present=true
+@k.city-records.city.population_source core.slot of=k.city-records.city key=population_source kind=string present=true
+@k.city-records.city.elevation_source core.slot of=k.city-records.city key=elevation_source kind=string present=true
+@k.city-records.city.dem_source core.slot of=k.city-records.city key=dem_source kind=string present=true
+@k.city-records.city.time_zone_source core.slot of=k.city-records.city key=time_zone_source kind=string present=true
+@k.city-records.city.modified_source core.slot of=k.city-records.city key=modified_source kind=string present=true
+@k.city-records.city.country core.slot of=k.city-records.city key=country kind=string
+@k.city-records.city.population core.slot of=k.city-records.city key=population kind=number
+@k.city-records.city.elevation core.slot of=k.city-records.city key=elevation kind=number
+@k.city-records.city.timezone core.slot of=k.city-records.city key=timezone kind=string
+@k.city-records.country core.type of=k.city-records.country closed=true
+@k.city-records.country.country_code core.slot of=k.city-records.country key=country_code kind=string id=true present=true
+@k.city-records.country.iso3_source core.slot of=k.city-records.country key=iso3_source kind=string present=true
+@k.city-records.country.iso_numeric_source core.slot of=k.city-records.country key=iso_numeric_source kind=string present=true
+@k.city-records.country.fips_source core.slot of=k.city-records.country key=fips_source kind=string present=true
+@k.city-records.country.name core.slot of=k.city-records.country key=name kind=string present=true
+@k.city-records.country.capital_source core.slot of=k.city-records.country key=capital_source kind=string present=true
+@k.city-records.country.area_source core.slot of=k.city-records.country key=area_source kind=string present=true
+@k.city-records.country.population_source core.slot of=k.city-records.country key=population_source kind=string present=true
+@k.city-records.country.continent_source core.slot of=k.city-records.country key=continent_source kind=string present=true
+@k.city-records.country.tld_source core.slot of=k.city-records.country key=tld_source kind=string present=true
+@k.city-records.country.currency_code_source core.slot of=k.city-records.country key=currency_code_source kind=string present=true
+@k.city-records.country.currency_name_source core.slot of=k.city-records.country key=currency_name_source kind=string present=true
+@k.city-records.country.phone_source core.slot of=k.city-records.country key=phone_source kind=string present=true
+@k.city-records.country.postal_format_source core.slot of=k.city-records.country key=postal_format_source kind=string present=true
+@k.city-records.country.postal_regex_source core.slot of=k.city-records.country key=postal_regex_source kind=string present=true
+@k.city-records.country.languages_source core.slot of=k.city-records.country key=languages_source kind=string present=true
+@k.city-records.country.geoname_id core.slot of=k.city-records.country key=geoname_id kind=string present=true
+@k.city-records.country.neighbours_source core.slot of=k.city-records.country key=neighbours_source kind=string present=true
+@k.city-records.country.equivalent_fips_source core.slot of=k.city-records.country key=equivalent_fips_source kind=string present=true
+@k.city-records.asset core.type of=k.city-records.asset closed=true
+@k.city-records.asset.filename core.slot of=k.city-records.asset key=filename kind=string id=true present=true
+@k.city-records.asset.bytes core.slot of=k.city-records.asset key=bytes kind=string
+@k.city-records.asset.digest core.slot of=k.city-records.asset key=digest kind=string
