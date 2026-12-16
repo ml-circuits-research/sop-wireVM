@@ -1,0 +1,18 @@
+{
+  "name": "sop-knowledge-worlds",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Knowledge worlds for sopworld, in SOP Lang, served from GitHub Pages",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:changed": "node tools/test-run.mjs --changed",
+    "test:all": "node tools/test-run.mjs",
+    "test:slow": "node tools/test-run.mjs --slow",
+    "validate": "node tools/validate.mjs",
+    "build": "node tools/render-svg.mjs && node tools/render-scenes.mjs && node tools/check-preview-page.mjs && node tools/derive.mjs && node tools/geo-aliases.mjs && node tools/joins.mjs && node tools/attributes-glosses.mjs && node tools/kinds-core.mjs && node tools/support-core.mjs && node tools/relations-core.mjs && node tools/joins-report.mjs && node tools/structures-core.mjs && node tools/diagram-topics.mjs && node tools/expect-core.mjs && node tools/narration-core.mjs && node tools/lang-en-diagram-frames.mjs && node tools/lang-en-person-frames.mjs && node tools/outlines-core.mjs && node tools/lang-en-shape-frames.mjs && node tools/lang-en-list-frames.mjs && node tools/lang-en-arithmetic.mjs && node tools/lang-en-time-frames.mjs && node tools/lang-en-variants.mjs && node tools/lang-en-closed.mjs && node tools/lang-en-core.mjs && node tools/lang-en-catalog-plurals.mjs && node tools/lang-en-morph.mjs && node tools/forms-report.mjs && node tools/sensitive-core.mjs && node tools/import/schema-org.mjs && node tools/import/pantheon.mjs && node tools/import/geonames-cities.mjs && node tools/counts.mjs && node tools/build-catalog.mjs",
+    "reports": "node tools/build-catalog.mjs && node tools/coverage-report.mjs && node tools/aspects-report.mjs && node tools/build-catalog.mjs",
+    "regenerate": "node tools/measures-core.mjs && npm run --silent build && node tools/generated.mjs && (node tools/coverage-report.mjs && node tools/aspects-report.mjs && node tools/build-catalog.mjs || echo 'COVERAGE.md and ASPECTS.md need the raw files: left as main has them')",
+    "check-generated": "node tools/counts.mjs --check && node tools/generated.mjs --check && node tools/build-catalog.mjs --check"
+  }
+}

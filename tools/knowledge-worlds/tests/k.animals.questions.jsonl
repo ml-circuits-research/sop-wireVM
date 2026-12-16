@@ -1,0 +1,24 @@
+{"id":"an-01","ask":"what sound does a cow make","query":{"type":"k.animals.animal","where":{"name":"cow"},"seek":"sound"},"expect":{"status":"supported","value":"moo"}}
+{"id":"an-02","ask":"what is a baby kangaroo called","query":{"type":"k.animals.animal","where":{"name":"kangaroo"},"seek":"baby"},"expect":{"status":"supported","value":"joey"}}
+{"id":"an-03","ask":"how many legs does a spider have","query":{"type":"k.animals.animal","where":{"name":"spider"},"seek":"legs"},"expect":{"status":"supported","value":"8"}}
+{"id":"an-04","ask":"what class of animal is a frog","query":{"type":"k.animals.animal","where":{"name":"frog"},"seek":"class"},"expect":{"status":"supported","value":"amphibian"}}
+{"id":"an-05","ask":"what covers a bird like the owl","query":{"type":"k.animals.animal","where":{"name":"owl"},"seek":"covering"},"expect":{"status":"supported","value":"feathers"}}
+{"id":"an-06","ask":"is a lion a herbivore or a carnivore","query":{"type":"k.animals.animal","where":{"name":"lion"},"seek":"diet"},"expect":{"status":"supported","value":"carnivore"}}
+{"id":"an-07","ask":"what does a panda eat","query":{"type":"k.animals.animal","where":{"name":"panda"},"seek":"eats"},"expect":{"status":"supported","value":"bamboo"}}
+{"id":"an-08","ask":"where does a camel live","query":{"type":"k.animals.animal","where":{"name":"camel"},"seek":"habitat"},"expect":{"status":"supported","value":"desert"}}
+{"id":"an-09","ask":"which animal says quack","query":{"type":"k.animals.animal","where":{"sound":"quack"},"seek":"name"},"expect":{"status":"supported","value":"duck"}}
+{"id":"an-10","ask":"which animals are amphibians","query":{"type":"k.animals.animal","where":{"class":"amphibian"},"seek":"name","mode":"list"},"expect":{"status":"supported","values":["frog","toad","newt","salamander","\"tree frog\"","bullfrog","axolotl"]}}
+{"id":"an-11","ask":"what can a penguin do","query":{"type":"k.animals.animal","where":{"name":"penguin"},"seek":"can","mode":"list"},"expect":{"status":"supported","values":["swim"]}}
+{"id":"an-12","ask":"which mammal can fly","query":{"type":"k.animals.animal","where":{"class":"mammal","can":"fly"},"seek":"name"},"expect":{"status":"supported","value":"bat"}}
+{"id":"an-13","ask":"how many arachnids are there","query":{"type":"k.animals.animal","where":{"class":"arachnid"},"mode":"count"},"expect":{"status":"supported","value":"5"}}
+{"id":"an-14","ask":"which drawing shows a ladybird","query":{"type":"k.animals.animal","where":{"name":"ladybird"},"seek":"drawing"},"expect":{"status":"supported","value":"\"lady beetle\""}}
+{"id":"an-15","ask":"an application's own animal is accepted","tell":"@a1 k.animals.animal name=dragon class=reptile legs=4 can=fly","ns":"app","expect":{"issues":[]}}
+{"id":"an-16","ask":"can a penguin fly: what a penguin cannot do","query":{"type":"k.animals.animal","where":{"name":"penguin"},"seek":"cannot","mode":"list"},"expect":{"status":"supported","values":["fly"]}}
+{"id":"an-18","ask":"what is a group of lions called","query":{"type":"k.animals.animal","where":{"name":"lion"},"seek":"group"},"expect":{"status":"supported","value":"pride"}}
+{"id":"an-19","ask":"can a cow fly","query":{"type":"k.animals.animal","where":{"name":"cow","cannot":"fly"},"seek":"name"},"expect":{"status":"supported","value":"cow"}}
+{"id":"an-20","ask":"what is a young hare called","query":{"type":"k.animals.animal","where":{"name":"hare"},"seek":"baby"},"expect":{"status":"supported","value":"leveret"}}
+{"id":"an-21","ask":"which animals live in a pod","query":{"type":"k.animals.animal","where":{"group":"pod"},"seek":"name","mode":"count"},"expect":{"status":"supported","value":"8"}}
+{"id":"an-22","ask":"what does an orca eat","query":{"type":"k.animals.animal","where":{"name":"orca"},"seek":"eats","mode":"list"},"expect":{"status":"supported","values":["fish","seals","whales"]}}
+{"id":"an-p1","ask":"what does a dog say","query":{"type":"k.animals.animal","where":{"name":"dog"},"seek":"sound","mode":"list"},"expect":{"status":"supported","values":["bark","woof","yip","yelp","bow-wow","bay","howl","yap"]}}
+{"id":"an-23","ask":"what noise does a magpie make","query":{"type":"k.animals.animal","where":{"name":"magpie"},"seek":"sound"},"expect":{"status":"supported","value":"chatter"}}
+{"id":"an-24","ask":"what does a seagull say","query":{"type":"k.animals.animal","where":{"name":"seagull"},"seek":"sound"},"expect":{"status":"supported","value":"mew"}}
