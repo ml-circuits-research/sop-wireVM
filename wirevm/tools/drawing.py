@@ -83,9 +83,8 @@ def menu(frame):
     links=[o for o in objects if o.kind=='edge']
     known=named(frame)
     seen={o.label.casefold() for o in objects}
-    names={v for _,s in frame.messages for _,_,v in words(s)
-           if v[:1].isupper() and v.casefold() not in seen and v.casefold() not in CAT['colour']
-           and any(text.casefold().find(v.casefold())>0 for text,_ in frame.messages)}
+    # Only the editor's uniqueness constraint excludes an otherwise possible label.
+    names={v for v in literals(frame) if v.casefold() not in seen}
     declared={x.casefold() for x in literals(frame)}
     shades=declared & CAT['colour'].keys()
     options={move('stop')}

@@ -17,6 +17,10 @@ def continuations(frame,step,target,inputs):
     finish=None
     for c in menu(frame):
         if c.op=='stop':
+            if step['change']==['stop'] and same(frame.scene,target) and all(v for _,v in frame.messages):
+                t=apply(frame,c)
+                finish=(frame.scene,c.key,t.message,frame.messages)
+                accepted.append(c.key)
             continue
         if c.op=='find' or c.op=='ask':
             t=apply(frame,c)

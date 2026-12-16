@@ -17,7 +17,7 @@ private except for the current list of objects and your own prior results. Use s
 if the request cannot be handled. Return only the JSON object with your choice."""
 
 
-def choose(frame,choices):
+def choose(frame,choices,system=SYSTEM):
     if len(choices)==1:
         return choices[0]
     public=dict(objects=[(o.id,o.kind,o.label,o.start,o.end,o.members) for o in frame.scene.objects],
@@ -26,7 +26,7 @@ def choose(frame,choices):
                 choices=[str(i)+' '+c.key for i,c in enumerate(choices)])
     query=dict(model='qwen4-35b-a3b',temperature=0,seed=731,max_tokens=30,cache_prompt=True,
                chat_template_kwargs=dict(enable_thinking=False),
-               messages=[dict(role='system',content=SYSTEM),dict(role='user',content=json.dumps(public))],
+               messages=[dict(role='system',content=system),dict(role='user',content=json.dumps(public))],
                response_format={'type':'json_schema','json_schema':{'name':'edit','strict':True,'schema':{
                    'type':'object','properties':{'choice':{'type':'integer','enum':list(range(len(choices)))}},
                    'required':['choice'],'additionalProperties':False}}})

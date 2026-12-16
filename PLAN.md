@@ -8,6 +8,10 @@ Predicție înainte de măsurare. Cu rolurile cititorului și fără regula maju
 
 Urmăm [reviewul aprobat](review-feedback.md). Publicăm selecția, amprentele și procedura înainte de cele două antrenări. Qwen4 scrie doar mesaje de client la construcția datelor. Ca reper separat alege operații pe același test, fără acces la ținte. Nicio modificare a politicii după scoruri.
 
+[Protocolul nou și amprenta](experiments/diagram_dialogue/wording.md) · [128 de sarcini fixate](experiments/diagram_dialogue/wording-test.csv) · [Verificarea meniului înainte de învățare](experiments/diagram_dialogue/menu-audit.json)
+
+La verificarea fără antrenare pe cele 1.124 de exemple vechi, acțiunea corectă este oferită în 1.124. În 844 există și o opțiune de nume „Thanks” (423) sau „I” (421). Acesta este costul oferirii tuturor valorilor. În toate cele 423 de cazuri „Thanks” stă în fragment separat cu rolul discourse, fără legătură de argument cu verbul. Nu lipsește nicio valoare solicitată. Nu am găsit aici o eroare de semnalat în soplang-nlu. Verificare cu `python "$DD/menu_audit.py"`.
+
 ## Pilotul anterior · rezultat de control
 
 **Măsura principală este procentul de sarcini rezolvate integral.** Din toate sarcinile de test fixate înainte, câte se termină cu exact modificările cerute, fără alte modificări și cu un SVG care trece verificarea vizuală? O oprire prematură, o citire eșuată sau un desen lipsă rămân în numitor.

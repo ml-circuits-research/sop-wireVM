@@ -29,6 +29,8 @@ def expected(task,limit=None):
         add('node',name,colour=shade)
     for instruction in task.turns[:limit]:
         op,*a=instruction['change']
+        if op=='stop':
+            continue
         if op=='group':
             add('group',a[-1],members=tuple(sorted(map(ref,a[:-1]))))
         elif op=='add':
@@ -113,6 +115,7 @@ def run(task,inputs,choose,*,intervention=None,mask=False):
     completed=0
     for i,step in enumerate(task.turns):
         text=step['text']
+        unchanged=step['change']==['stop']
         f=Frame(scene,((text,inputs[text]),),history=tuple(history))
         edited=False
         for _ in range(3):
@@ -127,6 +130,16 @@ def run(task,inputs,choose,*,intervention=None,mask=False):
             row=dict(turn=i,user=text,op=pick.op,arguments=pick.args,action=pick.key,status=result.status,
                      calls=list(result.calls),response=result.message,error=result.error)
             log.append(row)
+            if unchanged and pick.op=='stop' and all(s for _,s in f.messages):
+                completed+=1
+                edited=True
+                history.append((tuple(s for s,_ in f.messages),pick.key,result.message))
+                break
+            if unchanged and pick.op not in ('find','ask','stop'):
+                first=first or 'unwanted edit'
+                if result.status=='valid':
+                    scene=result.frame.scene
+                break
             if result.status in ('stop','conflict','invalid'):
                 first=first or {'stop':'early stop','invalid':'visual','conflict':'refused edit'}[result.status]
                 break
