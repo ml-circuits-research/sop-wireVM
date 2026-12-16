@@ -4,6 +4,8 @@ We replayed every turn in a fresh transaction and checked each circuit with SOP 
 263,055 turns produced 351,452 requested calls, with more than one call on 61,847 turns.<br>
 Train on the common training split. Evaluate execution and conversation separately.
 
+[Execution results and browser tests](results.md) · [Paired estimates](comparison.json) · [Blind sample](blind.md) · [Individual gesture predictions](gesture-language.csv)
+
 [Dataset](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/assistant/editor-v1) · [Design](protocol.md) · [Counts and hashes](dataset.json) · [Contracts](../../schemas/tools/editor.sop) · [Base drawing calls](../../schemas/tools/drawing.sop)
 
 ## What the editor can do

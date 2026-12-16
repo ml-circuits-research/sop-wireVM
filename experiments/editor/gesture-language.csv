@@ -1,0 +1,217 @@
+patch,model,kind,description,text,program,status,changed,exact
+before,toolVSS,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal.334,changed,1,0
+before,toolVSS,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.bottom,changed,1,0
+before,toolVSS,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+before,toolVSS,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-move target=$obj3 position=$p.farleft,changed,1,0
+before,toolVSS,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+before,toolVSS,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+before,toolVSS,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+before,toolVSS,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+before,toolVSS,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+before,toolVSS,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+before,toolVSS,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+before,toolVSS,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.bottom,changed,1,0
+before,toolVSS,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal.30,changed,1,0
+before,toolVSS,move,relative,Move API 30 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+before,toolVSS,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal.17 y=$literal.17,changed,1,0
+before,toolVSS,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.farleft,changed,1,0
+before,toolVSS,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-at target=$obj2 x=$literal.98 y=$literal.6 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+before,toolVSS,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-place target=$obj2 relation=$p.column anchor=$obj2,refused,0,0
+before,toolVSS,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-at target=$obj1 x=$literal.86 y=$literal.0,changed,1,0
+before,toolVSS,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-place target=$obj1 relation=$p.column anchor=$obj1,refused,0,0
+before,toolVSS,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-at target=$obj3 x=$literal.142 y=$literal.76 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+before,toolVSS,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.dialog-reply choice=$speech.ack source=$user,chat,0,0
+before,toolVSS,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-at target=$obj2 x=$literal.156 y=$literal.116,changed,1,0
+before,toolVSS,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.dialog-reply choice=$speech.ack source=$user,chat,0,0
+before,wireVSS,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal.334,changed,1,0
+before,wireVSS,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+before,wireVSS,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+before,wireVSS,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-move target=$obj3 position=$p.top,changed,1,0
+before,wireVSS,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+before,wireVSS,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+before,wireVSS,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+before,wireVSS,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+before,wireVSS,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+before,wireVSS,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+before,wireVSS,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+before,wireVSS,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+before,wireVSS,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal.30,changed,1,0
+before,wireVSS,move,relative,Move API 30 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+before,wireVSS,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal.17 y=$literal.17,changed,1,0
+before,wireVSS,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+before,wireVSS,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-at target=$obj2 x=$literal.180 y=$literal.332,changed,1,0
+before,wireVSS,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-move target=$obj2 position=$p.top,changed,1,0
+before,wireVSS,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-at target=$obj1 x=$literal.196 y=$literal.0 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+before,wireVSS,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-rename target=$obj1 name=$literal.edge,changed,1,0
+before,wireVSS,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-at target=$obj3 x=$literal.142 y=$literal.76 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+before,wireVSS,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj3 direction=$p.shrink,changed,1,0
+before,wireVSS,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-at target=$obj2 x=$literal.156 y=$literal.116,changed,1,0
+before,wireVSS,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.draw-scale target=$obj2 direction=$p.shrink,changed,1,0
+before,toolLLM,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal.20,refused,0,0
+before,toolLLM,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-place target=$obj2 anchor=$obj1 relation=$p.row,refused,0,0
+before,toolLLM,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+before,toolLLM,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-scale target=$obj3 direction=$p.shrink @t2 tool.draw-set target=$obj3 property=$p.colour value=$literal.36 @t3 tool.draw-place target=$obj3 relation=$p.left anchor=$obj3,refused,0,0
+before,toolLLM,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+before,toolLLM,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+before,toolLLM,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+before,toolLLM,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+before,toolLLM,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+before,toolLLM,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+before,toolLLM,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+before,toolLLM,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.row,refused,0,0
+before,toolLLM,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal.30,changed,1,0
+before,toolLLM,move,relative,Move API 30 pixels up.,@t1 tool.draw-scale target=$obj2 direction=$p.grow,changed,1,0
+before,toolLLM,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal.13 y=$literal.17,refused,0,0
+before,toolLLM,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.left,refused,0,0
+before,toolLLM,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-dimensions target=$obj2 width=$literal.332 y=$literal.6,refused,0,0
+before,toolLLM,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj2 direction=$p.grow @t2 tool.draw-set target=$obj2 property=$p.colour value=$literal.12,refused,0,0
+before,toolLLM,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-dimensions target=$obj1 width=$literal.196 height=$literal.86,changed,1,0
+before,toolLLM,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-scale target=$obj1 direction=$p.grow,changed,1,0
+before,toolLLM,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-dimensions target=$obj3 width=$literal.142 height=$literal.76,changed,1,0
+before,toolLLM,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj3 direction=$p.shrink @t2 tool.draw-set target=$obj3 property=$p.colour value=$literal.14,refused,0,0
+before,toolLLM,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-dimensions target=$obj2 width=$literal.320 height=$literal.15,refused,0,0
+before,toolLLM,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.draw-scale target=$obj2 direction=$p.grow,changed,1,0
+reader,toolVSS,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal._2d20,changed,1,1
+reader,toolVSS,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.bottom,changed,1,0
+reader,toolVSS,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+reader,toolVSS,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-move target=$obj3 position=$p.farleft,changed,1,0
+reader,toolVSS,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+reader,toolVSS,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader,toolVSS,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+reader,toolVSS,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+reader,toolVSS,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+reader,toolVSS,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+reader,toolVSS,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+reader,toolVSS,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.bottom,changed,1,0
+reader,toolVSS,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal._2d30,changed,1,1
+reader,toolVSS,move,relative,Move API 30 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+reader,toolVSS,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal.17 y=$literal.17,changed,1,0
+reader,toolVSS,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.farleft,changed,1,0
+reader,toolVSS,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-at target=$obj2 x=$literal.98 y=$literal.6 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader,toolVSS,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-place target=$obj2 relation=$p.column anchor=$obj2,refused,0,0
+reader,toolVSS,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-at target=$obj1 x=$literal.86 y=$literal.0,changed,1,0
+reader,toolVSS,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-place target=$obj1 relation=$p.column anchor=$obj1,refused,0,0
+reader,toolVSS,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-at target=$obj3 x=$literal.76 y=$literal.633,changed,1,0
+reader,toolVSS,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.dialog-reply choice=$speech.ack source=$user,chat,0,0
+reader,toolVSS,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-at target=$obj2 x=$literal.156 y=$literal.116,changed,1,0
+reader,toolVSS,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.dialog-reply choice=$speech.ack source=$user,chat,0,0
+reader,wireVSS,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal._2d20,changed,1,1
+reader,wireVSS,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+reader,wireVSS,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+reader,wireVSS,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-move target=$obj3 position=$p.top,changed,1,0
+reader,wireVSS,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+reader,wireVSS,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader,wireVSS,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+reader,wireVSS,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+reader,wireVSS,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+reader,wireVSS,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+reader,wireVSS,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+reader,wireVSS,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader,wireVSS,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal._2d30,changed,1,1
+reader,wireVSS,move,relative,Move API 30 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+reader,wireVSS,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal._2d13 y=$literal.17,changed,1,1
+reader,wireVSS,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader,wireVSS,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-at target=$obj2 x=$literal.180 y=$literal.332,changed,1,0
+reader,wireVSS,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-move target=$obj2 position=$p.top,changed,1,0
+reader,wireVSS,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-at target=$obj1 x=$literal.196 y=$literal.0 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader,wireVSS,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-rename target=$obj1 name=$literal.edge,changed,1,0
+reader,wireVSS,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-at target=$obj3 x=$literal.142 y=$literal.76 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader,wireVSS,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj3 direction=$p.shrink,changed,1,0
+reader,wireVSS,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-at target=$obj2 x=$literal.156 y=$literal.116,changed,1,0
+reader,wireVSS,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.draw-scale target=$obj2 direction=$p.shrink,changed,1,0
+reader,toolLLM,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal.20,refused,0,0
+reader,toolLLM,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-place target=$obj2 anchor=$obj1 relation=$p.row,refused,0,0
+reader,toolLLM,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+reader,toolLLM,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-scale target=$obj3 direction=$p.shrink @t2 tool.draw-set target=$obj3 property=$p.colour value=$literal.36 @t3 tool.draw-place target=$obj3 relation=$p.left anchor=$obj3,refused,0,0
+reader,toolLLM,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+reader,toolLLM,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader,toolLLM,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+reader,toolLLM,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+reader,toolLLM,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+reader,toolLLM,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+reader,toolLLM,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+reader,toolLLM,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.row,refused,0,0
+reader,toolLLM,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal.30,refused,0,0
+reader,toolLLM,move,relative,Move API 30 pixels up.,@t1 tool.draw-scale target=$obj2 direction=$p.grow,changed,1,0
+reader,toolLLM,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal.13 y=$literal.17,refused,0,0
+reader,toolLLM,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.left,refused,0,0
+reader,toolLLM,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-dimensions target=$obj2 width=$literal.332 y=$literal.6,refused,0,0
+reader,toolLLM,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj2 direction=$p.grow @t2 tool.draw-set target=$obj2 property=$p.colour value=$literal.12,refused,0,0
+reader,toolLLM,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-dimensions target=$obj1 width=$literal.196 height=$literal.86,changed,1,0
+reader,toolLLM,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-scale target=$obj1 direction=$p.grow,changed,1,0
+reader,toolLLM,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-dimensions target=$obj3 width=$literal.142 height=$literal.76,changed,1,0
+reader,toolLLM,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj3 direction=$p.shrink @t2 tool.draw-set target=$obj3 property=$p.colour value=$literal.14,refused,0,0
+reader,toolLLM,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-dimensions target=$obj2 width=$literal.320 height=$literal.15,refused,0,0
+reader,toolLLM,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.draw-scale target=$obj2 direction=$p.grow,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal._2d20,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.bottom,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-move target=$obj3 position=$p.farleft,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.bottom,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal._2d30,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move API 30 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+reader+numeric-class,toolVSS,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal._2d13 y=$literal.17,changed,1,1
+reader+numeric-class,toolVSS,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.farleft,changed,1,0
+reader+numeric-class,toolVSS,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-at target=$obj2 x=$literal.98 y=$literal.6 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader+numeric-class,toolVSS,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-place target=$obj2 relation=$p.column anchor=$obj2,refused,0,0
+reader+numeric-class,toolVSS,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-at target=$obj1 x=$literal.86 y=$literal.0,changed,1,0
+reader+numeric-class,toolVSS,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-place target=$obj1 relation=$p.column anchor=$obj1,refused,0,0
+reader+numeric-class,toolVSS,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-at target=$obj3 x=$literal.76 y=$literal._2d5 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader+numeric-class,toolVSS,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.dialog-reply choice=$speech.ack source=$user,chat,0,0
+reader+numeric-class,toolVSS,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-at target=$obj2 x=$literal.156 y=$literal.116,changed,1,0
+reader+numeric-class,toolVSS,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.dialog-reply choice=$speech.ack source=$user,chat,0,0
+reader+numeric-class,wireVSS,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal._2d20,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-move target=$obj3 position=$p.top,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal._2d30,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move API 30 pixels up.,@t1 tool.draw-move target=$obj2 position=$p.up,changed,1,0
+reader+numeric-class,wireVSS,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal._2d13 y=$literal.17,changed,1,1
+reader+numeric-class,wireVSS,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader+numeric-class,wireVSS,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-at target=$obj2 x=$literal.180 y=$literal.332,changed,1,0
+reader+numeric-class,wireVSS,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-move target=$obj2 position=$p.top,changed,1,0
+reader+numeric-class,wireVSS,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-at target=$obj1 x=$literal.196 y=$literal.0 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader+numeric-class,wireVSS,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-rename target=$obj1 name=$literal.edge,changed,1,0
+reader+numeric-class,wireVSS,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-at target=$obj3 x=$literal.142 y=$literal._2d5 | @t2 tool.draw-render revision=$d1 | @t3 tool.draw-check image=$d5,refused,0,0
+reader+numeric-class,wireVSS,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj3 direction=$p.shrink,changed,1,0
+reader+numeric-class,wireVSS,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-at target=$obj2 x=$literal.156 y=$literal.116,changed,1,0
+reader+numeric-class,wireVSS,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.draw-scale target=$obj2 direction=$p.shrink,changed,1,0
+reader+numeric-class,toolLLM,move,absolute,Move API to x 334 and y -20.,@t1 tool.draw-at target=$obj2 x=$literal.334 y=$literal.20,refused,0,0
+reader+numeric-class,toolLLM,move,relative,Move API 14 pixels to the right and 20 pixels up.,@t1 tool.draw-place target=$obj2 anchor=$obj1 relation=$p.row,refused,0,0
+reader+numeric-class,toolLLM,move,absolute,Move Cache to x 618 and y 36.,@t1 tool.draw-at target=$obj3 x=$literal.618 y=$literal.36,changed,1,1
+reader+numeric-class,toolLLM,move,relative,Move Cache 22 pixels to the left and 36 pixels down.,@t1 tool.draw-scale target=$obj3 direction=$p.shrink @t2 tool.draw-set target=$obj3 property=$p.colour value=$literal.36 @t3 tool.draw-place target=$obj3 relation=$p.left anchor=$obj3,refused,0,0
+reader+numeric-class,toolLLM,move,absolute,Move Client to x 0 and y 42.,@t1 tool.draw-at target=$obj1 x=$literal.0 y=$literal.42,changed,1,1
+reader+numeric-class,toolLLM,move,relative,Move Client 42 pixels down.,@t1 tool.draw-move target=$obj1 position=$p.down,changed,1,0
+reader+numeric-class,toolLLM,move,absolute,Move API to x 302 and y 0.,@t1 tool.draw-at target=$obj2 x=$literal.302 y=$literal.0,changed,1,1
+reader+numeric-class,toolLLM,move,relative,Move API 18 pixels to the left.,@t1 tool.draw-move target=$obj2 position=$p.left,changed,1,0
+reader+numeric-class,toolLLM,move,absolute,Move Cache to x 664 and y 0.,@t1 tool.draw-at target=$obj3 x=$literal.664 y=$literal.0,changed,1,1
+reader+numeric-class,toolLLM,move,relative,Move Cache 24 pixels to the right.,@t1 tool.draw-move target=$obj3 position=$p.right,changed,1,0
+reader+numeric-class,toolLLM,move,absolute,Move Client to x 32 and y 64.,@t1 tool.draw-at target=$obj1 x=$literal.32 y=$literal.64,changed,1,1
+reader+numeric-class,toolLLM,move,relative,Move Client 32 pixels to the right and 64 pixels down.,@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.row,refused,0,0
+reader+numeric-class,toolLLM,move,absolute,Move API to x 320 and y -30.,@t1 tool.draw-at target=$obj2 x=$literal.320 y=$literal.30,refused,0,0
+reader+numeric-class,toolLLM,move,relative,Move API 30 pixels up.,@t1 tool.draw-scale target=$obj2 direction=$p.grow,changed,1,0
+reader+numeric-class,toolLLM,move,absolute,Move Client to x -13 and y 17.,@t1 tool.draw-at target=$obj1 x=$literal.13 y=$literal.17,refused,0,0
+reader+numeric-class,toolLLM,move,relative,Move Client 13 pixels to the left and 17 pixels down.,@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.left,refused,0,0
+reader+numeric-class,toolLLM,resize,absolute,Move API to x 332 and y 6. Set the width of API to 180 and height to 98.,@t1 tool.draw-dimensions target=$obj2 width=$literal.332 y=$literal.6,refused,0,0
+reader+numeric-class,toolLLM,resize,relative,"Make API 24 pixels wider and 12 pixels taller, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj2 direction=$p.grow @t2 tool.draw-set target=$obj2 property=$p.colour value=$literal.12,refused,0,0
+reader+numeric-class,toolLLM,resize,absolute,Move Client to x 20 and y 0. Set the width of Client to 196 and height to 86.,@t1 tool.draw-dimensions target=$obj1 width=$literal.196 height=$literal.86,changed,1,0
+reader+numeric-class,toolLLM,resize,relative,"Make Client 40 pixels wider, keeping the left edge in place.",@t1 tool.draw-scale target=$obj1 direction=$p.grow,changed,1,0
+reader+numeric-class,toolLLM,resize,absolute,Move Cache to x 633 and y -5. Set the width of Cache to 142 and height to 76.,@t1 tool.draw-dimensions target=$obj3 width=$literal.142 height=$literal.76,changed,1,0
+reader+numeric-class,toolLLM,resize,relative,"Make Cache 14 pixels narrower and 10 pixels shorter, keeping the top left corner in place.",@t1 tool.draw-scale target=$obj3 direction=$p.shrink @t2 tool.draw-set target=$obj3 property=$p.colour value=$literal.14,refused,0,0
+reader+numeric-class,toolLLM,resize,absolute,Move API to x 320 and y 15. Set the width of API to 156 and height to 116.,@t1 tool.draw-dimensions target=$obj2 width=$literal.320 height=$literal.15,refused,0,0
+reader+numeric-class,toolLLM,resize,relative,"Make API 30 pixels taller, keeping the top edge in place.",@t1 tool.draw-scale target=$obj2 direction=$p.grow,changed,1,0

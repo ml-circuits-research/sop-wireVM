@@ -1,48 +1,41 @@
-# Asistentul cu editor · comparația pe date comune
+# Asistentul cu editor · ce funcționează și ce lipsește
 
-La cererea proprietarului, toolLLM folosește FunctionGemma 270M cu text și context. toolVSS și wireVSS folosesc firele cititorului. Toate trei învață aceleași apeluri SOP, pot cere mai multe acțiuni într-o replică și folosesc același executor. Datele cu poziții de cuvinte și prototipul FLAN au fost retrase înainte de acest experiment.
+Cele trei modele au încheiat antrenarea și comparația. Sunt publicate în [demo](https://ml-circuits-research.github.io/nlu-demo/). toolVSS este implicit. Se poate trece în Settings la wireVSS sau toolLLM. Toate produc apeluri SOP. Executorul face modificările și formulează răspunsurile.
 
-[Protocol](experiments/editor/protocol.md) · [Executor și limite](experiments/editor/README.md) · [Rezultatele pregătirii](experiments/editor/dataset.json) · [Date comune](https://github.com/ml-circuits-research/sop-llm-dataset/tree/f6a3168a8411a9848c586544add64898fca03922/dataset/assistant/editor-v1)
+[Rezultate, intervale și comenzi](experiments/editor/results.md) · [Protocol](experiments/editor/protocol.md) · [30 de replici pentru evaluare oarbă](experiments/editor/blind.md) · [Date comune](https://github.com/ml-circuits-research/sop-llm-dataset/tree/f6a3168a8411a9848c586544add64898fca03922/dataset/assistant/editor-v1)
 
-| Etapă | Rezultat până acum |
-| --- | --- |
-| Editor Python | 46 tipuri de apel, inclusiv dialog, verificare și oprire. Testele curente sunt raportate mai jos |
-| Date | 247.087 replici de antrenare, 7.831 dezvoltare, 8.137 test. 61.847 replici au mai multe apeluri |
-| Verificare | Toate cele 263.055 de rânduri au trecut reexecuția și verificarea SOP. Nicio cerere normalizată comună între împărțiri |
-| Modele | toolVSS și wireVSS sunt antrenate și evaluate. FunctionGemma continuă antrenarea pe aceleași 247.087 replici |
+| Ce am cerut modelelor | toolVSS | wireVSS | toolLLM |
+| --- | ---: | ---: | ---: |
+| Să rezolve cererea, din 8.137 | 86,4% | 89,0% | 94,2% |
+| Să rezolve toate etapele unei conversații reformulate, din 128 | 57,8% | 64,8% | 69,5% |
+| Să aleagă categoria de replică din date, din 2.030 | 62,3% | 65,2% | 77,2% |
+| Să evite orice modificare la cele 32 de încheieri sau cereri în afara domeniului | 27 | 25 | 28 |
+| Greutăți comprimate pentru browser | 2,14 MB | 4,02 MB | 183,67 MB |
 
-Cele mai multe comenzi de desen sunt simulate. Scenele WebMeet sunt reconstruite. Etichetele de conversație sunt aproximative. Scorul de selecție al apelurilor nu stabilește naturalețea conversației. Proba separată cu 128 de dialoguri rămâne pentru comenzi reformulate, corecturi și clarificări.
+Pe testul comun toolLLM este mai precis. Pe cele 128 de dialoguri, diferența sa față de wireVSS poate fi explicată și prin variația eșantionului. Naturalitatea replicilor rămâne de evaluat. Testul comun conține doar 514 sesiuni cu două cereri, restul având una singură.
 
-## Execuție fără corectarea pașilor de către evaluator
+## Cum s-a făcut comparația
 
-| Măsură | toolVSS | wireVSS |
-| --- | ---: | ---: |
-| Reușită pe cele 8.137 de cereri | [7.031 (86,4%)](experiments/editor/toolVSS-test-report.json) | [7.244 (89,0%)](experiments/editor/wireVSS-test-report.json) |
-| Toate cererile dintr-o sesiune, din 7.623 | 6.517 | 6.730 |
-| Cereri cu mai multe apeluri, din 1.783 | 1.568 | 1.655 |
-| Utilizează rezultat intermediar, din 1.124 | 1.016 | 1.037 |
-| Categoria socială, din 2.030 | 1.265 | 1.323 |
-| Modificări nesolicitate, din 3.459 | 0 | 3 |
-| Refuzuri fără răspuns semantic, din 8.137 | 164 | 136 |
-| Dialoguri reformulate, toți pașii corecți din 128 | 74 | 83 |
-| Clarificarea potrivită în proba separată, din 48 | 24 | 24 |
-| Modificări nesolicitate în proba separată, din 32 | 5 | 7 |
-| Arhivă de browser | [2,14 MB](models/editor/toolVSS.zip) | [4,02 MB](models/editor/wireVSS.zip) |
+Am verificat cele 268 de fișiere CSV comprimate cu replici, după amprentele din manifeste. Fiecare are cel mult 1.000 de linii cu antet. Reexecuția a trecut pentru toate cele 263.055 de cereri. Datele cuprind 247.087 pentru antrenare, 7.831 pentru selectarea epocii și 8.137 pentru test. La antrenare sunt 58.244 de cereri cu mai multe apeluri. [Surse și distribuții](experiments/editor/dataset.json).
 
-Selecția apelurilor pare mai bună la wireVSS. Ambele pierd multe dialoguri la reformulare. Dintre sesiunile testului comun, doar 514 au mai mult de o replică. Exportul și ștergerea graficului au câte o singură demonstrație în datele de antrenare și dezvoltare la un loc. Avem prea puține exemple ca să susținem că modelele cunosc bine aceste cereri. [Comenzi și verificarea în JavaScript](experiments/editor/README.md).
+toolVSS și wireVSS citesc firele de sintaxă și pot folosi rezultatul unui apel pentru alegerea următorului. toolLLM folosește FunctionGemma 270M ajustat pe text, dialog și descrierea tablei. Propune un program întreg. Fiecare referință trebuie să existe când îi vine rândul la execuție. Toate trei folosesc aceleași unelte. Datele cu poziții de cuvinte și prototipul FLAN au fost retrase înainte de acest experiment.
 
-## Verificare pe pagina publică
+## Ce am verificat în demo
 
-[Versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/e7ce53dd771d46b65dc730205da8d0947c12c097) a trecut în Chromium comenzile cu două apeluri, schimbarea formei unui obiect nou, mutarea, anularea, refacerea și consultarea catalogului. Ambele modele au salvat numele din dialogul verificat. La întrebarea următoare wireVSS a cerut numele memorat, iar toolVSS a ales să vorbească despre sine.
+În [versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/2978b7d) toate trei au executat comanda dublă de mărire și colorare, au adăugat o stea și au mutat Cache sub API. După aceste operații, wireVSS și toolLLM au redat numele Mia. toolVSS a vorbit despre sine. Din cele 422 de probe cu nume, 382 sunt salvări, 22 cer reamintirea unei valori și 18 întreabă fără o valoare salvată.
 
-Din 422 de cereri cu nume, 382 sunt salvări și doar 22 cer reamintirea unei valori date mai devreme. Alte 18 întreabă fără o valoare salvată. [Tabelul complet](experiments/editor/operator-coverage.csv) arată și cele patru operații fără exemple în testul de 8.137 de cereri. Citirea catalogului prin butoane este directă. Când scrii întrebarea în chat, alege modelul.
+În Direct, gesturile apelează uneltele cu valori furnizate din interfață. În Translated, modelul primește o descriere în engleză. O copie separată calculează efectul direct pentru comparație. Istoricul păstrează diferențele. Nu există o corecție ascunsă după predicție. [Cele 72 de încercări finale](experiments/editor/gesture-language.csv) au dat aceleași rezultate local și pe GitHub Pages.
 
-## Editorul și arhivarea din 16 decembrie
+Am reparat păstrarea semnului numerelor întregi în rVSS și categoria numerică în modelele pe fire. La coordonate absolute toolVSS și wireVSS au trecut de la 5 la 8 mutări corecte din 8. toolLLM a rămas la 5. Cu distanțe relative toate au ratat poziția exactă la 8 din 8 mutări și geometria la 4 din 4 redimensionări. Aceste probe de diagnostic au fost adăugate după antrenare.
 
-În [demo](https://ml-circuits-research.github.io/nlu-demo/) alegerea Direct trimite datele gestului la aceleași unelte. Translated descrie gestul în engleză și execută predicția. O copie separată calculează efectul direct pentru comparație. Istoricul include diferențele. În [auditul săgeților](experiments/editor/edge-coverage.csv), niciunul dintre cele 7.333 de apeluri de etichetare a unei săgeți existente nu a avut de ales între mai multe săgeți.
+## Prioritate propusă pentru următoarea antrenare
 
-Din 141 de directoare de experimente rămân două active, editor și diagram_dialogue. Celelalte 139 sunt în [arhivă](archive/README.md), alături de strategii retrase, teste, modele și documente. Din vechiul pilot de desenare rămân active datele și codul pentru proba comună. [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/44d8f89d/PLAN.md) rămâne accesibil. Nu am rescris istoricul Git.
+1. Permitem instrumentelor să primească distanțe pe fiecare axă și variații de dimensiune cu marginea fixă explicită. Acum comanda direcțională folosește un pas de grilă. Direcția corectă singură nu poate produce o deplasare de 42 de pixeli.
+2. Construim o extensie a setului comun prin executarea comenzilor, inclusiv săgeți cu mai multe destinații posibile, redimensionări și corecturi. În [auditul săgeților](experiments/editor/edge-coverage.csv) niciunul dintre cele 7.333 de apeluri de etichetare a unei săgeți existente nu avea de ales între mai multe săgeți. [Acoperirea pe apel](experiments/editor/operator-coverage.csv) arată și raritatea exemplelor de export și ștergere a graficului.
+3. Separăm de la început formulările, obiectele și combinațiile de gesturi pe care le testăm. Măsurăm după fiecare comandă deplasarea, dimensiunile, legăturile, modificările nesolicitate și starea dialogului. Folosim un test nou pentru progres. Păstrăm probele deja văzute ca verificări de regresie.
 
-După separare am verificat cu python experiments/editor/parity.py și node experiments/editor/parity.mjs cele 200 de cereri de control. Reexecuția și fiecare dintre cele două modele pe fire au coincis în Python și JavaScript în toate cele 200 de cazuri, inclusiv refuzurile.
+## Arhivare
 
-Verificarea după mutări a trecut în întregime. Comanda `python -m unittest discover -v -s tests -p 'test_*.py'` a trecut 48 de teste pe citirile locale de control. `npm test` a validat 30 de circuite ale editorului în SOP World. Testul regulilor M0 stă în arhivă. Testul activ al deciziei verifică separat că mașina respectă o condiție dată.
+Din 141 de directoare de experimente rămân două active, editor și diagram_dialogue. Celelalte 139 sunt în [arhivă](archive/README.md), alături de strategiile retrase, teste, modele și documente. [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/44d8f89d/PLAN.md) și istoricul Git rămân disponibile.
+
+Comanda `npm test` a validat 56 de circuite de editor în SOP World. Cu `python experiments/editor/parity.py` și `node experiments/editor/parity.mjs` am verificat reexecuția și ambele modele pe fire pe 200 de cereri. Rezultatele Python și JavaScript au coincis în toate cazurile, inclusiv refuzurile.
