@@ -18,7 +18,7 @@ export function direct(session,control){
   else if(kind==='undo'||kind==='redo')add(kind,{revision:'rev'})
   else if(kind==='layout'){
     const ids=nodes(scene).map(o=>o.id)
-    check(ids.length>1,'Add at least two nodes to arrange them.')
+    check(scene.layout||ids.length>1,'Add at least two nodes to arrange them.')
     check(layouts.includes(control.preset),'Choose a listed layout.')
     const first=control.preset==='hub'?control.first||session.focus:null
     if(first&&ids.includes(first))ids.unshift(...ids.splice(ids.indexOf(first),1))

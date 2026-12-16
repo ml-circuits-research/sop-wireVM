@@ -85,7 +85,7 @@ export function guide(scene,text,topic){
       'In Properties you can set exact dimensions and text size independently. Drag a node to move it or pull a corner to resize it. Move Properties by its title. Try + Add for the full gallery. Apply commits the form as one undoable edit.'
     ],
     layout:[
-      'Start with two or more nodes. Row and column line them up. Grid packs them into rows. Ring places the nodes around a circle.',
+      'New nodes start in a row. Choose a layout before or after adding them. Drag a node to keep your own positions. Apply a layout again to rearrange the whole board. Ring places the nodes around a circle.',
       ...examples(...starter,'Layout row','Layout column','Layout grid','Layout ring'),
       'Choose a node before using Hub to put it in the middle. Tree follows arrows down the page and Flow runs left to right. Undo brings back the previous arrangement.',
       ...examples('Layout hub','Layout tree','Layout flow')

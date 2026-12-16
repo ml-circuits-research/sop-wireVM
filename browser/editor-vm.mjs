@@ -214,7 +214,8 @@ export function begin(c,parse,s,sentences,provided=[]){
         ;[scene,focus]=direction(s,op)
       }else{
         if(op==='bar')check(Object.values(args).every(k=>evidence.has(k)),'Bar chart needs explicit values.')
-        ;[scene,focus]=edit(c,scene,op,a)
+        const newInTurn=op==='set'&&a.property==='shape'&&!s.scene.objects.some(o=>o.id===a.target)
+        ;[scene,focus]=edit(c,scene,op,a,newInTurn)
       }
       const removed=old.objects.filter(o=>!scene.objects.some(n=>o.id===n.id)).map(o=>o.id)
       matches=[]

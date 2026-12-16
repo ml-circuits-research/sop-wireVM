@@ -53,7 +53,9 @@ function add(scene,kind,name,attrs={}){
 export function initial(list){
   let scene={objects:[],serial:0,revision:0,bars:[]}
   for(const [name,colour] of list)[scene]=add(scene,'node',name,{colour})
-  return {...scene,revision:0}
+  // Interactive boards carry their own layout. Training fixtures with fixed coordinates
+  // have no layout metadata and continue to replay exactly as recorded.
+  return {...scene,revision:0,layout:{axis:'row',order:nodes(scene).map(o=>o.id),manual:false}}
 }
 export function start(scene){
   return {scene,initial:scene,focus:'',back:[],forward:[],pending:null,names:[],last:'',index:0,previous:[]}
@@ -107,7 +109,56 @@ function arrange(c,seq,objects,axis){
   const x=seq[0].x-cells[0][0],y=seq[0].y-cells[0][1]
   return seq.map((o,i)=>({...o,x:x+cells[i][0],y:y+cells[i][1]}))
 }
-export function edit(config,scene,op,a){
+// The preset is part of the scene, so a failed transaction, undo or redo restores
+// both geometry and placement policy. Never feed a hidden action to the predictor.
+function positionNew(c,scene,ordered,item){
+  const fixed=ordered.filter(o=>o!==item)
+  if(!fixed.length)return item
+  const {axis}=scene.layout
+  const [w,h]=dimensions(c,item)
+  const boxes=fixed.map(o=>[o,...dimensions(c,o)])
+  const free=p=>boxes.every(([o,a,b])=>
+    2*Math.abs(o.x-p.x)>=a+w+16||2*Math.abs(o.y-p.y)>=b+h+16)
+  if(axis!=='row'&&axis!=='column'){
+    const candidates=arrange(c,[...fixed,item],scene.objects,axis)
+    for(const p of candidates.reverse())if(free(p))return {...item,x:p.x,y:p.y}
+  }
+  // After a drag, keep every existing position. Extend the outer row or column
+  // with enough room for wide shapes even when their centre gap exceeds a grid step.
+  const vertical=axis==='column'||axis==='flow'
+  const edge=vertical?'y':'x',cross=vertical?'x':'y'
+  const bound=([o,a,b])=>o[edge]+(vertical?b:a)/2
+  const outside=boxes.reduce((a,b)=>bound(a)>=bound(b)?a:b)
+  const size=Math.max(vertical?h:w,...boxes.map(([,a,b])=>vertical?b:a))
+  const centre=outside[0][edge]+Math.max(step,size+48)
+  return {...item,[edge]:centre,[cross]:outside[0][cross]}
+}
+export function edit(config,scene,op,a,newInTurn=false){
+  const [next,focus]=apply(config,scene,op,a)
+  if(!scene.layout||op==='layout')return [next,focus]
+  const {axis,manual}=scene.layout
+  const remaining=new Map(nodes(next).map(o=>[o.id,o]))
+  const order=scene.layout.order.filter(k=>remaining.has(k))
+  const known=new Set(order)
+  for(const k of remaining.keys())if(!known.has(k))order.push(k)
+  const moved=['at','shift','move','swap','place'].includes(op)||
+    op==='stretch'&&remaining.get(focus)&&['x','y'].some(k=>remaining.get(focus)[k]!==lookup(scene,focus)[k])
+  const added=['node','shape','copy'].includes(op)
+  const reshaped=newInTurn&&op==='set'&&a.property==='shape'
+  const graphChange=['tree','flow'].includes(axis)&&['arrow','redirect','reconnect','reverse'].includes(op)
+  const layout={axis,order,manual:!!(manual||moved)}
+  let objects=next.objects
+  if(order.length>=2&&(added||reshaped||graphChange&&!layout.manual)){
+    const seq=order.map(k=>remaining.get(k))
+    const appendOnly=layout.manual||axis==='row'||axis==='column'
+    const positions=appendOnly?[positionNew(config,next,seq,remaining.get(focus))]:
+      arrange(config,seq,objects,axis)
+    const placed=new Map(positions.map(o=>[o.id,o]))
+    objects=objects.map(o=>placed.get(o.id)??o)
+  }
+  return [{...next,objects,layout},focus]
+}
+function apply(config,scene,op,a){
   const {book,ink,cat}=config
   const {objects}=scene
   const find=(id,kind)=>lookup(scene,id,kind)
@@ -130,20 +181,20 @@ export function edit(config,scene,op,a){
     require(dx||dy,'Unknown direction')
     if(op==='shift'){
       const o=node(a.target)
-      return edit(config,scene,'at',{target:o.id,x:String(o.x+n*dx),y:String(o.y+n*dy)})
+      return apply(config,scene,'at',{target:o.id,x:String(o.x+n*dx),y:String(o.y+n*dy)})
     }
     const e=find(a.edge,'edge')
     require(!e.route.includes(' '),'Choose a bend first')
     const start=node(e.start),end=node(e.end)
     const [x,y]=e.route?e.route.split(',').map(Number):[Math.round((start.x+end.x)/2),Math.round((start.y+end.y)/2)]
-    return edit(config,scene,'set',{target:e.id,property:'route',value:(x+n*dx)+','+(y+n*dy)})
+    return apply(config,scene,'set',{target:e.id,property:'route',value:(x+n*dx)+','+(y+n*dy)})
   }
   if(op==='stretch'){
     const n=number(a.distance,1,100000),o=node(a.target)
     require(Object.hasOwn(book.stretch,a.change),'Unknown resize')
     const [dw,dh,anchor]=book.stretch[a.change].split(' ').map(Number)
     const [w,h]=dimensions(config,o)
-    const [s]=edit(config,scene,'dimensions',{target:o.id,width:String(w+n*dw),height:String(h+n*dh)})
+    const [s]=apply(config,scene,'dimensions',{target:o.id,width:String(w+n*dw),height:String(h+n*dh)})
     const x=number(String(o.x+Math.round(anchor*n*dw/2)),-100000,100000)
     const y=number(String(o.y+Math.round(anchor*n*dh/2)),-100000,100000)
     return update([{...lookup(s,o.id),x,y}])
@@ -169,12 +220,17 @@ export function edit(config,scene,op,a){
   }
   if(op==='layout'||op==='group'){
     const seq=a.members.map(node)
-    require(seq.length>=2&&new Set(a.members).size===seq.length,'Distinct members required')
+    const whole=op==='layout'&&scene.layout&&seq.length===nodes(scene).length
+    require((whole||seq.length>=2)&&new Set(a.members).size===seq.length,'Distinct members required')
     if(op==='group'){
       require(!objects.some(o=>o.members.some(k=>a.members.includes(k))),'Already grouped')
       return add(scene,'group',a.name,{members:[...a.members].sort()})
     }
-    return update(arrange(config,seq,objects,a.axis))
+    require(layouts.includes(a.axis),'Unknown layout')
+    const [result,focus]=seq.length<2?[next({}),seq[0]?.id??'']:update(arrange(config,seq,objects,a.axis))
+    if(!scene.layout)return [result,focus]
+    const layout=whole?{axis:a.axis,order:[...a.members],manual:false}:{...scene.layout,manual:true}
+    return [{...result,layout},focus]
   }
   if(op==='clear'||op==='clear-chart')return [next({bars:[],objects:op==='clear'?[]:objects}),'']
   if(op==='bar'){
