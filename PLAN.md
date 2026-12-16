@@ -44,3 +44,7 @@ Repetăm cererea cu alt nod albastru și cu două noduri albastre. Schimbarea re
 **Starea actuală.** Avem [contracte propuse și verificări de structură](tools/check-drawing-contract.mjs). Editorul, verificarea vizuală și dialogurile de desen rămân de implementat. Nu continuăm experimentele SGD. Păstrăm [chatul existent](wirevm/tools/chat.py) și [lista problemelor de citire](https://github.com/ml-circuits-research/soplang-nlu/blob/main/docs/handoffs/wirevm-readers.md).
 
 Ulterior verificăm întrebările despre desen, conversația fără editări accidentale și un tool complet nou pentru grafice la 0, 5, 20 și 100 de exemple. [Comparația sintaxă–cuvinte](experiments/service_dialogues/syntax.md) și publicarea în demo așteaptă decizii separate. Comenzile proprietarului din demo rămân test independent.
+
+## Verificare separată pe comenzi WebMeet
+
+Înaintea rulării, mă aștept ca programul învățat să păstreze editările anterioare mai ușor la o schimbare de culoare decât la o legătură între două obiecte numite, pe care nu a exersat-o direct. Folosim 1.124 de cereri originale în [dialoguri reconstruite](experiments/diagram_dialogue/protocol.md), separat de cele 96. Păstrăm webmeet-dataset intact.

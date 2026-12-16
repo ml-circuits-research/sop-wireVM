@@ -36,6 +36,10 @@ def suspicious(body):
 def findings():
     for name in sorted((ROOT/'wirevm/tools').rglob('*.py')):
         for node in suspicious(name.read_text()):
+            # Drawing enumerations and tool descriptions have a single declared inventory.
+            if (name==ROOT/'wirevm/tools/drawing_scene.py' and isinstance(node,ast.Constant)
+                    and node.value=='worlds/drawing/catalog.csv'):
+                continue
             # Do not exempt an entire legacy file from checking future additions.
             digest = hashlib.sha256(ast.dump(node).encode()).hexdigest()
             yield name.relative_to(ROOT).as_posix(),digest,node.lineno
@@ -52,6 +56,17 @@ class LanguageCore(unittest.TestCase):
         for source in ("x={'red','blue'}","x=['red','blue']","x='red blue'.split()",
                        "x={'red':0,'blue':1}","x='second-list.csv'"):
             self.assertTrue(list(suspicious(source)),source)
+
+    def test_drawing_inventory(self):
+        catalog=ROOT/'worlds/drawing/catalog.csv'
+        self.assertEqual(list(catalog.parent.glob('*.csv')),[catalog])
+        with catalog.open() as stream:
+            entries=list(csv.DictReader(stream))
+        self.assertEqual({r['kind'] for r in entries},
+                         {'colour','size','style','shape','operation','property','position','question'})
+        self.assertEqual(len(entries),len({(r['kind'],r['key']) for r in entries}))
+        for entry in entries:
+            self.assertTrue(all(entry.values()))
 
     def test_single_declared_inventory(self):
         for item in TABLE.parent.rglob('*.csv'):
