@@ -48,3 +48,16 @@ Use `diversity.py release` on the published overlay to produce [the distribution
 * `diversity.py screen` runs the token checks earlier on approved masked proposals, once per distinct source template, before substitution and execution. The two populations are different. For batches with fewer than ten separated proposals, `writers.py START END --diversify --size 6 --count 9` supplies the previously approved phrases to the writer and prefilters close repetitions. Review and execute the resulting batches normally.
 
 For "Put all nodes in a grid", examples from the approved proposals include "Lay out all the nodes as a grid" and "Have all the nodes form a grid." Nearby forms such as "Align all nodes in a grid" and "Arrange all nodes in a grid" can both be valid but differ by a single token. The decisive check will be improvement on independent user language after fitting the small models.
+
+## Replaying the initial reader failures
+
+[411 editor cases](https://github.com/ml-circuits-research/sop-llm-dataset/tree/432b6f8e/dataset/assistant/editor-wording-v1/reader-cases) include original failures even after their recovery. For each reader we retained input, accepted syntax or rejected circuit, the exact validator findings when present, expected calls and the checks with and without access to constituent words. The first 375 distinct inputs were selected on rVSS failure. Use this data for regression checks. General reader accuracy requires an independent sample.
+
+With the two checkouts side by side, the Python environment and Pworker configured, run from sop-wireVM:
+
+```sh
+P=experiments/editor/paraphrases
+bash "$P/submit.sh" replay-original-errors "$P/panel_replay.py"
+```
+
+This uses only published records, reconstructs the scene from the original training session and checks both recorded outcomes. To capture subsequent cases from the private generation cache, run `inspect_failures.py` then `fail_panel.py`. Preserve the input and mark a new reader revision explicitly if changing the engine. The English spaCy model used for this collection is en_core_web_lg 3.8.0. [Known failures](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md) tracks investigations.
