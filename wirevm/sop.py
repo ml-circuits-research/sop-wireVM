@@ -1,13 +1,16 @@
 """SOP Lang wires: read and write.
 
 A wire is `@id type key=value ...`. A value is a string ("..."), a reference ($id) or an atom (anything
-else). The grammar is the one of soplang-words-lib docs/language.md section 1, without variables (a circuit
-of facts holds none). A key may repeat; the order of the entries is kept.
+else). The grammar is the one of sopworld docs/language.md section 1 (sopworld/docs/language.md). A circuit
+of facts holds no variables, so parse() refuses them; parse(text, variables=True) also reads the rule
+patterns of a schema, where a value may be a variable (?name, kept as kind VAR). A key may repeat; the
+order of the entries is kept.
 """
 import json
 from dataclasses import dataclass, field
 
 STR, REF, ATOM = 'str', 'ref', 'atom'
+VAR = 'var'                                        # only from parse(text, variables=True)
 
 
 class SopError(ValueError):
@@ -62,7 +65,7 @@ def _tokens(text):
         yield text[start:i]
 
 
-def _value(key, raw):
+def _value(key, raw, variables=False):
     if not raw:
         raise SopError(f'the key "{key}" has an empty value')
     if raw[0] == '"':
@@ -73,12 +76,14 @@ def _value(key, raw):
     if raw[0] == '$':
         return REF, raw[1:]
     if raw[0] == '?':
+        if variables and len(raw) > 1:
+            return VAR, raw[1:]
         raise SopError(f'a variable in a fact: {key}={raw}')
     return ATOM, raw
 
 
-def parse(text):
-    """The wires of a text, in the order written."""
+def parse(text, variables=False):
+    """The wires of a text, in the order written. With variables=True, ?name values (rule patterns) are read."""
     wires, current = [], None
     for tok in _tokens(text):
         if tok[0] == '@':
@@ -96,7 +101,7 @@ def parse(text):
             key, eq, raw = tok.partition('=')
             if not eq or not key:
                 raise SopError(f'expected key=value, got {tok}')
-            kind, value = _value(key, raw)
+            kind, value = _value(key, raw, variables)
             current.slots.append((key, kind, value))
     for w in wires:
         if w.type is None:
@@ -111,6 +116,8 @@ def format_wire(wire):
             parts.append(f'{key}={json.dumps(value, ensure_ascii=False)}')
         elif kind == REF:
             parts.append(f'{key}=${value}')
+        elif kind == VAR:
+            parts.append(f'{key}=?{value}')
         else:
             parts.append(f'{key}={value}')
     return ' '.join(parts)
