@@ -21,7 +21,7 @@ def contrast(delta):
     return [round(x,4) for x in (float(delta.sum()),*np.percentile(draws,[2.5,97.5]).tolist())]
 
 
-def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False):
+def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False,unrestricted=False):
     rows = list(records)
     uid = np.array([r[0] for r in rows])
     starts = np.r_[0,1+np.flatnonzero(uid[1:]!=uid[:-1])]
@@ -51,7 +51,7 @@ def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False):
                       forecast=(forecast.mean(0)/SCALE).round(6).tolist(),
                       decision=(decision.mean(0)/SCALE).round(6).tolist())
     for policy,col in [('all',1),('read',3)]:
-        if policy=='all' and online:
+        if policy=='all' and online and not unrestricted:
             continue
         if policy=='all':
             h,v,d = hidden%5,visible%5,move
@@ -83,7 +83,7 @@ def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False):
         for k,array in changes.items():
             if k in old:
                 assert array[:,0].sum()==old[k]['totals'][col],(split,k,array[:,0].sum(),old[k],col)
-        if online:
+        if online and not unrestricted:
             changes.update(prefix_volume=total(h>0),prefix_exact=total(h==2))
         if split!='soda':
             changes.update(wrong_reads=wrong-wrong_tx,omitted=missed,
@@ -91,6 +91,18 @@ def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False):
                            paths_requiring_tx=complete&~reads[:,None],
                            read_failures_on_transaction_paths=total(first & ~reads[group,None] & ((h==1)|((h==0)&(tx[:,None]==0)))))
             changes['balance']=complete.astype(int)-changes['wrong_reads']
+        if split!='soda' and online and unrestricted:
+            premature = first & (h==3) & ~due[:,None]
+            old_tx = premature[:,:1]
+            changes.update(retained=complete&complete[:,:1],gained=complete&~complete[:,:1],
+                           lost=~complete&complete[:,:1],premature_tx=total(premature),
+                           old_tx_not_reached=total(old_tx&~live),
+                           old_tx_repeated=total(old_tx&premature),
+                           old_tx_silent=total(old_tx&live&(h==0)),
+                           old_tx_read=total(old_tx&live&(h==1)),
+                           new_premature_tx=total(~old_tx&premature))
+            assert (total(old_tx)==total(old_tx&~live)+total(old_tx&premature)
+                    +total(old_tx&live&((h==0)|(h==1)))).all()
         raw = {k:x.sum(0).tolist() for k,x in changes.items()}
         mean = {k:[round(float(np.mean(np.asarray(v)[g])),4) for g in groups] for k,v in raw.items()}
         comparison = {}
