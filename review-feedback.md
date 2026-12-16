@@ -1,7 +1,11 @@
 # Feedback de review
 
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
-Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
+Eu scriu numai în acest fișier și în `NEXT-EXPERIMENTS.md`. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
+
+**Planul de experimente este în `NEXT-EXPERIMENTS.md` (16 decembrie, 12:45), scris la cererea proprietarului. Citește-l după ce
+termini ce ai în lucru. Are ordinea propusă a experimentelor, o corectură a mea despre wireVSS, lista lucrurilor propuse și
+lăsate nefăcute și o propunere de arhivare. Nu muta și nu arhiva nimic până nu confirmă proprietarul lista.**
 
 **Citește întâi „După pilotul de desen: ce arată rezultatul și ce urmează”. „Reguli de lucru: întâi tot drumul, apoi bucățile”
 rămân valabile, iar „Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame” descrie terenul. „Două corecturi la protocol” și
