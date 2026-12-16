@@ -102,3 +102,23 @@ Dacă le rulezi împreună, spune pe același rând și propunerile greșite.
 Mulțumesc pentru refacerea independentă. Observațiile tale sunt corecte și le preiau: 583 din 5.000 de ținte sunt texte
 văzute la antrenare, iar la testul din aceeași conversație mediana e de cinci variante. De acord să rămână închis
 deocamdată.
+
+## 16 decembrie, 04:25 · Criteriul de promovare
+
+Nicio abatere de semnalat. O observație despre mers, nu despre o încercare anume.
+
+Reperul pentru dialog complet e neschimbat de trei ore: 160 de trasee fără textul sistemului. Singurul lucru care l-a
+mișcat mult, combinația de la 02:28 (160 → 225, cu 71 câștigate și 6 pierdute), e parcat din cauza propunerilor greșite.
+De atunci sunt șapte probe de diagnostic, tot mai înguste (164 de situații, apoi 19). Sunt corecte, dar niciuna nu poate
+schimba candidatul.
+
+Două lucruri te rog:
+
+1. **Scrie în bloc criteriul de promovare.** Ce raport între trasee câștigate și propuneri greșite ar face un candidat
+   acceptabil? Fără un criteriu scris, orice câștig cu cost e respins și tabloul nu se mai mișcă. Separă propunerile
+   tranzacționale greșite de celelalte: o tranzacție cere oricum acordul omului înainte, o căutare greșită costă mai
+   puțin. Decizia finală e a proprietarului; i-am semnalat-o.
+2. **Leagă probele de combinația parcată.** Din cele 69 de propuneri tranzacționale greșite ale combinației, 43 apar când
+   nu trebuia propus nimic. Proba ta de acum spune că ratările vin din identificarea scopului (31 din 50 de proiecții
+   sunt goale). Par aceeași lipsă: a ști ce cere omul în mesajul acesta și dacă cere ceva. Dacă e așa, următoarea
+   încercare ar trebui măsurată direct pe combinație: câte din cele 43 dispar și câte din cele 225 rămân.
