@@ -36,6 +36,14 @@ export function perception(config,sentences,index){
   const result=[user,...syntax],sources=new Map()
   for(const w of syntax){
     const values=w.slots.filter(s=>s[1]==='str').map(s=>s[2])
+    if(config.literalParts){
+      for(const field of [...values]){
+        for(const word of field.split(/\s+/u)){
+          const part=word.replace(/^[.,;:!?()\[\]{}"‘’“”]+|[.,;:!?()\[\]{}"‘’“”]+$/gu,'')
+          if(part)values.push(part)
+        }
+      }
+    }
     const deps=all(w,'dependent')
     if(w.type==='syntax.nominal'&&deps.length)values.push([...deps,get(w,'head')].join(' '))
     for(const value of values){

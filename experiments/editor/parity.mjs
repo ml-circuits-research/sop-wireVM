@@ -7,13 +7,14 @@ import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
 const {parseCircuit}=await import('../../../nlu-demo/docs/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
-const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(v2?'/next':'/common')
+const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
 const dest=v2?work+'/dist/':'models/editor/'
 const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
+const replayOnly=process.argv.includes('--replay')
 const models={}
-for(const mode of ['toolVSS','wireVSS'])
+for(const mode of (replayOnly?[]:['toolVSS','wireVSS']))
   models[mode]=await network(await bytes(dest+mode+'.zip'),await bytes('browser/kernels.wasm'),c)
-const fixtures=JSON.parse(await readFile(work+'/parity.json'))
+const fixtures=JSON.parse(await readFile(work+(replayOnly?'/replay.json':'/parity.json')))
 const totals={}
 for(const mode of ['replay',...Object.keys(models)]){
   const start=performance.now()
@@ -21,6 +22,7 @@ for(const mode of ['replay',...Object.keys(models)]){
   for(const f of fixtures){
     const {scene,names,pending,focus,last}=f.before
     const s={scene,names,pending,focus,last,index:f.index,back:f.back,forward:f.forward,previous:f.previous,initial:f.initial}
+    if(c.dialogue)s.world=f.before.world
     const vm=begin(c,parseCircuit,s,f.input.map(x=>reading(parseCircuit,x)))
     const seen=mode==='replay'?{program:f.gold,refused:false,response:f.response,after:f.expected}:f[mode]
     let crashed,actual
@@ -44,7 +46,9 @@ for(const mode of ['replay',...Object.keys(models)]){
       if(crashed)refused++
       else{
         const {scene,focus,names,pending,last,back,forward}=actual.session
-        assert.deepEqual({scene,focus,names,pending,last,undo:back.length,redo:forward.length},seen.after)
+        const snapshot={scene,focus,names,pending,last,undo:back.length,redo:forward.length}
+        if(c.dialogue)snapshot.world=actual.session.world
+        assert.deepEqual(snapshot,seen.after)
         assert.equal(actual.response,seen.response)
         assert.equal(actual.requested.map(serialize).join(' '),seen.program)
       }

@@ -4,7 +4,7 @@ import torch
 import torch.nn.functional as F
 from safetensors.torch import save_file
 from transformers import AutoModelForCausalLM
-from gemma_data import foundation, fingerprint, WORK, sha256, np, json
+from gemma_data import foundation, fingerprint, WORK, sha256, np, json, DIALOGUE
 
 def foundation_model():
     path=foundation()
@@ -49,6 +49,36 @@ def objective(m,pack):
     return loss,len(labels)
 
 
+def update_parts(data,ids):
+    """Split long presentations within the same 64-request optimizer update."""
+    n=data['offsets'][ids+1]-data['offsets'][ids]
+    target=n-data['prefix'][ids]
+    if len(ids)>1 and (n.max()*len(ids)>17152 or target.sum()>2700):
+        for part in np.array_split(ids,2):
+            yield from update_parts(data,part)
+    else:
+        yield ids,int(target.sum())
+
+
+def calculate(m,data,ids,train):
+    # Each part contributes in proportion to its supervised token count. Keep every program,
+    # the original update order, learning rate, clipping and number of optimizer steps.
+    if not DIALOGUE:
+        loss,n=objective(m,pack(data,ids))
+        if train:loss.backward()
+        return loss.detach(),n
+    parts=list(update_parts(data,ids))
+    count=sum(k for _,k in parts)
+    result=0.
+    for part,size in parts:
+        loss,n=objective(m,pack(data,part))
+        assert size==n
+        weighted=loss*(n/count)
+        if train:weighted.backward()
+        result=result+weighted.detach()
+    return result,count
+
+
 def fit(epochs):
     torch.manual_seed(731)
     data=dict(np.load(WORK/'gemma-data.npz'))
@@ -80,8 +110,7 @@ def fit(epochs):
             scale=at/warm if at<warm else .15+.85*.5*(1+math.cos(math.pi*(at-warm)/(total-warm)))
             optim.param_groups[0]['lr']=scale*5e-5
             optim.zero_grad(set_to_none=True)
-            loss,n=objective(m,pack(data,ids))
-            loss.backward()
+            loss,n=calculate(m,data,ids,True)
             norm=torch.nn.utils.clip_grad_norm_(params,1.)
             optim.step()
             whole+=loss.detach()*n
@@ -98,7 +127,7 @@ def fit(epochs):
         with torch.no_grad():
             score,count=0.,0
             for ids in batches(data,True,0):
-                v,n=objective(m,pack(data,ids))
+                v,n=calculate(m,data,ids,False)
                 score+=v*n
                 count+=n
         score=float(score/count)

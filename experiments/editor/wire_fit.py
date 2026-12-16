@@ -20,7 +20,8 @@ class Data:
         self.before=np.cumsum(self.actions)-self.actions
         self.types=d['types']
         self.sizes=d['sizes']
-        self.vectors=torch.from_numpy(np.load(WORK/'bound.npy')).cuda()
+        # Use a file mapping to avoid a second multi-GB copy during host-to-device transfer.
+        self.vectors=torch.from_numpy(np.load(WORK/'bound.npy',mmap_mode='c')).cuda()
         big=np.zeros((len(self.sizes),max(self.sizes)),np.int16)
         start=np.cumsum(self.sizes)-self.sizes
         for i in range(big.shape[1]):
@@ -71,6 +72,8 @@ def loss(m,b):
 
 
 def run(mode,epochs):
+    # On unified memory, initialize the CUDA context before loading the CPU training cache.
+    torch.empty(1,device='cuda')
     torch.manual_seed(731)
     data=Data()
     m=EditorPolicy(mode).cuda()

@@ -40,6 +40,12 @@ The [manifest](dataset.json) counts 642,908 supervised training requests, 18,028
 
 For the graph, an assertion carries the speaker and source turn number. Source text is available in session history. This audit checks the resolved subject and value against reference facts. It does not establish that every word in a social reply has evidence. The old name examples inherit their original annotations. Current name-generation probes include trained wording and cannot establish performance on unconstrained English.
 
+## Transfer and source removal
+
+A [previously frozen set](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/toolVSS/semantic-memory-v1) has 768 synthetic cases with 24 role pairs. It tests two owners, different assignments and word order, and alternative role names. Some alternatives are broader or context-dependent, for example “sibling” for “brother”. The test uses the original pairing convention. Seven of the 768 distinct [input strings](transfer/support-inputs.json) occur in normalized form in training. No complete case from this panel was explicitly added to the training stream.
+
+Each question starts from the same four recorded statements, independently for the two owners. The model proposes its own calls, and the next request sees the results. A supported answer must read the expected name from the person connected to the right owner, use the original source turn and leave the journal and drawing intact. Repeat each question with that one statement removed and count factual reports separately from explicit unknowns, refusals and other replies. This gives 1,536 questions with evidence and 1,536 without. The same histories appear in multiple cases. These are regression diagnostics.
+
 ## Run
 
 Activate the project Python environment and start from the repository root. Use the verified caches described under [varied](../varied/). The input files, traces and work directories for each version are separate. Set the editor environment before checking registration.
@@ -64,10 +70,15 @@ Each submit returns a job ID. Wait for success after each dependency.
 | Publish changed historical sessions and verify reconstruction | `dialogue dialogue/rebuild --publish` |
 | Audit original argument boundaries | `dialogue dialogue/reader_audit` |
 | Prepare identical supervision | `dialogue caches` |
+| Freeze the independent role test inputs | `dialogue dialogue/support prepare` |
 | Train and evaluate wire policies | `dialogue wires` |
 | Fine-tune and evaluate FunctionGemma | `dialogue language` |
+| Check JavaScript replay and both quantized policies | `dialogue parity` |
+| Check provenance and remove the source for each question | `dialogue dialogue/support toolVSS` and repeat with wireVSS and toolLLM |
 | Compare and time all policies | `dialogue score` |
 
 To use the published data, start from the combined earlier stream described in [varied](../varied/) and export its test inputs as above. Run `dialogue dialogue/rebuild --install` instead of the migration, scenario generation, assembly and publication steps. This verifies each file, the unchanged text and SVG on replacements, and the final stream SHA-256 before installing the local cache.
+
+FunctionGemma uses two passes of 10,046 optimizer updates each. Each pass covers 642,908 supervised requests and 19,746,711 supervised output tokens. For memory, split a batch above 17,152 padded positions or 2,700 supervised positions into parts. Weight each part by its share of supervised tokens before a single combined gradient clip and update. Keep the split, order and full token sequences unchanged. Earlier controls fit without this split.
 
 The new version is isolated with `WIREVM_EDITOR_DIALOGUE=1`. A Python control passing says nothing about the installed browser version.

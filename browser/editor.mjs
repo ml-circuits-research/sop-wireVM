@@ -8,6 +8,8 @@ import {render,verifyImage} from './editor-svg.mjs'
 import {represent,reading,get,serialize} from './editor-wires.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
 
+import {dialogueText} from './editor-dialogue.mjs'
+
 export function sceneText(s){
   const bits=[]
   for(const o of s.scene.objects){
@@ -21,7 +23,8 @@ export function sceneText(s){
   if(s.scene.bars.length)bits.push('bars '+s.scene.bars.map(([k,v])=>k+' '+v+(Number.isInteger(v)?'.0':'')).join(', '))
   if(s.focus)bits.push('selected '+s.focus)
   if(s.pending)bits.push('waiting '+s.pending[0]+' '+s.pending[1]+' '+s.pending[2].join(' '))
-  for(const [owner,name] of s.names)bits.push(owner+' named '+name)
+  if(s.world)bits.push(...dialogueText(s.world))
+  else for(const [owner,name] of s.names)bits.push(owner+' named '+name)
   bits.push('rev '+s.scene.revision+' undo '+s.back.length+' redo '+s.forward.length)
   if(s.last)bits.push('last edit '+s.last)
   return bits.join('\n')

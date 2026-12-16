@@ -1,7 +1,7 @@
 """Deterministic browser distributions. One small common catalog and row-scaled signed matrices."""
 import sys,zipfile
 from play import *
-from wirevm.tools.editor import TYPES,BOOK
+from wirevm.tools.editor import TYPES,BOOK,DIALOGUE_TOOLS
 from wirevm.tools.editor_scene import INK, CAT
 from wirevm.tools.editor_policy import CLASSES,BINS,SHAPE_FEATURES
 from wirevm.tools.drawing_svg import font
@@ -21,6 +21,7 @@ def specification_for_js():
             if dx:
                 kern[a+b]=dx
     return dict(version=2 if V2 else 1,**({'literalParts':True} if os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1' else {}),
+                **({'dialogue':sorted(DIALOGUE_TOOLS)} if DIALOGUE else {}),
                 orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
                 shapeFeatures=sorted(SHAPE_FEATURES),dataset=fingerprint(),public=[vars(w) for w in PUBLIC],
                 replies=REPLIES,book=BOOK,cat=CAT,ink=INK,

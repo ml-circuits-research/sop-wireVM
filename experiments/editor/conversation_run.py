@@ -22,6 +22,12 @@ if __name__=='__main__':
         run('transfer','toolLLM')
         run('dialogue/measure','toolLLM')
         run('gemma_export','Q5_0')
+    elif job in ('parity','replay'):
+        options=['--replay'] if job=='replay' else []
+        if options:run('distribute','catalog')
+        run('parity',*options)
+        import subprocess
+        subprocess.run(['node',str(HERE/'parity.mjs'),*options],env=env,check=True)
     elif job=='score':
         run('dialogue/measure','paired')
         run('third_edge','--all')

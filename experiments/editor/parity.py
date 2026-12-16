@@ -6,6 +6,7 @@ from wirevm.tools.editor import ALLOWED
 
 def scene(s):
     return dict(scene=asdict(s.scene),focus=s.focus,pending=s.pending or None,names=s.names,
+                **({'world':asdict(s.world)} if DIALOGUE else {}),
                 last=s.last,undo=len(s.back),redo=len(s.forward))
 
 def sample():
@@ -43,14 +44,14 @@ def examples():
             fixtures.append((x,fixture))
             s=after
             history+=((x.text,row['response']),)
-    for mode in ['toolVSS','wireVSS']:
+    for mode in ([] if '--replay' in sys.argv else ['toolVSS','wireVSS']):
         _,weights=quantize(mode)
         m=Wires(mode,weights=weights)
         for i in range(0,len(fixtures),48):
             batch=fixtures[i:i+48]
             for y,(_,f) in zip(m.run([x for x,f in batch]),batch,strict=True):
                 f[mode]=dict(program=single(y.calls),refused=bool(y.error),after=scene(y.session),response=y.response)
-    (WORK/'parity.json').write_bytes(packed([f for _,f in fixtures]))
+    (WORK/('replay.json' if '--replay' in sys.argv else 'parity.json')).write_bytes(packed([f for _,f in fixtures]))
     print('turns',len(fixtures))
 
 if __name__=='__main__':

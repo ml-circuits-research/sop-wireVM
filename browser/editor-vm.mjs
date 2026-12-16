@@ -2,6 +2,7 @@
 import {wire,str,atom,ref,get,all,object,turn,perception,reading,serialize} from './editor-wires.mjs'
 import {dimensions,edit,lookup,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
+import {emptyWorld,dialogueContext,perform} from './editor-dialogue.mjs'
 const lower=s=>s.toLowerCase()
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const handle=o=>wire(o.id,'draw.'+o.kind,str('id',o.id),str('label',o.label))
@@ -32,7 +33,8 @@ export function context(c,s){
   state.push(wire('history','draw.history',atom('undo',s.back.length),atom('redo',s.forward.length),str('last',s.last)))
   if(s.pending)state.push(question('pending',s.pending))
   s.scene.bars.forEach((entry,i)=>state.push(bar('bar'+i,entry)))
-  s.names.forEach((entry,i)=>state.push(memory('memory'+i,entry)))
+  if(c.dialogue)state.push(...dialogueContext(s.world??emptyWorld()))
+  else s.names.forEach((entry,i)=>state.push(memory('memory'+i,entry)))
   return state.concat(s.previous)
 }
 function describe(o){
@@ -86,6 +88,7 @@ export function begin(c,parse,s,sentences,provided=[]){
   }
   const evidence=new Set(inputs.map(w=>w.id))
   let {scene,focus,pending,names}=s
+  let world=s.world??emptyWorld()
   let d=0,revision='rev',matches=[],response='',history='',reply='',svg=''
   const id=()=>'d'+(++d)
   const put=w=>{
@@ -132,7 +135,11 @@ export function begin(c,parse,s,sentences,provided=[]){
       return add('result',ref('by',by),ref('revision',revision),atom('status',status),str('text',text),
                  ...ids.map(k=>ref('object',k)),...removed.map(k=>str('removed',k)))
     }
-    if(op==='help'||op==='examples'){
+    if(c.dialogue?.includes(type)){
+      const updated=perform({book:c.book,op,args,mem,evidence,id,put,answer,index:s.index},world,names)
+      world=updated.world
+      names=updated.names
+    }else if(op==='help'||op==='examples'){
       const entries=op==='help'?c.book.help:c.book.example
       answer(Object.entries(entries).map(([k,v])=>k+' — '+v.replaceAll('|',' → ')).join(' / '))
     }else if(op==='cancel'){
@@ -255,6 +262,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last
     const previous=!pending?[]:s.previous.length?s.previous:turn(inputs.slice(1,1+all(inputs[0],'member').length),s.index,'user')
     const session={...s,...stacks(s,history,changed),scene,focus,pending,names,previous,last,index:s.index+2}
+    if(c.dialogue)session.world=world
     return {session,requested,calls,events,changed,response,reply,svg}
   }
   return {state,inputs,step,finish,events,calls}

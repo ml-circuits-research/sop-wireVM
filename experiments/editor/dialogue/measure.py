@@ -62,7 +62,7 @@ def paired():
         r=json.loads((WORK/(m+'-test.json')).read_text())
         for row in r:
             # A rate among each model's own assertions has a different denominator across policies.
-            row['metrics']={k:v for k,v in row['metrics'].items() if k not in ('unsupported_answer','wrong_subject','wrong_field','wrong_source_turn','writes_without_support')}
+            row['metrics']={k:v for k,v in row['metrics'].items() if k not in ('unsupported_answer','wrong_subject','wrong_field','wrong_source_turn','writes_without_support','unexpected_empty_board')}
             for key in ('success','complete','board','first_tool','unwanted','answered','grounded','unexpected_drawing'):
                 if key in row['metrics']:
                     group='additional' if row['source'].startswith('talk-') else 'original'
