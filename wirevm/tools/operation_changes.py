@@ -197,12 +197,10 @@ def unique_choices(scores):
     return indices.masked_fill((scores==best[...,None]).sum(-1)!=1,0)
 
 
-@torch.inference_mode()
-def assignments(spaces, models, boundary):
-    """Each (model, relative) independently assigns the same observed alternatives."""
+def assignment_batch(spaces,boundary):
     data = [s.features for s in spaces if s.axes]
     if not data:
-        return [[s.original for s in spaces] for _ in models]
+        return None,None
     if any(s.boundary!=boundary for s in spaces if s.axes):
         raise ValueError('unexpected feature boundary')
     sizes = [n for s in spaces for n in s.sizes]
@@ -211,6 +209,15 @@ def assignments(spaces, models, boundary):
     x = np.pad(np.concatenate(data),((1,0),(0,0)))
     batch = torch.from_numpy(x[index])
     mask = torch.from_numpy(index!=0)
+    return batch,mask
+
+
+@torch.inference_mode()
+def assignments(spaces, models, boundary):
+    """Each (model, relative) independently assigns the same observed alternatives."""
+    batch,mask = assignment_batch(spaces,boundary)
+    if batch is None:
+        return [[s.original for s in spaces] for _ in models]
     shared = batch.clone()
     shared[...,boundary:] = 0
     output = []

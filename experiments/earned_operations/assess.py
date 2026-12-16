@@ -21,7 +21,7 @@ def contrast(delta):
     return [round(x,4) for x in (float(delta.sum()),*np.percentile(draws,[2.5,97.5]).tolist())]
 
 
-def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False,unrestricted=False):
+def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False,unrestricted=False,pairs=None):
     rows = list(records)
     uid = np.array([r[0] for r in rows])
     starts = np.r_[0,1+np.flatnonzero(uid[1:]!=uid[:-1])]
@@ -107,7 +107,8 @@ def report(split,records,*,names=NAMES,groups=GROUPS,modes=MODES,online=False,un
         mean = {k:[round(float(np.mean(np.asarray(v)[g])),4) for g in groups] for k,v in raw.items()}
         comparison = {}
         if split!='soda':
-            for j,i in [(1,0),(2,0),(2,1)] + ([] if online else [(3,0),(3,2)]):
+            comparisons = [(1,0),(2,0),(2,1)] + ([] if online else [(3,0),(3,2)])
+            for j,i in (comparisons if pairs is None else pairs):
                 delta = {}
                 for k in ('hidden','hidden_multiple','hidden_wrong','hidden_tx','hidden_calls','balance','complete'):
                     a = changes[k]

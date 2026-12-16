@@ -28,7 +28,7 @@ def load():
     return boundary,choices,associations('full'),selector
 
 
-def proposal_sets(uid,series):
+def proposal_spaces(uid,series,mode,table):
     history = []
     core = q.policy.base.policy
     machine = core.dialogue.interpreter
@@ -47,6 +47,11 @@ def proposal_sets(uid,series):
         if j+1<len(series):
             system,call = q.ds[uid][2*j+1]
             history.append(('',None,call) if mode=='hidden' else (system,q.syntax.get(system),call))
+    return spaces
+
+
+def proposal_sets(uid,series):
+    spaces = proposal_spaces(uid,series,mode,table)
     return [[s.original for s in spaces],*assignments(spaces,nets,boundary)]
 
 
