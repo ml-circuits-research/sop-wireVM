@@ -53,7 +53,9 @@ def main():
         judge='anthropic-haiku' if batch['engine']=='openai-luna' else 'openai-luna'
         if (HOME/'unresolved'/file.name).exists():
             if '--retry' not in sys.argv:continue
-            judge='devin-flash' if batch['engine']!='devin-flash' else 'qwen'
+            judge='devin-flash' if batch['engine']!='devin-flash' else 'anthropic-haiku'
+            if read(HOME/'unresolved'/file.name)['judge']==judge:continue
+        elif '--retry-only' in sys.argv:continue
         assert batch['engine']!=judge
         items.append((batch,judge))
     with ThreadPoolExecutor(5) as pool:

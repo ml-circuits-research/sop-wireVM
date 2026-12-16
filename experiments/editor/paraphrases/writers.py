@@ -70,6 +70,7 @@ def main():
     ap.add_argument('--count',type=int,default=18)
     ap.add_argument('--size',type=int,default=6)
     ap.add_argument('--only',choices=['editor','chat'])
+    ap.add_argument('--source',choices=['generated','other'],help='Choose the long tail separately from WebMeet and studio')
     ap.add_argument('--diversify',action='store_true',help='Extend already reviewed groups with more varied phrasing')
     args=ap.parse_args()
     done=set()
@@ -77,6 +78,8 @@ def main():
         for row in read(f)['rows']:
             if len(row['text'])>=10:done.add(row['id'])
     source=groups()[args.start:args.end]
+    if args.source:
+        source=[r for r in source if (r['sources']==['generated'])==(args.source=='generated')]
     todo=deque(r for r in source if r['id'] not in done and (not args.only or r['kind']==args.only))
     if args.diversify:
         from diversity import spread
