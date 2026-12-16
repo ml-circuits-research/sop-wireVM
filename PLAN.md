@@ -7,7 +7,7 @@
 | Înainte de exemple de desen | Nemăsurat | Nemăsurat | Nemăsurat |
 | După puține dialoguri verificate | Nemăsurat | Nemăsurat | Nemăsurat |
 
-[Regulile aprobate de proprietar](review-feedback.md#reguli-de-lucru-întâi-tot-drumul-apoi-bucățile) · [Propunerea de contracte](schemas/proposed/drawing.sop) · [Istoricul](experiments.md) · [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/45128b36787c3eeec1908797d28bab34e0bbd4e1/PLAN.md)
+[Regulile aprobate de proprietar](review-feedback.md#reguli-de-lucru-întâi-tot-drumul-apoi-bucățile) · [Protocol și împărțiri fixate înainte de măsurare](experiments/diagram_dialogue/protocol.md) · [Contracte](schemas/tools/drawing.sop) · [Istoricul](experiments.md) · [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/45128b36787c3eeec1908797d28bab34e0bbd4e1/PLAN.md)
 
 ## Ce construim prima dată
 
@@ -34,7 +34,7 @@ Repetăm cererea cu alt nod albastru și cu două noduri albastre. Schimbarea re
 ## Cum luăm decizia
 
 1. Publicăm înainte de măsurare protocolul, bugetele, criteriile vizuale și împărțirile cu amprente. Fiecare sarcină cere mai multe editări, un rezultat intermediar necesar și o clarificare sau corectură. Separăm familiile de scopuri, numele și formulările. Toate cele trei variante primesc aceleași tooluri și condiții. Qwen4 poate formula cereri de test și servește separat drept reper. Niciun LLM în produs, la etichetare sau la arbitraj.
-2. Învățăm din execuții complete. Din aceeași stare încercăm acțiuni alternative și rulăm până la capăt. Estimăm contribuția unei alegeri din proporția de continuări care rezolvă întreaga sarcină în buget. Acceptăm toate soluțiile echivalente. Scopul privat rămâne la client și arbitru.
+2. Învățăm din execuții complete. Din aceeași stare încercăm acțiuni alternative și rulăm până la capăt. În prima probă calculăm dacă există cel puțin o continuare în buget care rezolvă întreaga sarcină, prin execuție. O alegere primește credit doar dacă are o asemenea continuare. Acceptăm toate soluțiile echivalente. Scopul privat rămâne la client și arbitru.
 3. Publicăm tabelul, câteva conversații întregi cu SVG, apeluri și prima abatere. Separăm obiectul, direcția sau proprietatea greșită, lipsa acțiunii, întrebarea inutilă, defectul vizual și oprirea prematură. Pentru fiecare componentă înlocuim doar rezultatul ei cu unul corect și rulăm restul dialogului. Raportăm schimbarea scorului principal. **Ne oprim aici pentru decizie.**
 4. În continuare alegem doar componenta cu cel mai mare câștig demonstrabil. Înainte scriem aici predicția, după scriem rezultatul. O singură încercare, apoi oprire. La un câștig mic sau cu interval de încredere care include zero, nu încercăm variante succesive.
 

@@ -1,0 +1,28 @@
+# Desenul terminat la capătul dialogului
+
+16 decembrie. Protocol fixat înainte de scoruri. [Plan](../../PLAN.md) · [Amprentele sarcinilor](split.json) · [Generator](scenarios.py) · [Formulările variate](held-forms.json)
+
+**Ipoteză.** Învățarea din drumuri care termină desenul va crește procentul de sarcini rezolvate integral față de aceeași politică inițială. O parte din câștig ar trebui să dispară dacă ascundem ce a găsit căutarea. Avem un singur antrenament și o singură evaluare înghețată. Păstrăm și eșecurile.
+
+## Ce vede asistentul
+
+Un utilizator editează un desen cu patru noduri. În patru cereri de editare, gruparea sau crearea unui nod se combină cu o conexiune orientată, o etichetă sau corectură și o schimbare de dimensiune, nume sau culoare. Toate cer căutarea după o proprietate și apoi o informație lipsă sau o corectură. Întrebarea despre culoare poate avea un singur rezultat sau mai multe. Pentru perechi, schimbăm doar distribuția culorilor în desenul inițial. Identitățile rămân stabile. Culorile concrete din desen ajung la politică numai prin căutare. O corectură presupune că asistentul a afișat mai întâi săgeata cerută în pasul precedent.
+
+Primul pilot folosește engleza cititorului rVSS, nume de un cuvânt și câte o modificare solicitată pe intervenție. Bugetul per intervenție de editare este o căutare, o întrebare cu răspuns și o modificare. Ordinea căutare–întrebare este liberă. La modificare se desenează, se verifică și se confirmă sau se anulează automat. Asistentul poate renunța. O acțiune greșită nu primește răspunsul privat al clientului. Nicio corecție automată a alegerii sale. Posibilitățile de editare se bazează pe tipurile argumentelor și valorile publice. Ordinea opțiunilor este deterministă, independentă de țintă. Un candidat de conexiune este disponibil și înainte de căutare. Publicăm rezultatele intermediare.
+
+## Date și condiții
+
+- 20 de dialoguri distincte de instruire, generate programatic. Sunt 24 de familii de test, fiecare cu două desene și două stiluri, 96 de rulări per politică. Aceleași nume și obiective pentru stilurile pereche. Formulările, combinațiile concrete și numele de test sunt separate de instruire. Tipurile de operații și unele structuri se repetă. Măsurăm transferul în cadrul acestor operații, nu generalizarea la comenzi arbitrare.
+- Qwen4 local a produs variante pentru **clientul de test**, din care am selectat înainte de rulare forme fidele. Clarificarea identității e formulată de program. Modelul local nu furnizează date de instruire sau note. Într-un rol separat, Qwen4-35B-A3B servește drept asistent de referință, fără demonstrații. El primește textul, același istoric public, opțiunile de acțiune și rezultatele propriilor apeluri. Nu vede SVG-ul, codul scenei sau scopul ascuns.
+- Un program simplu preferă descrierea lexicală compatibilă cu textul și ordinea menționării. toolVSS primește aceleași opțiuni. Înainte de demonstrații folosește priorul public. Modelul învățat compară pașii folosind și structura circuitelor, poziții, argumente, întrebarea și răspunsurile toolurilor. Cele două repere rămân fixe la a doua măsurare. Alte componente ale chatului nu intervin.
+- Datele brute, rezultatele de lucru și cache-urile rămân în external-data. Datele prelucrate se publică în sop-llm-dataset, CSV comprimat cu cel mult 999 de înregistrări și antet pe fișier. Comenzile reale din demo, când va exista, rămân separate.
+
+## Decizia și învățarea
+
+Ținta se construiește independent de editor. Singurul succes cere un drum întreg. Programul compară efectele publice la capătul dialogului și păstrarea informațiilor și obiectelor neatinse. Verifică și premisa unei corecturi, obținerea informației lipsă înainte de folosire și absența unei editări premature la ambiguitate. O clarificare greșită încheie încercarea. Când poziția nu e cerută, nu se cere aceeași geometrie. Verificatorul citește separat SVG-ul livrat, inclusiv numele și legăturile. Cere conținut în pagină, minimum 12 pixeli între noduri, text încadrat, raport de contrast cel puțin 4,5 pentru text, grupuri care includ membrii, linii cu extremitățile pe margini și fără trecere prin alt nod. Un SVG invalid sau o cerere necitită contează ca eșec.
+
+Căutăm prin execuție trasee de antrenare, cu retezarea ramurilor imposibile (de exemplu o editare greșită ireversibilă în buget). Într-o poziție observată evaluăm continuări până la scop, păstrăm toate alegerile care au o continuare reușită și penalizăm alternativele fără una. Folosim existența unui drum reușit în buget, echivalent cu maximul recompensei terminale binare peste continuări. Aceasta precizează metoda de atribuire din plan, în locul unei estimări din frecvența unor continuări întâmplătoare. Nu acordăm recompense pe pași izolați. În test, politica parcurge autonom fiecare dialog, fără acces la această căutare.
+
+## Raport și oprire
+
+Înainte și după învățare, procentul sarcinilor întregi reușite pe cele 96 de rulări, cu cele două repere fixe. Intervalul diferenței față de starea inițială este calculat prin 10.000 de reeșantionări pereche ale celor 24 de familii. Descompunem prima abatere și arătăm exemple complete cu SVG. Separat ascundem căutarea și raportăm rezolvarea ambelor desene ale fiecărei perechi. În diagnostic, înlocuim pe rând o singură componentă cu informația corectă (identificarea operației, căutare și selecție referent, clarificare, legarea argumentelor, execuție și redare) și reluăm dialogul. Câștigurile nu se adună. O posibilitate de progres în acest diagnostic nu este progres realizat. Ne oprim pentru decizia proprietarului, inclusiv când rezultatul este slab.

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 
 const root = process.argv[2] ?? '../soplang-words-lib'
 const {World} = await import(pathToFileURL(resolve(root, 'src/index.mjs')).href)
-const contracts = ['schemas/wirevm.sop', 'schemas/proposed/drawing.sop'].map(p => readFileSync(p, 'utf8'))
+const contracts = ['schemas/wirevm.sop', 'schemas/tools/drawing.sop'].map(p => readFileSync(p, 'utf8'))
 const visible = `
 @v draw.revision number=1
 @a draw.node id="n1" label="API"
@@ -23,7 +23,7 @@ const visible = `
 @svg draw.svg by=$r digest="example" revision=$v
 `
 const probes = {
-  find: 'query=$x', node: 'name=$x', arrow: 'from=$a to=$b',
+  redirect: 'edge=$edge to=$a', find: 'query=$x', node: 'name=$x', arrow: 'from=$a to=$b',
   rename: 'target=$a name=$x', set: 'target=$edge property=$p value=$x',
   move: 'target=$g position=$place', remove: 'target=$g', group: 'members=$s name=$x',
   ungroup: 'target=$g', ask: 'problem=$q', render: 'revision=$v', check: 'image=$svg'

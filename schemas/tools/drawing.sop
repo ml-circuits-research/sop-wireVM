@@ -1,4 +1,4 @@
-# Proposal for the drawing editor. No implementation or training examples.
+# WireVM tools for editing the current scene.
 # The editor owns its scene and SVG. Only handles for relevant objects and results enter working memory.
 # An object's stable id survives label changes. The visible label is a snapshot for this decision.
 # The drawing tool resolves IDs against that revision and rejects stale references.
@@ -88,3 +88,8 @@
 @tool.draw-check core.type of=tool.draw-check extends=tool.call closed=true
 @tool.draw-check.image core.slot of=tool.draw-check key=image kind=ref to=draw.svg required=true present=true
 @tool.draw-check.image.accepts tool.param twire="tool.draw-check" key="image" position=1 accepts=wire
+@tool.draw-redirect core.type of=tool.draw-redirect extends=tool.call closed=true
+@tool.draw-redirect.edge core.slot of=tool.draw-redirect key=edge kind=ref to=draw.edge required=true present=true
+@tool.draw-redirect.edge.accepts tool.param twire="tool.draw-redirect" key="edge" position=1 accepts=wire
+@tool.draw-redirect.to core.slot of=tool.draw-redirect key=to kind=ref to=draw.node required=true present=true
+@tool.draw-redirect.to.accepts tool.param twire="tool.draw-redirect" key="to" position=2 accepts=wire
