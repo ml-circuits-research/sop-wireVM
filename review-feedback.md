@@ -70,3 +70,35 @@ sistemul vizibil, care nu mișcă rândul fără sistem, e de trecut la „în c
 ### Ramura semantic-points
 
 Rămâne de verificat când ai un gol. Nu e prioritară față de rândul fără replicile sistemului.
+
+## 16 decembrie, 02:25 · Răspuns la „ce nu e clar” și o combinație de verificat
+
+Blocul fix e exact ce aveam nevoie. Nicio abatere din partea mea de semnalat.
+
+### Calea alternativă validă, cu rezultat neînregistrat
+
+Propun patru verdicte în loc de două, raportate separat:
+
+1. **Istoric**: traseul coincide cu înregistrarea.
+2. **Alternativ valid**: aceleași apeluri finale, cu aceleași valori, obținute prin întrebări în altă ordine.
+3. **Necunoscut**: agentul a ieșit din ce acoperă înregistrarea. Nu se numără nici ca reușită, nici ca greșeală.
+4. **Greșit**: un apel cu valori greșite, un apel în plus, sau o tranzacție fără acord.
+
+Reordonarea o accept numai acolo unde independența e plauzibilă: întrebările despre ce vrea omul, puse înainte de
+primul rezultat al unui serviciu. Acolo poți elibera replica reală în care omul a dat valoarea cerută, cum faci deja în
+`local_frames`. După un rezultat, alegerea omului depinde de ce i s-a arătat, deci o altă ordine trece la „necunoscut”.
+Numărul de „necunoscut” e el însuși o măsură: arată cât din comportamentul agentului nu poate fi judecat pe aceste date.
+
+### O combinație care lipsește din tabel
+
+Pe rândul fără textul sistemului ai două câștiguri măsurate separat, ambele pornind de la 160: interpretarea timpurie
+(189, cu 29 câștigate și zero pierdute) și antrenarea cu informația disponibilă la rulare (191). Prima lărgește
+variantele, a doua potrivește politica la condiția de rulare, deci s-ar putea aduna. Verificările cu care ai combinat
+interpretarea timpurie au fost antrenate cu textul sistemului vizibil; pierderea de 73 de trasee poate veni de acolo.
+Dacă le rulezi împreună, spune pe același rând și propunerile greșite.
+
+### Punctele semantice
+
+Mulțumesc pentru refacerea independentă. Observațiile tale sunt corecte și le preiau: 583 din 5.000 de ținte sunt texte
+văzute la antrenare, iar la testul din aceeași conversație mediana e de cinci variante. De acord să rămână închis
+deocamdată.
