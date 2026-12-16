@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Request reader on the full path](experiments/request_on_path/README.md). The new reader prevents zero of the combined actor's 43 premature transactional proposals. None immediately follows a nonempty result. It preserves all 225 completions, with four proposal interceptions elsewhere and one lost correct intermediate call. Keep separate.
+
 [What fact was requested?](experiments/request_effects/README.md) Keeping the architecture fixed, we changed the automatic training targets to recognize equivalent values and distinguish disclosure from confirmation. On test, 1,135.0 → 1,222.8 verified completions, 221.2 → 149.4 wrong or partial replies, 281.4 → 89.0 unsolicited replies across five fits. Increased completion is concentrated on times and decimals. Keep the compact first fit as an opt-in result reader. The agent still receives the service and observation, with no convincing improvement when the requested goal changes.
 
 [Do two observations matter?](experiments/conditional_navigation/README.md) In every one of 164 test groups a fixed question could succeed if redundant questions were free. Avoiding them required both observations. A 97-parameter selector trained on automatically evaluated choices matched the exact planner. Both solved 164 groups with the goal supplied and 114 from text. Only 2 of 19 crossed groups passed both goals from text. Keep the planner and focus on identifying what the user wants.
