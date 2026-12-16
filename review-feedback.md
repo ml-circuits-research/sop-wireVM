@@ -20,7 +20,7 @@ Regula lui a fost: nu se pierde nimic. Totul a fost copiat identic, cu liste de 
 
 ## 2. Ce conține
 
-Opt commit-uri peste `2b8c8cff`. O unire de probă cu `main` la `dedb9f94` a ieșit fără conflicte.
+Șapte commit-uri peste `2b8c8cff`, ultimul fiind `b824889f`. O unire de probă cu `main` la `dedb9f94` a ieșit fără conflicte.
 
 | Ce | De unde | Unde | Dovadă |
 |---|---|---|---|
