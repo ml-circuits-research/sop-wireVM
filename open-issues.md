@@ -60,6 +60,14 @@ După eliminarea propoziției relevante și reexecutarea istoricului, toolVSS a 
 
 **De verificat.** Schimbă independent ordinea enunțurilor și a întrebărilor. Include una sau mai multe afirmații într-un singur mesaj. Verifică fiecare scriere înainte de a evalua răspunsul.
 
+## Deschis · Reacțiile sociale nu urmăresc automat situația
+
+Pe 1.572 de mesaje izolate SODA, [toolVSS](experiments/editor/dialogue/comparison/toolVSS-social.json) a ales familia de răspuns etichetată în 58,2% din cazuri după adăugarea dialogurilor mixte, față de 58,5% anterior. [wireVSS](experiments/editor/dialogue/comparison/wireVSS-social.json) a trecut de la 58,7% la 57,3%. Ambele intervale de 95% pentru diferență includ zero. Etichetele sunt aproximative. Potrivirea cu o etichetă nu stabilește dacă răspunsul chiar este potrivit.
+
+La un enunț despre ajutorul primit de la cineva, un apel `tool.dialog-reply` poate exprima bucurie fără să lege persoana de activitatea despre care se discuta. O întrebare ulterioară nu poate recupera acea legătură. Un mesaj cu două afirmații și o întrebare poate salva afirmațiile și omite întrebarea.
+
+**De verificat.** Pe conversații cu o activitate, o persoană care ajută și o întrerupere, verifică dacă următoarea întrebare despre activitate primește persoana corectă. Schimbă un participant sau elimină sursa. Separă reușita de a stoca situația, de a răspunde și de a realiza ambele cerințe în același mesaj.
+
 ## Reproducere și actualizare
 
 Comenzile pornesc din rădăcină, după [pregătirea datelor și a modelului](experiments/editor/dialogue/README.md#run). Așteaptă terminarea fiecărei comenzi. Ultima citește traseele locale salvate de penultima.

@@ -27,6 +27,17 @@ Across 96 distinct four-statement histories, [toolVSS](../transfer/toolVSS-origi
 
 [The compact ZIPs](../../../../models/editor/dialogue/release.json) use a common 13,987-byte catalog and separate weights for [toolVSS](../../../../models/editor/dialogue/toolVSS.zip) and [wireVSS](../../../../models/editor/dialogue/wireVSS.zip). The development loss selected epochs 6 and 4 respectively out of six. For [runtime parity](parity.json), compare the two quantized policies and reference execution in Python and JavaScript under Node. Each matched on 469 checks from 276 sessions covering all 58 operations. Three toolVSS checks were matching refusals. Agreement checks the port. The results above use uncompressed models.
 
+## Ordinary conversation
+
+We also replayed the same 1,572 isolated SODA messages across 1,529 source conversations. A match here means selecting the archived speech family. The labels were inferred and other reactions may be appropriate. There is no preceding conversation in this check. The prior model used the 447,841-turn stream. Intervals are paired 95% bootstrap intervals clustered by source conversation.
+
+| Model | Prior matches | Mixed matches | Change in percentage points |
+| --- | ---: | ---: | ---: |
+| [toolVSS](toolVSS-social.json) | 919 | 915 | −0.25 [−2.24, 1.73] |
+| [wireVSS](wireVSS-social.json) | 922 | 900 | −1.40 [−3.70, 0.89] |
+
+The isolated speech test shows no clear gain. A social reply by itself records no new event or participant. Use `dialogue dialogue/social compare toolVSS wireVSS` after both sets of test runs. The optional local examples mode takes a private file of user messages with columns `session,turn,text` in the dialogue work directory. It creates its own responses in order and keeps the log outside Git.
+
 ## What failed in toolVSS
 
 * In the 92 earlier editor sessions with the same two-part introduction, the program bound both names to the opposite participant in all 92. In 48 it also asked for the opposite person's name on lookup. All 48 displayed the expected string but used the wrong person. The reading of “Call me Grace. I will call you Marco.” retains both verbs, pronouns and names. A systematic policy mistake, not 92 different wordings.
