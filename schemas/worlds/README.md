@@ -3,7 +3,8 @@
 This directory holds the **schemas** of every world of `ml-circuits-research/sop-knowledge-worlds` (commit `bd6f83a`,
 2026-12-10, folder `docs/worlds/`), imported on 2026-12-16 so that the source repository can be retired. Everything
 else of each world (fact shards, vocabularies, dictionaries, previews, notes, licence texts) is in `worlds/<world>/`,
-next to the existing `worlds/{dialogue,drawing,editor,kin}`. Nothing here is loaded by the VM or the tools yet.
+next to the existing `worlds/{dialogue,drawing,editor,kin}`. The VM does not load these worlds yet; the engine, the
+validator and the other tools of the source repository are now in this repository too (see below).
 
 **Nothing was left out.** All 4,784 files of `docs/worlds/` (135,912,997 bytes, about 136 MB) were copied
 byte-identical, without renaming or re-encoding. `MANIFEST.tsv` lists each one: source path (relative to
@@ -15,7 +16,7 @@ and the total size equal.
 
 - `schemas/worlds/<world>/schema.sop`: the world's types, slots, rules and limits in SOP Lang (a `core.module`); 65 files,
   0.70 MB. A few schemas also hold small fixed instances (the months of `k.time`, the slots of `w.face`) and rule
-  patterns with `?variables`. `w.*` schemas use the `std.schema` format of soplang-words-lib (kinds with their acts).
+  patterns with `?variables`. `w.*` schemas use the `std.schema` format of sopworld (`sopworld/`, formerly soplang-words-lib; kinds with their acts).
 - `worlds/<world>/...`: every other file of the world, at the same relative path as in the source:
   `WORLD.md` (what the world knows, its sources, how to load it), `shards/*.sop` (facts; each shard starts with
   `# sources:` and `# license:` lines, and `shards/words.sop` is the world's English vocabulary as `core.word` facts),
@@ -35,8 +36,37 @@ Rule used for every file: `<world>/schema.sop` goes to `schemas/worlds/`; every 
 to `worlds/` (including notes that are hard to classify, such as `ASPECTS.md`, `PARENTS.md`, `IMPORT.md`); top-level
 `.md` files go to `schemas/worlds/` except the source `README.md`; other top-level files go to `worlds/`.
 
-The schemas were validated in the source with sopworld 0.225.1 (soplang-words-lib commit `747b51e`), which this
-repository does not vendor.
+The schemas were validated in the source with sopworld 0.225.1 (soplang-words-lib commit `747b51e`); that pinned
+build is now in `tools/knowledge-worlds/tools/sopworld/sopworld.mjs`.
+
+## Engine, validator and tools
+
+- **Engine**: `sopworld/` is the whole of soplang-words-lib (commit `5384940`, sopworld 0.250.0), byte-identical
+  (`sopworld/MANIFEST.tsv`, `sopworld/IMPORTED.md`). Its own build and tests: `cd sopworld && npm test`. The tools of
+  this repository (`tools/check-*.mjs`, `tools/sopworld-engine.mjs`, `tests/test_engine.py`) use it by default;
+  `SOPWORLD_ROOT` or a path argument selects another checkout.
+- **Load every world schema in the engine**: `node tools/check-world-schemas.mjs [engine]` (all schemas in the
+  World's library, then `world.use(<world>)` per world; std.schema worlds after `core.use world=std.acts`). On import:
+  65 of 65 load cleanly in sopworld 0.250.0 and in the pinned 0.225.1.
+- **Read them in Python**: `wirevm.sop.parse(text, variables=True)` reads the rule patterns (`?variables`) of the
+  schemas; `parse(text)` still refuses a variable in a fact. `tests/test_world_schemas.py` parses all 65 schemas and a
+  sample of shards.
+- **Validator, catalog and the other tools of sop-knowledge-worlds**: `tools/knowledge-worlds/` is the rest of the
+  source repository (commit `bd6f83a`), byte-identical (`tools/knowledge-worlds/MANIFEST.tsv`, `IMPORTED.md`). Its
+  tools expect `docs/worlds/<world>/`; `tools/knowledge-worlds-view.mjs` keeps that view
+  (`tools/knowledge-worlds/docs/worlds/`, git-ignored, hard links to `schemas/worlds/` and `worlds/`) up to date and
+  runs a command there:
+
+      node tools/knowledge-worlds-view.mjs -- node tools/validate.mjs
+      node tools/knowledge-worlds-view.mjs -- node tools/build-catalog.mjs --check
+      node tools/knowledge-worlds-view.mjs -- npm test
+
+  They use the pinned engine 0.225.1, as in the source. On import: `validate.mjs` ok, 1552 files, 0 errors;
+  `build-catalog.mjs --check` 46 worlds, 1506 shards, 46657 words, version f0b777f3c9fe, not stale; `npm test`
+  3290 tests, 3259 pass, 1 fail, 30 skipped; all identical to the source checkout. A tool that writes a file in
+  place writes through the hard link into `schemas/worlds/` or `worlds/`; a file it creates anew stays in the view.
+- **soplang-nlu** can take a checkout of this repository as its knowledge directory once its patch
+  `lib/knowledge-dir.mjs` is applied; it reads the view `tools/knowledge-worlds/`.
 
 ## Licences (information)
 
