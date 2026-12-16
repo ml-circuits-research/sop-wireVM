@@ -1,5 +1,6 @@
 // Public state and immutable transitions. All coordinates refer to the centres of nodes.
 const step=320
+const maxExtent=2**24-1 // float32 viewport retains pixel precision
 export function requireThat(valid,reason){if(!valid)throw Error(reason)}
 const require=requireThat
 const lower=s=>s.toLowerCase()
@@ -9,6 +10,21 @@ export const lookup=(scene,id,kind)=>{
   const o=scene.objects.find(q=>q.id===id&&(!kind||q.kind===kind))
   require(o,'Missing or stale object')
   return o
+}
+export function measure(c,text,size){
+  let length=0,prev=''
+  for(const s of text){
+    length+=(c.widths[s]??32)+(c.kern[prev+s]??0)
+    prev=s
+  }
+  return Math.ceil(length*size/32)
+}
+export function dimensions(c,o){
+  const ratio=Number(c.book.scale[o.size]),size=round(17*ratio)
+  let w=Math.max(round(156*ratio),measure(c,o.label,size)+42)
+  if(Object.hasOwn(c.book.wide,o.shape))w*=2
+  const h=Object.hasOwn(c.book.equal,o.shape)?w:round(86*ratio)
+  return [o.width||w,o.height||h,size]
 }
 function number(s,min,max,integer=true){
   const v=Number(s)
@@ -52,7 +68,11 @@ export function edit(config,scene,op,a){
     return [next({objects:objects.map(o=>changes.find(c=>c.id===o.id)??o)}),changes[0].id]
   }
   function change(o,patch){
-    require(Object.entries(patch).some(([k,v])=>v!==o[k]),'Already set')
+    if(!Object.entries(patch).some(([k,v])=>v!==o[k])){
+      const target=o.kind==='edge'?node(o.start).label+' → '+node(o.end).label:o.label
+      if(op==='redirect'||op==='reconnect')throw Error('That arrow already runs from '+node(o.start).label+' to '+node(o.end).label+'.')
+      throw Error(target+' already has that '+(a.property||Object.keys(patch)[0])+'.')
+    }
     return update([{...o,...patch}])
   }
   if(op==='node')return add(scene,'node',a.name)
@@ -123,7 +143,7 @@ export function edit(config,scene,op,a){
     }
     if(key==='size'&&item.kind==='node'&&Object.hasOwn(book.scale,a.value))
       return change(item,{size:a.value,width:0,height:0})
-    require(key==='style'&&item.kind==='edge'&&Object.hasOwn(cat.style,v),'Unsupported property')
+    require(key==='style'&&item.kind==='edge'&&Object.hasOwn(cat.style,v),'Cannot set '+key+' to '+a.value+' on '+(item.label||item.kind)+'.')
     return change(item,{style:v})
   }
   node(id)
@@ -134,17 +154,14 @@ export function edit(config,scene,op,a){
   if(op==='scale'){
     const delta=Number(book.delta[a.direction])
     require(delta,'Invalid direction')
-    if(item.width){
-      const width=round(item.width*1.25**delta),height=round(item.height*1.25**delta)
-      require(Math.min(width,height)>=24&&Math.max(width,height)<=4096,'Size limit')
-      return change(item,{width,height})
-    }
     const sizes=Object.keys(book.scale),size=sizes[sizes.indexOf(item.size)+delta]
-    require(size,'Size limit')
-    return change(item,{size})
+    if(!item.width&&size)return change(item,{size})
+    const [width,height]=dimensions(config,item).slice(0,2).map(v=>round(v*1.25**delta))
+    require(Math.max(width,height)<=maxExtent,'SVG pixel precision exceeded')
+    return change(item,{width,height})
   }
   if(op==='dimensions'){
-    const width=number(a.width,24,4096),height=number(a.height,24,4096)
+    const width=number(a.width,1,maxExtent),height=number(a.height,1,maxExtent)
     require(!['circle','square'].includes(item.shape)||width===height,'Equal sides required')
     return change(item,{width,height})
   }

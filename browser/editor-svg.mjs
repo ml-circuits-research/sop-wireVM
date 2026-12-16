@@ -1,4 +1,4 @@
-import {nodes,lookup,requireThat as check,round} from './editor-scene.mjs'
+import {dimensions,measure,nodes,lookup,requireThat as check,round} from './editor-scene.mjs'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const tags=(name,attrs,body='')=>'<'+name+' '+Object.entries(attrs).map(([k,v])=>k+'="'+escape(v)+'"').join(' ')+(body?'>'+body+'</'+name+'>':'/>')
 const box=(x,y,width,height,fill,stroke,rx,other={})=>tags('rect',{x,y,width,height,fill,stroke,'stroke-width':2,rx,...other})
@@ -10,21 +10,6 @@ function light(hex){
 const contrast=(a,b)=>(Math.max(light(a),light(b))+.05)/(Math.min(light(a),light(b))+.05)
 const tint=hex=>'#'+hex.slice(1).match(/../g).map(s=>round(255*.91+.09*parseInt(s,16)).toString(16).padStart(2,'0')).join('')
 const pair=(a,b)=>Math.floor((a+b)/2)
-function measure(c,text,size){
-  let length=0,prev=''
-  for(const s of text){
-    length+=(c.widths[s]??32)+(c.kern[prev+s]??0)
-    prev=s
-  }
-  return Math.ceil(length*size/32)
-}
-export function dimensions(c,o){
-  const ratio=Number(c.book.scale[o.size]),size=round(17*ratio)
-  let w=Math.max(round(156*ratio),measure(c,o.label,size)+42)
-  if(Object.hasOwn(c.book.wide,o.shape))w*=2
-  const h=Object.hasOwn(c.book.equal,o.shape)?w:round(86*ratio)
-  return [o.width||w,o.height||h,size]
-}
 function bounds(c,o){
   const [w,h]=dimensions(c,o)
   return [o.x-Math.floor(w/2),o.y-Math.floor(h/2),o.x+Math.ceil(w/2),o.y+Math.ceil(h/2)]
@@ -63,7 +48,7 @@ function arrow(c,scene,o,positions){
 }
 function shape(c,o,fill,stroke,text){
   const [w,h,size]=dimensions(c,o),{x,y}=o
-  check(w>=measure(c,o.label,size)+8&&h>=size+6,'The label would not fit.')
+  check(w>=measure(c,o.label,size)+8&&h>=size+6,'The label “'+o.label+'” would not fit inside '+w+' × '+h+'.')
   const primitive=c.book.primitives[o.shape]
   const paint={fill,stroke,'stroke-width':2}
   let svg
@@ -122,10 +107,10 @@ export function render(c,scene){
   return tags('svg',{xmlns:'http://www.w3.org/2000/svg',width,height,viewBox:[x,y,width,height].join(' ')},parts.join(''))
 }
 export function verifyImage(c,scene,svg){
-  const rects=nodes(scene).map(o=>bounds(c,o))
+  const shapes=nodes(scene),rects=shapes.map(o=>bounds(c,o))
   for(let i=0;i<rects.length;i++)for(let j=0;j<i;j++){
     const a=rects[i],b=rects[j]
-    check(a[2]+8<=b[0]||b[2]+8<=a[0]||a[3]+8<=b[1]||b[3]+8<=a[1],'Shapes would overlap.')
+    check(a[2]+8<=b[0]||b[2]+8<=a[0]||a[3]+8<=b[1]||b[3]+8<=a[1],shapes[i].label+' and '+shapes[j].label+' would overlap.')
   }
   const groups=[...svg.matchAll(/<g id="(obj\d+)" data-kind="(\w+)"([^>]*)>([\s\S]*?)<\/g>/g)]
   check(groups.length===scene.objects.length,'Incomplete drawing')

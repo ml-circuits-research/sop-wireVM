@@ -13,7 +13,7 @@ def sheet():
     codec=tokenizer()
     out=[]
     for r,x in audit():
-        out.append(dict(scene=asdict(x.session),text=x.text,
+        out.append(dict(scene=asdict(x.session) | dict(pending=x.session.pending or None),text=x.text,
             tokens=encode(codec,x.session,[],x.text)))
     (WORK/'compression-inputs.json').write_text(json.dumps(out,ensure_ascii=False))
 

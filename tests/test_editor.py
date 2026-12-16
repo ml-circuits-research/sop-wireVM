@@ -60,6 +60,26 @@ class EditorTest(unittest.TestCase):
         self.assertLess(answers[0][0], memory.address['obj4']-S)
         self.assertNotIn('tool.draw-render', memory.history)
 
+    def test_scale_beyond_presets_and_check_geometry(self):
+        from wirevm.tools.editor_scene import dimensions
+        from wirevm.tools.editor_svg import check, render
+        start,_ = Canvas().add('node','Spark',shape='star')
+        for direction,n in [('shrink',4),('grow',8)]:
+            scene = start
+            for i in range(n):
+                before = dimensions(scene.get('obj1'))[:2]
+                scene,_ = scene.edit('scale',dict(target='obj1',direction=direction))
+                after = dimensions(scene.get('obj1'))[:2]
+                self.assertTrue(all((b<a if direction=='shrink' else b>a) for a,b in zip(before,after)))
+                self.assertFalse(check(render(scene),scene))
+        huge,_ = start.edit('dimensions',dict(target='obj1',width='5000',height='23'))
+        self.assertFalse(check(render(huge),huge))
+        small,_ = start.edit('dimensions',dict(target='obj1',width='8',height='8'))
+        self.assertIn('label overflow obj1',check(render(small),small))
+        crowded,_ = start.add('node','Peer')
+        crowded,_ = crowded.edit('dimensions',dict(target='obj1',width='650',height='120'))
+        self.assertIn('overlap obj1 obj2',check(render(crowded),crowded))
+
     def test_all_contracts(self):
         runs=[]
         def new(*args,**kw):

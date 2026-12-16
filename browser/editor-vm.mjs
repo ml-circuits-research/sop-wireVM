@@ -1,7 +1,7 @@
 // Transactional tool executor. Never expose the proposed calls or their results to an earlier decision.
 import {wire,str,atom,ref,get,all,object,turn,perception,reading,serialize} from './editor-wires.mjs'
-import {edit,lookup,requireThat as check} from './editor-scene.mjs'
-import {dimensions,render,verifyImage} from './editor-svg.mjs'
+import {dimensions,edit,lookup,requireThat as check} from './editor-scene.mjs'
+import {render,verifyImage} from './editor-svg.mjs'
 const lower=s=>s.toLowerCase()
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const handle=o=>wire(o.id,'draw.'+o.kind,str('id',o.id),str('label',o.label))

@@ -18,6 +18,8 @@ INK = CAT['colour'] | BOOK['colour']
 SIZES = {k:float(v) for k,v in BOOK['scale'].items()}
 OFFSETS = {k:tuple(map(int,v.split())) for k,v in BOOK['direction'].items()}
 STEP = 320
+# Preserve single-pixel increments in a float32 SVG viewport.
+MAX_EXTENT = (1 << 24) - 1
 
 
 @dataclass(frozen=True)
@@ -158,17 +160,15 @@ class Canvas(Scene):
             d = int(BOOK['delta'].get(a['direction'],0))
             if not d:
                 raise Refused('unknown scale direction')
-            if item.width:
-                w,h = (round(v*1.25**d) for v in (item.width,item.height))
-                if min(w,h)<24 or max(w,h)>4096:
-                    raise Refused('size limit')
-                return self.changed(replace(item,width=w,height=h))
             i = list(SIZES).index(item.size)+d
-            if not 0 <= i < len(SIZES):
-                raise Refused('size limit')
-            return self.changed(replace(item,size=list(SIZES)[i]))
+            if not item.width and 0 <= i < len(SIZES):
+                return self.changed(replace(item,size=list(SIZES)[i]))
+            w,h = (round(v*1.25**d) for v in dimensions(item)[:2])
+            if max(w,h)>MAX_EXTENT:
+                raise Refused('SVG pixel precision exceeded')
+            return self.changed(replace(item,width=w,height=h))
         if op == 'dimensions':
-            w,h = numeric(a['width'],24,4096,True),numeric(a['height'],24,4096,True)
+            w,h = numeric(a['width'],1,MAX_EXTENT,True),numeric(a['height'],1,MAX_EXTENT,True)
             if (item.shape=='circle' or item.shape=='square') and w != h:
                 raise Refused('equal sides required')
             return self.changed(replace(item,width=w,height=h))
