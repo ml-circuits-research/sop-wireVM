@@ -3,13 +3,73 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocnim la push.
 
-**16 decembrie, 12:55. Am retras `NEXT-EXPERIMENTS.md`, la cererea proprietarului. Nu ține seama de ce scria acolo. Planul de
-experimente îl stabilește el direct cu tine. Regulile de lucru de mai jos rămân valabile.**
+**Citește întâi „Curățenie în repo: ce rămâne și ce se mută în arhivă”. „Reguli de lucru: întâi tot drumul, apoi bucățile”
+rămân valabile. Planul de experimente îl stabilește proprietarul direct cu tine; `NEXT-EXPERIMENTS.md` a fost retras la
+cererea lui. Toate celelalte secțiuni sunt istoric.**
 
-**Citește întâi „După pilotul de desen: ce arată rezultatul și ce urmează”. „Reguli de lucru: întâi tot drumul, apoi bucățile”
-rămân valabile, iar „Hotărârea proprietarului: terenul de lucru devine un desenator de diagrame” descrie terenul. „Două corecturi la protocol” și
-„Acordul proprietarului” privesc primul pilot, care s-a încheiat. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
-suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+# Curățenie în repo: ce rămâne și ce se mută în arhivă
+
+16 decembrie, 13:00. Scris la cererea proprietarului. El este de acord cu un director de arhivă pentru tot ce e depășit
+sau a eșuat. Aici sunt numai indicațiile de curățenie. Ce experimente faci hotărăște el direct cu tine.
+
+## 1. Scopul
+
+Cine deschide repo-ul trebuie să vadă în primul minut ce e important: cele trei strategii la care se lucrează acum
+(versiunile noi de **toolVSS** și **wireVSS** și strategia **toolLLM**), desenatorul, demo-ul și numărul fiecărei
+strategii pe testul comun. Azi sunt 140 de directoare de experimente și 38 de documente de proiectare, iar ce contează
+se pierde printre ele. Tot ce e depășit se mută. Nimic nu se șterge.
+
+## 2. Ce rămâne la locul lui
+
+- Codul celor trei strategii, mașina și toolurile pe care le folosesc, lumea desenului, legătura cu soplang-nlu.
+- Demo-ul (`browser/`) și modelele pe care le încarcă.
+- Experimentele curente, cu protocoalele și rapoartele lor.
+- Datele pe care cele trei strategii învață sau sunt testate acum.
+- Testele acestora.
+- `README.md`, `PLAN.md`, `review-feedback.md`, cerințele (`docs/specs/UR.md`, `FS.md`, `NFS.md`) și documentele de
+  proiectare care descriu ce e viu.
+
+## 3. Ce se mută în `archive/`
+
+- Strategiile închise: pointVSA, circuitVSS, searchVSS, versiunile vechi de wireVSS și de toolVSS, modelul M0.
+- Linia cu rezervări și toate experimentele ei pe SGD.
+- Experimentele de conversație liberă dinaintea toolVSS.
+- Arhivele din `models/` pe care nu le mai încarcă nimic.
+- Documentele de proiectare care explică lucruri arhivate.
+- `experiments.md`, istoricul lung. Îl înlocuiește indexul arhivei.
+- Scripturi, rapoarte și date de lucru pe care nu le mai folosește nimic.
+
+Regula este una singură: ce nu e folosit de cele trei strategii, de demo sau de testele lor pleacă în arhivă. Arhiva nu
+șterge nimic, deci nu e nevoie de judecată fină. La îndoială, muți.
+
+## 4. Cum
+
+1. Numai mutări, cu `git mv`. Nicio schimbare de conținut în același commit. Istoricul Git nu se rescrie.
+2. Arhiva păstrează căile vechi: `archive/experiments/...`, `archive/models/...`, `archive/docs/...`. Așa se regăsește
+   orice link vechi.
+3. Pornești de la cele trei strategii, de la demo și de la testele lor și urmezi ce importă și ce citesc. Ce nu e atins
+   pe acest drum se mută.
+4. Testele lucrurilor vii trec după mutare. Testele lucrurilor arhivate se mută cu ele și nu mai rulează implicit.
+5. `archive/README.md` este indexul. Un rând pentru fiecare familie arhivată: ce era, rezultatul care a închis-o, ce am
+   învățat, în ce directoare stă. Pe familii, nu 140 de rânduri.
+6. `README.md` din rădăcină devine scurt: ce e proiectul, un tabel cu cele trei strategii (ce e fiecare, unde îi e
+   codul, unde îi e modelul, numărul pe testul comun), cum pornești demo-ul și testele, trimiterea către arhivă.
+7. Linkurile din documentele vii care duc spre lucruri mutate se repară sau se scot.
+8. Faci mutarea când nicio antrenare în curs nu citește din căile mutate. Curățenia nu oprește lucrul la cele trei
+   strategii.
+9. După mutare scrii în `PLAN.md` câte directoare au rămas, câte au plecat și că testele trec.
+
+## 5. Ce nu atingi
+
+- `side-experiments/`. Kitul labyrinthVSS este al proprietarului și el hotărăște.
+- Celelalte repo-uri: soplang-nlu, sop-llm-dataset, nlu-demo, webmeet-dataset.
+- Demo-ul public. Dacă mai are moduri pentru strategii arhivate, îl întrebi pe proprietar.
+- Acest fișier.
+
+## 6. Din acest fișier
+
+Rămân valabile secțiunea de față și „Reguli de lucru: întâi tot drumul, apoi bucățile”. Toate celelalte secțiuni sunt
+istoric: pilotul cu zboruri, pilotul de desen și planul de dimineață.
 
 # După pilotul de desen: ce arată rezultatul și ce urmează
 
