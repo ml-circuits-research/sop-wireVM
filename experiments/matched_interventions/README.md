@@ -8,7 +8,7 @@ Keep the state representation for research. Wrong proposals increased, and the p
 
 ## What the policy is allowed to see
 
-The [SGD authors](https://arxiv.org/pdf/1909.05855) describe how simulated actions were paraphrased into natural language. Here system actions supply demonstration targets during training and support checks during evaluation. We discard all user annotations. The model sees the public contracts, user readings and its own actions. At no time does it receive the recorded system wording. The [prior hidden comparison](../observed_history/README.md) supplied user turns after a silent step. This test requires an action that can account for each additional observation.
+The [SGD authors](https://arxiv.org/pdf/1909.05855) describe how simulated actions were paraphrased into natural language. Here system actions supply demonstration targets during training and support checks during evaluation. Training and sequential replay discard all user annotations. The model sees the public contracts, user readings and its own actions. At no time does it receive the recorded system wording. The [prior hidden comparison](../observed_history/README.md) supplied user turns after a silent step. This test requires an action that can account for each additional observation.
 
 Before the first service call, the training archive contains 19,887 requests for information and 3,310 requests for confirmation. Each request asks about one to three fields. A choice of fields is unordered. A request carrying examples cannot be reproduced by the current plain question. A confirmation needs an unambiguous public transaction and the complete dictionary presented. A partial change in a later confirmation may fail this requirement. The policy can propose a transaction only for a draft it has just presented, with the same contract and arguments. That is a structural requirement. It cannot establish the user's consent or authorize execution.
 
@@ -52,6 +52,20 @@ On the primary test subset, four paths were gained and none lost. The paired cha
 
 The first two questions are a bottleneck. Of 1,254 test episodes requiring at least two interventions, only 111 reached the first follow-up with memory, 35 reached the second and nine reached the correct first operation. These figures include unknown alternative paths. An isolated message prompted some service contact 2,727 times out of 5,000 with memory. SODA provides no service intent labels. Exposure is a warning about applying a service-only policy to general conversation.
 
+## Where can a perfect choice help?
+
+The [prefix control](prefix_control.json) reuses the frozen choices computed on each supported historical prefix. It allows a private checker to choose the exact recorded action only where that action exists in the menu. Every remaining choice must independently match. A replay with a supplied opening includes the actual reply that the recorded opening elicited. An unsupported action still stops the trajectory. The population always includes all dialogues requiring at least two interventions.
+
+| Who chooses the next action | Development / 769 | Test / 1,254 |
+|---|---:|---:|
+| Policy throughout | 12 | 9 |
+| Checker only at the opening | 121 | 81 |
+| Checker throughout the interventions, policy at the operation | 190 | 133 |
+| Policy throughout the interventions, checker only at the operation | 12 | 10 |
+| Checker throughout | 198 | 150 |
+
+The opening accounts for 72 recoverable test paths with all later decisions fixed. Perfect operation selection alone recovers one. A larger obstacle remains outside selection. In 588 test dialogues the first unavailable action was a question or confirmation, and in 516 it was the operation. These are mutually exclusive first failures under perfect selection. The historical sequence is one possible path. This control cannot distinguish a bad opening from an equally useful alternative absent from the record.
+
 ## Does the identity of the question matter?
 
 [After scoring](exchange.md), we paired dialogues whose first questions were different, belonged to the same service and asked for the same number of fields. Each question had to be offered at both openings. We exchanged the remembered questions while keeping all words, choices and non-memory features fixed. This is a corruption control. We make no claim about the actual reply to a different question.
@@ -78,6 +92,23 @@ The [opening audit](ordering.md) compares the first chosen field set with the **
 
 The policy often combines fields that the demonstration gathers over several exchanges. A field asked later could depend on a condition that was unknown at the opening. These counts do not establish the usefulness of the earlier question. A test of alternative orders needs an environment with known response rules. It must keep the strict replay separate.
 
+## Can independent records answer those alternative questions?
+
+This [retrospective check](evidence.md) uses a **privileged field index** from the simulator's user actions after all decisions were frozen. The checker can inspect the actual later disclosures before the first call. It accepts only literal, unrepeated values supported by the user's reading and assigns them to the fields identified by the simulator. It excludes mixed replies, hints and disclosures after a confirmation. See [results](evidence.json), [checker](disclosure_check.py) and [records](https://github.com/ml-circuits-research/sop-llm-dataset/blob/ec7f3a46/dataset/toolVSS/DISCOURSE.md#exact-intervention-paths).
+
+| Alternative opening | Development | Test |
+|---|---:|---:|
+| Only recorded fields, including a later one | 439 | 470 |
+| All requested fields have qualifying records | 28 | 26 |
+| Of those, records span multiple replies | 24 | 18 |
+| All records available and one nominated read-only destination | 21 | 18 |
+| Exact draft before adding those records | 0 | 0 |
+| Exact draft after adding those records | 13 | 12 |
+| Wrong complete draft after adding those records | 6 | 2 |
+| Incomplete or conflicting draft after adding those records | 2 | 4 |
+
+All 12 exact test drafts combined records from multiple replies. On the 18 comparable test cases, reversing the record order preserved the result. Dropping any contributing turn prevented a full answer by construction. These controls check the assembly procedure. They cannot tell whether the user would have supplied the same information earlier. The 444 test openings without full evidence include unavailable and excluded values. The check adds **zero** successes to the trajectory score. Its limited coverage gives little basis for using literal replay to evaluate alternative routes.
+
 ## Reproduction
 
 Use the [previous setup](../observed_history/README.md#reproduction) and the sibling dataset. The verification commands reconstruct the metrics and check the hash of every sequence of reached decisions against the separate live replay. Rebuilding requires the external input caches and parent weights. The two experimental weights are 96,740 and 96,867 bytes compressed. They stay in external storage.
@@ -85,8 +116,10 @@ Use the [previous setup](../observed_history/README.md#reproduction) and the sib
 ```bash
 source experiments/matched_interventions/env.sh
 python "$EM/score_actions.py" --verify
+python "$EM/prefix_control.py" --verify
 python "$EM/exchange.py" --verify
 python "$EM/ordering.py" --verify
+python "$EM/disclosure_check.py" --verify
 ```
 
 ```bash
@@ -97,6 +130,8 @@ env -u CUDA_VISIBLE_DEVICES python "$EM/fit_actions.py"
 python "$EM/freeze_actions.py"
 python "$EM/sequential.py"
 python "$EM/score_actions.py"
+python "$EM/prefix_control.py"
 python "$EM/exchange.py"
 python "$EM/ordering.py"
+python "$EM/disclosure_check.py"
 ```
