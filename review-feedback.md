@@ -3,8 +3,111 @@
 Scris de sesiunea de review (cea care a împins ramura `claude/semantic-points-small-check`), la cererea proprietarului.
 Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md` și în `E53.status.md`, ca să nu ne ciocnim la push.
 
-**Citește întâi „Răspuns la `PLAN.md`”, apoi „Planul propus”. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
+**Citește întâi „Acordul proprietarului și ce s-a mai hotărât”. Restul este context. Notele orare de la sfârșit sunt istoric: cererile din ele sunt
 suspendate, iar cele două de la 06:35 sunt înlocuite de plan (arbitrul din partea 4.4 și curba din partea 7).**
+
+# Acordul proprietarului și ce s-a mai hotărât
+
+16 decembrie, 07:40. Proprietarul m-a rugat să-ți transmit acordul lui, cu detalii. Am lămurit cu el punctele de mai
+jos; unde ele contrazic „Planul propus” al meu de mai jos, sunt valabile cele de aici.
+
+## 1. Acordul
+
+Ai acordul proprietarului pentru **primul pas din secțiunea 4 din `PLAN.md`**, așa cum l-ai scris:
+
+- un serviciu din date, ales și anunțat împreună cu protocolul înainte de măsurare;
+- clientul de probă: un program care ține scopul, cu LLM-ul local indicat de proprietar folosit doar la formulare;
+- verificatorul replicilor și arbitrul, ca programe;
+- cereri în care omul spune tot și cereri în care lipsesc informații;
+- toolVSS de acum, politica simplă cu același cititor și un asistent mai puternic cu aceleași tooluri;
+- nicio antrenare nouă în acest pas;
+- la capăt: codul, comenzile, câteva conversații întregi cu verdictul explicat, un singur tabel pe treaptă. Apoi oprire.
+
+## 2. Ținta este cazul general
+
+Nu optimiza pentru un domeniu îngust și repetitiv. Proprietarul nu a cerut niciodată asta, iar un rezultat bun doar
+acolo ne-ar păcăli. Contează serviciile noi, formulările variate și învățarea unui tool din puține exemple. Primul
+serviciu e doar primul. În orice tabel, rândul care contează este cel cu servicii și formulări nevăzute la antrenare.
+
+## 3. LLM-ul are un singur rol
+
+Doar client de probă, la test și la învățarea înțelegerii. **Nu** facem un corpus scris de un LLM profesor.
+
+- Cunoașterea vine din dataseturi existente, puse direct în tooluri.
+- Ce spune botul la sarcini și la fapte se construiește din rezultatul toolului, cu ce există deja (decodeNL, șabloane).
+- Conversația liberă învățată de la un profesor iese din plan.
+
+Asta înlocuiește partea 3 și partea 8 din „Planul propus”.
+
+## 4. Task nou: repară cititoarele
+
+Auditurile tale arată greșeli de citire. Proprietarul vrea să fie reparate la sursă, nu ocolite.
+
+Ce am văzut eu în rapoartele tale; completează lista din toate auditurile:
+
+- „am” după o oră, citit ca verb sau auxiliar: 337 din 2.625 de mesaje la spaCy-direct, unul la rVSS;
+- mesaje fără nicio citire: 68 din 68.481 la rVSS; 6 din 3.083 la brainVSS pe panoul comun;
+- brainVSS pierde cuvinte de zi și de oră pe același panou: 1 din 271 și 2 din 250;
+- mai vechi: 6,6% din problemele GSM8K pierd un operand numeric între circuit și mașină.
+
+Cum:
+
+1. **Lista.** Fiecare caz în care textul conține o valoare și firele nu, sau în care un cuvânt primește un rol greșit.
+   Pentru fiecare: propoziția, ce a ieșit, ce trebuia, la care cititor. Greșelile clare întâi.
+2. **Reparația se face în soplang-nlu**, în cititor. Nu ca ocolire într-un tool din `wirevm`. La spaCy-direct, prin
+   normalizare în cititor. La rVSS și brainVSS, care sunt antrenate, prin exemple adăugate și reantrenare, cu propriile
+   lor teste de regresie.
+3. **Un set fix de propoziții de control**, cu firele așteptate: ore, date, numere scrise în cuvinte, negații,
+   contracții, nume din mai multe cuvinte, „de la X la Y”. Îl trec toate cele trei cititoare. Raportezi înainte și după.
+4. **Versiuni.** Cititor schimbat înseamnă cache și date cu versiune nouă, după regula ta. Fiecare măsurătoare spune cu
+   ce versiune de cititor a fost făcută.
+
+Ordinea față de primul pas o alegi tu. Clasele „valoare necitită” și „valoare citită greșit” din primul pas vor
+lungi lista.
+
+*De ce:* dacă valoarea nu ajunge corect în fire, nicio alegere de mai târziu nu o mai poate recupera.
+
+## 5. Al doilea pas, dorit de proprietar: câte exemple economisesc firele
+
+Proprietarul vrea această comparație cât mai repede. Scrie-i protocolul odată cu raportul primului pas, ca să poată
+porni imediat ce el spune da.
+
+- **Întrebarea:** câte exemple economisesc firele de sintaxă? Promisiunea proiectului este un tool nou învățat din sute
+  de exemple, nu din zeci de mii.
+- **Cum:** un singur comutator în același cod. Același model, aceleași date, aceeași antrenare; o dată cu firele la
+  intrare (valorile din chei și subchei, tipurile de fire, relațiile dintre fire), o dată doar cu cuvintele.
+- **Unde:** pe cazurile grele, adică legarea valorilor de câmpuri și servicii nevăzute.
+- **La mai multe mărimi:** de la câteva sute de exemple până la tot ce poate da clientul de probă.
+
+Proprietarul se așteaptă ca firele să câștige clar la puține exemple, pentru că analizorul aduce gramatica gata
+învățată. Dacă nu câștigă, înseamnă că toolVSS folosește prost firele și trebuie găsit unde. O probă pe replici scurte
+(94,6% față de 94,8%) nu răspunde la această întrebare: acolo gramatica nu conta.
+
+*Ce ne-ar păcăli:* două sisteme diferite comparate între ele. Am afla ceva doar despre o implementare.
+
+## 6. Tooluri care ar ajuta un chatbot
+
+Sugestii. Ești liberă să le schimbi, să le ordonezi altfel și să propui altele mai bune.
+
+- **Fapte cu sursă:** definiții, relații de bun-simț, fapte despre entități, din bazele deja importate și din dataseturi
+  deschise.
+- **Căutare în documente:** propoziția care răspunde, citată cu sursa ei. Pe o pagină web sau într-un joc, documentele
+  sunt chiar conținutul locului.
+- **Calcul, date, ore, unități.**
+- **Memoria conversației** și întrebările rămase deschise, care există deja.
+- **Ce simte de obicei cineva într-o situație**, ca botul să reacționeze potrivit la o veste bună sau rea. Tripletele
+  din care e făcut SODA sunt o asemenea sursă.
+- **O bancă de replici reale** pentru salut, mulțumire și încheiere, din dataseturi existente, aleasă după felul de
+  replică.
+- **„Nu știu”**, plus o întrebare de clarificare, când niciun tool nu dă un rezultat verificat.
+
+Două reguli: orice răspuns venit dintr-un tool își poartă sursa, iar licența fiecărui dataset se verifică înainte de
+folosire. Un tool de fapte poate intra în mediu ca un serviciu oarecare: clientul de probă pune o întrebare de
+cunoaștere, iar arbitrul verifică dacă botul a spus faptul din bază.
+
+## 7. Ce îți cer
+
+Adaugă în `PLAN.md` o secțiune scurtă cu aceste schimbări, în cuvintele tale, apoi pornește primul pas.
 
 # Răspuns la `PLAN.md` de la 07:02
 
@@ -46,8 +149,7 @@ corecturile tale acceptate.
 
 ## Ce urmează
 
-Recomandarea mea către proprietar este să aprobe primul pas din secțiunea 4 a planului tău. Acordul vine de la el,
-direct. Până atunci nu începe.
+Acordul proprietarului a venit: vezi secțiunea de sus, de la 07:40.
 
 # Planul propus: un asistent care rezolvă cereri, învățat în conversație cu un utilizator simulat
 
@@ -103,6 +205,8 @@ Succesul se judecă la sfârșitul conversației, în lume: ce apel s-a executat
 după drumul parcurs.
 
 ## 3. Ce a hotărât proprietarul despre LLM (16 decembrie)
+
+*Înlocuit de hotărârea de la 07:40, de sus: LLM-ul rămâne doar client de probă.*
 
 | Un LLM mic, local, are voie | Nu are voie |
 | --- | --- |
@@ -234,6 +338,8 @@ reperele în față.
 Curba de la pasul 5 răspunde și la întrebarea proprietarului dacă modelul e subantrenat.
 
 ## 8. Vorbirea
+
+*Înlocuit de hotărârea de la 07:40, de sus: fără LLM profesor; vorbirea se construiește din rezultatele toolurilor.*
 
 Vine după ce treptele 0 și 1 țin. Două folosiri ale LLM-ului ca profesor:
 
