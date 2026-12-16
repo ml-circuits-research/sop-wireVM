@@ -1,0 +1,7 @@
+# Does the gain survive initialization and actual path length?
+
+The first run improved the longer historical population, with a large share of new cases ending after just one combined question. It also increased questions on social inputs. This follow-up is exploratory and keeps the original result visible.
+
+Repeat both training conditions in pairs using seeds 732, 733, 734 and 735 with no model selection. Keep the route draw schedule fixed, vary initialization and minibatch order together with the network seed, compare under the same inputs, normalization, position budget and eligibility rules. First reproduce both models at 731 as a check on the paired implementation. Keep all five rows, including negative outcomes. The same dialogue appears across initializations. Intervals for the mean change resample whole dialogues with their five paired differences together. These intervals condition on the five fitted pairs.
+
+For the long population, count successes where both response orders actually required at least two decisions to elicit user messages. Keep the denominator fixed at all historically long episodes. Also measure how many gains involve replacing a stop at the first diverging decision on a failing control trajectory. Inspect effects of more frequent action on social inputs and overall wrong proposals. A gain concentrated in compressing several questions into one is not evidence of deeper planning.

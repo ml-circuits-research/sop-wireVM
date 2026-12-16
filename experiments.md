@@ -2,6 +2,10 @@
 
 ## Current direction · toolVSS
 
+[Learning from independent question sequences](experiments/independent_requests/README.md). In five paired initializations, allowing the same conditional routes for both policies, mean successes on the 1,254 historically long test paths rose from 65 to 74.4. Eight of 9.4 additional successes used a single intervention. Longer real sequences show no clear gain. Exposure on social inputs increased. Keep the original policy.
+
+[Combining earned replies for assignment](experiments/answer_frame/README.md). Reversing two or more independent exchanges changed argument assignments in 157 of 485 shared nominations in a forced test. Reinterpreting earned replies together during autonomous use left mean completions requiring multiple interventions at 16.8 and increased wrong proposals. Keep this change offline.
+
 [Forecasting the remaining questions](experiments/remaining_questions/README.md). On 1,254 longer test paths, joint prediction of method and requested fields at the opening improved from 425 to 586. Both trained policies completed the same nine paths. Among the 586 correct forecasts, 85 paths had every recorded choice available and 11 of those matched the first action. Keep the original offline policy. Alternative questions need an independent way to observe their consequences.
 
 [Linking a value to the question that elicited it](experiments/matched_interventions/replies.md). With identical candidate values and a fixed action policy, both learned controls completed 724 of 3,013 test paths with interventions. Explicit links raise longer route availability from 250 to 261 relative to the paired control but completions fall from nine to seven. Of 261 attainable longer routes, 240 diverge at the first action. Wrong proposals increase. Keep the research reference.
