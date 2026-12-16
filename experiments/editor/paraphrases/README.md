@@ -1,7 +1,7 @@
 # Diversifying editor training language
 
 We vary the wording of user requests in the 345,324-turn training partition of editor-v2. The original test and development partitions stay fixed.<br>
-The [first distinct release](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a3368a1f/dataset/assistant/editor-wording-v1) has 61,439 different lexical forms from 6,120 source forms. The independent semantic ledger holds 95,190 approvals, including overlapping examples.<br>
+We replayed 102,517 distinct alternatives for 11,609 training turns. Of these turns, 5,017 have at least ten alternatives and 3,789 have ten mutually separated by two or more token edits. The ledger holds 140,648 semantic approvals, including overlapping examples.<br>
 Use the [current counts](../../../dataset/assistant/editor-wording-v1/verified.json) and the [data index](../../../dataset/assistant/editor-wording-v1/index.csv) to identify exactly which modules have passed. The three-model comparison is on the unaugmented edition.
 
 ## What constitutes an example
@@ -64,9 +64,11 @@ This uses only published records, reconstructs the scene from the original train
 
 ### Coverage and source records
 
+The [first distinct release](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a3368a1f/dataset/assistant/editor-wording-v1) had 61,439 forms. The current collection covers 11,124 of 123,353 source wordings, with 75,565 additional editor requests and 26,952 dialogue requests. This is partial coverage. Only 1.45% of all 345,324 training turns have ten or more alternatives in the shared index.
+
 The diversity report includes the full denominator for each family and each operation. An original request involving two operations appears under both operations. Use the family counts for totals. A syntax pattern ignores quoted content and keeps order, references, wire types and keys. Even a faulty parse can produce a unique pattern.
 
-For paid generations, keep the raw response, including unparsed or incomplete results. `recover_lines.py` can read previously empty batches that contain one explicit input ID per alternative in ordered blocks. It only replaces unreviewed empty parses and uses the saved request to verify each original. Rerun screening afterward. `angles.py --fresh` selects previously uncovered wordings round-robin over operation sets. Use the same flag on `frame_screen.py` for the separate inbox.
+For paid generations, keep the raw response, including unparsed or incomplete results. `recover_lines.py` can read previously empty batches that contain one explicit input ID per alternative in ordered blocks. It only replaces unreviewed empty parses and uses the saved request to verify each original. Rerun screening afterward. `angles.py --fresh` selects previously uncovered wordings round-robin over operation sets. Use the same flag on `frame_screen.py` for the separate inbox. `--retry --unserved` selects batches whose first screening attempt produced no provider response. Once all writers have finished, `parallel_screen.py` can move the untouched tail of Haiku batches to a separate Luna queue, leaving the original reviewers their in-flight inputs. The cache retains proposals and approvals even when a later stage fails.
 
 ### Spatial language study
 
