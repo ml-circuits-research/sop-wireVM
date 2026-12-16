@@ -95,3 +95,9 @@ node experiments/editor/parity.mjs
 ```
 
 The first 200-turn check used 182 sessions and exercised all 43 selectable operations. All 200 reference programs produced the same state and tool responses. Python and JS agreed on execution, committed programs and effects for both compressed models. Five toolVSS and three wireVSS requests were refused in both implementations. The check compares refusals by status. A new example is added from training if development lacks a tool. This is an implementation test. It does not estimate accuracy on new conversations.
+
+## Coverage and uncertainty
+
+[Operator counts](operator-coverage.csv) include multiple occurrences of the same tool within a request. The request columns count a given tool at most once per request. The host always handles rendering, checking and halting. The 247,087 training requests contain 329,878 learned calls. The 7,831 development and 8,137 test requests contain 10,650 and 10,924 calls. Clear-chart and export each have one demonstration. Find and redo occur in training only. The separate wording panel also exercises search and clarifications.
+
+Run coverage.py to recompute the counts. Run report.py after all three test runs. Its 10,000 paired bootstrap samples draw whole sessions with replacement, so the same resampled cases contribute to every policy. The reported range is conditional on these fitted models and this set of tasks. A boundary estimate such as 22/22 produces a degenerate empirical interval. It gives no guarantee on a fresh population. The blind sheet uses a hash sample of 30 SODA requests with order randomized per row, without filtering on agreement or correctness. Only the separate external key reveals the order.

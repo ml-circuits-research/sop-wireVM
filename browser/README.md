@@ -1,10 +1,18 @@
 # Browser inference
 
-One toolVSS policy chooses a speech act or a diagram operation on each decision.<br>
-The live Chromium check switched between chat and edits in a pending clarification and exported the result.<br>
-Use the default [demo](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) for manual review. Dialogue quality remains unmeasured for this checkpoint.
+We ported the shared SOP editor, its tool contracts and both compact wire policies to JavaScript.<br>
+All 200 implementation checks matched Python, including the refusals of each compressed model.<br>
+Use the [live demo](https://ml-circuits-research.github.io/nlu-demo/) and inspect the proposed SOP calls, observations and board changes.
 
-## Joint model
+[Editor](editor.mjs) · [Transaction](editor-vm.mjs) · [Geometry](editor-scene.mjs) · [SVG](editor-svg.mjs) · [Wire features](editor-wires.mjs) · [Policy inference](editor-network.mjs) · [Models](../models/editor/release.json) · [Reproduction](../experiments/editor/README.md#browser-parity)
+
+The shared catalog includes the public handles, parameter domains, reply forms, directions and palette. Only the selected policy and reader load. The worker keeps the proposed program separate from its actual effects. Direct Help and Examples buttons invoke their read-only tools, while typed requests go to the model. The interface describes committed changes using object properties. The raw tool response is retained for history and parity checks.
+
+For labels outside the ASCII metrics table, the JS renderer estimates width. The verification compares state, accepted calls and tool responses. It does not require byte-identical SVG files. The browser smoke test exercises SVG download, rollback, multiple calls, help, undo and redo.
+
+## Previous drawing pilot
+
+### Joint model
 
 [Training receipt](../experiments/diagram_dialogue/drawing-chat.json) · [Policy](drawing-model.mjs) · [Actions](drawing.mjs) · [SVG](drawing-svg.mjs)
 

@@ -1,10 +1,39 @@
-# sop-wireVM
+# SOP WireVM
 
-[Current plan and questions for review](PLAN.md) · [Experiment reports](experiments.md)
+We train small assistants to choose executable dialogue and drawing calls from the same 247,087 requests.<br>
+toolVSS solved 74 of 128 held-out dialogues and wireVSS solved 83. Both failed half of the required clarifications.<br>
+Try both on the [same board](https://ml-circuits-research.github.io/nlu-demo/). Check proposed calls and use Undo when an edit misses the request.
 
-[toolVSS draws through conversation](experiments/diagram_dialogue/wording-report.md) with a syntax reader, a learned policy and a typed local editor.<br>
-It completed 60/128 new tasks with the initial data and 63/128 with additional wording. Qwen4 completed 94/128.<br>
-Training is paused for review. Inspect [actual diagrams](experiments/diagram_dialogue/wording-examples/) before relying on edits.
+[Current plan](PLAN.md) · [Training and contracts](experiments/editor/README.md) · [Dataset](https://github.com/ml-circuits-research/sop-llm-dataset/tree/f6a3168a8411a9848c586544add64898fca03922/dataset/assistant/editor-v1) · [Coverage per tool](experiments/editor/operator-coverage.csv)
+
+| Model | Input and decision | Test requests solved | Model |
+| --- | --- | ---: | --- |
+| [toolVSS](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) | [Aggregated wire features](experiments/editor/policies.py), one call and observation at a time | [7,031 / 8,137](experiments/editor/toolVSS-test-report.json) | [2.14 MB ZIP](models/editor/toolVSS.zip) |
+| [wireVSS](https://ml-circuits-research.github.io/nlu-demo/?mode=wireVSS) | [Causal Transformer over wires](experiments/editor/policies.py), one call and observation at a time | [7,244 / 8,137](experiments/editor/wireVSS-test-report.json) | [4.02 MB ZIP](models/editor/wireVSS.zip) |
+| toolLLM | [FunctionGemma 270M](experiments/editor/gemma_fit.py) reads text and the public board, then writes the full SOP program | Training | [Terms](models/editor/toolLLM/Notice.txt) |
+
+Each model can request multiple operations in a turn. The same [editor](wirevm/tools/editor.py) validates references, applies calls to a staged scene and verifies the SVG before commit. The reader is soplang-nlu. Conversations use a small bank of speech acts and session names. There is no free text generation in this path.
+
+Most edit prompts are simulated. The aggregate test includes 7,109 single-turn sessions and only 514 sessions with two requests. Social success measures agreement with an inferred reply category. For a harder check, inspect the separate panel of 128 conversations and the manual samples. These numbers do not estimate general conversational ability.
+
+## Run the current models
+
+Serve the [nlu-demo checkout](https://github.com/ml-circuits-research/nlu-demo) from its docs directory and open http://localhost:8787/. Choose a mode in Settings. The browser runs the checked-in weights without an inference server.
+
+```sh
+python3 -m http.server 8787 --bind 127.0.0.1 --directory ../nlu-demo/docs
+```
+
+For local tests with Python, install NumPy, Pillow, SciPy and DejaVu Sans. The integrated editor test uses Node 22 and the sibling soplang-words-lib. See the [reproduction instructions](experiments/editor/README.md) for training and the [browser notes](browser/README.md) for parity.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+<details>
+<summary>Earlier experiments and local dialogue prototypes</summary>
+
+[Experiment history](experiments.md)
 
 ## Local dialogue
 
@@ -101,3 +130,5 @@ npm install && npm test                                   # the Node tools
 Python 3.10 or later with NumPy. The drawing tests require Pillow and the DejaVu Sans font. Drawing model fitting also uses SciPy. Use spaCy and `en_core_web_sm` for the reader that runs without soplang-nlu's
 trained models. The tools under `tools/` need Node 22 and checkouts of soplang-nlu and soplang-words-lib. Every
 command: [the plan](docs/specs/DS/DS08-plan.md#running-what-exists).
+
+</details>

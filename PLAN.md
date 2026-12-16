@@ -6,7 +6,7 @@ La cererea proprietarului, toolLLM folosește FunctionGemma 270M cu text și con
 
 | Etapă | Rezultat până acum |
 | --- | --- |
-| Editor Python | 46 tipuri de apel, inclusiv dialog, verificare și oprire. 27 circuite de control. 392 teste trecute |
+| Editor Python | 46 tipuri de apel, inclusiv dialog, verificare și oprire. 27 circuite de control. 393 teste trecute |
 | Date | 247.087 replici de antrenare, 7.831 dezvoltare, 8.137 test. 61.847 replici au mai multe apeluri |
 | Verificare | Toate cele 263.055 de rânduri au trecut reexecuția și verificarea SOP. Nicio cerere normalizată comună între împărțiri |
 | Modele | toolVSS și wireVSS sunt antrenate și evaluate. FunctionGemma continuă antrenarea pe aceleași 247.087 replici |
@@ -30,6 +30,12 @@ Cele mai multe comenzi de desen sunt simulate. Scenele WebMeet sunt reconstruite
 | Arhivă de browser | [2,14 MB](models/editor/toolVSS.zip) | [4,02 MB](models/editor/wireVSS.zip) |
 
 Selecția apelurilor pare mai bună la wireVSS. Ambele pierd multe dialoguri la reformulare. Dintre sesiunile testului comun, doar 514 au mai mult de o replică. Exportul și ștergerea graficului au câte o singură demonstrație în datele de antrenare și dezvoltare la un loc. Avem prea puține exemple ca să susținem că modelele cunosc bine aceste cereri. [Comenzi și verificarea în JavaScript](experiments/editor/README.md).
+
+## Verificare pe pagina publică
+
+[Versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/e7ce53dd771d46b65dc730205da8d0947c12c097) a trecut în Chromium comenzile cu două apeluri, schimbarea formei unui obiect nou, mutarea, anularea, refacerea și consultarea catalogului. Ambele modele au salvat numele din dialogul verificat. La întrebarea următoare wireVSS a cerut numele memorat, iar toolVSS a ales să vorbească despre sine.
+
+Din 422 de cereri cu nume, 382 sunt salvări și doar 22 cer reamintirea unei valori date mai devreme. Alte 18 întreabă fără o valoare salvată. [Tabelul complet](experiments/editor/operator-coverage.csv) arată și cele patru operații fără exemple în testul de 8.137 de cereri. Citirea catalogului prin butoane este directă. Când scrii întrebarea în chat, alege modelul.
 
 ## Istoric · demo-ul mixt anterior
 
