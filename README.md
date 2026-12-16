@@ -2,9 +2,9 @@
 
 [Current plan and questions for review](PLAN.md) · [Experiment reports](experiments.md)
 
-The [question training audit](experiments/question_budget/README.md) separated learning the demonstrated questions from completing the first operation.<br>
-In 137 of 299 multi-turn cases the initial request covered recorded fields but the evaluator could not supply a reply.<br>
-The proposal is pending review. The local candidate and [browser demo](https://ml-circuits-research.github.io/nlu-demo/) are unchanged.
+[We tested a held service](experiments/service_dialogues/README.md) with 96 customer goals and four assistants.<br>
+On complete standard requests, toolVSS stopped immediately in 50 cases with a verified solution already available.<br>
+Keep the local policy and [browser demo](https://ml-circuits-research.github.io/nlu-demo/) unchanged pending review.
 
 ## Local dialogue
 

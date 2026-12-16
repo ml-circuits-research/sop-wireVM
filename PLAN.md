@@ -1,10 +1,12 @@
 # toolVSS · De la cererea omului la un rezultat verificabil
 
-## Decizia din 16 decembrie
+## Primul pas încheiat pe 16 decembrie
 
-[Proprietarul a aprobat prima măsurare](review-feedback.md#1-acordul). Aleg **Flights_4**, un serviciu nou dintr-un domeniu cunoscut. Trebuie ales între zbor dus și dus-întors, păstrată direcția între două orașe, distinse datele și comunicată o ofertă reală din copia locală. [Protocolul](experiments/service_dialogues/protocol.md) fixează ce vom considera reușită. Întrebarea pe termen lung este dacă putem învăța un serviciu nou din puține exemple.
+[Rezultate și conversații](experiments/service_dialogues/README.md) · [Feedbackul care a autorizat primul pas](review-feedback.md#1-acordul) · [Protocolul comparației cu și fără sintaxă](experiments/service_dialogues/syntax.md)
 
-Programul ține scopul clientului. Qwen4 îi dă formularea. [Corectura primită înaintea măsurării](review-feedback.md#două-corecturi-la-protocol-înainte-de-măsurare) adaugă același model într-o sesiune independentă ca asistent de referință și încă o formulare cu valori exprimate variat. Asistentul comunică informații din rezultatele instrumentelor prin șabloane cu sursă. Verdictul este verificabil în cod. Comparația folosește și două politici programate. Îngheț cititoarele pentru această măsurare și separ erorile lor pentru reparație în soplang-nlu. Pregătesc protocolul pentru a măsura câte exemple economisește sintaxa. După raport mă opresc pentru decizie. Antrenarea și demo-ul rămân în pauză.
+Am ales Flights_4, un serviciu absent din antrenare. În 50 din 96 de cereri complete standard, toolVSS avea o variantă corectă și s-a oprit imediat. Am executat separat variantele pentru verificare. În toate cele 15 reușite din acel grup a cerut din nou informații cunoscute. Un serviciu și un client cooperant nu stabilesc calitatea conversației generale. Qwen4 a formulat cereri și a jucat separat rolul de asistent de comparație. Nu a dat note.
+
+**Oprire pentru decizie.** Propun să verificăm pe dialogurile salvate unde răspunsul devine nepotrivit, prin lectură oarbă de către un model local, separat de verificarea rezultatului. Apoi să izolăm de ce este abandonată o operație deja disponibilă. Comparația pentru economia de exemple rămâne pregătită ca protocol. Reparațiile cititoarelor se verifică în soplang-nlu pe loturi fixe cu versiuni noi. Nu am pornit o antrenare și nu am schimbat demo-ul.
 
 ## 1. Scopul
 

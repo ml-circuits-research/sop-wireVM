@@ -2,6 +2,8 @@
 
 ## [Current plan](PLAN.md) · toolVSS
 
+[Service dialogues](experiments/service_dialogues/README.md). The client requested a carrier and a fare on an unseen service. On complete requests, toolVSS delivered 15 of 96 in standard wording and 61 of 96 in varied wording. A correct option was already available on 78 and 81. Completion alone missed redundant questions. [Next protocol, awaiting approval](experiments/service_dialogues/syntax.md).
+
 [Question training and limits of replay](experiments/question_budget/README.md). More passes improved training imitation, with no corresponding improvement in test completion. Most of the test conversations require a write unavailable to the read-only policy.
 
 [Question sources](experiments/question_sources/README.md). Matching values with the requests they follow improves exact revised arguments from 59.9% to 65.5% of 357 simulations when the evaluator supplies the questions. Those requests can reveal which fields were answered. Autonomous first read success is 9.5% versus 10.1%, an inconclusive change. On 4,201 original dialogues, correct first reads move from 30.0% for the parent to 29.8% and wrong reads from 4.45% to 4.17%. Keep the existing policy and demo.
