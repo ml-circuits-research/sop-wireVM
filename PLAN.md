@@ -9,9 +9,27 @@ La cererea proprietarului, toolLLM folosește FunctionGemma 270M cu text și con
 | Editor Python | 46 tipuri de apel, inclusiv dialog, verificare și oprire. 27 circuite de control. 392 teste trecute |
 | Date | 247.087 replici de antrenare, 7.831 dezvoltare, 8.137 test. 61.847 replici au mai multe apeluri |
 | Verificare | Toate cele 263.055 de rânduri au trecut reexecuția și verificarea SOP. Nicio cerere normalizată comună între împărțiri |
-| Modele | Antrenarea toolLLM a început. Urmează toolVSS și wireVSS. Demo-ul existent folosește încă modelul anterior |
+| Modele | toolVSS și wireVSS sunt antrenate și evaluate. FunctionGemma continuă antrenarea pe aceleași 247.087 replici |
 
 Cele mai multe comenzi de desen sunt simulate. Scenele WebMeet sunt reconstruite. Etichetele de conversație sunt aproximative. Scorul de selecție al apelurilor nu stabilește naturalețea conversației. Proba separată cu 128 de dialoguri rămâne pentru comenzi reformulate, corecturi și clarificări. Arhivarea din review se tratează separat, după verificarea dependențelor celor trei strategii.
+
+## Execuție fără corectarea pașilor de către evaluator
+
+| Măsură | toolVSS | wireVSS |
+| --- | ---: | ---: |
+| Reușită pe cele 8.137 de cereri | [7.031 (86,4%)](experiments/editor/toolVSS-test-report.json) | [7.244 (89,0%)](experiments/editor/wireVSS-test-report.json) |
+| Toate cererile dintr-o sesiune, din 7.623 | 6.517 | 6.730 |
+| Cereri cu mai multe apeluri, din 1.783 | 1.568 | 1.655 |
+| Utilizează rezultat intermediar, din 1.124 | 1.016 | 1.037 |
+| Categoria socială, din 2.030 | 1.265 | 1.323 |
+| Modificări nesolicitate, din 3.459 | 0 | 3 |
+| Refuzuri fără răspuns semantic, din 8.137 | 164 | 136 |
+| Dialoguri reformulate, toți pașii corecți din 128 | 74 | 83 |
+| Clarificarea potrivită în proba separată, din 48 | 24 | 24 |
+| Modificări nesolicitate în proba separată, din 32 | 5 | 7 |
+| Arhivă de browser | [2,14 MB](models/editor/toolVSS.zip) | [4,02 MB](models/editor/wireVSS.zip) |
+
+Selecția apelurilor pare mai bună la wireVSS. Ambele pierd multe dialoguri la reformulare. Dintre sesiunile testului comun, doar 514 au mai mult de o replică. Exportul și ștergerea graficului au câte o singură demonstrație în datele de antrenare și dezvoltare la un loc. Avem prea puține exemple ca să susținem că modelele cunosc bine aceste cereri. [Comenzi și verificarea în JavaScript](experiments/editor/README.md).
 
 ## Istoric · demo-ul mixt anterior
 

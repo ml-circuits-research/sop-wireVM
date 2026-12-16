@@ -1,0 +1,256 @@
+// Transactional tool executor. Never expose the proposed calls or their results to an earlier decision.
+import {wire,str,atom,ref,get,all,object,turn,perception,reading,serialize} from './editor-wires.mjs'
+import {edit,lookup,requireThat as check} from './editor-scene.mjs'
+import {dimensions,render,verifyImage} from './editor-svg.mjs'
+const lower=s=>s.toLowerCase()
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const handle=o=>wire(o.id,'draw.'+o.kind,str('id',o.id),str('label',o.label))
+function view(c,id,o,rev){
+  const [w,h]=o.kind==='node'?dimensions(c,o):[0,0]
+  const props=Object.keys(c.cat.property).filter(k=>k!=='label').map(k=>str(k==='background'?'fill':k,o[k]))
+  return wire(id,'draw.view',ref('object',o.id),ref('revision',rev),str('label',o.label),...props,
+    atom('x',o.x),atom('y',o.y),atom('width',w),atom('height',h),
+    ...(o.kind==='edge'?[ref('from',o.start),ref('to',o.end)]:[]),...o.members.map(k=>ref('member',k)))
+}
+function question(id,[field,anchor,ids]){
+  return wire(id,'draw.pending',str('field',field),...(anchor?[ref('anchor',anchor)]:[]),...ids.map(k=>ref('candidate',k)))
+}
+function memory(id,[owner,value,n]){
+  return wire(id,'draw.memory',str('owner',owner),str('value',value),atom('turn',n))
+}
+const amount=n=>Number.isInteger(n)?String(n)+'.0':String(n)
+function bar(id,[k,v]){
+  return wire(id,'draw.bar',str('label',k),atom('amount',amount(v)))
+}
+export function context(c,s){
+  const state=[wire('rev','draw.revision',atom('number',s.scene.revision))]
+  for(const o of s.scene.objects)state.push(handle(o),view(c,'view.'+o.id,o,'rev'))
+  if(s.focus)state.push(wire('focus','draw.focus',ref('object',s.focus)))
+  state.push(wire('history','draw.history',atom('undo',s.back.length),atom('redo',s.forward.length),str('last',s.last)))
+  if(s.pending)state.push(question('pending',s.pending))
+  s.scene.bars.forEach((entry,i)=>state.push(bar('bar'+i,entry)))
+  s.names.forEach((entry,i)=>state.push(memory('memory'+i,entry)))
+  return state.concat(s.previous)
+}
+function describe(o){
+  return o.kind==='node'?o.label+' ('+o.shape+', '+o.colour+', '+o.size+', x='+o.x+', y='+o.y+')':o.kind+' '+(o.label||o.id)
+}
+function direction(s,op){
+  const stack=op==='undo'?s.back:s.forward
+  check(op==='reset'||stack.length,'Empty history')
+  const [target,focus]=op==='reset'?[s.initial,'']:stack.at(-1)
+  return [{...target,serial:Math.max(s.scene.serial,target.serial),revision:s.scene.revision+1},focus]
+}
+function stacks(s,op,changed){
+  const last=[s.scene,s.focus]
+  if(op==='undo')return {back:s.back.slice(0,-1),forward:[...s.forward,last]}
+  if(op==='redo')return {forward:s.forward.slice(0,-1),back:[...s.back,last]}
+  return changed?{back:[...s.back,last],forward:[]}:{}
+}
+export function control(s,op){
+  if(op==='undo'&&s.pending)return {...s,pending:null,previous:[]}
+  const [scene,focus]=direction(s,op)
+  return {...s,...stacks(s,op,true),scene,focus,pending:null,previous:[],last:op+'.'}
+}
+export function parseProgram(program){
+  const calls=[]
+  for(const tok of program.trim().split(/\s+/)){
+    if(tok[0]==='@'){
+      check(tok==='@t'+(calls.length+1),'Unexpected call ID')
+      calls.push({args:Object.create(null)})
+    }else{
+      const current=calls.at(-1)
+      check(current,'Expected SOP calls')
+      if(!current.type){
+        check(/^tool\.[a-z-]+$/.test(tok),'Invalid tool type')
+        current.type=tok
+      }else{
+        const parts=/^([a-z]+)=\$([A-Za-z0-9_.-]+)$/.exec(tok)
+        check(parts&&!Object.hasOwn(current.args,parts[1]),'Invalid or repeated argument')
+        current.args[parts[1]]=parts[2]
+      }
+    }
+  }
+  check(calls.length&&calls.at(-1).type,'Incomplete program')
+  return calls
+}
+export function begin(c,parse,s,sentences){
+  const state=context(c,s),inputs=perception(c,sentences,s.index)
+  const mem=new Map(),calls=[],events=[]
+  for(const w of [...c.public,...state,...inputs]){
+    check(!mem.has(w.id),'Duplicate input wire')
+    mem.set(w.id,w)
+  }
+  const evidence=new Set(inputs.map(w=>w.id))
+  let {scene,focus,pending,names}=s
+  let d=0,revision='rev',matches=[],response='',history='',reply='',svg=''
+  const id=()=>'d'+(++d)
+  const put=w=>{
+    check(!mem.has(w.id)&&mem.size<4096,'Invalid wire identity or board too large')
+    events.push(w)
+    mem.set(w.id,w)
+    return w
+  }
+  const add=(type,...slots)=>put(wire(id(),'draw.'+type,...slots))
+  const item=k=>lookup(scene,k)
+  function unpack(key){
+    const w=mem.get(key)
+    if(w.type==='draw.selection')return all(w,'member')
+    if(w.type==='draw.issue')return get(w,'field')
+    if(w.type==='draw.value')return get(w,'text')
+    return get(w,'id')
+  }
+  const call=(type,args)=>{
+    const w=wire('t'+(calls.length+1),type,...Object.entries(args).map(([k,v])=>ref(k,v)))
+    calls.push(w)
+    events.push(w)
+    return w.id
+  }
+  function step({type,args}){
+    const i=c.ops.indexOf(type)
+    check(i>0&&calls.length<c.limit,'Unknown tool or too many calls')
+    check(same(Object.keys(args).sort(),[...c.slots[i]].sort()),'Wrong arguments')
+    const a=Object.create(null)
+    for(const [k,v] of Object.entries(args)){
+      const w=mem.get(v),target=c.types[i][k]
+      check(w&&(w.type===target||target==='draw.object'&&object(w)),'Missing or incompatible reference '+v)
+      if(object(w))item(v)
+      if(w.type==='draw.revision')check(v===revision,'Stale revision')
+      if(w.type==='dialog.turn')check(v==='user','Wrong turn')
+      if(k!=='revision')a[k]=unpack(v)
+    }
+    const from=events.length
+    const by=call(type,args)
+    const op=type.slice(type.indexOf('-')+1)
+    function answer(text,status='answer',ids=[],removed=[]){
+      check(text,'Empty response')
+      response=text
+      return add('result',ref('by',by),ref('revision',revision),atom('status',status),str('text',text),
+                 ...ids.map(k=>ref('object',k)),...removed.map(k=>str('removed',k)))
+    }
+    if(op==='help'||op==='examples'){
+      const entries=op==='help'?c.book.help:c.book.example
+      answer(Object.entries(entries).map(([k,v])=>k+' — '+v.replaceAll('|',' → ')).join(' / '))
+    }else if(op==='cancel'){
+      pending=null
+      answer('I left the drawing unchanged.','unchanged')
+    }else if(op==='reply'){
+      const entries=c.replies[get(mem.get(args.choice),'group')]
+      const entry=entries[Math.floor(s.index/2)%entries.length]
+      reply=entry.syntax.replace(/ +(?=@[a-zA-Z0-9_.-]+ syntax\.)/g,'\n')
+      for(const w of turn(reading(parse,reply),s.index+1,'assistant')){
+        put(wire('reply.'+w.id,w.type,...w.slots.map(([k,t,v])=>t==='ref'?ref(k,'reply.'+v):[k,t,v])))
+      }
+      answer(entry.text).slots.push(ref('utterance','reply.u'+(s.index+1)))
+    }else if(op==='name'||op==='recall'){
+      const owner=lower(a.owner)
+      if(op==='name'){
+        check(evidence.has(args.name),'Name needs evidence')
+        const entry=[owner,a.name,s.index]
+        names=[...names.filter(([o])=>o!==owner),entry]
+        put(memory(id(),entry))
+        answer('I’ll remember '+a.name+'.')
+      }else{
+        const name=names.find(([o])=>o===owner)?.[1]
+        if(name)answer(name+'.')
+        else answer('I don’t know that name yet.','question')
+      }
+    }else if(op==='export'){
+      svg=render(c,scene)
+      add('svg',ref('by',by),ref('revision',revision),str('digest',digest(svg)))
+    }else if(op==='pair'||op==='include'){
+      const list=op==='pair'?[a.first,a.second]:[...a.selection,a.member]
+      check(new Set(list).size===list.length,'Select distinct nodes.')
+      add('selection',ref('source',by),...list.map(k=>ref('member',k)))
+    }else if(op==='find'){
+      const query=lower(a.query)
+      matches=scene.objects.filter(o=>o.kind==='node'&&(lower(o.label)===query||o.colour===query)).map(o=>o.id)
+      response=matches.map(k=>item(k).label).join(', ')||'No match.'
+      add('outcome',ref('by',by),ref('revision',revision),atom('status',!matches.length?'missing':matches.length===1?'found':'ambiguous'),
+          ...matches.map(k=>ref('object',k)))
+    }else if(op==='ask'||op==='ask-link'){
+      pending=[a.problem,a.anchor||'',matches]
+      put(question(id(),pending))
+      const custom=a.problem==='which'&&matches.length
+      answer(custom?'Which one, '+matches.map(k=>item(k).label).join(' or ')+'?':c.book.issue[a.problem],'question')
+    }else if(op==='select'){
+      focus=a.target
+      add('focus',ref('object',focus))
+      answer('Selected '+describe(item(focus))+'.')
+    }else if(op==='count'){
+      check(Object.hasOwn(c.book.category,a.kind),'Unknown kind')
+      const list=scene.objects.filter(o=>a.kind==='object'||o.kind===a.kind||a.kind==='box'&&o.kind==='node'&&c.book.primitives[o.shape]==='box')
+      answer(list.length+'.','answer',list.map(o=>o.id))
+    }else if(op==='explain'){
+      answer(s.last||'No change yet.')
+    }else if(op==='inspect'||op==='inventory'){
+      const list=op==='inspect'?[item(a.target)]:scene.objects
+      const lines=list.map(o=>{
+        let line=describe(o)
+        if(o.kind==='edge')line+=' '+item(o.start).label+' → '+item(o.end).label
+        else if(o.kind==='group')line+=' ('+o.members.map(k=>item(k).label).join(', ')+')'
+        else{
+          for(const e of scene.objects)if(e.start===o.id)line+=' → '+item(e.end).label
+          for(const e of scene.objects)if(e.end===o.id)line+=' ← '+item(e.start).label
+        }
+        return line
+      })
+      if(op==='inventory')for(const [k,v] of scene.bars)lines.push(k+' = '+v)
+      answer(lines.join(' / ')||'The board is empty.','answer',list.map(o=>o.id))
+    }else{
+      check(!history,'Use history commands separately.')
+      const old=scene
+      if(['undo','redo','reset'].includes(op)){
+        check(revision==='rev','History must be first')
+        history=op
+        ;[scene,focus]=direction(s,op)
+      }else{
+        if(op==='bar')check(Object.values(args).every(k=>evidence.has(k)),'Bar chart needs explicit values.')
+        ;[scene,focus]=edit(c,scene,op,a)
+      }
+      const removed=old.objects.filter(o=>!scene.objects.some(n=>o.id===n.id)).map(o=>o.id)
+      matches=[]
+      pending=null
+      revision=add('revision',atom('number',scene.revision),ref('by',by)).id
+      for(const o of scene.objects){
+        if(!mem.has(o.id))put(handle(o))
+        if(!old.objects.some(q=>same(q,o)))put(view(c,id(),o,revision))
+      }
+      if(focus)add('focus',ref('object',focus))
+      if(op==='bar')put(bar(id(),[a.label,new Map(scene.bars).get(a.label)]))
+      const name=focus?item(focus).label:''
+      answer(op+(name?' '+name:'')+'.','changed',focus?[focus]:[],removed)
+    }
+    return events.slice(from)
+  }
+  function finish(){
+    check(calls.length,'Empty plan')
+    const requested=calls.slice()
+    const changed=revision!=='rev',exporting=calls.at(-1).type==='tool.draw-export'
+    if(changed||exporting){
+      if(!exporting){
+        const by=call('tool.draw-render',{revision})
+        svg=render(c,scene)
+        add('svg',ref('by',by),ref('revision',revision),str('digest',digest(svg)))
+      }
+      const image=events.at(-1)
+      check(get(image,'revision')===revision&&get(image,'digest')===digest(svg),'Stale SVG')
+      const by=call('tool.draw-check',{image:image.id})
+      verifyImage(c,scene,svg)
+      add('outcome',ref('by',by),ref('revision',revision),atom('status','valid'))
+      if(!response)response='SVG ready.'
+    }
+    const lastWire=events.at(-1)
+    check(response&&['draw.result','draw.outcome'].includes(lastWire.type)&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
+    call('tool.halt',{answer:lastWire.id})
+    const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last
+    const previous=!pending?[]:s.previous.length?s.previous:turn(inputs.slice(1,1+all(inputs[0],'member').length),s.index,'user')
+    const session={...s,...stacks(s,history,changed),scene,focus,pending,names,previous,last,index:s.index+2}
+    return {session,requested,calls,events,changed,response,reply,svg}
+  }
+  return {state,inputs,step,finish,events,calls}
+}
+import {sha256} from './drawing-hashes.mjs'
+const encoder=new TextEncoder()
+const digest=svg=>Array.from(sha256(encoder.encode(svg)),b=>b.toString(16).padStart(2,'0')).join('')
+export const program=calls=>calls.map(serialize).join('\n')

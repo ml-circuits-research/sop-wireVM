@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {unpack,network} from '../../browser/editor-network.mjs'
+import {reading,represent,serialize} from '../../browser/editor-wires.mjs'
+import {begin,parseProgram} from '../../browser/editor-vm.mjs'
+import {prompt} from '../../browser/editor.mjs'
+globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
+const {parseCircuit}=await import('../../../nlu-demo/docs/build/nlu/soplang-nlu.mjs')
+const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
+const c=(await unpack(await bytes('models/editor/catalog.zip'))).get('catalog.json')
+const models={}
+for(const mode of ['toolVSS','wireVSS'])
+  models[mode]=await network(await bytes('models/editor/'+mode+'.zip'),await bytes('browser/kernels.wasm'),c)
+const fixtures=JSON.parse(await readFile(process.env.DR+'/common/parity.json'))
+const totals={}
+for(const mode of ['replay',...Object.keys(models)]){
+  const start=performance.now()
+  let ok=0,errors=0,refused=0
+  for(const f of fixtures){
+    const {scene,names,pending,focus,last}=f.before
+    const s={scene,names,pending,focus,last,index:f.index,back:f.back,forward:f.forward,previous:f.previous,initial:f.initial}
+    const vm=begin(c,parseCircuit,s,f.input.map(x=>reading(parseCircuit,x)))
+    const seen=mode==='replay'?{program:f.gold,refused:false,response:f.response,after:f.expected}:f[mode]
+    let crashed,actual
+    try{
+      if(mode==='replay'){
+        assert.equal(prompt(s,f.history,f.text),f.prompt)
+        for(const call of parseProgram(f.gold))vm.step(call)
+      }else{
+        const rep=represent(c,vm.state,vm.inputs),choose=models[mode].begin()
+        for(;;){
+          const a=choose(rep)
+          if(!a)break
+          rep.add(vm.step(a))
+        }
+      }
+      actual=vm.finish()
+    }catch(err){crashed=err}
+    try{
+      if(crashed&&!seen.refused)throw crashed
+      assert.equal(Boolean(crashed),seen.refused)
+      if(crashed)refused++
+      else{
+        const {scene,focus,names,pending,last,back,forward}=actual.session
+        assert.deepEqual({scene,focus,names,pending,last,undo:back.length,redo:forward.length},seen.after)
+        assert.equal(actual.response,seen.response)
+        assert.equal(actual.requested.map(serialize).join(' '),seen.program)
+      }
+      ok++
+    }catch(e){
+      if(errors++<4)console.error(mode,f.text,e.message.slice(0,560),e.stack.split('\n').slice(-3),seen.program,vm.calls.map(serialize))
+    }
+  }
+  totals[mode]={ok,errors,refused,seconds:(performance.now()-start)/1000}
+  console.log(mode,totals[mode])
+  if(errors)process.exitCode=1
+}

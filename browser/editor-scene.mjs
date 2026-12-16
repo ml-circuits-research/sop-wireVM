@@ -1,0 +1,176 @@
+// Public state and immutable transitions. All coordinates refer to the centres of nodes.
+const step=320
+export function requireThat(valid,reason){if(!valid)throw Error(reason)}
+const require=requireThat
+const lower=s=>s.toLowerCase()
+export const round=x=>Number.isInteger(x-.5)?2*Math.round(x/2):Math.round(x)
+export const nodes=scene=>scene.objects.filter(o=>o.kind==='node')
+export const lookup=(scene,id,kind)=>{
+  const o=scene.objects.find(q=>q.id===id&&(!kind||q.kind===kind))
+  require(o,'Missing or stale object')
+  return o
+}
+function number(s,min,max,integer=true){
+  const v=Number(s)
+  require(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim())&&v>=min&&v<=max&&(!integer||Number.isInteger(v)),'Number outside range')
+  return v
+}
+function label(scene,name,id=''){
+  require(name.trim()&&[...name].length<=80&&!/[\p{C}\p{Zl}\p{Zp}]/u.test(name),'Invalid label')
+  require(!scene.objects.some(o=>o.id!==id&&lower(o.label)===lower(name)),'Duplicate name')
+}
+function fresh(scene,base){
+  const used=new Set(scene.objects.map(o=>lower(o.label)))
+  for(let n=1;;n++){
+    const name=base+(n===1?'':' '+n)
+    if(!used.has(lower(name)))return name
+  }
+}
+function add(scene,kind,name,attrs={}){
+  if(kind!=='edge'||name)label(scene,name)
+  const id='obj'+(scene.serial+1),list=nodes(scene)
+  const x=kind!=='node'||!list.length?0:Math.max(...list.map(o=>o.x))+step
+  const item={id,kind,label:name,colour:'grey',background:'',size:'medium',shape:'rounded',style:'solid',
+    members:[],start:'',end:'',x,y:0,width:0,height:0,...attrs}
+  return [{...scene,objects:[...scene.objects,item],serial:scene.serial+1,revision:scene.revision+1},id]
+}
+export function initial(list){
+  let scene={objects:[],serial:0,revision:0,bars:[]}
+  for(const [name,colour] of list)[scene]=add(scene,'node',name,{colour})
+  return {...scene,revision:0}
+}
+export function start(scene){
+  return {scene,initial:scene,focus:'',back:[],forward:[],pending:null,names:[],last:'',index:0,previous:[]}
+}
+export function edit(config,scene,op,a){
+  const {book,ink,cat}=config
+  const {objects}=scene
+  const find=(id,kind)=>lookup(scene,id,kind)
+  const node=k=>find(k,'node')
+  const next=patch=>({...scene,...patch,revision:scene.revision+1})
+  function update(changes){
+    return [next({objects:objects.map(o=>changes.find(c=>c.id===o.id)??o)}),changes[0].id]
+  }
+  function change(o,patch){
+    require(Object.entries(patch).some(([k,v])=>v!==o[k]),'Already set')
+    return update([{...o,...patch}])
+  }
+  if(op==='node')return add(scene,'node',a.name)
+  if(op==='shape'){
+    const k=lower(a.shape)
+    require(Object.hasOwn(book.shape,k),'Unknown shape')
+    return add(scene,'node',fresh(scene,k[0].toUpperCase()+k.slice(1)),{shape:book.shape[k]})
+  }
+  if(op==='arrow'){
+    node(a.from);node(a.to)
+    require(a.from!==a.to,'Two different nodes required')
+    return add(scene,'edge','',{start:a.from,end:a.to})
+  }
+  if(['redirect','reverse','reconnect'].includes(op)){
+    const edge=find(a.edge,'edge')
+    if(op==='reverse')return change(edge,{start:edge.end,end:edge.start})
+    const start=op==='redirect'?edge.start:node(a.start).id,end=op==='redirect'?node(a.to).id:edge.end
+    require(start!==end,'Self link')
+    return change(edge,{start,end})
+  }
+  if(op==='layout'||op==='group'){
+    const seq=a.members.map(node)
+    require(seq.length>=2&&new Set(a.members).size===seq.length,'Distinct members required')
+    if(op==='group'){
+      require(!objects.some(o=>o.members.some(k=>a.members.includes(k))),'Already grouped')
+      return add(scene,'group',a.name,{members:[...a.members].sort()})
+    }
+    require(a.axis==='row'||a.axis==='column','Unknown axis')
+    return update(seq.map((o,i)=>({...o,x:seq[0].x+(a.axis==='row'?i*step:0),y:seq[0].y+(a.axis==='column'?i*step:0)})))
+  }
+  if(op==='clear'||op==='clear-chart')return [next({bars:[],objects:op==='clear'?[]:objects}),'']
+  if(op==='bar'){
+    const bars=new Map(scene.bars),key=a.label.trim()
+    require(key&&[...key].length<=40&&!/\p{C}/u.test(key),'Bad bar label')
+    bars.set(key,number(a.amount,0,1e9,false))
+    return [next({bars:[...bars]}),'']
+  }
+  const item=find(a.target),id=item.id
+  if(op==='delete'){
+    const kept=[]
+    for(let o of objects){
+      if(o===item||o.start===id||o.end===id)continue
+      if(o.members.includes(id)){
+        o={...o,members:o.members.filter(k=>k!==id)}
+        if(o.members.length<2)continue
+      }
+      kept.push(o)
+    }
+    return [next({objects:kept}),'']
+  }
+  if(op==='remove'||op==='ungroup'){
+    require(op!=='ungroup'||item.kind==='group','Expected a group')
+    require(!objects.some(o=>o.members.includes(id)||o.start===id||o.end===id),'Object still referenced')
+    return [next({objects:objects.filter(o=>o!==item)}),'']
+  }
+  if(op==='rename'||op==='set'&&a.property==='label'){
+    const name=op==='rename'?a.name:a.value
+    label(scene,name,id)
+    return change(item,{label:name})
+  }
+  if(op==='set'){
+    const key=a.property,v=lower(a.value)
+    if(key==='shape'&&item.kind==='node'&&Object.hasOwn(book.shape,v))
+      return change(item,{shape:book.shape[v],width:0,height:0})
+    if((key==='colour'||key==='background')&&Object.hasOwn(ink,v)){
+      require(item.kind!=='edge'||key==='colour','No background on edges')
+      return change(item,{[key]:v})
+    }
+    if(key==='size'&&item.kind==='node'&&Object.hasOwn(book.scale,a.value))
+      return change(item,{size:a.value,width:0,height:0})
+    require(key==='style'&&item.kind==='edge'&&Object.hasOwn(cat.style,v),'Unsupported property')
+    return change(item,{style:v})
+  }
+  node(id)
+  if(op==='copy'){
+    const {shape,colour,background,size,width,height,y}=item
+    return add(scene,'node',fresh(scene,item.label+' copy'),{shape,colour,background,size,width,height,y})
+  }
+  if(op==='scale'){
+    const delta=Number(book.delta[a.direction])
+    require(delta,'Invalid direction')
+    if(item.width){
+      const width=round(item.width*1.25**delta),height=round(item.height*1.25**delta)
+      require(Math.min(width,height)>=24&&Math.max(width,height)<=4096,'Size limit')
+      return change(item,{width,height})
+    }
+    const sizes=Object.keys(book.scale),size=sizes[sizes.indexOf(item.size)+delta]
+    require(size,'Size limit')
+    return change(item,{size})
+  }
+  if(op==='dimensions'){
+    const width=number(a.width,24,4096),height=number(a.height,24,4096)
+    require(!['circle','square'].includes(item.shape)||width===height,'Equal sides required')
+    return change(item,{width,height})
+  }
+  if(op==='at')return change(item,{x:number(a.x,-100000,100000),y:number(a.y,-100000,100000)})
+  if(op==='swap'){
+    const other=node(a.other)
+    require(item!==other,'Expected distinct nodes')
+    return update([{...item,x:other.x,y:other.y},{...other,x:item.x,y:item.y}])
+  }
+  require(op==='move'||op==='place','Unknown action')
+  const origin=op==='place'?node(a.anchor):item,rel=a.relation??a.position
+  require(op==='move'||origin!==item,'Cannot place a node relative to itself')
+  const ns=nodes(scene)
+  if(op==='move'&&!Object.hasOwn(book.direction,rel)){
+    const xs=ns.map(o=>o.x),ys=ns.map(o=>o.y)
+    const edge={bottom:{y:Math.max(...ys)+step},top:{y:Math.min(...ys)-step},farleft:{x:Math.min(...xs)-step},farright:{x:Math.max(...xs)+step}}
+    require(Object.hasOwn(edge,rel),'Unknown direction')
+    return change(item,edge[rel])
+  }
+  require(Object.hasOwn(book.direction,rel),'Unknown direction')
+  const [dx,dy]=book.direction[rel].split(' ').map(Number)
+  require(dx||dy||op==='place'&&['row','column'].includes(rel),'Unknown direction')
+  let x=rel==='row'?item.x:origin.x+dx*step,y=rel==='column'?item.y:origin.y+dy*step
+  while(ns.some(o=>o!==item&&o.x===x&&o.y===y)){
+    x+=(dx||Number(rel==='row'))*step
+    y+=(dy||Number(rel==='column'))*step
+  }
+  return change(item,{x,y})
+}

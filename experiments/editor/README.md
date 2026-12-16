@@ -82,3 +82,16 @@ done
 ```
 
 Reports live at `$DR/common/<mode>-<split>-report.json`. The test includes the separately frozen 128-task dialogue panel. The raw outputs stay in external storage.
+
+## Browser parity
+
+Run the following from the repository root after both wire models have finished and the nlu-demo reader is available.
+
+```sh
+source experiments/diagram_dialogue/env.sh
+python experiments/editor/release.py
+python experiments/editor/parity.py
+node experiments/editor/parity.mjs
+```
+
+The first 200-turn check used 182 sessions and exercised all 43 selectable operations. All 200 reference programs produced the same state and tool responses. Python and JS agreed on execution, committed programs and effects for both compressed models. Five toolVSS and three wireVSS requests were refused in both implementations. The check compares refusals by status. A new example is added from training if development lacks a tool. This is an implementation test. It does not estimate accuracy on new conversations.
