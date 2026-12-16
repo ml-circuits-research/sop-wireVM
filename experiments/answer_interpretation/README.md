@@ -86,3 +86,29 @@ python "$VT/interpret_run.py"
 python "$VT/grade_meaning.py"
 python "$VT/order_meaning.py"
 ```
+
+## What the agent proposed where it previously stopped
+
+This [post-run audit](stops.json) replays the stop and the new proposal with the original five policies, verifies both choices against the sealed paths and reconstructs the changed fields of the actual proposed method. Only then does the checker compare the proposal with the first reference call. It checks timing before comparing values. Rows are mutually exclusive within each panel.
+
+| Strict stop became | Development runs | Development dialogues | Test runs | Test dialogues |
+|---|---:|---:|---:|---:|
+| Exact | 350 | 87 | 288 | 73 |
+| Too early | 5 | 1 | 5 | 1 |
+| Wrong only in revised fields | 0 | 0 | 33 | 7 |
+| Wrong only in untouched fields | 43 | 10 | 29 | 9 |
+| Wrong in both | 0 | 0 | 15 | 5 |
+
+The exact and wrong subsets count a dialogue when the transition occurs under at least one policy. Of the 73 test dialogues that gain an exact operation, 35 gain it under all five policies. Of the 22 with a new wrong operation, ten show it under all five. This selected subset excludes old proposals and other transitions. Repeated runs of a dialogue provide no additional independent observations.
+
+On test 48 of the 82 new errors involve a revised field and 44 involve an untouched error outside the fields requested for that service. Fifteen involve both. No new error in this subset damaged a previously correct assignment to a revised field on the matching method. Filling an empty slot with an incorrect value can still make the proposal wrong. All 288 test successes from a prior stop have at least one change supported only by a learned association. Every changed value in those successes had appeared among training call arguments.
+
+These 73 successes span eight services but only 23 distinct combinations of revised values, ignoring role and order. The most common combination occurs in 14 dialogues. The five most common cover 46. Cross-service gains can therefore coexist with reuse of a small learned vocabulary. [Replay ledgers](https://github.com/ml-circuits-research/sop-llm-dataset/tree/d4a273a2defaa74f0efb68a4db6838bb7b2ad485/dataset/toolVSS).
+
+Recreate with the parent policies and cached observations, or verify the ledger against the paired trajectories with the second Python command alone.
+
+```bash
+source experiments/answer_interpretation/env.sh
+python "$VT/audit_stops.py"
+python "$VT/audit_stops.py" --verify
+```
