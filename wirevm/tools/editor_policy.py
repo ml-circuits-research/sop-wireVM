@@ -5,6 +5,7 @@ batch are local addresses in working memory, never predictions of text offsets.
 """
 from collections import defaultdict
 from functools import lru_cache
+import re
 from .. import schema
 from ..sop import REF, parse
 from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
@@ -134,7 +135,7 @@ class Representation:
             return '$colour'
         if v in BOOK['shape']:
             return '$shape'
-        if v.isdecimal() or (v.startswith(('+', '-')) and v[1:].isdecimal()):
+        if re.fullmatch(r'[+-]?\d+', v):
             return '$number'
         return v
 
