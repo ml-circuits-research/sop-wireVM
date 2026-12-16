@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Matching the action that elicited each user reply](experiments/matched_interventions/README.md). Starting with only the first user message, explicit intervention memory improved exact paths to the first operation from 630 to 689 of 3,013 test episodes with prior questions or confirmations. Only 9 of 1,254 episodes needing at least two succeeded. Swapping two eligible questions reduced next-step agreement from 44 to 32 of 140. The test leaves alternative continuations unknown and measures no complete conversation. Keep offline.
+
 [Training with the history available at replay](experiments/observed_history/README.md). On the hidden test, matched training raises completions from 160 to 191 of 4,201 and increases wrong proposals from 839 to 966. Of 63 wrong transactional proposals, 39 occur where no call is due and 24 where the right call is unavailable. Visible completions drop from 545 to 396. Keep the earlier research policy.
 
 [Identifying the result in focus](experiments/result_focus/README.md). Without system speech all four policies completed the same 160 of 4,201 test paths. Ignoring list position improved recognition with user replies from 351 to 473 of 1,636 retrospective links. The resulting policy reached only 361 linked decisions. Even when it identified the correct row, only 6 of 125 next operations matched fully. Keep the previous policy.
