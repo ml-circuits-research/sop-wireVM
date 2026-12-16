@@ -19,7 +19,7 @@ def publish_snapshot():
         with INDEX.open() as f:
             prior=list(csv.reader(f))[1:]
     start=sum(int(r[1]) for r in prior)
-    total,last=cx.execute('SELECT count(*),max(rowid) FROM good').fetchone()
+    total,last=cx.execute('SELECT count(*),max(rowid) FROM distinct_good').fetchone()
     assert total==last and total>=start
     if start==total:return
     writers={}
@@ -31,9 +31,9 @@ def publish_snapshot():
     entries=[]
     for lower in range(start,total,150000):
         upper=min(total,lower+150000)
-        prefix=f'rows-{lower+1:07}-{upper:07}'
+        prefix=f'forms-{lower+1:07}-{upper:07}'
         items=defaultdict(list)
-        for rank,src,record in cx.execute('SELECT number,source,payload FROM good WHERE rowid>? AND rowid<=? ORDER BY rowid',(lower,upper)):
+        for rank,src,record in cx.execute('SELECT number,source,payload FROM distinct_good WHERE rowid>? AND rowid<=? ORDER BY rowid',(lower,upper)):
             session,turn,text,syntax,calls,task=json.loads(zlib.decompress(record))
             batch,review,pos=catalog[task]
             v=writers[batch]

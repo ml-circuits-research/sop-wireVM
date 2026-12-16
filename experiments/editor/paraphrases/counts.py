@@ -25,9 +25,9 @@ def counts():
                 entries['screened_phrases']+=len(row['text'])
                 entries['rejected_by_reviewer']+=len(check['verdicts'][row['id']])
     cx=sqlite3.connect('file:'+str(HOME/'index.sqlite')+'?mode=ro',uri=True,timeout=30)
-    dist=dict(cx.execute('select n,count(*) from (select idx,count(*) n from good group by idx) group by n'))
+    dist=dict(cx.execute('select n,count(*) from (select idx,count(*) n from distinct_good group by idx) group by n'))
     totals=sum(k*v for k,v in dist.items())
-    sources=dict(cx.execute('select source,count(*) from good group by source'))
+    sources=dict(cx.execute('select source,count(*) from distinct_good group by source'))
     assert sum(sources.values())>=totals
     return dict(dataset=base['dataset'],source_turns=base['train'],source_groups=base['groups'],
                 writer_batches=providers,phrases=entries,screened_batches=len(list((HOME/'checked').glob('*.gz'))),

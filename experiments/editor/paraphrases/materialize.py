@@ -41,7 +41,7 @@ def initial(blob,turn):
     expected,_=replay(s,ep[turn])
     return s,expected,ep[turn]
 
-def verify(chunk):
+def verify(chunk,*,literal_parts=False):
     passed=[]
     errors=[]
     lines=[]
@@ -52,7 +52,7 @@ def verify(chunk):
         try:
             s,expected,row=initial(blob,turn)
             syntax=single(parse(syntax))
-            vm=s.begin(syntax,svg_version=2 if row['source'].startswith('studio-') else 1)
+            vm=s.begin(syntax,literal_parts=literal_parts,svg_version=2 if row['source'].startswith('studio-') else 1)
             for call in parse(row['calls']):vm.step(call)
             after=close(vm)
             # The stored surface of a pending user's last question may differ, never the pending choice.

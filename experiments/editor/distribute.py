@@ -20,7 +20,8 @@ def specification_for_js():
             dx=face.getlength(a+b)-widths[a]-widths[b]
             if dx:
                 kern[a+b]=dx
-    return dict(version=2 if V2 else 1,orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
+    return dict(version=2 if V2 else 1,**({'literalParts':True} if os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1' else {}),
+                orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
                 shapeFeatures=sorted(SHAPE_FEATURES),dataset=fingerprint(),public=[vars(w) for w in PUBLIC],
                 replies=REPLIES,book=BOOK,cat=CAT,ink=INK,
                 bins=BINS,dim=D,classes=CLASSES,ops=OPS,slots=SLOTS,domain=mask(),

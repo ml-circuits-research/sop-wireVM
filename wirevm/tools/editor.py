@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from functools import lru_cache
+import os
 
 from .. import schema
 from ..sop import Wire, REF, STR, ATOM, parse, serialize
@@ -52,8 +53,8 @@ class Session:
         scene = scene or Canvas()
         return cls(scene,scene)
 
-    def begin(self, syntax, *, svg_version=2):
-        return Editor(self,syntax,svg_version)
+    def begin(self, syntax, *, svg_version=2, literal_parts=None):
+        return Editor(self,syntax,svg_version,literal_parts=literal_parts)
 
 
 def attributes(item, revision):
@@ -101,7 +102,7 @@ def context(s):
     yield from s.previous
 
 
-def perception(syntax, index):
+def perception(syntax, index, *, literal_parts=False):
     """Lift every literal independently of the desired action. Repeated values retain separate sources."""
     messages = []
     for i,sentence in enumerate(syntax.split(' || ')):
@@ -119,6 +120,13 @@ def perception(syntax, index):
     sources = {}
     for w in messages:
         values = [v for _,v in w.strings()]
+        # A reader may place several tokens into one field. Keep both the whole
+        # string and individual spans, including their original sign and source.
+        if literal_parts:
+            for original in tuple(values):
+                for part in original.split():
+                    value=part.strip('.,;:!?()[]{}"‘’“”')
+                    if value:values.append(value)
         if w.type=='syntax.nominal' and w.all('dependent'):
             values.append(' '.join(w.all('dependent')+[w.get('head')]))
         for v in values:
@@ -143,7 +151,7 @@ def describe(o):
 
 class Editor(DrawingVM):
     """The immutable parent session changes only when finish() succeeds."""
-    def __init__(self, session, syntax, svg_version=2):
+    def __init__(self, session, syntax, svg_version=2, *, literal_parts=None):
         self.svg_version = svg_version
         super().__init__(capacity=4096)
         self.before = session
@@ -158,7 +166,9 @@ class Editor(DrawingVM):
         self.checked = None
         self.history = ''
         self.svg = ''
-        self.messages = tuple(perception(syntax,session.index))
+        if literal_parts is None:
+            literal_parts = os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1'
+        self.messages = tuple(perception(syntax,session.index,literal_parts=literal_parts))
         self.state = tuple(context(session))
         self.events = []
         for origin,wires in [('kb',PUBLIC),('context',self.state),('problem',self.messages)]:

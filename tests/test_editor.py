@@ -37,6 +37,20 @@ class EditorTest(unittest.TestCase):
     def one(self,text=CREATE,s=None):
         return (s or self.start).begin(self.readings[text])
 
+    def test_multiword_literal_evidence(self):
+        from wirevm.tools.editor import perception
+        syntax='@x1 syntax.nominal head="group Flint" @x2 syntax.nominal head="201, Payment -274" @x3 syntax.nominal head="Flint"'
+        old={w.id:w for w in perception(syntax,0)}
+        self.assertNotIn('literal.Payment',old)
+        new={w.id:w for w in perception(syntax,0,literal_parts=True)}
+        self.assertEqual(new['literal.group_20Flint'].get('text'),'group Flint')
+        self.assertIn('literal.201',new)
+        self.assertIn('literal._2d274',new)
+        self.assertNotIn('literal.274',new)
+        self.assertEqual(new['literal.Flint'].get('source'),'evidence.Flint')
+        self.assertEqual(len(new['evidence.Flint'].all('source')),2)
+        self.assertEqual(new['literal.Payment'].get('source'),new['literal.201'].get('source'))
+
     def test_roles_survive_wire_permutation(self):
         from wirevm.tools.editor_policy import graph
         sop = self.readings[CREATE]

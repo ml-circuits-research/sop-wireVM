@@ -91,6 +91,7 @@ def release():
             diff=len({s for _,s in records}-{hash(structure(r['syntax']))})
             stats[family].append((len(records),*spread(orig,masked),diff))
     assert not turns
+    assert len(seen)==sum(1 for _ in alternatives()), 'Repeated construction in distinct training list'
     report=dict(base=fingerprint(),index=sha256(INDEX.read_bytes()).hexdigest(),
                 distinct_source_templates_covered=len(groups_seen),
                 distinct_alternative_cores_across_turns=len(seen),turns_with_ten_or_more={})

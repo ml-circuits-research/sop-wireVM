@@ -35,7 +35,7 @@ def rerender(base,edits):
             assert all(row[k]==alt[k] for k in ('source','split','session','turn','calls'))
             assert normalized(row['text'])!=normalized(alt['text'])
             current.update(text=alt['text'],syntax=alt['syntax'])
-        vm=start.begin(current['syntax'],svg_version=2 if row['source'].startswith('studio-') else 1)
+        vm=start.begin(current['syntax'],literal_parts=True,svg_version=2 if row['source'].startswith('studio-') else 1)
         current.update(state=single(vm.state),input=single(vm.messages))
         for w in parse(current['calls']):vm.step(w)
         start=close(vm)

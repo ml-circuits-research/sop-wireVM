@@ -15,7 +15,7 @@ CALIBRATION=[
  ('Make the text in X1 larger.','Enlarge the lettering on X1.','Enlarge X1 without resizing the text.'),
  ('Keep X1 exactly where it is.','Leave X1 in the same position.','Move X1 to a new position.'),
  ('I really loved the movie.','I enjoyed that film a lot.','I absolutely hated that movie.')]
-def ask(batch,judge):
+def ask(batch,judge,*,staged=False):
     rng=random.Random(batch['raw'])
     items=[(r['id'],r['original'],r['text']) for r in batch['rows'] if r['text']]
     if not items:return
@@ -26,6 +26,9 @@ def ask(batch,judge):
     prompt=PROMPT+'\n'.join(str(i)+' '+json.dumps(s,ensure_ascii=False)+' '+ ' '.join(
          str(j)+'='+json.dumps(v,ensure_ascii=False) for j,v in enumerate(phrases,1))
          for i,(_,s,phrases) in enumerate(items,1))
+    if staged:
+        prompt="""In this editor a request to connect A to B creates a directed arrow from A to B. Changing perspective or word order is fine if the result stays unambiguous. Do not assume direction from mention order. Distinguish editing an existing object from making a new one.
+"""+prompt
     verdict=call(judge,prompt,3800 if judge=='anthropic-haiku' else 1600,temperature=0.)
     answers={}
     if verdict.get('response',{}).get('choices') and verdict['response']['choices'][0].get('finish_reason')=='stop':
@@ -39,6 +42,7 @@ def ask(batch,judge):
     valid=passed and len(answers)==len(items)-1 and None not in answers.values()
     ready=dict(writer=batch['engine'],judge=judge,batch=batch['raw'],raw=verdict['id'],control=passed,
                verdicts=answers,valid=valid)
+    if staged:return ready
     save(HOME/('checked' if valid else 'unresolved')/(batch['raw']+'.json.gz'),ready)
     print(batch['raw'][:8],batch['engine'],judge,'checked' if valid else 'unresolved',
           sum(len(a or []) for a in answers.values()),'rejected',round(verdict['seconds'],1),'s',flush=True)
