@@ -6,7 +6,7 @@ import subprocess, sys
 from traces import *
 from mixed import original
 from wirevm.tools.editor import perception
-from experiments.e37_planning.export import publish
+from publish import publish
 
 MODULES = ('original','varied','speech','generated','webmeet','mixed')
 def sources():

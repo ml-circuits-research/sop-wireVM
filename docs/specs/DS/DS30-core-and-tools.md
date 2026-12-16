@@ -19,7 +19,7 @@ what still departs from them.
 
 1. **The syntactic analysis comes from outside.** A circuit is what soplang-nlu reads from a text. No module
    of this repository writes syntax wires, and none analyses text. Since 2026-12-14 a trained model may *write*
-   syntax wires, the sentences it means to say ([Text out](DS33-text-out.md)): they come from the model, not
+   syntax wires, the sentences it means to say ([Text out](../../../archive/docs/specs/DS/DS33-text-out.md)): they come from the model, not
    from code, and each is checked by realising it and reading it again with soplang-nlu. The code that turns
    tokens into wires (`wirevm/wireseq.py`) knows no wire type and no key.
 2. **All processing is in tools.** The core manages the machine, searches over variants (backtracking) and

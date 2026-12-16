@@ -16,7 +16,7 @@ becomes a call with wire references, and how large the model is and why. No step
 `experiments/baseline_m0/policy_m0.py` (`Featurizer.static`, `describe`, `featurize`; `Policy`). Example data: output of
 `python3 experiments/e1_toy/walkthrough.py`.
 
-Pages [12](DS12-training.md) and [13](DS13-solving.md) tell the same story from the side of training and of
+Pages [12](DS12-training.md) and [13](../../../archive/docs/specs/DS/DS13-solving.md) tell the same story from the side of training and of
 solving; this one follows the data.
 
 ## 0. Terms

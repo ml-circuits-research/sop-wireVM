@@ -312,7 +312,7 @@ The measured limit is wordings, not examples. Three ways to get more wordings, c
 | Wordings mined from real problems (GSM8K questions whose steps use the same operation), turned into templates by the coding agent | the agent's time, once per TWire | the same; and the real problem itself is a held-out test |
 | A language model proposing paraphrases of a template | an LLM call per template, not per example | the same |
 
-And two changes to the model, each an experiment of [the plan](DS08-plan.md#decide-first-experiments-that-choose-between-alternatives): word vectors or a small
+And two changes to the model, each an experiment of [the plan](../../../archive/docs/specs/DS/DS08-plan.md#decide-first-experiments-that-choose-between-alternatives): word vectors or a small
 encoder, so that an unseen word is near a seen one (D10, measured by this page's held-out-wording column); and the
 owner of a number as an explicit wire (`tool.refer`, `meaning.fact`, D2), since M0's features leave out whose number a
 quantity is (the 0% on "how many does Max have").

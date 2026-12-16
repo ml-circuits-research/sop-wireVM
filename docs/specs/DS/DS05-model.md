@@ -15,7 +15,7 @@
 
 This page: what the model must do, the baseline that exists, and what to train on the DGX Spark.
 Code: `experiments/baseline_m0/policy_m0.py`. A step-by-step account for programmers: [How training works](DS12-training.md),
-[How solving works](DS13-solving.md).
+[How solving works](../../../archive/docs/specs/DS/DS13-solving.md).
 
 ## The task
 

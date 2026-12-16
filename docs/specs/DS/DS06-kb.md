@@ -12,7 +12,7 @@
 > "KB lookup is tolerant: hybrid or semantic." ([UR-13](../UR.md#ur-13-tolerant-kb-lookup))
 
 What the project family already has, a measured import, complex facts and semantic-web sources:
-[Knowledge](DS25-knowledge.md).
+[Knowledge](../../../archive/docs/specs/DS/DS25-knowledge.md).
 
 This page: how the machine reads the KB, why the lookup is tolerant, how the same interface goes from thousands
 to billions of wires, and where the wires come from. Code: `wirevm/kb.py`.
@@ -92,7 +92,7 @@ wire. This is the real risk of a large KB, and the reason for the rule below.
 Start with a small clean KB (10^4 to 10^5 wires) in which the needed wire is known for every problem, and
 measure **recall at k**: how often the wire a reference trace needs is among the k returned. Only when that is
 high does a larger store make sense; a larger store can only lower it. This is gate G4
-([Feasibility](DS07-feasibility.md#fail-fast-gates)).
+([Feasibility](../../../archive/docs/specs/DS/DS07-feasibility.md#fail-fast-gates)).
 
 ## Sources
 
@@ -102,7 +102,7 @@ What the project family already has (soplang-nlu `docs/handoffs/goal-to-tool-kno
 | --- | --- | --- |
 | sop-knowledge-worlds (46 worlds: `w.lang.en` number words, time frames, arithmetic words; `k.words` WordNet glosses; `k.values.comparative`; …) | small | **The first KB.** It holds the number words and units that E2 shows are needed, already as SOP wires. |
 | Wikidata property vocabulary | 14,127 properties, 452,521 wires | Relation labels and aliases for `tool.kb-follow` |
-| YAGO 4.6, built | facts: 74.5 million, 143 million wires; the full release with taxonomy, schema, metadata and labels: 534 million wires, 37 GB of SQLite ([RDF import](../../knowledge/rdf-import.md)) | The first large store |
+| YAGO 4.6, built | facts: 74.5 million, 143 million wires; the full release with taxonomy, schema, metadata and labels: 534 million wires, 37 GB of SQLite ([RDF import](../../../archive/docs/knowledge/rdf-import.md)) | The first large store |
 | Wikidata5M | 21.4 million triples, 828 relations | Medium store with aliases |
 
 To add, by need (sizes and licences from memory: confirm each at intake, with the source-intake procedure the

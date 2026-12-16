@@ -47,7 +47,7 @@ At each step the machine lists the calls that its contracts allow (typed paramet
 | | |
 | --- | --- |
 | Requirements | [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-17](UR.md#ur-17-choosing-the-parameters-of-a-call-without-an-llm) |
-| Design | [DS01](DS/DS01-machine.md) The machine, [DS05](DS/DS05-model.md) The model, [DS13](DS/DS13-solving.md) How solving works, [DS16](DS/DS16-why-this-call.md) Why this call, [DS32](DS/DS32-three-architectures.md) Three architectures |
+| Design | [DS01](DS/DS01-machine.md) The machine, [DS05](DS/DS05-model.md) The model, [DS13](../../archive/docs/specs/DS/DS13-solving.md) How solving works, [DS16](DS/DS16-why-this-call.md) Why this call, [DS32](DS/DS32-three-architectures.md) Three architectures |
 | State | Built, measured (E1 with M0; E8 with the generic model) |
 | Verified by | `tests/test_model.py`, `experiments/e8_architectures/` |
 
@@ -91,7 +91,7 @@ Searches in the KB and in the context are TWires (`tool.kb-find`, `tool.ctx-find
 | | |
 | --- | --- |
 | Requirements | [UR-09](UR.md#ur-09-a-kb-of-millions-or-billions-of-wires), [UR-13](UR.md#ur-13-tolerant-kb-lookup), [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
-| Design | [DS06](DS/DS06-kb.md) The knowledge base, [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
+| Design | [DS06](DS/DS06-kb.md) The knowledge base, [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md) Memory in practice |
 | State | Built, measured (E3); the semantic stage and `tool.kb-follow` proposed |
 | Verified by | `experiments/e3_kb_lookup/` |
 
@@ -102,7 +102,7 @@ Importers turn RDF, the Wikidata property vocabulary and the knowledge worlds in
 | | |
 | --- | --- |
 | Requirements | [UR-37](UR.md#ur-37-the-kb-analysed-in-depth), [UR-38](UR.md#ur-38-import-tools-that-are-natural-and-simple-to-use), [UR-40](UR.md#ur-40-take-what-is-useful-from-goal-to-tool-everything-in-main) |
-| Design | [DS25](DS/DS25-knowledge.md) Knowledge, [DS27](DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
+| Design | [DS25](../../archive/docs/specs/DS/DS25-knowledge.md) Knowledge, [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
 | State | Importers built and tested; one mapping measured on GSM8K; not yet connected to `tool.kb-find` at scale |
 | Verified by | `tests/test_import.py`, `tests/js/` |
 
@@ -113,7 +113,7 @@ A rule engine, a solver or a query engine is one instruction: the TWire passes w
 | | |
 | --- | --- |
 | Requirements | [UR-18](UR.md#ur-18-instructions-that-call-an-engine-prolog-z3), [UR-15](UR.md#ur-15-discovering-combinations-hundreds-of-tools) |
-| Design | [DS09](DS/DS09-engines.md) Engines, [DS18](DS/DS18-scale-and-kinds-of-thinking.md) Scale and kinds of thinking, [DS27](DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
+| Design | [DS09](DS/DS09-engines.md) Engines, [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md) Scale and kinds of thinking, [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) Brought over from goal-to-tool |
 | State | Built and measured for one rule engine (E4); 60 reasoning tools brought over, not yet wired |
 | Verified by | `tests/test_engine.py`, `experiments/e4_engine/` |
 
@@ -146,7 +146,7 @@ Populating WMem from the context and from the KB; taking wires that are not rele
 | | |
 | --- | --- |
 | Requirements | [UR-27](UR.md#ur-27-working-memory-in-practice-filling-removing-going-back-searching) |
-| Design | [DS19](DS/DS19-memory-in-practice.md) Memory in practice |
+| Design | [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md) Memory in practice |
 | State | `tool.drop`, `tool.save` and forks built (E1f); layers proposed |
 | Verified by | `wirevm/tools/memory.py` |
 
@@ -157,7 +157,7 @@ Events and their order are explicit wires; TWires create them and query them.
 | | |
 | --- | --- |
 | Requirements | [UR-28](UR.md#ur-28-sequences-of-facts-in-time) |
-| Design | [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents |
+| Design | [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md) Narratives and documents |
 | State | Proposed; contracts accepted by the SOP Lang engine |
 | Verified by | `schemas/proposed/narrative.sop` |
 
@@ -168,7 +168,7 @@ A document is read in parts, summarised, and kept as a hierarchy that can be sea
 | | |
 | --- | --- |
 | Requirements | [UR-29](UR.md#ur-29-ingesting-a-large-document-a-book) |
-| Design | [DS19](DS/DS19-memory-in-practice.md) Memory in practice, [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents, [DS21](DS/DS21-related-work.md) Related work |
+| Design | [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md) Memory in practice, [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md) Narratives and documents, [DS21](../../archive/docs/specs/DS/DS21-related-work.md) Related work |
 | State | Proposed |
 | Verified by | — |
 
@@ -179,7 +179,7 @@ TWires summarise, compose stories and documents from wires (document, title, cha
 | | |
 | --- | --- |
 | Requirements | [UR-30](UR.md#ur-30-summaries-stories-text-out-of-wmem-the-structure-of-documents), [UR-32](UR.md#ur-32-writing-a-book-or-an-article-we-complement-the-llms) |
-| Design | [DS20](DS/DS20-narratives-and-documents.md) Narratives and documents |
+| Design | [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md) Narratives and documents |
 | State | Proposed; to be built over the composer of the SOP Lang library |
 | Verified by | `schemas/proposed/narrative.sop` |
 
@@ -190,7 +190,7 @@ TWires split a goal, solve each part in an isolated child machine with its own W
 | | |
 | --- | --- |
 | Requirements | [UR-35](UR.md#ur-35-hierarchical-decomposition-into-subproblems-from-the-beginning), [UR-36](UR.md#ur-36-tools-that-isolate-subproblems-and-the-initial-wmem-of-each) |
-| Design | [DS24](DS/DS24-decomposition.md) Decomposition |
+| Design | [DS24](../../archive/docs/specs/DS/DS24-decomposition.md) Decomposition |
 | State | Proposed; contracts accepted by the SOP Lang engine; the arithmetic of reliability simulated |
 | Verified by | `schemas/proposed/decomposition.sop`, `experiments/e1_toy/decomposition_math.py` |
 
@@ -201,7 +201,7 @@ TWires link pronouns and linking words, and lift syntax wires to statements, pre
 | | |
 | --- | --- |
 | Requirements | [UR-41](UR.md#ur-41-more-semantics-in-memory-pronouns-linking-words-goals) |
-| Design | [DS28](DS/DS28-meaning.md) Meaning in memory |
+| Design | [DS28](../../archive/docs/specs/DS/DS28-meaning.md) Meaning in memory |
 | State | Proposed; contracts accepted by the SOP Lang engine |
 | Verified by | `schemas/proposed/meaning.sop` |
 
@@ -223,7 +223,7 @@ One recipe for any task whose solutions give steps; converters from datasets of 
 | | |
 | --- | --- |
 | Requirements | [UR-33](UR.md#ur-33-training-on-as-many-types-of-tasks-as-possible-and-on-their-combination), [UR-34](UR.md#ur-34-datasets-of-step-by-step-thinking), [UR-15](UR.md#ur-15-discovering-combinations-hundreds-of-tools) |
-| Design | [DS22](DS/DS22-training-across-tasks.md) Training across tasks, [DS23](DS/DS23-step-datasets.md) Step-by-step datasets |
+| Design | [DS22](../../archive/docs/specs/DS/DS22-training-across-tasks.md) Training across tasks, [DS23](../../archive/docs/specs/DS/DS23-step-datasets.md) Step-by-step datasets |
 | State | Recipe specified; a converter for GSM8K and an audit of FinQA exist |
 | Verified by | `experiments/e2_gsm8k_traces/`, `tools/datasets/` |
 
@@ -245,7 +245,7 @@ Gates G1 to G4 say what would invalidate the idea; a list of experiments (D1 to 
 | | |
 | --- | --- |
 | Requirements | [UR-10](UR.md#ur-10-invalidate-the-idea-quickly-propose-something-feasible), [UR-14](UR.md#ur-14-validate-small-design-for-large), [UR-08](UR.md#ur-08-feasibility-simulations-an-experiment-for-the-dgx-spark), [UR-42](UR.md#ur-42-the-experiments-to-do-at-the-beginning-where-there-are-several-choices), [UR-39](UR.md#ur-39-what-would-prevent-an-iteration-of-implementation) |
-| Design | [DS07](DS/DS07-feasibility.md) Feasibility, [DS08](DS/DS08-plan.md) Plan, [DS26](DS/DS26-blockers.md) What blocks an iteration |
+| Design | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md) Feasibility, [DS08](../../archive/docs/specs/DS/DS08-plan.md) Plan, [DS26](../../archive/docs/specs/DS/DS26-blockers.md) What blocks an iteration |
 | State | E1 to E6 run on circuits read by soplang-nlu; G1 run with one reader; G2 to G4 not run |
 | Verified by | `experiments/` |
 
@@ -289,7 +289,7 @@ Any corpus is cut into sentences and read by soplang-nlu; rows of four tasks (re
 | | |
 | --- | --- |
 | Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-45](UR.md#ur-45-the-syntactic-analysis-comes-from-outside), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser) |
-| Design | [DS33](DS/DS33-text-out.md) Text out |
+| Design | [DS33](../../archive/docs/specs/DS/DS33-text-out.md) Text out |
 | State | Built (`datasets/text-v1`, 78,368 rows from GSM8K; conversations: SODA, smol-smoltalk on the DGX Spark) |
 | Verified by | `tests/test_wireseq.py`, `wirevm/textdata.py` |
 
@@ -300,7 +300,7 @@ A sequence model reads the input wires and writes output wires (syntax wires and
 | | |
 | --- | --- |
 | Requirements | [UR-50](UR.md#ur-50-text-out-as-a-pure-llm-syntax-wires-in-syntax-wires-out-beside-the-tool-wires), [UR-05](UR.md#ur-05-a-model-predicts-the-next-twire), [UR-51](UR.md#ur-51-a-small-assistant-general-simple-talk-from-a-base-model-the-domain-from-tools-in-a-browser), [UR-52](UR.md#ur-52-language-first-then-tools-on-the-same-model-a-25m-model-estimates-per-strategy), [UR-53](UR.md#ur-53-where-a-word-gets-its-meaning-keeping-fluency-when-fine-tuning-on-tools) |
-| Design | [DS33](DS/DS33-text-out.md) Text out, [DS31](DS/DS31-vsa-points.md) VSA points |
+| Design | [DS33](../../archive/docs/specs/DS/DS33-text-out.md) Text out, [DS31](DS/DS31-vsa-points.md) VSA points |
 | State | Built, with fine-tuning from a base model; smoke-tested on CPU and compared in the Spark pilot. FS-29 covers point prediction |
 | Verified by | `wirevm/wirelm.py`, `spark/` |
 
@@ -327,13 +327,13 @@ coverage, model errors and fluency.
 | | |
 | --- | --- |
 | Requirements | UR-45, UR-48, UR-50 through UR-53, [UR-55](UR.md#ur-55-chat-through-points) |
-| Design | [DS34](DS/DS34-chat.md), [DS35](DS/DS35-assistant.md) |
+| Design | [DS34](../../archive/docs/specs/DS/DS34-chat.md), [DS35](../../archive/docs/specs/DS/DS35-assistant.md) |
 | State | First experiments measured. Free dialogue remains unreliable. |
-| Verified by | `tests/test_chat.py`, `tests/test_assistant.py`, `experiments/e9_text/`, `experiments/e10_chat/` and [Spark commands](../../spark/README.md) |
+| Verified by | `tests/test_chat.py`, `tests/test_assistant.py`, `experiments/e9_text/`, `experiments/e10_chat/` and [Spark commands](../../archive/spark/README.md) |
 
 ## FS-30 Dialogue planning
 
-[UR-56](UR.md#ur-56-dialogue-through-tools) · [DS36](DS/DS36-dialogue.md)
+[UR-56](UR.md#ur-56-dialogue-through-tools) · [DS36](../../archive/docs/specs/DS/DS36-dialogue.md)
 
 Read each turn with soplang-nlu. Bind each circuit to its speaker, addressee
 and order. Learn the next contract-compatible call from executed examples.

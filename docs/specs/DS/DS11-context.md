@@ -50,7 +50,7 @@ proof that rests on the wires of turn 1.
 
 ## Which statements are facts, constraints, preferences?
 
-The syntax wires do not say. The machine decides it by a meaning step ([Meaning in memory](DS28-meaning.md)):
+The syntax wires do not say. The machine decides it by a meaning step ([Meaning in memory](../../../archive/docs/specs/DS/DS28-meaning.md)):
 the step lifts the clause to a wire whose type says what a later turn must do with it. The distinctions are
 those of soplang-nlu's semantic-goal schema (info, constraint, preference, query); the wires are the machine's
 own, written step by step, not that reader's output.

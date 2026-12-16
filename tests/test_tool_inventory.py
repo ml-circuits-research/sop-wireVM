@@ -23,7 +23,7 @@ def suspicious(body):
             if node.func.attr=='split' and isinstance(v,ast.Constant) and isinstance(v.value,str) and v.value.strip():
                 yield node
         elif isinstance(node,ast.Constant) and isinstance(node.value,str):
-            if node.value.endswith(('.csv','.txt','.tsv')) and Path(node.value).name!="language-core.csv":
+            if node.value.endswith(('.csv','.txt','.tsv')):
                 yield node
 
 

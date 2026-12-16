@@ -66,7 +66,7 @@ limit does not show there.
   Real text says the same thing in many ways, has unseen words and longer chains. By section 3, the linear
   model with hand-written facts will weaken there: a wording never trained on is already mostly not solved
   (0% and 11% after teaching a TWire, [Teaching a TWire](DS29-teaching-a-twire.md#what-was-measured)). By how much on real problems is what gates
-  G1 to G3 measure on GSM8K ([Feasibility](DS07-feasibility.md#fail-fast-gates)).
+  G1 to G3 measure on GSM8K ([Feasibility](../../../archive/docs/specs/DS/DS07-feasibility.md#fail-fast-gates)).
 
 ## 6. Does formalising text into wires help or hinder?
 

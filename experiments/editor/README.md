@@ -27,7 +27,7 @@ The remaining calls are tool.dialog-name, tool.dialog-recall and tool.dialog-rep
 
 ## Boundaries
 
-This Python implementation supports a diagram editor, positive or zero bar values and a finite dialogue inventory. Its SVG checks cover identities, visible labels, node separation, basic contrast, edge membership and chart values. They do not guarantee optimal connector routing, perfect group geometry, absence of edge crossings or human satisfaction. WebMeet includes requests for avatars, illustrations, multi-page documents and advanced charts outside this scope. The existing browser demo has a separate release and does not acquire these capabilities automatically.
+This Python implementation supports a diagram editor, positive or zero bar values and a finite dialogue inventory. Its SVG checks cover identities, visible labels, node separation, basic contrast, edge membership and chart values. They do not guarantee optimal connector routing, perfect group geometry, absence of edge crossings or human satisfaction. WebMeet includes requests for avatars, illustrations, multi-page documents and advanced charts outside this scope.
 
 ## Reproduction
 
@@ -101,3 +101,9 @@ The first 200-turn check used 182 sessions and exercised all 43 selectable opera
 [Operator counts](operator-coverage.csv) include multiple occurrences of the same tool within a request. The request columns count a given tool at most once per request. The host always handles rendering, checking and halting. The 247,087 training requests contain 329,878 learned calls. The 7,831 development and 8,137 test requests contain 10,650 and 10,924 calls. Clear-chart and export each have one demonstration. Find and redo occur in training only. The separate wording panel also exercises search and clarifications.
 
 Run coverage.py to recompute the counts. Run report.py after all three test runs. Its 10,000 paired bootstrap samples draw whole sessions with replacement, so the same resampled cases contribute to every policy. The reported range is conditional on these fitted models and this set of tasks. A boundary estimate such as 22/22 produces a degenerate empirical interval. It gives no guarantee on a fresh population. The blind sheet uses a hash sample of 30 SODA requests with order randomized per row, without filtering on agreement or correctness. Only the separate external key reveals the order.
+
+## Browser editor
+
+Direct turns mouse and inspector values into sourced input wires. Translated sends an English description through the selected model. Its direct comparison executes on an isolated snapshot and cannot supply arguments to the prediction. Save chat keeps both effects. The legend is a live view outside the exported SVG. The seven layouts share one call. The training set covers row and column. The other presets are available directly and can fail in translation.
+
+The [edge audit](edge-coverage.csv) counts label and style calls on existing arrows. In the training data none of these calls had multiple arrows available. Run python experiments/editor/edge_coverage.py to reproduce it. This is a coverage limitation even when the SVG is valid.

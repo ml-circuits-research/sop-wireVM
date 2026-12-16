@@ -57,7 +57,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md), [DS33](DS/DS33-text-out.md) |
+| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [FS-23](FS.md#fs-23-the-next-call-as-the-nearest-legal-vsa-point), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS10](DS/DS10-thinking.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md), [DS33](../../archive/docs/specs/DS/DS33-text-out.md) |
 
 ## UR-06 A minimal set of TWires, and the set is extensible
 
@@ -87,7 +87,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide), [NFS-10](NFS.md#nfs-10-runs-on-a-dgx-spark-cpu-first) | [DS07](DS/DS07-feasibility.md), [DS08](DS/DS08-plan.md), [DS26](DS/DS26-blockers.md) |
+| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide), [NFS-10](NFS.md#nfs-10-runs-on-a-dgx-spark-cpu-first) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS08](../../archive/docs/specs/DS/DS08-plan.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md) |
 
 ## UR-09 A KB of millions or billions of wires
 
@@ -97,7 +97,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-08](FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [NFS-01](NFS.md#nfs-01-the-kb-scales-to-millions-or-billions-of-wires) | [DS06](DS/DS06-kb.md), [DS19](DS/DS19-memory-in-practice.md), [DS25](DS/DS25-knowledge.md) |
+| [FS-08](FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [NFS-01](NFS.md#nfs-01-the-kb-scales-to-millions-or-billions-of-wires) | [DS06](DS/DS06-kb.md), [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md), [DS25](../../archive/docs/specs/DS/DS25-knowledge.md) |
 
 ## UR-10 Invalidate the idea quickly, propose something feasible
 
@@ -107,7 +107,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide), [NFS-09](NFS.md#nfs-09-fail-fast-validate-small-design-for-large) | [DS07](DS/DS07-feasibility.md), [DS08](DS/DS08-plan.md), [DS26](DS/DS26-blockers.md) |
+| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide), [NFS-09](NFS.md#nfs-09-fail-fast-validate-small-design-for-large) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS08](../../archive/docs/specs/DS/DS08-plan.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md) |
 
 ## UR-11 WMem append-only, with provenance
 
@@ -137,7 +137,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-08](FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [NFS-11](NFS.md#nfs-11-robust-to-the-nuances-of-natural-language) | [DS06](DS/DS06-kb.md), [DS19](DS/DS19-memory-in-practice.md), [DS28](DS/DS28-meaning.md) |
+| [FS-08](FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [NFS-11](NFS.md#nfs-11-robust-to-the-nuances-of-natural-language) | [DS06](DS/DS06-kb.md), [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md), [DS28](../../archive/docs/specs/DS/DS28-meaning.md) |
 
 ## UR-14 Validate small, design for large
 
@@ -147,7 +147,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide), [NFS-09](NFS.md#nfs-09-fail-fast-validate-small-design-for-large) | [DS07](DS/DS07-feasibility.md), [DS08](DS/DS08-plan.md), [DS26](DS/DS26-blockers.md) |
+| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide), [NFS-09](NFS.md#nfs-09-fail-fast-validate-small-design-for-large) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS08](../../archive/docs/specs/DS/DS08-plan.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md) |
 
 ## UR-15 Discovering combinations; hundreds of tools
 
@@ -157,7 +157,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-10](FS.md#fs-10-instructions-that-call-an-engine), [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination), [NFS-05](NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands) | [DS07](DS/DS07-feasibility.md), [DS09](DS/DS09-engines.md), [DS18](DS/DS18-scale-and-kinds-of-thinking.md), [DS22](DS/DS22-training-across-tasks.md), [DS23](DS/DS23-step-datasets.md), [DS27](DS/DS27-from-goal-to-tool.md), [DS29](DS/DS29-teaching-a-twire.md) |
+| [FS-10](FS.md#fs-10-instructions-that-call-an-engine), [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination), [NFS-05](NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS09](DS/DS09-engines.md), [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md), [DS22](../../archive/docs/specs/DS/DS22-training-across-tasks.md), [DS23](../../archive/docs/specs/DS/DS23-step-datasets.md), [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md), [DS29](DS/DS29-teaching-a-twire.md) |
 
 ## UR-16 A small, fast, efficient model; not necessarily an LLM
 
@@ -177,7 +177,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [NFS-03](NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-04](FS.md#fs-04-the-loop-predict-the-next-twire-execute-it-repeat-until-a-termination-twire), [NFS-03](NFS.md#nfs-03-a-small-fast-efficient-model-no-llm-at-run-time) | [DS01](DS/DS01-machine.md), [DS05](DS/DS05-model.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS16](DS/DS16-why-this-call.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-18 Instructions that call an engine: Prolog, Z3
 
@@ -187,7 +187,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-10](FS.md#fs-10-instructions-that-call-an-engine), [NFS-06](NFS.md#nfs-06-the-twire-set-is-extensible) | [DS02](DS/DS02-twires.md), [DS09](DS/DS09-engines.md), [DS18](DS/DS18-scale-and-kinds-of-thinking.md), [DS27](DS/DS27-from-goal-to-tool.md) |
+| [FS-10](FS.md#fs-10-instructions-that-call-an-engine), [NFS-06](NFS.md#nfs-06-the-twire-set-is-extensible) | [DS02](DS/DS02-twires.md), [DS09](DS/DS09-engines.md), [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md), [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) |
 
 ## UR-19 Thinking: looking for variants, verifying, consolidating
 
@@ -197,7 +197,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-11](FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](DS/DS24-decomposition.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-11](FS.md#fs-11-thinking-when-the-first-try-is-not-enough), [FS-25](FS.md#fs-25-three-architectures-search-step-plan), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](../../archive/docs/specs/DS/DS24-decomposition.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-20 Context: rules, information, preferences
 
@@ -217,7 +217,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-21](FS.md#fs-21-saying-why-a-call-was-chosen), [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+| [FS-21](FS.md#fs-21-saying-why-a-call-was-chosen), [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-22 In SOP Lang terms: wire types, wire ids, typed keys, values
 
@@ -227,7 +227,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-21](FS.md#fs-21-saying-why-a-call-was-chosen), [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+| [FS-21](FS.md#fs-21-saying-why-a-call-was-chosen), [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-23 The why and the basis of a decision, without metaphors
 
@@ -237,7 +237,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-21](FS.md#fs-21-saying-why-a-call-was-chosen), [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+| [FS-21](FS.md#fs-21-saying-why-a-call-was-chosen), [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-24 Why it works, and how far it generalises
 
@@ -247,7 +247,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-15](NFS.md#nfs-15-what-is-claimed-about-generalisation-is-argued-and-measured) | [DS07](DS/DS07-feasibility.md), [DS17](DS/DS17-why-it-works.md), [DS18](DS/DS18-scale-and-kinds-of-thinking.md) |
+| [NFS-15](NFS.md#nfs-15-what-is-claimed-about-generalisation-is-argued-and-measured) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS17](DS/DS17-why-it-works.md), [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md) |
 
 ## UR-25 General understanding, System 2, rules or models, typed wires or plain text
 
@@ -257,7 +257,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-15](NFS.md#nfs-15-what-is-claimed-about-generalisation-is-argued-and-measured) | [DS07](DS/DS07-feasibility.md), [DS17](DS/DS17-why-it-works.md), [DS18](DS/DS18-scale-and-kinds-of-thinking.md) |
+| [NFS-15](NFS.md#nfs-15-what-is-claimed-about-generalisation-is-argued-and-measured) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS17](DS/DS17-why-it-works.md), [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md) |
 
 ## UR-26 How many tools, and how fast
 
@@ -267,7 +267,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-02](NFS.md#nfs-02-a-step-stays-fast-with-more-tools-and-more-working-memory) | [DS18](DS/DS18-scale-and-kinds-of-thinking.md), [DS19](DS/DS19-memory-in-practice.md) |
+| [NFS-02](NFS.md#nfs-02-a-step-stays-fast-with-more-tools-and-more-working-memory) | [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md), [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md) |
 
 ## UR-27 Working memory in practice: filling, removing, going back, searching
 
@@ -277,7 +277,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-08](FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [FS-13](FS.md#fs-13-working-memory-in-practice), [NFS-02](NFS.md#nfs-02-a-step-stays-fast-with-more-tools-and-more-working-memory), [NFS-11](NFS.md#nfs-11-robust-to-the-nuances-of-natural-language) | [DS06](DS/DS06-kb.md), [DS18](DS/DS18-scale-and-kinds-of-thinking.md), [DS19](DS/DS19-memory-in-practice.md), [DS28](DS/DS28-meaning.md) |
+| [FS-08](FS.md#fs-08-the-kb-is-read-by-twires-and-lookup-is-tolerant), [FS-13](FS.md#fs-13-working-memory-in-practice), [NFS-02](NFS.md#nfs-02-a-step-stays-fast-with-more-tools-and-more-working-memory), [NFS-11](NFS.md#nfs-11-robust-to-the-nuances-of-natural-language) | [DS06](DS/DS06-kb.md), [DS18](../../archive/docs/specs/DS/DS18-scale-and-kinds-of-thinking.md), [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md), [DS28](../../archive/docs/specs/DS/DS28-meaning.md) |
 
 ## UR-28 Sequences of facts in time
 
@@ -287,7 +287,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-14](FS.md#fs-14-the-order-of-facts-in-time) | [DS20](DS/DS20-narratives-and-documents.md) |
+| [FS-14](FS.md#fs-14-the-order-of-facts-in-time) | [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md) |
 
 ## UR-29 Ingesting a large document, a book
 
@@ -297,7 +297,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-15](FS.md#fs-15-ingesting-a-large-document-or-a-book) | [DS19](DS/DS19-memory-in-practice.md), [DS20](DS/DS20-narratives-and-documents.md), [DS21](DS/DS21-related-work.md) |
+| [FS-15](FS.md#fs-15-ingesting-a-large-document-or-a-book) | [DS19](../../archive/docs/specs/DS/DS19-memory-in-practice.md), [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-30 Summaries, stories, text out of WMem, the structure of documents
 
@@ -307,7 +307,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-16](FS.md#fs-16-summaries-stories-text-out-of-memory-the-structure-of-documents) | [DS20](DS/DS20-narratives-and-documents.md) |
+| [FS-16](FS.md#fs-16-summaries-stories-text-out-of-memory-the-structure-of-documents) | [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md) |
 
 ## UR-31 Related work, as a separate page
 
@@ -317,7 +317,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-32 Writing a book or an article; we complement the LLMs
 
@@ -327,7 +327,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-16](FS.md#fs-16-summaries-stories-text-out-of-memory-the-structure-of-documents), [NFS-14](NFS.md#nfs-14-reuse-what-exists-complement-the-llms) | [DS20](DS/DS20-narratives-and-documents.md), [DS26](DS/DS26-blockers.md), [DS27](DS/DS27-from-goal-to-tool.md) |
+| [FS-16](FS.md#fs-16-summaries-stories-text-out-of-memory-the-structure-of-documents), [NFS-14](NFS.md#nfs-14-reuse-what-exists-complement-the-llms) | [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md), [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) |
 
 ## UR-33 Training on as many types of tasks as possible, and on their combination
 
@@ -337,7 +337,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination), [FS-24](FS.md#fs-24-one-shared-verified-dataset), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu) | [DS04](DS/DS04-self-learning.md), [DS22](DS/DS22-training-across-tasks.md), [DS23](DS/DS23-step-datasets.md), [DS29](DS/DS29-teaching-a-twire.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination), [FS-24](FS.md#fs-24-one-shared-verified-dataset), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu) | [DS04](DS/DS04-self-learning.md), [DS22](../../archive/docs/specs/DS/DS22-training-across-tasks.md), [DS23](../../archive/docs/specs/DS/DS23-step-datasets.md), [DS29](DS/DS29-teaching-a-twire.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-34 Datasets of step-by-step thinking
 
@@ -347,7 +347,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination) | [DS22](DS/DS22-training-across-tasks.md), [DS23](DS/DS23-step-datasets.md) |
+| [FS-20](FS.md#fs-20-training-on-many-types-of-tasks-and-on-their-combination) | [DS22](../../archive/docs/specs/DS/DS22-training-across-tasks.md), [DS23](../../archive/docs/specs/DS/DS23-step-datasets.md) |
 
 ## UR-35 Hierarchical decomposition into subproblems, from the beginning
 
@@ -357,7 +357,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-17](FS.md#fs-17-hierarchical-decomposition-into-subproblems), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](DS/DS24-decomposition.md) |
+| [FS-17](FS.md#fs-17-hierarchical-decomposition-into-subproblems), [NFS-08](NFS.md#nfs-08-reliability-does-not-drop-on-long-problems) | [DS10](DS/DS10-thinking.md), [DS17](DS/DS17-why-it-works.md), [DS24](../../archive/docs/specs/DS/DS24-decomposition.md) |
 
 ## UR-36 Tools that isolate subproblems, and the initial WMem of each
 
@@ -367,7 +367,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-17](FS.md#fs-17-hierarchical-decomposition-into-subproblems) | [DS24](DS/DS24-decomposition.md) |
+| [FS-17](FS.md#fs-17-hierarchical-decomposition-into-subproblems) | [DS24](../../archive/docs/specs/DS/DS24-decomposition.md) |
 
 ## UR-37 The KB, analysed in depth
 
@@ -377,7 +377,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-09](FS.md#fs-09-importing-knowledge-from-ontologies-and-public-sources-without-llms), [NFS-01](NFS.md#nfs-01-the-kb-scales-to-millions-or-billions-of-wires) | [DS06](DS/DS06-kb.md), [DS25](DS/DS25-knowledge.md), [DS27](DS/DS27-from-goal-to-tool.md) |
+| [FS-09](FS.md#fs-09-importing-knowledge-from-ontologies-and-public-sources-without-llms), [NFS-01](NFS.md#nfs-01-the-kb-scales-to-millions-or-billions-of-wires) | [DS06](DS/DS06-kb.md), [DS25](../../archive/docs/specs/DS/DS25-knowledge.md), [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) |
 
 ## UR-38 Import tools that are natural and simple to use
 
@@ -387,7 +387,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-09](FS.md#fs-09-importing-knowledge-from-ontologies-and-public-sources-without-llms) | [DS25](DS/DS25-knowledge.md), [DS27](DS/DS27-from-goal-to-tool.md) |
+| [FS-09](FS.md#fs-09-importing-knowledge-from-ontologies-and-public-sources-without-llms) | [DS25](../../archive/docs/specs/DS/DS25-knowledge.md), [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) |
 
 ## UR-39 What would prevent an iteration of implementation
 
@@ -397,7 +397,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide) | [DS07](DS/DS07-feasibility.md), [DS08](DS/DS08-plan.md), [DS26](DS/DS26-blockers.md) |
+| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS08](../../archive/docs/specs/DS/DS08-plan.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md) |
 
 ## UR-40 Take what is useful from goal-to-tool; everything in main
 
@@ -407,7 +407,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-09](FS.md#fs-09-importing-knowledge-from-ontologies-and-public-sources-without-llms), [NFS-13](NFS.md#nfs-13-measured-reproducible-committed), [NFS-14](NFS.md#nfs-14-reuse-what-exists-complement-the-llms) | [DS08](DS/DS08-plan.md), [DS20](DS/DS20-narratives-and-documents.md), [DS25](DS/DS25-knowledge.md), [DS26](DS/DS26-blockers.md), [DS27](DS/DS27-from-goal-to-tool.md) |
+| [FS-09](FS.md#fs-09-importing-knowledge-from-ontologies-and-public-sources-without-llms), [NFS-13](NFS.md#nfs-13-measured-reproducible-committed), [NFS-14](NFS.md#nfs-14-reuse-what-exists-complement-the-llms) | [DS08](../../archive/docs/specs/DS/DS08-plan.md), [DS20](../../archive/docs/specs/DS/DS20-narratives-and-documents.md), [DS25](../../archive/docs/specs/DS/DS25-knowledge.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md), [DS27](../../archive/docs/specs/DS/DS27-from-goal-to-tool.md) |
 
 ## UR-41 More semantics in memory: pronouns, linking words, goals
 
@@ -417,7 +417,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-18](FS.md#fs-18-more-semantics-in-memory-step-by-step), [NFS-11](NFS.md#nfs-11-robust-to-the-nuances-of-natural-language) | [DS06](DS/DS06-kb.md), [DS28](DS/DS28-meaning.md) |
+| [FS-18](FS.md#fs-18-more-semantics-in-memory-step-by-step), [NFS-11](NFS.md#nfs-11-robust-to-the-nuances-of-natural-language) | [DS06](DS/DS06-kb.md), [DS28](../../archive/docs/specs/DS/DS28-meaning.md) |
 
 ## UR-42 The experiments to do at the beginning, where there are several choices
 
@@ -427,7 +427,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide) | [DS07](DS/DS07-feasibility.md), [DS08](DS/DS08-plan.md), [DS26](DS/DS26-blockers.md) |
+| [FS-22](FS.md#fs-22-fail-fast-gates-and-the-experiments-that-decide) | [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS08](../../archive/docs/specs/DS/DS08-plan.md), [DS26](../../archive/docs/specs/DS/DS26-blockers.md) |
 
 ## UR-43 Quality training data, cheap and fast, on CPU; a skill for teaching tools
 
@@ -437,7 +437,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-19](FS.md#fs-19-teaching-the-system-to-use-a-new-tool), [FS-24](FS.md#fs-24-one-shared-verified-dataset), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu), [NFS-05](NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands) | [DS04](DS/DS04-self-learning.md), [DS07](DS/DS07-feasibility.md), [DS22](DS/DS22-training-across-tasks.md), [DS29](DS/DS29-teaching-a-twire.md), [DS32](DS/DS32-three-architectures.md) |
+| [FS-19](FS.md#fs-19-teaching-the-system-to-use-a-new-tool), [FS-24](FS.md#fs-24-one-shared-verified-dataset), [NFS-04](NFS.md#nfs-04-training-data-of-quality-cheap-and-fast-on-cpu), [NFS-05](NFS.md#nfs-05-hundreds-of-examples-for-a-new-tool-not-tens-of-thousands) | [DS04](DS/DS04-self-learning.md), [DS07](../../archive/docs/specs/DS/DS07-feasibility.md), [DS22](../../archive/docs/specs/DS/DS22-training-across-tasks.md), [DS29](DS/DS29-teaching-a-twire.md), [DS32](DS/DS32-three-architectures.md) |
 
 ## UR-44 The documentation on the GAMP model
 
@@ -447,7 +447,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-45 The syntactic analysis comes from outside
 
@@ -457,7 +457,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md), [DS33](DS/DS33-text-out.md) |
+| [FS-05](FS.md#fs-05-reading-natural-language-into-wires), [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [NFS-16](NFS.md#nfs-16-no-logic-for-solving-a-request-in-the-core-very-generic-code) | [DS03](DS/DS03-adapter.md), [DS05](DS/DS05-model.md), [DS30](DS/DS30-core-and-tools.md), [DS31](DS/DS31-vsa-points.md), [DS32](DS/DS32-three-architectures.md), [DS33](../../archive/docs/specs/DS/DS33-text-out.md) |
 
 ## UR-46 All the processing code stays in tools; nothing hardcoded
 
@@ -477,7 +477,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](DS/DS21-related-work.md) |
+| [NFS-12](NFS.md#nfs-12-documentation-for-programmers-in-sop-lang-terms-with-the-why-in-english-on-the-gamp-model) | [DS12](DS/DS12-training.md), [DS13](../../archive/docs/specs/DS/DS13-solving.md), [DS14](DS/DS14-sop-and-the-model.md), [DS15](DS/DS15-model-in-sop-terms.md), [DS16](DS/DS16-why-this-call.md), [DS21](../../archive/docs/specs/DS/DS21-related-work.md) |
 
 ## UR-48 Everything as the prediction of the next VSA point, as the first experiment
 
@@ -507,7 +507,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+| [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](../../archive/docs/specs/DS/DS33-text-out.md) |
 
 ## UR-51 A small assistant: general simple talk from a base model, the domain from tools, in a browser
 
@@ -517,7 +517,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+| [FS-26](FS.md#fs-26-text-to-text-data-read-by-soplang-nlu), [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](../../archive/docs/specs/DS/DS33-text-out.md) |
 
 ## UR-52 Language first, then tools on the same model; a 25M model; estimates per strategy
 
@@ -527,7 +527,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+| [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](../../archive/docs/specs/DS/DS33-text-out.md) |
 
 ## UR-53 Where a word gets its meaning; keeping fluency when fine-tuning on tools
 
@@ -537,7 +537,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](DS/DS33-text-out.md) |
+| [FS-27](FS.md#fs-27-a-model-that-writes-syntax-wires-and-text) | [DS31](DS/DS31-vsa-points.md), [DS33](../../archive/docs/specs/DS/DS33-text-out.md) |
 
 ## UR-54 The answers go into the documentation; commit and push
 
@@ -547,7 +547,7 @@ named under each item.
 
 | Specified by | Designed in |
 | --- | --- |
-| [NFS-13](NFS.md#nfs-13-measured-reproducible-committed) | [DS08](DS/DS08-plan.md) |
+| [NFS-13](NFS.md#nfs-13-measured-reproducible-committed) | [DS08](../../archive/docs/specs/DS/DS08-plan.md) |
 
 ## UR-55 Chat through points
 
@@ -559,7 +559,7 @@ of up to 1,000 lines. Keep raw data external and distribute milestone models in 
 
 | Specified by | Designed in |
 | --- | --- |
-| [FS-29](FS.md#fs-29-dialogue-through-vsa-points) | [DS34](DS/DS34-chat.md), [DS35](DS/DS35-assistant.md) |
+| [FS-29](FS.md#fs-29-dialogue-through-vsa-points) | [DS34](../../archive/docs/specs/DS/DS34-chat.md), [DS35](../../archive/docs/specs/DS/DS35-assistant.md) |
 
 *Follow-up, 2026-12-14.* Evaluate meaning and compliance. Accept changes in punctuation and word
 order if the meaning and the requested format survive. Locate the stage responsible for a failure.
@@ -575,7 +575,7 @@ Compare memorization on training turns with transfer to unseen requests.
 
 *2026-12-15.* Prioritize executable, grounded dialogue. Keep the browser demo
 frozen after E29. Close free generation at E36 stage 12. See [FS-30](FS.md#fs-30-dialogue-planning)
-and [DS36](DS/DS36-dialogue.md).
+and [DS36](../../archive/docs/specs/DS/DS36-dialogue.md).
 
 *Interface decision, 2026-12-15.*
 

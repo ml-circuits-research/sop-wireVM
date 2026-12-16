@@ -10,7 +10,7 @@ def rows():
             for mod,uid,n,act,text,*_ in csv.reader(f):
                 lookup[mod,uid,n]=text
     clinc=json.loads((BASE/'e60/data_full.json').read_text())
-    with (HERE.parent/'e60_intents/intents.csv').open() as f:
+    with (HERE/'clinc-intents.csv').open() as f:
         target={r['intent']:r['action'] for r in csv.DictReader(f)}
     for r in records('toolVSS/'+DOMAINS[2]):
         if r['intent'] not in target or r['status']!='ok':

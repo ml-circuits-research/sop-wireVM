@@ -23,6 +23,6 @@
 - **On the DGX Spark** (a machine with an NVIDIA GPU, where the large runs happen): start with `spark/README.md` and follow it in order.
 - The design and what was measured: `docs/specs/README.md`. Report only measured numbers, with the command
   and result file that produced them.
-- For chat use [DS34](docs/specs/DS/DS34-chat.md). Keep raw data, reader caches and experimental
+- For chat use [DS34](archive/docs/specs/DS/DS34-chat.md). Keep raw data, reader caches and experimental
   checkpoints in `../external-data/wirevm`. Commit processed domain CSVs in `dataset/` with a manifest
   and up to 1,000 physical lines including the header. Keep compact distributions of milestone models.
