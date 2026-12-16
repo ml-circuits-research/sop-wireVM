@@ -1,0 +1,7 @@
+# Can earlier interpretation complement learning from observed history?
+
+Following the [review](../../review-feedback.md), apply the frozen alternative readings from [shared expressions](../shared_names/README.md) when building bindings for the retained selector and for the selector fitted with system speech suppressed. Cross the two choices in one replay. Use the same original user readings for nominating operations, same expressions, same two sets of weights, same data and no additional gates or tuning. Neither selector is retrained with the alternative readings.
+
+The primary outcome is complete test dialogues with system speech hidden. Count first wrong proposals and transactional proposals on the same hidden replay. Compare each component with the combination and verify both against their published totals on development, test and isolated social messages. Also show the visible and local scores. Measure overlap and extra completions beyond the union of both separate improvements. Use paired intervals by dialogue. A gain at the cost of more wrong proposals than the retained policy precludes promotion. This is a single diagnostic on inspected panels.
+
+The evaluator still supplies recorded user messages after silence. A correct proposal admits its own logged service result. A discrepancy stops the hidden path immediately. The original complete histories used for local measures remain separate. No real service is contacted.
