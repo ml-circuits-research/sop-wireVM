@@ -13,7 +13,7 @@ if __name__=='__main__':
                 counts[k,row['split']]+=1
             for k in set(ops):
                 sources[k,row['split']]+=1
-    with (HERE/'operator-coverage.csv').open('w') as stream:
+    with (SPEC.parent/'operator-coverage.csv').open('w') as stream:
         out=csv.writer(stream,lineterminator='\n')
         out.writerow(['tool',*[s+'_'+unit for unit in ('requests','calls') for s in split]])
         for k in OPS[1:]:

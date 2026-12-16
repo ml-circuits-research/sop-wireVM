@@ -59,6 +59,15 @@ class Readings:
             release = base / 'models' / 'release' / 'SHA256SUMS'
             if release.exists():
                 self.cache_key += '-' + hashlib.sha256(release.read_bytes()).hexdigest()[:16]
+                # Token boundaries can change even if the model release is unchanged.
+                modules = ['lib/syntax', 'lib/station-model/tokens', 'lib/reader',
+                           f'strategies/{self.reader}/index', f'strategies/{self.reader}/writer']
+                tokens = hashlib.sha256()
+                for module in modules:
+                    name = module + '.mjs'
+                    if (base/name).is_file():
+                        tokens.update(name.encode()+b'\0'+(base/name).read_bytes())
+                self.cache_key += '-' + tokens.hexdigest()[:16]
             override = os.getenv('SOP_NLU_' + self.reader.upper() + '_MODEL')
             if override:
                 folder = Path(override)

@@ -117,6 +117,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     for(const [k,v] of Object.entries(args)){
       const w=mem.get(v),target=c.types[i][k]
       check(w&&(w.type===target||target==='draw.object'&&object(w)),'Missing or incompatible reference '+v)
+      if(k==='distance')check(evidence.has(v),'Distance needs explicit evidence')
       if(object(w))item(v)
       if(w.type==='draw.revision')check(v===revision,'Stale revision')
       if(w.type==='dialog.turn')check(v==='user','Wrong turn')
@@ -161,6 +162,10 @@ export function begin(c,parse,s,sentences,provided=[]){
     }else if(op==='export'){
       svg=render(c,scene)
       add('svg',ref('by',by),ref('revision',revision),str('digest',digest(svg)))
+    }else if(op==='all'){
+      const list=scene.objects.filter(o=>o.kind==='node')
+      check(list.length>=2,'Not enough nodes')
+      add('selection',ref('source',by),...list.map(n=>ref('member',n.id)))
     }else if(op==='pair'||op==='include'){
       const list=op==='pair'?[a.first,a.second]:[...a.selection,a.member]
       check(new Set(list).size===list.length,'Select distinct nodes.')

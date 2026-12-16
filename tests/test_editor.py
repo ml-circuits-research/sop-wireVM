@@ -38,6 +38,16 @@ class EditorTest(unittest.TestCase):
         self.assertTrue(any(paths for word,key,paths in graph(sop) if word=='cloud'))
         self.assertEqual(graph(sop),graph('\n'.join(reversed(sop.splitlines()))))
 
+    def test_order_belongs_to_the_repeated_role(self):
+        from wirevm.tools.editor_policy import graph, occurrences
+        sop = self.readings[COORD]
+        roles = occurrences(parse(sop))
+        self.assertEqual(roles['50'], {'syntax.coordination/conjunct[1]/2'})
+        self.assertEqual(roles['60'], {'syntax.coordination/conjunct[2]/2'})
+        reverse = '\n'.join(reversed(sop.splitlines()))
+        self.assertEqual(occurrences(parse(reverse)),roles)
+        self.assertEqual(graph(sop),graph(reverse))
+
     def test_signed_integer_class(self):
         from wirevm.tools.editor_policy import Representation
         v = self.one()

@@ -1,8 +1,10 @@
 # Shared dialogue and diagram calls
 
-We replayed every turn in a fresh transaction and checked each circuit with SOP World.<br>
-263,055 turns produced 351,452 requested calls, with more than one call on 61,847 turns.<br>
-Train on the common training split. Evaluate execution and conversation separately.
+We replayed 370,865 requests from the expanded set and compared two wire policies on 13,213 test requests.<br>
+Both solve all 92 original column layouts. The new local models reproduce all 12 regression gestures but swap the two names on one withheld introduction pattern.<br>
+Keep [the corrected public models](selection/README.md) separate from [the new training runs](revision/README.md) until the three policies can be compared on the same expanded set.
+
+## Original editor-v1 experiment
 
 [Execution results and browser tests](results.md) · [Paired estimates](comparison.json) · [Blind sample](blind.md) · [Individual gesture predictions](gesture-language.csv)
 

@@ -12,13 +12,18 @@ from ..vm import Refused
 from .dialogue import turn
 from .drawing_scene import CAT
 from .drawing import DrawingVM, NAMES as BASE, TARGETS, OBJECT_TYPES
-from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, dimensions
+from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, dimensions, V2
 from .editor_svg import render, check
 
 PATH = ROOT/'schemas/tools/editor.sop'
 NEW = schema.add_file(PATH)
 TYPES = TARGETS | {(w.get('of'),w.get('key')): w.get('to') for w in parse(PATH.read_text())
                    if w.type=='core.slot'}
+if V2:
+    extra = ROOT/'schemas/tools/gestures.sop'
+    NEW += schema.add_file(extra)
+    TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(extra.read_text())
+                  if w.type=='core.slot'})
 ALLOWED = frozenset([*BASE,*NEW,'tool.halt'])
 REPLIES = {}
 for phrase in parse((ROOT/'worlds/editor/replies.sop').read_text()):
@@ -187,6 +192,8 @@ class Editor(DrawingVM):
                 return 'incorrect reference type'
             if actual in OBJECT_TYPES and not any(o.id==r for o in self.scene.objects):
                 return 'stale handle'
+            if k=='distance' and self.origin[r]!='problem':
+                return 'distance requires supplied evidence'
             if actual=='draw.revision' and r!=self.revision:
                 return 'stale revision'
             if actual=='dialog.turn' and r!='user':
@@ -275,6 +282,11 @@ class Editor(DrawingVM):
             if not self.response:
                 self.response = 'SVG ready.'
             return [self.add('outcome',[('by',REF,call.id),('revision',REF,self.revision),('status',ATOM,VALID)],call.id)]
+        if op=='all':
+            nodes = self.scene.nodes()
+            if len(nodes)<2:
+                raise Refused('not enough nodes')
+            return [self.add('selection',[('source',REF,call.id)]+[('member',REF,n.id) for n in nodes],call.id)]
         if op=='pair' or op=='include':
             members = (refs['first'],refs['second']) if op=='pair' else (*self.unpack(refs['selection']),refs['member'])
             if len(members)!=len(set(members)):

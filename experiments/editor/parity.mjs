@@ -7,11 +7,13 @@ import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
 const {parseCircuit}=await import('../../../nlu-demo/docs/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
-const c=(await unpack(await bytes('models/editor/catalog.zip'))).get('catalog.json')
+const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(v2?'/next':'/common')
+const dest=v2?work+'/dist/':'models/editor/'
+const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
 const models={}
 for(const mode of ['toolVSS','wireVSS'])
-  models[mode]=await network(await bytes('models/editor/'+mode+'.zip'),await bytes('browser/kernels.wasm'),c)
-const fixtures=JSON.parse(await readFile(process.env.DR+'/common/parity.json'))
+  models[mode]=await network(await bytes(dest+mode+'.zip'),await bytes('browser/kernels.wasm'),c)
+const fixtures=JSON.parse(await readFile(work+'/parity.json'))
 const totals={}
 for(const mode of ['replay',...Object.keys(models)]){
   const start=performance.now()

@@ -6,15 +6,16 @@ from pathlib import Path
 import csv,gzip,io,json,os,re,random
 from wirevm.sop import parse,serialize
 from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
-from wirevm.tools.editor_scene import Figure
+from wirevm.tools.editor_scene import Figure,V2
 from wirevm.tools.editor_svg import check,render
 from wirevm.reading import Readings
 from wirevm.corpus import multiline
 
 HERE = Path(__file__).resolve().parent
-WORK = Path(os.environ['DR'])/'common'
+WORK = Path(os.environ['DR'])/('next' if V2 else 'common')
 DATA = Path(os.getenv('SOP_LLM_DATASET','../sop-llm-dataset'))/'dataset'
-SPACE = 'assistant/editor-v1'
+SPACE = 'assistant/editor-v2' if V2 else 'assistant/editor-v1'
+SPEC = HERE/'revision/dataset.json' if V2 else HERE/'dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):
@@ -73,7 +74,7 @@ def restore(state):
 def replay(s,row):
     if single(context(s))!=row['state']:
         raise ValueError('history mismatch')
-    vm=s.begin(row['syntax'],svg_version=1)
+    vm=s.begin(row['syntax'],svg_version=2 if row['source'].startswith('studio-') else 1)
     for w in parse(row['calls']):
         if w.type not in ('tool.draw-render','tool.draw-check','tool.halt'):
             vm.step(w)
@@ -132,7 +133,7 @@ class Episode:
         if not syntax:
             raise Refused('no syntax')
         syntax=' || '.join(single(parse(part)) for part in re.split(r'\s+\|\|\s+',syntax))
-        vm=self.session.begin(syntax,svg_version=1)
+        vm=self.session.begin(syntax,svg_version=2 if V2 else 1)
         run(vm)
         if not vm.trace or len(vm.trace)>12:
             raise Refused('action budget')

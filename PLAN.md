@@ -1,6 +1,15 @@
 # Asistentul cu editor · ce funcționează și ce lipsește
 
-Cele trei modele au încheiat antrenarea și comparația. Sunt publicate în [demo](https://ml-circuits-research.github.io/nlu-demo/). toolVSS este implicit. Se poate trece în Settings la wireVSS sau toolLLM. Toate produc apeluri SOP. Executorul face modificările și formulează răspunsurile.
+[Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) pornește cu toolVSS. [Deschide toolLLM](https://ml-circuits-research.github.io/nlu-demo/?mode=toolLLM) sau alege wireVSS din Settings. Am verificat toate cele trei moduri direct pe GitHub Pages la [0fff369](https://github.com/ml-circuits-research/nlu-demo/commit/0fff369).
+
+## Actualizarea din 16 decembrie
+
+* [Corecția publicată](experiments/editor/selection/README.md) păstrează ordinea obiectelor și vocabularul fiecărui model. Din 92 de aranjări în coloană, wireVSS rezolvă acum 92 față de 8, iar toolVSS 92 față de 9. Au rămas 3, respectiv 0 modificări nesolicitate din 3.459. Aceste rezultate sunt măsurate local. Pe pagina publică am verificat toate cele șase ordini pentru Client, API și Cache.
+* [Setul comun următor](https://github.com/ml-circuits-research/sop-llm-dataset/tree/a5083987a5882a94c7d9c37ac15ea7f10d420373/dataset/assistant/editor-v2) aduce 98.237 de cereri de antrenare, cu un total de 345.324. Toate cele 370.865 de cereri din cele trei partiții trec reexecuția și schema.
+* [Rezultatele noilor antrenări](experiments/editor/revision/README.md) arată un câștig la gesturi. Ambele modele reproduc 12/12 în Chromium. Pe formulări diferite, wireVSS rezolvă 734/736 mutări și 581/650 redimensionări. toolVSS obține 692/736 și 538/650. Ambele inversează numele utilizatorului și asistentului în 92 de variante ale aceleiași prezentări. Datele sunt pregătite și pentru FunctionGemma, fără o antrenare nouă a acestuia.
+* [Arhivele candidate](models/editor/revision) sunt separate. Următoarea problemă este păstrarea rolurilor când propoziția e reformulată. Pentru evaluare trebuie separate memoria și efectul local al fiecărei comenzi. Cele două modele au făcut corect 368/368 de editări într-o stare care avea deja numele inversate.
+
+## Prima comparație, înaintea corecțiilor
 
 [Rezultate, intervale și comenzi](experiments/editor/results.md) · [Protocol](experiments/editor/protocol.md) · [30 de replici pentru evaluare oarbă](experiments/editor/blind.md) · [Date comune](https://github.com/ml-circuits-research/sop-llm-dataset/tree/f6a3168a8411a9848c586544add64898fca03922/dataset/assistant/editor-v1)
 
@@ -20,19 +29,13 @@ Am verificat cele 268 de fișiere CSV comprimate cu replici, după amprentele di
 
 toolVSS și wireVSS citesc firele de sintaxă și pot folosi rezultatul unui apel pentru alegerea următorului. toolLLM folosește FunctionGemma 270M ajustat pe text, dialog și descrierea tablei. Propune un program întreg. Fiecare referință trebuie să existe când îi vine rândul la execuție. Toate trei folosesc aceleași unelte. Datele cu poziții de cuvinte și prototipul FLAN au fost retrase înainte de acest experiment.
 
-## Ce am verificat în demo
+## Verificările anterioare din demo
 
 În [versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/2978b7d) toate trei au executat comanda dublă de mărire și colorare, au adăugat o stea și au mutat Cache sub API. După aceste operații, wireVSS și toolLLM au redat numele Mia. toolVSS a vorbit despre sine. Din cele 422 de probe cu nume, 382 sunt salvări, 22 cer reamintirea unei valori și 18 întreabă fără o valoare salvată.
 
 În Direct, gesturile apelează uneltele cu valori furnizate din interfață. În Translated, modelul primește o descriere în engleză. O copie separată calculează efectul direct pentru comparație. Istoricul păstrează diferențele. Nu există o corecție ascunsă după predicție. [Cele 72 de încercări finale](experiments/editor/gesture-language.csv) au dat aceleași rezultate local și pe GitHub Pages.
 
 Am reparat păstrarea semnului numerelor întregi în rVSS și categoria numerică în modelele pe fire. La coordonate absolute toolVSS și wireVSS au trecut de la 5 la 8 mutări corecte din 8. toolLLM a rămas la 5. Cu distanțe relative toate au ratat poziția exactă la 8 din 8 mutări și geometria la 4 din 4 redimensionări. Aceste probe de diagnostic au fost adăugate după antrenare.
-
-## Prioritate propusă pentru următoarea antrenare
-
-1. Permitem instrumentelor să primească distanțe pe fiecare axă și variații de dimensiune cu marginea fixă explicită. Acum comanda direcțională folosește un pas de grilă. Direcția corectă singură nu poate produce o deplasare de 42 de pixeli.
-2. Construim o extensie a setului comun prin executarea comenzilor, inclusiv săgeți cu mai multe destinații posibile, redimensionări și corecturi. În [auditul săgeților](experiments/editor/edge-coverage.csv) niciunul dintre cele 7.333 de apeluri de etichetare a unei săgeți existente nu avea de ales între mai multe săgeți. [Acoperirea pe apel](experiments/editor/operator-coverage.csv) arată și raritatea exemplelor de export și ștergere a graficului.
-3. Separăm de la început formulările, obiectele și combinațiile de gesturi pe care le testăm. Măsurăm după fiecare comandă deplasarea, dimensiunile, legăturile, modificările nesolicitate și starea dialogului. Folosim un test nou pentru progres. Păstrăm probele deja văzute ca verificări de regresie.
 
 ## Arhivare
 

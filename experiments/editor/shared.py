@@ -4,17 +4,18 @@ from traces import *
 
 
 def specification():
-    return json.loads((HERE/'dataset.json').read_text())
+    return json.loads(SPEC.read_text())
 
 
 def fingerprint():
-    return digest((HERE/'dataset.json').read_text())
+    return digest(SPEC.read_text())
 
 
 def episodes(splits=('train','dev')):
     spec=specification()
     for domain,stamp in [('public',spec['public']),*spec['manifests'].items()]:
-        d=SPACE+'/'+domain
+        space=spec['base']['space'] if domain in spec.get('base',{}).get('domains',[]) else SPACE
+        d=space+'/'+domain
         assert digest((Path('dataset')/d/'manifest.csv').read_text())==stamp
         if domain=='public':
             assert [r['wire'] for r in records(d)]==[str(w) for w in PUBLIC]

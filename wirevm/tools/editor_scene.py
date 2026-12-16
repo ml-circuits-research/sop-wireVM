@@ -3,7 +3,7 @@ from ..sop import parse
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from functools import lru_cache
-import re
+import os, re
 from math import isfinite, ceil, sqrt, cos, sin, pi
 from .drawing_scene import ROOT, CAT, Scene, Item
 from .drawing_svg import measure
@@ -11,6 +11,9 @@ from ..vm import Refused
 
 BOOK = defaultdict(dict)
 CATALOG = parse((ROOT/'worlds/editor/catalog.sop').read_text())
+V2 = os.environ.get('WIREVM_EDITOR_VERSION','1') == '2'
+if V2:
+    CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/gestures.sop').read_text())]
 PUBLIC = tuple(w for w in CATALOG if w.type!='draw.entry')
 for w in CATALOG:
     if w.type=='draw.entry':
@@ -165,6 +168,35 @@ class Canvas(Scene):
         return replace(self, objects=tuple(remaining), revision=self.revision+1), item.id
 
     def edit(self, op, a):
+        if op=='shift' or op=='bend':
+            n = numeric(a['distance'],1,100000,True)
+            dx,dy = OFFSETS.get(a['direction'],(0,0))
+            if not dx and not dy:
+                raise Refused('unknown direction')
+            if op=='shift':
+                item = self.get(a['target'],'node')
+                return self.edit('at',dict(target=item.id,x=item.x+n*dx,y=item.y+n*dy))
+            edge = self.get(a['edge'],'edge')
+            if len(edge.route.split())>1:
+                raise Refused('choose a bend first')
+            if edge.route:
+                x,y = map(int,edge.route.split(','))
+            else:
+                a0,b0 = self.get(edge.start),self.get(edge.end)
+                x,y = (a0.x+b0.x+1)//2,(a0.y+b0.y+1)//2
+            return self.edit('set',dict(target=edge.id,property='route',value=f'{x+n*dx},{y+n*dy}'))
+        if op=='stretch':
+            item = self.get(a['target'],'node')
+            n = numeric(a['distance'],1,100000,True)
+            spec = BOOK['stretch'].get(a['change'])
+            if not spec:
+                raise Refused('unknown resize')
+            dw,dh,anchor = map(int,spec.split())
+            w,h,_ = dimensions(item)
+            x = numeric(item.x+(anchor*n*dw+1)//2,-100000,100000,True)
+            y = numeric(item.y+(anchor*n*dh+1)//2,-100000,100000,True)
+            sized,_ = self.edit('dimensions',dict(target=item.id,width=w+n*dw,height=h+n*dh))
+            return self.changed(replace(sized.get(item.id),x=x,y=y))
         if op == 'shape':
             kind = BOOK['shape'].get(a['shape'].casefold())
             if not kind:
@@ -174,7 +206,7 @@ class Canvas(Scene):
             item = self.get(a['target'])
             prop, val = a['property'], a['value']
             if item.kind == 'edge' and (prop=='tail' or prop=='tip'):
-                return self.changed(replace(item,**{prop:None if val=='auto' else numeric(val,0,359,True)}))
+                return self.changed(replace(item,**{prop:None if val=='auto' else numeric(BOOK.get('compass',{}).get(val,val),0,359,True)}))
             if item.kind == 'edge' and prop=='route':
                 if val=='auto':
                     return self.changed(replace(item,route=''))

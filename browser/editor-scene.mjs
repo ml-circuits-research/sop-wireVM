@@ -124,6 +124,30 @@ export function edit(config,scene,op,a){
     }
     return update([{...o,...patch}])
   }
+  if(op==='shift'||op==='bend'){
+    const n=number(a.distance,1,100000)
+    const [dx,dy]=(book.direction[a.direction]??'0 0').split(' ').map(Number)
+    require(dx||dy,'Unknown direction')
+    if(op==='shift'){
+      const o=node(a.target)
+      return edit(config,scene,'at',{target:o.id,x:String(o.x+n*dx),y:String(o.y+n*dy)})
+    }
+    const e=find(a.edge,'edge')
+    require(!e.route.includes(' '),'Choose a bend first')
+    const start=node(e.start),end=node(e.end)
+    const [x,y]=e.route?e.route.split(',').map(Number):[Math.round((start.x+end.x)/2),Math.round((start.y+end.y)/2)]
+    return edit(config,scene,'set',{target:e.id,property:'route',value:(x+n*dx)+','+(y+n*dy)})
+  }
+  if(op==='stretch'){
+    const n=number(a.distance,1,100000),o=node(a.target)
+    require(Object.hasOwn(book.stretch,a.change),'Unknown resize')
+    const [dw,dh,anchor]=book.stretch[a.change].split(' ').map(Number)
+    const [w,h]=dimensions(config,o)
+    const [s]=edit(config,scene,'dimensions',{target:o.id,width:String(w+n*dw),height:String(h+n*dh)})
+    const x=number(String(o.x+Math.round(anchor*n*dw/2)),-100000,100000)
+    const y=number(String(o.y+Math.round(anchor*n*dh/2)),-100000,100000)
+    return update([{...lookup(s,o.id),x,y}])
+  }
   if(op==='node')return add(scene,'node',a.name)
   if(op==='shape'){
     const k=lower(a.shape)
@@ -186,7 +210,7 @@ export function edit(config,scene,op,a){
     const key=a.property,v=lower(a.value)
     if(item.kind==='edge'&&['tail','tip','route'].includes(key)){
       if(v==='auto')return change(item,{[key]:key==='route'?'':null})
-      if(key!=='route')return change(item,{[key]:number(v,0,359)})
+      if(key!=='route')return change(item,{[key]:number(book.compass?.[v]??v,0,359)})
       require(/^-?\d+,-?\d+( -?\d+,-?\d+)*$/.test(v),'Use x,y pairs for the bends.')
       for(const n of v.split(/[ ,]/))number(n,-100000,100000)
       for(const point of v.split(' ')){

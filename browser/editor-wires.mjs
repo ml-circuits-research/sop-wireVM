@@ -59,10 +59,35 @@ function collect(map,id,value){
   if(!map.has(id))map.set(id,new Set())
   map.get(id).add(value)
 }
-function evidenceOf(syntax,pair){
+// Only the order of occurrences inside a wire matters. Do not use the
+// position of the word in the message, or the serial number of a wire.
+function syntaxSlots(w){
+  const total=new Map(),seen=new Map()
+  for(const [k] of w.slots)total.set(k,(total.get(k)??0)+1)
+  return w.slots.map(([k,t,v])=>{
+    const n=(seen.get(k)??0)+1
+    seen.set(k,n)
+    return [total.get(k)===1?k:k+'['+n+']',t,v]
+  })
+}
+function occurrences(syntax){
+  const words=new Map(syntax.map(w=>[w.id,w])),result=new Map()
+  for(const w of syntax){
+    const slots=syntaxSlots(w)
+    w.slots.forEach(([k,t,v],i)=>{
+      if(slots[i][0]===k)return
+      const role=w.type+'/'+slots[i][0]+'/'+all(w,k).length
+      if(t==='str')collect(result,lower(v),role)
+      if(t==='ref')for(const [,type,value] of words.get(v)?.slots??[])
+        if(type==='str')collect(result,lower(value),role)
+    })
+  }
+  return result
+}
+function evidenceOf(syntax,pair,ordered){
   const outgoing=new Map(),links=new Map(),evidence=new Map()
   for(const w of syntax){
-    for(const [k,t,v] of w.slots)if(t==='ref')collect(outgoing,w.id,[k,v])
+    for(const [k,t,v] of (ordered?syntaxSlots(w):w.slots))if(t==='ref')collect(outgoing,w.id,[k,v])
     for(const a of all(w,'from'))for(const b of all(w,'to'))collect(outgoing,a,[w.type+'/'+lower(get(w,'marker')),b])
   }
   let count=0
@@ -76,7 +101,7 @@ function evidenceOf(syntax,pair){
   }
   for(const w of syntax)for(const v of all(w,'verb'))visit(w.id,lower(v),'',new Set())
   for(const w of syntax){
-    for(const [k,t,v] of w.slots)if(t==='str'){
+    for(const [k,t,v] of (ordered?syntaxSlots(w):w.slots))if(t==='str'){
       const value=lower(v)
       if(!evidence.has(value))evidence.set(value,new Map())
       const bag=evidence.get(value)
@@ -95,7 +120,10 @@ export function represent(config,state,inputs){
   const labels=new Set(),paths=new Map(),properties=new Map(),highlight=new Map()
   const handles=[],types=[],features=[],address=new Map(),history=[]
   const memory=new Map([...config.public,...state,...inputs].map(w=>[w.id,w]))
-  const evidence=evidenceOf(inputs.filter(w=>w.type.startsWith('syntax.')),pair)
+  const syntax=inputs.filter(w=>w.type.startsWith('syntax.'))
+  const ordered=config.orderedRoles===true
+  const shapes=new Set(config.shapeFeatures??Object.keys(config.book.shape))
+  const evidence=evidenceOf(syntax,pair,ordered),roles=occurrences(syntax),candidates=new Map()
   function register(w){
     if(address.has(w.id))throw Error('Duplicate wire ID')
     address.set(w.id,handles.length)
@@ -113,15 +141,18 @@ export function represent(config,state,inputs){
   function abstract(v){
     if(labels.has(v))return '$object'
     if(Object.hasOwn(config.ink,v))return '$colour'
-    if(Object.hasOwn(config.book.shape,v))return '$shape'
+    if(shapes.has(v))return '$shape'
     return /^[+-]?\p{Decimal_Number}+$/u.test(v)?'$number':v
   }
   function append(w,source){
     register(w)
+    const occurrence=object(w)&&roles.get(lower(get(w,'label')))
+    if(occurrence)candidates.set(handles.length-1,[...occurrence].sort(sort))
     const f=[pair('type',w.type),pair('source',source)]
     for(const k of paths.get(w.id)??[])f.push(pair('incoming',k))
     for(const k of highlight.get(w.id)??[])f.push(pair('marked',k))
-    for(const [name,t,value] of w.slots){
+    const slots=ordered&&w.type.startsWith('syntax.')?syntaxSlots(w):w.slots
+    for(const [name,t,value] of slots){
       const role=w.type+'/'+name
       if(t==='ref'){
         const target=memory.get(value),index=address.get(value)
@@ -139,6 +170,9 @@ export function represent(config,state,inputs){
       }
     }
     for(const view of properties.get(w.id)??[]){
+      if(config.version>=2)for(const [k,t,v] of view.slots)if(t==='ref'&&v!==w.id&&object(memory.get(v))){
+        for(const item of evidence(lower(get(memory.get(v),'label'))))f.push(pair('linked/'+k,String(item[2])))
+      }
       for(const [k,t,v] of view.slots)if(t==='str'&&k!=='label'&&v){
         f.push(pair('property/'+k,v))
         const found=[...evidence(lower(v))]
@@ -155,7 +189,7 @@ export function represent(config,state,inputs){
   for(const w of state)append(w,'state')
   for(const w of inputs)append(w,'input')
   decision()
-  return {types,handles,features,add(events){
+  return {types,handles,features,candidates,add(events){
     for(const w of events)memory.set(w.id,w)
     for(const w of events){
       if(w.type.startsWith('tool.'))history.push(w.type)

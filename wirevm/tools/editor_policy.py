@@ -3,13 +3,17 @@
 Only a static schema action or a live wire can be chosen. The indices used inside a
 batch are local addresses in working memory, never predictions of text offsets.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
-import re
+import json, os, re
 from .. import schema
-from ..sop import REF, parse
+from ..sop import REF, STR, parse
 from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
-from .editor_scene import INK, BOOK
+from .editor_scene import INK, BOOK, V2, ROOT
+
+# The rendering palette may grow independently of the feature dictionary of a fitted model.
+SHAPE_FEATURES = frozenset(BOOK['shape'] if V2 else
+                           json.loads((ROOT/'models/editor/features-v1.json').read_text())['shapes'])
 
 HOST = frozenset(k for k in ALLOWED if k=='tool.draw-render' or k=='tool.draw-check' or k=='tool.halt')
 OPS = [None,*sorted(ALLOWED-HOST)]
@@ -20,8 +24,18 @@ BINS = 16384
 D = 1024
 
 
+def syntax_slots(w):
+    """A repeated key is ordered inside its source wire, independently of wire IDs."""
+    count = Counter(name for name,_,_ in w.slots)
+    seen = Counter()
+    for name,t,value in w.slots:
+        seen[name] += 1
+        role = name if count[name] == 1 else f'{name}[{seen[name]}]'
+        yield role,t,value
+
+
 @lru_cache(32768)
-def graph(sop):
+def graph(sop,ordered=True):
     """For each literal retain its own role, governing verb and referential path.
     The order of wires, surface offsets, capitalization and neighboring tokens are irrelevant.
     """
@@ -30,8 +44,9 @@ def graph(sop):
     outgoing=defaultdict(list)
     direct=defaultdict(set)
     for w in wires:
-        for key,ref in w.refs():
-            outgoing[w.id].append((key,ref))
+        for key,t,ref in (syntax_slots(w) if ordered else w.slots):
+            if t==REF:
+                outgoing[w.id].append((key,ref))
         # Relations are themselves wires with references to their two endpoints.
         for a in w.all('from'):
             for b in w.all('to'):
@@ -49,9 +64,33 @@ def graph(sop):
                     todo.append((dest,path+'/'+role,visited|{key}))
     result=[]
     for w in wires:
-        for k,value in w.strings():
+        for k,t,value in (syntax_slots(w) if ordered else w.slots):
+            if t!=STR:
+                continue
             result.append((value.casefold(),w.type+'/'+k,tuple(sorted(direct[w.id]))))
     return tuple(sorted(result))
+
+
+def occurrences(inputs):
+    """Match the ordered children of a repeated slot to their cited strings.
+
+    No sorting by object ID, node position or sentence offset. An ambiguous
+    label may contribute multiple roles. Non-repeated slots contribute none.
+    """
+    syntax={w.id:w for w in inputs if w.type.startswith('syntax.')}
+    result=defaultdict(set)
+    for w in syntax.values():
+        counts=Counter(k for k,_,_ in w.slots)
+        for (name,kind,v),(role,_,_) in zip(w.slots,syntax_slots(w)):
+            if counts[name]<2:
+                continue
+            key=f'{w.type}/{role}/{counts[name]}'
+            if kind==STR:
+                result[v.lower()].add(key)
+            elif kind==REF and v in syntax:
+                for _,value in syntax[v].strings():
+                    result[value.lower()].add(key)
+    return result
 
 
 @lru_cache(200000)
@@ -92,7 +131,10 @@ def mask():
 
 class Representation:
     """Wire roles, links, observed slots, and evidence for a handle. No raw text."""
-    def __init__(self,state,inputs):
+    def __init__(self,state,inputs,ordered=V2 or os.environ.get("WIREVM_EDITOR_ORDER")=="joint"):
+        self.ordered = ordered
+        self.occurrences = occurrences(inputs)
+        self.candidates = {}
         self.memory = {w.id:w for w in PUBLIC}
         self.memory.update((w.id,w) for w in (*state,*inputs))
         self.address = {w.id:i for i,w in enumerate(PUBLIC)}
@@ -117,7 +159,7 @@ class Representation:
             for k,v in w.refs():
                 self.paths[v].add(w.type+'/'+k)
         syntax = ' '.join(str(w) for w in inputs if w.type.startswith('syntax.'))
-        for value,role,links in graph(syntax):
+        for value,role,links in graph(syntax,ordered):
             self.evidence[value].add(pair('mention',role))
             for verb,path in links:
                 self.evidence[value].add(pair('path',path))
@@ -133,7 +175,7 @@ class Representation:
             return '$object'
         if v in INK:
             return '$colour'
-        if v in BOOK['shape']:
+        if v in SHAPE_FEATURES:
             return '$shape'
         if re.fullmatch(r'[+-]?\d+', v):
             return '$number'
@@ -146,7 +188,8 @@ class Representation:
             yield pair('incoming',k)
         for k in sorted(self.highlight[w.id]):
             yield pair('marked',k)
-        for name,t,value in w.slots:
+        slots = syntax_slots(w) if self.ordered and w.type.startswith('syntax.') else w.slots
+        for name,t,value in slots:
             role = w.type+'/'+name
             if t==REF:
                 target = self.memory[value]
@@ -170,6 +213,13 @@ class Representation:
                     yield pair('class',self.abstract(value))
                     yield from sorted(self.evidence[value])
         for view in self.properties[w.id]:
+            if V2:
+                for role,ref in view.refs():
+                    other=self.memory[ref]
+                    if ref==w.id or other.type not in OBJECT_TYPES:
+                        continue
+                    for key in sorted(self.evidence[other.get('label').lower()]):
+                        yield pair('linked/'+role,str(key[2]))
             for k,val in view.strings():
                 if k!='label' and val:
                     yield pair('property/'+k,val)
@@ -181,6 +231,10 @@ class Representation:
         if w.id in self.address:
             raise ValueError('duplicate id '+w.id)
         self.address[w.id]=S+len(self.features)
+        if w.type in OBJECT_TYPES:
+            keys=self.occurrences.get(w.get('label').lower())
+            if keys:
+                self.candidates[self.address[w.id]]=sorted(keys)
         self.handles.append(w.id)
         self.types.append(type_id(w))
         self.features.append(tuple(self.describe(w,source)))

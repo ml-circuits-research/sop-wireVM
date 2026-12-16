@@ -3,7 +3,7 @@ import sys,zipfile
 from play import *
 from wirevm.tools.editor import TYPES,BOOK
 from wirevm.tools.editor_scene import INK, CAT
-from wirevm.tools.editor_policy import CLASSES,BINS
+from wirevm.tools.editor_policy import CLASSES,BINS,SHAPE_FEATURES
 from wirevm.tools.drawing_svg import font
 
 def packed(x):
@@ -20,7 +20,8 @@ def specification_for_js():
             dx=face.getlength(a+b)-widths[a]-widths[b]
             if dx:
                 kern[a+b]=dx
-    return dict(version=1,dataset=fingerprint(),public=[vars(w) for w in PUBLIC],
+    return dict(version=2 if V2 else 1,orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
+                shapeFeatures=sorted(SHAPE_FEATURES),dataset=fingerprint(),public=[vars(w) for w in PUBLIC],
                 replies=REPLIES,book=BOOK,cat=CAT,ink=INK,
                 bins=BINS,dim=D,classes=CLASSES,ops=OPS,slots=SLOTS,domain=mask(),
                 types=[{k:TYPES[op,k] for k in keys} for op,keys in zip(OPS,SLOTS)],
@@ -49,10 +50,13 @@ def quantize(mode):
             body.extend(q.tobytes())
             restored[key]=torch.from_numpy(q*scale)
         assert len(body)%4==0
-    return {'manifest.json':packed(dict(mode=mode,dataset=fingerprint(),tensors=info)),'weights':body},restored
+    files={'manifest.json':packed(dict(mode=mode,dataset=fingerprint(),tensors=info)),'weights':body}
+    weights=selection_weights(mode)
+    if weights:files['order.json']=packed(dict(dataset=fingerprint(),mode=mode,weights=weights))
+    return files,restored
 
 if __name__=='__main__':
-    dest=Path('models/editor')
+    dest=WORK/'dist' if V2 else Path('models/editor')
     dest.mkdir(exist_ok=True)
     for mode in sys.argv[1:]:
         if mode=='catalog':

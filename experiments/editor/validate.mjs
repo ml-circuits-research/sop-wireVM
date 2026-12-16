@@ -5,7 +5,8 @@ import {pathToFileURL} from 'node:url'
 const {World} = await import(pathToFileURL(resolve(process.env.SOPWORLD_ROOT || '../soplang-words-lib','src/index.mjs')))
 const root = new World()
 const syntax = resolve(process.env.SOPLANG_NLU_ROOT || '../soplang-nlu','schemas/syntax/schema.sop')
-for (const path of [syntax,'schemas/wirevm.sop','schemas/tools/dialogue.sop','schemas/tools/drawing.sop','schemas/tools/editor.sop']) {
+for (const path of [syntax,'schemas/wirevm.sop','schemas/tools/dialogue.sop','schemas/tools/drawing.sop','schemas/tools/editor.sop',
+  ...(process.env.WIREVM_EDITOR_VERSION==='2' ? ['schemas/tools/gestures.sop'] : [])]) {
   root.load(readFileSync(path,'utf8'))
 }
 let n=0

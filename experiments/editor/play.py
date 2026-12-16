@@ -53,8 +53,18 @@ def verify(request,program):
     except (Refused,SopError) as e:
         return Outcome(request.session,vm.trace.copy(),error=str(e),raw=program)
 
+def selection_weights(mode):
+    if V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint':
+        return None
+    if os.environ.get('WIREVM_EDITOR_ORDER')=='legacy':
+        return {}
+    data=json.loads((Path('models/editor')/(mode+'-order.json')).read_text())
+    if data['mode']!=mode or data['dataset']!=fingerprint():
+        raise ValueError('selection weights incompatible with this model')
+    return data['weights']
+
 class Wires:
-    def __init__(self,mode,device='cpu',weights=None):
+    def __init__(self,mode,device='cpu',weights=None,correction='auto'):
         self.m=EditorPolicy(mode)
         self.m.load_state_dict(load_weights(mode) if weights is None else weights)
         self.m.to(device).eval()
@@ -62,9 +72,10 @@ class Wires:
         self.basis=atoms()
         self.public=[const_features(w) for w in PUBLIC]
         self.allowed=mask()
+        self.correction=selection_weights(mode) if correction=='auto' else correction
 
     @torch.inference_mode()
-    def predict(self,reps):
+    def predict(self,reps,actions=None):
         lens=np.array([len(r.features) for r in reps])
         bank={((0,0,0),):0}
         for features in self.public:
@@ -87,12 +98,25 @@ class Wires:
         def gpu(data):
             return torch.as_tensor(data,device=self.device)
         table=self.m.embed(gpu(vectors),gpu(terms).long(),gpu(count))
-        ops,slots=self.m(table,gpu(ids),gpu(kinds),gpu(np.arange(len(reps))),gpu(lens-1))
+        ops,slots=self.m(table,gpu(ids),gpu(kinds),gpu(np.arange(len(reps))),gpu(lens-1),
+                         None if actions is None else gpu(actions))
+        if actions is not None:
+            return slots.cpu().numpy()
+        if self.correction is not None:
+            # Point only to public objects. The operation is already decided.
+            chosen=ops.argmax(-1).tolist()
+            adjustments=np.zeros(tuple(slots.shape),dtype=np.float32)
+            for i,(rep,op) in enumerate(zip(reps,chosen)):
+                for col,key in enumerate(SLOTS[op]):
+                    weights=self.correction.get(OPS[op]+'/'+key,{})
+                    for index,roles in rep.candidates.items():
+                        adjustments[i,col,index]=sum(weights.get(k,0.) for k in roles)
+            slots+=gpu(adjustments)
         return torch.cat([ops.argmax(-1)[:,None],slots.argmax(-1)],-1).tolist()
 
     def run(self,requests):
         vms=[r.session.begin(r.syntax) for r in requests]
-        reps=[Representation(v.state,v.messages) for v in vms]
+        reps=[Representation(v.state,v.messages,ordered=self.correction is None) for v in vms]
         out=[None]*len(vms)
         while True:
             todo=[]
