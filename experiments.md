@@ -2,6 +2,8 @@
 
 ## Current direction · toolVSS
 
+[Anticipating the next decision](experiments/earned_operations/README.md). On the same recurrent model, teaching a forecast of the next available action reduced wrong proposals from 570.3 to 521.7 and complete paths from 211 to 195.7 on test. At fixed volume the reset model improved ranking by 195.3 exact reads over the old ranking. The gain did not survive transfer to an online cutoff learned on training only. Keep the previous policy and stop tuning this selector. No new chat release.
+
 [Read-only decisions on whole paths](experiments/request_on_path/README.md#when-is-a-read-worth-attempting). With system speech hidden, the same selector can price an incorrect read against waiting. Versus the original, complete paths rise from 77 to 105 on development and 160 to 191 on test. First wrong proposals fall from 716 to 593 and 839 to 721. Transactions are always deferred. Among 3,321 test paths requiring them, 2,185 already fail at a read. With recorded speech, test completions fall from 545 to 209. Keep this option only for offline read-only histories without system words.
 
 [Request reader on the full path](experiments/request_on_path/README.md). The new reader prevents zero of the combined actor's 43 premature transactional proposals. None immediately follows a nonempty result. It preserves all 225 completions, with four proposal interceptions elsewhere and one lost correct intermediate call. Keep separate.
