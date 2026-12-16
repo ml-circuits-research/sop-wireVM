@@ -85,6 +85,37 @@ A [post hoc audit](exposure.json) joins the frozen links with the point of first
 
 Of 1,636 test links, the rank-free policy obtains the earlier result 376 times and reaches the next decision 361 times. It identifies the reference correctly in 125 of those decisions. Only **6 of 125** also give the exact next operation with all arguments. These are conditional counts on prefixes reached by that policy. They show that a correct reference alone is insufficient. They cannot identify which other arguments, method or timing decisions would need to change. A useful next check should measure which action is even expressible at the first divergence and distinguish an unobserved response from a refusal.
 
+### Is the operation available at the point of failure?
+
+This [retrospective analysis](availability.md) uses the [same frozen decisions](availability.json) and [published records](https://github.com/ml-circuits-research/sop-llm-dataset/blob/ab1b262be48f2807d4c6d8fd16d0c2e8c29423cf/dataset/toolVSS/DISCOURSE.md#choices-at-reached-decisions). Exclude the 106 premature test calls and 99 premature development calls before any result. At the first required call, check whether a better selector could act without a change in proposals. The two columns in each panel separate missing operations and incorrect proposals.
+
+| Earliest level supplying the first required call | Dev omitted | Dev wrong | Test omitted | Test wrong |
+|---|---:|---:|---:|---:|
+| Already offered | 238 | 119 | 489 | 46 |
+| Available under early interpretation only | 204 | 28 | 206 | 31 |
+| Recombine values under their own roles | 96 | 177 | 359 | 130 |
+| Add observed literals or conversions | 53 | 40 | 116 | 55 |
+| Add values from other projected roles | 0 | 1 | 0 | 4 |
+| Add public options and defaults | 64 | 18 | 375 | 116 |
+| Add system speech | 49 | 1 | 91 | 0 |
+| Still missing values | 173 | 20 | 234 | 90 |
+| Missing method | 69 | 24 | 276 | 42 |
+| Total | 946 | 428 | 2,146 | 514 |
+
+On test the retained menu already offers 535 of these 2,660 operations. On development it offers 357 of 1,374. Selecting better could help a minority of these cases. The other cases require changing what the system can observe, represent or offer.
+
+For transitions after an earlier result, hold each reached prefix fixed. Compare the full result, restricting to the estimated row when there is one, and restricting to the retrospective target. Only the second condition was used by the rank-free policy. The last condition supplies the answer to the row selection problem. It is strictly diagnostic.
+
+| Reached links | Dev / 250 | Test / 361 |
+|---|---:|---:|
+| Exact next operation offered using the full result | 11 | 14 |
+| Offered with the estimated row | 28 | 38 |
+| Offered with the retrospective row | 86 | 98 |
+| Chosen with the estimated row | 5 | 10 |
+| Chosen with the retrospective row | 5 | 10 |
+
+Even with the retrospective row, the selector makes exactly the same set of correct calls. Within the 125 correct test identifications, narrowing to the right row increases the number of exact proposals from 8 to 32. The selector chooses 6 of those and omits all 26 others. The [training comparison](../observed_history/protocol.md) tests whether the retained selector depends on seeing the system language available during fitting. It cannot repair the majority of calls missing from the menu.
+
 ## Reproduction
 
 Use the [previous setup](../combined_evidence/README.md#reproduction). The verification commands read the published ledgers. Rebuilding the exploratory model requires the prior policy and external reader caches.
@@ -99,6 +130,7 @@ python "$RF/intervals.py" --verify
 python "$RF/chronology.py" --verify
 python "$RF/score_focus.py" --verify
 python "$RF/exposure.py" --verify
+python "$RF/availability.py" --verify
 ```
 
 ```bash
@@ -112,4 +144,5 @@ python "$RF/chronology.py"
 python "$RF/replay_focus.py"
 python "$RF/score_focus.py"
 python "$RF/exposure.py"
+python "$RF/availability.py"
 ```
