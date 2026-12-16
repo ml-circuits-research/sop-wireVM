@@ -6,7 +6,7 @@ from pathlib import Path
 import csv,gzip,io,json,os,re,random
 from wirevm.sop import parse,serialize
 from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
-from wirevm.tools.editor_scene import Figure,V2
+from wirevm.tools.editor_scene import Figure,V2,DIALOGUE
 from wirevm.tools.editor_svg import check,render
 from wirevm.reading import Readings
 from wirevm.corpus import multiline
@@ -22,6 +22,10 @@ if VARIED:
         raise RuntimeError('Varied inputs require editor-v2 with literal parts')
     WORK=Path(os.environ['DR'])/'varied'
     SPEC=HERE/'varied/dataset.json'
+if DIALOGUE:
+    assert VARIED
+    WORK=Path(os.environ['DR'])/'dialogue'
+    SPEC=HERE/'dialogue/dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):

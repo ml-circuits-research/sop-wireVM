@@ -5,7 +5,9 @@ from wirevm.tools.editor_scene import INK
 import sys
 
 SRC=Path('../webmeet-dataset/syntax/eval/nlu/magicbrush')
-FOLDER=HERE/'varied'/'transfer'
+FOLDER=SPEC.parent/'transfer' if DIALOGUE else HERE/'varied'/'transfer'
+FROZEN=HERE/'varied'/'transfer'/'frozen.json'
+FOLDER.mkdir(parents=True,exist_ok=True)
 CACHE=Path(os.environ['DR'])/'varied'/'transfer.json.gz'
 NOUN=r'[a-z][a-z-]*(?: [a-z][a-z-]*){0,2}'
 COLOUR='|'.join(sorted(INK))
@@ -80,7 +82,7 @@ def start(d):
 
 
 def freeze():
-    assert VARIED and SRC.is_dir()
+    assert VARIED and not DIALOGUE and SRC.is_dir()
     train=set()
     for ep in episodes(('train',)):
         train.update(normalized(r['text']) for r in ep)
@@ -167,7 +169,7 @@ def judge(d,n,before,out,gold):
 
 def test(mode):
     from play import Gemma,Wires,Request,Outcome
-    stamp=json.loads((FOLDER/'frozen.json').read_text())['sha256']
+    stamp=json.loads(FROZEN.read_text())['sha256']
     blob=gzip.decompress(CACHE.read_bytes())
     assert sha256(blob).hexdigest()==stamp
     data=json.loads(blob)
@@ -212,7 +214,7 @@ def test(mode):
                           paired_probe=sum(all(l for _,l,_ in g) for g in col),
                           probe_by_side=[sum(g[j][1] for g in col) for j in range(len(col[0]))])
     stats=dict(data=stamp,model=mode,training=fingerprint(),results=result)
-    version='varied' if VARIED else 'base'
+    version='dialogue' if DIALOGUE else ('varied' if VARIED else 'base')
     (FOLDER/(version+'-'+mode+'.json')).write_text(json.dumps(stats,indent=2)+'\n')
     print(version,mode,result)
 
@@ -234,11 +236,18 @@ def scripted():
                 elif n==0:do(vm,'select',target=obj(vm,d['target']))
                 elif n in (1,2):
                     role='user' if n==1 else 'assistant'
-                    do(vm,'dialog-name',owner='p.'+role,name=literal(vm,d[role]))
+                    if DIALOGUE:
+                        key,=do(vm,'dialog-field',subject='party.'+role,field='field.name')
+                        do(vm,'dialog-write',address=key,value=literal(vm,d[role]))
+                    else:do(vm,'dialog-name',owner='p.'+role,name=literal(vm,d[role]))
                 elif n==3:paint(vm,vm.focus,'colour',d['colour'])
                 elif n in (4,5,9,10):do(vm,'undo' if n in (4,9) else 'redo',revision=vm.revision)
                 elif n==6:link(vm,obj(vm,d['a']),obj(vm,d['b']))
                 elif n==7:do(vm,'delete',target=obj(vm,d['b']))
+                elif DIALOGUE:
+                    key,=do(vm,'dialog-field',subject='party.'+('user' if n==8 else 'assistant'),field='field.name')
+                    result,=do(vm,'dialog-read',address=key)
+                    do(vm,'dialog-report',finding=result)
                 else:do(vm,'dialog-recall',owner='p.'+('user' if n==8 else 'assistant'))
                 result=close(vm)
                 out=SimpleNamespace(response=vm.response,error='',session=result)
@@ -250,7 +259,7 @@ def scripted():
                 break
         else:
             counts[d['axis']+' complete']+=1
-    (FOLDER/('scripted-'+('varied' if VARIED else 'base')+'.json')).write_text(json.dumps(counts,indent=2)+'\n')
+    (FOLDER/('scripted-'+('dialogue' if DIALOGUE else ('varied' if VARIED else 'base'))+'.json')).write_text(json.dumps(counts,indent=2)+'\n')
     print(counts)
 
 

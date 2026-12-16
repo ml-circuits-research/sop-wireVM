@@ -7,7 +7,8 @@ def visible(session):
     return session.scene.objects,session.scene.bars
 
 def effect(session):
-    return (visible(session),session.focus,session.pending,dict((a,b) for a,b,_ in session.names))
+    basic=(visible(session),session.focus,session.pending,dict((a,b) for a,b,_ in session.names))
+    return (*basic,session.world.view()) if DIALOGUE else basic
 
 def speech(calls):
     return [w.get('choice') for w in calls if w.type=='tool.dialog-reply']
@@ -74,6 +75,20 @@ def record(index,before,gold,expected,predicted,row):
         metrics['webmeet']=ok
     if any(w.type in ('tool.dialog-name','tool.dialog-recall') for w in target):
         metrics['names']=ok
+    if DIALOGUE:
+        if 'field=$field.name' in row['calls']:metrics['names']=ok
+        if 'tool.dialog-report ' in row['calls']:
+            metrics['answered']=approved and normalized(predicted.response)==normalized(row['response'])
+            metrics['unresolved']=bool(predicted.response.endswith('?'))
+        if not any(w.type.startswith('tool.draw-') for w in target):
+            metrics['unexpected_drawing']=visible(after)!=visible(before)
+            metrics['unexpected_selection']=after.focus!=before.focus
+        if all(w.type.startswith('tool.draw-') for w in target):
+            metrics['unexpected_dialogue_change']=before.world!=after.world
+        from grounding import score
+        score(before,gold,expected,predicted,row,metrics)
+        if row['source'].startswith('talk-'):
+            metrics['facts']=expected.world.current()==after.world.current()
     return dict(i=index,source=row['source'],session=row['session'],turn=row['turn'],text=row['text'],
                 program=predicted.raw or single(predicted.calls),reply=predicted.response,error=predicted.error,
                 target=row['calls'],proposed_tools=ops,metrics=metrics)

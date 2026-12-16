@@ -28,6 +28,7 @@ class Outcome:
     raw:str=''
     # Retain the proposed tool identifiers even if the VM refuses an argument.
     attempts:tuple=()
+    events:tuple=()
 
 def load_weights(name):
     p=str(WORK/(name+'.safetensors'))
@@ -39,7 +40,7 @@ def complete(vm,raw=''):
     if not vm.trace:
         raise Refused('empty program')
     calls=vm.trace.copy()
-    return Outcome(close(vm),calls,vm.response,raw=raw)
+    return Outcome(close(vm),calls,vm.response,raw=raw,events=tuple(vm.events) if DIALOGUE else ())
 
 def verify(request,program):
     vm=request.session.begin(request.syntax)

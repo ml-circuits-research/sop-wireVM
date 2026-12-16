@@ -13,7 +13,8 @@ from ..vm import Refused
 from .dialogue import turn
 from .drawing_scene import CAT
 from .drawing import DrawingVM, NAMES as BASE, TARGETS, OBJECT_TYPES
-from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, dimensions, V2
+from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, dimensions, V2, DIALOGUE
+from . import conversation
 from .editor_svg import render, check
 
 PATH = ROOT/'schemas/tools/editor.sop'
@@ -24,6 +25,13 @@ if V2:
     extra = ROOT/'schemas/tools/gestures.sop'
     NEW += schema.add_file(extra)
     TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(extra.read_text())
+                  if w.type=='core.slot'})
+DIALOGUE_TOOLS = set()
+if DIALOGUE:
+    graph_contract = ROOT/'schemas/tools/conversation.sop'
+    DIALOGUE_TOOLS = set(schema.add_file(graph_contract))
+    NEW = [t for t in NEW if t not in ('tool.dialog-name','tool.dialog-recall')] + sorted(DIALOGUE_TOOLS)
+    TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(graph_contract.read_text())
                   if w.type=='core.slot'})
 ALLOWED = frozenset([*BASE,*NEW,'tool.halt'])
 REPLIES = {}
@@ -47,6 +55,7 @@ class Session:
     last: str = ''
     index: int = 0
     previous: tuple = ()
+    world: conversation.World = conversation.World()
 
     @classmethod
     def start(cls, scene=None):
@@ -97,7 +106,9 @@ def context(s):
         yield Wire('pending','draw.pending',slots+[('candidate',REF,k) for k in ids])
     for i,(key,v) in enumerate(s.scene.bars):
         yield Wire('bar'+str(i),'draw.bar',[('label',STR,key),('amount',ATOM,str(v))])
-    for i,(owner,v,n) in enumerate(s.names):
+    if DIALOGUE:
+        yield from conversation.context(s.world)
+    for i,(owner,v,n) in enumerate(s.names if not DIALOGUE else ()):
         yield Wire('memory'+str(i),'draw.memory',[('owner',STR,owner),('value',STR,v),('turn',ATOM,str(n))])
     yield from s.previous
 
@@ -159,6 +170,7 @@ class Editor(DrawingVM):
         self.focus = session.focus
         self.pending = session.pending
         self.names = session.names
+        self.world = session.world
         self.revision = 'rev'
         self.matches = ()
         self.response = ''
@@ -242,6 +254,8 @@ class Editor(DrawingVM):
             slots = [('by',REF,call.id),('revision',REF,self.revision),('status',ATOM,status),('text',STR,text)]
             slots += [('object',REF,k) for k in objects]+[('removed',STR,k) for k in removed]
             return [self.add('result',slots,call.id)]
+        if call.type in DIALOGUE_TOOLS:
+            return conversation.perform(self,call,answer)
         if op=='help' or op=='examples':
             items = BOOK['example' if op=='examples' else 'help']
             return answer(' / '.join(k+' — '+v.replace('|',' → ') for k,v in items.items()))
@@ -409,7 +423,7 @@ class Editor(DrawingVM):
         previous = ()
         if self.pending:
             previous = s.previous or tuple(turn(list(self.messages[1:1+len(self.messages[0].all('member'))]),s.index,'user'))
-        return Session(self.scene,s.initial,self.focus,back,forward,self.pending,self.names,last,s.index+2,previous)
+        return Session(self.scene,s.initial,self.focus,back,forward,self.pending,self.names,last,s.index+2,previous,self.world)
 
 
 def run(vm,call):

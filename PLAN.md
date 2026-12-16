@@ -10,6 +10,8 @@
 
 Următorul model trebuie să poată lega o entitate de alta, să păstreze sursa afirmației, să corecteze un fapt, să caute în ambele sensuri și să întrebe când lipsesc date. Selecția desenului și subiectul discuției au identități separate. Verificăm și dacă editarea se păstrează atunci când intervenim în conversație. Datele și comparația rămân comune celor trei strategii.
 
+[Prima implementare](experiments/editor/dialogue/) are 13 operații noi, 8 categorii de entități și 15 proprietăți. [Testul cu apeluri impuse](experiments/editor/dialogue/transfer/scripted-dialogue.json) verifică execuția. În comparația între modele, prioritatea este corectitudinea susținută de date. Un răspuns despre altă persoană care conține accidental valoarea căutată e o eroare de atribuire. Numărăm separat răspunsurile fără suport, scrierile accidentale, folosirea unui fapt corectat, clarificările și efectele asupra desenului.
+
 ## Comparația anterioară din 16 decembrie
 
 [Rezultatele și metoda](experiments/editor/revision/comparison/) sunt pentru modelele locale antrenate pe aceleași 345.324 de cereri. Păstrăm momentan versiunea publică. Niciun candidat nu domină toate probele.

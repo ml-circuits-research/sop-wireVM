@@ -39,8 +39,37 @@ def fit_stream(spec,splits):
         raise ValueError('Training cache does not match the frozen stream')
 
 
+def dialogue_stream(spec,splits):
+    training=spec['training']
+    if (training['base_digest']!=digest((HERE/'varied/dataset.json').read_text()) or
+            training['contract']!=digest(Path('schemas/tools/conversation.sop').read_text())):
+        raise ValueError('incompatible dialogue source')
+    h=sha256()
+    counts=Counter()
+    with gzip.open(WORK/'stream.csv.gz','rb') as f:
+        def lines():
+            for line in f:
+                h.update(line)
+                yield line.decode()
+        ep=[]
+        for row in csv.DictReader(lines(),fieldnames=training['columns']):
+            if row['turn']=='0' and ep:
+                if ep[0]['split'] in splits:yield ep
+                ep=[]
+            assert int(row['turn'])==len(ep)
+            if ep:assert (row['session'],row['source'],row['split'])==(ep[0]['session'],ep[0]['source'],ep[0]['split'])
+            if row['example']!='context':counts[row['split']]+=1
+            ep.append(row)
+        if ep and ep[0]['split'] in splits:yield ep
+    if h.hexdigest()!=training['stream'] or any(counts[k]!=spec['counts'][k+'.turns'] for k in ('train','dev','test')):
+        raise ValueError('mismatched mixed training stream')
+
+
 def episodes(splits=('train','dev')):
     spec=specification()
+    if DIALOGUE:
+        yield from dialogue_stream(spec,splits)
+        return
     if VARIED and 'train' in splits:
         yield from fit_stream(spec,splits)
         splits=tuple(s for s in splits if s not in ('train','dev'))
@@ -86,7 +115,12 @@ def scene_text(s):
     if s.pending:
         field,anchor,ids=s.pending
         bits.append('waiting '+field+' '+anchor+' '+' '.join(ids))
-    for owner,name,n in s.names:
+    if DIALOGUE:
+        for f in s.world.current().values():
+            bits.append(f'{f.subject} ({f.category}) {f.field} {"is" if f.positive else "is not"} {json.dumps(f.value)} turn {f.turn}')
+        if s.world.topic:bits.append('topic '+s.world.topic)
+        if s.world.waiting:bits.append('question '+' '.join(s.world.waiting))
+    for owner,name,n in s.names if not DIALOGUE else ():
         bits.append(f'{owner} named {name}')
     bits.append(f'rev {s.scene.revision} undo {len(s.back)} redo {len(s.forward)}')
     if s.last:

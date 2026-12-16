@@ -2,12 +2,13 @@
 import shutil,subprocess,sys
 from safetensors.torch import save_file
 from gemma_data import foundation
-from traces import V2
+from traces import V2,DIALOGUE
 from distribute import archive,load_weights,WORK,os,Path,sha256,json,load_file,fingerprint
 
 NOTICE=Path('models/editor/toolLLM')
 TOOLKIT=Path(os.getenv('LLAMA_CPP','../local-llm/llama.cpp')).resolve()
 EDITION='editor-varied' if os.environ.get('WIREVM_EDITOR_VARIATION')=='1' else ('editor-v2' if V2 else 'editor-v1')
+if DIALOGUE:EDITION='editor-dialogue'
 LABEL=f'toolLLM - Modified FunctionGemma 270M - SOP WireVM {EDITION} fine-tune'
 
 def notices():
