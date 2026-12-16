@@ -2,7 +2,7 @@
 import re,sys,collections,statistics
 from functools import lru_cache
 from gateway import HOME,read
-from groups import groups,DYNAMIC,group
+from groups import groups,DYNAMIC,group,parse
 from training import alternatives,INDEX,fingerprint,sha256,episodes,json
 
 FILLER=re.compile(r'^(?:(?:can|could|would|will) you |(?:please|kindly) |(?:i would|i d) like (?:you to )?|would you mind |if you (?:could|can) )+')
@@ -79,13 +79,28 @@ def release():
     stats=collections.defaultdict(list)
     seen=set()
     groups_seen=set()
+    totals=collections.defaultdict(collections.Counter)
+    by_tool=collections.defaultdict(collections.Counter)
+    all_sources=collections.defaultdict(set)
+    structures=collections.defaultdict(set)
+    covered=collections.defaultdict(set)
     for ep in episodes(('train',)):
         for r in ep:
             records=turns.pop((r['source'],r['session'],int(r['turn'])),None)
-            if not records:continue
             uid,family,orig,params=group(r)
+            all_sources[family].add(uid)
+            tools={w.type for w in parse(r['calls'])}
+            for stats_row in [totals[family],*(by_tool[t] for t in tools)]:
+                stats_row['base_turns']+=1
+                if records:
+                    stats_row['with_alternatives']+=1
+                    stats_row['alternatives']+=len(records)
+                    stats_row['at_least_ten']+=int(len(records)>=10)
+            if not records:continue
+            covered[family].add(uid)
+            structures[family].update(s for _,s in records)
             masked=[redact(s,params) for s,_ in records]
-            seen.update((family,core(s)) for s in masked)
+            seen.update(core(s) for s in masked)
             groups_seen.add(uid)
             if len(records)<10:continue
             diff=len({s for _,s in records}-{hash(structure(r['syntax']))})
@@ -95,11 +110,15 @@ def release():
     report=dict(base=fingerprint(),index=sha256(INDEX.read_bytes()).hexdigest(),
                 distinct_source_templates_covered=len(groups_seen),
                 distinct_alternative_cores_across_turns=len(seen),turns_with_ten_or_more={})
+    report['by_family']={f:dict(totals[f],base_wordings=len(all_sources[f]),
+                                 covered_wordings=len(covered[f]),syntax_patterns=len(structures[f]))
+                         for f in totals}
+    report['by_tool_including_multi_call_turns']=dict(by_tool)
     for f in stats:
         report['turns_with_ten_or_more'][f]=dict(zip(
             ['executed','cores','separated','new_syntax_structures'],map(summary,zip(*stats[f]))))
     (INDEX.parent/'diversity.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
-    print(report)
+    print(report['by_family'],report['turns_with_ten_or_more'])
 
 if __name__=='__main__':
     assert near(('one','two'),('one','three'))

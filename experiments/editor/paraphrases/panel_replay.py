@@ -2,8 +2,11 @@
 from fail_panel import *
 import csv,gzip
 
-def validate():
-    rows=list(existing('reader-cases'))
+def validate(observations=False):
+    rows=list(existing('reader-observations' if observations else 'reader-cases'))
+    readers=['rvss'] if observations else STRATEGIES
+    if observations:
+        assert not {r['case_id'] for r in rows}.intersection(r['case_id'] for r in existing('reader-cases'))
     ids=defaultdict(list)
     cases=defaultdict(set)
     for r in rows:
@@ -11,7 +14,7 @@ def validate():
         assert uid==key([r['source'],r['session'],r['turn'],r['text'],r['calls']])
         ids[uid].append(r)
         cases[r['source'],r['session'],int(r['turn'])].add(uid)
-    assert ids and all(sorted(r['reader'] for r in v)==sorted(STRATEGIES) for v in ids.values())
+    assert ids and all(sorted(r['reader'] for r in v)==sorted(readers) for v in ids.values())
     result=defaultdict(Counter)
     for episode in episodes(('train',)):
         if not any((r['source'],r['session'],int(r['turn'])) in cases for r in episode):continue
@@ -30,4 +33,4 @@ def validate():
     assert not cases
     print(len(ids),'cases',len({r['text'] for r in rows}),'messages',dict(result))
 
-if __name__=='__main__':validate()
+if __name__=='__main__':validate('--observations' in sys.argv)

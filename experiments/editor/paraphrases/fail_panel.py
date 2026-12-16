@@ -2,6 +2,7 @@
 from materialize import *
 from gateway import save,read,key
 from concurrent.futures import ThreadPoolExecutor
+import sys
 from accepted import append_modules,existing
 
 SOURCE=Path(os.environ['SOPLANG_NLU_ROOT']).resolve()
@@ -34,9 +35,15 @@ def outcome(scene,row,expected,syntax,parts):
         return 'ok'
     except Refused as e:return 'refusal '+str(e)
 
-def panel():
+def panel(observations=False):
+    module='reader-observations' if observations else 'reader-cases'
+    readers=['rvss'] if observations else STRATEGIES
     entries=read(HOME/'replayed-errors.json.gz')
     done={r['case_id'] for r in existing('reader-cases')}
+    if observations:
+        done.update(r['case_id'] for r in existing(module))
+    elif done:
+        raise RuntimeError('The original panel is frozen. Use --observations for new cases.')
     cx=db()
     inputs={}
     for e in entries:
@@ -49,11 +56,11 @@ def panel():
     print('cases',len(inputs),'distinct sentences',len(texts),flush=True)
     if not texts:return
     with ThreadPoolExecutor(3) as pool:
-        reads=dict(zip(STRATEGIES,pool.map(lambda s:compare(texts,s),STRATEGIES)))
+        reads=dict(zip(readers,pool.map(lambda s:compare(texts,s),readers)))
     cols='case_id source session turn original text calls initial_error reader revision syntax original_check literal_parts_check diagnostic rejected_sop'.split()
     rows=defaultdict(list)
     rev=subprocess.check_output(['git','-C',SOURCE,'rev-parse','HEAD'],text=True).strip()
-    for name in STRATEGIES:
+    for name in readers:
         stats=Counter()
         for uid,(e,s,expected,r) in inputs.items():
             out=reads[name][e['text']]
@@ -70,5 +77,5 @@ def panel():
                          syntax.replace('\n',' '),ordinary,parts,diag,rejected.get('sop','').replace('\n',' ')])
             if 'Create the group Flint;' in e['text']:print(name,'Flint',ordinary,syntax[:180],flush=True)
         print(name,stats,flush=True)
-    append_modules('reader-cases',cols,rows)
-if __name__=='__main__':panel()
+    append_modules(module,cols,rows)
+if __name__=='__main__':panel('--observations' in sys.argv)

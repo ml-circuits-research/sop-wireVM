@@ -60,4 +60,19 @@ P=experiments/editor/paraphrases
 bash "$P/submit.sh" replay-original-errors "$P/panel_replay.py"
 ```
 
-This uses only published records, reconstructs the scene from the original training session and checks both recorded outcomes. To capture subsequent cases from the private generation cache, run `inspect_failures.py` then `fail_panel.py`. Preserve the input and mark a new reader revision explicitly if changing the engine. The English spaCy model used for this collection is en_core_web_lg 3.8.0. [Known failures](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md) tracks investigations.
+This uses only published records, reconstructs the scene from the original training session and checks both recorded outcomes. To capture subsequent cases from the private generation cache, run `inspect_failures.py` then `fail_panel.py --observations`. Run `panel_replay.py --observations` to verify the additional rVSS records independently. These records remain separate from the initial frozen three-reader panel. Preserve the input and mark a new reader revision explicitly if changing the engine. The English spaCy model used for this collection is en_core_web_lg 3.8.0. [Known failures](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md) tracks investigations.
+
+### Coverage and source records
+
+The diversity report includes the full denominator for each family and each operation. An original request involving two operations appears under both operations. Use the family counts for totals. A syntax pattern ignores quoted content and keeps order, references, wire types and keys. Even a faulty parse can produce a unique pattern.
+
+For paid generations, keep the raw response, including unparsed or incomplete results. `recover_lines.py` can read previously empty batches that contain one explicit input ID per alternative in ordered blocks. It only replaces unreviewed empty parses and uses the saved request to verify each original. Rerun screening afterward. `angles.py --fresh` selects previously uncovered wordings round-robin over operation sets. Use the same flag on `frame_screen.py` for the separate inbox.
+
+### Spatial language study
+
+The separately indexed [research examples](https://github.com/ml-circuits-research/sop-llm-dataset/tree/main/dataset/assistant/editor-wording-v1/inspired) use [CoDraw-iCR v2](https://osf.io/gcjhz/) by Brielen Madureira and David Schlangen, based on [CoDraw](https://aclanthology.org/P19-1651/) by Kim et al. The source includes human clarification exchanges. The [source license](https://creativecommons.org/licenses/by-nc/4.0/) and attribution accompany the research module. The default loader never reads that index.
+
+* `codraw_source.py` stores the annotation table, documentation and license in external storage with pinned hashes.
+* `codraw_style.py 40 anthropic-haiku` supplies four distinct short training exchanges to each batch for phrasing ideas. Each of six diagram tasks per batch retains its original arguments and tools. We exclude exact five-word overlaps with those exchanges, repeated masked wordings and changes to variables. This check covers the cited batch, not all human text.
+* `codraw_check.py 34 40` asks an independent model to check meaning with a positive and negative control. `codraw_check.py export` records the eligible and ineligible approvals with syntax and replay outcomes. Preserve the original batches when reproducing this study because the proposal order depends on the generation cache.
+* Run `bash experiments/editor/paraphrases/submit.sh inspired-audit experiments/editor/paraphrases/inspired_audit.py` to check the published research rows against the original training dialogues. The resulting counts establish compatibility with the tools. No model has been trained or evaluated for transfer from this study.

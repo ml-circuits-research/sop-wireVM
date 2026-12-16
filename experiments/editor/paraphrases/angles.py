@@ -32,7 +32,7 @@ def frames(engine,rows,count):
         clean.append(dict(id=r['id'],original=r['text'],text=selected,n=r['n'],kind=r['kind']))
     batch=dict(engine=engine,raw=resp['id'],job=resp['job'],rows=clean,framing=True)
     # Separate inbox until a judge can inspect the control tests and the alternatives.
-    save(HOME/'framing'/(resp['id']+'.json.gz'),batch)
+    save(HOME/('framing-next' if '--fresh' in sys.argv else 'framing')/(resp['id']+'.json.gz'),batch)
     print(engine,resp['id'][:10],len(rows),'groups',sum(len(r['text']) for r in clean),'new wordings',flush=True)
     return any(answers)
 
@@ -53,7 +53,18 @@ def tasks():
 if __name__=='__main__':
     engines=sys.argv[1].split(',')
     a,b,size,n=map(int,sys.argv[2:6])
-    data=list(tasks())[a:b]
+    if '--fresh' in sys.argv:
+        pending=[r for r in tasks() if r['kind']=='editor' and not r['avoid']]
+        # Stratify by operation set rather than sampling thousands of one kind first.
+        families=defaultdict(deque)
+        for row in pending:families[tuple(row['tools'])].append(row)
+        ranked=[]
+        while len(ranked)<b and families:
+            for family in sorted(families):
+                ranked.append(families[family].popleft())
+                if not families[family]:del families[family]
+        data=ranked[a:b]
+    else:data=list(tasks())[a:b]
     if '--pilot' in sys.argv:
         data=data*len(engines)
     todo=deque(data)

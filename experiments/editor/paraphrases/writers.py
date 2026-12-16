@@ -16,6 +16,15 @@ def prompt(rows,n):
         str(i)+' '+json.dumps(r['text'],ensure_ascii=False) for i,r in enumerate(rows,1))
 
 def parse_lines(text,n):
+    # Some writers use one line per variant. Accept this only if every ID
+    # covers a contiguous block in input order and every line has a single value.
+    rows=[re.fullmatch(r'\s*(\d+)\s*\|\s*([^|]+)',s) for s in text.splitlines() if s.strip()]
+    if len(rows)>n and all(rows):
+        ids=[int(m[1]) for m in rows]
+        if ids==sorted(ids) and set(ids)==set(range(1,n+1)):
+            grouped=[[] for _ in range(n)]
+            for m in rows:grouped[int(m[1])-1].append(m[2].strip().strip('"'))
+            return grouped
     answers={}
     for s in text.splitlines():
         m=re.fullmatch(r'\s*(\d+)(?:\s*\|\s*|[.)]?\s+)(.+)',s)

@@ -1,4 +1,5 @@
 """Independent screening. For arrows, reconstruct endpoints without revealing the original instructions."""
+from concurrent.futures import wait,FIRST_COMPLETED
 from review import *
 from catalog import db,zlib,parse
 
@@ -52,6 +53,7 @@ def blind(batch,judge,v):
 def one(p,retry=False):
     batch=read(p)
     judge='anthropic-haiku' if batch['engine']=='openai-luna' else 'openai-luna'
+    if '--fresh' in sys.argv:judge='anthropic-haiku' if batch['engine']=='devin-flash' else 'devin-flash'
     if retry:judge='devin-flash' if batch['engine']!='devin-flash' else 'anthropic-haiku'
     if (HOME/'checked'/p.name).exists():return
     assert batch['engine']!=judge
@@ -67,17 +69,31 @@ def one(p,retry=False):
 def work(minutes,n,retry):
     until=time.monotonic()+minutes*60
     seen=set()
+    inbox=HOME/('framing-next' if '--fresh' in sys.argv else 'framing')
+    pending=set()
+    producer=None
+    if '--producer' in sys.argv:
+        producer=json.loads((HOME/(sys.argv[sys.argv.index('--producer')+1]+'.id')).read_text())['id']
     with ThreadPoolExecutor(n) as pool:
-        while True:
-            work=[]
-            for p in sorted((HOME/'framing').glob('*.gz'),key=lambda p:p.stat().st_mtime):
+        while not minutes or time.monotonic()<until:
+            for p in sorted(inbox.glob('*.gz'),key=lambda p:p.stat().st_mtime):
                 if p.name in seen:continue
                 if (HOME/'frame-failed'/p.name).exists()!=retry:continue
                 seen.add(p.name)
                 if (HOME/'checked'/p.name).exists():continue
-                work.append(p)
-                if len(work)>=n*2:break
-            if work:list(pool.map(lambda p:one(p,retry),work))
-            elif time.monotonic()>=until:break
-            else:time.sleep(15)
+                pending.add(pool.submit(one,p,retry))
+                if len(pending)>=n:break
+            if pending:
+                ready,pending=wait(pending,return_when=FIRST_COMPLETED)
+                for f in ready:f.result()
+                continue
+            if not minutes:break
+            if producer:
+                with request.urlopen('http://127.0.0.1:18080/v1/control/jobs/'+producer,timeout=15) as r:
+                    if json.load(r)['state'] in {'completed','cancelled','failed'}:
+                        producer=None
+                        minutes=0
+                        continue
+            time.sleep(10)
+        for f in pending:f.result()
 if __name__=='__main__':work(int(sys.argv[1]),int(sys.argv[2]),'--retry' in sys.argv)
