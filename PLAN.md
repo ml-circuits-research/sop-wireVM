@@ -1,37 +1,85 @@
-# toolVSS · Cum verificăm dacă învață să conducă discuția
+# toolVSS · De la cererea omului la un rezultat verificabil
 
-**Propunere pentru review, 16 decembrie. Decizia cerută este dacă merită să construim întâi mediul care permite verificarea mai multor drumuri. Antrenarea pe efectele acțiunilor este oprită.**
+**Pentru decizia proprietarului, 16 decembrie.** Am citit [propunerea de review](review-feedback.md#planul-propus-un-asistent-care-rezolvă-cereri-învățat-în-conversație-cu-un-utilizator-simulat). Recomand să începem cu o evaluare pe un singur serviciu, fără antrenare nouă. Implementarea, antrenarea și demo-ul rămân în pauză.
 
-Vrem ca toolVSS să înțeleagă ce încearcă să obțină omul, să ceară informațiile lipsă și să folosească rezultatele instrumentelor până când cererea e rezolvată. Pot exista mai multe drumuri bune.
+## 1. Scopul
 
-## De ce nu știm încă dacă merge
+Vrem un asistent mic, local, care află ce dorește omul, folosește instrumentele potrivite și îi comunică rezultatul corect. Trebuie să poată purta și o conversație simplă și să poată învăța un serviciu nou din puține exemple. În produs nu rulează niciun LLM.
 
-Să presupunem că pentru o operație trebuie aflate A, B și C. În înregistrare cineva a întrebat întâi despre A și B, apoi despre C. toolVSS întreabă despre A și C. Avem o replică despre A și B și o replică despre C. Dacă îi dăm ambele, îi dezvăluim și B, deși nu l-a cerut. Dacă închidem dialogul, nu aflăm dacă ar fi cerut apoi B.
+**Unitatea de succes este cererea rezolvată integral.** Dacă omul cere o informație, faptul că programul a găsit-o și a păstrat-o pentru sine înseamnă că sarcina a rămas neterminată. Dacă cere o modificare, verificăm ce s-a schimbat efectiv și dacă omul a aprobat exact acea modificare. Două trasee diferite pot reuși.
 
-Am găsit problema pe date. Din 299 de dialoguri de test care cer cel puțin două schimburi după regulile simulatorului, în **137 (45,8%)** prima întrebare conține exclusiv câmpuri cerute și în dialogul original, dar nu putem livra o replică întreagă potrivită. În **61 (20,4%)** toolVSS alege alt serviciu. Opt trasee ajung demonstrabil la primul apel corect. Celelalte nu pot fi declarate toate greșite. [Măsurători și limite](experiments/question_budget/README.md)
+Planul meu anterior se putea încheia cu un evaluator mai permisiv, fără ca asistentul să rezolve vreo cerere în plus. [Pe aceleași 4.201 de istorice](experiments/question_budget/README.md), schimbarea evaluării a recunoscut încă 84 de prime apeluri. Programul era același. Păstrăm ideea de a învăța din efectul unei alegeri și o legăm de rezultatul final.
 
-## Ipoteza
+**Pariul meu pentru toolVSS.** Putem separa înțelegerea cererii de executarea ei. Modelul mic ține o reprezentare revizuibilă a rezultatului dorit, a informațiilor aflate și a întrebărilor rămase. Pentru fiecare valoare păstrează cine a spus-o, în ce replică și ce a înlocuit. Contractele arată ce operații se pot face. Modelul decide dacă mai are nevoie de informații, ce operație să aleagă și ce să comunice după rezultat. Primul lucru pe care vreau să îl aflu este dacă asistentul actual reușește asta atunci când omul i-a spus tot din prima.
 
-Dacă din aceeași poziție încercăm mai multe mișcări și vedem care permit atingerea scopului, un model mic poate învăța să aleagă mai bine decât dacă imită următoarea întrebare. Ipoteza poate fi falsă. Mai întâi trebuie să demonstrăm că putem observa efectul alegerii.
+## 2. Mediul în care putem verifica asta
 
-## Proba pe care o propun
+| Parte | Ce face | Ce poate vedea toolVSS |
+|---|---|---|
+| Scopul privat | Precizează ce rezultat acceptă omul, constrângerile, informațiile cerute și, când există, preferințele. Îl construim din exemple de antrenare sau din combinații valide ale schemelor și valorilor. | Doar ce a comunicat interlocutorul. |
+| Serviciul executabil | Primește apelurile alese de asistent. Consultă datele, aplică modificări într-o copie izolată și înregistrează efectele. Verificăm comportamentul pe apeluri cu rezultat cunoscut. | Contractul public și rezultatele propriilor apeluri. |
+| Utilizatorul simulat | Cunoaște scopul, răspunde la întrebarea efectivă, poate alege, confirma sau corecta. Un LLM mic local produce replica și o fișă privată cu informațiile transmise și fragmentele care le justifică. | Textul replicii, citit prin soplang-nlu. Fișa rămâne privată. |
+| Arbitrul | Un program independent compară scopul cu efectele înregistrate, acordul primit și informația transmisă omului. Poate accepta orice rezultat care satisface cererea. | În timpul testului nu oferă indicii, corecții sau soluția. |
 
-1. **Construim un mediu verificabil.** Din contracte, dialoguri și rezultatele apelurilor reconstruim ce informații poate furniza interlocutorul. Începem cu operații de consultare. Păstrăm separat scopul privat al evaluatorului și ce a văzut toolVSS. În simulare, putem răspunde numai despre A și C dacă avem surse independente, verificabile pentru fiecare. Separăm aceste răspunsuri reconstruite de replicile originale. Orice continuare fără suport rămâne necunoscută.
-2. **Verificăm că proba cere navigare.** Din aceeași stare publică, schimbăm ce informații află programul. Într-o ramură află A și C, în alta B și C. Pentru a continua trebuie să folosească ce a aflat. Includem și ramuri cu aceeași ultimă observație și istorii diferite. Dacă o secvență fixă sau o politică ce vede doar ultima replică poate rezolva la fel de bine sarcina, proba nu demonstrează folosirea istoricului.
-3. **Învățăm din consecințe.** Doar pe datele de antrenare, încercăm mai multe acțiuni permise din aceeași stare. Lăsăm aceeași politică să continue singură. Comparăm acțiunile cu rezultat verificat. O rută neobservabilă nu devine exemplu negativ. Fără note umane sau de la LLM. Intrarea și ieșirea rămân circuite SOP Lang, iar tool-urile fac operațiile.
-4. **Testăm transferul.** Înghețăm înainte de antrenare probleme noi, cu servicii, valori și combinații de pași ținute deoparte. Comparăm imitația și învățarea din consecințe cu același model, aceleași informații și același buget. Niciun răspuns viitor, câmp lipsă sau pas corect nu este oferit de evaluator la rulare.
+La început, utilizatorul simulat vede și actul structurat al asistentului pentru a putea răspunde chiar când textul acestuia e stângaci. Raportăm separat dacă textul transmis chiar exprimă actul. O intenție internă corectă cu text greșit nu primește credit pentru informarea omului.
 
-## Ce ar conta ca progres
+Verificăm automat dacă replica și fișa corespund, inclusiv cine a spus ce, negația, valoarea corectată și ce informații avea voie interlocutorul să divulge. Reîncercările și formulările de rezervă se numără. Măsurăm pe întrebări din SGD cât de des simulatorul comunică aceleași câmpuri și valori ca replica înregistrată. Păstrăm distinct erorile simulatorului.
 
-Măsura principală este **procentul cererilor rezolvate integral pe probleme noi**, indiferent de traseu. Verificăm rezultatul și respectarea constrângerilor, inclusiv valorile care contează pentru utilizator. Raportăm separat erorile, opririle, continuările necunoscute, întrebările redundante și numărul de apeluri. Un câștig provenit numai din schimbarea evaluatorului nu intră în bilanțul modelului.
+LLM-ul poate furniza limbaj pentru utilizatorul simulat și, ulterior, exemple de exprimare pentru asistent. Un model mai mare poate participa separat ca reper. Verdictul, regulile și vocabularul de domeniu nu vin de la un LLM. Înregistrăm modelul, versiunea, licența, setările și semințele. Păstrăm dialogurile și fișele generate, marcate ca atare, în `sop-llm-dataset`, în CSV-uri comprimate de cel mult 1.000 de linii, cu manifeste și amprente.
 
-Dacă mediul nu poate produce suficiente alternative verificabile sau răspunsurile divulgă soluția, oprim înainte de antrenare. Dacă avantajul dispare pe probleme noi, nu avem dovadă de generalizare. Chiar și un succes aici cere o verificare separată a conversației naturale.
+### Câtă inteligență cer simulatorului
 
-## Întrebări pentru reviewer
+Propun **Qwen3-8B** local, inițial fără deliberare extinsă, pentru formulările utilizatorului. Alegerea este o ipoteză de verificat. Nu am descărcat sau pornit modelul. Pentru rolul de asistent de comparație propun **Llama 3 70B Instruct Q8**, ale cărui fișiere există local. Acesta primește aceleași instrumente și aceleași informații publice ca toolVSS. Niciunul nu decide verdictul.
 
-- Cum putem verifica independența informațiilor A, B și C fără a inventa răspunsurile omului?
-- Poate o strategie fără memorie să treacă proba propusă? Ce scurtătură ne scapă?
-- Cum verificăm echivalența a două rezultate când apelurile sau argumentele opționale diferă?
-- Ce rezultat ar justifica investiția într-o antrenare mare și ce rezultat ar invalida ipoteza?
+Aș da programului care simulează utilizatorul responsabilitatea de a ține minte scopul și de a verifica ce oferte sunt acceptabile. LLM-ul are libertate de exprimare în aceste limite. Îi cer să poată spune același lucru în mai multe feluri, să urmărească o referință, să exprime o corectură și să refuze o ofertă incompatibilă. Nu îi cer să rezolve sarcina în locul asistentului. Un simulator care repară singur întrebările greșite ale asistentului ar face testul prea ușor.
 
-Acesta este singurul plan curent. Reviewerul poate lăsa observațiile în [review-feedback.md](review-feedback.md). Așteptăm decizia proprietarului înainte de a continua.
+Înainte de a folosi replicile la învățare, verificăm fidelitatea lor față de intenția simulată pe dialoguri separate. Păstrăm separat testul în care interlocutorul primește doar textul vizibil omului. Dacă versiunea cu actul structurat reușește și cea doar cu text eșuează, știm că trebuie investigată exprimarea. Dacă simulatorul se contrazice, măsurăm întâi problema lui.
+
+### Ce facem cu datele pe care le avem
+
+| Sursă | Utilizare și limită |
+|---|---|
+| [Schema-Guided Dialogue și datele despre apeluri](https://github.com/ml-circuits-research/sop-llm-dataset/blob/main/dataset/toolVSS/DISCOURSE.md) | Sunt baza primei etape. Luăm contracte, cereri, valori, rezultate și exemple de corecturi. Un apel final este o dovadă despre un scop posibil. Verificăm că reflectă ultima cerere a omului. |
+| [Replici scurte din SGD](https://github.com/ml-circuits-research/sop-llm-dataset/blob/main/dataset/toolVSS/SHORT-MOVES.md) și datele de memorie | Verificăm dacă „da”, „nu”, o alegere sau o rectificare sunt legate de întrebarea potrivită și de vorbitorul potrivit. Păstrăm dialogul-sursă în aceeași împărțire cu toate formele derivate. |
+| [CLINC150](https://github.com/ml-circuits-research/sop-llm-dataset/blob/main/dataset/toolVSS/CLINC.md) și [SODA](https://github.com/ml-circuits-research/sop-llm-dataset/blob/main/dataset/toolVSS/ANSWERS.md) | CLINC verifică recunoașterea intențiilor și limitele serviciilor. SODA ne dă schimbări de subiect, ton, întrebări și continuări pentru conversația obișnuită. Unele replici conțin cereri reale. Nu le etichetăm automat pe toate ca discuție socială. |
+| Wikipedia, ConceptNet, fapte, relații și ontologii | Ulterior devin surse citabile pentru instrumente de informare și deducție. Verificăm dacă răspunsul este susținut de sursa observată. Glumele și ghicitorile rămân module opționale pentru exprimare. |
+| Dialogurile noi din simulator | Acoperă combinațiile care lipsesc din înregistrări. În antrenare putem încerca acțiuni alternative. La test nu reutilizăm scopurile sau formulările de antrenare. Raportăm separat rezultatele pe text existent și generat. |
+
+Refolosim firele SOP Lang deja salvate și păstrăm versiunea cititorului. Urmărim dialogul și sursa inițială ca să nu numărăm recitirile, permutările sau parafrazele drept experiențe independente. Pentru fiecare sursă adăugată la antrenare verificăm dacă ajută la rezolvarea cererilor noi sau la vorbire, în funcție de rolul ei.
+
+## 3. Cum devine o greșeală un exemplu de învățare
+
+1. Alegem un scop de antrenare și inițializăm lumea. Asistentul vede conversația, firele SOP Lang și rezultatele proprii. Păstrăm la fiecare pas ce crede, sursa fiecărei valori, acțiunea aleasă și efectul ei.
+2. După dialog, arbitrul verifică rezolvarea. Reconstruim ce putea ști asistentul la fiecare pas din informațiile deja comunicate. O valoare încă nespusă este necunoscută. Nu o numărăm ca eroare de citire.
+3. Localizăm prima abatere susținută de dovezi. Separăm o valoare omisă, interpretată greșit sau atribuită altui rol de alegerea serviciului, întrebarea inutilă, acțiunea prematură, lipsa acordului și folosirea altui rezultat. Dacă simulatorul a greșit sau cauza e ambiguă, păstrăm cazul separat.
+4. Verificăm cauza reluând pasul cu o singură intervenție. De exemplu, corectăm doar legătura dintre valoarea spusă și câmpul ei și lăsăm asistentul să continue. Dacă asta rezolvă sarcina, avem un exemplu pentru interpretare. Dacă avea deja informația corectă, încercăm alte acțiuni permise din aceeași stare. Păstrăm toate căile verificate și marcăm separat continuările necunoscute.
+5. Antrenăm componenta implicată pe exemplele verificate. Comparăm cu imitația la același buget. Nicio fișă privată, replică viitoare sau etichetă de test nu intră în decizia asistentului.
+6. Măsurăm pe scopuri noi cum variază rezolvarea odată cu numărul de dialoguri distincte. Separat, variem trecerile prin aceleași date. Verificăm transferul pe formulările originale din SGD acolo unde avem un rezultat verificabil.
+
+Lucrăm întâi la cereri complete, apoi la informații lipsă. Urmează folosirea rezultatelor, corecturile, conversația fără sarcină ori cererile imposibile și transferul la servicii noi cu 0, 5, 20 și 100 de exemple. Proprietarul decide trecerea la etapa următoare. După primele două, evaluăm și exprimarea prin lectură oarbă. Păstrăm circuitele syntax, procesarea în tool-uri și decodeNL.
+
+## 4. Primul pas concret, dacă primim acordul
+
+**Livrabilul este un serviciu local reproductibil pe care se poate urmări o cerere de la prima replică până la ce primește omul.** Alegem din datele de construcție un serviciu de consultare cu rezultate reconstruibile, preferabil cu mai multe operații plauzibile. În cel puțin o cerere, omul vrea să afle un detaliu disponibil doar în rezultatul apelului. Anunțăm alegerea și protocolul înainte de a măsura. Dacă există o singură operație posibilă, selecția ei nu demonstrează înțelegerea intenției.
+
+- Construim serviciul, utilizatorul simulat, verificatorul și arbitrul. Verificăm serviciul pe apelurile înregistrate și raportăm ce nu putem reproduce. Testăm arbitrul pe rezolvări cunoscute, rezultate echivalente, valori greșite, informări omise și acțiuni fără acord.
+- Pregătim cereri cu toate valorile prezente și cereri unde lipsesc informații. Pentru același scop variem ce spune omul la început. În prima situație asistentul ar trebui să poată acționa direct. În a doua trebuie să afle ce lipsește și să folosească răspunsul.
+- Comparăm toolVSS actual, o politică simplă care cere câmpurile obligatorii folosind același cititor, un asistent mai puternic cu aceleași instrumente și, dacă există unul comparabil, un model pe cuvinte de dimensiune apropiată, pregătit pe aceleași date. Toți primesc aceleași condiții inițiale și propriile continuări.
+- Predăm codul, datele și comenzile de reproducere, câteva conversații complete cu justificarea verdictului și un singur tabel pentru fiecare treaptă. Raportăm procente cu numitor și interval de încredere, erori executate, lungimea dialogului, cazuri nejudecabile, prima abatere, fidelitatea simulatorului și respingerile. Separăm serviciile văzute și nevăzute când există ambele.
+
+**Aici ne oprim pentru decizie.** Nu antrenăm un model nou în acest prim pas. Nu începem probe separate de navigare sau optimizări ale ordinii întrebărilor. Demo-ul rămâne neschimbat.
+
+## 5. Ce aș corecta în propunere
+
+- **Cauza principală rămâne deschisă.** [Cele 164 de cazuri](experiments/conditional_navigation/README.md) au fost selectate pentru o decizie între răspuns și clarificare. Programul primea două rezultate și nu alegea serviciul. Cu scopul furnizat a reușit în 164, iar cu scopul extras din text în 114. Asta justifică verificarea înțelegerii de la început. Nu demonstrează că ea explică toate eșecurile unui dialog.
+- **O colecție de rezultate poate fi incompletă.** Un răspuns înregistrat poate reflecta o limită de afișare, o ordine sau o stare temporară. Nu declarăm o cerere imposibilă doar fiindcă lipsește din tabel. Separăm serviciile verificate, lumile construite pentru simulare și cazurile nejudecabile.
+- **Cuvintele găsite în text nu certifică sensul.** „La șapte, nu la opt” conține ambele ore. În plus, oamenii pot oferi spontan informații. Simulatorul trebuie să aibă o regulă declarată pentru ce poate spune, inclusiv la deschidere, fără a divulga automat tot scopul.
+- **Un model mare poate și el greși.** Validăm mediul prin cazuri cu soluție cunoscută. O curbă plată poate indica lipsuri în reprezentare, în acțiunile disponibile, în exemple sau în obiectivul antrenării. Aceste cauze se separă prin intervenții controlate.
+- **Comparația trebuie să rămână echitabilă.** Fiecare rundă primește scopuri noi, comune tuturor variantelor din rundă. Fixăm înainte de test precizia dorită și bugetul pe baza unei probe independente. Dacă diferența dintre repere e nulă, regula de a o depăși prin precizie nu are o soluție finită. Raportăm atunci incertitudinea.
+- **Fără antrenare nouă, reperul pe cuvinte poate lipsi.** Un generator de text mai vechi nu devine prin simpla redenumire o politică ce folosește aceleași instrumente. Dacă lipsește un reper echivalent, marcăm comparația ca indisponibilă și propunem separat costul ei.
+
+## 6. Ce decizie cer proprietarului
+
+Solicit acordul doar pentru prima evaluare din secțiunea 4, inclusiv folosirea unui LLM local ca utilizator simulat în limitele descrise. Propun să aleg eu serviciul după verificarea datelor și să folosesc resurse locale. Dacă un reper necesită un serviciu extern, costuri sau antrenare nouă, îl las în așteptare și explic ce lipsește. O nouă rundă de antrenare și o publicare în demo rămân decizii separate.
+
+Acesta este singurul plan curent. Observațiile reviewerului rămân în [review-feedback.md](review-feedback.md).
