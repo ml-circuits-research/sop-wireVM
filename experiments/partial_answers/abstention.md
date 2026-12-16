@@ -1,0 +1,5 @@
+# A continuation when the parent would stop
+
+Exploratory decision after observing the [first comparison](results.json). Updating the request can interrupt a correct read. On test, Change solved 30 partial contexts against 35 for the simple rule and lost eight historical completions. In 431 of 494 individual test orders reached with a joint opening, the parent stopped at the first partial answer. Replacing a stop preserves successful parent paths by construction. It can still introduce wrong actions where the parent was silent.
+
+Repeat the four policies and three environments exactly once with no refitting. Allow each extension only if the frozen parent chose neither a read nor a question. Keep the initial question and all later nonempty moves fixed. Check every previous success and previous wrong read individually. Count new incorrect reads and unsupported interventions, completions in every order, and preservation of successes when all information is supplied. All choices were fixed before this second replay. The panels are used for diagnosis. None of these runs licenses a deployment.
