@@ -1,6 +1,8 @@
 # Dialogue experiments · 14–16 December 2026
 
-## Current direction · toolVSS
+## [Current plan](PLAN.md) · toolVSS
+
+[Question training and limits of replay](experiments/question_budget/README.md). More passes improved training imitation, with no corresponding improvement in test completion. Most of the test conversations require a write unavailable to the read-only policy.
 
 [Question sources](experiments/question_sources/README.md). Matching values with the requests they follow improves exact revised arguments from 59.9% to 65.5% of 357 simulations when the evaluator supplies the questions. Those requests can reveal which fields were answered. Autonomous first read success is 9.5% versus 10.1%, an inconclusive change. On 4,201 original dialogues, correct first reads move from 30.0% for the parent to 29.8% and wrong reads from 4.45% to 4.17%. Keep the existing policy and demo.
 
@@ -10,7 +12,7 @@
 
 [Conditional operation decisions](experiments/alternative_paths/README.md). A method can be correct even when its proposed arguments fail. Predicting them separately with additional evidence improved completion over the fixed selector. A second argument assignment had no demonstrated advantage. The optional [compressed read-only package](models/toolVSS/conditional-reads.npz) averages the three primary fits. It completed 136 versus 105 development paths and 242 versus 191 test paths. First wrong reads fell from 721 to 602 on test. Omissions rose from 3,289 to 3,357. The general candidate and demo remain unchanged.
 
-[Decision costs](experiments/decision_costs/README.md) · [One owner table](E53.status.md#costul-deciziilor). Three additional probability floors on four fixed policies expose the cost of incorrect reads and transactions. At 60%, revised read-only reaches 211.3 complete test paths and 751.3 wrong reads, compared with 160 and 839 for the general reference. It loses multi-call paths on development. No operating point selected.
+[Decision costs](experiments/decision_costs/README.md) · [One owner table](experiments/decision_costs/README.md#owner-comparison). Three additional probability floors on four fixed policies expose the cost of incorrect reads and transactions. At 60%, revised read-only reaches 211.3 complete test paths and 751.3 wrong reads, compared with 160 and 839 for the general reference. It loses multi-call paths on development. No operating point selected.
 
 [Interpreting arguments relative to the last call](experiments/operation_changes/README.md). The larger candidate sets and new assignment scorer make 44.3 of 45.3 newly solved read-only test paths possible. The policy also loses 10 earlier successes. Complete paths rise from 191 to 226.3, wrong reads from 721 to 867.7. On development the increase in completions is inconclusive. The explicit coordinates improve exact availability by 43 calls on test against a matched scorer but have no clear effect on complete paths. Unrestricted proposals solve 299 versus 225 paths with 87 versus 69 wrong transaction proposals. Keep the earlier policy. No change to the demo.
 
@@ -152,7 +154,7 @@
 
 [E70 · frozen MiniLM for retrieval only](experiments/e70_semantics/README.md) improved both-owner recall from 96 to 183 of 768 new sessions. E60 gained 13 targets and triggered 18 extra false activations. Nearest events gained 1,600 literal top-five hits overall, but lost 24 on 1,308 unseen heads. The [matched source-removal check](experiments/e70_semantics/README.md#memory-when-the-fact-is-missing) exposed 384 unsupported memory citations in 1,536 questions with vector lookup versus zero with exact lookup. No policy was retrained or promoted.
 
-[Review status](E53.status.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
+[Current plan](PLAN.md) · [Latest local candidate](experiments/e66_reactions/README.md) · [20 blind conversations](experiments/e66_reactions/review-20.md)
 
 [E67 and E68](experiments/e68_roles/README.md) tested follow-up questions. Neither structural variant retained half the original questions. [Review 20 changed replies](experiments/e68_roles/pooled/new-questions.md). E66 lets the classifier choose among reactions of the same sign. It retains the E63 controls and still misses conversational context. [E54](experiments/e54_expect/README.md) stopped at stage 5. The gain on literal consequences did not carry over to the next reply. [20 failures](experiments/e54_expect/stage5-examples.md). The [initial dialogue plan](experiments/e50_dialogue/README.md) and [E49 evidence checks](experiments/e49_controls/README.md) remain available.
 
@@ -937,15 +939,15 @@ Post-hoc coverage check using only items without missing actions. This changes t
 
 The exploratory family classifier only measures labels. On E42 held wording, 9/100 sessions passed normally, 74 with prescribed writes and 80 with all calls prescribed. A perfect projected fact plus prescribed calls reached 100. The index control is separate.
 
-Current plan after review — pause further deduction and proof work. Finish event questions, reflection, non-question acknowledgement, persona facts, greetings, farewells, requests and two-part replies. Guarantee a checked fallback. Measure sentence coverage and unexplained structures. Cap supervision per route, target roughly one third questions and freeze the checks and 20 dialogues before fitting. Keep the original ZIP and browser demo available for comparison.
+Historical plan after review — pause further deduction and proof work. Finish event questions, reflection, non-question acknowledgement, persona facts, greetings, farewells, requests and two-part replies. Guarantee a checked fallback. Measure sentence coverage and unexplained structures. Cap supervision per route, target roughly one third questions and freeze the checks and 20 dialogues before fitting. Keep the original ZIP and browser demo available for comparison.
 
-## [E53 status and E54 protocol](E53.status.md)
+## [E53 status and E54 protocol](https://github.com/ml-circuits-research/sop-wireVM/blob/4ce0bb30bac38c7bc9c0b9b90aae28a8cbb65c4e/E53.status.md)
 
 E53 fixed-form coverage is 721,480/16,402,019 SODA sentences, including 1,842 event questions. No new policy was trained. E54 tests whether SODA event expectations provide usable content before further fitting. The first failed gate stops the experiment.
 
-## [E54](E53.status.md) · event keys stopped at the second gate
+## [E54](https://github.com/ml-circuits-research/sop-wireVM/blob/4ce0bb30bac38c7bc9c0b9b90aae28a8cbb65c4e/E53.status.md) · event keys stopped at the second gate
 
-The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable triples for 1,158,374 archived conversations. [Event keys](experiments/e54_expect/stage2.json) passed 1,000/1,000 E45 pairs, but covered 2,344,688/3,064,273 sentences (76.52%, 80% required). The 84.19% declarative subset is diagnostic only. The owner later authorized [resumption](experiments/e54_expect/resumption.md). [Commands, review notes and decisions](E53.status.md) · [20 frequent misses](experiments/e54_expect/no-key.csv).
+The [link check](experiments/e54_expect/stage1.json) recovered 1,153,294 usable triples for 1,158,374 archived conversations. [Event keys](experiments/e54_expect/stage2.json) passed 1,000/1,000 E45 pairs, but covered 2,344,688/3,064,273 sentences (76.52%, 80% required). The 84.19% declarative subset is diagnostic only. The owner later authorized [resumption](experiments/e54_expect/resumption.md). [Commands, review notes and decisions](https://github.com/ml-circuits-research/sop-wireVM/blob/4ce0bb30bac38c7bc9c0b9b90aae28a8cbb65c4e/E53.status.md) · [20 frequent misses](experiments/e54_expect/no-key.csv).
 
 ## [E55](experiments/e55_session) · consulting source turns independently of a previous social choice
 

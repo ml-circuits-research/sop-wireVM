@@ -11,7 +11,7 @@ SEEDS=(731,732,733)
 MODES=('exact','coordinates')
 
 
-def fit(dataset,mode,seed):
+def fit(dataset,mode,seed,*,epochs=12,checkpoint=None,output=STORE):
     start=perf_counter()
     point,features,y,links,lengths=dataset
     device=features.device
@@ -25,7 +25,7 @@ def fit(dataset,mode,seed):
     offsets=np.cumsum(lengths)-lengths
     losses=[]
     steps=0
-    for epoch in range(12):
+    for epoch in range(epochs):
         total=torch.zeros((),device=device)
         order=rng.permutation(len(y))
         batches=[]
@@ -51,7 +51,9 @@ def fit(dataset,mode,seed):
         losses.append(round(total.item()/len(y),6))
         assert np.isfinite(losses[-1])
         print(mode,seed,epoch+1,losses[-1],round(perf_counter()-start,1),flush=True)
-    file=STORE/f'{mode}-{seed}.npz'
+        if checkpoint is not None:
+            checkpoint(epoch+1,net)
+    file=output/f'{mode}-{seed}.npz'
     net.cpu().eval().save(file)
     restored=QuestionScorer.load(file)
     assert all(torch.equal(a,b) for a,b in zip(net.parameters(),restored.parameters(),strict=True))

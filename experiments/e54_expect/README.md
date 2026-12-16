@@ -6,7 +6,7 @@ Stop E54 at stage 5. E66 remains the local candidate.
 
 ## Decision record
 
-[Original protocol and owner amendment](protocol.md) · [Resumption after stage 2](resumption.md) · [Reviewer status](../../E53.status.md)
+[Original protocol and owner amendment](protocol.md) · [Resumption after stage 2](resumption.md) · [Archived review](https://github.com/ml-circuits-research/sop-wireVM/blob/4ce0bb30bac38c7bc9c0b9b90aae28a8cbb65c4e/E53.status.md)
 
 The original key achieved 76.52%, below the 80% target on all test sentences. After seeing it the owner authorized continuing. The separate [single measurement](key-diagnostic.json) routed 394,799 verb-free fragments to social handling and selected a main clause in multi-verb sentences, using the first eligible clause in wire order for ties. It found 2,554,882 keys in 3,064,273 sentences (83.38%), including 2,531,267 with a predicate. Fragments stay in the denominator.
 

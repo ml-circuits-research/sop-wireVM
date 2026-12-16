@@ -1,8 +1,10 @@
 # sop-wireVM
 
-We tested [short-reply interpretation](experiments/e76_open_move/README.md) with and without the preceding system action.<br>
-Exact action recognition rose from 82.36% to 94.61% in task dialogues. Lexical features plus state performed similarly to explicit syntax plus state.<br>
-Keep [E66 for local review](experiments/e66_reactions/review-20.md). The [browser demo](https://ml-circuits-research.github.io/nlu-demo/) stays on E29.
+[Current plan and questions for review](PLAN.md) · [Experiment reports](experiments.md)
+
+The [question training audit](experiments/question_budget/README.md) separated learning the demonstrated questions from completing the first operation.<br>
+In 137 of 299 multi-turn cases the initial request covered recorded fields but the evaluator could not supply a reply.<br>
+The proposal is pending review. The local candidate and [browser demo](https://ml-circuits-research.github.io/nlu-demo/) are unchanged.
 
 ## Local dialogue
 

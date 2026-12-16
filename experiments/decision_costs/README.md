@@ -1,6 +1,6 @@
 We applied three fixed acceptance floors to each of the four historical policies and reproduced each published operating point.<br>
 The revised read-only policy at 60% gains 51.3 test completions versus the original general policy, with 87.7 fewer incorrect reads, but fewer multi-call completions on development.<br>
-The [owner comparison](../../E53.status.md#costul-deciziilor) is descriptive. Keep all defaults unchanged.
+The [owner comparison](#owner-comparison) is descriptive. Keep all defaults unchanged.
 
 # Acceptance and cost on the same paths
 
@@ -24,3 +24,26 @@ To recompute probabilities, first rebuild the [original hidden policy](../observ
 python "$T/original.py"
 python "$T/costs.py"
 ~~~
+
+## Owner comparison
+
+The original review table uses the recorded user turns. Multiple counts successful paths with several calls. The error columns count the first wrong proposal. The last two policies average three fits.
+
+| Politică | Prag minim | Dezv. complete | Multiple | Consultări greșite | Tranz. greșite | Test complete | Multiple | Consultări greșite | Tranz. greșite | SODA |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reper | 90% | 12 | 4 | 21 | 0 | 48 | 2 | 14 | 0 | 17 |
+| Reper | 75% | 42 | 5 | 193 | 0 | 81 | 6 | 178 | 0 | 59 |
+| Reper | 60% | 64 | 11 | 447 | 0 | 132 | 17 | 454 | 0 | 127 |
+| Reper | publicat | 77 | 19 | 716 | 0 | 160 | 20 | 839 | 0 | 199 |
+| Combinație | 90% | 14 | 0 | 41 | 0 | 65 | 1 | 30 | 0 | 22 |
+| Combinație | 75% | 80 | 8 | 316 | 4 | 134 | 15 | 319 | 8 | 54 |
+| Combinație | 60% | 95 | 14 | 530 | 20 | 192 | 24 | 640 | 29 | 105 |
+| Combinație | publicat | 112 | 31 | 752 | 37 | 225 | 33 | 983 | 69 | 176 |
+| Doar consultări | 90% | 15 | 0 | 39,7 | 0 | 65,7 | 1 | 23 | 0 | 22 |
+| Doar consultări | 75% | 79,7 | 5 | 379,3 | 0 | 151,7 | 15 | 355 | 0 | 53 |
+| Doar consultări | 60% | 92,3 | 13,3 | 593 | 0 | 211,3 | 25,7 | 751,3 | 0 | 83,3 |
+| Doar consultări | publicat | 106,7 | 26,3 | 671,7 | 0 | 226,3 | 33,7 | 867,7 | 0 | 84,3 |
+| Orice propunere | 90% | 15 | 0 | 39,7 | 0 | 65,7 | 1 | 23,7 | 0 | 22 |
+| Orice propunere | 75% | 90 | 11,3 | 379,3 | 5,3 | 157,7 | 16 | 356 | 6 | 53 |
+| Orice propunere | 60% | 114 | 24 | 603,3 | 37 | 233,7 | 34 | 762,7 | 30 | 106,3 |
+| Orice propunere | publicat | 142,7 | 50 | 864,7 | 76 | 299 | 63 | 1180,7 | 87 | 180,7 |
