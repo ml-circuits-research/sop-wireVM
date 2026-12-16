@@ -73,3 +73,26 @@ python "$LCL/live.py"
 python "$LCL/measure.py"
 python "$LCL/attention.py"
 ```
+
+## Could the question change the assignment?
+
+The [follow-up audit](addresses.md) reconstructs each reachable position. The oracle can repair any previously requested role independently, including an empty one. It cannot change any other role or add a method. On training 19,813 of 20,801 individual replies already give the correct most recently requested value. On test that count is 3,297 of 3,880. One dialogue can yield several positions. The simulation is deliberately biased toward literal disclosures.
+
+| Maximum attainable exact first operations | Training | Development | Test |
+|---|---:|---:|---:|
+| Current menus, any order | 7,658 | 1,116 | 1,713 |
+| Also allow perfect assignment of requested roles | 7,728 | 1,193 | 1,781 |
+| Current menus, full order and timing | 7,135 | 1,048 | 1,621 |
+| Also allow perfect assignment of requested roles | 7,187 | 1,152 | 1,696 |
+
+The last two rows measure a change in the available paths under ideal choices. The extra 75 on test are an increase in the ceiling. A new policy could also recover some already reachable paths. We did not train another pointer on this selective feedback. [Training](train-addresses.json) · [Development](dev-addresses.json) · [Test](test-addresses.json) · [Manifests](address-records.json).
+
+```bash
+source experiments/local_frames/env.sh
+python "$LCL/address_counts.py" --verify
+# To rebuild
+TRAJECTORY_READER=spacy-direct WIREVM_CACHE="$F/cache" python "$LCL/addresses.py" train
+python "$LCL/addresses.py" dev
+python "$LCL/addresses.py" test
+python "$LCL/address_counts.py"
+```

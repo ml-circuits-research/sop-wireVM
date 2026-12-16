@@ -1,0 +1,5 @@
+# Which histories can a different choice actually repair?
+
+Before another fit, bound the improvement available to a new selector with system speech hidden throughout. Use the original bindings and the original menu, including incomplete proposals. Also check the union with the alternative reading on that same method list. On every required step, inspect the proposed methods and their complete arguments only after the choices have been built. An oracle can wait freely and can obtain a logged result only for an exactly expressible operation. Record a missing method separately from an unavailable assignment. No selector with this menu can cross that point. The simulation preserves the user's recorded speech.
+
+If the menu itself leaves little room, identify the dominant loss of observable evidence before contemplating more training. A fit on the realistic observation channel would target the fraction strictly between the current policy and this ceiling. It could not recover an operation outside the menu.
