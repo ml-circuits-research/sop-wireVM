@@ -28,6 +28,11 @@ function identify(row,call){
   const read=(subject,field)=>call('dialog-report',{finding:call('frame-lookup',{subject,field})[0].id})
   const another=row.op==='new'
   if(row.op==='introduce'||another)write(link(role,another),'field.name',another?other:name)
+  else if(row.op==='implicit'){
+    const person=link(role,true)
+    write(person,'field.name',other)
+    write(person,'field.city',place)
+  }else if(row.op==='same')write(find(name),'field.city',town)
   else if(row.op==='also')call('identity-also',{subject:find(name),parent:'party.user',role:literal(second)})
   else if(row.op==='lookup')read(link(second),'field.name')
   else if(row.op==='city'){
@@ -42,6 +47,15 @@ function identify(row,call){
   }else throw Error('No fixture')
   return result=>{
     const {session:{world:w,current},response}=result
+    if(row.op==='implicit'||row.op==='same'){
+      const [first,next]=w.entities
+      assert.equal(w.entities.length,2)
+      assert.notEqual(first[0],next[0])
+      assert.deepEqual(w.journal.filter(f=>f.positive).map(f=>[f.subject,f.field,f.value]),[
+        [first[0],'name',name],[next[0],'name',other],[next[0],'city',place],
+        ...(row.op==='same'?[[first[0],'city',town]]:[])])
+      return
+    }
     assert.equal(w.entities.length,row.turn<3?1:2)
     assert.equal(current.select('frames.role').length,row.turn===0?0:1)
     const given=(k,f,v)=>assert.ok(w.journal.some(x=>x.subject===k&&x.field===f&&x.positive&&x.value===v))

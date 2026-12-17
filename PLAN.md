@@ -1,3 +1,12 @@
+# Comparație pentru demo-ul de test
+
+Antrenările au acordul proprietarului. Versiunea publică rămâne separată. Actualizez aici rezultatele după rulare.
+
+* Aceleași cereri comune, cu meniul de 60 și cele două variante de 66. Cele două variante noi diferă numai prin furnizarea observațiilor despre tipul valorii. Aleg varianta pentru toolLLM după proporția de programe corecte la dezvoltare, media celor două modele mici la checkpointul ales după pierderea pe dezvoltare. Măsura de selecție verifică fiecare decizie pe prefixul corect. La test, fiecare model își execută propriile apeluri.
+* Rezerv dinainte proprietatea `field.hobby` și categoria `kind.group`. Exclud din antrenare și selecție întreaga sesiune dacă programul folosește unul dintre aceste argumente, inclusiv în pași de context. Declarațiile rămân accesibile. Testul obișnuit include toate cererile eligibile. Separat raportez cererile care solicită direct conceptele rezervate.
+* Pentru meniul nou, [cele patru module](https://github.com/ml-circuits-research/sop-llm-dataset/tree/751f0205/dataset/assistant/editor-capabilities-v1) includ și introducerea implicită a unei persoane și întrebări personale și generale cu același verb. Meniul de 60 nu poate exprima toate aceste operații. Îl măsor pe partea comună. Ponderea unui modul este raportul dintre numărul de cereri de dezvoltare și de antrenare din acel modul, împărțit la raportul corespunzător pentru datele comune. Astfel, proporțiile de antrenare reproduc amestecul de la dezvoltare. Este o alegere de distribuție, fără căutare de ponderi pe test.
+* Fereastra toolLLM are 4.096 de tokeni, cu 384 rezervați programului. Programul este scris într-o singură etapă. Pentru măsurarea separată a timpului în browser folosesc și intrarea cu rezultatele executorului. Aceste rezultate ulterioare nu intră în predicția evaluată.
+
 # Înainte de antrenare · runda a doua
 
 **Pentru review.** Am verificat meniul candidat de 66 de operații, inclusiv identitatea, interogarea bibliotecii și indiciile din valori. Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului.

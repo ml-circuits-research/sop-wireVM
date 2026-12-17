@@ -25,3 +25,11 @@ The knowledge module covers alphabetic single-word query handles on complete ani
 The `board` and `calls` maxima count the actual two parts of the one-shot FunctionGemma interface. The diagnostic `search` adds calls and public observations up to the search, and `observed` also adds the final read and answer. Both are deliberately measured even when oversized. For positions we include each decision marker and published result. The typed view emits every value for the authorized fields and retains the native record through its evidence handle. Raw SQLite records and file hashes remain in the transaction snapshot.
 
 For an end-to-end check of the published files, use `WIREVM_READER=rvss python tools/capabilities/check-edition.py` with the same environment. It checks the two manifest hashes, every uncompressed CSV digest, line limits, partition sizes and a shared schema and menu. It regenerates both modules in a temporary directory and compares their manifests and measured sizes to [identity](identity.json) and [knowledge](knowledge.json). The type lookup table is verified against the signed build record. Run `WIREVM_READER=rvss python tools/capabilities/read-fixtures.py` only to regenerate reader fixtures used in the boundary tests.
+
+The additional identity and knowledge sessions use the same partitions and executor. Replay all four modules with the following command after setting the environment above.
+
+```sh
+python tools/capabilities/check-edition.py
+```
+
+The implicit sessions compare a new name against an existing name for the same role. The paired sessions contrast general habitat and personal location using the same verb. The 4,096 token budget includes a 384 token reservation for the program.

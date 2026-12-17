@@ -7,8 +7,8 @@ HERE=Path(__file__).resolve().parent
 def table(name):
     with (HERE/(name+'.csv')).open() as stream:return list(csv.DictReader(stream))
 
-def identity():
-    schedule=table('templates')
+def identity(schedule='templates'):
+    schedule=table(schedule)
     for bucket in table('identity'):
         names=bucket['names'].split()
         places=bucket['places'].split()
@@ -29,4 +29,4 @@ def materialize(rows):
     for row in rows:
         print(json.dumps(dict(row,syntax=circuits[row['text']]),ensure_ascii=False))
 
-if __name__=='__main__':materialize(identity())
+if __name__=='__main__':materialize(identity('implicit' if '--implicit' in sys.argv else 'templates'))

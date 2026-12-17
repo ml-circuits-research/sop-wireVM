@@ -4,7 +4,7 @@ from pathlib import Path
 from wirevm.sop import parse
 from sources import table,materialize
 
-def fixtures():
+def fixtures(paired=False):
     patterns=table('knowledge')
     counter=0
     # Single current literal per query. Complex names are a separate copy capability.
@@ -35,13 +35,15 @@ def fixtures():
                     value=name if op=='inverse' else fact.all(p['field'])[0],citation=fact.get('core.source'),
                     term=plural if '{plural}' in p['question'] else term,matched=term)
                 counter+=1
-                yield dict(split=split,session=str(counter),turn=0,text=p['question'].format(**values),op=op,args=args)
+                if not paired:yield dict(split=split,session=str(counter),turn=0,text=p['question'].format(**values),op=op,args=args)
                 if p['field']=='habitat':
                     counter+=1
                     places=next(x['places'].split() for x in table('identity') if x['split']==split)
                     place=places[digest%len(places)]
-                    for turn,t in enumerate(table('contrast')):
+                    for turn,t in enumerate(table('paired' if paired else 'contrast')):
                         yield dict(split=split,session=str(counter),turn=turn,text=t['question'].format(**values,place=place),
                             op=t['op'],args=dict(args,place=place))
 
-if __name__=='__main__':materialize(fixtures())
+if __name__=='__main__':
+    import sys
+    materialize(fixtures('--paired' in sys.argv))

@@ -24,7 +24,7 @@ def check(part,source):
         counts[m['split']]+=int(m['rows'])
     for k,n in counts.items():assert n==report['counts'][k+'.turns']
     with TemporaryDirectory() as out:
-        with subprocess.Popen([sys.executable,str(root/source)],stdout=subprocess.PIPE) as producer:
+        with subprocess.Popen([sys.executable,str(root/source),'--'+part],stdout=subprocess.PIPE) as producer:
             with subprocess.Popen(['node',str(root/'verify.mjs'),'--library'],stdin=producer.stdout,
                                   stdout=subprocess.PIPE) as executor:
                 producer.stdout.close()
@@ -35,4 +35,5 @@ def check(part,source):
     return signatures
 if __name__=='__main__':
     stamps=check('identity','sources.py')|check('knowledge','knowledge.py')
+    stamps|=check('implicit','sources.py')|check('paired','knowledge.py')
     if len(stamps)!=1:raise ValueError('Different schema or menu')
