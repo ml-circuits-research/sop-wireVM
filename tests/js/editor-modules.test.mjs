@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import state from '../../browser/state-profile.mjs'
 import contract from '../../browser/effect-profile.mjs'
-import {checkModules,modules} from '../../tools/editor-modules.mjs'
+import {checkModules,modules,checkLocations} from '../../tools/editor-modules.mjs'
 import {checkLinks,checkEffect} from '../../browser/tool-contract.mjs'
 import {wire,ref,atom,str} from '../../browser/editor-wires.mjs'
 
@@ -26,8 +26,8 @@ test('no transitive imports, untyped references or broad exemptions for new call
   const field=profile.fields['tool.dialog-field']
   field.subject.to=['draw.node']
   assert.throws(()=>audit({profile}),/cannot depend on drawing/)
-  field.subject.to=['draw.value']
-  assert.throws(()=>audit({profile}),/tool.dialog-field\/subject\/draw.value/)
+  field.subject.to=['draw.view']
+  assert.throws(()=>audit({profile}),/tool.dialog-field\/subject\/draw.view/)
   delete field.subject.to
   assert.throws(()=>audit({profile}),/Unrestricted reference/)
   const noDirect=file=>file.endsWith('modules.sop')
@@ -41,11 +41,16 @@ test('no transitive imports, untyped references or broad exemptions for new call
   assert.throws(()=>audit({effects}),/Foreign write/)
 })
 
-test('strict audit surfaces old dependencies and unused exemptions cannot linger',()=>{
-  if(audit().exceptions)assert.throws(()=>audit({strict:true}),/cannot depend on/)
-  const stale=file=>source(file)+(file.endsWith('legacy-links.sop')
-    ? '\n@unused state.exception of=tool.dialog-read slot=unused target=draw.node':'')
-  assert.throws(()=>audit({source:stale}),/Remove stale exception/)
+test('tool files cannot introduce data and new families require review',()=>{
+  checkLocations(source)
+  const bad=file=>source(file)+(file.endsWith('tools/editor.sop')?
+    '\n@x core.type of=another.claim closed=true':'')
+  assert.throws(()=>checkLocations(bad),/Misplaced declaration/)
+  const obsolete=file=>file.endsWith('modules.sop')?
+    source(file).replace('exports=state.claim','exports=second.claim'):source(file)
+  assert.throws(()=>audit({source:obsolete}),/Unreviewed family/)
+  assert.equal(Object.hasOwn(contract.profile.fields,'dialog.claim'),false)
+  assert.deepEqual(contract.profile.fields['state.claim'],state.fields['state.claim'])
 })
 
 test('a board ID cannot masquerade as a syntax member or the source of a pronoun',()=>{
@@ -53,8 +58,8 @@ test('a board ID cannot masquerade as a syntax member or the source of a pronoun
   const node=wire('n','draw.node',str('id','n'),str('label','their'))
   const call=wire('t','tool.dialog-resolve',ref('mention','n'))
   const turn=wire('u','dialog.turn',atom('speaker','user'),ref('member','n'))
-  const forged=wire('v','draw.value',str('text','their'),ref('source','n'))
-  const good=wire('g','draw.value',str('text','their'),ref('source','x'))
+  const forged=wire('v','vm.value',str('text','their'),ref('source','n'))
+  const good=wire('g','vm.value',str('text','their'),ref('source','x'))
   const mem=new Map([name,node,call,turn,forged,good].map(w=>[w.id,w]))
   checkLinks([name,good],mem)
   for(const w of [turn,forged])assert.throws(()=>checkLinks([w],mem),/Bad reference/)

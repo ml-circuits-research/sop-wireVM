@@ -6,7 +6,7 @@ import subprocess,sys
 
 def check():
     assert DIALOGUE
-    report=inspect_contract(['schemas/tools/conversation.sop'])
+    report=inspect_contract(['schemas/tools/conversation.sop']+(['schemas/tools/references.sop'] if REFERENCES else []),names=sorted(DIALOGUE_TOOLS))
     assert DIALOGUE_TOOLS=={k for k,v in report.items() if v['action']}
     sentences=['Select Blue.', 'My friend is called Ada.', 'Ada lives in Rome.',
                'Where does Ada live?', 'Does Ada live in Berlin?', 'Actually, Ada lives in Berlin.',
@@ -60,7 +60,7 @@ def check():
     turn(3,query(find),'Rome.')
     turn(4,steps(find,prop('city'),write('Berlin','test'),act('report',finding='d3')),'No.')
     turn(5,steps(find,prop('city'),write('Berlin','correct')))
-    turn(6,query(act('resume',source='user')),'Berlin.')
+    turn(6,steps(act('resolve',mention='literal.she'),prop('city'),act('read',address='d3'),act('report',finding='d4')) if REFERENCES else query(act('resume',source='user')),'Berlin.')
     turn(7,steps('tool.draw-set target=$obj1 property=$p.colour value=$literal.orange'))
     turn(8,steps(relation('meeting','event'),prop('time'),write('Monday')))
     turn(9,query(relation('meeting','event'),'time'),'Monday.')

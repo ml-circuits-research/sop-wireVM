@@ -22,7 +22,7 @@ class Grounding(unittest.TestCase):
 
     @staticmethod
     def answer(who,city):
-        return (f'@d2 talk.finding subject="{who}" field="city" status="known" content="{city}" '
+        return (f'@d2 dialog.finding subject="{who}" field="city" status="known" content="{city}" '
                 '@t3 tool.dialog-report finding=$d2')
 
     def assess(self,who,city):
@@ -56,7 +56,7 @@ class Grounding(unittest.TestCase):
         self.assertFalse(metrics['wrong_source_turn'])
 
     def test_replaced_report(self):
-        trace=self.answer('user','Rome')+' @d3 draw.result by=$t3 text="Rome." @d4 draw.result by=$t4 text="Hello."'
+        trace=self.answer('user','Rome')+' @d3 vm.result by=$t3 text="Rome." @d4 vm.result by=$t4 text="Hello."'
         self.assertIsNone(scoring.evidence(parse(trace)))
 
     def test_old_value(self):

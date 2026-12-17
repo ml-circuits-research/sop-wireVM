@@ -13,8 +13,8 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class ContractChecks(unittest.TestCase):
     def test_type_and_action(self):
-        result=inspect_contract([ROOT/'schemas/tools/editor.sop'],names=['draw.memory','tool.draw-select'])
-        self.assertFalse(result['draw.memory']['action'])
+        result=inspect_contract([ROOT/'schemas/tools/editor.sop',ROOT/'schemas/worlds/editor/drawing.sop'],names=['draw.view','tool.draw-select'])
+        self.assertFalse(result['draw.view']['action'])
         self.assertEqual(result['tool.draw-select']['parameters'],[('target','wire')])
 
     def test_dangling_or_duplicate_slot(self):

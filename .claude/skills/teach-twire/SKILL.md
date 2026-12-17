@@ -25,7 +25,7 @@ Choose the smallest set of operations that composes across examples. Keep ontolo
 * Load the real provider. Supply the relevant schema files and one or more types to the shared check. For example, run from the repository root
 
 ```sh
-WIREVM_EDITOR_VERSION=2 python3 -m wirevm.teach contract schemas/tools/editor.sop schemas/tools/gestures.sop --plugin wirevm.tools.editor --type draw.memory --type tool.draw-select
+WIREVM_EDITOR_VERSION=2 python3 -m wirevm.teach contract schemas/tools/editor.sop schemas/worlds/editor/drawing.sop --plugin wirevm.tools.editor --type draw.view --type tool.draw-select
 ```
 
   This checks type declarations and registered parameters. Validate complete circuits through the owning SOP schema checker as well. A contract check cannot establish the quality of a policy.

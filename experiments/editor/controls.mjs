@@ -1,14 +1,12 @@
 // Public UI inputs are separately sourced from the user. Check the real SOP traces in a fresh World.
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
 import {spawnSync} from 'node:child_process'
-import {unpack} from '../../browser/editor-network.mjs'
+import {catalog as c} from './current-catalog.mjs'
 import {initial,start,layouts} from '../../browser/editor-scene.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
 import {direct} from '../../browser/editor-controls.mjs'
 import {guide,shortcut} from '../../browser/editor-guide.mjs'
 import {begin} from '../../browser/editor-vm.mjs'
-const c=(await unpack(Uint8Array.from(await readFile('models/editor/catalog.zip')).buffer)).get('catalog.json')
 const rows=[c.public]
 let s=start(initial([['Client','blue'],['Server','orange'],['Cache','green']]))
 function apply(kind,args={}){
@@ -115,6 +113,6 @@ for(const preset of layouts){
   assert.deepEqual(centres(),expected)
 }
 const input=rows.map(row=>row.map(serialize).join(' ')).join('\n')+'\n'
-const validator=spawnSync(process.execPath,['experiments/editor/validate.mjs'],{input,encoding:'utf8'})
+const validator=spawnSync(process.execPath,['experiments/editor/validate.mjs'],{input,encoding:'utf8',env:{...process.env,WIREVM_EDITOR_VERSION:'2',WIREVM_EDITOR_DIALOGUE:'1',WIREVM_EDITOR_REFERENCES:'1',WIREVM_EDITOR_STATE:'1'}})
 assert.equal(validator.status,0,validator.stderr)
 console.log(validator.stdout.trim())

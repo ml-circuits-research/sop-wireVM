@@ -1,15 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {readFile} from 'node:fs/promises'
-import {unpack} from '../../browser/editor-network.mjs'
 import {begin} from '../../browser/editor-vm.mjs'
 import {start,initial} from '../../browser/editor-scene.mjs'
 import {openState} from '../../browser/editor-state.mjs'
 import {checkEffect,checkMenu} from '../../browser/tool-contract.mjs'
 import {wire,ref,str,atom,get} from '../../browser/editor-wires.mjs'
 
-const c=(await unpack(Uint8Array.from(await readFile('models/editor/references/typed/catalog.zip')).buffer)).get('catalog.json')
+import {catalog as c} from '../../experiments/editor/current-catalog.mjs'
 test('every selected tool has a current schema and return contract',()=>{
   execFileSync(process.execPath,['tools/effect-profile.mjs','--check'])
   checkMenu(c)
@@ -19,16 +17,16 @@ test('every selected tool has a current schema and return contract',()=>{
 })
 
 test('reject dangling arguments and references to the wrong type, even when the ID exists',()=>{
-  const entity=wire('p','talk.entity',str('key','a'),str('category','person'))
-  const field=wire('f','talk.predicate')
+  const entity=wire('p','dialog.subject',str('key','a'),str('category','person'))
+  const field=wire('f','dialog.predicate')
   const call=wire('t1','tool.dialog-field',ref('subject','p'),ref('field','f'))
   const run=(output,scopes=[])=>checkEffect([call,output],new Map([entity,field,call,output].map(w=>[w.id,w])),scopes)
-  const address=(id,...extra)=>wire('a','talk.address',ref('subject',id),ref('field','f'),...extra)
+  const address=(id,...extra)=>wire('a','dialog.address',ref('subject',id),ref('field','f'),...extra)
   assert.throws(()=>run(address('absent')),/tool.dialog-field.*Bad reference/)
   assert.throws(()=>run(address('f')),/Bad reference/)
   assert.throws(()=>run(address('p',ref('field','f'))),/Invalid field/)
-  assert.throws(()=>run(wire('a','talk.address',ref('field','f'))),/Missing field subject/)
-  assert.throws(()=>run(wire('a','talk.entity',...entity.slots)),/Unexpected result/)
+  assert.throws(()=>run(wire('a','dialog.address',ref('field','f'))),/Missing field subject/)
+  assert.throws(()=>run(wire('a','dialog.subject',...entity.slots)),/Unexpected result/)
   assert.throws(()=>run(address('p'),['document']),/Cannot write/)
   const valid=address('p')
   run(valid)
