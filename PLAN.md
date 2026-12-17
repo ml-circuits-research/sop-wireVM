@@ -4,6 +4,21 @@
 * La prima egalitate sau scădere a numărului de cereri rezolvate autonom pe dezvoltare opresc varianta și păstrez trecerea anterioară. Între meniuri aleg pentru fiecare model pe cele 19.703 cereri comune de dezvoltare. La egalitate prefer meniul de 60, apoi 66 fără tip. Pentru toolLLM aleg între cele două meniuri de 66 după suma rezultatelor celor două modele pe toate cele 20.604 cereri de dezvoltare, cu preferință pentru cel fără tip la egalitate.
 * Când trec verificările, demo-ul principal primește cele două modele selectate. Ascund toolLLM vechi până la publicarea celui nou. Experimentul de redenumire a conceptelor rămâne separat.
 
+## Rezultate pe dezvoltare cu apeluri autonome
+
+Pe cele 19.703 cereri comune aleg toolVSS cu 66 de operații fără indicii (12.098 rezolvate, trecerea 5) și wireVSS cu 60 (14.602, trecerea 3). Doar meniurile de 66 au acces la bibliotecă. Pentru toolLLM folosesc meniul fără indicii, care a strâns 27.639 reușite față de 27.399 cumulat pe cele două modele. Variantele cu 66 au în curba lor încă 901 cereri de identitate și bibliotecă.
+
+| Model | Operații | Cereri | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Păstrată |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| toolVSS | 60 | 19703 | 48,96% | 55,89% | 59,36% | 60,78% | 60,20% | — | — | 4 |
+| toolVSS | 66 fără tip | 20604 | 48,39% | 55,52% | 58,79% | 58,86% | 61,41% | 61,11% | — | 5 |
+| toolVSS | 66 cu tip | 20604 | 48,24% | 55,64% | 59,43% | 59,31% | — | — | — | 3 |
+| wireVSS | 60 | 19703 | 65,93% | 72,70% | 74,11% | 63,07% | — | — | — | 3 |
+| wireVSS | 66 fără tip | 20604 | 65,42% | 70,09% | 71,99% | 72,09% | 72,61% | 72,73% | 71,51% | 6 |
+| wireVSS | 66 cu tip | 20604 | 66,99% | 71,41% | 73,55% | 72,20% | — | — | — | 3 |
+
+Comenzile sunt `python experiments/compare/extend.py` și `python experiments/compare/package_selected.py`. [Scorurile pe treceri, selecția și probele locale în Chromium](experiments/compare/results/continued/) includ amprentele greutăților de browser. Scăderea la prima trecere după reinițializarea optimizatorului, mai ales la wireVSS cu 60 de operații, nu stabilește limita de capacitate a modelului.
+
 ## Runda inițială de trei treceri
 
 [Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Prima rulare toolLLM nu avea salvări intermediare și a fost oprită la cererea proprietarului.
