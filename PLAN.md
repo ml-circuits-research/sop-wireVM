@@ -19,6 +19,25 @@ Pe cele 19.703 cereri comune aleg toolVSS cu 66 de operații fără indicii (12.
 
 Comenzile sunt `python experiments/compare/extend.py` și `python experiments/compare/package_selected.py`. [Scorurile pe treceri, selecția și probele locale în Chromium](experiments/compare/results/continued/) includ amprentele greutăților de browser. Scăderea la prima trecere după reinițializarea optimizatorului, mai ales la wireVSS cu 60 de operații, nu stabilește limita de capacitate a modelului.
 
+## Testul celor șase modele publicate pe 17 decembrie
+
+Pe 28.972 de cereri comune, fiecare model a lucrat cu efectele propriilor apeluri. Tabelul arată procentele de efecte corecte, strict și după conținut. Coloana fără catalog exclude 2.030 de replici sociale. Cele 1.392 de cereri suplimentare de identitate și bibliotecă sunt accesibile doar meniului de 66. Am păstrat selecția făcută pe dezvoltare. Panourile au mai fost folosite la raportare.
+
+| Model | Meniu | Strict | Conținut | Fără catalog | Supliment | hobby din 396 | group din 204 | Dialoguri complete din 240 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| toolVSS | 60 | 46,34% | 46,34% | 45,17% | — | 0 | 2 | 0 |
+| toolVSS | 66 fără tip | 47,08% | 47,08% | 45,95% | 89,66% | 0 | 0 | 0 |
+| toolVSS | 66 cu tip | 46,12% | 46,12% | 44,96% | 75,29% | 0 | 2 | 0 |
+| wireVSS | 60 | 57,92% | 57,92% | 57,31% | — | 0 | 1 | 0 |
+| wireVSS | 66 fără tip | 61,69% | 61,69% | 61,51% | 98,64% | 0 | 1 | 0 |
+| wireVSS | 66 cu tip | 63,40% | 63,40% | 63,24% | 97,92% | 0 | 0 | 0 |
+
+Niciun model nu a executat corect toți cei 12 pași ai vreunuia dintre cele 240 de dialoguri mixte. O eroare de stare poate compromite toți pașii care urmează. Procentul pe cereri individuale nu estimează rata de succes a unei conversații complete.
+
+[Editorul](https://ml-circuits-research.github.io/nlu-demo/) folosește toolVSS cu 66 fără tip și wireVSS cu 60. [Comparația](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) conține toate șase. toolLLM vechi este ascuns. Versiunea Git a site-ului este [editor-2026-12-17](https://github.com/ml-circuits-research/nlu-demo/tree/editor-2026-12-17). Pentru verificarea variantei selectate se folosește comanda de mai jos, cu numele complet al arhivei fără extensie.
+
+`DR="$DR/compare/continued/verification" python experiments/compare/evaluate.py plain-toolVSS 4`
+
 ## Runda inițială de trei treceri
 
 [Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Prima rulare toolLLM nu avea salvări intermediare și a fost oprită la cererea proprietarului.
