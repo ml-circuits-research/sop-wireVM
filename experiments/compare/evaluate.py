@@ -70,6 +70,7 @@ def evaluate(name,workers,trial=None):
         return panel,groups,json.loads(output)
     stats=Counter()
     wins=Counter()
+    content=Counter()
     def record(k,v):
         stats[k]+=1
         wins[k]+=int(v)
@@ -79,17 +80,21 @@ def evaluate(name,workers,trial=None):
             if panel:
                 assert len(hits)==12
                 record('dialogues',all(hits))
+                content['dialogues']+=int(all(hits))
                 continue
-            for r,(hit,social) in zip(g,hits,strict=True):
+            for r,values in zip(g,hits,strict=True):
                 if r.get('example')=='context':continue
-                record('all',hit)
+                hit,social=values[:2]
+                keys=['all']
                 if 'module' in r:
                     assert not social
-                    record('supplements',hit)
+                    keys.append('supplements')
                 else:
-                    record('ordinary',hit)
-                    record('catalog' if social else 'without_catalog',hit)
-                for concept in set(reserved(r)):record(concept,hit)
+                    keys.extend(('ordinary','catalog' if social else 'without_catalog'))
+                keys.extend(set(reserved(r)))
+                for k in keys:
+                    record(k,hit)
+                    if not trial:content[k]+=int(values[2])
     with ExitStack() as stack:
         if name=='toolLLM':stack.enter_context(server(arm,workers))
         try:
@@ -118,6 +123,7 @@ def evaluate(name,workers,trial=None):
     report=dict(model=name,sha256=trial['sha256'] if trial else manifest['files'][file],arm=arm,
                 seconds=round(time.monotonic()-launch),split=split,scores=scores)
     if trial:return report
+    report["content"]={k:dict(success=content[k],total=stats[k]) for k in sorted(stats)}
     print(report,flush=True)
     (DEST/(name+'-test.json')).write_text(json.dumps(report,indent=2)+'\n')
 

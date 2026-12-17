@@ -8,6 +8,7 @@ import {restore} from '../../browser/editor-state.mjs'
 import {initial,start} from '../../browser/editor-scene.mjs'
 import {sentences} from '../schema_tools/load.mjs'
 import {request} from './inference.mjs'
+import {samePeople,supported} from './content.mjs'
 
 const drawing=s=>[s.scene.objects,s.scene.bars]
 function effect(s){
@@ -49,6 +50,19 @@ function success(before,gold,actual){
   if(fact||answer)return same(fact,answer)
   return gold.response===actual.response
 }
+function content(before,gold,actual){
+  const a=gold.session,b=actual.session
+  if(actual.error||!actual.response.trim()||!same(drawing(a),drawing(b))||
+      !same(a.focus,b.focus)||!same(a.pending,b.pending))return false
+  const expected=evidenceKey(gold.actions,gold.observations),got=evidenceKey(actual.calls,actual.observations)
+  if(!samePeople(a,b,expected?.[0]==='session'?expected[1]:null,got?.[0]==='session'?got[1]:null))return false
+  const group=choice(gold.actions),selected=choice(actual.calls)
+  if(group.length)return same(group,selected)
+  if(!same(drawing(before),drawing(a))||a.pending)return !selected.length
+  if(expected?.[0]==='library')return supported(expected,got)
+  if(expected?.[0]==='session')return got?.[0]==='session'&&same(expected.slice(2,5),got.slice(2,5))
+  return !got&&gold.response===actual.response
+}
 async function reference(runtime,state,syntax,text,calls){
   const tx=request(runtime,state,syntax,text)
   for(const item of calls)await tx.step(item)
@@ -67,7 +81,8 @@ export async function ordinary(runtime,model,group,breakdown=false){
     if(external)assert.equal(expected.response,row.expected)
     const ok=success(gold,expected,actual)
     const social=expected.actions.length===1&&choice(expected.actions).length===1
-    result.push(breakdown?[ok,social]:ok)
+    if(breakdown==='test')result.push([ok,social,content(gold,expected,actual)])
+    else result.push(breakdown?[ok,social]:ok)
     state=actual.session
     gold=expected.session
   }

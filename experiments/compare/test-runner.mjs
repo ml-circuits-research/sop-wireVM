@@ -41,7 +41,7 @@ const model=name==='toolLLM'?{async generate(prompt){
 for await(const line of createInterface({input:process.stdin})){
   const {panel,groups}=JSON.parse(line)
   const results=[]
-  for(const g of groups)results.push(panel?await paired(runtime,model,g):await ordinary(runtime,model,g,true))
+  for(const g of groups)results.push(panel?await paired(runtime,model,g):await ordinary(runtime,model,g,trial?true:'test'))
   if(fault)throw fault
   console.log(JSON.stringify(results))
 }

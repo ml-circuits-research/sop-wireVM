@@ -10,6 +10,10 @@ Antrenările au acordul proprietarului. Versiunea publică rămâne separată. A
 
 **Date pregătite.** Meniul vechi primește 864.502 exemple. Cele noi au fiecare 871.051 exemple înaintea ponderării. Am rezervat 31.387 de cereri din antrenare și 827 din dezvoltare odată cu sesiunile lor. Ponderile calculate pe dezvoltare sunt 7,31 pentru cele două module de identitate, 4,56 pentru cunoaștere și 4,79 pentru perechile cu același verb. Rezultă 904.035 prezentări pe trecere. Ambele variante de 66 au aceeași amprentă a țintelor. [Rezultatele verificărilor](experiments/compare/results/) includ și amprentele greutăților neschimbate pentru loturile de control.
 
+**Citirea rezultatelor.** La test, aceeași execuție primește două note. Cea strictă păstrează identificatorii și verifică dovezile fiecărui fapt. Nota după conținut permite renumerotarea persoanelor numai cu o corespondență unu la unu care conservă rolurile, numele, faptele și referințele active. În bibliotecă păstrează subiectul, câmpul, direcția, valorile și perechile valoare–sursă cerute. Acceptă surse verificate în plus pentru exact aceleași valori. Nu relaxează criteriul pentru desen. Cele 240 de conversații au deja condiții pe efect și pe numele reamintite. Folosesc aceeași notă la ambele coloane. Etichetele celor 42 de grupe de catalog (197 de formulări) rămân neschimbate, inclusiv cazurile semnalate ca zgomotoase.
+
+**Acoperire pentru runda următoare.** În setul folosit efectiv, `frame-inverse` și `frame-related` au zero exemple. `draw-find` are 15.618 apeluri de antrenare (7.334 din `interruptions`, 4.333 din `original`, 3.951 din `varied`) și zero pe dezvoltare sau test. Nu putem afirma că aceste trei operații sunt învățate. Datele pentru ele rămân pentru runda următoare.
+
 ## Istoric înainte de antrenare · runda a doua
 
 **Pentru review.** Am verificat meniul candidat de 66 de operații, inclusiv identitatea, interogarea bibliotecii și indiciile din valori. Acest raport precedă acordul pentru antrenările de mai sus.

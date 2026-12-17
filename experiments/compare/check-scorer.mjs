@@ -23,10 +23,10 @@ for await(const line of createInterface({input:process.stdin})){
     const programs=extra?{kept:g.map(r=>r.calls)}:pair(runtime.host,runtime.lib,convert,g)
     assert(!programs.failed,JSON.stringify(programs.failed))
     let t=0
-    const results=await ordinary(runtime,{generate:async()=>programs.kept[t++]},g)
+    const results=await ordinary(runtime,{generate:async()=>programs.kept[t++]},g,'test')
     assert.equal(t,g.length)
-    for(const [i,hit] of results.entries()){
-      assert(hit,g[i].session+' turn '+g[i].turn)
+    for(const [i,[hit,,meaning]] of results.entries()){
+      assert(hit&&meaning,g[i].session+' turn '+g[i].turn)
       if(g[i].example!=='context')totals[extra?'supplements':'ordinary']++
     }
   }
