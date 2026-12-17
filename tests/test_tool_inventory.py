@@ -31,3 +31,11 @@ class LanguageCore(unittest.TestCase):
         self.assertEqual(len(INK),18)
         with (ROOT/'worlds/dialogue/lexicon.csv').open() as f:
             self.assertTrue({'speaker','listener'}.isdisjoint(r['class'] for r in csv.DictReader(f)))
+
+    def test_reason_alone_cannot_authorise_a_vocabulary(self):
+        allowed=inventory['symbols']()
+        for name in ('browser/editor-wires.mjs','wirevm/tools/dialogue.py',
+                     'experiments/editor/clients.py','experiments/editor/references/sessions.py'):
+            for category in ('help','scenario','columns','protocol','operation','check'):
+                self.assertFalse(inventory['admissible'](name,['red','blue'],category,allowed),(name,category))
+        self.assertTrue(list(inventory['python_literals']("x={1:'yes',2:'no'}")))

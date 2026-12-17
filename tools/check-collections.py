@@ -1,7 +1,8 @@
 """Enumerate literal collections in active providers and editor preparation code.
 
-This is a review aid. It cannot find all possible computed vocabulary or classify
-the semantics of a literal. It must never grant an exemption to an entire file.
+The review ledger records occurrences. A separate closed provider vocabulary
+controls admissibility even if an occurrence is added to that ledger. Computed
+strings and semantic intent still require code review.
 """
 import ast
 from collections import Counter
@@ -24,6 +25,9 @@ def python_literals(text):
             values=node.keys if isinstance(node,ast.Dict) else node.elts
             terms=[v.value for v in values if string(v)]
             if len(terms)>1:yield node.lineno,terms
+            if isinstance(node,ast.Dict):
+                bindings=[v.value for v in node.values if string(v)]
+                if len(bindings)>1:yield node.lineno,bindings
         elif isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute):
             v=node.func.value
             if node.func.attr=='split' and string(v) and v.value.strip():
@@ -50,11 +54,54 @@ def collect():
         for line,terms in entries:yield name,line,terms
 
 
+def provider(name):
+    return name.startswith(('wirevm/tools/','browser/')) or name=='tools/session-runtime.mjs'
+
+
+def generator(name):
+    return name in {'experiments/editor/'+p for p in (
+        'clients.py','revision_clients.py','references/sessions.py','dialogue/scenarios.py',
+        'dialogue/compile.py','web.py')}
+
+
+def symbols():
+    result={}
+    with (ROOT/'tests/provider-identifiers.csv').open() as source:
+        for item in csv.DictReader(source):
+            key=item['source']
+            if not (provider(key) or generator(key)) or key in result or not item['meaning'].strip():
+                raise ValueError('Invalid provider vocabulary '+key)
+            result[key]=set(json.loads(item['symbols']))
+    return result
+
+
+def admissible(source,terms,category,allowed):
+    if provider(source):
+        if category=='help':
+            return source=='browser/editor-guide.mjs'
+        if category!='protocol':return False
+        # Slot names, dispatch IDs and typed constants are specific to their provider.
+        return set(terms)<=allowed.get(source,set())
+    if generator(source) and not set(terms)<=allowed.get(source,set()):return False
+    if category in ('protocol','help'):return False
+    if category=='weak-label':return source=='experiments/editor/web.py'
+    if category=='presentation':return source.startswith('demo/ui/')
+    if category=='scenario':return source.startswith('experiments/editor/')
+    if category in ('columns','artifact','operation','check'):
+        return source.startswith('experiments/editor/') and not any(
+            ' ' in word and word.endswith(('?','!','.'))
+            for word in terms)
+    return False
+
+
 def audit():
+    allowed=symbols()
     known=Counter()
     with INVENTORY.open() as csv_file:
         for r in csv.DictReader(csv_file):
             if not r['reason'].strip():raise ValueError('Missing reason for '+r['terms'])
+            if not admissible(r['source'],json.loads(r['terms']),r['class'],allowed):
+                raise ValueError('Undeclared language or misclassified collection in '+r['source']+' '+r['terms'])
             known[r['source'],r['terms']]+=1
     errors=[]
     for name,line,terms in collect():
