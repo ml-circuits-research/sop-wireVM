@@ -5,7 +5,7 @@ import {constrain} from './editor-modules.mjs'
 import {compileState} from '../browser/sop-world-instance.mjs'
 
 const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
-const schemas=['drawing','editor','session'].map(id=>source('schemas/tools/'+id+'.sop'))
+const schemas=['drawing','dialogue','session'].map(id=>source('schemas/worlds/editor/'+id+'.sop'))
 const scopes=Object.fromEntries(parse(source('worlds/editor/state.sop')).map(({attrs})=>
   [str(attrs.name[0]),attrs.type.map(v=>str(v))]))
 const compiled=constrain(compileState(schemas,scopes))

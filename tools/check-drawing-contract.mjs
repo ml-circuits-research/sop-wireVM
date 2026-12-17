@@ -7,18 +7,22 @@ import {pathToFileURL, fileURLToPath} from 'node:url'
 
 const root = process.argv[2] ?? process.env.SOPWORLD_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '../sopworld')
 const {World} = await import(pathToFileURL(resolve(root, 'src/index.mjs')).href)
-const contracts = ['schemas/wirevm.sop', 'schemas/tools/drawing.sop'].map(p => readFileSync(p, 'utf8'))
+const contracts = [resolve(process.env.SOPLANG_NLU_ROOT||'../soplang-nlu','schemas/syntax/schema.sop'), 'schemas/wirevm.sop', 'schemas/worlds/editor/channel.sop', 'schemas/worlds/editor/common.sop',
+  'schemas/worlds/editor/drawing.sop', 'schemas/tools/drawing.sop'].map(p => readFileSync(p, 'utf8'))
 const visible = `
+@palette vm.catalog
+@turn dialog.turn speaker=user listener=assistant index=0 member=$clause
+@clause syntax.nominal head="blue"
 @v draw.revision number=1
 @a draw.node id="n1" label="API"
 @b draw.node id="n2" label="DB"
 @g draw.group id="g" label="Backend"
 @edge draw.edge id="e1" label="write"
-@p draw.value text="colour" source=$g
-@x draw.value text="blue" source=$g
-@place draw.value text="right" source=$g
-@s draw.selection member=$a member=$b source=$g
-@q draw.issue source=$a field="to" candidate=$b
+@p vm.value text="colour" source=$palette
+@x vm.value text="blue" source=$palette
+@place vm.value text="right" source=$palette
+@s draw.selection member=$a member=$b source=$turn
+@q draw.issue source=$turn field="to" candidate=$b
 @r tool.draw-render revision=$v
 @svg draw.svg by=$r digest="example" revision=$v
 `

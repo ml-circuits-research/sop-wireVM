@@ -1,7 +1,6 @@
 // Compile an application of core.module with explicit type ownership and direct imports.
 import {parse,str} from '../sopworld/src/parser.mjs'
-import {compileState,SOPWorldInstance} from '../browser/sop-world-instance.mjs'
-
+import {readdirSync} from 'node:fs'
 function need(value,why){if(!value)throw Error(why)}
 
 export function modules(text){
@@ -40,15 +39,8 @@ export function modules(text){
 // In this application the generic VM's open reference slots each have a closed domain.
 // Feed the narrowed targets into the same validator that handles explicit core.slot to=.
 export function constrain(profile){
-  const syntax=['syntax.clause','syntax.nominal','syntax.coordination','syntax.relation']
   const domains={
-    'dialog.turn/member':syntax,
-    'dialog.passage/member':syntax,
-    'draw.value/source':[...syntax,'draw.evidence','dialog.turn'],
-    'draw.evidence/source':syntax,
-    'draw.issue/source':['dialog.turn'],
-    'draw.selection/source':['dialog.turn','tool.draw-all','tool.draw-pair','tool.draw-include'],
-    'tool.halt/answer':['draw.result','draw.outcome'],
+    'tool.halt/answer':['vm.result','draw.result','draw.outcome'],
     'state.checkpoint/member':profile.scopes.document
   }
   for(const [t,fields] of Object.entries(profile.fields))for(const [k,d] of Object.entries(fields)){
@@ -60,26 +52,24 @@ export function constrain(profile){
   return profile
 }
 
-export function checkModules({profile,effects,state,source,strict=false}){
+export function checkModules({profile,effects,state,source}){
   const {owner,imports}=modules(source('worlds/editor/modules.sop'))
+  const families=JSON.parse(source('worlds/editor/families.json'))
+  for(const [type,domain] of owner){
+    const prefix=type.split('.')[0],row=families[prefix]
+    need(Object.hasOwn(families,prefix)&&row.purpose?.trim()&&row.alternatives?.trim()&&
+      row.owners?.includes(domain),'Unreviewed family or owner '+type+' in '+domain)
+  }
   const declarations=new Set([...Object.keys(profile.fields),...Object.keys(state.fields)])
   for(const t of declarations)need(owner.has(t),'Unowned wire '+t)
   for(const t of owner.keys())need(declarations.has(t),'Undeclared export '+t)
-  const allowed=new Set(),used=new Set(),errors=[]
-  const legacy=compileState([source('schemas/tools/effects.sop')],{links:['state.exception']})
-  for(const w of SOPWorldInstance.fromSOP(legacy,source('worlds/editor/legacy-links.sop'))){
-    const get=k=>w.slots.find(([key])=>key===k)[2]
-    const edge=[get('of'),get('slot'),get('target')].join('/')
-    need(!allowed.has(edge),'Repeated exception '+edge)
-    allowed.add(edge)
-  }
+  const errors=[]
   function check(from,slot,target){
     const a=owner.get(from),b=owner.get(target)
     need(a&&b,'Unknown type in '+from+'/'+slot+'/'+target)
     if(a===b||imports.get(a).has(b))return
     const edge=[from,slot,target].join('/')
-    if(!strict&&allowed.has(edge))used.add(edge)
-    else errors.push(a+' cannot depend on '+b+' via '+edge)
+    errors.push(a+' cannot depend on '+b+' via '+edge)
   }
   for(const {attrs} of parse(source('worlds/editor/state.sop'))){
     const name=str(attrs.name[0]),m=attrs.module?.[0],key='scope.'+name
@@ -104,6 +94,30 @@ export function checkModules({profile,effects,state,source,strict=false}){
       need(owner.get(call)===owner.get('scope.'+scope),'Foreign write '+call+' -> '+scope)
   }
   need(!errors.length,errors.join('\n'))
-  for(const edge of allowed)need(used.has(edge),'Remove stale exception '+edge)
-  return {types:declarations.size,modules:imports.size,exceptions:used.size}
+  return {types:declarations.size,modules:imports.size}
+}
+
+// The physical layout matters too. An unselected file cannot introduce a second
+// definition behind the back of the application profile.
+export function checkLocations(source){
+  const seen=new Set()
+  for(const dir of ['schemas/tools','schemas/worlds/editor']){
+    const calls=dir==='schemas/tools'
+    for(const file of readdirSync(new URL('../'+dir+'/',import.meta.url)).filter(f=>f.endsWith('.sop'))){
+      const local=new Set(),used=new Set(),path=dir+'/'+file
+      for(const {type,attrs} of parse(source(path))){
+        const param=type==='tool.param'
+        need(['core.type','core.slot'].includes(type)||(calls&&param),'Unexpected declaration in '+path)
+        const key=str((param?attrs.twire:attrs.of)?.[0]??'')
+        need(key&&key.startsWith('tool.')===calls,'Misplaced declaration '+key+' in '+path)
+        if(type==='core.type'){
+          need(!seen.has(key),'Duplicate type '+key)
+          need((attrs.extends?.[0]==='tool.call')===calls,'Invalid call base '+key)
+          local.add(key)
+          seen.add(key)
+        }else used.add(key)
+      }
+      for(const name of used)need(local.has(name),'Foreign extension '+name+' in '+path)
+    }
+  }
 }

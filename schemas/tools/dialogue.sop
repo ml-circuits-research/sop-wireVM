@@ -1,87 +1,49 @@
-# The turn is supplied by the channel. References point to the unmodified reader wires.
-@dialog.turn core.type of=dialog.turn closed=true
-@dialog.turn.speaker core.slot of=dialog.turn key=speaker enum=user enum=assistant required=true
-@dialog.turn.listener core.slot of=dialog.turn key=listener enum=user enum=assistant required=true
-@dialog.turn.index core.slot of=dialog.turn key=index kind=number required=true
-@dialog.turn.member core.slot of=dialog.turn key=member kind=ref many=true required=true
-@dialog.choice core.type of=dialog.choice closed=true
-@dialog.choice.group core.slot of=dialog.choice key=group kind=string required=true
-@dialog.query core.type of=dialog.query closed=true
-@dialog.query.owner core.slot of=dialog.query key=owner kind=string required=true
-@dialog.query.field core.slot of=dialog.query key=field kind=string required=true
-@dialog.claim core.type of=dialog.claim closed=true
-@dialog.claim.owner core.slot of=dialog.claim key=owner kind=string required=true
-@dialog.claim.field core.slot of=dialog.claim key=field kind=string required=true
-@dialog.claim.content core.slot of=dialog.claim key=content kind=string required=true
-@dialog.record core.type of=dialog.record closed=true
-@dialog.record.owner core.slot of=dialog.record key=owner kind=string required=true
-@dialog.record.field core.slot of=dialog.record key=field kind=string required=true
-@dialog.record.content core.slot of=dialog.record key=content kind=string required=true
-@dialog.row core.type of=dialog.row closed=true
-@dialog.row.owner core.slot of=dialog.row key=owner kind=string required=true
-@dialog.row.field core.slot of=dialog.row key=field kind=string required=true
-@dialog.row.content core.slot of=dialog.row key=content kind=string required=true
-@dialog.row.origin core.slot of=dialog.row key=origin kind=string required=true
-@dialog.tone core.type of=dialog.tone closed=true
-@dialog.tone.group core.slot of=dialog.tone key=group kind=string required=true
-@dialog.missing core.type of=dialog.missing closed=true
-@dialog.missing.reason core.slot of=dialog.missing key=reason kind=string required=true
-@dialog.draft core.type of=dialog.draft closed=true
-@dialog.draft.group core.slot of=dialog.draft key=group kind=string required=true
-@dialog.draft.text core.slot of=dialog.draft key=text kind=string required=true
-@dialog.ready core.type of=dialog.ready closed=true
-@dialog.ready.group core.slot of=dialog.ready key=group kind=string required=true
-@dialog.ready.text core.slot of=dialog.ready key=text kind=string required=true
+# Call signatures. World declarations live in schemas/worlds/editor/.
+
 @tool.resolve core.type of=tool.resolve extends=tool.call closed=true
 @tool.resolve.source core.slot of=tool.resolve key=source kind=ref to=dialog.turn required=true
 @tool.resolve.arg tool.param twire="tool.resolve" key="source" position=1 accepts=wire
+
 @tool.note core.type of=tool.note extends=tool.call closed=true
 @tool.note.source core.slot of=tool.note key=source kind=ref to=dialog.claim required=true
 @tool.note.arg tool.param twire="tool.note" key="source" position=1 accepts=wire
+
 @tool.recall core.type of=tool.recall extends=tool.call closed=true
 @tool.recall.source core.slot of=tool.recall key=source kind=ref to=dialog.query required=true
 @tool.recall.arg tool.param twire="tool.recall" key="source" position=1 accepts=wire
+
 @tool.select core.type of=tool.select extends=tool.call closed=true
 @tool.select.source core.slot of=tool.select key=source kind=ref to=dialog.row required=true
 @tool.select.arg tool.param twire="tool.select" key="source" position=1 accepts=wire
+
 @tool.social core.type of=tool.social extends=tool.call closed=true
 @tool.social.source core.slot of=tool.social key=source kind=ref to=dialog.choice required=true
 @tool.social.arg tool.param twire="tool.social" key="source" position=1 accepts=wire
+
 @tool.appraise core.type of=tool.appraise extends=tool.call closed=true
 @tool.appraise.source core.slot of=tool.appraise key=source kind=ref to=dialog.turn required=true
 @tool.appraise.arg tool.param twire="tool.appraise" key="source" position=1 accepts=wire
+
 @tool.react core.type of=tool.react extends=tool.call closed=true
 @tool.react.source core.slot of=tool.react key=source kind=ref to=dialog.tone required=true
 @tool.react.arg tool.param twire="tool.react" key="source" position=1 accepts=wire
+
 @tool.clarify core.type of=tool.clarify extends=tool.call closed=true
 @tool.clarify.source core.slot of=tool.clarify key=source kind=ref to=dialog.missing required=true
 @tool.clarify.arg tool.param twire="tool.clarify" key="source" position=1 accepts=wire
+
 @tool.scope core.type of=tool.scope extends=tool.call closed=true
 @tool.scope.source core.slot of=tool.scope key=source kind=ref to=dialog.turn required=true
 @tool.scope.arg tool.param twire="tool.scope" key="source" position=1 accepts=wire
+
 @tool.ask-about core.type of=tool.ask-about extends=tool.call closed=true
 @tool.ask-about.source core.slot of=tool.ask-about key=source kind=ref to=dialog.turn required=true
 @tool.ask-about.arg tool.param twire="tool.ask-about" key="source" position=1 accepts=wire
+
 @tool.vary core.type of=tool.vary extends=tool.call closed=true
 @tool.vary.source core.slot of=tool.vary key=source kind=ref to=dialog.draft required=true
 @tool.vary.arg tool.param twire="tool.vary" key="source" position=1 accepts=wire
+
 @tool.say core.type of=tool.say extends=tool.call closed=true
 @tool.say.source core.slot of=tool.say key=source kind=ref to=dialog.ready required=true
 @tool.say.arg tool.param twire="tool.say" key="source" position=1 accepts=wire
-@dialog.record.source core.slot of=dialog.record key=source kind=ref to=dialog.turn required=true
-# Explicit evidence graph. Passage offsets count Unicode code points in the exact source revision.
-@dialog.source core.type of=dialog.source closed=true
-@dialog.source.uri core.slot of=dialog.source key=uri kind=string required=true
-@dialog.source.digest core.slot of=dialog.source key=digest kind=string required=true
-@dialog.passage core.type of=dialog.passage closed=true
-@dialog.passage.source core.slot of=dialog.passage key=source kind=ref to=dialog.source required=true
-@dialog.passage.index core.slot of=dialog.passage key=index kind=number required=true
-@dialog.passage.start core.slot of=dialog.passage key=start kind=number required=true
-@dialog.passage.end core.slot of=dialog.passage key=end kind=number required=true
-@dialog.passage.member core.slot of=dialog.passage key=member kind=ref many=true required=true
-@dialog.attribution core.type of=dialog.attribution closed=true
-@dialog.attribution.passage core.slot of=dialog.attribution key=passage kind=ref to=dialog.passage required=true
-@dialog.attribution.statement core.slot of=dialog.attribution key=statement kind=ref to=syntax.clause required=true
-@dialog.attribution.agent core.slot of=dialog.attribution key=agent kind=string required=true
-@dialog.attribution.mode core.slot of=dialog.attribution key=mode enum=asserted enum=reported enum=quoted enum=denied enum=question enum=uncertain required=true
-@dialog.attribution.parent core.slot of=dialog.attribution key=parent kind=ref to=dialog.attribution

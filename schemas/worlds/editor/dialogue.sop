@@ -1,0 +1,46 @@
+# Transient dialogue roles, handles and findings. The persistent facts live in session.sop.
+
+@dialog.memory core.type of=dialog.memory closed=true
+@dialog.memory.owner core.slot of=dialog.memory key=owner kind=string required=true present=true
+@dialog.memory.value core.slot of=dialog.memory key=value kind=string required=true present=true
+@dialog.memory.turn core.slot of=dialog.memory key=turn kind=number required=true present=true
+
+@dialog.phrase core.type of=dialog.phrase closed=true
+@dialog.phrase.group core.slot of=dialog.phrase key=group kind=string required=true
+@dialog.phrase.source core.slot of=dialog.phrase key=source kind=string required=true
+@dialog.phrase.text core.slot of=dialog.phrase key=text kind=string required=true
+@dialog.phrase.syntax core.slot of=dialog.phrase key=syntax kind=string required=true
+
+@dialog.choice core.type of=dialog.choice closed=true
+@dialog.choice.group core.slot of=dialog.choice key=group kind=string required=true
+
+@dialog.subject core.type of=dialog.subject closed=true
+@dialog.subject.key core.slot of=dialog.subject key=key kind=string required=true present=true
+@dialog.subject.category core.slot of=dialog.subject key=category kind=string required=true present=true
+
+@dialog.category core.type of=dialog.category closed=true
+@dialog.category.name core.slot of=dialog.category key=name kind=string required=true present=true
+
+@dialog.predicate core.type of=dialog.predicate closed=true
+@dialog.predicate.name core.slot of=dialog.predicate key=name kind=string required=true present=true
+@dialog.predicate.label core.slot of=dialog.predicate key=label kind=string required=true present=true
+@dialog.predicate.confirm core.slot of=dialog.predicate key=confirm kind=string required=true present=true
+@dialog.predicate.question core.slot of=dialog.predicate key=question kind=string required=true present=true
+
+@dialog.address core.type of=dialog.address closed=true
+@dialog.address.subject core.slot of=dialog.address key=subject kind=ref to=dialog.subject required=true present=true
+@dialog.address.field core.slot of=dialog.address key=field kind=ref to=dialog.predicate required=true present=true
+
+@dialog.finding core.type of=dialog.finding closed=true
+@dialog.finding.subject core.slot of=dialog.finding key=subject kind=string required=true present=true
+@dialog.finding.field core.slot of=dialog.finding key=field kind=string required=true present=true
+@dialog.finding.status core.slot of=dialog.finding key=status kind=string required=true present=true
+@dialog.finding.content core.slot of=dialog.finding key=content kind=string
+@dialog.finding.turn core.slot of=dialog.finding key=turn kind=number
+
+@dialog.binding core.type of=dialog.binding closed=true
+@dialog.binding.entity core.slot of=dialog.binding key=entity kind=ref to=dialog.subject required=true present=true
+@dialog.binding.mention core.slot of=dialog.binding key=mention kind=ref to=vm.value required=true present=true
+@dialog.binding.basis core.slot of=dialog.binding key=basis kind=string required=true present=true
+@dialog.binding.candidate core.slot of=dialog.binding key=candidate kind=string many=true
+@dialog.binding.turn core.slot of=dialog.binding key=turn kind=number

@@ -1,93 +1,65 @@
-# WireVM tools for editing the current scene.
-# The editor owns its scene and SVG. Only handles for relevant objects and results enter working memory.
-# An object's stable id survives label changes. The visible label is a snapshot for this decision.
-# The drawing tool resolves IDs against that revision and rejects stale references.
-# Literal values must have a source in the visible dialogue, a result or the public palette.
-@draw.object core.type of=draw.object
-@draw.object.id core.slot of=draw.object key=id kind=string required=true present=true
-@draw.object.label core.slot of=draw.object key=label kind=string required=true present=true
-@draw.node core.type of=draw.node extends=draw.object closed=true
-@draw.edge core.type of=draw.edge extends=draw.object closed=true
-@draw.group core.type of=draw.group extends=draw.object closed=true
-@draw.value core.type of=draw.value closed=true
-@draw.value.text core.slot of=draw.value key=text kind=string required=true present=true
-@draw.value.source core.slot of=draw.value key=source kind=ref required=true present=true
-@draw.selection core.type of=draw.selection closed=true
-@draw.selection.member core.slot of=draw.selection key=member kind=ref to=draw.object many=true
-@draw.selection.source core.slot of=draw.selection key=source kind=ref required=true present=true
+# Call signatures. World declarations live in schemas/worlds/editor/.
 
-# An open role belongs to the dialogue. It cannot be an incomplete editing call.
-@draw.issue core.type of=draw.issue closed=true
-@draw.issue.source core.slot of=draw.issue key=source kind=ref required=true present=true
-@draw.issue.field core.slot of=draw.issue key=field kind=string required=true present=true
-@draw.issue.candidate core.slot of=draw.issue key=candidate kind=ref to=draw.object many=true
-
-# A change is staged in an isolated revision. Only a verified result may be committed.
-@draw.revision core.type of=draw.revision closed=true
-@draw.revision.number core.slot of=draw.revision key=number kind=number required=true present=true
-@draw.revision.by core.slot of=draw.revision key=by kind=ref to=tool.call
-@draw.outcome core.type of=draw.outcome closed=true
-@draw.outcome.by core.slot of=draw.outcome key=by kind=ref to=tool.call required=true present=true
-@draw.outcome.revision core.slot of=draw.outcome key=revision kind=ref to=draw.revision required=true present=true
-@draw.outcome.status core.slot of=draw.outcome key=status enum=changed enum=found enum=missing enum=ambiguous enum=conflict enum=valid enum=invalid required=true present=true
-@draw.outcome.object core.slot of=draw.outcome key=object kind=ref to=draw.object many=true
-@draw.outcome.problem core.slot of=draw.outcome key=problem kind=ref to=draw.issue
-@draw.outcome.issue core.slot of=draw.outcome key=issue kind=string many=true
-@draw.svg core.type of=draw.svg closed=true
-@draw.svg.by core.slot of=draw.svg key=by kind=ref to=tool.call required=true present=true
-@draw.svg.digest core.slot of=draw.svg key=digest kind=string required=true present=true
-@draw.svg.revision core.slot of=draw.svg key=revision kind=ref to=draw.revision required=true present=true
-
-# Each parameter is a reference. tool.param declares order for WireVM.
-# core.slot declares the target type for SOP. The executor must enforce both.
 @tool.draw-find core.type of=tool.draw-find extends=tool.call closed=true
-@tool.draw-find.query core.slot of=tool.draw-find key=query kind=ref to=draw.value required=true present=true
+@tool.draw-find.query core.slot of=tool.draw-find key=query kind=ref to=vm.value required=true present=true
 @tool.draw-find.query.accepts tool.param twire="tool.draw-find" key="query" position=1 accepts=wire
+
 @tool.draw-node core.type of=tool.draw-node extends=tool.call closed=true
-@tool.draw-node.name core.slot of=tool.draw-node key=name kind=ref to=draw.value required=true present=true
+@tool.draw-node.name core.slot of=tool.draw-node key=name kind=ref to=vm.value required=true present=true
 @tool.draw-node.name.accepts tool.param twire="tool.draw-node" key="name" position=1 accepts=wire
+
 @tool.draw-arrow core.type of=tool.draw-arrow extends=tool.call closed=true
 @tool.draw-arrow.from core.slot of=tool.draw-arrow key=from kind=ref to=draw.node required=true present=true
 @tool.draw-arrow.from.accepts tool.param twire="tool.draw-arrow" key="from" position=1 accepts=wire
 @tool.draw-arrow.to core.slot of=tool.draw-arrow key=to kind=ref to=draw.node required=true present=true
 @tool.draw-arrow.to.accepts tool.param twire="tool.draw-arrow" key="to" position=2 accepts=wire
+
 @tool.draw-rename core.type of=tool.draw-rename extends=tool.call closed=true
 @tool.draw-rename.target core.slot of=tool.draw-rename key=target kind=ref to=draw.object required=true present=true
 @tool.draw-rename.target.accepts tool.param twire="tool.draw-rename" key="target" position=1 accepts=wire
-@tool.draw-rename.name core.slot of=tool.draw-rename key=name kind=ref to=draw.value required=true present=true
+@tool.draw-rename.name core.slot of=tool.draw-rename key=name kind=ref to=vm.value required=true present=true
 @tool.draw-rename.name.accepts tool.param twire="tool.draw-rename" key="name" position=2 accepts=wire
+
 @tool.draw-set core.type of=tool.draw-set extends=tool.call closed=true
 @tool.draw-set.target core.slot of=tool.draw-set key=target kind=ref to=draw.object required=true present=true
 @tool.draw-set.target.accepts tool.param twire="tool.draw-set" key="target" position=1 accepts=wire
-@tool.draw-set.property core.slot of=tool.draw-set key=property kind=ref to=draw.value required=true present=true
+@tool.draw-set.property core.slot of=tool.draw-set key=property kind=ref to=vm.value required=true present=true
 @tool.draw-set.property.accepts tool.param twire="tool.draw-set" key="property" position=2 accepts=wire
-@tool.draw-set.value core.slot of=tool.draw-set key=value kind=ref to=draw.value required=true present=true
+@tool.draw-set.value core.slot of=tool.draw-set key=value kind=ref to=vm.value required=true present=true
 @tool.draw-set.value.accepts tool.param twire="tool.draw-set" key="value" position=3 accepts=wire
+
 @tool.draw-move core.type of=tool.draw-move extends=tool.call closed=true
 @tool.draw-move.target core.slot of=tool.draw-move key=target kind=ref to=draw.object required=true present=true
 @tool.draw-move.target.accepts tool.param twire="tool.draw-move" key="target" position=1 accepts=wire
-@tool.draw-move.position core.slot of=tool.draw-move key=position kind=ref to=draw.value required=true present=true
+@tool.draw-move.position core.slot of=tool.draw-move key=position kind=ref to=vm.value required=true present=true
 @tool.draw-move.position.accepts tool.param twire="tool.draw-move" key="position" position=2 accepts=wire
+
 @tool.draw-remove core.type of=tool.draw-remove extends=tool.call closed=true
 @tool.draw-remove.target core.slot of=tool.draw-remove key=target kind=ref to=draw.object required=true present=true
 @tool.draw-remove.target.accepts tool.param twire="tool.draw-remove" key="target" position=1 accepts=wire
+
 @tool.draw-group core.type of=tool.draw-group extends=tool.call closed=true
 @tool.draw-group.members core.slot of=tool.draw-group key=members kind=ref to=draw.selection required=true present=true
 @tool.draw-group.members.accepts tool.param twire="tool.draw-group" key="members" position=1 accepts=wire
-@tool.draw-group.name core.slot of=tool.draw-group key=name kind=ref to=draw.value required=true present=true
+@tool.draw-group.name core.slot of=tool.draw-group key=name kind=ref to=vm.value required=true present=true
 @tool.draw-group.name.accepts tool.param twire="tool.draw-group" key="name" position=2 accepts=wire
+
 @tool.draw-ungroup core.type of=tool.draw-ungroup extends=tool.call closed=true
 @tool.draw-ungroup.target core.slot of=tool.draw-ungroup key=target kind=ref to=draw.group required=true present=true
 @tool.draw-ungroup.target.accepts tool.param twire="tool.draw-ungroup" key="target" position=1 accepts=wire
+
 @tool.draw-ask core.type of=tool.draw-ask extends=tool.call closed=true
 @tool.draw-ask.problem core.slot of=tool.draw-ask key=problem kind=ref to=draw.issue required=true present=true
 @tool.draw-ask.problem.accepts tool.param twire="tool.draw-ask" key="problem" position=1 accepts=wire
+
 @tool.draw-render core.type of=tool.draw-render extends=tool.call closed=true
 @tool.draw-render.revision core.slot of=tool.draw-render key=revision kind=ref to=draw.revision required=true present=true
 @tool.draw-render.revision.accepts tool.param twire="tool.draw-render" key="revision" position=1 accepts=wire
+
 @tool.draw-check core.type of=tool.draw-check extends=tool.call closed=true
 @tool.draw-check.image core.slot of=tool.draw-check key=image kind=ref to=draw.svg required=true present=true
 @tool.draw-check.image.accepts tool.param twire="tool.draw-check" key="image" position=1 accepts=wire
+
 @tool.draw-redirect core.type of=tool.draw-redirect extends=tool.call closed=true
 @tool.draw-redirect.edge core.slot of=tool.draw-redirect key=edge kind=ref to=draw.edge required=true present=true
 @tool.draw-redirect.edge.accepts tool.param twire="tool.draw-redirect" key="edge" position=1 accepts=wire

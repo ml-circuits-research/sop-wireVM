@@ -5,21 +5,21 @@ import {resolve} from 'node:path'
 import {parse} from '../sopworld/src/parser.mjs'
 import {compileState,SOPWorldInstance} from '../browser/sop-world-instance.mjs'
 import state from '../browser/state-profile.mjs'
-import {checkModules,constrain} from './editor-modules.mjs'
+import {checkModules,checkLocations,constrain} from './editor-modules.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const source=path=>readFileSync(resolve(root,path),'utf8')
 const nlu=resolve(process.env.SOPLANG_NLU_ROOT||resolve(root,'../soplang-nlu'))
-// Only dialog.turn and its companion data types come from the earlier dialogue
-// contracts. The editor actions are declared in the application schemas below.
-const core=source('schemas/wirevm.sop'),dialogue=source('schemas/tools/dialogue.sop')
-const schemas=[core,source(resolve(nlu,'schemas/syntax/schema.sop')),dialogue,
+checkLocations(source)
+const core=source('schemas/wirevm.sop')
+const schemas=[core,source(resolve(nlu,'schemas/syntax/schema.sop')),
+  ...['channel','common','drawing','dialogue','session'].map(name=>source('schemas/worlds/editor/'+name+'.sop')),
   ...['drawing','editor','gestures','completion','conversation','references'].map(name=>source('schemas/tools/'+name+'.sop'))]
 const names=schemas.flatMap(s=>parse(s).filter(w=>w.type==='core.type').map(w=>w.attrs.of[0])
-    .filter(k=>s===core?['tool.call','tool.halt'].includes(k):s!==dialogue||!k.startsWith('tool.')))
+    .filter(k=>s===core?['tool.call','tool.halt'].includes(k):!k.startsWith('state.')||state.scopes.memory.includes(k)))
 const profile=constrain(compileState(schemas,{execution:names}))
 const effects=Object.create(null)
-const rules=SOPWorldInstance.fromSOP(compileState([source('schemas/tools/effects.sop')],{rules:['state.effect']}),
+const rules=SOPWorldInstance.fromSOP(compileState([source('schemas/worlds/editor/effects.sop')],{rules:['state.effect']}),
                                      source('worlds/editor/effects.sop'))
 for(const row of rules){
   const values=k=>row.slots.filter(([key])=>key===k).map(([,_,v])=>v)
@@ -35,7 +35,7 @@ for(const row of rules){
 }
 for(const name of names)if(name!=='tool.call'&&profile.bases[name].includes('tool.call')&&!effects[name])
   throw Error('Missing result contract '+name)
-checkModules({profile,effects,state,source,strict:process.argv.includes('--strict-imports')})
+checkModules({profile,effects,state,source})
 const path=resolve(root,'browser/effect-profile.mjs')
 const data='// Generated from SOP by node tools/effect-profile.mjs\nexport default '+JSON.stringify({profile,effects})+'\n'
 if(process.argv.includes('--check')){

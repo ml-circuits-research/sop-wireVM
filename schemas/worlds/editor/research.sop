@@ -1,0 +1,54 @@
+# Separate dialogue research contracts. Excluded from the editor.
+
+@dialog.query core.type of=dialog.query closed=true
+@dialog.query.owner core.slot of=dialog.query key=owner kind=string required=true
+@dialog.query.field core.slot of=dialog.query key=field kind=string required=true
+
+@dialog.claim core.type of=dialog.claim closed=true
+@dialog.claim.owner core.slot of=dialog.claim key=owner kind=string required=true
+@dialog.claim.field core.slot of=dialog.claim key=field kind=string required=true
+@dialog.claim.content core.slot of=dialog.claim key=content kind=string required=true
+
+@dialog.record core.type of=dialog.record closed=true
+@dialog.record.owner core.slot of=dialog.record key=owner kind=string required=true
+@dialog.record.field core.slot of=dialog.record key=field kind=string required=true
+@dialog.record.content core.slot of=dialog.record key=content kind=string required=true
+
+@dialog.row core.type of=dialog.row closed=true
+@dialog.row.owner core.slot of=dialog.row key=owner kind=string required=true
+@dialog.row.field core.slot of=dialog.row key=field kind=string required=true
+@dialog.row.content core.slot of=dialog.row key=content kind=string required=true
+@dialog.row.origin core.slot of=dialog.row key=origin kind=string required=true
+
+@dialog.tone core.type of=dialog.tone closed=true
+@dialog.tone.group core.slot of=dialog.tone key=group kind=string required=true
+
+@dialog.missing core.type of=dialog.missing closed=true
+@dialog.missing.reason core.slot of=dialog.missing key=reason kind=string required=true
+
+@dialog.draft core.type of=dialog.draft closed=true
+@dialog.draft.group core.slot of=dialog.draft key=group kind=string required=true
+@dialog.draft.text core.slot of=dialog.draft key=text kind=string required=true
+
+@dialog.ready core.type of=dialog.ready closed=true
+@dialog.ready.group core.slot of=dialog.ready key=group kind=string required=true
+@dialog.ready.text core.slot of=dialog.ready key=text kind=string required=true
+@dialog.record.source core.slot of=dialog.record key=source kind=ref to=dialog.turn required=true
+
+@dialog.source core.type of=dialog.source closed=true
+@dialog.source.uri core.slot of=dialog.source key=uri kind=string required=true
+@dialog.source.digest core.slot of=dialog.source key=digest kind=string required=true
+
+@dialog.passage core.type of=dialog.passage closed=true
+@dialog.passage.source core.slot of=dialog.passage key=source kind=ref to=dialog.source required=true
+@dialog.passage.index core.slot of=dialog.passage key=index kind=number required=true
+@dialog.passage.start core.slot of=dialog.passage key=start kind=number required=true
+@dialog.passage.end core.slot of=dialog.passage key=end kind=number required=true
+@dialog.passage.member core.slot of=dialog.passage key=member kind=ref many=true required=true
+
+@dialog.attribution core.type of=dialog.attribution closed=true
+@dialog.attribution.passage core.slot of=dialog.attribution key=passage kind=ref to=dialog.passage required=true
+@dialog.attribution.statement core.slot of=dialog.attribution key=statement kind=ref to=syntax.clause required=true
+@dialog.attribution.agent core.slot of=dialog.attribution key=agent kind=string required=true
+@dialog.attribution.mode core.slot of=dialog.attribution key=mode enum=asserted enum=reported enum=quoted enum=denied enum=question enum=uncertain required=true
+@dialog.attribution.parent core.slot of=dialog.attribution key=parent kind=ref to=dialog.attribution

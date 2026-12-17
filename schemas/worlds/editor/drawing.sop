@@ -1,0 +1,83 @@
+# Drawing objects, observations and effects.
+
+@draw.object core.type of=draw.object
+@draw.object.id core.slot of=draw.object key=id kind=string required=true present=true
+@draw.object.label core.slot of=draw.object key=label kind=string required=true present=true
+
+@draw.node core.type of=draw.node extends=draw.object closed=true
+
+@draw.edge core.type of=draw.edge extends=draw.object closed=true
+
+@draw.group core.type of=draw.group extends=draw.object closed=true
+
+@draw.selection core.type of=draw.selection closed=true
+@draw.selection.member core.slot of=draw.selection key=member kind=ref to=draw.object many=true
+@draw.selection.source core.slot of=draw.selection key=source kind=ref required=true present=true type=dialog.turn type=tool.draw-all type=tool.draw-pair type=tool.draw-include
+
+@draw.issue core.type of=draw.issue closed=true
+@draw.issue.source core.slot of=draw.issue key=source kind=ref required=true present=true to=dialog.turn
+@draw.issue.field core.slot of=draw.issue key=field kind=string required=true present=true
+@draw.issue.candidate core.slot of=draw.issue key=candidate kind=ref to=draw.object many=true
+
+@draw.revision core.type of=draw.revision closed=true
+@draw.revision.number core.slot of=draw.revision key=number kind=number required=true present=true
+@draw.revision.by core.slot of=draw.revision key=by kind=ref to=tool.call
+
+@draw.outcome core.type of=draw.outcome closed=true
+@draw.outcome.by core.slot of=draw.outcome key=by kind=ref to=tool.call required=true present=true
+@draw.outcome.revision core.slot of=draw.outcome key=revision kind=ref to=draw.revision required=true present=true
+@draw.outcome.status core.slot of=draw.outcome key=status enum=changed enum=found enum=missing enum=ambiguous enum=conflict enum=valid enum=invalid required=true present=true
+@draw.outcome.object core.slot of=draw.outcome key=object kind=ref to=draw.object many=true
+@draw.outcome.problem core.slot of=draw.outcome key=problem kind=ref to=draw.issue
+@draw.outcome.issue core.slot of=draw.outcome key=issue kind=string many=true
+
+@draw.svg core.type of=draw.svg closed=true
+@draw.svg.by core.slot of=draw.svg key=by kind=ref to=tool.call required=true present=true
+@draw.svg.digest core.slot of=draw.svg key=digest kind=string required=true present=true
+@draw.svg.revision core.slot of=draw.svg key=revision kind=ref to=draw.revision required=true present=true
+
+@draw.view core.type of=draw.view closed=true
+@draw.view.object core.slot of=draw.view key=object kind=ref to=draw.object required=true present=true
+@draw.view.revision core.slot of=draw.view key=revision kind=ref to=draw.revision required=true present=true
+@draw.view.label core.slot of=draw.view key=label kind=string required=true present=true
+@draw.view.colour core.slot of=draw.view key=colour kind=string required=true present=true
+@draw.view.fill core.slot of=draw.view key=fill kind=string required=true present=true
+@draw.view.shape core.slot of=draw.view key=shape kind=string required=true present=true
+@draw.view.size core.slot of=draw.view key=size kind=string required=true present=true
+@draw.view.style core.slot of=draw.view key=style kind=string required=true present=true
+@draw.view.x core.slot of=draw.view key=x kind=number required=true present=true
+@draw.view.y core.slot of=draw.view key=y kind=number required=true present=true
+@draw.view.width core.slot of=draw.view key=width kind=number required=true present=true
+@draw.view.height core.slot of=draw.view key=height kind=number required=true present=true
+@draw.view.font core.slot of=draw.view key=font kind=number
+@draw.view.tail core.slot of=draw.view key=tail kind=number
+@draw.view.tip core.slot of=draw.view key=tip kind=number
+@draw.view.route core.slot of=draw.view key=route kind=string
+@draw.view.from core.slot of=draw.view key=from kind=ref to=draw.node
+@draw.view.to core.slot of=draw.view key=to kind=ref to=draw.node
+@draw.view.member core.slot of=draw.view key=member kind=ref to=draw.node many=true
+
+@draw.focus core.type of=draw.focus closed=true
+@draw.focus.object core.slot of=draw.focus key=object kind=ref to=draw.object required=true present=true
+
+@draw.history core.type of=draw.history closed=true
+@draw.history.undo core.slot of=draw.history key=undo kind=number required=true present=true
+@draw.history.redo core.slot of=draw.history key=redo kind=number required=true present=true
+@draw.history.last core.slot of=draw.history key=last kind=string required=true present=true
+
+@draw.pending core.type of=draw.pending closed=true
+@draw.pending.field core.slot of=draw.pending key=field kind=string required=true present=true
+@draw.pending.anchor core.slot of=draw.pending key=anchor kind=ref to=draw.node
+@draw.pending.candidate core.slot of=draw.pending key=candidate kind=ref to=draw.node many=true
+
+@draw.bar core.type of=draw.bar closed=true
+@draw.bar.label core.slot of=draw.bar key=label kind=string required=true present=true
+@draw.bar.amount core.slot of=draw.bar key=amount kind=number required=true present=true
+
+@draw.result core.type of=draw.result closed=true
+@draw.result.by core.slot of=draw.result key=by kind=ref to=tool.call required=true present=true
+@draw.result.revision core.slot of=draw.result key=revision kind=ref to=draw.revision required=true present=true
+@draw.result.status core.slot of=draw.result key=status enum=changed enum=answer enum=question enum=unchanged required=true present=true
+@draw.result.text core.slot of=draw.result key=text kind=string required=true present=true
+@draw.result.object core.slot of=draw.result key=object kind=ref to=draw.object many=true
+@draw.result.removed core.slot of=draw.result key=removed kind=string many=true

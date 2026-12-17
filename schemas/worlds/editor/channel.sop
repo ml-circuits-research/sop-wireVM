@@ -1,0 +1,8 @@
+# Current turn and syntax membership.
+
+@dialog.turn core.type of=dialog.turn closed=true
+@dialog.turn.speaker core.slot of=dialog.turn key=speaker enum=user enum=assistant required=true
+@dialog.turn.listener core.slot of=dialog.turn key=listener enum=user enum=assistant required=true
+@dialog.turn.index core.slot of=dialog.turn key=index kind=number required=true
+# Direct UI turns have no reader circuit. Generated utterances require members.
+@dialog.turn.member core.slot of=dialog.turn key=member kind=ref many=true type=syntax.clause type=syntax.nominal type=syntax.coordination type=syntax.relation

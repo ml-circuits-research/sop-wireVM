@@ -1,63 +1,15 @@
-# Shared conversational state and editable graph operations. Values originate in syntax readings.
-
-@talk.entity core.type of=talk.entity closed=true
-@talk.entity.key core.slot of=talk.entity key=key kind=string required=true present=true
-@talk.entity.category core.slot of=talk.entity key=category kind=string required=true present=true
-
-@talk.category core.type of=talk.category closed=true
-@talk.category.name core.slot of=talk.category key=name kind=string required=true present=true
-
-@talk.predicate core.type of=talk.predicate closed=true
-@talk.predicate.name core.slot of=talk.predicate key=name kind=string required=true present=true
-@talk.predicate.label core.slot of=talk.predicate key=label kind=string required=true present=true
-@talk.predicate.confirm core.slot of=talk.predicate key=confirm kind=string required=true present=true
-@talk.predicate.question core.slot of=talk.predicate key=question kind=string required=true present=true
-
-@talk.address core.type of=talk.address closed=true
-@talk.address.subject core.slot of=talk.address key=subject kind=ref to=talk.entity required=true present=true
-@talk.address.field core.slot of=talk.address key=field kind=ref to=talk.predicate required=true present=true
-
-@talk.finding core.type of=talk.finding closed=true
-@talk.finding.subject core.slot of=talk.finding key=subject kind=string required=true present=true
-@talk.finding.field core.slot of=talk.finding key=field kind=string required=true present=true
-@talk.finding.status core.slot of=talk.finding key=status kind=string required=true present=true
-@talk.finding.content core.slot of=talk.finding key=content kind=string
-@talk.finding.turn core.slot of=talk.finding key=turn kind=number
-
-@talk.fact core.type of=talk.fact closed=true
-@talk.fact.subject core.slot of=talk.fact key=subject kind=string required=true present=true
-@talk.fact.category core.slot of=talk.fact key=category kind=string required=true present=true
-@talk.fact.field core.slot of=talk.fact key=field kind=string required=true present=true
-@talk.fact.content core.slot of=talk.fact key=content kind=string required=true present=true
-@talk.fact.turn core.slot of=talk.fact key=turn kind=number required=true present=true
-@talk.fact.speaker core.slot of=talk.fact key=speaker kind=string required=true present=true
-@talk.fact.polarity core.slot of=talk.fact key=polarity kind=string required=true present=true
-
-@talk.relation core.type of=talk.relation closed=true
-@talk.relation.parent core.slot of=talk.relation key=parent kind=string required=true present=true
-@talk.relation.role core.slot of=talk.relation key=role kind=string required=true present=true
-@talk.relation.target core.slot of=talk.relation key=target kind=string required=true present=true
-@talk.relation.category core.slot of=talk.relation key=category kind=string required=true present=true
-@talk.relation.turn core.slot of=talk.relation key=turn kind=number required=true present=true
-
-@talk.topic core.type of=talk.topic closed=true
-@talk.topic.target core.slot of=talk.topic key=target kind=string required=true present=true
-
-@talk.pending core.type of=talk.pending closed=true
-@talk.pending.subject core.slot of=talk.pending key=subject kind=string required=true present=true
-@talk.pending.category core.slot of=talk.pending key=category kind=string required=true present=true
-@talk.pending.field core.slot of=talk.pending key=field kind=string required=true present=true
+# Call signatures. World declarations live in schemas/worlds/editor/.
 
 @tool.dialog-relate core.type of=tool.dialog-relate extends=tool.call closed=true
-@tool.dialog-relate.parent core.slot of=tool.dialog-relate key=parent kind=ref to=talk.entity required=true present=true
+@tool.dialog-relate.parent core.slot of=tool.dialog-relate key=parent kind=ref to=dialog.subject required=true present=true
 @tool.dialog-relate.parent.param tool.param twire="tool.dialog-relate" key="parent" position=1 accepts=wire
-@tool.dialog-relate.role core.slot of=tool.dialog-relate key=role kind=ref to=draw.value required=true present=true
+@tool.dialog-relate.role core.slot of=tool.dialog-relate key=role kind=ref to=vm.value required=true present=true
 @tool.dialog-relate.role.param tool.param twire="tool.dialog-relate" key="role" position=2 accepts=wire
-@tool.dialog-relate.kind core.slot of=tool.dialog-relate key=kind kind=ref to=talk.category required=true present=true
+@tool.dialog-relate.kind core.slot of=tool.dialog-relate key=kind kind=ref to=dialog.category required=true present=true
 @tool.dialog-relate.kind.param tool.param twire="tool.dialog-relate" key="kind" position=3 accepts=wire
 
 @tool.dialog-find core.type of=tool.dialog-find extends=tool.call closed=true
-@tool.dialog-find.mention core.slot of=tool.dialog-find key=mention kind=ref to=draw.value required=true present=true
+@tool.dialog-find.mention core.slot of=tool.dialog-find key=mention kind=ref to=vm.value required=true present=true
 @tool.dialog-find.mention.param tool.param twire="tool.dialog-find" key="mention" position=1 accepts=wire
 
 @tool.dialog-resume core.type of=tool.dialog-resume extends=tool.call closed=true
@@ -65,49 +17,49 @@
 @tool.dialog-resume.source.param tool.param twire="tool.dialog-resume" key="source" position=1 accepts=wire
 
 @tool.dialog-field core.type of=tool.dialog-field extends=tool.call closed=true
-@tool.dialog-field.subject core.slot of=tool.dialog-field key=subject kind=ref to=talk.entity required=true present=true
+@tool.dialog-field.subject core.slot of=tool.dialog-field key=subject kind=ref to=dialog.subject required=true present=true
 @tool.dialog-field.subject.param tool.param twire="tool.dialog-field" key="subject" position=1 accepts=wire
-@tool.dialog-field.field core.slot of=tool.dialog-field key=field kind=ref to=talk.predicate required=true present=true
+@tool.dialog-field.field core.slot of=tool.dialog-field key=field kind=ref to=dialog.predicate required=true present=true
 @tool.dialog-field.field.param tool.param twire="tool.dialog-field" key="field" position=2 accepts=wire
 
 @tool.dialog-owner core.type of=tool.dialog-owner extends=tool.call closed=true
-@tool.dialog-owner.subject core.slot of=tool.dialog-owner key=subject kind=ref to=talk.entity required=true present=true
+@tool.dialog-owner.subject core.slot of=tool.dialog-owner key=subject kind=ref to=dialog.subject required=true present=true
 @tool.dialog-owner.subject.param tool.param twire="tool.dialog-owner" key="subject" position=1 accepts=wire
 
 @tool.dialog-write core.type of=tool.dialog-write extends=tool.call closed=true
-@tool.dialog-write.address core.slot of=tool.dialog-write key=address kind=ref to=talk.address required=true present=true
+@tool.dialog-write.address core.slot of=tool.dialog-write key=address kind=ref to=dialog.address required=true present=true
 @tool.dialog-write.address.param tool.param twire="tool.dialog-write" key="address" position=1 accepts=wire
-@tool.dialog-write.value core.slot of=tool.dialog-write key=value kind=ref to=draw.value required=true present=true
+@tool.dialog-write.value core.slot of=tool.dialog-write key=value kind=ref to=vm.value required=true present=true
 @tool.dialog-write.value.param tool.param twire="tool.dialog-write" key="value" position=2 accepts=wire
 
 @tool.dialog-correct core.type of=tool.dialog-correct extends=tool.call closed=true
-@tool.dialog-correct.address core.slot of=tool.dialog-correct key=address kind=ref to=talk.address required=true present=true
+@tool.dialog-correct.address core.slot of=tool.dialog-correct key=address kind=ref to=dialog.address required=true present=true
 @tool.dialog-correct.address.param tool.param twire="tool.dialog-correct" key="address" position=1 accepts=wire
-@tool.dialog-correct.value core.slot of=tool.dialog-correct key=value kind=ref to=draw.value required=true present=true
+@tool.dialog-correct.value core.slot of=tool.dialog-correct key=value kind=ref to=vm.value required=true present=true
 @tool.dialog-correct.value.param tool.param twire="tool.dialog-correct" key="value" position=2 accepts=wire
 
 @tool.dialog-deny core.type of=tool.dialog-deny extends=tool.call closed=true
-@tool.dialog-deny.address core.slot of=tool.dialog-deny key=address kind=ref to=talk.address required=true present=true
+@tool.dialog-deny.address core.slot of=tool.dialog-deny key=address kind=ref to=dialog.address required=true present=true
 @tool.dialog-deny.address.param tool.param twire="tool.dialog-deny" key="address" position=1 accepts=wire
-@tool.dialog-deny.value core.slot of=tool.dialog-deny key=value kind=ref to=draw.value required=true present=true
+@tool.dialog-deny.value core.slot of=tool.dialog-deny key=value kind=ref to=vm.value required=true present=true
 @tool.dialog-deny.value.param tool.param twire="tool.dialog-deny" key="value" position=2 accepts=wire
 
 @tool.dialog-read core.type of=tool.dialog-read extends=tool.call closed=true
-@tool.dialog-read.address core.slot of=tool.dialog-read key=address kind=ref to=talk.address required=true present=true
+@tool.dialog-read.address core.slot of=tool.dialog-read key=address kind=ref to=dialog.address required=true present=true
 @tool.dialog-read.address.param tool.param twire="tool.dialog-read" key="address" position=1 accepts=wire
 
 @tool.dialog-test core.type of=tool.dialog-test extends=tool.call closed=true
-@tool.dialog-test.address core.slot of=tool.dialog-test key=address kind=ref to=talk.address required=true present=true
+@tool.dialog-test.address core.slot of=tool.dialog-test key=address kind=ref to=dialog.address required=true present=true
 @tool.dialog-test.address.param tool.param twire="tool.dialog-test" key="address" position=1 accepts=wire
-@tool.dialog-test.value core.slot of=tool.dialog-test key=value kind=ref to=draw.value required=true present=true
+@tool.dialog-test.value core.slot of=tool.dialog-test key=value kind=ref to=vm.value required=true present=true
 @tool.dialog-test.value.param tool.param twire="tool.dialog-test" key="value" position=2 accepts=wire
 
 @tool.dialog-report core.type of=tool.dialog-report extends=tool.call closed=true
-@tool.dialog-report.finding core.slot of=tool.dialog-report key=finding kind=ref to=talk.finding required=true present=true
+@tool.dialog-report.finding core.slot of=tool.dialog-report key=finding kind=ref to=dialog.finding required=true present=true
 @tool.dialog-report.finding.param tool.param twire="tool.dialog-report" key="finding" position=1 accepts=wire
 
 @tool.dialog-ask core.type of=tool.dialog-ask extends=tool.call closed=true
-@tool.dialog-ask.address core.slot of=tool.dialog-ask key=address kind=ref to=talk.address required=true present=true
+@tool.dialog-ask.address core.slot of=tool.dialog-ask key=address kind=ref to=dialog.address required=true present=true
 @tool.dialog-ask.address.param tool.param twire="tool.dialog-ask" key="address" position=1 accepts=wire
 
 @tool.dialog-pending core.type of=tool.dialog-pending extends=tool.call closed=true
