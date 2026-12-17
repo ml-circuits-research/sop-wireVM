@@ -27,6 +27,16 @@ editor.loadWorld(SOPWorldInstance.fromBuffer(profile, bytes).toSOP())
 
 Pronouns use speaker and listener, compatible entity types, the current topic and most recent mentions. Tied candidates can require clarification. The WordNet hint distinguishes grammatical classes. It cannot change an established entity or override a declared role with the same pronoun set. Only actual tool calls create these bindings. A policy can still choose a wrong call or fail to record a fact.
 
+## Module boundaries
+
+The active editor declares [logical modules](../../../worlds/editor/modules.sop) using `core.module`. Each selected wire type has one owning module, named by an exact export. Ownership is independent of the filename. An operation can refer to its owner's types and direct imports from the shared set (VM, syntax, channel). Only the application host composes domain modules. Sharing a session does not grant a domain write access to another domain.
+
+[The compiler](../../../tools/editor-modules.mjs) checks slot targets, base types, possible return types and [write scopes](../../../worlds/editor/state.sop). It narrows open reference slots to concrete target types in the generated profiles. The shared JavaScript executor checks reference targets on incoming circuits as well as operations, responses and state changes. Call outputs can refer to their own producing operation via the abstract `tool.call` type. Those links are also checked for producer identity.
+
+[The migration list](../../../worlds/editor/legacy-links.sop) names each existing exception by source, slot or return, and target. It is temporary. Delete the entry together with the dependency. The ordinary build fails for new dependencies or stale entries. To enumerate all remaining violations, run `node tools/effect-profile.mjs --check --strict-imports`. It exits with a failure while the list is needed. Run `npm test` for invalid modules, an attempted cross-domain write, a value sourced from a drawing node and other negative cases.
+
+These rules constrain the structure of selected editor circuits. They do not isolate arbitrary JavaScript code, limit the features visible to a model, or establish that a semantically appropriate property was chosen. The [review notes](../../../PLAN.md) distinguish the editor from the separate imported worlds.
+
 ## Output contracts
 
 Each operation in [the editor](../../../worlds/editor/effects.sop) declares required results in order, optional results, repeatable types and permitted write scopes. A call that looks up a person, for example, returns a `talk.entity`. Resolving a pronoun must also return a `talk.binding`. A field lookup expects an entity and a predicate and returns a `talk.address`. A downstream read cannot consume a drawing handle as its subject.
