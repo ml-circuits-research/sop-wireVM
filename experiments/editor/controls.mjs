@@ -50,7 +50,8 @@ assert.equal(shortcut('helpp arraw').topic,'arrows')
 assert.equal(shortcut('help editing').topic,'editing')
 assert.equal(shortcut('Help chat!').topic,'chat')
 assert.equal(shortcut('Layout ring').preset,'ring')
-for(const text of ['Hello','Do not layout hub.','I need help with my job','Arrange all nodes in a circle.'])
+for(const text of ['Hello','Do not layout hub.','I need help with my job','Arrange all nodes in a circle.',
+  'Tell me about the Link node','How do I feel?','How can I help you?','Give me an example of a diagram.'])
   assert.equal(shortcut(text),null)
 for(const key of guide(s.scene,'Help').topics){
   const lesson=guide(s.scene,'',key)

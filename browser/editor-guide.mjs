@@ -39,9 +39,10 @@ export function shortcut(text){
   if(/^layout\b/.test(command))return {kind:'help',topic:'layout'}
   const words=wordsOf(command)
   const first=words[0]??''
-  const question=/^(?:please )?(?:show me (?:an? )?examples?|give me (?:an? )?examples?|can you help|how (?:do|can|would) i|what can you do|what can i (?:do|ask)|tell me (?:more )?about)\b/.test(command)
+  // Only the command word can activate guide mode. A sentence asking
+  // about a node or a remembered fact belongs to the selected policy.
   if(command==='?'||text.trim()==='?'||first==='help'||first==='examples'||first==='example'||
-      (first.startsWith('hel')&&closeWord(first,'help'))||question)
+      (first.startsWith('hel')&&closeWord(first,'help')))
     return {kind:'help',topic:topicOf(words)}
   return null
 }
