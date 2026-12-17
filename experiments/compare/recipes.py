@@ -55,6 +55,7 @@ def provenance(arm):
     paths=['experiments/compare/encode.mjs','experiments/compare/recipes.py','experiments/compare/prepare.py',
            'experiments/schema_tools/*.mjs','browser/*.mjs','worlds/knowledge/build.json',
            'worlds/frames/*.*','schemas/tools/*/*.sop','schemas/worlds/*/*.sop','tools/capabilities/*.json']
+    if arm=='symbols':paths.append('experiments/compare/symbols.mjs')
     for pattern in paths:
         for p in sorted(Path('.').glob(pattern)):
             h.update(str(p).encode()+b'\0'+sha256(p.read_bytes()).digest())

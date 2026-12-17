@@ -16,6 +16,7 @@ def request(batch):
     return json.loads(line)
 def work(batch):
     rep=request(batch)
+    if not rep['language']:return rep,(),(),()
     codec=worker_codec()
     tokens=array('i')
     prefix=[]
@@ -51,6 +52,7 @@ def main(arm):
     width=max(map(len,cfg['catalog']['slots']))
     counts=Counter()
     dep=sha256()
+    columns=[]
     flat,targets,parts,lens=[],[],[],[]
     tokens=array('i')
     lengths,prefix=[],[]
@@ -58,6 +60,7 @@ def main(arm):
     with multiprocessing.get_context('fork').Pool(int(os.getenv('PROCS',12)),init,(arm,)) as pool:
         for j,(r,tok,pre,n) in enumerate(pool.imap(work,batches(arm,cfg['stamps'],counts))):
             mapping=np.fromiter((keys.setdefault(x,len(keys)) for x in r['bank']),np.int32)
+            if arm=='symbols':columns.append(mapping[np.asarray(r['columns'],np.int32)])
             flat.append(mapping[np.asarray(r['wires'],np.int32)])
             labels=np.asarray(r['gold'],np.int32).reshape(-1,3+width)
             labels[:,0]+=len(lens)
@@ -87,9 +90,10 @@ def main(arm):
     assert int(freq[0,0])==counts['train.included'] and int(freq[0,1])==counts['dev.included']
     info.update(counts=dict(counts),stream=dep.hexdigest(),modules={MODULES[k]:[int(a),int(b),float(weights[k])] for k,(a,b) in enumerate(freq)})
     common=dict(digest=info['dataset'],dev=dev,module=mod,weights=weights)
+    if arm=='symbols':common.update(columns=np.concatenate(columns),changes=np.asarray(r['changes']))
     np.savez(out/'wire.npz',**common,features=features,sizes=sizes,types=kinds,lens=np.asarray(lens,np.int32),
              wire=np.concatenate(flat),gold=np.concatenate(targets))
-    if arm!='baseline':
+    if arm not in ('baseline','symbols'):
         assert len(lens)==len(prefix) and len(tokens)==sum(lengths)
         np.savez(out/'language.npz',**common,prefix=np.asarray(prefix),offsets=np.cumsum([0,*lengths]),tokens=np.frombuffer(tokens,dtype=np.int32))
     info['arrays']={}

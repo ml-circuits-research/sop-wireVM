@@ -82,13 +82,17 @@ class EditorPolicy(nn.Module):
         return self.read(torch.cat([summed*norm[None,:,None],w],-1)),w
 
     def forward(self,table,ids,types,batch,steps,actions=None):
+        if isinstance(ids,tuple):
+            ids,columns=ids
+            static=table[columns]
+        else:
+            static=table[1:self.constants+1].expand(len(ids),-1,-1)
         features,wires=self.represent(table,ids)
         state=features[batch,steps]
         ops=self.op(state)
         chosen=ops.argmax(-1) if actions is None else actions
         roles=self.role(self.arity*chosen[:,None]+torch.arange(self.arity,device=ids.device))
         q=self.query(torch.cat([state[:,None,:].expand_as(roles),roles],dim=-1))
-        static=table[1:self.constants+1].expand(len(ids),-1,-1)
         keys=self.keys(torch.cat([static,wires],dim=1))
         scores=torch.bmm(q,keys[batch].transpose(1,2))/math.sqrt(WIDTH)
         available=torch.arange(scores.shape[2],device=ids.device)[None,:]<(self.constants+steps[:,None])

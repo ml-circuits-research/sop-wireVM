@@ -26,6 +26,11 @@ class Data:
     def load_arrays(self,d,constants):
         from bind import build
         self.constants=constants
+        self.per_session=d.get('columns')
+        if self.per_session is not None:
+            self.changed=d['changes']
+            assert self.per_session.shape==(len(d['lens']),len(self.changed))
+            assert (d['types'][self.per_session]==d['types'][self.changed+1]).all()
         self.dev=d['dev']
         self.lens=d['lens']
         self.starts=np.cumsum(self.lens)-self.lens
@@ -62,13 +67,23 @@ class Data:
         grid=np.arange(max(n))
         ids=self.wire[np.where(grid<n[:,None],self.starts[idx,None]+grid,0)]
         ids[grid>=n[:,None]]=0
-        keys,inv=np.unique(np.concatenate([np.arange(S+1),ids.ravel()]),return_inverse=True)
-        inv=inv[S+1:].reshape(ids.shape)
+        if self.per_session is None:
+            keys,inv=np.unique(np.concatenate([np.arange(S+1),ids.ravel()]),return_inverse=True)
+            inv=inv[S+1:].reshape(ids.shape)
+        else:
+            # Remap the affected static cells along with each sequence in this
+            # batch. All wire types and legality masks stay unchanged.
+            fields=self.per_session[idx]
+            keys,index=np.unique(np.concatenate([np.arange(S+1),fields.ravel(),ids.ravel()]),return_inverse=True)
+            static=np.broadcast_to(np.arange(1,S+1),(len(ids),S)).copy()
+            static[:,self.changed]=index[S+1:S+1+fields.size].reshape(fields.shape)
+            inv=(index[-ids.size:].reshape(ids.shape),static)
         kinds=np.concatenate([np.broadcast_to(self.types[1:S+1],(len(ids),S)),self.types[ids]],axis=1)
         length=self.actions[idx]
         a,j=np.where(np.arange(max(length))<length[:,None])
         labels=self.gold[self.before[idx[a]]+j]
         def gpu(x):
+            if isinstance(x,tuple):return tuple(gpu(v) for v in x)
             return torch.as_tensor(x,dtype=torch.long,device='cuda')
         where=gpu(keys)
         return (self.vectors[where],self.terms[where].long(),gpu(self.sizes[keys])),gpu(inv),gpu(kinds),gpu(a),gpu(labels)
@@ -84,7 +99,7 @@ def loss(m,b):
         value=(term+args)/len(rows)
     with torch.no_grad():
         hit=(ops.argmax(-1)==target[:,2]) & ((slots.argmax(-1)==target[:,3:]) | (target[:,3:]<0)).all(-1)
-        failed=torch.zeros(len(ids),device='cuda',dtype=torch.long)
+        failed=torch.zeros(len(types),device='cuda',dtype=torch.long)
         failed.index_add_(0,rows,(~hit).long())
         stats=torch.stack([term.detach().float(),args.detach().float(),hit.sum().float(),(failed==0).sum().float()])
     return value,stats,len(rows)
