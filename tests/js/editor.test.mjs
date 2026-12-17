@@ -1,8 +1,11 @@
+import {readFileSync} from 'node:fs'
 import assert from "node:assert/strict"
 import test from 'node:test'
 import {resolve} from 'node:path'
 // experiments/editor/validate.mjs loads the engine from SOPWORLD_ROOT: the in-repository sopworld/ unless set.
 process.env.SOPWORLD_ROOT ||= resolve(import.meta.dirname, '../../sopworld')
+// Real soplang-nlu readings with the version in each fixture.
+const fixtures=JSON.parse(readFileSync(new URL('./observations.fixture.json',import.meta.url)))
 test('browser controls execute as schema-checked SOP transactions',async()=>{
   await import('../../experiments/editor/controls.mjs')
 })
@@ -14,8 +17,8 @@ test('the language policy sees only current spellings and committed state',async
   const current="My tutor's name is Émile. Émile!"
   const {perception}=await import('../../browser/editor-wires.mjs')
   const {catalog}=await import('../../experiments/editor/current-catalog.mjs')
-  const input=perception(catalog,[[{id:'a',type:'syntax.nominal',slots:[['head','str','Émile']]},
-    {id:'b',type:'syntax.nominal',slots:[['head','str','Émile']]}]],0)
+  // Deliberate disagreement between raw input and reading. Only observed values may be copied.
+  const input=perception(catalog,fixtures[0].sentences,0)
   const clean=prompt(state,current,input)
   const dirty={...state,previous:['old tutor was someone else'],history:['unconfirmed secret'],trace:['answer']}
   assert.equal(prompt(dirty,current,input),clean)
@@ -35,8 +38,7 @@ test('observation roles must exist and feature switches cannot change copyable h
     const root={...catalog.observations.root,field}
     assert.throws(()=>checkMenu({...catalog,observations:{...catalog.observations,root}}),/observation/)
   }
-  const sentences=[[{id:'a',type:'syntax.clause',slots:[['verb','str','move'],['complement','ref','b']]},
-    {id:'b',type:'syntax.nominal',slots:[['head','str','-20']]}]]
+  const {sentences}=fixtures[1]
   function read(extra){
     const c={...catalog,observations:{...catalog.observations,...extra}}
     checkMenu(c)
