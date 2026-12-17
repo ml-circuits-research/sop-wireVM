@@ -5,6 +5,7 @@ import {resolve} from 'node:path'
 import {parse} from '../sopworld/src/parser.mjs'
 import {compileState,SOPWorldInstance} from '../browser/sop-world-instance.mjs'
 import state from '../browser/state-profile.mjs'
+import {checkModules,constrain} from './editor-modules.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const source=path=>readFileSync(resolve(root,path),'utf8')
@@ -16,7 +17,7 @@ const schemas=[core,source(resolve(nlu,'schemas/syntax/schema.sop')),dialogue,
   ...['drawing','editor','gestures','completion','conversation','references'].map(name=>source('schemas/tools/'+name+'.sop'))]
 const names=schemas.flatMap(s=>parse(s).filter(w=>w.type==='core.type').map(w=>w.attrs.of[0])
     .filter(k=>s===core?['tool.call','tool.halt'].includes(k):s!==dialogue||!k.startsWith('tool.')))
-const profile=compileState(schemas,{execution:names})
+const profile=constrain(compileState(schemas,{execution:names}))
 const effects=Object.create(null)
 const rules=SOPWorldInstance.fromSOP(compileState([source('schemas/tools/effects.sop')],{rules:['state.effect']}),
                                      source('worlds/editor/effects.sop'))
@@ -34,6 +35,7 @@ for(const row of rules){
 }
 for(const name of names)if(name!=='tool.call'&&profile.bases[name].includes('tool.call')&&!effects[name])
   throw Error('Missing result contract '+name)
+checkModules({profile,effects,state,source,strict:process.argv.includes('--strict-imports')})
 const path=resolve(root,'browser/effect-profile.mjs')
 const data='// Generated from SOP by node tools/effect-profile.mjs\nexport default '+JSON.stringify({profile,effects})+'\n'
 if(process.argv.includes('--check')){
