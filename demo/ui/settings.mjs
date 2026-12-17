@@ -9,6 +9,9 @@ const preferences = readChatPreferences();
 reader.value = preferences.reader;
 mode.value = preferences.mode;
 spelling.value = preferences.spelling;
+for(const name of ['toolVSS','wireVSS']){
+  document.getElementById(name+'-size').textContent=(manifest.files['wire/'+name+'.zip'].bytes/1e6).toFixed(2)+' MB'
+}
 function describe(){
   document.getElementById('language-note').hidden=mode.value!=='toolLLM'
   document.getElementById('model-size').textContent=Math.ceil(manifest.gemma.parts.reduce((n,p)=>n+p.bytes,0)/1e6)+' MB'
