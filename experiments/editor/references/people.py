@@ -6,7 +6,7 @@ from dialogue.support import panel,STAMP
 import json,os,sys
 from pathlib import Path
 from collections import defaultdict
-from compare import SPEC,REFERENCES,WORK,Readings,records,parse,single,run,digest,totals,Gemma,Wires,fingerprint
+from compare import SPEC,REFERENCES,CIRCUITS,WORK,Readings,records,parse,single,run,digest,totals,Gemma,Wires,fingerprint
 from publish import publish
 
 MODULE='assistant/editor-reference-people-test-v1'
@@ -70,7 +70,9 @@ def measure(mode):
     roles=sorted({g[0]['session'].split('-')[-1] for g in groups if g[0]['source']=='single'})
     report=dict(model=mode,dataset=fingerprint(),panel=meta['manifest'],roles={w:types.get(w) for w in roles})
     report['in_simulator_train']=sorted(set(roles).intersection(REL['person']['train'].split()))
-    for method,policy in [('base',m),('lexicon',WithTypes(m,types))]:
+    # The live catalog already includes the role vocabulary.
+    variants=[('catalog',m)] if CIRCUITS else [('base',m),('lexicon',WithTypes(m,types))]
+    for method,policy in variants:
         rows,_=run(policy,'test',64 if mode=='toolLLM' else 96,paired_groups=groups)
         assert len(rows)==meta['rows']
         (WORK/(mode+'-'+method+'-people.json')).write_text(json.dumps(rows,ensure_ascii=False))

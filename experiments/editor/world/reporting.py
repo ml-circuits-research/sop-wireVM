@@ -1,7 +1,7 @@
 """Summarise actual executions, keeping target order and speaker evidence separate."""
 from collections import Counter
 import sys
-from shared import WORK, WORLD, SPEC, fingerprint, json, parse, digest, specification
+from shared import WORK, WORLD, CIRCUITS, SPEC, fingerprint, json, parse, digest, specification
 from compare import totals
 
 
@@ -32,7 +32,8 @@ def audit(mode):
                 by_request={k:totals(v) for k,v in groups.items()},refusals=errors)
     # Optional comparison against the previous local deployment on matched requests.
     baseline=WORK.parent/'reference-dialogue'/(mode+'-test.json')
-    if baseline.is_file():
+    # The old baseline contains grammar-labelled sessions excluded from circuits.
+    if not CIRCUITS and baseline.is_file():
         from references.routing import results, summary, compare
         before,stamp=results('reference-dialogue',mode)
         after,_=results('world',mode)

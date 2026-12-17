@@ -20,7 +20,7 @@ if __name__=='__main__':
     if job=='caches':
         sys.exit('Run wires or language directly. Inputs are now built in RAM by the simulator.')
     elif job=='evaluate-world':
-        if edition!='world':raise ValueError('requires world edition')
+        if edition not in ('world','circuits'):raise ValueError('requires a world edition')
         for mode in sys.argv[2:]:
             if mode not in ('toolVSS','wireVSS','toolLLM'):raise ValueError(mode)
             run('compare',mode,'test','cuda')

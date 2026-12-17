@@ -3,7 +3,7 @@ from collections import defaultdict
 from itertools import groupby
 from people import MODULE,META,situations,WithTypes,build
 from sessions import board
-from compare import (SPEC,WORK,records,digest,run,totals,Gemma,Wires,fingerprint,REFERENCES)
+from compare import (SPEC,WORK,CIRCUITS,Session,Canvas,initial_state,live_step,records,digest,run,totals,Gemma,Wires,fingerprint,REFERENCES)
 from wirevm.tools.role_types import wordnet_root, from_wordnet
 import json,os,sys
 from pathlib import Path
@@ -21,6 +21,11 @@ def contexts():
     for name,init in [('first-three',lambda uid:board(uid)[:3]),('demo',lambda uid:DEMO),('empty',lambda uid:[])]:
         episodes=[]
         for case,original in zip(situations(),groups,strict=True):
+            if CIRCUITS:
+                # Vary the initial board only. A retired trace is not an annotation.
+                start=Session.start(Canvas.initial(init(case[2]))).dump()
+                episodes.append([dict(original[0],initial_world=start),*original[1:]])
+                continue
             ep=[dict(zip(build.FIELDS,values,strict=True)) for values in build.run(case,initial=init(case[2]))]
             for before,after in zip(original,ep,strict=True):
                 assert all(before[k]==after[k] for k in ('session','source','turn','text','syntax','calls','response','trace'))
@@ -29,7 +34,8 @@ def contexts():
 
 
 def measure(mode,boards,types):
-    policy=WithTypes(Gemma() if mode=='toolLLM' else Wires(mode,'cuda'),types)
+    policy=Gemma() if mode=='toolLLM' else Wires(mode,'cuda')
+    if not CIRCUITS:policy=WithTypes(policy,types)
     out=dict(dataset=fingerprint(),model=mode,panel=json.loads(META.read_text())['manifest'],
              lexicon=digest(json.dumps(dict(types),sort_keys=True)),boards={})
     base=None
@@ -44,7 +50,7 @@ def measure(mode,boards,types):
         table={k:totals(v) for k,v in segments.items()}
         if name=='original':
             previous=json.loads((SPEC.parent/'comparison'/(mode+'-people.json')).read_text())
-            assert all(table[k]==previous['lexicon'][k] for k in ('single','absent','ambiguous'))
+            assert all(table[k]==previous['catalog' if CIRCUITS else 'lexicon'][k] for k in ('single','absent','ambiguous'))
         answered=[(x,y) for x,y in zip(base,rows) if 'resolve_grounded' in x['metrics']]
         assert len(answered)==len(groups)
         out['boards'][name]=dict(counts=table,
@@ -59,8 +65,28 @@ def measure(mode,boards,types):
     (SPEC.parent/'comparison'/(mode+'-boards.json')).write_text(json.dumps(out,indent=2)+'\n')
 
 
+def verify(boards):
+    # Compare the new executable traces with one another. Hold the programs and
+    # expected replies fixed and check that each drawing really stays untouched.
+    reference=None
+    for name,groups in boards:
+        result=[]
+        for group in groups:
+            s=initial_state(group[0])
+            for row in group:
+                after,current=live_step(s,row)
+                if s.scene!=after.scene or s.focus!=after.focus:
+                    raise ValueError('Unrequested drawing edit')
+                result.append([row['session'],row['turn'],row['calls'],current['trace'],current['response']])
+                s=after
+        if reference is None:reference=result
+        if result!=reference:raise ValueError('Reference changed with board '+name)
+        print(name,len(groups),len(result),'supplied operations reproduced')
+
+
 if __name__=='__main__':
     assert REFERENCES
     types=from_wordnet(wordnet_root())
     boards=list(contexts())
+    if CIRCUITS:verify(boards)
     for mode in sys.argv[1:]:measure(mode,boards,types)
