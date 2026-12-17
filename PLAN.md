@@ -4,6 +4,12 @@
 
 [Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
 
+## 17 decembrie · migrare către circuite cu referințe
+
+La cererea proprietarului, refacem ediția după unificarea schemelor. Am oprit prima ajustare FunctionGemma înainte de încheierea primei treceri. Cele două rezultate VSS de mai jos aparțin ediției cu subiecte și autori serializați ca text în intrarea modelului. Nu publicăm acele greutăți. Verificăm separat că aceleași demonstrații produc același efect, apoi reantrenăm toate cele trei modele.
+
+Pentru control folosim `conversation_run.py world circuits/outcomes` pe versiunea anterioară. Comparăm pe fiecare împărțire sesiunea, pasul, cererea, programul, răspunsul, desenul, selecția, istoricul de fapte, mențiunile, întrebările în așteptare și numărul pasului. Salvăm doar amprentele. Nu reutilizăm reprezentări sau observații de la modele vechi.
+
 ## Ce folosește efectiv demo-ul din lumile importate
 
 Am integrat [sursele, schemele și cunoștințele](schemas/worlds/README.md) în Git și folosim [parserul local](browser/sop-world-instance.mjs). Cele 65 de scheme au fost încărcate la validarea importului. **Niciuna dintre cele 65 nu este inclusă în [profilul stării](tools/state-profile.mjs) sau în [profilul execuției](tools/effect-profile.mjs) pentru ediția antrenată acum.** Demo-ul folosește încă [propriul catalog](wirevm/tools/editor_scene.py) și [contractele locale](worlds/editor/effects.sop). [O execuție completă](experiments/editor/world/comparison/single-person.md) arată diferențele.
@@ -26,7 +32,7 @@ Aceasta este o propunere de migrare. [Compilatorul actual](browser/sop-world-ins
 
 [toolVSS în rulare liberă](experiments/editor/world/comparison/toolVSS-total.json) rezolvă 21.623/29.097 de cereri. Pe desenul din demo, a dat răspunsul cu sursa corectă în [144/192 de situații cu o persoană](experiments/editor/world/comparison/toolVSS-boards.json), față de [0/192 anterior](experiments/editor/references/comparison/toolVSS-boards.json). A făcut 14 modificări nedorite în 14.013 cereri de dialog. [wireVSS în rulare liberă](experiments/editor/world/comparison/wireVSS-total.json) rezolvă 22.148/29.097 de cereri. Față de ediția anterioară, rezultatul general scade de la 77,3% la 76,1%. Desenul se schimbă corect la 12.692/12.877 de cereri de editare, iar schimbările nesolicitate în dialog scad de la 41 la 8. Pe cele 128 de dialoguri separate de desen a rezolvat toate etapele în 92 de cazuri, față de 88 anterior.
 
-[Clasificarea după primul apel](experiments/editor/world/comparison/wireVSS-execution.json) este aproape perfectă la wireVSS. A ales un tool de desen la toate cele 15.084 de cereri de desen și la 15 din 14.013 cereri de dialog. În comparația cu [toolVSS](experiments/editor/world/comparison/toolVSS-execution.json), diferența de 525 de cereri rezolvate vine în cea mai mare parte din desen, unde avantajul este de 513 cereri. La dialog cele două modele rezolvă 8.689, respectiv 8.677 de cereri. Comparația cu toolLLM este în curs. Site-ul încă folosește greutățile anterioare.
+[Clasificarea după primul apel](experiments/editor/world/comparison/wireVSS-execution.json) este aproape perfectă la wireVSS. A ales un tool de desen la toate cele 15.084 de cereri de desen și la 15 din 14.013 cereri de dialog. În comparația cu [toolVSS](experiments/editor/world/comparison/toolVSS-execution.json), diferența de 525 de cereri rezolvate vine în cea mai mare parte din desen, unde avantajul este de 513 cereri. La dialog cele două modele rezolvă 8.689, respectiv 8.677 de cereri. Versiunea aceasta a fost oprită înainte de comparația cu toolLLM. Site-ul încă folosește greutățile anterioare.
 
 [Proba separată de referințe](experiments/editor/world/comparison/wireVSS-boards.json) arată o regresie la wireVSS. Cu desenul inițial din demo, reușește 85/192 de răspunsuri despre o singură persoană, față de [148/192 anterior](experiments/editor/references/comparison/wireVSS-boards.json). Cu două persoane, cere lămuriri justificate în 115/192 de situații. În aceleași condiții toolVSS reușește 144/192 și 164/192. Cazurile sunt simulate, cu roluri noi și puține formulări distincte.
 
