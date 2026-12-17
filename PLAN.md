@@ -7,9 +7,11 @@ Antrenările au acordul proprietarului. Versiunea publică rămâne separată. A
 * Pentru meniul nou, [cele patru module](https://github.com/ml-circuits-research/sop-llm-dataset/tree/751f0205/dataset/assistant/editor-capabilities-v1) includ și introducerea implicită a unei persoane și întrebări personale și generale cu același verb. Meniul de 60 nu poate exprima toate aceste operații. Îl măsor pe partea comună. Ponderea unui modul este raportul dintre numărul de cereri de dezvoltare și de antrenare din acel modul, împărțit la raportul corespunzător pentru datele comune. Astfel, proporțiile de antrenare reproduc amestecul de la dezvoltare. Este o alegere de distribuție, fără căutare de ponderi pe test.
 * Fereastra toolLLM are 4.096 de tokeni, cu 384 rezervați programului. Programul este scris într-o singură etapă. Pentru măsurarea separată a timpului în browser folosesc și intrarea cu rezultatele executorului. Aceste rezultate ulterioare nu intră în predicția evaluată.
 
-# Înainte de antrenare · runda a doua
+**Date pregătite.** Meniul vechi primește 864.502 exemple. Cele noi au fiecare 871.051 exemple înaintea ponderării. Am rezervat 31.387 de cereri din antrenare și 827 din dezvoltare odată cu sesiunile lor. Ponderile calculate pe dezvoltare sunt 7,31 pentru cele două module de identitate, 4,56 pentru cunoaștere și 4,79 pentru perechile cu același verb. Rezultă 904.035 prezentări pe trecere. Ambele variante de 66 au aceeași amprentă a țintelor. [Rezultatele verificărilor](experiments/compare/results/) includ și amprentele greutăților neschimbate pentru loturile de control.
 
-**Pentru review.** Am verificat meniul candidat de 66 de operații, inclusiv identitatea, interogarea bibliotecii și indiciile din valori. Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului.
+## Istoric înainte de antrenare · runda a doua
+
+**Pentru review.** Am verificat meniul candidat de 66 de operații, inclusiv identitatea, interogarea bibliotecii și indiciile din valori. Acest raport precedă acordul pentru antrenările de mai sus.
 
 Indiciile despre valori aduc mai des câmpul corect printre variante (81,47% → 91,69% pe test), dar lasă mai rar doar câmpurile corecte (63,83% → 61,02% pe replici cu câmpuri explicite). De aceea le-aș păstra ca informații cu sursă, fără să impun selecția. Niciuna dintre cifre nu reprezintă precizia unui asistent antrenat.
 
