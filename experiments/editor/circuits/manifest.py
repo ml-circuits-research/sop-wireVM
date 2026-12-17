@@ -24,7 +24,7 @@ def freeze():
            'worlds/editor/*.sop','worlds/editor/*.json','worlds/editor/palette.csv',
            'worlds/k.colours/shards/colours-css.sop','worlds/drawing/catalog.csv','worlds/drawing/receipts.json','wirevm/tools/drawing.py','wirevm/tools/drawing_scene.py',
            'tools/session-runtime.mjs','browser/*-profile.mjs',
-           'browser/editor*.mjs','browser/sop-world-instance.mjs','browser/tool-contract.mjs',
+           'browser/editor*.mjs','browser/policy-contract.mjs','browser/sop-world-instance.mjs','browser/tool-contract.mjs',
            'wirevm/tools/editor*.py','wirevm/tools/runtime.py','wirevm/tools/session_client.py',
            'wirevm/tools/role_types.py','wirevm/tools/conversation.py','worlds/k.words/roles/roles.tsv.gz',
            'worlds/k.words/roles/source.sha256','worlds/k.words/roles/categories.sop','experiments/editor/shared.py','experiments/editor/traces.py',

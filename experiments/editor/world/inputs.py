@@ -2,7 +2,7 @@
 from multiprocessing import get_context
 import time
 from shared import *
-from wire_data import encode_rows
+from wire_data import encode_rows, ARITY
 from gemma_data import example
 
 
@@ -29,7 +29,7 @@ def check(group):
                 yield row
     _,_,labels,lengths=encode_rows(rows())
     if counts['train']+counts['dev']!=len(lengths):raise ValueError('inconsistent row counts')
-    counts['vss_decisions']=len(labels)//6
+    counts['vss_decisions']=len(labels)//(3+ARITY)
     counts['sessions']=len(group)
     peak['positions']=max((n for n,_ in lengths),default=0)
     return counts,errors,peak

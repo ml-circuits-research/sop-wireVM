@@ -4,7 +4,7 @@ from safetensors.torch import save_file
 from gemma_data import foundation
 from circuits.lineage import packaged
 from traces import LIMITS
-from distribute import archive,load_weights,WORK,os,Path,sha256,json,load_file,fingerprint
+from distribute import specification_for_js,archive,load_weights,WORK,os,Path,sha256,json,load_file,fingerprint
 
 NOTICE=Path('models/editor/toolLLM')
 TOOLKIT=Path(os.getenv('LLAMA_CPP','../local-llm/llama.cpp')).resolve()
@@ -49,6 +49,8 @@ def package(model):
     dest.mkdir(parents=True,exist_ok=True)
     info=dict(name=LABEL,lineage=packaged("toolLLM"),limits=LIMITS,dataset=fingerprint(),gguf=model.name,bytes=model.stat().st_size,
               sha256=sha256(model.read_bytes()).hexdigest(),parts=[])
+    menu=specification_for_js()
+    info['arguments']={op:keys for op,keys in zip(menu['ops'],menu['slots']) if op}
     documents=notices()
     with model.open('rb') as f:
         while data:=f.read(48*1024*1024):

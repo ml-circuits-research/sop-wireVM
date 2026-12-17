@@ -1,4 +1,5 @@
 // Identical public board, evidence checks, tool contracts and transaction boundaries for all three strategies.
+import {checkAction} from './policy-contract.mjs'
 import {unpack,network} from './editor-network.mjs'
 import {guide,shortcut} from './editor-guide.mjs'
 import {compareGesture} from './editor-intent.mjs'
@@ -124,7 +125,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
         }
       }else{
         raw=await generate(prompt(c,s,text,vm.inputs))
-        for(const action of parseProgram(raw))vm.step(action)
+        for(const action of parseProgram(raw)){checkAction(c,action);vm.step(action)}
       }
       const result=vm.finish()
       const answer=summary({...result,before:s}),output=result.reply?[result.reply]:[]

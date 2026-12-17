@@ -6,7 +6,7 @@ import time
 import numpy as np
 from shared import *
 from wirevm.tools.editor_policy import (PUBLIC, const_features, demonstration, type_id,
-                                        SLOTS, OPS, D, BINS, S, mask)
+                                        SLOTS, OPS, D, BINS, S, ARITY, mask)
 
 
 def signature(features):
@@ -60,7 +60,7 @@ def prepare(source=None):
         for i,(bank,wires,labels,rows) in enumerate(workers.imap(chunk,groups)):
             mapping=np.fromiter((keys.setdefault(k,len(keys)) for k in bank),dtype=np.int32,count=len(bank))
             flat.append(mapping[np.asarray(wires)])
-            targets=np.asarray(labels).reshape(-1,6)
+            targets=np.asarray(labels).reshape(-1,3+ARITY)
             targets[:,0]+=len(lengths)
             samples.append(targets)
             lengths.extend(k for k,_ in rows)

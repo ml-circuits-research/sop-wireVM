@@ -2,6 +2,28 @@
 
 Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului. Raportul rundei precedente rămâne mai jos.
 
+## 1. Apeluri cu număr de argumente dat de contract
+
+Am ales lățimea maximă din meniul compilat și ordinea declarată în fiecare contract. Astfel, adăugarea unui argument nu cere o nouă constantă în cele trei modele. Exporturile includ contractele. La încărcare se verifică forma, iar țintele cu rol ori referință imposibilă sunt respinse.
+
+| Meniu | Programe | Apeluri cu 4 argumente | Fire maxime | Tokeni maximi intrare / țintă |
+|---|---:|---:|---:|---:|
+| Actual, 60 operații | 985.816 | 0 | 161 | 1.093 / 75 |
+| Tradus, 62 operații | 985.816 | 382.806 | 165 | 1.582 / 75 |
+
+Același corpus de fiecare dată. Sunt 895.889 antrenare, 20.530 dezvoltare, 28.972 test și 40.425 pași de context. Am verificat argumentele și disponibilitatea referințelor pas cu pas pentru reprezentarea comună toolVSS și wireVSS, plus tokenizarea programelor pentru toolLLM. [Rezultate](tools/contract-check/targets.json) prin `python experiments/schema_tools/run.py --targets --workers 18 --out /tmp/targets.json`. Amprenta traducerii a rămas identică.
+
+[În Chromium](tools/contract-check/browser.json), toate trei au emis `tool.frame-set` cu subject, field, act și value. `python tools/contract-check/run.py /tmp/browser.json` exportă temporar două rețele neantrenate cu operația impusă și reambalează greutățile FunctionGemma existente pentru o gramatică restrânsă la exemplu. E un test de formă. Nu măsoară calitatea alegerii.
+
+## 2. Decizie pentru identitate, înainte de generarea datelor
+
+Un identificator aparține persoanei. Rolurile sunt legături cu altă persoană. Păstrăm cheia persoanei existente când este indicată fără ambiguitate, în loc să copiem proprietățile într-o nouă fișă pentru fiecare rol. Modelul alege operația, iar executorul verifică referințele.
+
+* „My friend Ion is also my colleague.” Dacă există o singură potrivire pentru Ion, păstrăm identificatorul și adăugăm relația cu aceeași persoană.
+* „Another friend of mine is Mara.” Cererea explicită de persoană nouă produce un identificator separat, chiar dacă relația există deja.
+* „Where does my friend live?” Cu doi prieteni posibili cerem clarificare. „No, another friend, not Ion.” poate selecta doar o alternativă unică dintre cele deja oferite. Cu mai multe rămâne o întrebare deschisă. Excluderea nu șterge faptele lui Ion.
+* Un nume singur nu dovedește că două persoane sunt aceeași. Testele cer păstrarea legăturilor după salvare și reîncărcare.
+
 ## Proveniența sentimentului
 
 `check-collections.py` scana listele Python și JavaScript. CSV-urile erau în afara controlului. Am păstrat [cele patru clase](worlds/dialogue/lexicon.csv) ale experimentului istoric, cu sursa manuală verificată la `cc555c48` și domeniul declarat. Aceste date nu alimentează editorul. Verificarea refuză acum date fără sursă, clase duplicate și un domeniu nedeclarat în acest fișier. Testul negativ reproduce formatul vechi.

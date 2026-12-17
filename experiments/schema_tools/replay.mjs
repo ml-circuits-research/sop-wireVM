@@ -4,10 +4,11 @@ import {load} from './load.mjs'
 import {catalog as c} from '../editor/current-catalog.mjs'
 import {pair,translator} from './translate.mjs'
 
+import {targets} from './targets.mjs'
 import {metrics} from './measure.mjs'
 const lib=load(c),convert=translator(lib)
 function batch(groups){
-  const audit=process.argv.includes('--measure')?metrics(c,lib):null
+  const audit=process.argv.includes('--targets')?targets(c,lib):process.argv.includes('--measure')?metrics(c,lib):null
   const counts={},examples=[],sha=createHash('sha256')
   for(const group of groups){
     const {split,source,session}=group[0]

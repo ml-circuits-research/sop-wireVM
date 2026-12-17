@@ -16,10 +16,17 @@ def archive(dest,files):
     print(dest,dest.stat().st_size,sha256(dest.read_bytes()).hexdigest(),flush=True)
 
 def quantize(mode):
+    return pack_wire(mode,load_weights(mode),specification_for_js())
+
+
+def pack_wire(mode,weights,config):
+    stride=max(map(len,config['slots']))
+    if len(weights['role.weight'])!=len(config['ops'])*stride:
+        raise ValueError('Argument table differs from exported menu')
     body=bytearray()
     info={}
     restored={}
-    for key,param in load_weights(mode).items():
+    for key,param in weights.items():
         x=param.float().numpy()
         info[key]=dict(offset=len(body),shape=x.shape)
         if len(x.shape)==1:
@@ -32,7 +39,7 @@ def quantize(mode):
             body.extend(q.tobytes())
             restored[key]=torch.from_numpy(q*scale)
         assert len(body)%4==0
-    files={'manifest.json':packed(dict(mode=mode,dataset=fingerprint(),tensors=info)),'weights':body}
+    files={'manifest.json':packed(dict(mode=mode,dataset=config['dataset'],tensors=info)),'weights':body}
     return files,restored
 
 if __name__=='__main__':

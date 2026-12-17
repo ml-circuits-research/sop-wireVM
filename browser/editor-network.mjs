@@ -1,3 +1,4 @@
+import {argumentWidth} from './policy-contract.mjs'
 import {constantFeatures,bundle} from './editor-encoder.mjs'
 // Compact CPU inference. Matrix products use the same portable SIMD kernel as the wire language model.
 const dec=new TextDecoder()
@@ -34,6 +35,9 @@ function gelu(row){
 export async function network(zip,wasm,config){
   const files=await unpack(zip),body=files.get('weights')
   const {mode,tensors,dataset}=files.get('manifest.json')
+  const stride=argumentWidth(config)
+  if(tensors['role.weight']?.shape[0]!==stride*config.ops.length||
+     tensors['op.weight']?.shape[0]!==config.ops.length)throw Error('Action dimensions disagree with contracts')
   if(tensors.pos&&tensors.pos.shape[0]!==config.positions)throw Error('Mismatched position table')
   if(files.has('order.json'))throw Error('External score adjustments are not supported')
   if(dataset!==config.dataset)throw Error('Incompatible editor catalog')
@@ -125,7 +129,7 @@ export async function network(zip,wasm,config){
       if(!op)return null
       const args={}
       config.slots[op].forEach((slot,i)=>{
-        const q=ff('query',join(state,row('role',3*op+i)))
+        const q=ff('query',join(state,row('role',stride*op+i)))
         let at=-1,score=-Infinity
         for(let j=0;j<keys.length-1;j++){
           if(!config.domain[op][i][rep.types[j]])continue

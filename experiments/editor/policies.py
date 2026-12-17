@@ -36,7 +36,7 @@ class Block(nn.Module):
         return x + self.mlp(self.ln2(x))
 
 class EditorPolicy(nn.Module):
-    def __init__(self,mode):
+    def __init__(self,mode,*,catalog=None):
         super().__init__()
         self.mode=mode
         self.words=nn.Embedding(BINS,FEATURES,padding_idx=0)
@@ -55,10 +55,13 @@ class EditorPolicy(nn.Module):
                                     nn.Linear(WIDTH*2,WIDTH),nn.LayerNorm(WIDTH))
         else:
             raise ValueError(mode)
-        self.op=nn.Linear(WIDTH,len(OPS))
-        self.role=nn.Embedding(len(OPS)*3,WIDTH)
+        slots=SLOTS if catalog is None else catalog['slots']
+        self.constants=S if catalog is None else len(catalog['public'])
+        self.arity=max(map(len,slots))
+        self.op=nn.Linear(WIDTH,len(slots))
+        self.role=nn.Embedding(len(slots)*self.arity,WIDTH)
         self.query=nn.Sequential(nn.Linear(WIDTH*2,WIDTH*2),nn.GELU(),nn.Linear(WIDTH*2,WIDTH))
-        self.register_buffer('domain',torch.tensor(mask(),dtype=torch.bool),persistent=False)
+        self.register_buffer('domain',torch.tensor(mask() if catalog is None else catalog['domain'],dtype=torch.bool),persistent=False)
 
     def embed(self,vectors,terms,count):
         # Each learned component is a hashed role-value feature. The fixed contribution
@@ -83,11 +86,11 @@ class EditorPolicy(nn.Module):
         state=features[batch,steps]
         ops=self.op(state)
         chosen=ops.argmax(-1) if actions is None else actions
-        roles=self.role(3*chosen[:,None]+torch.arange(3,device=ids.device))
+        roles=self.role(self.arity*chosen[:,None]+torch.arange(self.arity,device=ids.device))
         q=self.query(torch.cat([state[:,None,:].expand_as(roles),roles],dim=-1))
-        static=table[1:S+1].expand(len(ids),-1,-1)
+        static=table[1:self.constants+1].expand(len(ids),-1,-1)
         keys=self.keys(torch.cat([static,wires],dim=1))
         scores=torch.bmm(q,keys[batch].transpose(1,2))/math.sqrt(WIDTH)
-        available=torch.arange(scores.shape[2],device=ids.device)[None,:]<(S+steps[:,None])
-        allowed=self.domain[chosen].gather(2,types[batch,None,:].expand(-1,3,-1).long())
+        available=torch.arange(scores.shape[2],device=ids.device)[None,:]<(self.constants+steps[:,None])
+        allowed=self.domain[chosen].gather(2,types[batch,None,:].expand(-1,self.arity,-1).long())
         return ops,scores.masked_fill(~(allowed & available[:,None,:]),-1e4)

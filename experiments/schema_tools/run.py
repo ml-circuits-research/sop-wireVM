@@ -18,7 +18,7 @@ from circuits.edition import metadata
 
 def start(measure):
     global child
-    child=subprocess.Popen(['node',str(HERE/'replay.mjs'),*(['--measure'] if measure else [])],cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+    child=subprocess.Popen(['node',str(HERE/'replay.mjs'),*([measure] if measure else [])],cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                            text=True,env={**os.environ,'PYTHONPATH':str(ROOT)+os.pathsep+os.environ.get('PYTHONPATH','')})
 
 def work(batch):
@@ -48,7 +48,9 @@ def main():
     parser.add_argument('--workers',type=int,default=12)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--measure',action='store_true')
+    parser.add_argument('--targets',action='store_true')
     args=parser.parse_args()
+    args.measure='--targets' if args.targets else '--measure' if args.measure else None
     totals,peaks,samples=Counter(),Counter(),{}
     spec=metadata()
     counts=Counter()

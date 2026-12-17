@@ -14,6 +14,7 @@ from .editor_scene import APPLICATION,ROOT
 HOST = frozenset(APPLICATION['host'])
 OPS = [None,*sorted(ALLOWED-HOST)]
 SLOTS = [[key for key,_ in schema.PARAMS[op]] if op else [] for op in OPS]
+ARITY = max(map(len,SLOTS))
 CLASSES = [None,*sorted({TYPES[op,key] for op,keys in zip(OPS,SLOTS) for key in keys}|set(OBJECT_TYPES))]
 S = len(PUBLIC)
 BINS = 16384
@@ -55,7 +56,7 @@ def mask():
             target = TYPES[op,key]
             rows.append([accepts(actual,target)
                          for actual in CLASSES])
-        while len(rows)<3:
+        while len(rows)<ARITY:
             rows.append([False]*len(CLASSES))
         result.append(rows)
     return result
@@ -101,12 +102,12 @@ class Representation:
 
     def target(self,w,step):
         if not w:
-            return step,0,-1,-1,-1
+            return (step,0,*([-1]*ARITY))
         action=OPS.index(w.type)
         params=[self.address[w.get(key)] for key in SLOTS[action]]
         if any(p>=S+step for p in params):
             raise ValueError('Argument unavailable at decision time')
-        return (step,action,*params,*([-1]*(3-len(params))))
+        return (step,action,*params,*([-1]*(ARITY-len(params))))
 
 
 def demonstration(state,inputs,trace):
