@@ -41,7 +41,7 @@ export function evidenceKey(calls,observations){
   }
   return null
 }
-function success(before,gold,actual){
+export function success(before,gold,actual){
   if(actual.error||!actual.response.trim()||!same(effect(actual.session),effect(gold.session)))return false
   const expected=choice(gold.actions),got=choice(actual.calls)
   if(expected.length)return same(expected,got)
@@ -63,7 +63,7 @@ function content(before,gold,actual){
   if(expected?.[0]==='session')return got?.[0]==='session'&&same(expected.slice(2,5),got.slice(2,5))
   return !got&&gold.response===actual.response
 }
-async function reference(runtime,state,syntax,text,calls){
+export async function reference(runtime,state,syntax,text,calls){
   const tx=request(runtime,state,syntax,text)
   for(const item of calls)await tx.step(item)
   return {...tx.finish(),actions:calls,observations:tx.observations}

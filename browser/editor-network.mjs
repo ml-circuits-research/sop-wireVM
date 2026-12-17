@@ -106,7 +106,7 @@ export async function network(zip,wasm,config){
   }
   const constants=constantFeatures(config).map(features=>mat('keys',embed(features)))
   const layers=Object.keys(index).filter(k=>k.endsWith('.attn.weight')).length
-  return {mode,begin(){
+  return {mode,begin(trace){
     const kv=Array.from({length:layers},()=>[]),keys=constants.slice()
     const sum=vector(width)
     let step=0,state
@@ -125,18 +125,24 @@ export async function network(zip,wasm,config){
         }
         keys.push(mat('keys',x))
       }
-      const op=peak(mat('op',state))
+      const logits=mat('op',state),op=peak(logits)
+      if(trace){
+        const second=logits.reduce((best,x,i)=>i===op?best:Math.max(best,x),-Infinity)
+        trace('op',op,logits[op]-second)
+      }
       if(!op)return null
       const args={}
       config.slots[op].forEach((slot,i)=>{
         const q=ff('query',join(state,row('role',stride*op+i)))
-        let at=-1,score=-Infinity
+        let at=-1,score=-Infinity,second=-Infinity
         for(let j=0;j<keys.length-1;j++){
           if(!config.domain[op][i][rep.types[j]])continue
           const z=dot(q,keys[j])
-          if(z>score){score=z;at=j}
+          if(z>score){second=score;score=z;at=j}
+          else if(z>second)second=z
         }
         if(at===-1)throw Error('Missing argument for '+slot)
+        if(trace)trace('argument',rep.handles[at],(score-second)/Math.sqrt(q.length))
         args[slot]=rep.handles[at]
       })
       return {type:config.ops[op],args}
