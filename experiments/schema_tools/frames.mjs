@@ -2,6 +2,7 @@
 // history of its own. The only extra state is the current, validated call prefix.
 import {get,all,wire,ref,atom,serialize,represent} from '../../browser/editor-wires.mjs'
 import {prompt} from '../../browser/editor.mjs'
+import {identity,conclude} from '../../browser/identity.mjs'
 import {begin} from '../../browser/editor-vm.mjs'
 import {activeMemory} from '../../browser/editor-state.mjs'
 import {validateWire} from '../../browser/sop-world-instance.mjs'
@@ -13,7 +14,7 @@ const retained=new Set(['tool.dialog-ask','tool.dialog-pick','tool.dialog-pendin
   'tool.dialog-reply','tool.dialog-report','tool.dialog-owner'])
 export function menu(c,lib){
   return [...c.ops.filter(t=>t&&(t.startsWith('tool.draw-')||retained.has(t))),
-    ...Object.keys(lib.profile.fields).filter(t=>t.startsWith('tool.frame-')&&t!=='tool.frame-match')]
+    ...Object.keys(lib.profile.fields).filter(t=>t.startsWith('tool.frame-')&&t!=='tool.frame-match'),...(lib.extra??[])]
 }
 function references(lib,vm){
   const live=new Map(lib.mem)
@@ -72,10 +73,11 @@ export function modelInputs(lib,s,text,transaction){
 const fold=text=>text.trim().toLowerCase()
 export function open(c,lib,parse,s,sentences){
   const vm=begin(c,parse,s,sentences),mem=references(lib,vm),markers=match(lib,vm,mem)
+  if(c.sessionProfile)markers.push(...vm.circuit.select('frames.role'))
   for(const m of markers)mem.set(m.id,m)
   const published=[],allowed=new Set(menu(c,lib))
   const evidence=new Set(vm.inputs.filter(w=>w.type==='vm.value').map(w=>w.id))
-  let aborted=false,n=0
+  let aborted=false,n=0,terminal
   const field=id=>{
     const p=lib.predicates.get(id)
     need(p,'Undeclared field')
@@ -114,13 +116,18 @@ export function open(c,lib,parse,s,sentences){
         if(direction==='out'&&parent===from.id)items.add(w.id)
         if(direction==='in'&&from.id===w.id&&parent)items.add(parent)
       }
+      if(c.sessionProfile)for(const edge of vm.circuit.select('frames.role')){
+        const parent=get(edge,'parent'),child=get(edge,'subject')
+        if(direction==='out'&&parent===from.id)items.add(child)
+        if(direction==='in'&&child===from.id)items.add(parent)
+      }
     }
     const set=wire('result.'+n,'frames.set',atom('count',items.size),...[...items].map(k=>ref('item',k)),...proof)
     validateWire(lib.profile,set,new Map(active.map(w=>[w.id,w])))
     return set
   }
   function execute({type,args}){
-    need(!aborted&&allowed.has(type)&&n<c.limit,'Closed transaction or unsupported operation')
+    need(!aborted&&!terminal&&allowed.has(type)&&n<c.limit,'Closed transaction or unsupported operation')
     const call=callWire({type,args},'t'+(++n))
     validateWire(lib.profile,call,mem)
     const start=vm.events.length
@@ -132,7 +139,10 @@ export function open(c,lib,parse,s,sentences){
     }
     const target=k=>get(mem.get(k),'category')
     let answer,hidden
-    if(type==='tool.frame-link'){
+    if(type.startsWith('tool.identity-')){
+      need(c.sessionProfile&&published.every(w=>!w.type.startsWith('tool.')||w.type==='tool.frame-find'),'Identity requires an unmodified session')
+      terminal=identity(c,s,vm,mem,call,args,literal)
+    }else if(type==='tool.frame-link'){
       supports(get(mem.get(args.kind),'name'),'link')
       literal(args.role)
       step('relate',{parent:args.parent,role:args.role,kind:args.kind})
@@ -170,7 +180,7 @@ export function open(c,lib,parse,s,sentences){
       }
     }else vm.step({type,args})
     // Private address construction cannot be referenced by a later model decision.
-    const out=answer?[answer]:vm.events.slice(start).filter(w=>w.id!==hidden&&!w.type.startsWith('tool.'))
+    const out=terminal?terminal.results:answer?[answer]:vm.events.slice(start).filter(w=>w.id!==hidden&&!w.type.startsWith('tool.'))
     mem.set(call.id,call)
     published.push(call)
     for(const w of out){
@@ -189,6 +199,7 @@ export function open(c,lib,parse,s,sentences){
       need(!aborted,'Transaction has ended')
       aborted=true
       need(published.at(-1)?.type!=='frames.set','Use the query result before committing')
+      if(terminal)return conclude(c,s,terminal.graph,terminal.results.at(-1),published.filter(w=>w.type.startsWith('tool.')),published)
       return vm.finish()
     }}
 }

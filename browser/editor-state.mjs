@@ -146,13 +146,25 @@ function conversation(c,g){
   if(q)world.waiting=[subject(q),get(q,'category'),get(q,'field')]
   if(a)world.clarification=[get(a,'field'),all(a,'candidate').map(key)]
   const names=[...conversationView(world).facts.values()].filter(f=>f.field==='name'&&f.positive).map(f=>[f.subject,f.value,f.turn])
+  if(c.sessionProfile){
+    const associations=g.select('frames.role')
+    const keys=new Set(world.entities.map(row=>JSON.stringify(row)))
+    for(const w of associations){
+      const tuple=[subject(w),key(get(w,'parent')),get(w,'role')]
+      const [id,parent,role]=tuple
+      check(id!==parent&&world.entities.some(([k])=>k===id)&&role.trim()&&role===role.toLowerCase()&&
+        key(get(w,'speaker'))==='user'&&!keys.has(JSON.stringify(tuple)),'Invalid secondary role')
+      keys.add(JSON.stringify(tuple))
+    }
+    return {world,names,associations}
+  }
   return {world,names}
 }
 
 export const clock=s=>wire('clock','host.clock',atom('turn',s.index),atom('version','one'),str('last',s.last))
 export function openState(c,s){
   if(s.current instanceof SOPWorldInstance)return s.current
-  return new SOPWorldInstance(profile,[clock(s),...document(c,s),...claims(c,s)])
+  return new SOPWorldInstance(c.sessionProfile??profile,[clock(s),...document(c,s),...claims(c,s),...(s.associations??[])])
 }
 export function changeState(c,graph,domain,projection){
   if(domain==='memory')return graph.replace(domain,claims(c,projection))
@@ -174,11 +186,11 @@ export function dump(c,s){
   save('initial',s.initial,'')
   for(const frame of s.back)save('undo',...frame)
   for(const frame of s.forward)save('redo',...frame)
-  return new SOPWorldInstance(profile,rows).toSOP()
+  return new SOPWorldInstance(c.sessionProfile??profile,rows).toSOP()
 }
 
 export function restore(c,text){
-  const allState=SOPWorldInstance.fromSOP(profile,text),frames=new Set(),stacks={initial:[],undo:[],redo:[]}
+  const allState=SOPWorldInstance.fromSOP(c.sessionProfile??profile,text),frames=new Set(),stacks={initial:[],undo:[],redo:[]}
   for(const w of allState.select('host.checkpoint')){
     check(w.id.endsWith('.frame'),'Invalid checkpoint')
     frames.add(w.id)
@@ -193,7 +205,7 @@ export function restore(c,text){
     stacks[get(w,'stack')].push([scene,focus])
   }
   check(stacks.initial.length===1,'Invalid initial state')
-  const graph=new SOPWorldInstance(profile,[...allState].filter(w=>!frames.has(w.id)))
+  const graph=new SOPWorldInstance(c.sessionProfile??profile,[...allState].filter(w=>!frames.has(w.id)))
   const h=graph.one('host.clock'),index=+get(h,'turn'),last=get(h,'last')
   const s={...readState(c,graph),index,last,initial:stacks.initial[0][0],back:stacks.undo,forward:stacks.redo}
   for(const scene of [s.scene,s.initial,...s.back.map(f=>f[0]),...s.forward.map(f=>f[0])]){
@@ -214,5 +226,6 @@ export function restore(c,text){
   }
   check(!s.world?.journal.some(f=>f.turn>=index),'Future assertion')
   check(!s.world?.mentions.some(([, ,turn])=>turn>=index),'Future mention')
+  check(!s.associations?.some(w=>+get(w,'turn')>=index),'Future association')
   return {...s,current:graph}
 }

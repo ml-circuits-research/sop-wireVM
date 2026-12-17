@@ -152,7 +152,8 @@ export function begin(c,parse,s,sentences,provided=[]){
                  ...ids.map(k=>ref('object',k)),...removed.map(k=>str('removed',k)))
     }
     if(c.dialogue?.includes(type)){
-      const updated=perform({book:c.book,op,args,mem,evidence,id,put,answer,index:s.index},world,names)
+      const associations=s.associations?.map(w=>[get(graph.get(get(w,'subject')),'key'),get(graph.get(get(w,'parent')),'key'),get(w,'role')])
+      const updated=perform({book:c.book,op,args,mem,evidence,id,put,answer,index:s.index,associations},world,names)
       world=updated.world
       names=updated.names
     }else if(op==='help'||op==='examples'){

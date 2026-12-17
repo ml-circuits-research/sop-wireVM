@@ -31,7 +31,7 @@ function pronouns(book,key,world){
   return fill(book['talk-person'].third,{subject}).split('|')
 }
 
-export function perform({book,op,args,mem,evidence,id,put,answer,index},world,names){
+export function perform({book,op,args,mem,evidence,id,put,answer,index,associations=[]},world,names){
   const mention=(key,field)=>{
     const recent=world.mentions.filter(([subject])=>subject!==key)
     world={...world,topic:key,mentions:[...recent,[key,field,index]]}
@@ -47,7 +47,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
   for(const w of mem.values()){
     if(w.type==='dialog.subject'&&get(w,'role')){
       const key=get(w,'key')
-      provisional.set(key,[key,get(mem.get(get(w,'parent')),'key'),lower(get(mem.get(get(w,'role')),'text').trim())])
+      if(!provisional.has(key))provisional.set(key,[key,get(mem.get(get(w,'parent')),'key'),lower(get(mem.get(get(w,'role')),'text').trim())])
     }
   }
   function commit(key){
@@ -71,7 +71,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       const parent=get(arg('parent'),'key'),role=lower(literal('role'))
       check(parent!=='?'&&parent!=='*','The relation needs one parent')
       const existing=get(arg('kind'),'fresh')==='true'?[]:
-        [...provisional.values()].filter(([,p,r])=>p===parent&&r===role)
+        [...provisional.values(),...associations].filter(([,p,r])=>p===parent&&r===role)
       if(existing.length>1)return entity('*','unknown',...existing.map(([key])=>str('candidate',key)))
       let key=existing[0]?.[0]
       if(!key){
@@ -128,7 +128,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       const [field,keys]=world.clarification,choice=lower(literal('choice'))
       const matches=keys.filter(k=>{
         const f=facts.get(slot(k,'name'))
-        return provisional.get(k)?.[2]===choice||(f?.positive&&lower(f.value)===choice)
+        return associations.some(([id,,role])=>id===k&&role===choice)||provisional.get(k)?.[2]===choice||(f?.positive&&lower(f.value)===choice)
       })
       check(matches.length===1,'Choice does not identify one candidate')
       const key=matches[0]

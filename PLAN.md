@@ -15,6 +15,8 @@ Același corpus de fiecare dată. Sunt 895.889 antrenare, 20.530 dezvoltare, 28.
 
 [În Chromium](tools/contract-check/browser.json), toate trei au emis `tool.frame-set` cu subject, field, act și value. `python tools/contract-check/run.py /tmp/browser.json` exportă temporar două rețele neantrenate cu operația impusă și reambalează greutățile FunctionGemma existente pentru o gramatică restrânsă la exemplu. E un test de formă. Nu măsoară calitatea alegerii.
 
+**Ce reprezintă volumul.** Un program aici este secvența furnizată pentru o singură cerere. [Numărătoarea](tools/contract-check/diversity.jsonl) cu `python tools/contract-check/diversity.py` pe meniul inițial dă la antrenare 513.088 sesiuni, 410.402 cu un singur pas. Cele 895.889 de cereri supravegheate au 466.629 texte distincte literal, 86.015 ținte distincte incluzând argumentele și doar 84 de succesiuni de nume de operații. În 155.163 de cazuri ținta este doar dialog-reply. Acest volum nu măsoară varietatea semantică.
+
 ## 2. Decizie pentru identitate, înainte de generarea datelor
 
 Un identificator aparține persoanei. Rolurile sunt legături cu altă persoană. Păstrăm cheia persoanei existente când este indicată fără ambiguitate, în loc să copiem proprietățile într-o nouă fișă pentru fiecare rol. Modelul alege operația, iar executorul verifică referințele.
@@ -23,6 +25,12 @@ Un identificator aparține persoanei. Rolurile sunt legături cu altă persoană
 * „Another friend of mine is Mara.” Cererea explicită de persoană nouă produce un identificator separat, chiar dacă relația există deja.
 * „Where does my friend live?” Cu doi prieteni posibili cerem clarificare. „No, another friend, not Ion.” poate selecta doar o alternativă unică dintre cele deja oferite. Cu mai multe rămâne o întrebare deschisă. Excluderea nu șterge faptele lui Ion.
 * Un nume singur nu dovedește că două persoane sunt aceeași. Testele cer păstrarea legăturilor după salvare și reîncărcare.
+
+### Ce a trecut la identitate
+
+Meniul candidat adaugă `identity-also` și `identity-except`. Al doilea rol este o legătură `frames.role` cu subiect, părinte, sursă și moment. Rămâne în circuit după reîncărcare. Alegerea unei noi identități folosește `fresh.person`. Excluderea lucrează numai pe persoane deja propuse într-o clarificare. Testele negative includ omonime, rol inventat, rol duplicat și excludere fără clarificare.
+
+[312 sesiuni de 13 cereri](tools/capabilities/identity.json), toate reexecutate, cu reîncărcare la fiecare pas. Sunt 4.056 de rânduri, 312 alegeri explicite de persoană nouă, 312 roluri suplimentare, 936 clarificări, 624 excluderi în ambele direcții. Exemplu cu Ion în Oslo și Mara în Londra. Întrebarea despre prieten cere clarificare, excluderea lui Ion produce „London.”, iar întrebarea despre coleg produce „Ion.”. Maxim 47 poziții, 967 tokeni de intrare și 59 de ieșire. [Rețeta](tools/capabilities/) și [datele de verificare](https://github.com/ml-circuits-research/sop-llm-dataset/tree/dccf6ea4/dataset/assistant/editor-capabilities-v1) folosesc nume separate pe partiții. Același scenariu repetat nu dovedește generalizare. `npm test` trece cu 36 de teste, plus 17 teste Python ale editorului.
 
 ## Proveniența sentimentului
 

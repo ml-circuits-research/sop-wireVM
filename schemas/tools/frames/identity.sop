@@ -1,0 +1,11 @@
+@tool.identity-also core.type of=tool.identity-also extends=tool.call closed=true
+@tool.identity-also.subject core.slot of=tool.identity-also key=subject kind=ref to=dialog.subject required=true
+@tool.identity-also.subject.param tool.param twire="tool.identity-also" key="subject" position=1 accepts=wire
+@tool.identity-also.parent core.slot of=tool.identity-also key=parent kind=ref to=dialog.subject required=true
+@tool.identity-also.parent.param tool.param twire="tool.identity-also" key="parent" position=2 accepts=wire
+@tool.identity-also.role core.slot of=tool.identity-also key=role kind=ref to=vm.value required=true
+@tool.identity-also.role.param tool.param twire="tool.identity-also" key="role" position=3 accepts=wire
+
+@tool.identity-except core.type of=tool.identity-except extends=tool.call closed=true
+@tool.identity-except.choice core.slot of=tool.identity-except key=choice kind=ref to=vm.value required=true
+@tool.identity-except.choice.param tool.param twire="tool.identity-except" key="choice" position=1 accepts=wire

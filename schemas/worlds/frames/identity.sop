@@ -1,0 +1,11 @@
+@frames.role core.type of=frames.role closed=true
+@frames.role.subject core.slot of=frames.role key=subject kind=ref to=dialog.entity required=true
+@frames.role.parent core.slot of=frames.role key=parent kind=ref to=dialog.entity required=true
+@frames.role.role core.slot of=frames.role key=role kind=string required=true
+@frames.role.speaker core.slot of=frames.role key=speaker kind=ref to=dialog.entity required=true
+@frames.role.turn core.slot of=frames.role key=turn kind=integer min=0 required=true
+@frames.receipt core.type of=frames.receipt closed=true
+@frames.receipt.by core.slot of=frames.receipt key=by kind=ref to=tool.call required=true
+@frames.receipt.status core.slot of=frames.receipt key=status kind=atom required=true enum=answer enum=question
+@frames.receipt.text core.slot of=frames.receipt key=text kind=string required=true
+@frames.receipt.proof core.slot of=frames.receipt key=proof kind=ref to=dialog.claim

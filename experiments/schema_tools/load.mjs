@@ -18,7 +18,8 @@ export const wires=sop=>decode(sop).map(({id,type,slots})=>({id,type,slots:slots
 })}))
 const owner=wires(read('worlds/frames/modules.sop'))[0]
 const owned=all(owner,'exports')
-const schemas=[read('schemas/wirevm.sop'),read('schemas/worlds/frames/profile.sop'),read('schemas/tools/frames/ops.sop')]
+const schemas=[read('schemas/wirevm.sop'),read('schemas/worlds/frames/profile.sop'),read('schemas/tools/frames/ops.sop'),
+  read('schemas/worlds/frames/identity.sop'),read('schemas/tools/frames/identity.sop')]
 const extension=compileState(schemas,{frames:owned})
 export const profile=Object.fromEntries(['fields','bases'].map(k=>[k,{...base.profile[k],...extension[k]}]))
 const imports=new Set(all(owner,'imports'))
