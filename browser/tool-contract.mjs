@@ -43,6 +43,10 @@ export function checkLinks(wires,mem){
 }
 
 export function checkEffect(wires,mem,writes=[]){
+  return checkDeclaredEffect(declarations,wires,mem,writes)
+}
+
+export function checkDeclaredEffect({profile,effects},wires,mem,writes=[]){
   const [call,...outputs]=wires,rule=effects[call.type]
   try{
     need(Object.hasOwn(effects,call.type),'Unknown operation')

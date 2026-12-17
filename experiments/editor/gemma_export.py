@@ -44,13 +44,17 @@ def quantize(out,kind):
     subprocess.run([TOOLKIT/'build/bin/llama-quantize','--pure',out,path,kind,'4'],check=True)
     return path
 
+def action_contract(menu):
+    return {op:keys for op,keys in zip(menu['ops'],menu['slots'],strict=True) if op}
+
+
 def package(model):
     dest=WORK/'distribution'/model.stem
     dest.mkdir(parents=True,exist_ok=True)
     info=dict(name=LABEL,lineage=packaged("toolLLM"),limits=LIMITS,dataset=fingerprint(),gguf=model.name,bytes=model.stat().st_size,
               sha256=sha256(model.read_bytes()).hexdigest(),parts=[])
     menu=specification_for_js()
-    info['arguments']={op:keys for op,keys in zip(menu['ops'],menu['slots']) if op}
+    info['arguments']=action_contract(menu)
     documents=notices()
     with model.open('rb') as f:
         while data:=f.read(48*1024*1024):

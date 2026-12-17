@@ -9,7 +9,9 @@ import {start,initial} from '../../browser/editor-scene.mjs'
 import {get} from '../../browser/editor-wires.mjs'
 
 const {host:c,lib}=combined(catalog,{synonyms:()=>new Map()})
-const ask=(s,...words)=>open(c,lib,decode,s,sentences(words.map((v,i)=>'@x'+i+' syntax.nominal head='+JSON.stringify(v)).join(' ')))
+import {readFileSync} from 'node:fs'
+const readings=JSON.parse(readFileSync(new URL('./capability-readings.json',import.meta.url)))
+const ask=(s,...words)=>open(c,lib,decode,s,sentences(readings[words.join(' ')]))
 const op=(q,type,args)=>q.step({type:'tool.'+type,args})[0].id
 const link=(q,role,fresh=false)=>op(q,'frame-link',{parent:'party.user',kind:fresh?'fresh.person':'kind.person',role:'literal.'+role,relation:'relation.role'})
 const report=(q,subject)=>op(q,'dialog-report',{finding:op(q,'frame-lookup',{subject,field:'field.name'})})

@@ -1,0 +1,9 @@
+# Type-to-field hypotheses. Multiple compatible fields stay visible, without a priority.
+@signal.colour frames.signal kind=k.colours.colour key=name field=$field.colour
+@signal.city frames.signal kind=k.geo.city key=name field=$field.city field=$field.place
+@signal.country frames.signal kind=k.geo.country key=name field=$field.place
+@signal.job frames.signal kind=k.people.role key=name group=job field=$field.work
+@signal.weekday frames.signal kind=k.time.weekday key=name field=$field.time
+@signal.month frames.signal kind=k.time.month key=name field=$field.time
+@signal.season frames.signal kind=k.time.season key=name field=$field.time
+@signal.number frames.signal kind=vm.num key=value field=$field.age

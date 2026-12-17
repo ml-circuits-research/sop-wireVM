@@ -1,17 +1,24 @@
 # Înainte de antrenare · runda a doua
 
-Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului. Raportul rundei precedente rămâne mai jos.
+**Pentru review.** Am verificat meniul candidat de 66 de operații, inclusiv identitatea, interogarea bibliotecii și indiciile din valori. Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului.
+
+Indiciile despre valori aduc mai des câmpul corect printre variante (81,47% → 91,69% pe test), dar lasă mai rar doar câmpurile corecte (63,83% → 61,02% pe replici cu câmpuri explicite). De aceea le-aș păstra ca informații cu sursă, fără să impun selecția. Niciuna dintre cifre nu reprezintă precizia unui asistent antrenat.
+
+[Codul meniului](experiments/schema_tools/combined.mjs) · [Rezultatul complet](experiments/schema_tools/markers.json) · [Datele noi și manifestele](https://github.com/ml-circuits-research/sop-llm-dataset/tree/c10f0b77/dataset/assistant/editor-capabilities-v1) · [Reproducere](tools/capabilities/README.md)
+
+Cele două module noi conțin 7.051 de cereri controlate și sunt separate de corpusul inițial. Înainte de lansarea unui antrenament, alegem explicit meniul, ponderile acestor module și comparația cu sau fără observații. Comanda veche de antrenare nu selectează automat acest candidat.
 
 ## 1. Apeluri cu număr de argumente dat de contract
 
 Am ales lățimea maximă din meniul compilat și ordinea declarată în fiecare contract. Astfel, adăugarea unui argument nu cere o nouă constantă în cele trei modele. Exporturile includ contractele. La încărcare se verifică forma, iar țintele cu rol ori referință imposibilă sunt respinse.
 
-| Meniu | Programe | Apeluri cu 4 argumente | Fire maxime | Tokeni maximi intrare / țintă |
+| Meniu | Pași recitiți | Apeluri cu 4 argumente | Poziții maxime | Tokeni maximi intrare / țintă |
 |---|---:|---:|---:|---:|
 | Actual, 60 operații | 985.816 | 0 | 161 | 1.093 / 75 |
 | Tradus, 62 operații | 985.816 | 382.806 | 165 | 1.582 / 75 |
+| Candidat final, 66 operații | 985.816 | 382.806 | 166 | 1.657 / 75 |
 
-Același corpus de fiecare dată. Sunt 895.889 antrenare, 20.530 dezvoltare, 28.972 test și 40.425 pași de context. Am verificat argumentele și disponibilitatea referințelor pas cu pas pentru reprezentarea comună toolVSS și wireVSS, plus tokenizarea programelor pentru toolLLM. [Rezultate](tools/contract-check/targets.json) prin `python experiments/schema_tools/run.py --targets --workers 18 --out /tmp/targets.json`. Amprenta traducerii a rămas identică.
+Același corpus de fiecare dată. O poziție poate fi și locul unde modelul alege următorul apel. Sunt 895.889 antrenare, 20.530 dezvoltare, 28.972 test și 40.425 pași de context. Am verificat argumentele și disponibilitatea referințelor pas cu pas pentru reprezentarea comună toolVSS și wireVSS, plus tokenizarea programelor pentru toolLLM. [Rezultate](tools/contract-check/targets.json) prin `python experiments/schema_tools/run.py --targets --workers 18 --out /tmp/targets.json`. Amprenta traducerii a rămas identică.
 
 [În Chromium](tools/contract-check/browser.json), toate trei au emis `tool.frame-set` cu subject, field, act și value. `python tools/contract-check/run.py /tmp/browser.json` exportă temporar două rețele neantrenate cu operația impusă și reambalează greutățile FunctionGemma existente pentru o gramatică restrânsă la exemplu. E un test de formă. Nu măsoară calitatea alegerii.
 
@@ -30,7 +37,7 @@ Un identificator aparține persoanei. Rolurile sunt legături cu altă persoană
 
 Meniul candidat adaugă `identity-also` și `identity-except`. Al doilea rol este o legătură `frames.role` cu subiect, părinte, sursă și moment. Rămâne în circuit după reîncărcare. Alegerea unei noi identități folosește `fresh.person`. Excluderea lucrează numai pe persoane deja propuse într-o clarificare. Testele negative includ omonime, rol inventat, rol duplicat și excludere fără clarificare.
 
-[312 sesiuni de 13 cereri](tools/capabilities/identity.json), toate reexecutate, cu reîncărcare la fiecare pas. Sunt 4.056 de rânduri, 312 alegeri explicite de persoană nouă, 312 roluri suplimentare, 936 clarificări, 624 excluderi în ambele direcții. Exemplu cu Ion în Oslo și Mara în Londra. Întrebarea despre prieten cere clarificare, excluderea lui Ion produce „London.”, iar întrebarea despre coleg produce „Ion.”. Maxim 47 poziții, 967 tokeni de intrare și 59 de ieșire. [Rețeta](tools/capabilities/) și [datele de verificare](https://github.com/ml-circuits-research/sop-llm-dataset/tree/dccf6ea4/dataset/assistant/editor-capabilities-v1) folosesc nume separate pe partiții. Același scenariu repetat nu dovedește generalizare. `npm test` trece cu 36 de teste, plus 17 teste Python ale editorului.
+[312 sesiuni de 13 cereri](tools/capabilities/identity.json), toate reexecutate, cu reîncărcare la fiecare pas. Sunt 4.056 de rânduri, 312 alegeri explicite de persoană nouă, 312 roluri suplimentare, 936 clarificări, 624 excluderi în ambele direcții. Exemplu cu Ion în Oslo și Mara în Londra. Întrebarea despre prieten cere clarificare, excluderea lui Ion produce „London.”, iar întrebarea despre coleg produce „Ion.”. Maxim 47 poziții, 1.042 tokeni de intrare cu meniul complet și 59 de ieșire. [Rețeta](tools/capabilities/) și [datele de verificare](https://github.com/ml-circuits-research/sop-llm-dataset/tree/dccf6ea4/dataset/assistant/editor-capabilities-v1) folosesc nume separate pe partiții. Același scenariu repetat nu dovedește generalizare. `npm test` trece cu 36 de teste, plus 17 teste Python ale editorului.
 
 ## 3. Citirea bibliotecii
 
@@ -55,11 +62,51 @@ Meniul candidat adaugă `identity-also` și `identity-except`. Al doilea rol est
 | Scrieri personale și citiri din memorie | 285 și 570 |
 | Căutări cu rezultat parțial din cauza limitelor existente | 12 |
 | Poziții maxime cu execuție completă | 81 din 256 |
-| Tokeni maximi cerere și program toolLLM | 920 și 61 |
-| Simulare text după căutare | maxim 3.485, 43 peste 1.664 și 32 peste 2.048 |
-| Simulare text cu tot cu răspuns | maxim 3.541, 45 peste 1.664 și 36 peste 2.048 |
+| Tokeni maximi cerere și program toolLLM | 809 și 61 |
+| Simulare text după căutare | maxim 3.344, 41 peste 1.664 și 28 peste 2.048 |
+| Simulare text cu tot cu răspuns | maxim 3.400, 41 peste 1.664 și 29 peste 2.048 |
 
 Limitele sunt neschimbate. În toolLLM programul întreg este emis înainte de a vedea rezultatele. Dacă trecem la generarea textuală pas cu pas, va trebui rezolvată problema de lungime. Am păstrat toate cererile. Aceste exemple controlate nu măsoară capacitatea de a alege sursa sau câmpul din formulări spontane. Pachetul actual are 36.347.746 octeți comprimați, cu 17 baze. Indexarea se reproduce cu `npm run build:knowledge`. `npm run test:knowledge` verifică suplimentar pluralul, două surse succesive, dovezi lipsă, referințe viitoare și izolarea sesiunii.
+
+## 4. Ce informație aduce tipul unei valori
+
+Am ales un [tool automat](browser/value-observations.mjs) cu ieșiri declarate, în locul unor reguli în codificator. `tool.observe-types` primește firul cererii curente. Fiecare `frames.value-kind` arată spre valoarea din citire, tipul, o înregistrare sursă și câmpurile compatibile. Sursa numerică este declarația vm.num.value. Un cuvânt fără dovadă nu produce observație. Nu se schimbă nicio afirmație personală și niciun câmp nu este blocat. Cele două modele pe fire văd aceleași marcaje ca toolLLM. Cele [opt asocieri declarate](worlds/frames/signals.sop) sunt ipoteze făcute de noi. Numele propriu Rose poate avea și dovadă de culoare.
+
+Am păstrat separat două întrebări. Prima măsoară prezența câmpului cerut printre indicii, la fiecare alegere explicită. A doua cere ca mulțimea marcajelor să coincidă exact cu mulțimea cerută pentru întreaga replică. Aici un singur marcaj în plus poate strica o alegere altfel utilă.
+
+| Date | Alegeri de câmp | Înainte → după | Ratate recuperate | Marcaje suplimentare incorecte | Replici cu set exact înainte → după |
+|---|---:|---:|---:|---:|---:|
+| Antrenare | 315.397 | 83,83% → 92,79% | 28.262 | 43.035 | 69,51% → 66,37% din 301.800 |
+| Dezvoltare | 6.638 | 85,40% → 94,40% | 597 | 874 | 70,79% → 68,04% din 6.389 |
+| Test | 11.708 | 81,47% → 91,69% | 1.196 | 1.676 | 63,83% → 61,02% din 11.468 |
+
+Pe test, 1.196 din 2.169 de ratări au fost recuperate, adică 55,14%. Un marcaj suplimentar se numără o singură dată pe perechea cerere și câmp. Dintre cele 1.676 suplimentare necerute, 1.356 sunt pentru `place`. Pentru „My club is based in Oslo.” eticheta spune city, iar observația are city și place. Pentru „My conference is in Lisbon.” eticheta spune place, iar observația are tot ambele. Penalizarea este față de ținta înregistrată, chiar dacă un om ar putea accepta și altă descriere.
+
+| Câmp | Ratări recuperate | Marcaje greșite adăugate |
+|---|---:|---:|
+| Culoare | 476 | 29 |
+| Oraș | 402 | 183 |
+| Timp | 187 | 38 |
+| Loc | 86 | 1.356 |
+| Vârstă | 26 | 0 |
+| Profesie | 19 | 70 |
+
+Separat, marcaje de dialog noi au apărut la 3.444 din 14.959 cereri de desen (23,02%), 92 din 2.030 de conversație socială și 94 din 515 cu adresă implicită. Un număr de pe un grafic poate sugera vârsta. Aceste cazuri au rămas în lot. **Nu știm încă dacă predicția se îmbunătățește.** Recomand păstrarea observației ca dovadă opțională, cu comparație ulterioară pe aceleași cereri, inclusiv erori de selectare a desenului. Nu am ajustat asocierile după test.
+
+### Încadrarea în limite
+
+În [prima trecere](experiments/schema_tools/markers-expanded.json) cu meniul extins, declarațiile publice repetate au produs 9.950 depășiri la antrenare, 253 la dezvoltare și 565 la test. Rezerva de program de 384 din 2.048 tokeni lasă 1.664 pentru intrare. Am preferat o reprezentare fără pierderi a coloanelor constante și a valorilor egale cu sufixul identificatorului. Declarațiile ocupă 483 în loc de 624 de tokeni. Testul reconstituie tabelul desfășurat și verifică egalitatea exactă, inclusiv ordinea argumentelor repetate.
+
+Comparația inițială se reproduce prin `python experiments/schema_tools/run.py --expanded --workers 18 --out /tmp/expanded.json`. Programul semnalează depășirile după scrierea rezultatului. Pentru forma compactă se folosește `python experiments/schema_tools/run.py --types --workers 18 --out /tmp/markers.json`. Ambele citesc aceleași rețete și rulează un program vechi și traducerea lui în același executor. Observațiile se produc înainte de a primi apelul.
+
+**Rezultatul compact** este [aici](experiments/schema_tools/markers.json). Reexecutarea completă cu 18 procese a durat 3 minute și 56 de secunde. Amprenta traducerii, numărul fiecărui marcaj și exemplele de dezacord sunt identice cu cele ale variantei desfășurate. Zero depășiri la intrarea efectivă, cu un maxim de 1.657 din 1.664. Marja de șapte tokeni nu permite concluzii despre sesiuni mai lungi. Limita de la punctul 3 privește varianta ipotetică în care s-ar adăuga textual rezultatele intermediare.
+
+### Verificări și limite
+
+* `npm test`, `npm run build:knowledge`, `npm run test:knowledge`, `node tools/editor-modules.mjs`, `python tools/check-world-boundaries.py`, `python tools/check-collections.py` și `python experiments/editor/circuits/manifest.py`. Au trecut 36 de teste JavaScript și 74 de teste Python cu `python -m unittest discover -s tests -p 'test_*.py'`. Indexul auxiliar cu surse are 2.751 de rânduri, 1.940 de forme distincte și 153.468 de octeți. Verificarea de vocabular acoperă și generatorul de exemple noi.
+* `WIREVM_READER=rvss python tools/capabilities/check-edition.py` verifică arhivele publice și reface rețetele într-un director temporar. Toate cele zece module coincid la nivel de CSV necomprimat, limite, scheme și meniu. Sintaxa cererilor provine din soplang-nlu. Fișierele nu conțin stări intermediare de antrenare.
+* Apelul cu patru argumente a trecut din nou prin Chromium cu meniul final, folosind aceleași contracte de export. În mediul local a fost necesar `CHROMIUM_FLAGS=--no-sandbox`, cu un server temporar pe 127.0.0.1 și rezoluție externă dezactivată. Această probă execută doar apelul impus.
+* Meniul candidat este în simulator și în verificarea de export local. Interfața utilizatorului, greutățile și antrenarea rămân în așteptare. Nu avem încă un test independent pe comenzi libere de la oameni pentru cele două module noi.
 
 ## Proveniența sentimentului
 
@@ -67,11 +114,11 @@ Limitele sunt neschimbate. În toolLLM programul întreg este emis înainte de a
 
 ## 5. Identitatea bazei de cunoaștere
 
-Un fișier gzip poate avea octeți diferiți pentru aceeași bază. Compararea înregistrărilor logice ar tolera și modificări în index. Am ales SHA-256 și dimensiunea bazei SQLite necomprimate, cu aceeași versiune SQL.js la scriere și citire. Catalogul nu mai depinde de mărimea gzip. Pachetul local are 36.316.631 de octeți comprimați. Citirea este limitată înainte de alocare. Testul cu două niveluri gzip trece pentru ambele și respinge o modificare de un octet. Nu am rulat pe o a doua arhitectură fizică.
+Un fișier gzip poate avea octeți diferiți pentru aceeași bază. Compararea înregistrărilor logice ar tolera și modificări în index. Am ales SHA-256 și dimensiunea bazei SQLite necomprimate, cu aceeași versiune SQL.js la scriere și citire. Catalogul nu mai depinde de mărimea gzip. La acest pas, înaintea indexului de relații, pachetul local avea 36.316.631 de octeți comprimați. Citirea este limitată înainte de alocare. Testul cu două niveluri gzip trece pentru ambele și respinge o modificare de un octet. Nu am rulat pe o a doua arhitectură fizică.
 
 Comenzile sunt `npm run build:knowledge`, `npm run test:knowledge` și `npm test`. [Manifestul](worlds/knowledge/build.json) fixează cele 17 baze. Verificarea de recuperare citește 503.500 de intrări indexate, inclusiv cele 449 recuperate.
 
-# Asistentul cu editor · 17 decembrie 2026
+# Raport anterior · asistentul cu editor · 17 decembrie 2026
 
 **Pentru review.** Am terminat curățenia și pașii 1–3 ai [experimentului cu operații generale](experiments/schema_tools/). Am verificat programe furnizate și intrările celor trei strategii. Aștept decizia proprietarului înainte de antrenare. [Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) păstrează versiunea anterioară.
 

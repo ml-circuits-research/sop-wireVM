@@ -1,0 +1,10 @@
+@frames.signal core.type of=frames.signal closed=true
+@frames.signal.kind core.slot of=frames.signal key=kind kind=atom required=true
+@frames.signal.key core.slot of=frames.signal key=key kind=atom required=true
+@frames.signal.group core.slot of=frames.signal key=group kind=atom
+@frames.signal.field core.slot of=frames.signal key=field kind=ref to=dialog.predicate required=true many=true
+@frames.value-kind core.type of=frames.value-kind closed=true
+@frames.value-kind.value core.slot of=frames.value-kind key=value kind=ref to=vm.value required=true
+@frames.value-kind.kind core.slot of=frames.value-kind key=kind kind=atom required=true
+@frames.value-kind.record core.slot of=frames.value-kind key=record kind=string required=true
+@frames.value-kind.field core.slot of=frames.value-kind key=field kind=ref to=dialog.predicate required=true many=true

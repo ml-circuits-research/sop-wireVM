@@ -5,6 +5,7 @@ import {prompt} from '../../browser/editor.mjs'
 import {identity,conclude} from '../../browser/identity.mjs'
 import {begin} from '../../browser/editor-vm.mjs'
 import {activeMemory} from '../../browser/editor-state.mjs'
+import {checkDeclaredEffect} from '../../browser/tool-contract.mjs'
 import {validateWire} from '../../browser/sop-world-instance.mjs'
 import {constantFeatures} from '../../browser/editor-encoder.mjs'
 
@@ -45,6 +46,21 @@ function match(lib,vm,mem){
 }
 // The language view gets the same pointers and marker provenance as the two wire views.
 // A compact list omits response templates and seed lists. They stay in the tool.
+// Compact a table without altering row membership, columns or pointers.
+// A literal identical to its ID suffix has one shared column formula.
+// Otherwise use one constant per column or emit the verbatim value in every row.
+export function compressGroup(type,rows){
+  const variable=[],header=[type]
+  for(const [i,[key,kind,token]] of rows[0].values.entries()){
+    if(rows.every(w=>w.values[i][2]===token))header.push(key+'='+token)
+    else if(kind!=='ref'&&rows.every(w=>w.values[i][1]===kind&&
+      w.values[i][2]===(kind==='str'?JSON.stringify(w.id.split('.').at(-1)):w.id.split('.').at(-1))))
+      header.push(key+'='+(kind==='str'?'"{suffix}"':'{suffix}'))
+    else{variable.push(i);header.push(key)}
+  }
+  const body=rows.map(w=>['@'+w.id,...variable.map(i=>w.values[i][2])].join(' '))
+  return [header.join(' '),body.join(variable.length?'\n':' ')].join('\n')
+}
 const encoded=new WeakMap()
 export function declarationTable(config){
   // A type and an ordered slot signature appear once per group. Every pointer
@@ -56,10 +72,12 @@ export function declarationTable(config){
     const slots=w.slots.filter(([k])=>!['question','confirm'].includes(k))
     const header=[w.type,...slots.map(([key])=>key)].join(' ')
     if(!groups.has(header))groups.set(header,[])
-    groups.get(header).push(['@'+w.id,...slots.map(([,kind,v])=>kind==='ref'?'$'+v:
-      kind==='str'?JSON.stringify(v):v)].join(' '))
+    const values=slots.map(([key,kind,v])=>[key,kind,kind==='ref'?'$'+v:kind==='str'?JSON.stringify(v):v])
+    groups.get(header).push({id:w.id,values})
   }
-  return Array.from(groups,([h,rows])=>[h,...rows].join('\n')).join('\n')
+  const compact=config.compactDeclarations
+  return Array.from(groups,([h,rows])=>compact?compressGroup(h.split(' ')[0],rows):
+    [h,...rows.map(w=>['@'+w.id,...w.values.map(q=>q[2])].join(' '))].join('\n')).join('\n')
 }
 export function modelInputs(lib,s,text,transaction){
   const {config}=lib,{inputs,state,markers}=transaction
@@ -73,7 +91,16 @@ export function modelInputs(lib,s,text,transaction){
 const fold=text=>text.trim().toLowerCase()
 export function open(c,lib,parse,s,sentences){
   const vm=begin(c,parse,s,sentences),mem=references(lib,vm),markers=match(lib,vm,mem)
+  const observe=(type,rows)=>{
+    const producer=wire('observation',type,ref('source','user'))
+    const inputs=new Map(mem)
+    for(const w of [producer,...rows])inputs.set(w.id,w)
+    checkDeclaredEffect(lib,[producer,...rows],inputs)
+    return rows
+  }
+  observe('tool.frame-match',markers)
   if(c.sessionProfile)markers.push(...vm.circuit.select('frames.role'))
+  if(lib.observeTypes)markers.push(...observe('tool.observe-types',lib.observeTypes(vm.inputs,mem)))
   if(lib.library)markers.push(...lib.library.observe(vm.inputs))
   for(const m of markers){
     validateWire(lib.profile,m,mem)
@@ -157,6 +184,7 @@ export function open(c,lib,parse,s,sentences){
         mem.set(w.id,w)
         published.push(w)
       }
+      checkDeclaredEffect(lib,[call,...results],mem)
       return results
     }catch(e){aborted=true;throw e}finally{busy=false}
   }
@@ -167,7 +195,7 @@ export function open(c,lib,parse,s,sentences){
     need(!aborted&&!terminal&&allowed.has(type)&&n<c.limit,'Closed transaction or unsupported operation')
     const call=callWire({type,args},'t'+(++n))
     validateWire(lib.profile,call,mem)
-    const start=vm.events.length
+    const start=vm.events.length,previous=vm.circuit
     const step=(op,a)=>vm.step({type:'tool.dialog-'+op,args:a})
     const putAddress=()=>{
       field(args.field)
@@ -226,7 +254,11 @@ export function open(c,lib,parse,s,sentences){
       mem.set(w.id,visible)
       published.push(visible)
     }
-    for(const w of out)if(w.type!=='frames.set')validateWire(lib.profile,mem.get(w.id),mem)
+    if(lib.effects[type]){
+      const writes=terminal?terminal.writes:previous!==vm.circuit?['memory']:[]
+      const available=answer?new Map([...mem,...activeMemory({current:vm.circuit}).map(w=>[w.id,w])]):mem
+      checkDeclaredEffect(lib,[call,...out.map(w=>mem.get(w.id))],available,writes)
+    }else for(const w of out)validateWire(lib.profile,mem.get(w.id),mem)
     need(mem.size<=c.workingWires,'Working memory exceeded')
     return out.map(w=>mem.get(w.id))
   }

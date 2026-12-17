@@ -49,8 +49,10 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--measure',action='store_true')
     parser.add_argument('--targets',action='store_true')
+    parser.add_argument('--types',action='store_true')
+    parser.add_argument('--expanded',action='store_true')
     args=parser.parse_args()
-    args.measure='--targets' if args.targets else '--measure' if args.measure else None
+    args.measure='--expanded' if args.expanded else '--types' if args.types else '--targets' if args.targets else '--measure' if args.measure else None
     totals,peaks,samples=Counter(),Counter(),{}
     spec=metadata()
     counts=Counter()

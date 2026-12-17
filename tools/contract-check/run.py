@@ -8,6 +8,7 @@ sys.path[:0]=[str(ROOT),str(ROOT/'experiments/editor')]
 from policies import EditorPolicy,torch
 from distribute import pack_wire,archive,packed
 from gemma_data import tokenizer
+from gemma_export import action_contract
 
 def bundle(home):
     c=json.loads(subprocess.check_output(['node','tools/contract-check/catalog.mjs']))
@@ -28,7 +29,7 @@ def bundle(home):
         archive(home/(name+'.zip'),files)
     archive(home/'catalog.zip',{'catalog.json':packed(c)})
     info=json.loads((ROOT/'models/editor/references/toolLLM/model.json').read_text())
-    info['arguments']={k:v for k,v in zip(c['ops'],c['slots']) if k}
+    info['arguments']=action_contract(c)
     example='@t1 tool.frame-set subject=$party.user field=$field.name act=$act.write value=$literal._c3_89mile'
     codec=tokenizer()
     info['example']=codec.decode(codec.encode(example))

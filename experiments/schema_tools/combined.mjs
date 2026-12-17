@@ -8,6 +8,7 @@ export function combined(c,options={}){
   const host=roles(c,lib)
   lib.extra=Object.keys(lib.profile.fields).filter(t=>t.startsWith('tool.identity-'))
   options.library?.(lib)
+  lib.config.compactDeclarations=options.compactDeclarations??true
   lib.config=compileMenu(lib.config,menu(c,lib),lib.profile)
   return {host,lib}
 }

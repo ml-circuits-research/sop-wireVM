@@ -30,7 +30,7 @@ export function identity(c,s,vm,mem,call,args,literal){
       ref('speaker',byKey(user).id),atom('turn',s.index))
     const next=graph.patch('associations',{put:[edge]})
     readState(c,next)
-    return {graph:next,results:[edge,receipt(reports.yes)]}
+    return {graph:next,writes:['associations'],results:[edge,receipt(reports.yes)]}
   }
   need(call.type==='tool.identity-except','Unexpected identity operation')
   const exclude=literal(args.choice),pending=graph.one('dialog.clarify')
@@ -54,5 +54,5 @@ export function identity(c,s,vm,mem,call,args,literal){
     }
     result=receipt(proof?get(proof,'value')+'.':reports.unknown,'answer',proof)
   }else result=receipt(reports.ambiguous,'question')
-  return {graph:changeState(c,graph,'memory',{world}),results:[result]}
+  return {graph:changeState(c,graph,'memory',{world}),writes:['memory'],results:[result]}
 }

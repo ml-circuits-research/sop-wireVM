@@ -1,14 +1,20 @@
 import {createInterface} from 'node:readline'
 import {createHash} from 'node:crypto'
 import {load} from './load.mjs'
-import {catalog as c} from '../editor/current-catalog.mjs'
+import {catalog} from '../editor/current-catalog.mjs'
 import {pair,translator} from './translate.mjs'
 
 import {targets} from './targets.mjs'
 import {metrics} from './measure.mjs'
-const lib=load(c),convert=translator(lib)
+import {library} from './library.mjs'
+import {combined} from './combined.mjs'
+import {markerAudit} from './markers.mjs'
+const expanded=process.argv.includes('--expanded')
+const types=expanded||process.argv.includes('--types')
+const {host:c,lib}=types?combined(catalog,{library:await library(),compactDeclarations:!expanded}):{host:catalog,lib:load(catalog)}
+const convert=translator(lib)
 function batch(groups){
-  const audit=process.argv.includes('--targets')?targets(c,lib):process.argv.includes('--measure')?metrics(c,lib):null
+  const audit=types?markerAudit(c,lib):process.argv.includes('--targets')?targets(c,lib):process.argv.includes('--measure')?metrics(c,lib):null
   const counts={},examples=[],sha=createHash('sha256')
   for(const group of groups){
     const {split,source,session}=group[0]

@@ -1,5 +1,5 @@
 """Pack only replayable recipes. No precomputed session, prompt or model response enters the data."""
-import csv, gzip, json, sys, io
+import gzip, json, sys
 from collections import defaultdict, Counter
 from pathlib import Path
 from circuits.edition import line,digest
@@ -52,11 +52,13 @@ def write(part,out,records):
             if len(group)>999:raise ValueError('Split the session group')
             raw=line(columns)+b''.join(group)
             name=f'{split}-{i:03}.csv.gz'
-            with gzip.GzipFile(filename='',fileobj=(target/name).open('wb'),mode='wb',mtime=0) as stream:stream.write(raw)
+            with (target/name).open('wb') as destination:
+                with gzip.GzipFile(filename='',fileobj=destination,mode='wb',mtime=0) as stream:stream.write(raw)
             manifest.append(line([split,name,len(group),digest(raw),row['schema'],row['menu']]))
     body=b''.join(manifest)
     (target/'manifest.csv').write_bytes(body)
     report=dict(counts=counts,maximum=maxima,manifest=digest(body),limits=LIMITS)
     if fields:report['fields']=fields
     print(json.dumps(report,sort_keys=True,indent=2))
+    return report
 if __name__=='__main__':write(sys.argv[1],Path(sys.argv[2]),map(json.loads,sys.stdin))

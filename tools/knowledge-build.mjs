@@ -27,6 +27,14 @@ const request=compileState(['schemas/wirevm.sop','schemas/worlds/editor/common.s
 const access=read('worlds/knowledge/access.sop')
 const primary=new Map(),labelKeys=new Set(),reverse=new Map()
 const labels=[]
+const signals=read('worlds/frames/signals.sop')
+const index=[],rules=new Map()
+for(const w of parse(signals)){
+  const {kind:[kind],key:[key],group}=w.attrs
+  if(kind==='vm.num')continue
+  if(!profile.fields[kind]?.[key]||group&&!profile.fields[kind]?.group||rules.has(kind))throw Error('Bad type signal '+w.id)
+  rules.set(kind,{key,group:group?.[0]})
+}
 for(const field of parse(access).filter(w=>w.type==='knowledge.field')){
   const {kind:[kind],key:[key],subject:[subject],act}=field.attrs
   if(!profile.fields[kind]?.[key]||!profile.fields[kind][subject])throw Error('Unknown library field '+field.id)
@@ -75,6 +83,9 @@ function build(domain,part,shards){
     const r=++sources
     for(const w of rows){
       const sop='@'+w.id+' '+w.type+' '+w.slots.map(([k,t,v])=>k+'='+(t==='ref'?'$'+v:t==='str'?JSON.stringify(v):v)).join(' ')
+      const rule=rules.get(w.type)
+      if(rule&&(!rule.group||w.slots.some(([k,,v])=>k==='group'&&v===rule.group)))
+        for(const [k,t,v] of w.slots)if(k===rule.key&&t!=='ref')index.push([normalizeTerm(v),w.type,w.id])
       const identity=hash(sop)
       if(ids.has(w.id)&&ids.get(w.id)!==identity)throw Error('Conflicting definition '+w.id)
       ids.set(w.id,identity)
@@ -138,6 +149,10 @@ links.verify()
 if(catalog.blocked.length)throw Error('Blocked knowledge components in distribution')
 const audit=JSON.parse(read('schemas/worlds/fact-audit.json'))
 if(total!==audit.total.ready||total+catalog.blocked.reduce((s,x)=>s+x.records,0)!==audit.total.facts)throw Error('Incomplete knowledge coverage')
+for(const type of rules.keys())if(!index.some(([,t])=>t===type))throw Error('No records for '+type)
+const indexData=JSON.stringify(index)
+catalog.signals={rules:signals,digest:hash(indexData),records:index.length}
+writeFileSync(out+'/types.json',indexData)
 const manifest=JSON.stringify(catalog)
 writeFileSync(out+'/catalog.json',manifest)
 const {domains,blocked}=catalog

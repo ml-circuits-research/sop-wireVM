@@ -54,8 +54,8 @@ for(const p of points){
   assert.equal(get(geometry.context.get(id),'of'),'cat')
   assert.equal(geometry.citations[id].length,1)
 }
-const plural=execFileSync('python3',['-c',`from wirevm.reading import read
-print(read(['How many legs do cats have?'])[0])`],{encoding:'utf8',env:{...process.env,WIREVM_READER:'rvss'}}).trim()
+const fixtures=JSON.parse(readFileSync('tests/js/capability-readings.json'))
+const plural=fixtures['How many legs do cats have?']
 const pluralInputs=perception(app,[reading(x=>parse(x,{ordered:true}),plural)],0)
 const found=await provider.run(wire('t1','tool.knowledge-find',ref('query','literal.cats'),ref('source','knowledge.general')),pluralInputs)
 assert.equal(found.term,'cats')
@@ -103,3 +103,39 @@ assert.ok(two.snapshot('batch.t2').context.select('k.words.sense').length)
 await two.step(getLegs)
 assert.equal(two.finish().response,answer.response)
 await lib.close()
+
+for(const [text,field] of [
+  ['Your turtle is teal.','field.colour'],['My club is based in Oslo.','field.city'],
+  ['My classmate is a nurse.','field.work'],['My presentation is on Tuesday.','field.time'],
+  ['My cat just turned 23.','field.age']]){
+  const sessionCopy=session(initial([]))
+  const tx=open(host,lib,decode,sessionCopy,sentences(fixtures[text]))
+  const observed=tx.markers.find(w=>w.type==='frames.value-kind'&&w.slots.some(([k,,v])=>k==='field'&&v===field))
+  assert.ok(observed&&get(observed,'record')&&tx.mem.get(get(observed,'value')).type==='vm.value',text)
+  const {enc,board}=modelInputs(lib,sessionCopy,text,tx)
+  assert.ok(enc.handles.includes(observed.id)&&board.includes('@'+observed.id+' frames.value-kind'))
+  assert.equal(dump(host,sessionCopy),before)
+  assert.equal(tx.published.length,0)
+}
+
+// Reconstruct every declaration row from the compact prompt, including repeated slots.
+import {declarationTable} from '../experiments/schema_tools/frames.mjs'
+const detailed=declarationTable({...lib.config,compactDeclarations:false})
+const compact=declarationTable(lib.config)
+const restored=[]
+let header
+for(const row of compact.split('\n')){
+  const cells=row.match(/(?:[^"\s]|"(?:\\.|[^"\\])*")+/g)
+  if(!row.startsWith('@')){
+    header=cells.slice(1).map(k=>k.split(/=(.*)/s))
+    restored.push([cells[0],...header.map(([k])=>k)].join(' '))
+  }else{
+    while(cells.length){
+      const id=cells.shift()
+      assert.ok(id.startsWith('@'))
+      const slots=header.map(([,value])=>value===undefined?cells.shift():value.replace('{suffix}',id.split('.').at(-1)))
+      restored.push([id,...slots].join(' '))
+    }
+  }
+}
+assert.equal(restored.join('\n'),detailed)

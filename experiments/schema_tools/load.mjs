@@ -3,7 +3,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {parse,readValue} from '../../sopworld/src/parser.mjs'
 import base from '../../browser/effect-profile.mjs'
-import {compileState,validateWire} from '../../browser/sop-world-instance.mjs'
+import {compileState,validateWire,SOPWorldInstance} from '../../browser/sop-world-instance.mjs'
 import {get,all,reading} from '../../browser/editor-wires.mjs'
 
 export const root=resolve(import.meta.dirname,'../..')
@@ -19,7 +19,8 @@ export const wires=sop=>decode(sop).map(({id,type,slots})=>({id,type,slots:slots
 const owner=wires(read('worlds/frames/modules.sop'))[0]
 const owned=all(owner,'exports')
 const schemas=[read('schemas/wirevm.sop'),read('schemas/worlds/frames/profile.sop'),read('schemas/tools/frames/ops.sop'),
-  read('schemas/worlds/frames/identity.sop'),read('schemas/tools/frames/identity.sop')]
+  read('schemas/worlds/frames/identity.sop'),read('schemas/tools/frames/identity.sop'),
+  read('schemas/worlds/frames/values.sop'),read('schemas/tools/frames/values.sop')]
 const extension=compileState(schemas,{frames:owned})
 export const profile=Object.fromEntries(['fields','bases'].map(k=>[k,{...base.profile[k],...extension[k]}]))
 const imports=new Set(all(owner,'imports'))
@@ -34,6 +35,23 @@ for(const t of owned){
   for(const field of Object.values(profile.fields[t]))for(const other of field.to??[]){
     if(!owned.includes(other)&&(!imports.has(owners.get(other))||!boundary.allowedReferences.includes(other)))throw Error('Undeclared reference '+other)
   }
+}
+const rules=compileState([read('schemas/worlds/editor/effects.sop')],{rules:['state.effect']})
+export function returnsFor(name,types,profile){
+  const result=Object.create(null)
+  const expected=types.filter(t=>t.startsWith('tool.'))
+  const graph=SOPWorldInstance.fromSOP(rules,read('worlds/'+name+'/effects.sop'))
+  for(const w of graph){
+    const rule={must:all(w,'must'),may:all(w,'may'),many:all(w,'many'),writes:all(w,'writes')}
+    for(const t of [...rule.must,...rule.may,...rule.many])
+      if(!profile.fields[t]||t.startsWith('tool.'))throw Error('Invalid return '+t)
+    for(const type of all(w,'call')){
+      if(!expected.includes(type)||result[type])throw Error('Unexpected effect '+type)
+      result[type]=rule
+    }
+  }
+  if(expected.some(type=>!result[type]))throw Error('Missing provider output declaration')
+  return result
 }
 const declarations=wires(read('worlds/frames/profile.sop'))
 const library=wires(read('worlds/w.person/shards/words.sop'))
@@ -90,5 +108,5 @@ export function load(c,{rows=declarations,synonyms=expand}={}){
     for(const word of syn.get(seed)??[])add(word,id,'wordnet')
   }
   const classes=[...new Set([...c.classes,...owned.filter(t=>t.startsWith('frames.'))])]
-  return {profile,rows,mem,byName,kinds,predicates,index,lemmatiseWord,config:{...c,classes,public:publicRows}}
+  return {profile,effects:returnsFor('frames',owned,profile),rows,mem,byName,kinds,predicates,index,lemmatiseWord,config:{...c,classes,public:publicRows}}
 }

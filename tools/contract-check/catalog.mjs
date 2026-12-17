@@ -1,9 +1,9 @@
 import {catalog} from '../../experiments/editor/current-catalog.mjs'
-import {load} from '../../experiments/schema_tools/load.mjs'
-import {menu} from '../../experiments/schema_tools/frames.mjs'
-import {compileMenu} from '../../browser/policy-contract.mjs'
+import {combined} from '../../experiments/schema_tools/combined.mjs'
+import {library} from '../../experiments/schema_tools/library.mjs'
 import {createHash} from 'node:crypto'
-const lib=load(catalog)
-const config=compileMenu(lib.config,menu(catalog,lib),lib.profile)
+const {lib}=combined(catalog,{library:await library()})
+const config=lib.config
+await lib.close()
 config.dataset=createHash('sha256').update(JSON.stringify(config)).digest('hex')
 process.stdout.write(JSON.stringify(config))

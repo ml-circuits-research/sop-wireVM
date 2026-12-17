@@ -12,6 +12,10 @@ Use [the build record](build.json) from a trusted application release. The catal
 
 Both the builder and runtime use the pinned SQL.js SQLite engine. Catalog version 3 stores the SHA-256 and length of each uncompressed database. Gzip is transport only and its size varies by compressor. Each member is decompressed with the catalog size bound and verified before SQLite opens it. The regression uses different gzip encodings of one database and corrupts a database byte.
 
+## Value observations
+
+The build also writes a 153,468-byte types.json, SHA-256 checked through the catalog. It contains 2,751 source rows for 1,940 normalized strings from the [declared kinds](../frames/signals.sop). One record per matching kind is sufficient to cite an observation. Numeric input is validated against vm.num.value. The model sees a typed observation for the matching literal. A city may license more than one field. This index never selects a tool or updates a personal claim.
+
 ## Contract
 
 ```sop
