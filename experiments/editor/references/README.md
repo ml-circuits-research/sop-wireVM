@@ -4,14 +4,18 @@ The model identifies a mention in the current request. Tools resolve it against 
 The [archive check](verification.json) verified 98,482 new or replaced turns. The [comparison](comparison/) separates the learned models, state and role vocabulary.<br>
 Keep tool execution, learned decisions and conversational fluency separate when interpreting results.
 
-## What changes
+## Current reference operation
 
-The former `dialog-resume` returned the last subject even when it had an incompatible type. Here a [tool](../../../schemas/tools/references.sop) takes a literal from the current utterance. It returns a typed entity and a `talk.binding` carrying the mention, candidate IDs, selection basis and source turn where known. The [English catalog](../../../worlds/editor/references.sop) contains the grammatical classes. The model chooses the operation and mention. It cannot supply a preselected antecedent to this operation.
+The former `dialog-resume` returned the last subject even when it had an incompatible type. Here a [tool](../../../schemas/tools/references.sop) takes a literal from the current utterance. It returns a typed entity and a `dialog.binding` carrying the mention, candidate IDs, selection basis and source turn where known. The [English catalog](../../../worlds/editor/references.sop) contains the grammatical classes. The model chooses the operation and mention. It cannot supply a preselected antecedent to this operation.
 
 * First and second person follow the speaker and listener of the current turn.
 * Third person considers established entities of compatible types, excluding the two interlocutors. A unique match suffices. With several matches, the active topic can resolve the reference unless another compatible entity was introduced or updated in that same source turn.
-* The resolver never tests whether a candidate has the requested value. An unknown reference cannot receive a write. An ambiguous read keeps a `talk.clarification` with the requested property and competing IDs. A selection or other board edit cannot answer this question.
+* The resolver never tests whether a candidate has the requested value. An unknown reference cannot receive a write. An ambiguous read keeps a `dialog.clarify` with the requested property and competing IDs. A selection or other board edit cannot answer this question.
 * `dialog-pick` accepts a role or an active name from the new message. Exactly one candidate must match. It returns the original address, and an ordinary read and report must still supply the answer. This slot is separate from the outstanding request for a missing fact and from a pending board operation.
+
+The current runtime stores a generated ID independently of the parent and role. Use the [current public edition](../circuits/) for reproduction. The remainder of this file records the earlier reference experiment.
+
+## Historical controls
 
 The [control](../state/control.py) uses stored reader circuits. A friend lives in Rome. Adding a meeting must not turn the meeting into the answer to “Where does she live?” Adding a second person, also named Ada, makes the question ambiguous after the topic changes. Even though only one city is known, the tool must ask. Choosing the shared name is inconclusive. After an intervening board selection, choosing the role restores the question and its source.
 

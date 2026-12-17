@@ -17,7 +17,7 @@ import {SOPWorldInstance} from './browser/sop-world-instance.mjs'
 import profile from './browser/state-profile.mjs'
 
 const graph = SOPWorldInstance.fromSOP(profile, editor.saveWorld())
-const facts = graph.select('state.claim')
+const facts = graph.select('dialog.claim')
 const speaker = facts.length && graph.related(facts[0].id, 'speaker')[0]
 const bytes = graph.toBuffer()
 editor.loadWorld(SOPWorldInstance.fromBuffer(profile, bytes).toSOP())
@@ -47,18 +47,18 @@ Run `node tools/effect-profile.mjs` with the sibling NLU source after changing a
 
 The durable graph stores IDs, typed links and values. A projection exposes the current board, selection, pending questions, active claims, topic, speaker and source turns. The executor resolves pronouns against the actual graph. The policy can still select the wrong tool. Earlier messages, their readings, retired claims and undo frames stay outside the policy input.
 
-For toolVSS and wireVSS [shared JavaScript feature extraction](../../../browser/editor-wires.mjs) associates each live wire with pairs such as `type=draw.node`, `draw.node/label=api` and `property/colour=teal`. These include evidence from the present reading, paths, incoming roles and repeated slot indices. A reference can contribute the target type, distance to an earlier wire or evidence for its label. The address table keeps the exact ID. The vector is a lossy description of the candidate.
+The [shared structural encoder](../../../browser/editor-encoder.mjs) records type, origin, address and ordered triples of slot, value kind and occurrence. Each literal contributes its exact value, both with and without the slot role. A reference contributes the target address. The encoder knows no syntactic paths or value classes. The address table preserves IDs. The vector itself is lossy.
 
 1. [Bind](../bind.py) the deterministic bipolar 1,024-component role and value vectors by elementwise multiplication. Add the products without thresholding. In parallel, sum the learned 80-component embeddings indexed by a hash of each whole pair. The 16,384 rows include padding. Hash collisions are possible.
 2. Divide each sum by the square root of the pair count. Project both to width 192, add and apply layer normalization. Public constants have separate addresses and keys.
-3. In [toolVSS](../policies.py), sum learned projections of all visible dynamic positions, divide by the square root of their count and combine with the current decision marker. Individual candidate keys remain available. In wireVSS, add positional embeddings and run five causal Transformer layers with three heads each. Read the current marker and contextualized candidate keys. The marker contains a choose signal, the number of previous calls on this request and the last operation.
+3. In [toolVSS](../policies.py), sum learned projections of all visible dynamic positions, divide by the square root of their count and combine with the current decision marker. Individual candidate keys remain available. In wireVSS, add positional embeddings and run five causal Transformer layers with three heads each. Read the current marker and contextualized candidate keys. The marker contains only the choose signal. Previous calls and results remain visible as separate wires.
 4. Score 60 calls plus stop. Each chosen argument slot has a learned query vector. Use its dot products against the candidate keys with a mask for type and availability. At inference, return the ID at the winning address. Append the executed call, its observations and another marker before deciding again. The [current configuration](../../../worlds/editor/limits.json) allows 256 dynamic positions and 12 proposed calls. The host handles rendering, checking and halting.
 
 [toolLLM](../gemma_data.py) receives [a text prompt](../../../browser/editor.mjs). The spelling hints list the exact IDs of copyable `vm.value` inputs. The active dialogue facts use the same serialized SOP wires as the two wire strategies. It emits SOP calls token by token before execution. A reference to a prior result must predict its ID. The executor resolves and validates the reference at the time of use. In the browser the 2,048-token budget reserves 384 positions for the program.
 
 ## Python and Node
 
-In the environment of `conversation_run.py references`, the Python adapter keeps one Node process per worker. Handles are local. Transfer UTF-8 SOP across processes. In Python, import the editor after setting the application flags.
+The Python adapter keeps one Node process per worker. Handles are local. Transfer UTF-8 SOP across processes. The [editor application](../../../worlds/editor/application.json) fixes the menu and profile for every worker.
 
 ```python
 from pathlib import Path
@@ -76,7 +76,7 @@ Use `Session.open` for automatic placement or `Session.load` for a saved world. 
 
 Each new episode needs an initial SOP world (`initial_world` on its first record), current text, its versioned syntax reading, the reference program in SOP, ordering and split identifiers, and an independently defined expected outcome. A source can also specify intermediate requests used only to build context. Never copy a prior turn's text into the policy prompt. New data should describe an intended effect such as the edge endpoints or the requested font size. Store the source, provenance, reader version and manifest. No need to publish generated views, observations or SVG bytes.
 
-The frozen reference edition still has its original columns. Its manifest and input CSVs are unchanged. The adapter imports its first board, applies each program in order and constructs the next public state, reading evidence and trace. Archived effect hashes and responses are regression checks. For a legacy hash mismatch, only automatic extents may be substituted in a disposable copy to verify the original hash. Explicit dimensions, requested properties and actual observations stay untouched. A failed effect check blocks fitting. Changes to SVG bytes alone are reported separately. A reader change requires refreshed syntax for affected requests.
+Use the [versioned public recipes](../circuits/) and verify each module against the pinned menu and schema. Restore the initial snapshot, read the current circuit and execute the supplied program in the shared JavaScript transaction. The next input comes from the resulting state. A reader change requires refreshed syntax where the reading changed. A tool change requires replay and a new audit of affected effects.
 
 Both wire policies share one in-memory encoding per invocation. The decision for each step sees only the executed prefix. The language policy receives the current request and public state in text and predicts its whole SOP program. It cannot see intermediate results during that generation. All policies execute their own proposed calls in evaluation, with an independent state for the expected result. A frozen demonstration replay tests the tools. It cannot measure policy accuracy.
 

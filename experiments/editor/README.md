@@ -2,7 +2,7 @@
 
 The [current review](circuits/) checks the shared session engine and inputs before training.<br>
 With supplied programs the 60 tools passed the contract sample. The three new policies are still awaiting training.<br>
-Use the [shared simulator](world/) with the [frozen source](references/). Earlier comparisons below use older contracts.
+Use the [shared simulator](world/) with the [versioned recipes](circuits/). Earlier comparisons below use older contracts.
 
 ## Earlier policy measurements
 

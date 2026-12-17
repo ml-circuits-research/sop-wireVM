@@ -14,9 +14,13 @@ Propunere pentru o ediție viitoare. Reprezentați printr-un fir separat întreb
 
 La următoarea ediție, verificați acoperirea combinațiilor dintre tipul entității, referință și proprietate. Variați separat fiecare axă, păstrând aceeași lume pentru cereri cu proprietăți diferite și aceeași cerere pentru lumi diferite. Păstrați controale cu proprietăți necunoscute, entități multiple și cazuri în care rolul este ambiguu. Păstrați setul de evaluare separat.
 
-## Deschis · Identitatea unei persoane este încă legată de rol
+## Deschis · Aceeași persoană poate avea mai multe roluri
 
-În [`dialog-relate`](browser/editor-dialogue.mjs) identificatorul se construiește din părinte și rol. Două persoane diferite prezentate drept „my friend” împart aceeași adresă. „My friend” și „my colleague” au adrese diferite și când este vorba despre aceeași persoană. Aceasta este o limită a reprezentării. Pentru a o elimina, separați identitatea entității de relațiile sale și stocați dovada fiecărei legături. Verificați exemple cu două entități în același rol, mai multe roluri pentru aceeași entitate, corecturi și clarificări înainte de a extinde antrenarea. Proba curentă nu măsoară prevalența acestor situații.
+[`dialog-relate`](browser/editor-dialogue.mjs) alocă acum un ID independent de rol. Două persoane pot avea același rol. `fresh.person` cere o identitate nouă. Cererea fără indicii suficiente poate produce o clarificare. Rămân două limite. Ediția publică nu are exemple pentru alegerea explicită a unei identități noi. Starea actuală permite un singur părinte și un singur rol pentru fiecare persoană. Același om menționat ca prieten și coleg poate fi dublat. O eventuală legătură suplimentară trebuie să aibă dovadă și să poată fi corectată.
+
+## Deschis · Domeniul alegerilor din catalog
+
+[Verificarea programelor traduse](experiments/schema_tools/) separă argumentele admise după tip de cele cu dovadă în mesaj. Cele 49 de valori permanente din catalog nu pot justifica o scriere de dialog. Înainte de antrenare trebuie decis cum se compilează aceeași restricție la alegere și la execuție pentru fiecare strategie. Două operații experimentale necesită patru argumente. Rețeaua actuală pe fire are trei poziții de argument. Studiul de interfață nu modifică modelul public.
 
 ## Deschis · Referințe generate de toolLLM care lipsesc din memoria de lucru
 
