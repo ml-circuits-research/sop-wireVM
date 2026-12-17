@@ -16,6 +16,22 @@
 
 [Proba separată de referințe](experiments/editor/world/comparison/wireVSS-boards.json) arată o regresie la wireVSS. Cu desenul inițial din demo, reușește 85/192 de răspunsuri despre o singură persoană, față de [148/192 anterior](experiments/editor/references/comparison/wireVSS-boards.json). Cu două persoane, cere lămuriri justificate în 115/192 de situații. În aceleași condiții toolVSS reușește 144/192 și 164/192. Cazurile sunt simulate, cu roluri noi și puține formulări distincte.
 
+### Unde se pierde rezultatul
+
+Un exemplu de desen cere un anumit efect vizibil. Testul strict cere în plus starea dialogului, selecția, clarificările și răspunsul potrivit. În 979 de editări wireVSS și 1.320 de editări toolVSS, desenul final e cel cerut, dar testul strict a eșuat. Un nume memorat greșit poate afecta acest scor până la sfârșitul sesiunii. Diferența de 513 cereri în favoarea wireVSS la testul strict pe cereri de desen se reduce la 259 de editări vizibile corecte în plus pe cele 12.877 ce cer o schimbare.
+
+| Ce se întâmplă în editările ratate | [toolVSS](experiments/editor/world/comparison/toolVSS-edits.json) | [wireVSS](experiments/editor/world/comparison/wireVSS-edits.json) |
+| --- | ---: | ---: |
+| Primul apel diferă | 168 | 60 |
+| Primul apel coincide, apoi diferă succesiunea operațiilor | 19 | 35 |
+| Aceleași operații, alte argumente | 251 | 69 |
+| Program identic, stare anterioară diferită | 6 | 21 |
+| Total | 444 | 185 |
+
+Am executat din nou programele identice, pe starea așteptată la intrarea în pasul respectiv. Toate cele 27 au reușit. Un exemplu de eroare de argument este schimbarea destinației unei săgeți. toolVSS greșește destinația în 80 de editări. La wireVSS, în 25 de cazuri lipsește redimensionarea după mutarea unui nod. Comanda cu patru numere poate pierde și coordonata corectă.
+
+La 4.134 de întrebări despre o valoare cunoscută, cu adresă verificabilă, [wireVSS](experiments/editor/world/comparison/wireVSS-fields.json) a ratat 1.111. În 560 nu a avut valoarea cu proveniența corectă în momentul întrebării. În 551 a avut-o și a greșit totuși. [toolVSS](experiments/editor/world/comparison/toolVSS-fields.json) a ratat 1.260, dintre care 738 fără dovada completă și 522 cu ea. Sunt necesare atât verificări la scriere, cât și teste separate pentru alegerea persoanei și a proprietății. [Problemele și exemplele](open-issues.md) includ identitatea persoanei, care este acum legată de rol.
+
 ## Cum facem exemplele și cum verificăm învățarea
 
 O lecție pornește de la lumea inițială, mesajul omului, analiza lui sintactică, un program SOP și un rezultat așteptat. De exemplu, dacă omul cere săgeata Client → API, contează ambele capete și direcția. O săgeată inversă e o greșeală, chiar dacă se desenează fără erori.

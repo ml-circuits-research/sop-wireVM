@@ -115,6 +115,8 @@ world_job wires-people typed
 world_job contracts world/contracts
 world_job language-eval evaluate-world toolLLM
 world_job language-package gemma_export Q5_0
+world_job explain-edits world/edit_audit toolVSS wireVSS toolLLM
+world_job explain-fields world/field_audit training toolVSS wireVSS toolLLM
 world_job paired dialogue/measure paired
 world_job install world/install
 ```
