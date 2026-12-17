@@ -45,6 +45,13 @@ function freeze(value){
 
 function require(value,message){if(!value)throw Error(message)}
 
+export function validateReference(profile,w,key,id,byID){
+  const decl=profile.fields[w.type]?.[key],type=byID.get(id)?.type
+  const accepts=types=>!types||types.some(t=>profile.bases[type]?.includes(t))
+  require(type&&decl?.kind?.includes('ref')&&accepts(decl.to)&&accepts(decl.type),
+    'Bad reference '+key+'=$'+id+' ('+(type??'missing')+')')
+}
+
 export function validateWire(profile,w,byID){
   require(typeof w.id==='string'&&QID.test(w.id)&&Array.isArray(w.slots),'Invalid wire '+w.id)
   require(typeof w.type==='string','Missing type')
@@ -58,9 +65,7 @@ export function validateWire(profile,w,byID){
     seen.add(key)
     const allowed=decl.kind||[]
     if(kind==='ref'){
-      const type=byID.get(v)?.type
-      const accepts=types=>!types||types.some(t=>profile.bases[type]?.includes(t))
-      require(type&&allowed.includes('ref')&&accepts(decl.to)&&accepts(decl.type),'Bad reference '+key+'=$'+v+' ('+(type??'missing')+')')
+      validateReference(profile,w,key,v,byID)
     }else if(kind==='str')require(allowed.includes('string'),'Unexpected string')
     else{
       require(kind==='atom'&&/^[^?$@#"\s]\S*$/.test(v),'Invalid atom')

@@ -3,7 +3,7 @@ import {wire,str,atom,ref,get,all,object,turn,perception,reading,serialize} from
 import {edit,lookup,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
 import {emptyWorld,dialogueContext,perform} from './editor-dialogue.mjs'
-import {checkEffect,checkMenu} from './tool-contract.mjs'
+import {checkEffect,checkMenu,checkLinks} from './tool-contract.mjs'
 const lower=s=>s.toLowerCase()
 // Records can come back from a snapshot with another field order. Arrays stay ordered.
 const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
@@ -74,6 +74,8 @@ export function begin(c,parse,s,sentences,provided=[]){
     check(!mem.has(w.id),'Duplicate input wire')
     mem.set(w.id,w)
   }
+  checkLinks(state,mem)
+  checkLinks(inputs,mem)
   const evidence=new Set(inputs.map(w=>w.id))
   let {scene,focus,pending,names}=s
   let world=s.world??emptyWorld()

@@ -1,6 +1,6 @@
 // Shared by browser and simulator. Only the current step and its causal prefix are visible.
 import declarations from './effect-profile.mjs'
-import {validateWire} from './sop-world-instance.mjs'
+import {validateReference,validateWire} from './sop-world-instance.mjs'
 
 const {profile,effects}=declarations
 
@@ -12,6 +12,16 @@ export function checkMenu(c){
     const keys=Object.keys(profile.fields[type])
     need(keys.length===c.slots[i].length&&keys.every(k=>c.slots[i].includes(k)&&
       profile.fields[type][k].to?.[0]===c.types[i][k]),'Catalog conflicts with schema for '+type)
+  }
+}
+
+// Inputs may include a control-only turn with no syntax. Inspect every link
+// before any candidate is proposed, including sources provided by the UI.
+export function checkLinks(wires,mem){
+  for(const w of wires){
+    need(Object.hasOwn(profile.fields,w.type),'Unknown input type '+w.type)
+    for(const [key,kind,id] of w.slots)
+      if(kind==='ref')validateReference(profile,w,key,id,mem)
   }
 }
 
