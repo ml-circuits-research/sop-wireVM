@@ -83,12 +83,12 @@ def score_prefix(e,arm,i):
     return 'ask' if set(ask.fields)<=missing else 'irrelevant'
 
 
-def conversation(e,arm):
+def conversation(e,arm,policy=decide):
     messages,own=[e.turns[0][1]],[]
     visible=e.visible(0)
     track=[]
     for step in range(LIMIT+1):
-        op,ask,p,menu=decide(arm,messages,own)
+        op,ask,p,menu=policy(arm,messages,own)
         row=dict(user=messages[-1],p=p,menu=menu,op=op,ask=ask,repeat=0,other=0,feedback='',source='')
         track.append(row)
         if op:
