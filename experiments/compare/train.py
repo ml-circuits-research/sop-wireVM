@@ -44,13 +44,28 @@ def details(arm,mode,epochs,epoch):
     result.update(comparison=signature(arm),prepared=info,operations=len(menu['ops'])-1)
     return dict(dataset=fingerprint(),epoch=str(epoch),lineage=json.dumps(result,sort_keys=True))
 
+def selection(arm,mode):
+    reports=[]
+    n=19703 if arm=='baseline' else 20604
+    for k in range(1,PASSES+1):
+        stem=mode+f'-pass{k}'
+        report=json.loads((DEST/arm/(stem+'-dev.json')).read_text())
+        if (report['split']!='dev' or report['arm']!=arm or report['model']!=mode or
+            report['epoch']!=k or report['weights']!=sha(DEST/arm/(stem+'.safetensors')) or
+            report['scores']['all']['total']!=n):
+            raise ValueError('Mismatched validation pass')
+        reports.append(report)
+    return max(reports,key=lambda r:r['scores']['all']['success'])
+
 def released(arm,mode):
     stem='gemma' if mode=='toolLLM' else mode
     folder=DEST/arm
     rows=json.loads((folder/(stem+'-fit.json')).read_text())
-    key=lambda r:r['dev_nll'] if stem=='gemma' else r['dev']['nll']
-    best=min(rows,key=key)
     assert len(rows)==(1 if stem=='gemma' else PASSES)
+    epoch=1 if stem=='gemma' else selection(arm,mode)['epoch']
+    best=rows[epoch-1]
+    if stem!='gemma':
+        assert sha(folder/(stem+'.safetensors'))==selection(arm,mode)['weights']
     with safe_open(folder/(stem+'.safetensors'),framework='pt') as f:
         if f.metadata()!=details(arm,mode,len(rows),best['epoch']):raise ValueError('Unmatched fit')
     return best
@@ -119,8 +134,9 @@ def select():
     for arm in ARMS[1:]:
         scores[arm]={}
         for name in SMALL:
-            row=released(arm,name)['dev']
-            scores[arm][name]=row['teacher_forced_exact']/row['turns']
+            released(arm,name)
+            row=selection(arm,name)['scores']['all']
+            scores[arm][name]=row['success']/row['total']
     winner=max(scores,key=lambda k:(sum(scores[k].values()),k=='plain'))
     result=dict(scores=scores,winner=winner)
     (DEST/'choice.json').write_text(json.dumps(result,indent=2)+'\n')
@@ -143,11 +159,13 @@ def train(arm):
         menu,raw=arrays(arm,'wire')
         data=Comparison(menu,raw)
         for mode in SMALL:
-            if (DEST/arm/(mode+'-fit.json')).exists():
-                released(arm,mode)
+            history=DEST/arm/(mode+'-fit.json')
+            if history.exists() and len(json.loads(history.read_text()))==PASSES:
+                for ep in range(1,PASSES+1):
+                    with safe_open(DEST/arm/f'{mode}-pass{ep}.safetensors',framework='pt') as checkpoint:
+                        assert checkpoint.metadata()==details(arm,mode,PASSES,ep)
                 continue
-            run(mode,PASSES,data,catalog=menu,folder=DEST/arm,metadata=partial(details,arm))
-            released(arm,mode)
+            run(mode,PASSES,data,catalog=menu,folder=DEST/arm,metadata=partial(details,arm),keep_passes=True)
 if __name__=='__main__':
     if sys.argv[1]=='check':
         for label in ARMS:smoke(label)

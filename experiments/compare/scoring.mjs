@@ -3,7 +3,7 @@ import {isDeepStrictEqual as same} from 'node:util'
 import assert from 'node:assert/strict'
 import {parseProgram} from '../../browser/editor-vm.mjs'
 import {view} from '../../browser/editor-dialogue.mjs'
-import {handle} from '../../browser/editor-wires.mjs'
+import {handle,all,get} from '../../browser/editor-wires.mjs'
 import {restore} from '../../browser/editor-state.mjs'
 import {initial,start} from '../../browser/editor-scene.mjs'
 import {sentences} from '../schema_tools/load.mjs'
@@ -17,19 +17,44 @@ function effect(s){
           facts,w.topic,w.waiting,w.clarification,w.entities,[...s.current].filter(w=>w.type==='frames.role')]
 }
 const choice=calls=>calls.filter(c=>c.type==='tool.dialog-reply').map(c=>c.args.choice)
+// Compare only the facts the answer actually cites. Batch handles and
+// generated prose can vary. Source, direction, subject and values cannot.
+export function evidenceKey(calls,observations){
+  const answer=observations.find(w=>w.type==='knowledge.answer')
+  const byId=new Map(observations.map(w=>[w.id,w]))
+  if(answer){
+    const direction=calls.at(-1).args.direction
+    const facts=all(answer,'proof').map(id=>{
+      const w=byId.get(id)
+      assert.equal(w.type,'knowledge.fact')
+      return JSON.stringify([get(w,'subject'),get(w,'field'),all(w,'value').sort(),all(w,'source').sort()])
+    })
+    assert(facts.length)
+    return ['library',direction,[...new Set(facts)].sort()]
+  }
+  const report=calls.find(c=>c.type==='tool.dialog-report')
+  if(report){
+    const w=byId.get(report.args.finding)
+    assert.equal(w.type,'dialog.finding')
+    return ['session',...['subject','field','status','content','turn'].map(k=>get(w,k))]
+  }
+  return null
+}
 function success(before,gold,actual){
   if(actual.error||!actual.response.trim()||!same(effect(actual.session),effect(gold.session)))return false
   const expected=choice(gold.actions),got=choice(actual.calls)
   if(expected.length)return same(expected,got)
   if(!same(drawing(before),drawing(gold.session))||gold.session.pending)return !got.length
+  const fact=evidenceKey(gold.actions,gold.observations),answer=evidenceKey(actual.calls,actual.observations)
+  if(fact||answer)return same(fact,answer)
   return gold.response===actual.response
 }
 async function reference(runtime,state,syntax,text,calls){
   const tx=request(runtime,state,syntax,text)
   for(const item of calls)await tx.step(item)
-  return {...tx.finish(),actions:calls}
+  return {...tx.finish(),actions:calls,observations:tx.observations}
 }
-export async function ordinary(runtime,model,group){
+export async function ordinary(runtime,model,group,breakdown=false){
   const external=!!group[0].module
   const control=external?runtime:{host:runtime.host,parse:runtime.parse}
   let gold=external?start(initial([])):restore(control.host,group[0].initial_world)
@@ -41,7 +66,8 @@ export async function ordinary(runtime,model,group){
     const expected=await reference(control,gold,syntax,row.text,parseProgram(row.calls))
     if(external)assert.equal(expected.response,row.expected)
     const ok=success(gold,expected,actual)
-    result.push(ok)
+    const social=expected.actions.length===1&&choice(expected.actions).length===1
+    result.push(breakdown?[ok,social]:ok)
     state=actual.session
     gold=expected.session
   }

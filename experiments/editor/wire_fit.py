@@ -90,7 +90,7 @@ def loss(m,b):
     return value,stats,len(rows)
 
 
-def run(mode,epochs,data,*,catalog=None,folder=WORK,metadata=attributes):
+def run(mode,epochs,data,*,catalog=None,folder=WORK,metadata=attributes,keep_passes=False):
     torch.manual_seed(731)
     m=EditorPolicy(mode,catalog=catalog).cuda()
     lr=.0016 if mode=='toolVSS' else .0008
@@ -138,10 +138,11 @@ def run(mode,epochs,data,*,catalog=None,folder=WORK,metadata=attributes):
             stats['dev' if valid else 'train']=dict(nll=(a+b)/decisions,steps=decisions,turns=turns,
                 correct=int(h),teacher_forced_exact=int(q),seconds=time.monotonic()-t)
         score=stats['dev']['nll']
-        if score<best:
+        if keep_passes or score<best:
             best=score
-            save_file(m.state_dict(),str(folder/(mode+'.next')),metadata=metadata(mode,epochs,ep+1))
-            os.replace(folder/(mode+'.next'),folder/(mode+'.safetensors'))
+            stem=mode+f"-pass{ep+1}" if keep_passes else mode
+            save_file(m.state_dict(),str(folder/(stem+'.next')),metadata=metadata(mode,epochs,ep+1))
+            os.replace(folder/(stem+'.next'),folder/(stem+'.safetensors'))
         records.append(stats)
         print(stats,flush=True)
         (folder/(mode+'-fit.json')).write_text(json.dumps(records,indent=2))

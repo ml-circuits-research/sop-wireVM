@@ -9,10 +9,11 @@ import {restoreMenu} from './restore-menu.mjs'
 import {parse} from '../../sopworld/src/parser.mjs'
 import {ordinary,paired} from './scoring.mjs'
 
-const [home,name]=process.argv.slice(2)
+const [home,name,options]=process.argv.slice(2)
+const trial=JSON.parse(options??'null')
 const base=home+'/preview/'
 const {items,files}=JSON.parse(readFileSync(base+'manifest.json'))
-const item=items.find(m=>m.name===name)
+const item=trial??items.find(m=>m.name===name)
 assert(item)
 const {lemmatiseWord}=await import(resolve(process.env.SOPLANG_NLU_ROOT,'strategies/z3/src/lattice/morph.mjs'))
 async function read(path){
@@ -35,11 +36,12 @@ const model=name==='toolLLM'?{async generate(prompt){
     if(r.stop_type==='limit'||r.stopped_limit)return ''
     return r.content.trim()
   }catch(err){fault=err;throw err}
-}}:await network(await read(name+'.zip'),await read('kernels.wasm'),config)
+}}:await network(trial?
+  await verified(new Uint8Array(readFileSync(trial.path)).buffer,trial.sha256):await read(name+'.zip'),await read('kernels.wasm'),config)
 for await(const line of createInterface({input:process.stdin})){
   const {panel,groups}=JSON.parse(line)
   const results=[]
-  for(const g of groups)results.push(panel?await paired(runtime,model,g):await ordinary(runtime,model,g))
+  for(const g of groups)results.push(panel?await paired(runtime,model,g):await ordinary(runtime,model,g,true))
   if(fault)throw fault
   console.log(JSON.stringify(results))
 }

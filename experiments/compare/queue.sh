@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Start in the repository root after the three dry runs and complete release checks.
+# Run from the repository root, after all checks and menu assembly.
 set -euo pipefail
 here=experiments/compare
-for arm in typed plain baseline language; do
+bash "$here/select.sh" "${1:-14}" > "$DR/compare/select.log" 2>&1 &
+selector=$!
+trap 'kill "$selector" 2>/dev/null || true' ERR
+for arm in typed plain baseline; do
     date
-    if [[ $arm != language ]]; then
-        test -s "$DR/compare/$arm/prepared.json"
-    fi
+    test -s "$DR/compare/$arm/prepared.json"
     python -u "$here/train.py" "$arm" > "$DR/compare/fit-$arm.log" 2>&1
-    python "$here/release.py" "$arm" manifest
 done
+wait "$selector"
+trap - ERR
+python -u "$here/train.py" language > "$DR/compare/fit-language.log" 2>&1
+python "$here/release.py" language manifest
 date

@@ -39,7 +39,7 @@ export function request(runtime,state,reading,text){
       return {session:state,error:err.message,response:'',raw,calls,observations}
     }
   }
-  return {board,enc,step,predict,finish:tx.finish}
+  return {board,enc,step,predict,observations,finish:tx.finish}
 }
 
 export function evidence(result){

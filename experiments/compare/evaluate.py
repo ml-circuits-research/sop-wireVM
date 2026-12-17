@@ -8,12 +8,16 @@ from recipes import *
 from itertools import islice
 from contextlib import ExitStack
 
-def tests(arm):
-    yield from ((False,g) for g in batches_of_sessions(episodes(('test',)),20))
+def tests(arm,split='test'):
+    assert split in ('dev','test')
+    data=episodes((split,))
+    if split=='dev':data=(g for g in data if not any(map(reserved,g)))
+    yield from ((False,g) for g in batches_of_sessions(data,20))
     if arm!='baseline':
         menu=json.loads((DEST/arm/'menu.json').read_text())
-        it=supplements(menu['stamps'],('test',))
+        it=supplements(menu['stamps'],(split,))
         while chunk:=list(islice(it,8)):yield False,chunk
+    if split=='dev':return
     with (DEST/'paired.jsonl').open() as f:
         while chunk:=list(islice(f,2)):yield True,[json.loads(s) for s in chunk]
 
@@ -44,15 +48,16 @@ def server(arm,workers):
             yield
         finally:p.terminate()
 
-def evaluate(name,workers):
+def evaluate(name,workers,trial=None):
     launch=time.monotonic()
     manifest=json.loads((DEST/'preview/manifest.json').read_text())
-    entry=next(x for x in manifest['items'] if x['name']==name)
+    entry=trial or next(x for x in manifest['items'] if x['name']==name)
+    split='dev' if trial else 'test'
     arm=entry['arm']
     models=[]
     channel=local()
     def attach():
-        child=subprocess.Popen(['node',str(HERE/'test-runner.mjs'),str(DEST),name],
+        child=subprocess.Popen(['node',str(HERE/'test-runner.mjs'),str(DEST),name,json.dumps(trial)],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE)
         models.append(child)
         channel.child=child
@@ -75,16 +80,22 @@ def evaluate(name,workers):
                 assert len(hits)==12
                 record('dialogues',all(hits))
                 continue
-            for r,hit in zip(g,hits,strict=True):
+            for r,(hit,social) in zip(g,hits,strict=True):
                 if r.get('example')=='context':continue
-                record('supplements' if 'module' in r else 'ordinary',hit)
+                record('all',hit)
+                if 'module' in r:
+                    assert not social
+                    record('supplements',hit)
+                else:
+                    record('ordinary',hit)
+                    record('catalog' if social else 'without_catalog',hit)
                 for concept in set(reserved(r)):record(concept,hit)
     with ExitStack() as stack:
         if name=='toolLLM':stack.enter_context(server(arm,workers))
         try:
             with ThreadPoolExecutor(workers,initializer=attach) as pool:
                 running=set()
-                for i,(panel,groups) in enumerate(tests(arm)):
+                for i,(panel,groups) in enumerate(tests(arm,split)):
                     running.add(pool.submit(work,panel,groups))
                     if len(running)>=2*workers:
                         done,running=wait(running,return_when=FIRST_COMPLETED)
@@ -94,12 +105,19 @@ def evaluate(name,workers):
         finally:
             for p in models:p.stdin.close()
             for p in models:p.wait()
-    assert stats['ordinary']==28972 and stats['dialogues']==240
-    assert stats['supplements']==(0 if arm=='baseline' else 1392)
-    assert stats['field.hobby']>0 and stats['kind.group']>0
+    assert stats['ordinary']==stats['catalog']+stats['without_catalog']
+    assert wins['ordinary']==wins['catalog']+wins['without_catalog']
+    assert stats['ordinary']==(19703 if trial else 28972)
+    assert stats['supplements']==(0 if arm=='baseline' else 901 if trial else 1392)
+    if trial:
+        assert not stats['field.hobby'] and not stats['kind.group'] and not stats['dialogues']
+    else:
+        assert stats['dialogues']==240 and stats['field.hobby']==396 and stats['kind.group']==204
     file='gemma/model.json' if name=='toolLLM' else name+'.zip'
     scores={k:dict(success=wins[k],total=stats[k]) for k in sorted(stats)}
-    report=dict(model=name,sha256=manifest['files'][file],arm=arm,seconds=round(time.monotonic()-launch),scores=scores)
+    report=dict(model=name,sha256=trial['sha256'] if trial else manifest['files'][file],arm=arm,
+                seconds=round(time.monotonic()-launch),split=split,scores=scores)
+    if trial:return report
     print(report,flush=True)
     (DEST/(name+'-test.json')).write_text(json.dumps(report,indent=2)+'\n')
 
