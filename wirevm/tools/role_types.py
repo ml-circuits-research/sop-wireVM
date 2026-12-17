@@ -8,7 +8,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 
-CATEGORIES=Path(__file__).resolve().parents[2]/'worlds/editor/wordnet.sop'
+CATEGORIES=Path(__file__).resolve().parents[2]/'worlds/k.words/roles/categories.sop'
 
 
 def consensus(lines,labels):
@@ -25,12 +25,12 @@ def consensus(lines,labels):
 
 
 def wordnet_root():
-    return Path(os.environ.get('WIREVM_WORDNET',CATEGORIES.parent/'wordnet'))
+    return Path(os.environ.get('WIREVM_WORDNET',CATEGORIES.parent))
 
 
 def from_wordnet(root=None):
     root=root or wordnet_root()
-    if root.resolve()==(CATEGORIES.parent/'wordnet').resolve():
+    if root.resolve()==(CATEGORIES.parent).resolve():
         data=gzip.decompress((root/'roles.tsv.gz').read_bytes())
         if (root/'source.sha256').read_text().splitlines()!=[sha256(CATEGORIES.read_bytes()).hexdigest(),sha256(data).hexdigest()]:
             raise ValueError('Rebuild role projection from verified WordNet inputs')

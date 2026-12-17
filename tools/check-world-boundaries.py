@@ -24,6 +24,7 @@ def check():
         if module.get('name')!=p.parent.name:raise ValueError(name)
         for key in module.all('exports'):concepts[key].add(module.get('name'))
     editor=ROOT/'worlds/editor'
+    ownership(home,editor,index)
     conflicts={}
     for row in parse((editor/'modules.sop').read_text()):
         for t in row.all('exports'):
@@ -33,6 +34,41 @@ def check():
     if conflicts!={k:v['modules'] for k,v in reviewed.items() if v['decision'].strip()}:
         raise ValueError('Review the overlap of editor and library exports '+str(conflicts))
     print(len(files),'library modules,',len(concepts),'export names,',len(conflicts),'reviewed overlaps')
+
+
+
+def ownership(home,editor,index):
+    owners={t:w.get('name') for w in parse((editor/'modules.sop').read_text()) for t in w.all('exports')}
+    extra={}
+    for row in csv.DictReader((home.parent/'owners.csv').open()):
+        for t in row['types'].split():
+            if not row['owner'] or t in extra or t in owners:raise ValueError('Duplicate or missing owner '+t)
+            extra[t]=row['file']
+    found=set()
+    for path in home.parent.rglob('*.sop'):
+        key=path.relative_to(home.parent).as_posix()
+        if key.startswith('teach/') or path.relative_to(ROOT).as_posix() in index:continue
+        if key!='wirevm.sop' and not key.startswith(('worlds/editor/','tools/')):
+            raise ValueError('Unregistered schema '+key)
+        for wire in parse(path.read_text(),variables=True):
+            if wire.type!='core.type':continue
+            t=wire.get('of')
+            if t in found or (t not in owners and extra.get(t)!=key):
+                raise ValueError('Undeclared or duplicate live owner '+t)
+            found.add(t)
+    if extra.keys()-found:raise ValueError('Stale owner declaration')
+    statuses={}
+    for line in (home/'README.md').read_text().splitlines():
+        if line.startswith('| [`'):
+            name=line.split('`')[1]
+            state=line.split('|')[2].strip()
+            if state not in ('Used','Candidate','Old engine') or name in statuses:
+                raise ValueError('Unreviewed module '+name)
+            if name.startswith(('w.lang.','w.reader.','w.request')) and state!='Old engine':
+                raise ValueError('Editor must not import the old reader')
+            statuses[name]=state
+    if set(statuses)!={Path(name).parent.name for name in index}:raise ValueError('Missing disposition')
+    if {k for k,v in statuses.items() if v=='Used'}!={'k.colours','k.words'}:raise ValueError('Review active data imports')
 
 
 if __name__=='__main__':check()

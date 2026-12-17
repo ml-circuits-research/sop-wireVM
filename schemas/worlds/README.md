@@ -3,8 +3,7 @@
 This directory holds the **schemas** of every world of `ml-circuits-research/sop-knowledge-worlds` (commit `bd6f83a`,
 2026-12-10, folder `docs/worlds/`), imported on 2026-12-16 so that the source repository can be retired. Everything
 else of each world (fact shards, vocabularies, dictionaries, previews, notes, licence texts) is in `worlds/<world>/`,
-next to the existing `worlds/{dialogue,drawing,editor,kin}`. The VM does not load these worlds yet; the engine, the
-validator and the other tools of the source repository are now in this repository too (see below).
+next to the existing `worlds/{dialogue,drawing,editor,kin}`. The disposition table below distinguishes runtime dependencies from reference material.
 
 **Nothing was left out.** All 4,784 files of `docs/worlds/` (135,912,997 bytes, about 136 MB) were copied
 byte-identical, without renaming or re-encoding. `MANIFEST.tsv` lists each one: source path (relative to
@@ -170,14 +169,76 @@ CC BY-SA 3.0. All other worlds are CC0-1.0 and public domain only.
 | `w.text` | w | retained text sources and anchored formatting spans | `schema.sop` (5 kB) | 2 files, 4 kB | CC0-1.0 |
 | `w.timeline` | w | timelines: events in order of time | `schema.sop` (6 kB) | 2 files, 5 kB | CC0-1.0 |
 
-## Most relevant worlds
+## Application decision for review
 
-These are library modules. The active editor uses the [typed session profile](../../experiments/editor/world/) for its own state.
+Keep the imported schemas as references. The two active knowledge inputs supply data only. Continue using the editor profiles until an explicit owner decision changes that boundary. No imported reader or planner may interpret an incoming utterance. The sole source of syntax is soplang-nlu.
 
-- **Diagrams and drawing**: `w.diagram`, `w.drawing`, `w.chart` (live-world schemas), `k.diagrams`
-  (kinds of diagram and their conventions), `k.layouts` (arrangements, anchors, outlines), `k.charts` (which chart
-  fits which data), `k.shapes`, `k.colours`, `k.styles`, `k.values` (sizes, directions, positions), `k.spatial2d`,
-  `k.composition2d`, `k.expect` (defaults for what a request leaves unsaid), `k.objects` (drawable objects).
-- **Conversation**: `w.dialogue` (session, tabs, turns, results, assumptions, open questions), `w.request` (act,
-  target, constraints), `w.preferences`, `w.person`, `w.lang.en` (grammar facts, frames, reply templates),
-  `w.reader.en*`, `k.actions` (acts and their verbs), `k.feelings` (kind replies), `k.time`, `k.units`.
+The table records a decision for every original module. **Used** supplies facts to an active tool. **Candidate** can inform shared concepts or a future domain. **Old engine** is queued for archival, with all imported files preserved for now. The names in the last column denote possible correspondences, not permitted imports or equivalences.
+
+| Module | Status | Correspondence or intended use |
+| --- | --- | --- |
+| [`k.actions`](k.actions/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`k.animals`](k.animals/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized animals records. |
+| [`k.attributes`](k.attributes/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized attributes records. |
+| [`k.biographies`](k.biographies/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized biographies records. |
+| [`k.body`](k.body/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized body records. |
+| [`k.charts`](k.charts/schema.sop) | Candidate | Chart choice and presentation metadata for draw.bar. |
+| [`k.city-records`](k.city-records/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized city-records records. |
+| [`k.colours`](k.colours/schema.sop) | Used | Colour definitions for the editor palette, consumed by draw.view. |
+| [`k.commonsense`](k.commonsense/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized commonsense records. |
+| [`k.composition2d`](k.composition2d/schema.sop) | Candidate | Composition constraints for draw.group and draw.view. |
+| [`k.diagrams`](k.diagrams/schema.sop) | Candidate | Diagram conventions for draw.canvas, draw.node and draw.edge. |
+| [`k.drawing`](k.drawing/schema.sop) | Candidate | Drawable concepts for draw.object and draw.view. |
+| [`k.expect`](k.expect/schema.sop) | Candidate | Defaults are hypotheses only. No current persistent equivalent. |
+| [`k.faces`](k.faces/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized faces records. |
+| [`k.feelings`](k.feelings/schema.sop) | Candidate | Affect vocabulary for a qualified dialog.claim. |
+| [`k.food`](k.food/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized food records. |
+| [`k.genres`](k.genres/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized genres records. |
+| [`k.geo`](k.geo/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized geo records. |
+| [`k.interest`](k.interest/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized interest records. |
+| [`k.kinds`](k.kinds/schema.sop) | Candidate | Candidate taxonomy for dialog.category. |
+| [`k.layouts`](k.layouts/schema.sop) | Candidate | Arrangement vocabulary for draw.layout. Ordering and manual edits remain drawing state. |
+| [`k.motion`](k.motion/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized motion records. |
+| [`k.music`](k.music/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized music records. |
+| [`k.named`](k.named/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized named records. |
+| [`k.objects`](k.objects/schema.sop) | Candidate | Object classes for draw.node, with a separate dialogue referent. |
+| [`k.parts`](k.parts/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized parts records. |
+| [`k.people`](k.people/schema.sop) | Candidate | Possible categories of dialog.entity. No automatic identity merge. |
+| [`k.procedures`](k.procedures/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`k.scenes`](k.scenes/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized scenes records. |
+| [`k.schema-vocabulary`](k.schema-vocabulary/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`k.shapes`](k.shapes/schema.sop) | Candidate | Shape vocabulary could supply draw.view.shape after verifying renderer primitives. |
+| [`k.space`](k.space/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized space records. |
+| [`k.spatial2d`](k.spatial2d/schema.sop) | Candidate | Points and boxes overlap draw.view geometry. Check origins, axis orientation and units first. |
+| [`k.story`](k.story/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized story records. |
+| [`k.styles`](k.styles/schema.sop) | Candidate | Display traits for draw.view.style. |
+| [`k.time`](k.time/schema.sop) | Candidate | Time concepts for dialog.claim values. No automatic assertion. |
+| [`k.units`](k.units/schema.sop) | Candidate | Units for numeric properties of dialog.claim and draw.view. |
+| [`k.values`](k.values/schema.sop) | Candidate | Sizes and directions may extend draw.view after unit checks. |
+| [`k.wearables`](k.wearables/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized wearables records. |
+| [`k.words`](k.words/schema.sop) | Used | Unanimous noun categories from the role projection for tool.dialog-relate. No policy input. |
+| [`w.calendar`](w.calendar/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized calendar records. |
+| [`w.chart`](w.chart/schema.sop) | Candidate | series and point overlap draw.bar. A series identity would be needed beyond named scalar values. |
+| [`w.diagram`](w.diagram/schema.sop) | Candidate | node, edge and group correspond to draw.node, draw.edge, draw.group and draw.view. Its broader property set does not define our edit protocol. |
+| [`w.dialogue`](w.dialogue/schema.sop) | Candidate | turn corresponds to channel.turn, question to dialog.question and dialog.clarify. Assumptions must remain separate from dialog.claim. |
+| [`w.document`](w.document/schema.sop) | Candidate | Document structure has no editor counterpart. A distinct source type would be required. |
+| [`w.drawing`](w.drawing/schema.sop) | Candidate | object, group, part and page overlap draw.object, draw.group, draw.view and draw.canvas. No free placement across schemas. |
+| [`w.face`](w.face/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized face records. |
+| [`w.lang.en`](w.lang.en/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.lang.ro`](w.lang.ro/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.list`](w.list/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized list records. |
+| [`w.map`](w.map/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized map records. |
+| [`w.meetings`](w.meetings/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized meetings records. |
+| [`w.person`](w.person/schema.sop) | Candidate | person and relative overlap dialog.entity with parent and role. taste corresponds to an attributed dialog.claim. |
+| [`w.picture`](w.picture/schema.sop) | Candidate | Picture composition could inform draw.view and draw.group. |
+| [`w.preferences`](w.preferences/schema.sop) | Candidate | A preference can ground a dialog.claim. Defaults must remain distinct from assertions. |
+| [`w.reader.en`](w.reader.en/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.reader.en.frames`](w.reader.en.frames/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.reader.en.phrases`](w.reader.en.phrases/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.reader.en.requests`](w.reader.en.requests/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.request`](w.request/schema.sop) | Old engine | Retired reader, language or action planning dependency. Excluded from the editor. |
+| [`w.room`](w.room/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized room records. |
+| [`w.seating`](w.seating/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized seating records. |
+| [`w.tasks`](w.tasks/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized tasks records. |
+| [`w.text`](w.text/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized text records. |
+| [`w.timeline`](w.timeline/schema.sop) | Candidate | Potential domain for dialog.entity and sourced dialog.claim. No live equivalent for specialized timeline records. |
