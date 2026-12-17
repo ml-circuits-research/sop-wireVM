@@ -1,0 +1,106 @@
+"""Score the release weights with self-generated history. No supplied intermediate states."""
+import subprocess,sys,time,socket,urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait,FIRST_COMPLETED
+from contextlib import contextmanager
+from threading import local
+from recipes import *
+from itertools import islice
+from contextlib import ExitStack
+
+def tests(arm):
+    yield from ((False,g) for g in batches_of_sessions(episodes(('test',)),20))
+    if arm!='baseline':
+        menu=json.loads((DEST/arm/'menu.json').read_text())
+        it=supplements(menu['stamps'],('test',))
+        while chunk:=list(islice(it,8)):yield False,chunk
+    with (DEST/'paired.jsonl').open() as f:
+        while chunk:=list(islice(f,2)):yield True,[json.loads(s) for s in chunk]
+
+@contextmanager
+def server(arm,workers):
+    cli=Path(os.environ.get('LLAMA_CPP','../local-llm/llama.cpp'))/'build/bin/llama-server'
+    with socket.socket() as s:
+        s.bind(('127.0.0.1',0))
+        port=str(s.getsockname()[1])
+    os.environ['INFERENCE_PORT']=port
+    info=json.loads((DEST/'preview/build/gemma/model.json').read_text())
+    path=DEST/arm/info['gguf']
+    assert sha256(path.read_bytes()).hexdigest()==info['sha256']
+    width=info['limits']['languageTokens']
+    assert width==4096
+    args=[str(cli),'-m',str(path),'--host','127.0.0.1','--port',port,'-np',str(workers),
+          '-c',str(workers*width),'--kv-unified-per-slot',str(width),'--no-context-shift',
+          '-ngl','99','-fa','on','--no-warmup','--no-webui','-b','2048','-ub','1024']
+    with (DEST/'llama.log').open('w') as stream,subprocess.Popen(args,stdout=stream,stderr=stream) as p:
+        try:
+            for _ in range(120):
+                if p.poll() is not None:raise RuntimeError('Check llama.log')
+                try:
+                    with urllib.request.urlopen('http://127.0.0.1:'+port+'/health',timeout=2) as response:
+                        if response.status==200:break
+                except OSError:time.sleep(1)
+            else:raise TimeoutError
+            yield
+        finally:p.terminate()
+
+def evaluate(name,workers):
+    launch=time.monotonic()
+    manifest=json.loads((DEST/'preview/manifest.json').read_text())
+    entry=next(x for x in manifest['items'] if x['name']==name)
+    arm=entry['arm']
+    models=[]
+    channel=local()
+    def attach():
+        child=subprocess.Popen(['node',str(HERE/'test-runner.mjs'),str(DEST),name],
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+        models.append(child)
+        channel.child=child
+    def work(panel,groups):
+        child=channel.child
+        child.stdin.write(json.dumps(dict(panel=panel,groups=groups),ensure_ascii=False).encode()+b'\n')
+        child.stdin.flush()
+        output=child.stdout.readline()
+        if not output:raise RuntimeError('Test process exited')
+        return panel,groups,json.loads(output)
+    stats=Counter()
+    wins=Counter()
+    def record(k,v):
+        stats[k]+=1
+        wins[k]+=int(v)
+    def add(batch):
+        panel,groups,values=batch.result()
+        for g,hits in zip(groups,values,strict=True):
+            if panel:
+                assert len(hits)==12
+                record('dialogues',all(hits))
+                continue
+            for r,hit in zip(g,hits,strict=True):
+                if r.get('example')=='context':continue
+                record('supplements' if 'module' in r else 'ordinary',hit)
+                for concept in set(reserved(r)):record(concept,hit)
+    with ExitStack() as stack:
+        if name=='toolLLM':stack.enter_context(server(arm,workers))
+        try:
+            with ThreadPoolExecutor(workers,initializer=attach) as pool:
+                running=set()
+                for i,(panel,groups) in enumerate(tests(arm)):
+                    running.add(pool.submit(work,panel,groups))
+                    if len(running)>=2*workers:
+                        done,running=wait(running,return_when=FIRST_COMPLETED)
+                        for r in done:add(r)
+                    if i%100==0:print(name,i,dict(stats),round(time.monotonic()-launch),flush=True)
+                for r in running:add(r)
+        finally:
+            for p in models:p.stdin.close()
+            for p in models:p.wait()
+    assert stats['ordinary']==28972 and stats['dialogues']==240
+    assert stats['supplements']==(0 if arm=='baseline' else 1392)
+    assert stats['field.hobby']>0 and stats['kind.group']>0
+    file='gemma/model.json' if name=='toolLLM' else name+'.zip'
+    scores={k:dict(success=wins[k],total=stats[k]) for k in sorted(stats)}
+    report=dict(model=name,sha256=manifest['files'][file],arm=arm,seconds=round(time.monotonic()-launch),scores=scores)
+    print(report,flush=True)
+    (DEST/(name+'-test.json')).write_text(json.dumps(report,indent=2)+'\n')
+
+if __name__=='__main__':evaluate(sys.argv[1],int(sys.argv[2]))
