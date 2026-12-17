@@ -151,7 +151,7 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
     const term=texts.length===1&&normalizeTerm(texts[0][2])
     require(term,'Invalid query')
     const buckets=[]
-    const base='SELECT f.id,f.sop,f.source,s.path,s.digest,s.license FROM fact f JOIN source s ON f.source=s.rowid '
+    const base='SELECT f.id,f.sop,f.source,f.partial,s.path,s.digest,s.license FROM fact f JOIN source s ON f.source=s.rowid '
     for(const key of selected){
       const domain=sourceIDs.get(key),hits=[]
       for(const item of catalog.domains[domain]){
@@ -184,14 +184,16 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
       if(results.size+fresh.length>catalog.maxFacts||bytes+size>catalog.maxBytes){more=true;continue}
       bytes+=size
       for(const row of rows[i]){
-        results.set(row.id,row.wire)
+        results.set(row.id,row)
         if(!evidence.has(row.id))evidence.set(row.id,[])
         evidence.get(row.id).push({source:id,path:row.path,sha256:row.digest,license:row.license})
       }
       bySource[id]++
     }
-    const context=validateFacts(catalog.profile,results.values())
-    return {context,more,bySource,citations:Object.fromEntries(evidence)}
+    const hits=[...results.values()]
+    const context=validateFacts(catalog.profile,hits.filter(r=>!r.partial).map(r=>r.wire))
+    const assertions=validateFacts(catalog.evidence,hits.filter(r=>r.partial).map(r=>r.wire))
+    return {context,assertions,more,bySource,citations:Object.fromEntries(evidence)}
   }
   let tail=Promise.resolve()
   const run=(call,values)=>{

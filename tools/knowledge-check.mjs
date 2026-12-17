@@ -25,7 +25,8 @@ const cold=performance.now()-start
 assert.equal(files,2)
 assert.equal(result.context.select('k.animals.animal',{name:'cat',class:'mammal'}).length,1)
 assert.ok(result.context.select('k.words.sense',{word:'cat'}).length)
-for(const w of result.context){
+assert.ok(result.assertions.select('k.animals.animal',{name:'cat',sound:'meow'}).length)
+for(const w of [...result.context,...result.assertions]){
   assert.ok(get(w,'core.source')&&result.citations[w.id].every(x=>x.license&&x.sha256))
 }
 const samples=[]

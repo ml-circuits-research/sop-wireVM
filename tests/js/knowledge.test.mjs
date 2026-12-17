@@ -29,3 +29,19 @@ test('an invalid component never discards an unrelated record or leaves dangling
   const ref=parse('@a k.shapes.shape name=test kind=flat round=true thing=$b core.source="test"\n@b k.shapes.shape name=broken core.source="test"',{ordered:true})
   assert.equal(components(profile,ref).rows.length,0)
 })
+
+test('partial assertions have identity and evidence, without weakening complete objects',async()=>{
+  const {adapt,splitAssertions,joins}=await import('../../tools/knowledge-profile.mjs')
+  const {profile,evidence}=adapt(['k.shapes','k.kinds','k.charts','k.actions','k.attributes','k.named','k.animals','k.people','k.geo']
+    .map(n=>readFileSync('schemas/worlds/'+n+'/schema.sop','utf8')))
+  const rows=parse(readFileSync('worlds/k.shapes/shards/psys2.sop','utf8'),{ordered:true}).map(fact)
+  const {objects,assertions}=splitAssertions(profile,evidence,rows)
+  assert.equal(objects.length,2)
+  assert.equal(assertions.length,8)
+  assert.throws(()=>validateFacts(profile,assertions))
+  const bad={...assertions[0],slots:assertions[0].slots.filter(([k])=>k!=='name')}
+  assert.throws(()=>splitAssertions(profile,evidence,[bad]))
+  const check=joins()
+  check.observe([{type:'k.attributes.thing',slots:[['can','str','not a declared action']]}])
+  assert.throws(()=>check.verify(),/Unresolved/)
+})

@@ -18,12 +18,12 @@ function checked([,path,,sha]){
   return text
 }
 const schemas=files.filter(([p])=>p.startsWith('k.')&&p.endsWith('/schema.sop')).map(checked)
-const names=new Set(schemas.flatMap(s=>parse(s).filter(w=>w.type==='core.module').flatMap(w=>(w.attrs.exports||[]).map(v=>w.attrs.name[0]+'.'+v))))
-const types=schemas.flatMap(s=>parse(s).filter(w=>w.type==='core.type'&&names.has(w.attrs.of[0])).map(w=>w.attrs.of[0]))
-const profile=factProfile(schemas,types)
+import {adapt,splitAssertions,joins} from './knowledge-profile.mjs'
+const links=joins()
+const {profile,evidence,privateTypes}=adapt(schemas)
 const request=compileState(['schemas/wirevm.sop','schemas/worlds/editor/common.sop','schemas/tools/knowledge/lookup.sop'].map(read),
   {call:['tool.knowledge-find','vm.entry','vm.value']})
-const catalog={version:1,profile,request,maxFacts:config.maxFacts,maxBytes:config.maxBytes,domains:{},blocked:[]}
+const catalog={version:1,profile,evidence,request,maxFacts:config.maxFacts,maxBytes:config.maxBytes,domains:{},blocked:[]}
 const sources=Object.values(config.domains).flat()
 if(new Set(sources).size!==sources.length||sources.length!==schemas.length)throw Error('One domain per module')
 let total=0
@@ -33,11 +33,11 @@ function build(domain,part,shards){
   const db=new DatabaseSync(':memory:')
   db.exec(`PRAGMA page_size=4096;
    CREATE TABLE source(path TEXT,license TEXT,digest TEXT);
-   CREATE TABLE fact(id TEXT,source INTEGER,sop TEXT, UNIQUE(id,source));
+   CREATE TABLE fact(id TEXT,source INTEGER,sop TEXT,partial INTEGER, UNIQUE(id,source));
    CREATE TABLE term(key TEXT NOT NULL,hit INTEGER NOT NULL,priority INTEGER NOT NULL);
    BEGIN;`)
   const file=db.prepare('INSERT INTO source VALUES(?,?,?)')
-  const insert=db.prepare('INSERT INTO fact VALUES(?,?,?)')
+  const insert=db.prepare('INSERT INTO fact VALUES(?,?,?,?)')
   const bind=db.prepare('INSERT INTO term VALUES(?,?,?)')
   let count=0
   for(const info of shards){
@@ -46,16 +46,18 @@ function build(domain,part,shards){
     if(!license)throw Error('Missing licence '+info[1])
     const native=parse(text,{ordered:true}).filter(w=>w.type.startsWith('k.'))
     if(!native.length)continue
-    const {rows,blocked}=components(profile,native)
+    const {rows,blocked}=components(evidence,native)
     if(blocked.length)catalog.blocked.push({source:info[1],records:native.length-rows.length,blocked})
+    links.observe(rows)
     if(!rows.length)continue
+    const partial=new Set(splitAssertions(profile,evidence,rows).assertions)
     const r=file.run(info[1],license,info[3]).lastInsertRowid
     for(const w of rows){
       const sop='@'+w.id+' '+w.type+' '+w.slots.map(([k,t,v])=>k+'='+(t==='ref'?'$'+v:t==='str'?JSON.stringify(v):v)).join(' ')
       const identity=hash(sop)
       if(ids.has(w.id)&&ids.get(w.id)!==identity)throw Error('Conflicting definition '+w.id)
       ids.set(w.id,identity)
-      const key=insert.run(w.id,r,sop).lastInsertRowid
+      const key=insert.run(w.id,r,sop,+partial.has(w)).lastInsertRowid
       const terms=new Map()
       for(const [k,kind,v] of w.slots){
         const decl=profile.fields[w.type][k]
@@ -98,6 +100,8 @@ for(const [domain,modules] of Object.entries(config.domains)){
   }
   if(batch.length)build(domain,catalog.domains[domain].length,batch)
 }
+links.verify()
+if(catalog.blocked.length)throw Error('Blocked knowledge components in distribution')
 const audit=JSON.parse(read('schemas/worlds/fact-audit.json'))
 if(total!==audit.total.ready||total+catalog.blocked.reduce((s,x)=>s+x.records,0)!==audit.total.facts)throw Error('Incomplete knowledge coverage')
 const manifest=JSON.stringify(catalog)
