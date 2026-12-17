@@ -1,8 +1,18 @@
 # Probleme deschise în WireVM
 
-Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect, logic și susținut de informațiile disponibile în momentul întrebării. O formulare simplă este acceptabilă. La fiecare constatare păstrăm modelul, proba, exemplul, ipoteza și verificarea necesară pentru închidere.
+Actualizare din 17 decembrie 2026. Prioritatea este ca răspunsul să fie corect, logic și susținut de informațiile disponibile în momentul întrebării. O formulare simplă este acceptabilă. La fiecare constatare păstrăm modelul, proba, exemplul, ipoteza și verificarea necesară pentru închidere.
 
 [Planul curent](PLAN.md) · [Rezultate și comenzi](experiments/editor/dialogue/) · [Probleme ale cititoarelor, în soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md)
+
+## Deschis · O întrebare despre nume ajunge la proprietatea oraș
+
+În [proba cu desenul din demo](experiments/editor/world/comparison/wireVSS-fields.json), wireVSS cere orașul în 83 din 96 de cazuri cu „What is their name?”. Instrumentul a identificat persoana, iar numele era disponibil. Cele două întrebări din probă au și introduceri diferite, deci diferența dintre ele nu izolează formularea întrebării. [La antrenare](experiments/editor/world/comparison/training-fields.json), niciun lanț de citire cu `dialog-resolve` și `dialog-report` nu folosește „their”. „His” și „her” apar cu nume și orașe. „They” apare numai cu activități. Există o corelație între pronume și proprietate pe care un model o poate folosi greșit.
+
+La următoarea ediție, verificați acoperirea combinațiilor dintre tipul entității, referință și proprietate. Variați separat fiecare axă, păstrând aceeași lume pentru cereri cu proprietăți diferite și aceeași cerere pentru lumi diferite. Păstrați controale cu proprietăți necunoscute, entități multiple și cazuri în care rolul este ambiguu. Păstrați setul de evaluare separat.
+
+## Deschis · Identitatea unei persoane este încă legată de rol
+
+În [`dialog-relate`](browser/editor-dialogue.mjs) identificatorul se construiește din părinte și rol. Două persoane diferite prezentate drept „my friend” împart aceeași adresă. „My friend” și „my colleague” au adrese diferite și când este vorba despre aceeași persoană. Aceasta este o limită a reprezentării. Pentru a o elimina, separați identitatea entității de relațiile sale și stocați dovada fiecărei legături. Verificați exemple cu două entități în același rol, mai multe roluri pentru aceeași entitate, corecturi și clarificări înainte de a extinde antrenarea. Proba curentă nu măsoară prevalența acestor situații.
 
 ## Deschis · Referințe generate de toolLLM care lipsesc din memoria de lucru
 
