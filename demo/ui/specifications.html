@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model details · Circuit Chat</title>
+  <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./chat.css">
+
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="30">Circuit Chat</a>
+  <nav><a href="./guide.html">Guide</a><a href="./settings.html">Settings</a></nav>
+</header>
+<main class="page"><a href="./">← Chat</a><h1>Model details</h1><section>
+<h2>Chat and diagram models</h2>
+<p>toolVSS combines the visible wires into one state. wireVSS uses five Transformer layers to read the sequence of wires. They select operations and references to live objects or values. Each decision can use the actual result of an earlier operation. The model chooses up to 12 calls in a turn. The editor rejects invalid references, checks the rendered SVG and commits changes together. You can inspect both the proposal and the execution.</p>
+<p>toolLLM uses a modified FunctionGemma 270M running locally in WebAssembly. Its input contains the current English request and the public state of the editor. The transcript is for display and export only. It predicts the entire SOP program before execution, so it has to anticipate IDs created by earlier calls. The reader supplies evidence for the executor. Only the executor can modify the board.</p>
+<p>toolVSS (2.15 MB) and wireVSS (4.01 MB) use 8-bit matrix weights. All three use the same catalog and conversation tools. The syntax reader is a separate download.</p>
+<p>The quantized toolLLM weights download in four ZIP files totalling 183.67 MB, plus about 10 MB for its WebAssembly runtime. These files load only when you choose toolLLM. See the <a href="./build/gemma/Notice.txt">modification notice</a>, <a href="./build/gemma/Terms.txt">Gemma terms</a> and <a href="./build/gemma/Prohibited-Use.txt">use restrictions</a>.</p>
+<p>All three policies trained on the same 730,491 requests. The model receives the current request and structured state. Many dialogues come from simulations. The assistant can confuse people or fail to store a statement. Check the calls and the resulting drawing. See the <a href="https://github.com/ml-circuits-research/sop-wireVM/tree/main/experiments/editor/references">evaluation and limitations</a>.</p>
+<h2>Compare edits</h2>
+<p>Direct actions supply typed values to the tool executor. Translated actions describe the gesture in English and ask the selected model to act. The reference result is computed in an isolated transaction, then discarded. Only the model’s executed result updates the board. Save chat includes the observed changes. A position difference is measured in SVG coordinates, independent of zoom.</p>
+<p><a href="./guide.html">Read the guide</a> · <a href="./">Open chat</a></p></section></main></body></html>

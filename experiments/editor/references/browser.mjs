@@ -1,5 +1,5 @@
 // Local integration probe with the shipped rVSS and editor UI path. The live site is unchanged.
-import {stage} from '../../../../nlu-demo/tests/stage.mjs'
+import {stage} from '../../../demo/stage.mjs'
 import {readFile,writeFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'

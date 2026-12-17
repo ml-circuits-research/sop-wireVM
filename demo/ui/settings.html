@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Circuit Chat</title>
+  <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./chat.css">
+  <script type="module" src="./settings.mjs?v=studio4"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="30">Circuit Chat</a>
+  <nav><a href="./guide.html">Guide</a><a href="./settings.html">Settings</a></nav>
+</header>
+<main class="page"><a href="./">← Chat</a><h1>Settings</h1><section>
+<label for="mode">Response mode</label>
+<select id="mode"><option value="toolVSS">toolVSS · chat and drawing</option><option value="wireVSS">wireVSS · chat and drawing</option><option value="toolLLM">toolLLM · FunctionGemma 270M</option></select>
+<p>toolVSS (2.14 MB, default), wireVSS (4.02 MB) and toolLLM choose from the same drawing and dialogue tools. Each can perform several edits in one turn. Only your selected model downloads. The reader loads separately.</p>
+<p id="language-note" hidden>toolLLM downloads <strong id="model-size"></strong> of weights and a 10 MB runtime on first use. It reads text and the board directly. The editor uses the syntax reader to verify values. This is a <a href="./build/gemma/Notice.txt">modified FunctionGemma model</a>. The <a href="./build/gemma/Terms.txt">Gemma Terms of Use</a>, including section 3.2 and the <a href="./build/gemma/Prohibited-Use.txt">Prohibited Use Policy</a>, apply to all use and distribution.</p>
+<label for="reader">Syntax reader</label>
+<select id="reader"><option value="rvss">rVSS</option><option value="brainvss">brainVSS</option></select>
+<p>rVSS is the default. Only the selected reader loads when you open a conversation.</p>
+<label for="spell">Spelling</label>
+<select id="spell"><option value="browser" selected>Browser</option><option value="symbolic">Hybrid · symbolic-spell</option><option value="off">Off</option></select>
+<p>Browser uses native English spelling suggestions. Accept corrections before sending. Hybrid applies local corrections automatically. Open the details under the reply to see corrections. Off disables both.</p>
+<p role="status" id="settings-status"></p><a href="./">Start a new chat →</a></section></main></body></html>

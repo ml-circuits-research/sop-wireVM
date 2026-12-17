@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trying Circuit Chat · Circuit Chat</title>
+  <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./chat.css">
+
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="30">Circuit Chat</a>
+  <nav><a href="./guide.html">Guide</a><a href="./settings.html">Settings</a></nav>
+</header>
+<main class="page"><a href="./">← Chat</a><h1>Trying Circuit Chat</h1><section>
+<h2>Chat and draw</h2>
+<p>Try <a href="./?mode=toolVSS">toolVSS</a>, <a href="./?mode=wireVSS">wireVSS</a> or <a href="./?mode=toolLLM">toolLLM</a>. Start with “Make API bigger and red.” Open Inspect steps to see which calls the model proposed. Check the board before moving on.</p>
+<p>Try “Draw an arrow from the blue node.” If the assistant asks for the destination, reply “To API.” Then try “Label the arrow Request.” You can also give names, greet the assistant or ask for a count.</p>
+<h2>Explore by asking</h2>
+<p>Use Help &amp; examples, or type “help arrows”, “help editing”, “help layout”, “help chat” or “examples”. Pick an example to put it in the message box, then send it. Follow-up topics open their own short stories. Explicit help commands look up the guide directly.</p>
+<h2>Compare Direct and Translated</h2>
+<p>Drag a node or click a shape or line. You can also pick it from Objects or the Legend. Set a label, colour, dimensions, text size, style or endpoints. Apply groups your changes into one transaction. Click Add to insert a shape. The legend lists objects and connections and stays outside the exported drawing.</p>
+<p>Properties floats above the canvas. Drag its title, minimize it with − or close it with ×. Select a node and pull a corner or a side. Hold Shift to keep the proportions. Circles and squares keep equal sides. Fit recentres the drawing. Add opens a gallery of 23 shapes, including a database, a cloud and a document.</p>
+<p>Click an arrow. Drag either orange end around its shape to change the attachment, or drop it on a different node. Drag the line to add bends. Move a white bend or double-click to remove it. Auto route releases the bends and both attachments. The SVG keeps your final geometry.</p>
+<p>In Direct, your gestures call the tools. In Translated, each gesture becomes an English request for the selected model, such as “Move API 14 pixels to the right and 20 pixels up.” Only the model’s result changes your drawing. Check the expected change, actual change and difference in chat or Save chat. Differences use drawing pixels, with positive X to the right and positive Y down.</p>
+<p>For precise moves or resizing, choose Direct. In a small test, all three models missed the exact distance on eight relative moves and the exact geometry on four resizes. A model can move the correct object by a different amount.</p>
+<p>New nodes start in a row. The layout button shows the current preset. Try “layout grid” or “layout ring” even on an empty board. New nodes follow the preset. After a manual move, existing nodes stay in place. Apply a layout again to rearrange them. Explicit layout commands apply the chosen preset directly. The Layout menu follows the active tab. Manual bends, attachment angles and the expanded shape gallery were introduced after training. Use Direct for these controls. Choose a centre before trying Hub. Tree and Flow follow the arrows. New arrangements are available in Direct, but the trained models have only seen row and column examples.</p>
+<p>Switch back to Direct for reliable Undo and Redo. Cancel drops a pending question. Blank and New chat both clear the session. Save your work first.</p>
+<h2>Continue a session</h2>
+<p>Save world downloads a local SOP file with the drawing, undo history, facts, corrections and outstanding questions. The file can include personal information. Open world restores that state and starts a fresh chat log. Use Save chat separately for the transcript.</p>
+<h2>Dictation</h2>
+<p>Tap the microphone once. Say “Layout grid, send” and pause, then “Add a star named Spark, send”. Say “send” at the end of a command or on its own. The microphone stays on while the assistant works. Commands run in the order you send them. Tap the mic to stop and review your draft, or press Escape to discard it. Speech recognition depends on browser support and microphone permission. Your browser may use an online speech service. Circuit Chat does not record or store audio.</p>
+<h2>Rate a reply</h2>
+<p>Use the thumbs to mark a reply. A thumbs-down opens an optional note for that turn. Save chat includes the rating and the note in the transcript. Changing or clearing the rating removes its note. Feedback stays in the tab and does not affect the model.</p>
+<h2>Compare the replies</h2><p>Save your conversation, then choose a response mode in Settings. Keep the reader and starting board fixed, then repeat the same requests. Running in browser lists the active mode, reader and spelling choice. Inspect steps shows the input and proposed calls.</p>
+<h2>Compare the readers</h2><p>Save your chat first. Choose a syntax reader in Settings and repeat the same conversation from the beginning. Inspect steps shows the selected syntax reading and the predicted SOP Lang circuits. A valid circuit can still express the wrong idea.</p>
+<h2>Your messages</h2><p>Chat inference runs locally in a browser worker. The drawing tools run in the same tab. No online knowledge source is connected. Your conversation disappears when you reload, switch readers or start over. Labels above each request distinguish text, voice, mixed drafts, examples, Help, Direct and Translated gestures. A shortcut label means the app chose the tool itself. For example, “layout grid” is a shortcut. “Grid layout” goes to the model. The board tabs only affect board actions. Save chat downloads a plain text transcript with your messages, replies, ratings and model settings. Hybrid displays and saves any corrected text next to the submitted message and records how many turns it checked and changed. Browser spelling happens inside the editor. The transcript cannot recover native edits made before submission. Circuits and timings remain available under Inspect steps. Only settings persist automatically.</p>
+<p><a href="./specifications.html">Model details</a> · <a href="./">Open chat</a></p></section></main></body></html>
