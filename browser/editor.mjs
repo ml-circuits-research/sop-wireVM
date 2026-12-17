@@ -6,6 +6,7 @@ import {direct} from './editor-controls.mjs'
 import {initial,start,dimensions,layouts,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
 import {represent,reading,get,serialize,handle} from './editor-wires.mjs'
+import {checkMenu} from './tool-contract.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
 
 import {dump,restore,clock,openState} from './editor-state.mjs'
@@ -96,6 +97,7 @@ function summary(vm){
 
 export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=[]}){
   const c=(await unpack(catalog)).get('catalog.json')
+  checkMenu(c)
   const policy=mode==='toolLLM'?null:await network(model,wasm,c)
   check(policy?policy.mode===mode:typeof generate==='function','Missing or incompatible model')
   let s

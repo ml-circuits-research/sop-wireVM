@@ -68,11 +68,14 @@ export function begin(c,parse,s,sentences,provided=[]){
   let graph=parent
   s={...s,...readState(c,graph)}
   const state=context(c,s),inputs=[...perception(c,sentences,s.index),...provided]
+  for(const w of provided)check(['vm.value','draw.selection'].includes(w.type)&&get(w,'source')==='user',
+    'Controls can only supply current literal values and selections')
   const mem=new Map(),calls=[],events=[]
   for(const w of [...c.public,...state,...inputs]){
     check(!mem.has(w.id),'Duplicate input wire')
     mem.set(w.id,w)
   }
+  check(mem.size<c.workingWires,'Input exceeds working memory')
   checkLinks(state,mem)
   checkLinks(inputs,mem)
   const evidence=new Set(inputs.map(w=>w.id))
@@ -81,7 +84,7 @@ export function begin(c,parse,s,sentences,provided=[]){
   let d=0,revision='rev',matches=[],response='',history='',reply='',svg=''
   const id=()=>'d'+(++d)
   const put=w=>{
-    check(!mem.has(w.id)&&mem.size<4096,'Invalid wire identity or board too large')
+    check(!mem.has(w.id)&&mem.size<c.workingWires,'Invalid wire identity or board too large')
     events.push(w)
     mem.set(w.id,w)
     return w
@@ -277,7 +280,7 @@ export function begin(c,parse,s,sentences,provided=[]){
       verify(events.at(-1).id)
     }
     const lastWire=events.at(-1)
-    check(response&&['vm.result','draw.result','draw.outcome'].includes(lastWire.type)&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
+    check(response&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
     call('tool.halt',{answer:lastWire.id})
     checkEffect(events.slice(-1),mem,['clock'])
     const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last

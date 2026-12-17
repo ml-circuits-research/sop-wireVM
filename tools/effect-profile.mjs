@@ -17,7 +17,7 @@ const schemas=[core,source(resolve(nlu,'schemas/syntax/schema.sop')),
   ...['drawing','editor','gestures','completion','conversation','references'].map(name=>source('schemas/tools/'+name+'.sop'))]
 const names=schemas.flatMap(s=>parse(s).filter(w=>w.type==='core.type').map(w=>w.attrs.of[0])
     .filter(k=>s===core?['tool.call','tool.halt'].includes(k):!k.startsWith('state.')||state.scopes.memory.includes(k)))
-const profile=constrain(compileState(schemas,{execution:names}))
+const profile=constrain(compileState(schemas,{execution:names}),source)
 const effects=Object.create(null)
 const rules=SOPWorldInstance.fromSOP(compileState([source('schemas/worlds/editor/effects.sop')],{rules:['state.effect']}),
                                      source('worlds/editor/effects.sop'))

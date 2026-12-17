@@ -1,11 +1,14 @@
 // Shared by browser and simulator. Only the current step and its causal prefix are visible.
 import declarations from './effect-profile.mjs'
-import {validateReference,validateWire} from './sop-world-instance.mjs'
+import {validateWire} from './sop-world-instance.mjs'
 
 const {profile,effects}=declarations
 
 function need(ok,why){if(!ok)throw Error(why)}
 export function checkMenu(c){
+  for(const key of ['workingWires','limit','positions','languageTokens','programTokens'])
+    need(Number.isSafeInteger(c[key])&&c[key]>0,'Invalid or missing model limit '+key)
+  need(c.languageTokens>c.programTokens,'No room for the request')
   for(const [i,type] of c.ops.entries()){
     if(!i)continue
     need(Object.hasOwn(effects,type),'No output contract for '+type)
@@ -20,8 +23,7 @@ export function checkMenu(c){
 export function checkLinks(wires,mem){
   for(const w of wires){
     need(Object.hasOwn(profile.fields,w.type),'Unknown input type '+w.type)
-    for(const [key,kind,id] of w.slots)
-      if(kind==='ref')validateReference(profile,w,key,id,mem)
+    validateWire(profile,w,mem)
   }
 }
 

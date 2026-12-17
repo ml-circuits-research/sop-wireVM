@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from subprocess import Popen, PIPE
 from threading import RLock
-from zipfile import ZipFile
+from .editor_limits import LIMITS
 from ..vm import Refused
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,28 +17,32 @@ _lexicons = {}
 
 
 def _catalog():
-    from .editor import PUBLIC, DIALOGUE_TOOLS, TYPES, BOOK, V2, DIALOGUE, REPLIES
-    from ..schema import PARAMS
-    folder = ROOT/'models/editor'
-    if DIALOGUE:
-        folder /= 'references' if 'talk-reference' in BOOK else 'state' if os.getenv('WIREVM_EDITOR_STATE')=='1' else 'dialogue'
-    elif V2:
-        folder /= 'revision'
-    with ZipFile(folder/'catalog.zip') as bundle:
-        c=json.loads(bundle.read('catalog.json'))
-    # The live SOP contracts also drive teaching a new operation before a model is packaged.
-    from .editor_policy import OPS
-    ops=OPS
+    from .editor import TYPES,BOOK,DIALOGUE_TOOLS,PUBLIC,V2,DIALOGUE
+    from wirevm.tools.editor_scene import INK, CAT
+    from .editor_policy import CLASSES,BINS,SHAPE_FEATURES,OPS,SLOTS,mask,D
+    from wirevm.tools.drawing_svg import font
+    from .editor import REPLIES
     if 'talk-reference' in BOOK:
-        with ZipFile(folder/'typed'/'catalog.zip') as bundle:
-            deployed=json.loads(bundle.read('catalog.json'))
-        BOOK={**BOOK,'talk-role-types':deployed['book']['talk-role-types']}
-    c.update(ops=ops,public=[vars(w) for w in PUBLIC],book=BOOK,replies=REPLIES)
-    c['slots']=[[k for k,_ in PARAMS[op]] if op else [] for op in ops]
-    c['types']=[{k:TYPES[op,k] for k in keys} for op,keys in zip(ops,c['slots'])]
-    if DIALOGUE:c['dialogue']=sorted(DIALOGUE_TOOLS)
-    return c
-
+        from .role_types import from_wordnet
+        BOOK={**BOOK,'talk-role-types':dict(from_wordnet())}
+    # DejaVu Sans advances and kerning for ASCII scene labels. Other labels use canvas when available.
+    chars=''.join(chr(c) for c in range(32,127))
+    face=font(32)
+    widths={c:face.getlength(c) for c in chars}
+    kern={}
+    for a in chars:
+        for b in chars:
+            dx=face.getlength(a+b)-widths[a]-widths[b]
+            if dx:
+                kern[a+b]=dx
+    return dict(version=2 if V2 else 1,**({'literalParts':True} if os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1' else {}),
+                **({'dialogue':sorted(DIALOGUE_TOOLS)} if DIALOGUE else {}),
+                orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
+                shapeFeatures=sorted(SHAPE_FEATURES),public=[vars(w) for w in PUBLIC],
+                replies=REPLIES,book=BOOK,cat=CAT,ink=INK,
+                bins=BINS,dim=D,classes=CLASSES,ops=OPS,slots=SLOTS,domain=mask(),
+                types=[{k:TYPES[op,k] for k in keys} for op,keys in zip(OPS,SLOTS)],
+                **LIMITS,widths=widths,kern=kern)
 
 def _send(op,**fields):
     retired=_retired[:]

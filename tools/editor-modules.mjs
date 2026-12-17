@@ -1,5 +1,6 @@
 // Compile an application of core.module with explicit type ownership and direct imports.
 import {parse,str} from '../sopworld/src/parser.mjs'
+import {SOPWorldInstance,compileState} from '../browser/sop-world-instance.mjs'
 import {readdirSync} from 'node:fs'
 function need(value,why){if(!value)throw Error(why)}
 
@@ -38,10 +39,16 @@ export function modules(text){
 
 // In this application the generic VM's open reference slots each have a closed domain.
 // Feed the narrowed targets into the same validator that handles explicit core.slot to=.
-export function constrain(profile){
-  const domains={
-    'tool.halt/answer':['vm.result','draw.result','draw.outcome'],
-    'state.checkpoint/member':profile.scopes.document
+export function constrain(profile,source){
+  const domains={'state.checkpoint/member':profile.scopes.document}
+  if(profile.scopes.execution){
+    const grammar=compileState([source('schemas/worlds/editor/effects.sop')],{domains:['state.domain']})
+    for(const row of SOPWorldInstance.fromSOP(grammar,source('worlds/editor/domains.sop'))){
+      const values=k=>row.slots.filter(([name])=>name===k).map(([,,v])=>v)
+      const t=values('of')[0],k=values('key')[0],slot=profile.fields[t]?.[k]
+      need(slot?.kind?.includes('ref')&&!slot.to&&!slot.type&&!domains[t+'/'+k],'Invalid domain for '+t+'/'+k)
+      domains[t+'/'+k]=values('target')
+    }
   }
   for(const [t,fields] of Object.entries(profile.fields))for(const [k,d] of Object.entries(fields)){
     if(!d.kind?.includes('ref')||d.to||d.type)continue

@@ -11,6 +11,8 @@ from .drawing import NAMES as BASE, TARGETS, OBJECT_TYPES
 from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, V2, DIALOGUE
 from . import conversation
 
+DOMAINS = {(w.get('of'),w.get('key')): frozenset(w.all('target'))
+           for w in parse((ROOT/'worlds/editor/domains.sop').read_text())}
 PATH = ROOT/'schemas/tools/editor.sop'
 NEW = schema.add_file(PATH)
 TYPES = TARGETS | {(w.get('of'),w.get('key')): w.get('to') for w in parse(PATH.read_text())
@@ -54,7 +56,7 @@ class Editor(VM):
     """The immutable parent session changes only when finish() succeeds."""
     def __init__(self, session, syntax, svg_version=2, *, literal_parts=None):
         self.svg_version = svg_version
-        super().__init__(capacity=4096)
+        super().__init__(capacity=runtime.LIMITS['workingWires'])
         self.before = session
         self.syntax = syntax
         self.scene,self.focus,self.pending = session.scene,session.focus,session.pending
@@ -91,7 +93,7 @@ class Editor(VM):
             return 'wrong argument set'
         if call.type=='tool.halt':
             key = call.get('answer')
-            if not self.trace or self.origin[key]!=self.trace[-1].id or self.wmem[key].type not in ('vm.result','draw.result','draw.outcome'):
+            if not self.trace or self.origin[key]!=self.trace[-1].id or self.wmem[key].type not in DOMAINS[call.type,'answer']:
                 return 'halt needs the last answer'
             if self.revision!='rev' and (self.checked!=self.revision or self.trace[-1].type!='tool.draw-check'):
                 return 'unchecked change'

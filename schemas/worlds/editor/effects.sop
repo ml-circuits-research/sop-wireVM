@@ -7,3 +7,9 @@
 @state.effect.may core.slot of=state.effect key=may kind=string many=true
 @state.effect.many core.slot of=state.effect key=many kind=string many=true
 @state.effect.writes core.slot of=state.effect key=writes kind=string many=true
+
+# Narrow a generic VM argument to the selected application receipt types.
+@state.domain core.type of=state.domain closed=true
+@state.domain.of core.slot of=state.domain key=of kind=atom required=true
+@state.domain.key core.slot of=state.domain key=key kind=atom required=true
+@state.domain.target core.slot of=state.domain key=target kind=atom required=true many=true

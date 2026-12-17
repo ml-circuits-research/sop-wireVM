@@ -1,33 +1,13 @@
 """Deterministic browser distributions. One small common catalog and row-scaled signed matrices."""
 import sys,zipfile
 from play import *
-from wirevm.tools.editor import TYPES,BOOK,DIALOGUE_TOOLS
-from wirevm.tools.editor_scene import INK, CAT
-from wirevm.tools.editor_policy import CLASSES,BINS,SHAPE_FEATURES
-from wirevm.tools.drawing_svg import font
+from wirevm.tools.runtime import _catalog
 
 def packed(x):
     return json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()
 
 def specification_for_js():
-    # DejaVu Sans advances and kerning for ASCII scene labels. Other labels use canvas when available.
-    chars=''.join(chr(c) for c in range(32,127))
-    face=font(32)
-    widths={c:face.getlength(c) for c in chars}
-    kern={}
-    for a in chars:
-        for b in chars:
-            dx=face.getlength(a+b)-widths[a]-widths[b]
-            if dx:
-                kern[a+b]=dx
-    return dict(version=2 if V2 else 1,**({'literalParts':True} if os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1' else {}),
-                **({'dialogue':sorted(DIALOGUE_TOOLS)} if DIALOGUE else {}),
-                orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
-                shapeFeatures=sorted(SHAPE_FEATURES),dataset=fingerprint(),public=[vars(w) for w in PUBLIC],
-                replies=REPLIES,book=BOOK,cat=CAT,ink=INK,
-                bins=BINS,dim=D,classes=CLASSES,ops=OPS,slots=SLOTS,domain=mask(),
-                types=[{k:TYPES[op,k] for k in keys} for op,keys in zip(OPS,SLOTS)],
-                positions=POSITIONS,limit=LIMIT,widths=widths,kern=kern)
+    return dict(_catalog(),dataset=fingerprint())
 
 def archive(dest,files):
     with zipfile.ZipFile(dest,'w') as f:
