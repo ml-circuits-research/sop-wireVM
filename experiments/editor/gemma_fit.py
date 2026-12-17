@@ -17,7 +17,7 @@ def foundation_model():
 def batches(data,val,epoch):
     # Randomized length buckets, right padding. Causal attention never reads pads to the right.
     rng=np.random.default_rng(940+epoch)
-    idx=np.flatnonzero(data['dev']==val)
+    idx=data['indices'](val,epoch) if 'indices' in data else np.flatnonzero(data['dev']==val)
     lens=np.diff(data['offsets'])
     rng.shuffle(idx)
     idx=idx[np.argsort(lens[idx]//12,kind='stable')]
@@ -89,6 +89,10 @@ def fit(epochs):
     if str(data.get('input_contract'))!='current-request-and-state':
         raise ValueError('Discard the legacy transcript cache and regenerate the model inputs')
     assert str(data['digest'])==fingerprint()
+    train(epochs,data)
+
+def train(epochs,data,*,folder=WORK,metadata=attributes):
+    torch.manual_seed(731)
     m=foundation_model()
     embed=m.get_input_embeddings()
     assert embed.weight.data_ptr()==m.lm_head.weight.data_ptr()
@@ -144,9 +148,9 @@ def fit(epochs):
         if score<best:
             best=score
             store={k:p.detach().bfloat16().cpu().contiguous() for k,p in m.named_parameters() if p.requires_grad}
-            save_file(store,str(WORK/'gemma-next.safetensors'),metadata=attributes('toolLLM',epochs,ep+1))
-            os.replace(WORK/'gemma-next.safetensors',WORK/'gemma.safetensors')
-        (WORK/'gemma-fit.json').write_text(json.dumps(report,indent=2))
+            save_file(store,str(folder/'gemma-next.safetensors'),metadata=metadata('toolLLM',epochs,ep+1))
+            os.replace(folder/'gemma-next.safetensors',folder/'gemma.safetensors')
+        (folder/'gemma-fit.json').write_text(json.dumps(report,indent=2))
 
 if __name__=='__main__':
     fit(int(sys.argv[1]))

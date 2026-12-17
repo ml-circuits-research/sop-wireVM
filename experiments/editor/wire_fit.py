@@ -11,7 +11,6 @@ from wire_data import *
 class Data:
     def __init__(self):
         require_fit_checks()
-        from bind import build
         d=prepare()
         assert str(d['digest'])==fingerprint()
         self.dev=d['dev']
@@ -22,6 +21,13 @@ class Data:
             counts=specification()['counts']
             if (int((~self.dev).sum()),int(self.dev.sum()))!=(counts['train.turns'],counts['dev.turns']):
                 raise ValueError('Unexpected numbers of training or development turns')
+        self.load_arrays(d, S)
+
+    def load_arrays(self,d,constants):
+        from bind import build
+        self.constants=constants
+        self.dev=d['dev']
+        self.lens=d['lens']
         self.starts=np.cumsum(self.lens)-self.lens
         self.wire=d['wire']
         self.gold=d['gold']
@@ -37,9 +43,12 @@ class Data:
             big[mask,i]=d['features'][start[mask]+i,2]
         self.terms=torch.from_numpy(big).cuda()
 
+    def indices(self,valid,epoch):
+        return np.flatnonzero(self.dev==valid)
+
     def order(self,valid,epoch):
         rng=np.random.default_rng(331+epoch)
-        idx=np.flatnonzero(self.dev==valid)
+        idx=self.indices(valid,epoch)
         if not len(idx):raise ValueError('Empty batch schedule')
         rng.shuffle(idx)
         idx=idx[np.argsort(self.lens[idx]//8,kind='stable')]
@@ -48,6 +57,7 @@ class Data:
         return groups
 
     def batch(self,idx):
+        S=self.constants
         n=self.lens[idx]
         grid=np.arange(max(n))
         ids=self.wire[np.where(grid<n[:,None],self.starts[idx,None]+grid,0)]
@@ -80,9 +90,9 @@ def loss(m,b):
     return value,stats,len(rows)
 
 
-def run(mode,epochs,data):
+def run(mode,epochs,data,*,catalog=None,folder=WORK,metadata=attributes):
     torch.manual_seed(731)
-    m=EditorPolicy(mode).cuda()
+    m=EditorPolicy(mode,catalog=catalog).cuda()
     lr=.0016 if mode=='toolVSS' else .0008
     params=list(m.parameters())
     count=sum(p.numel() for p in params)
@@ -130,11 +140,11 @@ def run(mode,epochs,data):
         score=stats['dev']['nll']
         if score<best:
             best=score
-            save_file(m.state_dict(),str(WORK/(mode+'.next')),metadata=attributes(mode,epochs,ep+1))
-            os.replace(WORK/(mode+'.next'),WORK/(mode+'.safetensors'))
+            save_file(m.state_dict(),str(folder/(mode+'.next')),metadata=metadata(mode,epochs,ep+1))
+            os.replace(folder/(mode+'.next'),folder/(mode+'.safetensors'))
         records.append(stats)
         print(stats,flush=True)
-        (WORK/(mode+'-fit.json')).write_text(json.dumps(records,indent=2))
+        (folder/(mode+'-fit.json')).write_text(json.dumps(records,indent=2))
 
 if __name__=='__main__':
     data=Data()
