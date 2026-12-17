@@ -17,8 +17,20 @@ export function context(c,s){
   state.push(wire('history','draw.history',atom('undo',s.back.length),atom('redo',s.forward.length),str('last',s.last)))
   if(s.pending)state.push(question('pending',s.pending))
   s.scene.bars.forEach((entry,i)=>state.push(bar('bar'+i,entry)))
-  state.push(...activeMemory(s.current?s:{...s,current:openState(c,s)}))
+  const current=s.current??openState(c,s)
+  state.push(...current.select('draw.layout'),...activeMemory({current}))
   return state
+}
+// Every changed object must publish a complete, linked observation immediately.
+export function verifyEdits(c,before,after,results,revision){
+  const changes=after.objects.filter(o=>!before.objects.some(q=>same(o,q)))
+  const published=results.filter(w=>w.type==='draw.view')
+  check(changes.length===published.length,'Incomplete or unexpected drawing view')
+  for(const o of changes){
+    const event=published.find(w=>get(w,'object')===o.id)
+    check(event&&same(event,view(c,event.id,o,revision)),'Observation differs from the edit')
+    if(!before.objects.some(q=>q.id===o.id))check(results.some(w=>same(w,handle(o))),'Missing object handle')
+  }
 }
 function describe(o){
   return o.kind==='node'?o.label+' ('+o.shape+', '+o.colour+', '+o.size+', x='+o.x+', y='+o.y+')':o.kind+' '+(o.label||o.id)
@@ -233,6 +245,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     const results=events.slice(from)
     checkEffect(results,mem,[...(changedDocument?['document']:[]),...(changedMemory?['memory']:[])])
     if(changedDocument){
+      if(previous.scene!==scene)verifyEdits(c,previous.scene,scene,results,revision)
       graph=changeState(c,graph,'document',{scene,focus,pending})
       ;({scene,focus,pending}=readState(c,graph))
     }

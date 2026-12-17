@@ -32,7 +32,7 @@ function store(s){
   const current=openState(c,s)
   s={...s,current,...readState(c,current)}
   sessions.set(++serial,s)
-  return {id:serial,...projection(s),last:s.last,index:s.index,context:context(c,s),text:sceneText(s)}
+  return {id:serial,...projection(s),last:s.last,index:s.index,context:context(c,s),text:sceneText(c,s)}
 }
 function step(vm,call){
   if(call.type==='tool.draw-render')vm.preview(call.args.revision)
@@ -99,7 +99,7 @@ function dispatch(q){
     case 'open':return store(start(initial(q.nodes)))
     case 'prompt':{
       const s=need(sessions,q.id)
-      return prompt(s,q.text,perception(c,q.sentences,s.index))
+      return prompt(c,s,q.text,perception(c,q.sentences,s.index))
     }
     case 'add':return add(q.scene,q.kind,q.label,q.attrs)
     case 'edit':return edit(c,q.scene,q.name,q.args)

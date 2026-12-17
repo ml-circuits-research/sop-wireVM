@@ -7,34 +7,18 @@ import {initial,start,dimensions,layouts,requireThat as check} from './editor-sc
 import {render,verifyImage} from './editor-svg.mjs'
 import {represent,reading,get,serialize} from './editor-wires.mjs'
 import {checkMenu} from './tool-contract.mjs'
-import {begin,parseProgram,program,control} from './editor-vm.mjs'
+import {context,begin,parseProgram,program,control} from './editor-vm.mjs'
 
 import {dump,restore,clock,openState} from './editor-state.mjs'
-import {activeMemory} from './editor-state.mjs'
-
-export function sceneText(s){
-  const bits=[]
-  for(const o of s.scene.objects){
-    let desc=o.shape+' '+o.size+' '+o.x+','+o.y+(o.width?' '+o.width+'x'+o.height:'')
-    if(o.font)desc+=' font '+o.font
-    if(o.kind==='edge')desc=o.start+'->'+o.end+' '+o.style
-    if(o.kind==='edge')for(const k of ['tail','tip','route'])if(o[k]!=null&&o[k]!=='')desc+=' '+k+' '+o[k]
-    if(o.kind==='group')desc='group '+o.members.join(' ')
-    bits.push(o.id+' '+JSON.stringify(o.label)+' '+desc+' '+o.colour+(o.background?' fill '+o.background:''))
-  }
-  if(s.scene.bars.length)bits.push('bars '+s.scene.bars.map(([k,v])=>k+' '+v+(Number.isInteger(v)?'.0':'')).join(', '))
-  if(s.focus)bits.push('selected '+s.focus)
-  if(s.pending)bits.push('waiting '+s.pending[0]+' '+s.pending[1]+' '+s.pending[2].join(' '))
-  if(s.current)bits.push(...activeMemory(s).map(serialize))
-  bits.push('rev '+s.scene.revision+' undo '+s.back.length+' redo '+s.forward.length)
-  if(s.last)bits.push('last edit '+s.last)
-  return bits.join('\n')
+// Text and wire policies see exactly the same current state, in the same order.
+export function sceneText(c,s){
+  return context(c,s).map(serialize).join('\n')
 }
-export function prompt(session,text,inputs=[]){
+export function prompt(c,session,text,inputs=[]){
   const clean=s=>s.replaceAll('<','‹').replaceAll('>','›')
   // Only the literal IDs copyable in this particular request. No syntax or earlier utterance.
   const copies=inputs.filter(w=>w.type==='vm.value').map(w=>'$'+w.id).join(' ')
-  return '<start_of_turn>user\nBoard\n'+clean(sceneText(session))+'\nRequest '+clean(text)+'\nSpelling '+copies+'<end_of_turn>\n<start_of_turn>model\n'
+  return '<start_of_turn>user\nBoard\n'+clean(sceneText(c,session))+'\nRequest '+clean(text)+'\nSpelling '+copies+'<end_of_turn>\n<start_of_turn>model\n'
 }
 
 function trace(vm){
@@ -139,7 +123,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
           rep.add(vm.step(action))
         }
       }else{
-        raw=await generate(prompt(s,text,vm.inputs))
+        raw=await generate(prompt(c,s,text,vm.inputs))
         for(const action of parseProgram(raw))vm.step(action)
       }
       const result=vm.finish()

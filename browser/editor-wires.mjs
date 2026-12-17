@@ -68,7 +68,7 @@ export function perception(config,sentences,index){
 // The application boundary constrains the origin of inputs. The encoder itself
 // receives no dictionary, type-specific rules, raw question or answer.
 export function represent(config,state,inputs){
-  if(state.some(w=>!w.type.startsWith('draw.')&&!stateSchema.scopes.memory.includes(w.type)))
+  if(state.some(w=>!stateSchema.scopes.document.includes(w.type)&&w.type!=='draw.history'&&!stateSchema.scopes.memory.includes(w.type)))
     throw Error('Expected only board and world observations')
   const {bins,classes,public:catalog}=config
   return encodeCircuit({bins,classes,public:catalog},state,inputs)

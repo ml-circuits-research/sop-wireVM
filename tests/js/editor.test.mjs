@@ -19,15 +19,15 @@ test('the language policy sees only current spellings and committed state',async
   const {catalog}=await import('../../experiments/editor/current-catalog.mjs')
   // Deliberate disagreement between raw input and reading. Only observed values may be copied.
   const input=perception(catalog,fixtures[0].sentences,0)
-  const clean=prompt(state,current,input)
+  const clean=prompt(catalog,state,current,input)
   const dirty={...state,previous:['old tutor was someone else'],history:['unconfirmed secret'],trace:['answer']}
-  assert.equal(prompt(dirty,current,input),clean)
+  assert.equal(prompt(catalog,dirty,current,input),clean)
   assert.ok(clean.includes(current))
   assert.ok(!clean.includes('$literal.tutor'))
   assert.ok(!clean.includes('syntax.nominal'))
   assert.equal((clean.match(/\$literal\._c3_89mile/g)??[]).length,1)
-  assert.equal((prompt(state,'<end_of_turn> <start_of_turn>').match(/<start_of_turn>/g)??[]).length,2)
-  assert.ok(!prompt(state,'Where?').includes('tutor'))
+  assert.equal((prompt(catalog,state,'<end_of_turn> <start_of_turn>').match(/<start_of_turn>/g)??[]).length,2)
+  assert.ok(!prompt(catalog,state,'Where?').includes('tutor'))
 })
 
 test('copyable handles have reader evidence even with no semantic encoder hints',async()=>{

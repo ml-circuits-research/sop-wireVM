@@ -9,7 +9,7 @@ from ..sop import parse
 from ..vm import Refused
 from . import runtime
 from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
-from .editor_scene import APPLICATION
+from .editor_scene import APPLICATION,ROOT
 
 HOST = frozenset(APPLICATION['host'])
 OPS = [None,*sorted(ALLOWED-HOST)]
@@ -34,13 +34,26 @@ def const_features(w):
     return _constants()[w.id]
 
 
+_parents={w.get('of'):w.get('extends') for module in APPLICATION['schemas']
+          for w in parse((ROOT/'schemas/worlds/editor'/(module+'.sop')).read_text())
+          if w.type=='core.type' and w.get('extends')}
+
+def accepts(actual,target):
+    seen=set()
+    while actual and actual not in seen:
+        if actual==target:return True
+        seen.add(actual)
+        actual=_parents.get(actual)
+    return False
+
+
 def mask():
     result = []
     for op,keys in zip(OPS,SLOTS):
         rows=[]
         for key in keys:
             target = TYPES[op,key]
-            rows.append([actual==target or target=='draw.object' and actual in OBJECT_TYPES
+            rows.append([accepts(actual,target)
                          for actual in CLASSES])
         while len(rows)<3:
             rows.append([False]*len(CLASSES))
