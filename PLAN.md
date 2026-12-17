@@ -4,6 +4,27 @@
 
 [Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
 
+## 17 decembrie · rezultatele de peste noapte
+
+Am încheiat antrenările și evaluările. [Comparația comună](experiments/editor/references/comparison/paired.json) folosește 730.491 de cereri de antrenare și 29.097 de cereri de test în 14.447 de sesiuni, cu starea construită de fiecare asistent. Aceste cifre sunt pentru modelele locale necomprimate, fără WordNet. Cele două modele VSS au făcut câte șase treceri, iar [FunctionGemma 270M](experiments/editor/references/comparison/gemma-fit.json) două treceri în 5 ore și 45 de minute.
+
+| Măsură | [toolVSS](experiments/editor/references/comparison/toolVSS-total.json) | [wireVSS](experiments/editor/references/comparison/wireVSS-total.json) | [toolLLM](experiments/editor/references/comparison/toolLLM-total.json) |
+| --- | ---: | ---: | ---: |
+| Cereri rezolvate din 29.097 | 73,2% | 77,3% | 79,5% |
+| Modificări corecte ale tablei din 12.877 | 12.688 | 12.609 | 12.870 |
+| Modificări nesolicitate în 14.013 cereri de dialog | 1 | 41 | 0 |
+| Răspunsuri cu sursa corectă din 5.013 | 3.644 | 3.734 | 3.627 |
+| Dialoguri de editare rezolvate integral din 128 | 82 | 88 | 89 |
+| Clarificări corecte pe 120 de cereri cu două persoane | 79 | 11 | 0 |
+
+Pe testul de desen, toolLLM a reușit și [1.454 din 1.454 de comenzi cu ținta mutată pe a treia săgeată](experiments/editor/references/comparison/edge-bindings.json). Pe proba independentă de memorie, [toolLLM](experiments/editor/references/transfer/toolLLM-support.json) a răspuns cu sursa corectă la 560 din 768 de cereri care păstrau rolul și la zero din 768 care foloseau un sinonim. La eliminarea sursei a făcut zero afirmații factuale din 1.536. Pe sinonime și cele două modele VSS au obținut zero.
+
+[Auditul apelurilor](experiments/editor/references/comparison/toolLLM-role-audit.json) arată că 1.930 dintre cele 2.138 de refuzuri ale mașinii pentru toolLLM vin de la o referință invalidă pentru rol. Toate cele 120 de situații ambigue din această probă folosesc aceleași două roluri. Vecinul a fost înregistrat de fiecare dată. Pentru tutore, modelul a generat `ter` în 72 de cazuri și `ton` în 48. În fiecare caz a rămas o singură persoană, iar modelul a dat o valoare în loc să ceară lămuriri. Rata nu se generalizează la toate pronumele. Pe [proba cu 48 de roluri](experiments/editor/references/comparison/toolLLM-boards.json) și tabla demo, cu WordNet, a cerut corect clarificarea în 53 din 192 de situații. Pentru reproducerea auditului folosiți `reference_job references/role_audit` după [evaluarea principală](experiments/editor/references/#reproduction).
+
+[Diagnosticul cu starea anterioară verificată](experiments/editor/references/comparison/toolLLM-diagnosis.json) ridică toolLLM de la 653 la 1.412 din 1.440 de decizii legate de referințe. O prioritate justificată este să limităm argumentele de tip referință la identificatorii existenți și compatibili cu schema. Rămâne de verificat dacă scad și alegerile greșite între două referințe valide.
+
+Separat, [wireVSS cu table variate](experiments/editor/backgrounds/comparison/wireVSS-total.json) a rezolvat 73,8% din 29.097, față de 77,3% inițial. Cu WordNet, în [1.200 de dialoguri despre referințe](experiments/editor/backgrounds/comparison/wireVSS-lexicon.json), a urcat de la 726 la 874 de sesiuni corecte integral. Dar după eliminarea sursei din testul independent, afirmațiile factuale au crescut de la [69](experiments/editor/references/transfer/wireVSS-lexicon-support.json) la [446](experiments/editor/backgrounds/transfer/wireVSS-lexicon-support.json) din 1.536. Doar cele două modele VSS au primit varianta de antrenare cu table modificate. Păstrăm demo-ul public neschimbat.
+
 ## Regula de lucru pentru toate cele trei modele
 
 Modelul vede cererea de acum și starea structurată produsă de tooluri. Transcrierea rămâne pentru interfață și audit. Nici replicile anterioare, nici sintaxa lor nu intră la model. Toolurile rezolvă referințele și păstrează faptele cu sursă, tema, întrebările fără răspuns și operațiile incomplete. Modelul alege apelurile și referințele din cererea curentă. Dacă două persoane sunt posibile, existența unui răspuns pentru una nu este dovadă că despre ea s-a întrebat.

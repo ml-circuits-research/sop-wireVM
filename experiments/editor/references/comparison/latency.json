@@ -1,0 +1,62 @@
+{
+  "manifest": "faa0d4dc0752d86b113c025b9387375546a8e6f8db0d178c28002cbb70f0e734",
+  "device": "NVIDIA GB10",
+  "batch": 1,
+  "warmup": 5,
+  "sample_size": 100,
+  "sample_digest": "c9587d4fe0bb39c8c101777639851aa3d7b9fbdd0019aed2da5bc165b3c097fe",
+  "units": "ms",
+  "models": {
+    "wireVSS": {
+      "model_and_execution": {
+        "p50": 16.425,
+        "p95": 35.301,
+        "mean": 19.807
+      },
+      "reference_and_check": {
+        "p50": 0.672,
+        "p95": 0.961,
+        "mean": 0.685
+      },
+      "total": {
+        "p50": 17.164,
+        "p95": 36.046,
+        "mean": 20.492
+      }
+    },
+    "toolVSS": {
+      "model_and_execution": {
+        "p50": 14.732,
+        "p95": 28.497,
+        "mean": 14.9
+      },
+      "reference_and_check": {
+        "p50": 0.645,
+        "p95": 0.871,
+        "mean": 0.622
+      },
+      "total": {
+        "p50": 15.397,
+        "p95": 29.151,
+        "mean": 15.523
+      }
+    },
+    "toolLLM": {
+      "model_and_execution": {
+        "p50": 421.337,
+        "p95": 1213.919,
+        "mean": 575.043
+      },
+      "reference_and_check": {
+        "p50": 0.864,
+        "p95": 1.399,
+        "mean": 0.878
+      },
+      "total": {
+        "p50": 422.686,
+        "p95": 1214.891,
+        "mean": 575.92
+      }
+    }
+  }
+}

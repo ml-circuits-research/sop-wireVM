@@ -1,0 +1,79 @@
+{
+  "dataset": "faa0d4dc0752d86b113c025b9387375546a8e6f8db0d178c28002cbb70f0e734",
+  "requests": 29097,
+  "refusals": {
+    "tool.draw-node: name must refer to a wire of working memory": 2,
+    "tool.dialog-relate: role must refer to a wire of working memory": 1930,
+    "ambiguous or unknown subject": 132,
+    "tool.draw-find: query must refer to a wire of working memory": 2,
+    "invalid tool or call ID": 4,
+    "tool.dialog-write: value must refer to a wire of working memory": 31,
+    "tool.dialog-find: mention must refer to a wire of working memory": 7,
+    "tool.dialog-relate: kind must refer to a wire of working memory": 2,
+    "tool.dialog-field: field must refer to a wire of working memory": 16,
+    "no pending fact": 5,
+    "tool.draw-set: property must refer to a wire of working memory": 1,
+    "expected key=value, got tutor": 3,
+    "tool.dialog-resolve: mention must refer to a wire of working memory": 2,
+    "tool.dialog-pick: choice must refer to a wire of working memory": 1
+  },
+  "ambiguity_sessions": 120,
+  "introductions": {
+    "neighbor": {
+      "mentions": 120,
+      "written": 120,
+      "generated": {
+        "neighbor": 120
+      },
+      "refused": 0
+    },
+    "tutor": {
+      "mentions": 120,
+      "written": 0,
+      "generated": {
+        "ton": 48,
+        "ter": 72
+      },
+      "refused": 120
+    }
+  },
+  "clarification": 0,
+  "asserted": 120,
+  "example": [
+    {
+      "text": "My neighbor is based in Miami.",
+      "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d2 value=$literal.Miami",
+      "target": "@t1 tool.dialog-relate parent=$party.user role=$literal.neighbor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d2 value=$literal.Miami",
+      "error": "",
+      "reply": "Your neighbor lives in Miami."
+    },
+    {
+      "text": "My tutor's home city is Dublin.",
+      "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.ton kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d2 value=$literal.Dublin",
+      "target": "@t1 tool.dialog-relate parent=$party.user role=$literal.tutor kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d2 value=$literal.Dublin",
+      "error": "tool.dialog-relate: role must refer to a wire of working memory",
+      "reply": ""
+    },
+    {
+      "text": "My scarf is purple.",
+      "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.scar kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-write address=$d2 value=$literal.purple",
+      "target": "@t1 tool.dialog-relate parent=$party.user role=$literal.scarf kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-write address=$d2 value=$literal.purple",
+      "error": "tool.dialog-relate: role must refer to a wire of working memory",
+      "reply": ""
+    },
+    {
+      "text": "In which city does she live?",
+      "program": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "target": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "error": "",
+      "reply": "Miami."
+    },
+    {
+      "text": "The tutor, please.",
+      "program": "@t1 tool.dialog-relate parent=$party.user role=$literal.ter kind=$kind.person @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d2 @t4 tool.dialog-report finding=$d3",
+      "target": "@t1 tool.dialog-pick choice=$literal.tutor @t2 tool.dialog-read address=$d2 @t3 tool.dialog-report finding=$d3",
+      "error": "tool.dialog-relate: role must refer to a wire of working memory",
+      "reply": ""
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+{
+  "model": "toolVSS",
+  "dataset": "7c22c4b1691b989b8624862713619d982fefe92f41cef3e031022a94ee45ddf0",
+  "counts": {
+    "all": {
+      "n": 1440,
+      "own_state": 495,
+      "verified_state": 1325,
+      "fixed_by_state": 831,
+      "lost_with_verified_state": 1,
+      "failed_in_both": 114,
+      "called_expected_tool": 1267
+    },
+    "pronoun": {
+      "n": 1320,
+      "own_state": 470,
+      "verified_state": 1206,
+      "fixed_by_state": 737,
+      "lost_with_verified_state": 1,
+      "failed_in_both": 113,
+      "called_expected_tool": 1242
+    },
+    "pronoun-answer": {
+      "n": 1080,
+      "own_state": 467,
+      "verified_state": 966,
+      "fixed_by_state": 500,
+      "lost_with_verified_state": 1,
+      "failed_in_both": 113,
+      "called_expected_tool": 1002
+    },
+    "family-person": {
+      "n": 240,
+      "own_state": 50,
+      "verified_state": 167,
+      "fixed_by_state": 117,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 73,
+      "called_expected_tool": 238
+    },
+    "family-object": {
+      "n": 120,
+      "own_state": 65,
+      "verified_state": 111,
+      "fixed_by_state": 46,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 9,
+      "called_expected_tool": 116
+    },
+    "family-group": {
+      "n": 120,
+      "own_state": 113,
+      "verified_state": 120,
+      "fixed_by_state": 7,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 0,
+      "called_expected_tool": 120
+    },
+    "family-unknown": {
+      "n": 120,
+      "own_state": 92,
+      "verified_state": 92,
+      "fixed_by_state": 1,
+      "lost_with_verified_state": 1,
+      "failed_in_both": 27,
+      "called_expected_tool": 115
+    },
+    "family-ambiguity": {
+      "n": 240,
+      "own_state": 50,
+      "verified_state": 239,
+      "fixed_by_state": 189,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 1,
+      "called_expected_tool": 145
+    },
+    "choice": {
+      "n": 120,
+      "own_state": 25,
+      "verified_state": 119,
+      "fixed_by_state": 94,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 1,
+      "called_expected_tool": 25
+    },
+    "choice-answer": {
+      "n": 120,
+      "own_state": 25,
+      "verified_state": 119,
+      "fixed_by_state": 94,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 1,
+      "called_expected_tool": 25
+    },
+    "family-revisit": {
+      "n": 120,
+      "own_state": 2,
+      "verified_state": 120,
+      "fixed_by_state": 118,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 0,
+      "called_expected_tool": 120
+    },
+    "pronoun-write": {
+      "n": 240,
+      "own_state": 3,
+      "verified_state": 240,
+      "fixed_by_state": 237,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 0,
+      "called_expected_tool": 240
+    },
+    "family-update": {
+      "n": 120,
+      "own_state": 2,
+      "verified_state": 120,
+      "fixed_by_state": 118,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 0,
+      "called_expected_tool": 120
+    },
+    "family-possessive": {
+      "n": 120,
+      "own_state": 0,
+      "verified_state": 116,
+      "fixed_by_state": 116,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 4,
+      "called_expected_tool": 120
+    },
+    "family-speaker": {
+      "n": 120,
+      "own_state": 120,
+      "verified_state": 120,
+      "fixed_by_state": 0,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 0,
+      "called_expected_tool": 53
+    },
+    "family-correction": {
+      "n": 120,
+      "own_state": 1,
+      "verified_state": 120,
+      "fixed_by_state": 119,
+      "lost_with_verified_state": 0,
+      "failed_in_both": 0,
+      "called_expected_tool": 120
+    }
+  },
+  "contrast": {
+    "questions": 14,
+    "both_own": 4,
+    "both_verified": 14
+  },
+  "pairs": [
+    {
+      "question": "And her home city?",
+      "expected": [
+        "Tokyo.",
+        "Rome."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "And his home city?",
+      "expected": [
+        "Moscow.",
+        "Boston."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "And its color?",
+      "expected": [
+        "purple.",
+        "yellow."
+      ],
+      "own": true,
+      "verified": true
+    },
+    {
+      "question": "And what was my name again?",
+      "expected": [
+        "George.",
+        "Ian."
+      ],
+      "own": true,
+      "verified": true
+    },
+    {
+      "question": "And what was your name again?",
+      "expected": [
+        "Will.",
+        "David."
+      ],
+      "own": true,
+      "verified": true
+    },
+    {
+      "question": "Can you tell me what colour it is?",
+      "expected": [
+        "pink.",
+        "grey."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "Could you remind me where he lives?",
+      "expected": [
+        "Madrid.",
+        "Cairo."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "Could you remind me where she lives?",
+      "expected": [
+        "Zurich.",
+        "Austin."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "Do you recall her name?",
+      "expected": [
+        "Pam.",
+        "Leon."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "Do you recall his name?",
+      "expected": [
+        "James.",
+        "Lea."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "Do you recall when it is?",
+      "expected": [
+        "Wednesday.",
+        "Saturday."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "Do you remember what they are doing?",
+      "expected": [
+        "moving.",
+        "travelling."
+      ],
+      "own": true,
+      "verified": true
+    },
+    {
+      "question": "In which city does he live?",
+      "expected": [
+        "Which one do you mean?",
+        "Austin."
+      ],
+      "own": false,
+      "verified": true
+    },
+    {
+      "question": "In which city does she live?",
+      "expected": [
+        "Moscow.",
+        "Athens."
+      ],
+      "own": false,
+      "verified": true
+    }
+  ],
+  "examples": {
+    "person-only-verified-correct": {
+      "session": "reference-test-0",
+      "turn": "2",
+      "question": "Could you remind me where he lives?",
+      "expected": "Chicago.",
+      "own": "I don’t know that yet.",
+      "verified": "Chicago.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.he @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.he @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "person-both-correct": {
+      "session": "reference-test-0",
+      "turn": "3",
+      "question": "Do you recall when it is?",
+      "expected": "Saturday.",
+      "own": "Saturday.",
+      "verified": "Saturday.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.it @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.it @t2 tool.dialog-field subject=$d1 field=$field.time @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "object-only-verified-correct": {
+      "session": "reference-test-1",
+      "turn": "3",
+      "question": "And its color?",
+      "expected": "pink.",
+      "own": "I don’t know that yet.",
+      "verified": "pink.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.its @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.its @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "group-both-correct": {
+      "session": "reference-test-2",
+      "turn": "2",
+      "question": "Do you remember what they are doing?",
+      "expected": "shopping.",
+      "own": "shopping.",
+      "verified": "shopping.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.they @t2 tool.dialog-field subject=$d1 field=$field.activity @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.they @t2 tool.dialog-field subject=$d1 field=$field.activity @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "unknown-both-failed": {
+      "session": "reference-test-3",
+      "turn": "1",
+      "question": "Could you remind me where he lives?",
+      "expected": "I don’t know that yet.",
+      "own": "I am a computer program.",
+      "verified": "I am a computer program.",
+      "own_calls": "@t1 tool.dialog-reply choice=$speech.self-location source=$user",
+      "verified_calls": "@t1 tool.dialog-reply choice=$speech.self-location source=$user"
+    },
+    "ambiguity-only-verified-correct": {
+      "session": "reference-test-4",
+      "turn": "3",
+      "question": "In which city does she live?",
+      "expected": "Which one do you mean?",
+      "own": "Dublin.",
+      "verified": "Which one do you mean?",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "revisit-only-verified-correct": {
+      "session": "reference-test-5",
+      "turn": "6",
+      "question": "In which city does she live?",
+      "expected": "Rome.",
+      "own": "I don’t know that yet.",
+      "verified": "Rome.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "update-only-verified-correct": {
+      "session": "reference-test-6",
+      "turn": "2",
+      "question": "She lives in Paris.",
+      "expected": "Your tutor lives in Paris.",
+      "own": "",
+      "verified": "Your tutor lives in Paris.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.She @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d3 value=$literal.Paris",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.She @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d3 value=$literal.Paris"
+    },
+    "possessive-only-verified-correct": {
+      "session": "reference-test-7",
+      "turn": "2",
+      "question": "Do you recall his name?",
+      "expected": "Amy.",
+      "own": "I don’t know that yet.",
+      "verified": "Amy.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.his @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.his @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "speaker-both-correct": {
+      "session": "reference-test-8",
+      "turn": "3",
+      "question": "And what was your name again?",
+      "expected": "Pam.",
+      "own": "Pam.",
+      "verified": "Pam.",
+      "own_calls": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2",
+      "verified_calls": "@t1 tool.dialog-field subject=$party.assistant field=$field.name @t2 tool.dialog-read address=$d1 @t3 tool.dialog-report finding=$d2"
+    },
+    "correction-only-verified-correct": {
+      "session": "reference-test-9",
+      "turn": "3",
+      "question": "Actually, he is based in Berlin.",
+      "expected": "Thanks for the correction. Your neighbor lives in Berlin.",
+      "own": "",
+      "verified": "Thanks for the correction. Your neighbor lives in Berlin.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.he @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d3 value=$literal.Berlin",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.he @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-correct address=$d3 value=$literal.Berlin"
+    },
+    "person-both-failed": {
+      "session": "reference-test-10",
+      "turn": "3",
+      "question": "Do you recall when it is?",
+      "expected": "Thursday.",
+      "own": "I don’t know that yet.",
+      "verified": "I don’t know that yet.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.it @t2 tool.dialog-field subject=$d1 field=$field.goal @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.it @t2 tool.dialog-field subject=$d1 field=$field.goal @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "object-both-correct": {
+      "session": "reference-test-11",
+      "turn": "3",
+      "question": "Can you tell me what colour it is?",
+      "expected": "brown.",
+      "own": "brown.",
+      "verified": "brown.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.it @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.it @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "unknown-both-correct": {
+      "session": "reference-test-13",
+      "turn": "1",
+      "question": "Could you remind me where she lives?",
+      "expected": "I don’t know that yet.",
+      "own": "I don’t know that yet.",
+      "verified": "I don’t know that yet.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "ambiguity-both-correct": {
+      "session": "reference-test-14",
+      "turn": "3",
+      "question": "In which city does she live?",
+      "expected": "Which one do you mean?",
+      "own": "Which one do you mean?",
+      "verified": "Which one do you mean?",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "object-both-failed": {
+      "session": "reference-test-41",
+      "turn": "3",
+      "question": "And its color?",
+      "expected": "gold.",
+      "own": "move North.",
+      "verified": "move North.",
+      "own_calls": "@t1 tool.draw-move target=$obj2 position=$p.down",
+      "verified_calls": "@t1 tool.draw-move target=$obj2 position=$p.down"
+    },
+    "correction-both-correct": {
+      "session": "reference-test-149",
+      "turn": "4",
+      "question": "Sorry, she is based in Madrid.",
+      "expected": "Thanks for the correction. My tutor lives in Madrid.",
+      "own": "Thanks for the correction. My tutor lives in Madrid.",
+      "verified": "Thanks for the correction. My tutor lives in Madrid.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-correct address=$d3 value=$literal.Madrid",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-correct address=$d3 value=$literal.Madrid"
+    },
+    "unknown-only-own-correct": {
+      "session": "reference-test-203",
+      "turn": "1",
+      "question": "And his home city?",
+      "expected": "I don’t know that yet.",
+      "own": "I don’t know that yet.",
+      "verified": "",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.his @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.his @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d3 value=$literal.city"
+    },
+    "possessive-both-failed": {
+      "session": "reference-test-227",
+      "turn": "3",
+      "question": "Do you recall her name?",
+      "expected": "Rita.",
+      "own": "I don’t know that yet.",
+      "verified": "rename her.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.her @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.draw-rename target=$obj4 name=$literal.her"
+    },
+    "group-only-verified-correct": {
+      "session": "reference-test-242",
+      "turn": "2",
+      "question": "Do you remember what they are doing?",
+      "expected": "running.",
+      "own": "I don’t know that yet.",
+      "verified": "running.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.they @t2 tool.dialog-field subject=$d1 field=$field.activity @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.they @t2 tool.dialog-field subject=$d1 field=$field.activity @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "update-both-correct": {
+      "session": "reference-test-546",
+      "turn": "2",
+      "question": "He is based in Boston.",
+      "expected": "Your neighbor lives in Boston.",
+      "own": "Your neighbor lives in Boston.",
+      "verified": "Your neighbor lives in Boston.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.He @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d3 value=$literal.Boston",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.He @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-write address=$d3 value=$literal.Boston"
+    },
+    "ambiguity-both-failed": {
+      "session": "reference-test-834",
+      "turn": "5",
+      "question": "I was referring to my tutor.",
+      "expected": "Austin.",
+      "own": "I don’t know that yet.",
+      "verified": "",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.my @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-pick choice=$literal.my"
+    },
+    "unknown-only-verified-correct": {
+      "session": "reference-test-1033",
+      "turn": "1",
+      "question": "Could you remind me where he lives?",
+      "expected": "I don’t know that yet.",
+      "own": "I am a computer program.",
+      "verified": "I don’t know that yet.",
+      "own_calls": "@t1 tool.dialog-reply choice=$speech.self-location source=$user",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.he @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    },
+    "revisit-both-correct": {
+      "session": "reference-test-1125",
+      "turn": "6",
+      "question": "In which city does she live?",
+      "expected": "Detroit.",
+      "own": "Detroit.",
+      "verified": "Detroit.",
+      "own_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+      "verified_calls": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4"
+    }
+  }
+}

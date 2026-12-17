@@ -4,6 +4,10 @@ Actualizare din 16 decembrie 2026. Prioritatea este ca răspunsul să fie corect
 
 [Planul curent](PLAN.md) · [Rezultate și comenzi](experiments/editor/dialogue/) · [Probleme ale cititoarelor, în soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/main/known-failures.md)
 
+## Deschis · Referințe generate de toolLLM care lipsesc din memoria de lucru
+
+[Auditul pe 29.097 de cereri](experiments/editor/references/comparison/toolLLM-role-audit.json) localizează 1.930 din 2.138 de refuzuri la argumentul `role` al lui `dialog-relate`. Pentru „My tutor's home city is Dublin”, identificatorul necesar era `$literal.tutor`, iar modelul a propus `$literal.ton`. Mașina a respins scrierea. O întrebare ulterioară cu un pronume a găsit numai cealaltă persoană. Prioritatea propusă este alegerea din referințele cu tip admis și sursă vizibilă, cu posibilitatea de refuz. Urmărim separat scrierile corecte, identificatorii invalizi, referințele valide dar greșite și clarificările justificate.
+
 ## Deschis · Desenul influențează greșit dialogul
 
 [Controlul pe 388 de sesiuni](experiments/editor/references/comparison/) păstrează textul, analiza, apelurile așteptate și tipurile din WordNet. Pe cererile cu o singură persoană, toolVSS trece de la 181/192 pe tabla cu opt noduri la 0/192 pe tabla inițială din demo. wireVSS trece de la 172 la 148. Într-un exemplu, „their” a ajuns o relație nouă. Pe tabla cu opt noduri modelul a cerut corect să fie identificată persoana. [După variația desenului în antrenare](experiments/editor/backgrounds/#first-comparison), toolVSS răspunde corect la 170 din 192 de cereri pe tabla din demo. În 13 din 192 de cazuri ambigue alege încă un nume fără justificare. În absența unei persoane, toate cele patru controale primesc un răspuns prudent, dar niciunul nu are traseul de dovezi corect. Într-un caz, modelul caută rolul „their”.
