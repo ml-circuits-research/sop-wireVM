@@ -18,29 +18,29 @@ def notices():
     assert EDITION.encode() in files['Notice.txt']
     return files
 
-def convert():
+def convert(*,folder=WORK,label=LABEL):
     source=foundation()
     assert sha256((source/'model.safetensors').read_bytes()).hexdigest()=='af4f8a7c4c5eb82291759fd828720c7bcfcb92a5274556d13dde3caccf5f427b'
-    path=WORK/'functiongemma-editor'
+    path=folder/'functiongemma-editor'
     path.mkdir(exist_ok=True)
     weights=load_file(source/'model.safetensors')
-    tuned=load_weights('gemma')
+    tuned=load_weights('gemma') if folder==WORK else load_file(folder/'gemma.safetensors')
     assert set(weights)-set(tuned)=={'model.embed_tokens.weight'} and not set(tuned)-set(weights)
     assert sum(p.numel() for p in tuned.values())==100326016
     weights.update(tuned)
-    save_file(weights,path/'model.safetensors',metadata={'format':'pt','modifications':LABEL})
+    save_file(weights,path/'model.safetensors',metadata={'format':'pt','modifications':label})
     for f in ('config.json','tokenizer.model','generation_config.json','special_tokens_map.json',
               'tokenizer_config.json','added_tokens.json'):
         shutil.copyfile(source/f,path/f)
     for name,body in notices().items():
         (path/name).write_bytes(body)
-    out=WORK/'assistant-f16.gguf'
-    subprocess.run([sys.executable,TOOLKIT/'convert_hf_to_gguf.py',path,'--model-name',LABEL,
+    out=folder/'assistant-f16.gguf'
+    subprocess.run([sys.executable,TOOLKIT/'convert_hf_to_gguf.py',path,'--model-name',label,
                     '--outfile',out,'--outtype','f16'],check=True)
     return out
 
 def quantize(out,kind):
-    path=WORK/('assistant-'+kind+'.gguf')
+    path=out.parent/('assistant-'+kind+'.gguf')
     subprocess.run([TOOLKIT/'build/bin/llama-quantize','--pure',out,path,kind,'4'],check=True)
     return path
 
