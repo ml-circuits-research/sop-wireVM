@@ -9,8 +9,11 @@ const prefs=readChatPreferences()
 const boardModes=['toolVSS','wireVSS','toolLLM']
 const override=new URL(location.href).searchParams.get('mode')
 if(boardModes.includes(override))prefs.mode=override
+if(manifest.active&&!manifest.active[prefs.mode])prefs.mode='toolVSS'
+const active=manifest.active?.[prefs.mode]
+if(active)el('comparison').hidden=false
 el('mode-title').textContent=prefs.mode+' · English'
-const model=manifest.drawing
+const model=active?.name??manifest.drawing
 const language=prefs.mode==='toolLLM'
 el('terms').hidden=!language
 if(language)el('bytes').textContent=Math.ceil(manifest.gemma.parts.reduce((s,f)=>s+f.bytes,0)/1e6)+' MB'
@@ -21,7 +24,7 @@ const turns=[]
 let worker,busy=true,ready=false,waiting
 const readerName=prefs.reader==='brainvss'?'brainVSS':'rVSS'
 el('active-reader').textContent=readerName
-el('active-mode').textContent=prefs.mode
+el('active-mode').textContent=active?.label??prefs.mode
 el('active-build').textContent=manifest.release.slice(0,10)
 input.spellcheck=prefs.spelling==='browser'
 input.setAttribute('autocorrect',input.spellcheck?'on':'off')
@@ -121,6 +124,7 @@ function show(turn) {
     details.append(node('h3',changed?'Hybrid corrected the input':'Hybrid checked the input · unchanged'))
     if(changed)details.append(node('p',turn.clean))
   }else if(turn.input.length&&turn.spelling==='browser')details.append(node('p','Browser spelling · received the submitted text. Native edits are unavailable.'))
+  for(const text of turn.sources??[])details.append(node('p',text))
   if(turn.input.length)details.append(node('h3',(language?'Executor evidence · ':'Input · ')+readerName),node('pre',turn.input.join('\n\n')))
   if(turn.bindings?.length)details.append(node('h3','Values from the controls'),node('pre',turn.bindings.join('\n')))
   details.append(node('h3',turn.command?'Direct tool':'Proposed calls'),node('pre',turn.program||'No complete program.'))
@@ -212,9 +216,15 @@ el('world-file').onchange=async e=>{
   }catch(error){if(active===worker)fail(error.message)}
 }
 el('export').onclick=()=>{
-  const header=[prefs.mode,model+(restored?' · restored':blank?' · blank':' · sample'),(language?manifest.gemma:manifest.files['wire/'+prefs.mode+'.zip']).sha256.slice(0,12),
+  const header=[prefs.mode,model+(restored?' · restored':blank?' · blank':' · sample'),(active??(language?manifest.gemma:manifest.files['wire/'+prefs.mode+'.zip'])).sha256.slice(0,12),
     readerName,manifest.versions[prefs.reader]].join(' · ')
-  const file=new Blob([transcript(header,prefs.spelling,turns)],{type:'text/plain;charset=utf-8'})
+  const history=turns.map(t=>{
+    if(t.control)return t
+    const lines=[...(t.comparison?.lines??[]),'Model · '+model,'Calls · '+(t.program||'No valid calls'),
+      ...(t.sources??[]).map(value=>'Source · '+value)]
+    return {...t,comparison:{...t.comparison,lines}}
+  })
+  const file=new Blob([transcript(header,prefs.spelling,history)],{type:'text/plain;charset=utf-8'})
   download(file,'circuit-chat-'+prefs.reader+'-'+Date.now()+'.txt')
 }
 function download(file,name){

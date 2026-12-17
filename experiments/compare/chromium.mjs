@@ -62,6 +62,70 @@ async function tab(){
   return {browser:navigator.userAgent,feedbackExport:true,results}
 }
 
+async function studio(){
+  const wait=async fn=>{
+    const end=performance.now()+240000
+    while(!fn()){
+      const message=document.querySelector('#state.error')
+      if(message||performance.now()>end)throw Error(message?.innerText||document.body.innerText.slice(-430))
+      await new Promise(r=>setTimeout(r,150))
+    }
+  }
+  const state=()=>document.querySelector('#state')?.textContent??''
+  await wait(()=>state().includes('ready'))
+  const input=document.querySelector('#message')
+  input.value='My name is Ada.'
+  input.dispatchEvent(new Event('input'))
+  document.querySelector('#composer').requestSubmit()
+  await wait(()=>document.querySelector('button[title="Dislike"]'))
+  document.querySelector('button[title="Dislike"]').click()
+  const comment=document.querySelector('.feedback textarea')
+  comment.value='Saved its model and calls'
+  comment.dispatchEvent(new Event('input'))
+  const save=HTMLAnchorElement.prototype.click
+  let blob
+  try{
+    HTMLAnchorElement.prototype.click=function(){blob=fetch(this.href).then(r=>r.text())}
+    document.querySelector('#export').click()
+    const text=await blob
+    if(!text?.includes('[Dislike]')||!text.includes('Feedback: Saved its model and calls')||
+      !text.includes('Model · ')||!text.includes('Calls · @t1 tool.'))throw Error('Invalid transcript '+text)
+    const mode=document.querySelector('#active-mode').textContent
+    if(!document.querySelector('#board svg'))throw Error('Missing board')
+    return {mode,export:text}
+  }finally{HTMLAnchorElement.prototype.click=save}
+}
+
+async function board(){
+  const worker=new Worker('./worker.mjs',{type:'module'})
+  function ask(type,params={}){
+    return new Promise((resolve,reject)=>{
+      worker.onmessage=({data})=>{
+        if(data.type==='stage')return
+        if(data.type==='error')reject(Error(data.message))
+        else resolve(data)
+      }
+      worker.onerror=e=>reject(Error(e.message))
+      worker.postMessage({type,...params})
+    })
+  }
+  try{
+    const mode=new URL(location.href).searchParams.get('mode')||'wireVSS'
+    const {board:start}=await ask('open',{reader:'brainvss',mode,spelling:'browser'})
+    const {reply:edit}=await ask('ask',{text:'Add a star named Nova.',command:{kind:'node',label:'Nova',shape:'star',via:'direct'}})
+    if(!edit.board.objects.some(o=>o.label==='Nova'&&o.shape==='star'))throw Error(JSON.stringify([edit.status,edit.text]))
+    const {sop}=await ask('saveWorld')
+    const {board:prev}=await ask('undo')
+    const {board:next}=await ask('redo')
+    if(prev.svg!==start.svg||edit.board.svg!==next.svg)throw Error('Undo or redo changed drawing')
+    await ask('reset',{blank:true})
+    if((await ask('loadWorld',{sop})).board.svg!==next.svg)throw Error('Restore failed')
+    const {reply}=await ask('ask',{text:'Arrange all nodes in a grid.',command:{kind:'layout',preset:'grid',via:'translated'}})
+    if(!reply.comparison?.lines.length||reply.comparison.via!=='translated'||!reply.input.length)throw Error('Missing translation trace')
+    return {mode,direct:edit.program,world:true,translated:reply.program,reader:reply.reader}
+  }finally{worker.terminate()}
+}
+
 async function bench(sample){
   const {loadGemma}=await import('./function-gemma.mjs')
   const {unpack}=await import('./browser/editor-network.mjs')
@@ -119,8 +183,8 @@ try{
   })
   await invoke('Page.navigate',{url})
   await delay(1400)
-  const test=kind==='test'
-  const expr=test?'('+tab.toString()+')()':'('+bench.toString()+')('+JSON.stringify(JSON.parse(readFileSync(path))[kind])+')'
+  const test=kind==='test'?tab:kind==='studio'?studio:kind==='board'?board:null
+  const expr=test?'('+test.toString()+')()':'('+bench.toString()+')('+JSON.stringify(JSON.parse(readFileSync(path))[kind])+')'
   const result=await invoke('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true,timeout:800000})
   ws.close()
   if(!result.result?.result?.value)throw Error(result.result?.exceptionDetails?.exception?.description??JSON.stringify(result).slice(0,900))

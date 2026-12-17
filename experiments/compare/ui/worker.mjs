@@ -1,51 +1,26 @@
+import {loadPolicy} from './loader.mjs'
 import * as nlu from './build/nlu/soplang-nlu.mjs'
-import {lemmatiseWord} from './build/nlu/morph.mjs'
-import {network,unpack} from './browser/editor-network.mjs'
 import {verified} from './browser/knowledge-context.mjs'
 import {initial,start} from './browser/editor-scene.mjs'
 import {render} from './browser/editor-svg.mjs'
 import {reading,serialize} from './browser/editor-wires.mjs'
-import {restoreMenu} from './experiments/compare/restore-menu.mjs'
 import {request,evidence} from './experiments/compare/inference.mjs'
-import {loadGemma} from './function-gemma.mjs'
-import initSQL from './build/sql/sql.mjs'
 
 const stage=message=>postMessage({stage:message})
-let runtime,model,engine,state,files
+let runtime,model,engine,state
 const board=()=>render(runtime.host,state.scene)
-const load=async file=>{
-  if(!Object.hasOwn(files,file))throw Error('Missing asset '+file)
-  const r=await fetch(new URL('build/'+file+'?v='+files[file].slice(0,12),import.meta.url))
-  if(!r.ok)throw Error('Could not load '+file+' ('+r.status+')')
-  return verified(await r.arrayBuffer(),files[file])
-}
 async function reset(){
   state=start(initial([['Client','blue'],['API','teal'],['Cache','orange']]))
   postMessage({ready:true,svg:board()})
 }
 async function boot(key){
-  const manifest=await (await fetch('./manifest.json',{cache:'no-cache'})).json()
-  files=manifest.files
-  const item=manifest.items.find(r=>r.name===key)
-  stage('Loading rVSS and the tool contracts')
-  const [bytes,reader,sql]=await Promise.all([load('runtime.zip'),load('nlu/rvss.zip'),
-    item.arm==='baseline'?null:load('sql/sql.wasm').then(wasmBinary=>initSQL({wasmBinary}))])
-  const text=new TextDecoder().decode((await unpack(bytes)).get('menu'))
-  engine=await nlu.createReader({strategy:nlu.rvss,readings:1,modelUrl:reader})
-  runtime=await restoreMenu(text,item.arm,nlu.parseCircuit,lemmatiseWord,sql,f=>load('knowledge/'+f))
-  const config=runtime.lib?.config??runtime.host
-  config.dataset=item.dataset
-  stage('Preparing '+item.mode)
-  if(item.mode==='toolLLM'){
-    const info=JSON.parse(new TextDecoder().decode(await load('gemma/model.json')))
-    if(info.dataset!==item.dataset||info.arm!==item.arm||info.limits.languageTokens!==config.languageTokens||
-       !config.ops.slice(1).every((op,i)=>JSON.stringify(info.arguments[op])===JSON.stringify(config.slots[i+1])))
-      throw Error('Incompatible toolLLM release')
-    model=await loadGemma({info,stage,load,unpack})
-  }else{
-    model=await network(await load(key+'.zip'),await load('kernels.wasm'),config)
-    if(model.mode!==item.mode)throw Error('Unexpected model')
-  }
+  const files=(await (await fetch('./manifest.json',{cache:'no-cache'})).json()).files
+  const path='nlu/rvss.zip'
+  const bytes=await (await fetch('./build/'+path+'?v='+files[path].slice(0,12))).arrayBuffer()
+  engine=await nlu.createReader({strategy:nlu.rvss,readings:1,modelUrl:await verified(bytes,files[path])})
+  const loaded=await loadPolicy(key,nlu.parseCircuit,stage)
+  runtime=loaded.runtime
+  model=loaded.model
   await reset()
 }
 async function run(text){
