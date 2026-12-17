@@ -3,6 +3,7 @@ import {wire,str,atom,ref,get,all,object,turn,perception,reading,serialize} from
 import {edit,lookup,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
 import {emptyWorld,dialogueContext,perform} from './editor-dialogue.mjs'
+import {checkEffect,checkMenu} from './tool-contract.mjs'
 const lower=s=>s.toLowerCase()
 // Records can come back from a snapshot with another field order. Arrays stay ordered.
 const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
@@ -63,7 +64,9 @@ export function parseProgram(program){
   return calls
 }
 export function begin(c,parse,s,sentences,provided=[]){
-  let graph=openState(c,s)
+  checkMenu(c)
+  const parent=openState(c,s)
+  let graph=parent
   s={...s,...readState(c,graph)}
   const state=context(c,s),inputs=[...perception(c,sentences,s.index),...provided]
   const mem=new Map(),calls=[],events=[]
@@ -93,11 +96,11 @@ export function begin(c,parse,s,sentences,provided=[]){
   }
   const call=(type,args)=>{
     const w=wire('t'+(calls.length+1),type,...Object.entries(args).map(([k,v])=>ref(k,v)))
+    put(w)
     calls.push(w)
-    events.push(w)
     return w.id
   }
-  function step({type,args}){
+  function performStep({type,args}){
     const previous={scene,focus,pending,world,names}
     const i=c.ops.indexOf(type)
     check(i>0&&calls.length<c.limit,'Unknown tool or too many calls')
@@ -233,25 +236,29 @@ export function begin(c,parse,s,sentences,provided=[]){
       const name=focus?item(focus).label:''
       answer(op+(name?' '+name:'')+'.','changed',focus?[focus]:[],removed)
     }
-    if(scene!==previous.scene||focus!==previous.focus||pending!==previous.pending){
+    const changedDocument=scene!==previous.scene||focus!==previous.focus||pending!==previous.pending
+    const changedMemory=world!==previous.world||names!==previous.names
+    const results=events.slice(from)
+    checkEffect(results,mem,[...(changedDocument?['document']:[]),...(changedMemory?['memory']:[])])
+    if(changedDocument){
       graph=changeState(c,graph,'document',{scene,focus,pending})
       ;({scene,focus,pending}=readState(c,graph))
     }
-    if(world!==previous.world||names!==previous.names){
+    if(changedMemory){
       graph=changeState(c,graph,'memory',{world,names})
       const state=readState(c,graph)
       world=state.world??emptyWorld()
       names=state.names
     }
-    return events.slice(from)
+    return results
   }
-  function preview(revisionID){
+  function performPreview(revisionID){
     check(revisionID===revision,'Stale revision')
     const by=call('tool.draw-render',{revision})
     svg=render(c,scene)
     add('svg',ref('by',by),ref('revision',revision),str('digest',digest(svg)))
   }
-  function verify(key){
+  function performVerify(key){
     const image=events.at(-1)
     check(image?.id===key&&image.type==='draw.svg'&&get(image,'revision')===revision&&get(image,'digest')===digest(svg),'Stale SVG')
     verifyImage(c,scene,svg)
@@ -259,7 +266,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     add('outcome',ref('by',by),ref('revision',revision),atom('status','valid'))
     if(!response)response='SVG ready.'
   }
-  function finish(){
+  function performFinish(){
     check(calls.length,'Empty plan')
     const requested=calls.slice()
     const changed=revision!=='rev',exporting=calls.at(-1).type==='tool.draw-export'
@@ -270,14 +277,35 @@ export function begin(c,parse,s,sentences,provided=[]){
     const lastWire=events.at(-1)
     check(response&&['draw.result','draw.outcome'].includes(lastWire.type)&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
     call('tool.halt',{answer:lastWire.id})
+    checkEffect(events.slice(-1),mem,['clock'])
     const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last
     const session={...s,...stacks(s,history,changed),scene,focus,pending,names,last,index:s.index+2}
     session.current=graph.replace('clock',[clock(session)])
     if(c.dialogue)session.world=world
     return {session,requested,calls,events,changed,response,reply,svg}
   }
+  // On a failed call, discard its unpublished wires and invalidate this transaction.
+  // A caller can start another one on the same immutable parent.
+  let aborted=false,finished=false
+  const guarded=(fn,host=false)=>(...args)=>{
+    check(!aborted&&!finished,'Transaction has ended')
+    const n=events.length,m=calls.length
+    try{
+      const result=fn(...args)
+      if(host)checkEffect(events.slice(n),mem)
+      if(fn===performFinish)finished=true
+      return result
+    }catch(error){
+      aborted=true
+      graph=parent
+      for(const w of events.splice(n))mem.delete(w.id)
+      calls.length=m
+      throw error
+    }
+  }
+  const step=guarded(performStep),preview=guarded(performPreview,true),verify=guarded(performVerify,true),finish=guarded(performFinish)
   return {state,inputs,step,finish,events,calls,preview,verify,get circuit(){return graph},
-    get projection(){return {scene,focus,pending,names,world,revision,response,reply,svg}}}
+    get projection(){check(!aborted,'Transaction has ended');return {scene,focus,pending,names,world,revision,response,reply,svg}}}
 }
 import {sha256} from './drawing-hashes.mjs'
 const encoder=new TextEncoder()

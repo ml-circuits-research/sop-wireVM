@@ -21,6 +21,7 @@ Choose the smallest set of operations that composes across examples. Keep ontolo
 ## 2. Contract and execution
 
 * Declare the type in the owning SOP module. Use typed references and preserve repeated slots, speaker, source turn, scope, uncertainty and ordering where applicable. For a call, use a subtype of `tool.call`, reference slots and matching ordered `tool.param` declarations. For chat and drawing implement the action once in the portable JS provider, register the contract via the Python adapter and declare persisted state in the [state profile](../../../experiments/editor/world/). Keep other domain providers under `wirevm/tools`. Keep logic out of the generic VM and model.
+* For the editor, add the operation to `worlds/editor/effects.sop` with its result types and allowed write scopes. Regenerate `node tools/effect-profile.mjs` and check it with `npm test`. Verify a bad result is refused before a later tool can read it.
 * Load the real provider. Supply the relevant schema files and one or more types to the shared check. For example, run from the repository root
 
 ```sh

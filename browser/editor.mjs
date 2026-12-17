@@ -109,11 +109,15 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
     return snapshot()
   }
   function undo(){
-    if(s.pending||s.back.length)s=control(s,'undo')
+    if(s.pending||s.back.length)applyControl('undo')
     return snapshot()
   }
+  function applyControl(action){
+    const next=control(s,action)
+    s={...next,current:openState(c,next)}
+  }
   function redo(){
-    if(!s.pending&&s.forward.length)s=control(s,'redo')
+    if(!s.pending&&s.forward.length)applyControl('redo')
     return snapshot()
   }
   async function respond(input,text,command){

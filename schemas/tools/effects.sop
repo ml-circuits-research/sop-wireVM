@@ -1,0 +1,9 @@
+# Return and write permissions for tools that share one world.
+# Required result types occur once and in declaration order. Optional results
+# occur at most once, repeated results zero or more times. Other types fail.
+@state.effect core.type of=state.effect closed=true
+@state.effect.call core.slot of=state.effect key=call kind=string many=true required=true present=true
+@state.effect.must core.slot of=state.effect key=must kind=string many=true
+@state.effect.may core.slot of=state.effect key=may kind=string many=true
+@state.effect.many core.slot of=state.effect key=many kind=string many=true
+@state.effect.writes core.slot of=state.effect key=writes kind=string many=true

@@ -1,0 +1,46 @@
+// Shared by browser and simulator. Only the current step and its causal prefix are visible.
+import declarations from './effect-profile.mjs'
+import {validateWire} from './sop-world-instance.mjs'
+
+const {profile,effects}=declarations
+
+function need(ok,why){if(!ok)throw Error(why)}
+export function checkMenu(c){
+  for(const [i,type] of c.ops.entries()){
+    if(!i)continue
+    need(Object.hasOwn(effects,type),'No output contract for '+type)
+    const keys=Object.keys(profile.fields[type])
+    need(keys.length===c.slots[i].length&&keys.every(k=>c.slots[i].includes(k)&&
+      profile.fields[type][k].to?.[0]===c.types[i][k]),'Catalog conflicts with schema for '+type)
+  }
+}
+
+export function checkEffect(wires,mem,writes=[]){
+  const [call,...outputs]=wires,rule=effects[call.type]
+  try{
+    need(Object.hasOwn(effects,call.type),'Unknown operation')
+    for(const scope of writes)need(rule.writes.includes(scope),'Cannot write '+scope)
+    const seen=new Set()
+    let required=0
+    for(const w of wires){
+      need(mem.get(w.id)===w&&!seen.has(w.id),'Duplicate or unregistered wire '+w.id)
+      seen.add(w.id)
+      try{validateWire(profile,w,mem)}
+      catch(error){throw Error('@'+w.id+' '+w.type+' '+error.message)}
+    }
+    const optional=new Set(rule.may)
+    for(const w of outputs){
+      if(w.type===rule.must[required])required++
+      else need(optional.delete(w.type)||rule.many.includes(w.type),'Unexpected result '+w.type)
+      for(const [k,t,v] of w.slots){
+        if(k==='by'&&t==='ref')need(v===call.id,'Incorrect producer of '+w.id)
+      }
+    }
+    need(required===rule.must.length,'Missing result '+rule.must[required])
+    for(const w of wires){
+      for(const slot of w.slots)Object.freeze(slot)
+      Object.freeze(w.slots)
+      Object.freeze(w)
+    }
+  }catch(error){throw Error(call.type+' @'+call.id+' — '+error.message)}
+}

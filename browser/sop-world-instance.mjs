@@ -45,17 +45,22 @@ function freeze(value){
 
 function require(value,message){if(!value)throw Error(message)}
 
-function validate(profile,w,byID){
+export function validateWire(profile,w,byID){
+  require(typeof w.id==='string'&&QID.test(w.id)&&Array.isArray(w.slots),'Invalid wire '+w.id)
+  require(typeof w.type==='string','Missing type')
   const fields=profile.fields[w.type],seen=new Set()
   require(Object.hasOwn(profile.fields,w.type),'Unknown state type '+w.type)
-  for(const [key,kind,v] of w.slots){
+  for(const slot of w.slots){
+    require(Array.isArray(slot)&&slot.length===3&&typeof slot[0]==='string','Malformed slot')
+    const [key,kind,v]=slot
     const decl=fields[key]
     require(typeof v==='string'&&Object.hasOwn(fields,key)&&(!seen.has(key)||decl.many?.[0]==='true'),'Invalid field '+key)
     seen.add(key)
     const allowed=decl.kind||[]
     if(kind==='ref'){
       const type=byID.get(v)?.type
-      require(type&&allowed.includes('ref')&&(!decl.to||profile.bases[type]?.includes(decl.to[0])),'Bad reference '+v)
+      const accepts=types=>!types||types.some(t=>profile.bases[type]?.includes(t))
+      require(type&&allowed.includes('ref')&&accepts(decl.to)&&accepts(decl.type),'Bad reference '+key+'=$'+v+' ('+(type??'missing')+')')
     }else if(kind==='str')require(allowed.includes('string'),'Unexpected string')
     else{
       require(kind==='atom'&&/^[^?$@#"\s]\S*$/.test(v),'Invalid atom')
@@ -86,7 +91,7 @@ export class SOPWorldInstance{
       this.#byType.get(w.type).push(w)
     }
     for(const w of this){
-      validate(profile,w,this.#byID)
+      validateWire(profile,w,this.#byID)
       for(const [key,kind,target] of w.slots)if(kind==='ref'){
         if(!this.#incoming.has(target))this.#incoming.set(target,[])
         this.#incoming.get(target).push([key,w.id])
@@ -111,6 +116,10 @@ export class SOPWorldInstance{
   replace(scope,rows){
     const allowed=this.#profile.scopes[scope]
     require(Array.isArray(allowed)&&rows.every(w=>allowed.includes(w.type)),'Outside write scope')
+    for(const w of rows){
+      const prior=this.#byID.get(w.id)
+      require(!prior||prior.type===w.type,'Changed type of existing wire '+w.id)
+    }
     return new SOPWorldInstance(this.#profile,[...[...this].filter(w=>!allowed.includes(w.type)),...rows])
   }
   // A provider receives live references. A refused patch cannot change this instance.
