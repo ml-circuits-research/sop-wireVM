@@ -1,5 +1,8 @@
 # Notes for coding agents
 
+- Commit each verified fix as a focused change and report the commit and test status at each phase. Keep experimental branches separate from published models.
+- Retrain both toolVSS and wireVSS in every small-model round on the same verified inputs. Report drawing and dialogue separately. Run toolLLM at the agreed milestones.
+
 - **Two rules bound the code** (`docs/specs/DS/DS30-core-and-tools.md`; `tests/test_architecture.py` enforces them).
   (1) The syntactic analysis comes from soplang-nlu: write text, never syntax wires; circuits come through
   `wirevm/reading.py`. (2) All processing goes in tools (`wirevm/tools/`: TWires, loaders, checks). The core
