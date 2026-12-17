@@ -1,30 +1,49 @@
-# Asistentul cu editor · ce funcționează și ce lipsește
+# Asistentul cu editor · 17 decembrie 2026
 
-[Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) pornește cu toolVSS. [Deschide toolLLM](https://ml-circuits-research.github.io/nlu-demo/?mode=toolLLM) sau alege wireVSS din Settings. Am verificat toate cele trei moduri direct pe GitHub Pages la [64e8354](https://github.com/ml-circuits-research/nlu-demo/commit/64e8354).
+**În așteptarea review-ului.** Am unificat reprezentarea stării, verificarea contractelor și calculul intrărilor. Am verificat programe de referință cu toolurile reale. Antrenarea celor trei strategii rămâne oprită la cererea proprietarului. [Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) folosește versiunea anterioară.
 
-[Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
+[Verificări, comenzi și rezultate](experiments/editor/circuits/) · [Structura stării](experiments/editor/world/) · [Probleme deschise](open-issues.md)
 
-## 17 decembrie · migrare către circuite cu referințe
+## Ce vrem să aflăm după review
 
-La cererea proprietarului, refacem ediția după unificarea schemelor. Am oprit prima ajustare FunctionGemma înainte de încheierea primei treceri. Cele două rezultate VSS de mai jos aparțin ediției cu subiecte și autori serializați ca text în intrarea modelului. Nu publicăm acele greutăți. Verificăm separat că aceleași demonstrații produc același efect, apoi reantrenăm toate cele trei modele.
+Poate asistentul să urmărească faptele, corecturile și pronumele pe parcursul unei discuții în care omul editează și o diagramă? Un exemplu bun este aceeași întrebare despre o persoană, cu numele schimbat în starea lumii și cu un desen fără legătură. Răspunsul trebuie să urmărească persoana. O comandă de desenare trebuie să păstreze faptele. Dacă două referințe sunt la fel de plauzibile, asistentul trebuie să ceară clarificare.
 
-Pentru control folosim `conversation_run.py world circuits/outcomes` pe versiunea anterioară. Comparăm pe fiecare împărțire sesiunea, pasul, cererea, programul, răspunsul, desenul, selecția, istoricul de fapte, mențiunile, întrebările în așteptare și numărul pasului. Salvăm doar amprentele. Nu reutilizăm reprezentări sau observații de la modele vechi.
+## Ce fire ajung la modele
 
-## Ce folosește efectiv demo-ul din lumile importate
+O afirmație este un singur fir `state.claim`. Subiectul și vorbitorul sunt referințe către `state.entity`. Proprietatea, valoarea, polaritatea și numărul replicii vin din aceeași afirmație. După o corectură, afirmația veche rămâne în fișierul sesiunii, iar modelul vede afirmația activă. La o întrebare cu pronume, `tool.dialog-resolve` poate întoarce un `dialog.subject` împreună cu motivul alegerii în `dialog.binding`. `tool.dialog-field` leagă proprietatea de subiect și produce `dialog.address`. `tool.dialog-read` citește adresa și întoarce `dialog.finding`, pe care îl poate folosi `tool.dialog-report`.
 
-Am integrat [sursele, schemele și cunoștințele](schemas/worlds/README.md) în Git și folosim [parserul local](browser/sop-world-instance.mjs). Cele 65 de scheme au fost încărcate la validarea importului. **Niciuna dintre cele 65 nu este inclusă în [profilul stării](tools/state-profile.mjs) sau în [profilul execuției](tools/effect-profile.mjs) pentru ediția antrenată acum.** Demo-ul folosește încă [propriul catalog](wirevm/tools/editor_scene.py) și [contractele locale](worlds/editor/effects.sop). [O execuție completă](experiments/editor/world/comparison/single-person.md) arată diferențele.
+[Modulele](worlds/editor/modules.sop) declară proprietarul fiecărui tip și ce alte tipuri poate referi. Dialogul și desenul folosesc valori și dovezi comune, fără referințe directe între cele două domenii. Numai aplicația le reunește în sesiune. Verificarea de încărcare a trecut pentru toate cele 65 de scheme importate. Editorul folosește [schemele proprii](schemas/worlds/editor/) și preia cunoaștere selectiv, de exemplu numele culorilor. [Registrul](worlds/editor/families.json) explică diferențele față de schemele existente.
 
-| Funcție | Implementare activă | Ce trebuie unificat înainte de următoarea ediție |
+## Cele nouă puncte de review
+
+| Punct | Ce s-a găsit și ce am schimbat | Ce rămâne de verificat |
 | --- | --- | --- |
-| Mesaj, ordine și interlocutori | [dialog.turn](schemas/tools/dialogue.sop), index de la 0 și referințe la firele sintactice | [w.dialogue.turn](schemas/worlds/w.dialogue/schema.sop) are număr de la 1 și tip de intervenție. Păstrăm autorul, destinatarul și legăturile cu sintaxa. |
-| Cerere și întrebare | Predicția alege direct o proprietate din catalog, apoi formează o adresă | [w.request](schemas/worlds/w.request/schema.sop) are deja `question`, `asked`, `asked_words`. Verificăm și [std.request.query](sopworld/src/contracts.mjs), inclusiv trimiterea la sursă. Un singur sens executabil pentru întrebare. |
-| Fapte, relații și temă | [state.claim](schemas/tools/session.sop) devine [talk.fact](browser/editor-dialogue.mjs) cu subiect și autor ca text | Selectăm firele active păstrând referințele. Păstrăm proveniența, corecturile și negațiile. Rolurile și identitatea trebuie despărțite. |
-| Întrebarea adresată omului | `state.question` și `talk.pending`, plus candidații unei clarificări | Folosim ciclul deschis, răspuns, abandonat din `w.dialogue.question`. Legăm cererea, subiectul, proprietatea și alternativele. |
-| Valori și răspunsuri | Nouă câmpuri din [conversation](schemas/tools/conversation.sop) și [references](schemas/tools/references.sop) depind de `draw.value`. Un răspuns factual cere `draw.result` cu revizie de desen. | Valoarea preluată are sursă. Răspunsul are un apel emitent. Niciuna dintre ele nu trebuie să ceară desen. O editare își păstrează revizia. |
+| 1. Liste ascunse în cod | Verificarea anterioară acoperea numai Python. [Controlul actual](tools/check-collections.py) verifică și JavaScript, interfața și generatoarele editorului. [Inventarul](tests/tool-collections.csv) arată expresia și motivul. Am scos excepțiile pe bază de amprente. | O listă nouă sau o intrare învechită pică testul. O ramură individuală ori o listă calculată dinamic poate scăpa. |
+| 2. WebMeet | Tiparele selectau și etichetau doar 68 din 1.500 de comenzi din proba veche. Am scos proba din evaluare și am exclus din selecția modelelor 140 de cereri de dezvoltare și din test 125. | Cele 10.853 de prezentări de antrenare cu această proveniență rămân etichete aproximative. E nevoie de o probă de transfer cu efecte observate independent. |
+| 3. Ce văd modelele | [Un singur encoder JavaScript](browser/editor-wires.mjs) produce trăsăturile pentru ambele VSS, inclusiv în Python. [Rolurile și opțiunile](worlds/editor/observations.json) sunt declarate. O cheie absentă sau de tip greșit oprește validarea. | Alegerea trăsăturilor e proiectată de noi. După acord putem măsura separat efectul eliminării căilor prin sintaxă și al claselor de valori. |
+| 4. Generatoarele | [Vocabularul de simulare](experiments/editor/client-pools.csv) are ponderi explicite. Am separat animalele de relațiile dintre persoane. [Bugetele pe familii](experiments/editor/client-mix.csv) au scopuri declarate. [Cele patru serii](experiments/editor/circuits/generation.txt) au aceleași amprente ca înainte. | Ponderile istorice sunt alegeri practice. Nu avem o demonstrație că ele explică diferența dintre formulările cunoscute și cele noi. |
+| 5. Vocabular comun | [Paleta](worlds/editor/palette.csv) folosește 17 culori și o variantă de scriere din [k.colours](worlds/k.colours/shards/colours-css.sop). Păstrăm nuanțele editorului. Formele se iau din catalog, iar pronumele din [aceeași sursă](worlds/editor/references.sop). | O denumire geometrică din k.shapes nu garantează că există o funcție de desenare SVG. |
+| 6. Decizii simbolice | [1.200 de sesiuni](experiments/editor/circuits/provider-check.json) verifică toolurile cu apeluri furnizate. Din [9 cereri interceptate de ajutor](experiments/editor/circuits/shortcuts-before.json) pe 28.972 au rămas [zero](experiments/editor/circuits/shortcuts.json). Comenzile explicite de ajutor și layout rămân disponibile. | Alegerea apelurilor de către model și calitatea limbii rămân de măsurat separat. |
+| 7. Corecția scorului | Antrenarea corecției era în `order_only.py`. Am eliminat-o împreună cu ajustarea de scor și acceptarea arhivei suplimentare. Ordinea cheilor repetate rămâne o observație din fir. | Refacem măsurarea după antrenarea normală. |
+| 8. Copiere în toolLLM | [Lista de copiere](browser/editor.mjs) folosește identificatorii `vm.value` ai citirii curente în simulator și în browser. Am verificat diacritice, repetiții și valori cu semn. | Cititorul poate omite informație. Modelul poate folosi un identificator inexistent, iar executorul îl refuză. |
+| 9. Limite și parametri | [O singură configurație](worlds/editor/limits.json) stabilește limitele. Cea mai mare intrare VSS verificată a avut 161 de poziții, din 256 disponibile. | Proprietarul a amânat studiul ferestrei. Pentru stări active foarte mari încă nu avem selecție automată a subgrafului relevant. |
 
-Aceasta este o propunere de migrare. [Compilatorul actual](browser/sop-world-instance.mjs) acceptă un subset din declarațiile SOP. Schemele importate folosesc și `std.schema.thing`, referințe exprimate prin `type=`, căutări `by=` și valori implicite. O redenumire ar putea pierde restricții. Testul de acceptare trebuie să poată încărca doar dialogul, fără catalog de desen, să păstreze referințele după salvare și reîncărcare și să interogheze aceeași persoană cu două proprietăți cunoscute. Repetăm apoi cu desen și verificăm că referințele rămân corecte. Păstrăm execuția în același cod JavaScript pentru toate modelele.
+## Ce înseamnă rezultatele
 
-## 17 decembrie · reantrenarea pe starea SOP
+[Reexecutarea](experiments/editor/circuits/migration-effects.json) compară starea, răspunsul și efectele înainte și după migrare pe **986.081 de pași**. Include pașii folosiți numai pentru a reconstrui contextul. [Controlul de contract](experiments/editor/circuits/runtime-contracts.json) acoperă toate cele 60 de apeluri selectabile, 15 de dialog și 45 de desenare. Cele [516 cereri](experiments/editor/circuits/runtime-parity.json) compară executorul din browser, rulat în Node, cu accesul prin Python.
+
+[Pe cele 1.200 de sesiuni de referință](experiments/editor/circuits/provider-check.json), scenariul stabilește dinainte persoana, proprietatea și valoarea. Am verificat 1.320 de răspunsuri cu valoare, 120 de clarificări și 120 de cazuri fără informație. Testul acoperă 10 familii simulate și folosește apelurile cunoscute. O greșeală ca alegerea orașului când întrebarea cere numele poate reapărea la model.
+
+[Dimensiunea sesiunilor](experiments/editor/circuits/sessions.json) limitează concluziile. Am verificat salvarea și reîncărcarea după 13.679 de cereri în 1.709 sesiuni de cel puțin cinci cereri. Cele exclusiv de dialog au cel mult 7 cereri. Cele mixte ajung la 13. Există 559 de sesiuni cu cel puțin 10 cereri și toate includ și desenare.
+
+## Următoarea comparație, după acord
+
+1. Pe [aceleași surse](experiments/editor/circuits/dataset.json) refacem observațiile în memorie cu implementarea aplicației. 895.889 de prezentări includ 730.491 de cereri din sursele inițiale și 165.398 de repetări de dialog cu alt desen inițial. Cele 40.425 de cereri folosite doar pentru context nu primesc țintă de învățare.
+2. Antrenăm toolVSS și wireVSS de la zero și reluăm ajustarea toolLLM de la FunctionGemma 270M. Selectăm pe cele 20.530 de cereri de dezvoltare. Nicio strategie nu primește transcrierea discuției.
+3. Testăm pe 28.972 de cereri din 14.322 de sesiuni. Fiecare strategie continuă din starea creată de propriile apeluri. Raportăm familia primei operații, operația, argumentele, efectele, sprijinul factual, refuzurile, modificările nesolicitate și sesiunile complet rezolvate. [Auditul de suprapunere](experiments/editor/circuits/overlap.json) a găsit 5.552 de texte identice cu un text de antrenare. După normalizarea literelor și punctuației sunt 5.558, separat de cele 23.414 formulări nevăzute, numărate ca cereri.
+4. Verificăm apoi exporturile compacte și paritatea de inferență cu browserul înainte de orice schimbare în demo. Rezultatele de mai jos descriu alte versiuni.
+
+## Istoric · 17 decembrie · antrenarea anterioară pe starea SOP
 
 [Execuția verificată a exemplelor](experiments/editor/world/comparison/runtime-inputs.json) a trecut pe 895.889 prezentări de antrenare și 20.670 de dezvoltare, cu 2.698.000 de decizii VSS inclusiv opririle. Prima pornire VSS a găsit zero loturi după trecerea de la fișiere la RAM. Am corectat masca booleană, am verificat selecția efectivă a ambelor seturi și am reluat de la zero.
 
