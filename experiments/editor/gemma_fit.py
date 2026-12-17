@@ -81,7 +81,8 @@ def calculate(m,data,ids,train):
 
 def fit(epochs):
     torch.manual_seed(731)
-    data=dict(np.load(WORK/'gemma-data.npz'))
+    from gemma_data import prepare
+    data=prepare()
     if str(data.get('input_contract'))!='current-request-and-state':
         raise ValueError('Discard the legacy transcript cache and regenerate the model inputs')
     assert str(data['digest'])==fingerprint()

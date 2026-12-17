@@ -7,7 +7,6 @@ import csv,gzip,io,json,os,re,random
 from wirevm.sop import parse,serialize
 from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
 from wirevm.tools.editor_scene import Figure,V2,DIALOGUE
-from wirevm.tools.editor_svg import check,render
 from wirevm.reading import Readings
 from wirevm.corpus import multiline
 
@@ -109,6 +108,64 @@ def archive_suffix(vm,s,prefix=()):
     return tuple(turn(list(vm.messages[1:1+len(vm.messages[0].all('member'))]),vm.before.index,'user'))
 
 
+def simulate(s,row):
+    """A supervised step on the live runtime. Read only the current syntax and target program."""
+    from wirevm.tools.session_client import sentences
+    from wirevm.tools import runtime
+    try:
+        out=s._handle.call('simulate',sentences=sentences(row['syntax']),program=row['calls'],
+            parts=os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1',lexicon=runtime.lexicon(s.role_types))
+    except Refused as error:
+        raise ValueError(f"{row['session']}, turn {row['turn']}: {error}") from error
+    after=Session.attach(out.pop('state'),s.role_types)
+    svg=out.pop('svg')
+    current=dict(row,**out,state=single(context(s)),state_sha256=hash_scene(after),
+                 svg_sha256=digest(svg) if svg else '')
+    return after,current
+
+
+def legacy_size_only(after,row):
+    """Archive audit only. PIL and the browser round automatic label extents differently.
+    Verify the entire old state against its frozen hash, substituting only computed widths.
+    Never change a returned observation or any explicit user dimension.
+    """
+    if not row.get('trace'):return False
+    auto={o.id for o in after.scene.objects if o.kind=='node' and not o.width}
+    if not auto:return False
+    widths={w.get('object'):w.get('width') for w in parse(row['trace']) if w.type=='draw.view'}
+    projection=list(context(after))
+    changed=False
+    for w in projection:
+        if w.type!='draw.view' or w.get('object') not in auto:continue
+        width=widths.get(w.get('object'))
+        if width and width!=w.get('width'):
+            if abs(int(width)-int(w.get('width')))>1:return False
+            w.slots=[(k,t,width if k=='width' else v) for k,t,v in w.slots]
+            changed=True
+    return changed and digest(single(projection))==row['state_sha256']
+
+
+def live_step(s,row):
+    """Check the intended outcome, independently of the current observations and SVG bytes."""
+    after,current=simulate(s,row)
+    # A frozen outcome is an independent regression check, never a policy feature.
+    for field in ('state_sha256','response'):
+        if field in row and current[field]!=row[field]:
+            if field=='state_sha256' and legacy_size_only(after,row):
+                current['legacy_size_only']=True
+                continue
+            raise ValueError(f"{row['session']}, turn {row['turn']}: changed {field}, review the intended outcome")
+    return after,current
+
+
+def initial_state(row):
+    # New sources can carry the complete SOP instance. Old mixed datasets
+    # supply the first board as a policy projection with no private history.
+    if row.get('initial_world'):
+        return Session.load(row['initial_world'])
+    return restore(row['state'])
+
+
 def replay(s,row):
     archived=()
     if not STATE and s.pending:
@@ -125,9 +182,10 @@ def replay(s,row):
             raise ValueError('unexpected model call')
     s=close(vm)
     post=single((*context(s),*archive_suffix(vm,s,archived)))
-    assert single(vm.events)==row['trace'] and digest(post)==row['state_sha256']
-    assert vm.response==row['response']
-    assert (digest(vm.svg) if vm.svg else '')==row['svg_sha256']
+    if digest(post)!=row['state_sha256'] and not legacy_size_only(s,row):
+        raise ValueError('Replay changed the requested effect')
+    if vm.response!=row['response']:raise ValueError('Replay changed the response')
+    # Archive traces and SVG bytes are checked separately by runtime_check.py.
     return s,vm
 
 def literal(vm,text):

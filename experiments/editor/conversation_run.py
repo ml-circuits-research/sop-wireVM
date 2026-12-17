@@ -16,10 +16,10 @@ for name in ('comparison','transfer'):(HERE/edition/name).mkdir(parents=True,exi
 if __name__=='__main__':
     job=sys.argv[1]
     if job=='caches':
-        for script in ('wire_data','bind','gemma_data'):run(script)
+        sys.exit('Run wires or language directly. Inputs are now built in RAM by the simulator.')
     elif job=='wires':
+        run('wire_fit','both','6')
         for mode in ('toolVSS','wireVSS'):
-            run('wire_fit',mode,'6')
             run('compare',mode,'test','cuda')
             run('transfer',mode)
             run('dialogue/measure',mode)

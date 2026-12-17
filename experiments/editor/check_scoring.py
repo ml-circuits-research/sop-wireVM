@@ -59,7 +59,7 @@ def check():
             reason='wrong name owner despite correct confirmation and board fails'
         else:
             assert not assess(replace(right,response='OK'))['success']
-            assert not assess(replace(right,session=replace(right.session,focus='wrong')))['success']
+            assert not assess(replace(right,session=right.session.fixture(focus='obj1' if right.session.focus!='obj1' else '')))['success']
             reason='unrelated short answer and changed selection on a read-only request both fail'
         outcomes[op]=reason
         if len(outcomes)==4:

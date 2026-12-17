@@ -1,5 +1,6 @@
 """Original FunctionGemma SentencePiece. Only serialized SOP calls and the turn delimiter receive loss."""
 from multiprocessing import get_context
+from functools import lru_cache
 import numpy as np
 import sentencepiece as sp
 from shared import *
@@ -22,28 +23,32 @@ def encode(codec,s,text):
     return [codec.bos_id(),*codec.encode(prompt(scene_text(s),text))]
 
 
-def part(i):
-    records=[]
-    codec=tokenizer()
-    for episode in CHUNKS[i]:
-        for s,r in prepared(episode):
-            inputs=encode(codec,s,r['text'])
-            target=codec.encode(r['calls'])
-            if codec.decode(target)!=r['calls']:
-                raise ValueError('lossy SOP tokenization')
-            records.append((r['split']=='dev',len(inputs),inputs+target+[106]))
-    return records
+@lru_cache(1)
+def worker_codec():
+    return tokenizer()
 
 
-if __name__=='__main__':
-    rows=list(episodes())
-    CHUNKS=[rows[i:i+512] for i in range(0,len(rows),512)]
+def example(s,r):
+    codec=worker_codec()
+    inputs=encode(codec,s,r['text'])
+    target=codec.encode(r['calls'])
+    if codec.decode(target)!=r['calls']:
+        raise ValueError('lossy SOP tokenization')
+    return r['split']=='dev',len(inputs),inputs+target+[106]
+
+
+def part(sessions):
+    return [example(s,r) for episode in sessions for s,r in prepared(episode)]
+
+
+def prepare(source=None):
+    groups=batches_of_sessions(episodes() if source is None else source)
     offsets=[0]
     tokens=[]
     prefix=[]
     valid=[]
-    with get_context('fork').Pool(12) as pool:
-        for records in pool.imap(part,range(len(CHUNKS))):
+    with get_context('fork').Pool(int(os.getenv('WIREVM_SIM_WORKERS','8'))) as pool:
+        for records in pool.imap(part,groups):
             for val,n,toks in records:
                 offsets.append(offsets[-1]+len(toks))
                 tokens.append(np.asarray(toks,np.int32))
@@ -52,5 +57,9 @@ if __name__=='__main__':
     lens=np.diff(offsets)
     print('lengths',np.percentile(lens,[0,25,50,90,95,99,100]),'target',np.mean(lens-prefix))
     print(len(tokens),sum(valid),offsets[-1])
-    if VARIED:assert len(valid)-sum(valid)==specification()['counts']['train.turns']
-    np.savez(WORK/'gemma-data.npz',tokens=np.concatenate(tokens),offsets=offsets,prefix=prefix,dev=valid,digest=fingerprint(),input_contract='current-request-and-state')
+    if VARIED and source is None:assert len(valid)-sum(valid)==specification()['counts']['train.turns']
+    return dict(tokens=np.concatenate(tokens),offsets=np.asarray(offsets),prefix=np.asarray(prefix),dev=np.asarray(valid),digest=fingerprint(),input_contract='current-request-and-state')
+
+
+if __name__=='__main__':
+    prepare()

@@ -19,9 +19,8 @@ def run(script,*args):
 
 if __name__=='__main__':
     if sys.argv[1]=='wires':
-        run('bind')
+        run('wire_fit','both','6')
         for mode in ('toolVSS','wireVSS'):
-            run('wire_fit',mode,'6')
             run('compare',mode,'test','cuda')
         run('distribute','catalog','wireVSS','toolVSS')
     elif sys.argv[1]=='language':

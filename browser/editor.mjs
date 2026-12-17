@@ -8,6 +8,7 @@ import {render,verifyImage} from './editor-svg.mjs'
 import {represent,reading,get,serialize} from './editor-wires.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
 
+import {dump,restore,clock,openState} from './editor-state.mjs'
 import {dialogueText} from './editor-dialogue.mjs'
 
 export function sceneText(s){
@@ -47,7 +48,7 @@ function trace(vm){
   return result
 }
 // Display summaries are derived only from committed state and executed calls.
-// The raw tool replies remain in the trace and in the text policy's context.
+// The transcript is UI-only. The last edit summary belongs to the drawing history.
 function summary(vm){
   if(!vm.changed){
     if(vm.requested.at(-1).type==='tool.draw-select'){
@@ -104,6 +105,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
   }
   function reset(nodes=seed){
     s=start(initial(nodes))
+    s.current=openState(c,s)
     return snapshot()
   }
   function undo(){
@@ -141,6 +143,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
       if(command&&(result.changed||command.kind==='select'||command.kind==='cancel')){
         // Explicit UI actions update the board and selection but are not dialogue demonstrations.
         s={...result.session,index:s.index}
+        s.current=s.current.replace('clock',[clock(s)])
       }
       if(!command)s=result.session
       const shown=lesson?lesson.parts.map(p=>p.body).join('\n'):command?.kind==='layout'?'Applied the '+command.preset+' layout.':answer
@@ -167,5 +170,12 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
     return result=>compareGesture(c,gesture.via,before,s,result,reference)
   }
   reset()
-  return {snapshot,reset,undo,redo,respond,shortcut,evaluateGesture}
+  const saveWorld=()=>dump(c,s)
+  function loadWorld(text){
+    const restored=restore(c,text)
+    verifyImage(c,restored.scene,render(c,restored.scene))
+    s=restored
+    return snapshot()
+  }
+  return {snapshot,reset,undo,redo,respond,shortcut,evaluateGesture,saveWorld,loadWorld}
 }

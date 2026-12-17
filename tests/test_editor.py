@@ -119,10 +119,11 @@ class EditorTest(unittest.TestCase):
         huge,_ = start.edit('dimensions',dict(target='obj1',width='5000',height='23'))
         self.assertFalse(check(render(huge),huge))
         small,_ = start.edit('dimensions',dict(target='obj1',width='8',height='8'))
-        self.assertIn('label overflow obj1',check(render(small),small))
+        with self.assertRaisesRegex(Refused,'Spark.*would not fit'):
+            render(small)
         crowded,_ = start.add('node','Peer')
         crowded,_ = crowded.edit('dimensions',dict(target='obj1',width='650',height='120'))
-        self.assertIn('overlap obj1 obj2',check(render(crowded),crowded))
+        self.assertRegex(check(render(crowded),crowded)[0],r'Peer and Spark would overlap')
 
     def test_layout_preserves_a_cycle_and_an_isolated_node(self):
         from wirevm.tools.editor_svg import check, render

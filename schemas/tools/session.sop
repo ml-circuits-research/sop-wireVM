@@ -1,0 +1,52 @@
+# Persistent state profile. Load with drawing.sop and editor.sop.
+# draw.view in storage records explicit extents (zero means automatic).
+# Policy and render observations continue to report computed extents.
+@state.clock core.type of=state.clock closed=true
+@state.clock.turn core.slot of=state.clock key=turn kind=integer min=0 required=true
+@state.clock.last core.slot of=state.clock key=last kind=string required=true
+@state.clock.version core.slot of=state.clock key=version enum=one required=true
+@state.canvas core.type of=state.canvas closed=true
+@state.canvas.serial core.slot of=state.canvas key=serial kind=integer min=0 required=true
+@state.canvas.revision core.slot of=state.canvas key=revision kind=ref to=draw.revision required=true present=true
+@state.layout core.type of=state.layout closed=true
+@state.layout.axis core.slot of=state.layout key=axis kind=string required=true
+@state.layout.manual core.slot of=state.layout key=manual enum=true enum=false required=true
+@state.layout.order core.slot of=state.layout key=order kind=ref to=draw.node many=true
+
+# The ledger keeps assertions, corrections and denials in wire order. Identity
+# comes from references. A parent is a participant or another entity.
+@state.entity core.type of=state.entity closed=true
+@state.entity.key core.slot of=state.entity key=key kind=string required=true
+@state.entity.parent core.slot of=state.entity key=parent kind=ref to=state.entity
+@state.entity.role core.slot of=state.entity key=role kind=string
+@state.claim core.type of=state.claim closed=true
+@state.claim.subject core.slot of=state.claim key=subject kind=ref to=state.entity required=true present=true
+@state.claim.speaker core.slot of=state.claim key=speaker kind=ref to=state.entity required=true present=true
+@state.claim.category core.slot of=state.claim key=category kind=string required=true
+@state.claim.field core.slot of=state.claim key=field kind=string required=true
+@state.claim.value core.slot of=state.claim key=value kind=string required=true
+@state.claim.turn core.slot of=state.claim key=turn kind=integer min=0 required=true
+@state.claim.polarity core.slot of=state.claim key=polarity enum=positive enum=negative required=true
+# One most recent successful reference per entity, including reads.
+@state.mention core.type of=state.mention closed=true
+@state.mention.subject core.slot of=state.mention key=subject kind=ref to=state.entity required=true present=true
+@state.mention.field core.slot of=state.mention key=field kind=string required=true
+@state.mention.turn core.slot of=state.mention key=turn kind=integer min=0 required=true
+@state.topic core.type of=state.topic closed=true
+@state.topic.subject core.slot of=state.topic key=subject kind=ref to=state.entity required=true present=true
+@state.question core.type of=state.question closed=true
+@state.question.subject core.slot of=state.question key=subject kind=ref to=state.entity required=true present=true
+@state.question.category core.slot of=state.question key=category kind=string required=true
+@state.question.field core.slot of=state.question key=field kind=string required=true
+@state.clarify core.type of=state.clarify closed=true
+@state.clarify.field core.slot of=state.clarify key=field kind=string required=true
+@state.clarify.candidate core.slot of=state.clarify key=candidate kind=ref to=state.entity many=true present=true required=true
+
+# Private checkpoints are only present on disk. Their objects have separate IDs.
+@state.checkpoint core.type of=state.checkpoint closed=true
+@state.checkpoint.stack core.slot of=state.checkpoint key=stack enum=initial enum=undo enum=redo required=true
+@state.checkpoint.member core.slot of=state.checkpoint key=member kind=ref many=true required=true present=true
+
+@state.scope core.type of=state.scope closed=true
+@state.scope.name core.slot of=state.scope key=name kind=string required=true
+@state.scope.type core.slot of=state.scope key=type kind=string many=true required=true

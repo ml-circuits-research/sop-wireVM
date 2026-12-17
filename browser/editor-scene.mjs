@@ -42,7 +42,7 @@ function fresh(scene,base){
     if(!used.has(lower(name)))return name
   }
 }
-function add(scene,kind,name,attrs={}){
+export function add(scene,kind,name,attrs={}){
   if(kind!=='edge'||name)label(scene,name)
   const id='obj'+(scene.serial+1),list=nodes(scene)
   const x=kind!=='node'||!list.length?0:Math.max(...list.map(o=>o.x))+step

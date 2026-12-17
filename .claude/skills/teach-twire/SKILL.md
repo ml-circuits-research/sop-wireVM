@@ -20,7 +20,7 @@ Choose the smallest set of operations that composes across examples. Keep ontolo
 
 ## 2. Contract and execution
 
-* Declare the type in the owning SOP module. Use typed references and preserve repeated slots, speaker, source turn, scope, uncertainty and ordering where applicable. For a call, use a subtype of `tool.call`, reference slots and matching ordered `tool.param` declarations. Register its implementation in the domain provider under `wirevm/tools`. Keep logic out of the generic VM and model.
+* Declare the type in the owning SOP module. Use typed references and preserve repeated slots, speaker, source turn, scope, uncertainty and ordering where applicable. For a call, use a subtype of `tool.call`, reference slots and matching ordered `tool.param` declarations. For chat and drawing implement the action once in the portable JS provider, register the contract via the Python adapter and declare persisted state in the [state profile](../../../experiments/editor/world/). Keep other domain providers under `wirevm/tools`. Keep logic out of the generic VM and model.
 * Load the real provider. Supply the relevant schema files and one or more types to the shared check. For example, run from the repository root
 
 ```sh
@@ -37,7 +37,7 @@ Write the task's success conditions independently of the tool implementation. Re
 
 Make contrast examples with the same request and changed state, and the same state with changed request. Vary roles, phrasing, quantities and order. Include examples where the operation would be inappropriate. Keep families of near duplicates and whole conversations together across data splits. Identify inherited test material separately from fresh held-out material. Preserve semantically useful rows when a reader or runtime fails, with the failure and source recorded.
 
-Use the project's dataset locations, manifests, licenses and Pworker conventions. Archive originals and run artifacts separately from processed teaching data. Use the same verified examples for policies under comparison. Include existing skills and mixed sequences in training and evaluation.
+Use the project's dataset locations, manifests, licenses and Pworker conventions. Archive originals and run artifacts separately from processed teaching data. Use the same verified examples for policies under comparison. Persist source evidence, initial conditions, targets and checks. Derive intermediate observations in memory by executing the provider. Do not publish them as new training data. Include existing skills and mixed sequences in training and evaluation.
 
 ## 4. Choose the actual training path
 

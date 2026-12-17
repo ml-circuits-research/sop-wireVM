@@ -2,13 +2,13 @@
 import {wire,atom,str,ref,get} from './editor-wires.mjs'
 import {requireThat as check} from './editor-scene.mjs'
 
-export const emptyWorld=()=>({journal:[],topic:'',waiting:[],clarification:[]})
+export const emptyWorld=()=>({journal:[],topic:'',mentions:[],waiting:[],clarification:[]})
 const lower=x=>x.toLowerCase()
 const slot=(key,field)=>JSON.stringify([key,field])
 const fill=(pattern,vars)=>pattern.replace(/\{(\w+)\}/g,(_,name)=>vars[name])
 const fmtKey=(value)=>JSON.stringify(value).replace(/[\u0080-\uffff]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'))
 
-function view(world){
+export function view(world){
   const facts=new Map(),links=new Map()
   for(const f of world.journal){
     const k=slot(f.subject,f.field),old=facts.get(k)
@@ -67,6 +67,11 @@ function pronouns(book,key){
 }
 
 export function perform({book,op,args,mem,evidence,id,put,answer,index},world,names){
+  const mention=(key,field)=>{
+    const recent=world.mentions.filter(([subject])=>subject!==key)
+    world={...world,topic:key,mentions:[...recent,[key,field,index]]}
+  }
+  const lastMention=key=>world.mentions.find(([k])=>k===key)?.[2]??links.get(key)?.turn
   const {facts,links}=view(world),responses=book['talk-report']
   const arg=k=>mem.get(args[k])
   const emit=(type,...slots)=>put(wire(id(),'talk.'+type,...slots)).id
@@ -88,7 +93,14 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       const key=parent+'/'+role
       const types=book['talk-role-types']
       const lexical=types&&Object.hasOwn(types,role)?types[role]:undefined
-      return entity(key,links.get(key)?.category??lexical??get(arg('kind'),'name'))
+      // WordNet supplies a grammatical distinction, not the situation's ontology.
+      // If both roles license exactly the same pronouns, retain the explicit role.
+      const proposed=get(arg('kind'),'name')
+      const distinct=lexical&&lexical!==proposed&&Object.values(book['talk-reference']??{}).some(row=>{
+        const kinds=row.split(' ')
+        return kinds.includes(lexical)!==kinds.includes(proposed)
+      })
+      return entity(key,links.get(key)?.category??(distinct?lexical:proposed))
     }
     if(op==='find'){
       const match=lower(literal('mention'))
@@ -110,7 +122,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
         candidates=[...links.keys()].filter(k=>k.includes('/')&&kinds.includes(links.get(k).category))
         if(!candidates.length){selected='?';basis='missing'}
         else if(candidates.length===1){selected=candidates[0];basis='unique'}
-        else if(candidates.includes(world.topic)&&candidates.filter(k=>links.get(k).turn===links.get(world.topic).turn).length===1){
+        else if(candidates.includes(world.topic)&&candidates.filter(k=>lastMention(k)===lastMention(world.topic)).length===1){
           selected=world.topic
           basis='topic'
         }else{selected='*';basis='ambiguous'}
@@ -167,7 +179,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       }
       if(world.clarification?.[0]===field&&world.clarification[1].includes(key))world={...world,clarification:[]}
       if(!old)return finding(key,field,'unknown')
-      world={...world,topic:key}
+      mention(key,field)
       if(op==='test'){
         const v=lower(literal('value')),same=lower(old.value)===v
         const prior=world.journal.some(f=>f.subject===key&&f.field===field&&lower(f.value)===v)
@@ -188,7 +200,7 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
     check(op!=='correct'||old,'A correction needs an earlier statement')
     if(op==='write'&&old?.positive){
       if(lower(value)===lower(old.value)){
-        world={...world,topic:key}
+        mention(key,field)
         return answer(responses.repeat)
       }
       if(!Object.hasOwn(book['talk-changeable'],field))return answer(responses.conflict,'question')
@@ -196,12 +208,8 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
     const fact={subject:key,category,field,value,turn:index,speaker:get(mem.get('user'),'speaker'),positive:op!=='deny'}
     const [at,kind,what]=world.waiting
     const waiting=at===key&&kind===category&&what===field?[]:world.waiting
-    world={...world,journal:[...world.journal,fact],topic:key,waiting}
-    if(field==='name'){
-      names=names.filter(([k])=>k!==key)
-      const current=view(world).facts.get(slot(key,field))
-      if(current?.positive)names.push([key,current.value,current.turn])
-    }
+    world={...world,journal:[...world.journal,fact],waiting}
+    mention(key,field)
     finding(key,field,book['talk-statement'][op],value,index)
     if(op==='deny')return answer(responses.denied)
     const line=fill(get(pred,'confirm'),{who,whose,value,be,s:es?'s':'',article:/^[aeiou]/i.test(value)?'an':'a'})

@@ -14,7 +14,7 @@ export function polygon(o,custom){
     return [round(o.x+w/2*r*Math.sin(a)),round(o.y-h/2*r*Math.cos(a))]
   })
 }
-const rect=(o,pad=0)=>[o.x-o.extent[0]/2-pad,o.y-o.extent[1]/2-pad,o.x+o.extent[0]/2+pad,o.y+o.extent[1]/2+pad]
+export const rect=(o,pad=0)=>[o.x-o.extent[0]/2-pad,o.y-o.extent[1]/2-pad,o.x+o.extent[0]/2+pad,o.y+o.extent[1]/2+pad]
 const inside=([x,y],[l,t,r,b])=>l<x&&x<r&&t<y&&y<b
 const same=(p,q)=>p[0]===q[0]&&p[1]===q[1]
 const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])
@@ -50,7 +50,7 @@ function port(o,degrees,outlines){
 }
 
 // Open interiors are blocked. Border travel lets adjacent segments share a lane.
-function clear(p,q,boxes){
+export function clear(p,q,boxes){
   return !boxes.some(box=>{
     let enter=0,leave=1
     for(let k=0;k<2;k++){

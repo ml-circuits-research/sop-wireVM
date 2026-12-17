@@ -103,48 +103,7 @@ def episodes(splits=('train','dev')):
 
 def scene_text(s):
     """Public text view. No reader outputs, target, dataset names or answer choices."""
-    bits=[]
-    for o in s.scene.objects:
-        name=o.id+' '+json.dumps(o.label,ensure_ascii=False)
-        if o.kind=='edge':
-            desc=f'{o.start}->{o.end} {o.style}'
-            for key in ('tail','tip','route'):
-                v=getattr(o,key)
-                if v is not None and v!='':
-                    desc+=f' {key} {v}'
-        elif o.kind=='group':
-            desc='group '+' '.join(o.members)
-        else:
-            desc=f'{o.shape} {o.size} {o.x},{o.y}'
-            if o.width:
-                desc+=f' {o.width}x{o.height}'
-            if o.font:
-                desc+=f' font {o.font}'
-        bits.append(name+' '+desc+' '+o.colour+(' fill '+o.background if o.background else ''))
-    if s.scene.bars:
-        bits.append('bars '+', '.join(k+' '+str(v) for k,v in s.scene.bars))
-    if s.focus:
-        bits.append('selected '+s.focus)
-    if s.pending:
-        field,anchor,ids=s.pending
-        bits.append('waiting '+field+' '+anchor+' '+' '.join(ids))
-    if DIALOGUE:
-        for key,(category,n) in s.world.links().items():
-            if '/' in key:
-                bits.append('relation '+key+' ('+category+') turn '+str(n))
-        for f in s.world.current().values():
-            bits.append(f'{f.subject} ({f.category}) {f.field} {"is" if f.positive else "is not"} {json.dumps(f.value)} turn {f.turn} speaker {f.speaker}')
-        if s.world.topic:bits.append('topic '+s.world.topic)
-        if s.world.waiting:bits.append('question '+' '.join(s.world.waiting))
-        if s.world.clarification:
-            field,keys=s.world.clarification
-            bits.append('clarify '+field+' '+' '.join(keys))
-    for owner,name,n in s.names if not DIALOGUE else ():
-        bits.append(f'{owner} named {name}')
-    bits.append(f'rev {s.scene.revision} undo {len(s.back)} redo {len(s.forward)}')
-    if s.last:
-        bits.append('last edit '+s.last)
-    return '\n'.join(bits)
+    return s.policy_text
 
 
 def prompt(scene,text):
@@ -154,7 +113,30 @@ def prompt(scene,text):
 
 
 def prepared(episode):
-    scene=restore(episode[0]['state'])
+    scene=initial_state(episode[0])
     for r in episode:
-        if r.get('example')!='context':yield scene,r
-        scene,_=replay(scene,r)
+        after,current=live_step(scene,r)
+        if r.get('example')!='context':yield scene,current
+        scene=after
+
+
+def batches_of_sessions(source,limit=256):
+    """Only the initial state and source labels cross the worker boundary."""
+    batch=[]
+    n=0
+    for episode in source:
+        compact=[]
+        for i,r in enumerate(episode):
+            keep={k:r[k] for k in ('session','turn','split','text','syntax','calls','example','state_sha256','response') if k in r}
+            # Legacy audit metadata is read only after executing the target.
+            if 'state_sha256' in r and 'trace' in r:keep['trace']=r['trace']
+            if not i:
+                key='initial_world' if r.get('initial_world') else 'state'
+                keep[key]=r[key]
+            compact.append(keep)
+        batch.append(compact)
+        n+=len(compact)
+        if n>=limit:
+            yield batch
+            batch,n=[],0
+    if batch:yield batch

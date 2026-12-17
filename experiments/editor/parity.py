@@ -43,15 +43,16 @@ def examples():
         with zipfile.ZipFile(WORK/'typed'/'catalog.zip') as archive:
             types=MappingProxyType(json.loads(archive.read('catalog.json'))['book']['talk-role-types'])
     for episode in sample():
-        s=restore(episode[0]['state'])
+        s=initial_state(episode[0])
         if people:s=replace(s,role_types=types)
         for row in episode:
             x=Request(s,row['text'],row['syntax'])
-            after,vm=replay(s,row)
-            fixture=dict(before=scene(s),initial=asdict(s.initial),
+            after,current=live_step(s,row)
+            fixture=dict(beforeSOP=s.dump(),afterSOP=after.dump(),trace=current['trace'],
+                before=scene(s),initial=asdict(s.initial),
                 index=s.index,back=[[asdict(a),b] for a,b in s.back],forward=[[asdict(a),b] for a,b in s.forward],
                 text=x.text,input=[serialize(parse(a)) for a in x.syntax.split(' || ')],gold=row['calls'],
-                response=row['response'],expected=scene(after),prompt=prompt(scene_text(s),x.text))
+                response=current['response'],expected=scene(after),prompt=prompt(scene_text(s),x.text))
             fixtures.append((x,fixture))
             s=after
     for mode in ([] if '--replay' in sys.argv else ['toolVSS','wireVSS']):

@@ -1,4 +1,4 @@
-"""Build a reusable, lossless cache of role/value pairs and supervised decision locations."""
+"""Build an in-memory batch index of role/value pairs and supervised decision locations."""
 from collections import defaultdict
 from multiprocessing import get_context
 from array import array
@@ -13,7 +13,11 @@ def signature(features):
     return np.asarray(features,dtype='<u2').tobytes()
 
 
-def chunk(rows):
+def chunk(sessions):
+    return encode_rows(r for episode in sessions for _,r in prepared(episode))
+
+
+def encode_rows(rows):
     bank={}
     wires=array('I')
     labels=array('i')
@@ -39,18 +43,7 @@ def chunk(rows):
 ACCEPT=mask()
 
 
-def groups():
-    batch=[]
-    for episode in episodes():
-        batch.extend(row for row in episode if row.get('example')!='context')
-        if len(batch)>=384:
-            yield batch
-            batch=[]
-    if batch:
-        yield batch
-
-
-def prepare():
+def prepare(source=None):
     keys={b'\x00'+signature([(0,0,0)]):0}
     for w in PUBLIC:
         keys[bytes([type_id(w)])+signature(const_features(w))]=len(keys)
@@ -60,8 +53,9 @@ def prepare():
     lengths=[]
     dev=[]
     start=time.monotonic()
-    with get_context('fork').Pool(10) as workers:
-        for i,(bank,wires,labels,rows) in enumerate(workers.imap(chunk,groups())):
+    groups=batches_of_sessions(episodes() if source is None else source)
+    with get_context('fork').Pool(int(os.getenv('WIREVM_SIM_WORKERS','8'))) as workers:
+        for i,(bank,wires,labels,rows) in enumerate(workers.imap(chunk,groups)):
             mapping=np.fromiter((keys.setdefault(k,len(keys)) for k in bank),dtype=np.int32,count=len(bank))
             flat.append(mapping[np.asarray(wires)])
             targets=np.asarray(labels).reshape(-1,6)
@@ -78,8 +72,8 @@ def prepare():
     if VARIED:
         from policies import POSITIONS
         assert max(lengths)<=POSITIONS
-        assert len(dev)-sum(dev)==specification()['counts']['train.turns']
-    np.savez(WORK/'wires.npz',features=code,types=types,sizes=sizes,wire=np.concatenate(flat),
+        if source is None:assert len(dev)-sum(dev)==specification()['counts']['train.turns']
+    return dict(features=code,types=types,sizes=sizes,wire=np.concatenate(flat),
              lens=np.asarray(lengths,np.int32),dev=dev,gold=np.concatenate(samples),digest=fingerprint())
 
 

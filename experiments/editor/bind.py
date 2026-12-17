@@ -1,4 +1,4 @@
-"""Cache the exact integer bundles. Identical feature spaces are used in both fits and inference."""
+"""Compute the exact integer bundles. Identical feature spaces are used in both fits and inference."""
 from wire_data import *
 from concurrent.futures import ThreadPoolExecutor
 
@@ -20,23 +20,20 @@ def bind(basis,pairs,starts):
     return np.add.reduceat(role*value,starts,axis=0,dtype=np.int8)
 
 
-def build():
-    cache=np.load(WORK/'wires.npz')
+def build(cache):
     assert str(cache['digest'])==fingerprint()
     sizes=cache['sizes']
     assert max(sizes)<=127
     starts=np.cumsum([0,*sizes],dtype=np.int64)
     basis=atoms()
     pairs=cache['features']
-    path=WORK/'bound.npy'
-    vectors=np.lib.format.open_memmap(path,mode='w+',dtype=np.int8,shape=(len(sizes),D))
+    vectors=np.empty((len(sizes),D),dtype=np.int8)
     def fill(i):
         j=min(len(sizes),i+1024)
         vectors[i:j]=bind(basis,pairs[starts[i]:starts[j]],starts[i:j]-starts[i])
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(fill,range(0,len(sizes),1024)))
-    vectors.flush()
-    print(vectors.shape,path.stat().st_size)
+    return vectors
 
 if __name__=='__main__':
-    build()
+    print(build(prepare()).shape)

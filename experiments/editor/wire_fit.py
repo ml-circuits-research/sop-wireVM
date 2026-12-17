@@ -9,7 +9,8 @@ from wire_data import *
 
 class Data:
     def __init__(self):
-        d=dict(np.load(WORK/'wires.npz'))
+        from bind import build
+        d=prepare()
         assert str(d['digest'])==fingerprint()
         self.dev=d['dev']
         self.lens=d['lens']
@@ -20,8 +21,7 @@ class Data:
         self.before=np.cumsum(self.actions)-self.actions
         self.types=d['types']
         self.sizes=d['sizes']
-        # Use a file mapping to avoid a second multi-GB copy during host-to-device transfer.
-        self.vectors=torch.from_numpy(np.load(WORK/'bound.npy',mmap_mode='c')).cuda()
+        self.vectors=torch.from_numpy(build(d)).cuda()
         big=np.zeros((len(self.sizes),max(self.sizes)),np.int16)
         start=np.cumsum(self.sizes)-self.sizes
         for i in range(big.shape[1]):
@@ -71,11 +71,8 @@ def loss(m,b):
     return value,stats,len(rows)
 
 
-def run(mode,epochs):
-    # On unified memory, initialize the CUDA context before loading the CPU training cache.
-    torch.empty(1,device='cuda')
+def run(mode,epochs,data):
     torch.manual_seed(731)
-    data=Data()
     m=EditorPolicy(mode).cuda()
     lr=.0016 if mode=='toolVSS' else .0008
     params=list(m.parameters())
@@ -131,4 +128,6 @@ def run(mode,epochs):
         (WORK/(mode+'-fit.json')).write_text(json.dumps(records,indent=2))
 
 if __name__=='__main__':
-    run(sys.argv[1],int(sys.argv[2]))
+    data=Data()
+    for mode in (['toolVSS','wireVSS'] if sys.argv[1]=='both' else [sys.argv[1]]):
+        run(mode,int(sys.argv[2]),data)

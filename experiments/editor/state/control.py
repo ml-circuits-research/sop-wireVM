@@ -25,6 +25,10 @@ def check():
     def finish(vm):
         state=close(vm)
         lines.append(single((*vm.state,*vm.messages,*vm.events)))
+        loaded=Session.load(state.buffer(),role_types=state.role_types)
+        assert loaded.dump()==state.dump() and loaded==state
+        lines.append(' '.join(loaded.dump().splitlines()))
+        state=loaded
         return state
 
     def inputs(s):
@@ -52,8 +56,22 @@ def check():
         edge=result.scene.get(result.focus)
         assert (edge.start,edge.end)==ends and not result.pending
         fails(lambda:do(result.begin(readings[13]),'complete-link',choice='obj3'),Refused)
+    # Poison every old intermediate. Only the current request and the committed world may reach a policy.
+    program='@t1 tool.draw-complete-link choice=$obj3'
+    recipe=dict(initial_world=other.dump(),text='Atlas.',syntax=readings[13],calls=program,
+        session='independent',turn='0',split='train',state='poison',input='poison',trace='poison')
+    before,row=next(prepared([recipe]))
+    assert before.dump()==other.dump() and row['calls']==program
+    assert 'poison' not in row['state']+row['input']+row['trace']+scene_text(before)
+    assert row['state']==single(context(before)) and 'draw.edge' in row['trace']
+    assert 'draw.edge' not in row['state']
+    fails(lambda:next(prepared([{**recipe,'state_sha256':'incorrect'}])),ValueError)
+    # A refused later call leaves the session untouched.
+    saved=before.dump()
+    fails(lambda:simulate(before,{**recipe,'calls':program+' @t2 tool.draw-delete target=$obj999'}),ValueError)
+    assert saved==before.dump()
     # Candidate membership, stale references and atomic failure.
-    s=replace(other,pending=('to','obj1',('obj2','obj3')))
+    s=other.fixture(pending=('to','obj1',('obj2','obj3')))
     vm=s.begin(readings[13])
     fails(lambda:do(vm,'complete-link',choice='obj4'),Refused)
     assert vm.pending==s.pending and vm.scene==s.scene
@@ -90,7 +108,7 @@ def check():
     s=finish(vm)
     assert len(s.world.journal)==2
     assert 'Rome' not in single(context(s)) and 'Rome' not in scene_text(s)
-    assert inputs(s)==inputs(replace(s,world=replace(s.world,journal=s.world.journal[-1:])))
+    assert inputs(s)==inputs(s.fixture(world=replace(s.world,journal=s.world.journal[-1:])))
     if REFERENCES:
         def fact(s,i,role,category,key,word):
             vm=s.begin(readings[i])
@@ -120,7 +138,7 @@ def check():
         lines.append(single(entries))
         typed=replace(start,role_types=MappingProxyType({'friend':'person'}))
         assert inputs(start)==inputs(typed)
-        misclassified=fact(start,1,'friend','animal','name','Ada')
+        misclassified=fact(replace(start,role_types=MappingProxyType({})),1,'friend','animal','name','Ada')
         classified=fact(typed,1,'friend','animal','name','Ada')
         assert question(meeting(misclassified),'?')[1]=='I don’t know that yet.'
         assert question(meeting(classified),'user/friend')[1]=='I don’t know that yet.'

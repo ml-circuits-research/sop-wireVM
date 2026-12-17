@@ -3,14 +3,19 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {unpack,network} from '../../browser/editor-network.mjs'
 import {reading,represent,serialize} from '../../browser/editor-wires.mjs'
 import {begin,parseProgram} from '../../browser/editor-vm.mjs'
+import {dump,restore} from '../../browser/editor-state.mjs'
 import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
-const {parseCircuit}=await import('../../../nlu-demo/docs/build/nlu/soplang-nlu.mjs')
+const {parseCircuit}=await import('../../demo/dist/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
 const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'/backgrounds':process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
 const people=process.argv.includes('--people')
 const dest=people?work+'/typed/':v2?work+'/dist/':'models/editor/'
 const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
+if(process.env.WIREVM_EDITOR_REFERENCES==='1'&&!people){
+  const typed=(await unpack(await bytes('models/editor/references/typed/catalog.zip'))).get('catalog.json')
+  c.book['talk-role-types']=typed.book['talk-role-types']
+}
 const replayOnly=process.argv.includes('--replay')
 const models={}
 for(const mode of (replayOnly?[]:['toolVSS','wireVSS']))
@@ -21,9 +26,8 @@ for(const mode of ['replay',...Object.keys(models)]){
   const start=performance.now()
   let ok=0,errors=0,refused=0
   for(const f of fixtures){
-    const {scene,names,pending,focus,last}=f.before
-    const s={scene,names,pending,focus,last,index:f.index,back:f.back,forward:f.forward,initial:f.initial}
-    if(c.dialogue)s.world=f.before.world
+    const s=restore(c,f.beforeSOP)
+    assert.equal(dump(c,s),f.beforeSOP)
     const vm=begin(c,parseCircuit,s,f.input.map(x=>reading(parseCircuit,x)))
     const seen=mode==='replay'?{program:f.gold,refused:false,response:f.response,after:f.expected}:f[mode]
     let crashed,actual
@@ -50,6 +54,10 @@ for(const mode of ['replay',...Object.keys(models)]){
         const snapshot={scene,focus,names,pending,last,undo:back.length,redo:forward.length}
         if(c.dialogue)snapshot.world=actual.session.world
         assert.deepEqual(snapshot,seen.after)
+        if(mode==='replay'){
+          assert.equal(dump(c,actual.session),f.afterSOP)
+          assert.equal(actual.events.map(serialize).join(' '),f.trace)
+        }
         assert.equal(actual.response,seen.response)
         assert.equal(actual.requested.map(serialize).join(' '),seen.program)
       }

@@ -121,7 +121,7 @@ def totals(rows):
 def run(m,split,batch,timing=None,*,paired_groups=None):
     loaded=time.monotonic()
     groups=list(episodes((split,))) if paired_groups is None else paired_groups
-    state=[restore(group[0]['state']) for group in groups]
+    state=[initial_state(group[0]) for group in groups]
     gold=state.copy()
     # A rejected program rolls back the VM index. Match the actual user turn, not the count of commits.
     origins=[{} for _ in groups]
@@ -142,7 +142,7 @@ def run(m,split,batch,timing=None,*,paired_groups=None):
             batches+=1
             for i,y in zip(ids,outputs,strict=True):
                 row=groups[i][n]
-                expected,_=replay(gold[i],row)
+                expected,row=live_step(gold[i],row)
                 if DIALOGUE and y.session.index!=state[i].index:
                     origins[i][state[i].index]=gold[i].index
                 rec=record(i,state[i],gold[i],expected,y,row,origins[i])
