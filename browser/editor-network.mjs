@@ -34,8 +34,7 @@ export async function network(zip,wasm,config){
   const files=await unpack(zip),body=files.get('weights')
   const {mode,tensors,dataset}=files.get('manifest.json')
   if(tensors.pos&&tensors.pos.shape[0]!==config.positions)throw Error('Mismatched position table')
-  const roles=files.get('order.json')
-  if(roles&&(roles.dataset!==dataset||roles.mode!==mode||config.orderedRoles))throw Error('Incompatible role weights')
+  if(files.has('order.json'))throw Error('External score adjustments are not supported')
   if(dataset!==config.dataset)throw Error('Incompatible editor catalog')
   const {memory,linear,__heap_base:heap}=(await WebAssembly.instantiate(wasm)).instance.exports
   const index={},base=Number(heap),scratch=2048*4
@@ -143,12 +142,10 @@ export async function network(zip,wasm,config){
       const args={}
       config.slots[op].forEach((slot,i)=>{
         const q=ff('query',join(state,row('role',3*op+i)))
-        const weights=roles?.weights[config.ops[op]+'/'+slot]
         let at=-1,score=-Infinity
         for(let j=0;j<keys.length-1;j++){
           if(!config.domain[op][i][rep.types[j]])continue
-          let z=dot(q,keys[j])
-          if(weights)for(const key of rep.candidates.get(j)??[])z+=Math.sqrt(width)*(weights[key]??0)
+          const z=dot(q,keys[j])
           if(z>score){score=z;at=j}
         }
         if(at===-1)throw Error('Missing argument for '+slot)

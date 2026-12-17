@@ -17,8 +17,4 @@ for mode in ('toolVSS','wireVSS'):
     fit=json.loads((WORK/(mode+'-fit.json')).read_text())
     assert len(fit)==6 and min(fit,key=lambda e:e['dev']['nll'])['epoch']==epoch
     release['archives'][mode]=dict(**info(root/(mode+'.zip')),epoch=epoch,parameters=fit[-1]['parameters'])
-    if not V2:
-        params=json.loads((root/(mode+'-order.json')).read_text())
-        assert params['dataset']==release['dataset']
-        release['archives'][mode]['selectionParameters']=sum(map(len,params['weights'].values()))
 (root/'release.json').write_text(json.dumps(release,indent=2)+'\n')

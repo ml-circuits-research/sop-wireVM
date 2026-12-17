@@ -33,8 +33,6 @@ def quantize(mode):
             restored[key]=torch.from_numpy(q*scale)
         assert len(body)%4==0
     files={'manifest.json':packed(dict(mode=mode,dataset=fingerprint(),tensors=info)),'weights':body}
-    weights=selection_weights(mode)
-    if weights:files['order.json']=packed(dict(dataset=fingerprint(),mode=mode,weights=weights))
     return files,restored
 
 if __name__=='__main__':
