@@ -2,11 +2,13 @@
 
 Chat, drawing and training use the same [portable JavaScript tools](experiments/editor/world/).<br>
 The state is a typed SOP graph. Save world and Open world preserve the session across reloads.<br>
-Build the [standalone demo](demo/) from this checkout and soplang-nlu. The [published demo](https://ml-circuits-research.github.io/nlu-demo/) has its own deployment schedule.
+The [new circuits](experiments/editor/circuits/) are under review. The [published demo](https://ml-circuits-research.github.io/nlu-demo/) still uses the previous models.
 
-[Latest model comparison](experiments/editor/references/comparison/paired.json) · [Release checks](PLAN.md) · [World library](schemas/worlds/) · [Known problems](open-issues.md)
+[Previous model comparison](experiments/editor/references/comparison/paired.json) · [Release checks](PLAN.md) · [World library](schemas/worlds/) · [Known problems](open-issues.md)
 
-## Run
+## Build a matching release
+
+The current source and the archived weights have different observation contracts. The build refuses to combine them. Use the published version while new weights await review. The following steps apply to a release with matching weights.
 
 Use Node.js 22.15 or later. The [portable reader build](https://github.com/ml-circuits-research/soplang-nlu/tree/main/portableLib) uses Python with PyTorch and NumPy. Set `SOP_PORTABLE_PYTHON` if needed. The browser needs only the contents of `demo/dist/`.
 

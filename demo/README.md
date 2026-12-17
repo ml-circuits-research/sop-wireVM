@@ -6,6 +6,8 @@ Build here with a sibling checkout of [soplang-nlu](https://github.com/ml-circui
 
 ## Build
 
+The source on main is under [circuit review](../experiments/editor/circuits/). The build checks the release digest, executors, input definitions and limits before staging. The currently tracked weights predate this contract. Use the [existing deployment](https://ml-circuits-research.github.io/nlu-demo/) until a matching release is ready.
+
 From the WireVM root, use Node.js 22.15+ and the Python environment described in [Portable NLU](https://github.com/ml-circuits-research/soplang-nlu/tree/main/portableLib).
 
 ```sh
