@@ -1,5 +1,7 @@
 """Derive an optional conservative role vocabulary from the local WordNet noun index."""
 from collections import defaultdict
+import gzip
+import os
 from ..sop import parse
 from hashlib import sha256
 from pathlib import Path
@@ -22,9 +24,15 @@ def consensus(lines,labels):
     return MappingProxyType({word:next(iter(s)) for word,s in senses.items() if len(s)==1 and None not in s})
 
 
-def from_wordnet(root):
+def wordnet_root():
+    return Path(os.environ.get('WIREVM_WORDNET',CATEGORIES.parent/'wordnet'))
+
+
+def from_wordnet(root=None):
+    root=root or wordnet_root()
     def verified(name,digest):
-        data=(root/name).read_bytes()
+        path=root/name
+        data=path.read_bytes() if path.is_file() else gzip.decompress((root/(name+'.gz')).read_bytes())
         if sha256(data).hexdigest()!=digest:raise ValueError('Unexpected WordNet file '+name)
         return data.decode('utf8').splitlines()
     entries=parse(CATEGORIES.read_text())

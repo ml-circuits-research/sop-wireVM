@@ -3,11 +3,11 @@ import json,os,shutil,zipfile
 from pathlib import Path
 from hashlib import sha256
 from distribute import WORK,SPEC,REFERENCES,archive,packed,fingerprint
-from wirevm.tools.role_types import from_wordnet
+from wirevm.tools.role_types import wordnet_root, from_wordnet
 
 
 def package():
-    source=Path(os.getenv('WIREVM_WORDNET','../sop-knowledge-worlds/sources/wordnet/raw/wordnet31'))
+    source=wordnet_root()
     types=from_wordnet(source)
     license_text=(source/'LICENSE').read_bytes()
     assert sha256(license_text).hexdigest()=='7731175a77952e259390b496fab905e57118b8d19ad3a8383c67eee724ff443f'

@@ -1,42 +1,23 @@
-// The published worlds, read at a pinned commit (reviewer 04:40: the library holds
-// mechanisms, tests and toy examples only; particular worlds and knowledge live in
-// sop-knowledge-worlds, and applications' worlds in the applications).
-//
-// repos.pin lists the repositories (knowledge repositories in order of precedence, and
-// applications), each with its commit. `checkout(name)` returns a checkout at that commit:
-// $<NAME>_DIR when set (it must be at that commit), else `.cache/<name>`, cloned or fetched
-// on first use. `worldsDir()` is the first knowledge repository, `psys2Dir()` the pilot's. Both return null when the checkout cannot be had (offline): the
-// tests that need them are skipped, and say why.
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, mkdirSync } from 'node:fs';
+// WireVM supplies the knowledge library locally. Optional pilot fixtures require an
+// explicit local checkout. Importing this module never invokes git or the network.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { buildView } from '../../tools/knowledge-worlds-view.mjs';
 
-const root = new URL('../', import.meta.url).pathname;
-/** The repositories in repos.pin: [{ name, kind, url, pin, env, cache }], in order. */
-export const REPOS = readFileSync(root + 'repos.pin', 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => {
-  const [name, kind, url, pin] = l.trim().split(/\s+/);
-  return { name, kind, url, pin, env: `${name.replace(/\W/g, '_').toUpperCase()}_DIR`, cache: `.cache/${name}` };
-});
-const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 120000 }).toString().trim();
-const cache = new Map();
-
-/** A checkout of one of the REPOS at its pinned commit, or null. */
+const local = fileURLToPath(new URL('../../tools/knowledge-worlds/', import.meta.url));
+export const REPOS = [{ name: 'wirevm', kind: 'knowledge' }, { name: 'psys2', kind: 'application' }];
+let ready = false;
 export function checkout(name) {
-  if (cache.has(name)) return cache.get(name);
-  const r = REPOS.find((x) => x.name === name), pin = r.pin;
-  let dir = process.env[r.env] || root + r.cache, out = null;
-  try {
-    if (!existsSync(dir + '/.git')) { mkdirSync(dir, { recursive: true }); execFileSync('git', ['clone', '--quiet', r.url, dir], { stdio: 'ignore', timeout: 300000 }); }
-    let head = '';
-    try { head = git(dir, 'rev-parse', 'HEAD'); } catch { head = ''; }
-    if (head !== pin) {
-      if (process.env[r.env]) throw new Error(`${r.env} is at ${head || 'nothing'}, not ${pin}`); // a checkout the user gave is not moved
-      try { git(dir, 'cat-file', '-e', `${pin}^{commit}`); } catch { git(dir, 'fetch', '--quiet', 'origin'); }
-      git(dir, 'checkout', '--quiet', '--detach', pin);
+  if (name === 'wirevm') {
+    if (!ready) {
+      if (buildView().missing.length) throw new Error('Missing WireVM knowledge files');
+      ready = true;
     }
-    out = dir.replace(/\/?$/, '/');
-  } catch { out = null; }
-  cache.set(name, out);
-  return out;
+    return local;
+  }
+  const pilot = process.env.PSYS2_DIR;
+  return name === 'psys2' && pilot && existsSync(pilot) ? resolve(pilot) + '/' : null;
 }
 /** The knowledge repositories, in order of precedence: [{ name, dir }] (dir null offline). */
 export const knowledgeDirs = () => REPOS.filter((r) => r.kind === 'knowledge').map((r) => ({ name: r.name, dir: checkout(r.name) }));
@@ -49,7 +30,7 @@ export function worldText(name) {
   const dir = worldsDir();
   if (!dir) return null;
   const base = `${dir}docs/worlds/${name}/`;
-  if (!existsSync(base)) throw new Error(`no published world ${name} in ${REPOS.find((r) => r.kind === 'knowledge').name} at its pinned commit`);
+  if (!existsSync(base)) throw new Error(`no published world ${name} in ${REPOS.find((r) => r.kind === 'knowledge').name}`);
   const parts = [readFileSync(base + 'schema.sop', 'utf8')];
   if (existsSync(base + 'shards')) for (const f of readdirSync(base + 'shards').filter((x) => x.endsWith('.sop')).sort()) parts.push(readFileSync(base + 'shards/' + f, 'utf8'));
   return parts.join('\n');

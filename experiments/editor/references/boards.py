@@ -4,7 +4,7 @@ from itertools import groupby
 from people import MODULE,META,situations,WithTypes,build
 from sessions import board
 from compare import (SPEC,WORK,records,digest,run,totals,Gemma,Wires,fingerprint,REFERENCES)
-from wirevm.tools.role_types import from_wordnet
+from wirevm.tools.role_types import wordnet_root, from_wordnet
 import json,os,sys
 from pathlib import Path
 
@@ -61,6 +61,6 @@ def measure(mode,boards,types):
 
 if __name__=='__main__':
     assert REFERENCES
-    types=from_wordnet(Path(os.getenv('WIREVM_WORDNET','../sop-knowledge-worlds/sources/wordnet/raw/wordnet31')))
+    types=from_wordnet(wordnet_root())
     boards=list(contexts())
     for mode in sys.argv[1:]:measure(mode,boards,types)

@@ -65,8 +65,8 @@ def run(mode,lexicon=False):
     start=Session.start(initial)
     label=mode
     if lexicon:
-        from wirevm.tools.role_types import from_wordnet
-        types=from_wordnet(Path(os.getenv('WIREVM_WORDNET','../sop-knowledge-worlds/sources/wordnet/raw/wordnet31')))
+        from wirevm.tools.role_types import wordnet_root, from_wordnet
+        types=from_wordnet(wordnet_root())
         start=replace(start,role_types=types)
         label+='-lexicon'
     branches={(): (start,{},[])}

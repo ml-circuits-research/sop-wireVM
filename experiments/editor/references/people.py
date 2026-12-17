@@ -1,7 +1,7 @@
 """Additional test only. Independent role vocabulary, the same singular pronoun in different worlds."""
 import build
 from sessions import Action,VALUES,REL
-from ontology import WithTypes,from_wordnet
+from ontology import WithTypes,from_wordnet,wordnet_root
 from dialogue.support import panel,STAMP
 import json,os,sys
 from pathlib import Path
@@ -65,7 +65,7 @@ def measure(mode):
     assert digest((Path('dataset')/MODULE/'manifest.csv').read_text())==meta['manifest']
     groups=[list(ep) for _,ep in groupby(records(MODULE),key=lambda r:r['session'])]
     assert len(groups)==meta['sessions']
-    types=from_wordnet(Path(os.getenv('WIREVM_WORDNET','../sop-knowledge-worlds/sources/wordnet/raw/wordnet31')))
+    types=from_wordnet(wordnet_root())
     m=Gemma() if mode=='toolLLM' else Wires(mode,'cuda')
     roles=sorted({g[0]['session'].split('-')[-1] for g in groups if g[0]['source']=='single'})
     report=dict(model=mode,dataset=fingerprint(),panel=meta['manifest'],roles={w:types.get(w) for w in roles})

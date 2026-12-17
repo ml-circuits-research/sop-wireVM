@@ -5,7 +5,7 @@ from hashlib import sha256
 import json,os,sys
 from pathlib import Path
 from compare import SPEC,WORK,REFERENCES,episodes,Gemma,Wires,run,digest,fingerprint,specification,parse
-from wirevm.tools.role_types import from_wordnet, CATEGORIES
+from wirevm.tools.role_types import wordnet_root, from_wordnet, CATEGORIES
 
 class WithTypes:
     def __init__(self,policy,types):
@@ -63,6 +63,6 @@ def compare_roles(mode,types):
 
 if __name__=='__main__':
     assert REFERENCES
-    source=Path(os.getenv('WIREVM_WORDNET','../sop-knowledge-worlds/sources/wordnet/raw/wordnet31'))
+    source=wordnet_root()
     lookup=from_wordnet(source)
     for name in sys.argv[1:]:compare_roles(name,lookup)

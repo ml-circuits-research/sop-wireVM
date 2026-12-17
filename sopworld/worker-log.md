@@ -6730,3 +6730,8 @@ No runtime code changed. Full source and bundle checks each passed 1015 with one
 - Proof: `SOPWORLD_SYNC_CHECK=1 node --import ./tools/sync-check-report.mjs --test "test/**/*.test.mjs"`: 365 incremental syncs equal to the full derivation (values and order) and 359 incremental retractions/patches equal to a replay of the log, 0 differences, 0 skipped; PSys2 slowest real-use row: 98 syncs, 0 differences (`SOPWORLD_SYNC_CHECK=sync`).
 - 0.249.1: conclusions reached by two firings (named by the first maker) make an incremental patch fall back to the base; check mode: 366 syncs, 360 retractions, 0 differences; PSys2 diagram link geometry + drawing/diagram area tests 23/23 under `SOPWORLD_SYNC_CHECK=sync`. `npm test` 1101/0, `SOPWORLD_BUNDLE=1` 1101/0, doc examples 249/0.
 - 0.250.0 `coordinationParts`: coordinated noun phrases of one request split at caller-supplied coordinators (moved from PSys2 host code; a run of coordinators before the last phrase no longer yields an empty part). `npm test`: 1094 pass, 0 fail.
+
+## WireVM import, 2026-12-17
+The test adapter reads the local knowledge view and accepts optional PSYS2_DIR fixtures.
+No engine source change or automatic network checkout. Both `npm test` and
+`SOPWORLD_BUNDLE=1 npm test` passed 1093 tests each, 12 skipped, 1 TODO, 0 failed.
