@@ -186,7 +186,9 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
       for(const row of rows[i]){
         results.set(row.id,row)
         if(!evidence.has(row.id))evidence.set(row.id,[])
-        evidence.get(row.id).push({source:id,path:row.path,sha256:row.digest,license:row.license})
+        const recorded=evidence.get(row.id)
+        if(!recorded.some(r=>r.source===id&&r.path===row.path))
+          recorded.push({source:id,path:row.path,sha256:row.digest,license:row.license})
       }
       bySource[id]++
     }

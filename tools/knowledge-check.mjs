@@ -43,4 +43,15 @@ await assert.rejects(()=>provider.run(call('not-real'),inputs),/Bad reference/)
 await assert.rejects(()=>verified('corrupt',build.catalog),/digest/)
 samples.sort((a,b)=>a-b)
 console.log(JSON.stringify({cold,median:samples[50],p95:samples[94],hits:result.bySource,more:result.more,bytes:result.context.toBuffer().length}))
+const geometry=await provider.run(call('geometry'),inputs)
+const points=geometry.context.select('k.objects.point')
+assert.equal(points.length,3)
+for(const p of points){
+  const id=get(p,'part')
+  assert.equal(get(geometry.context.get(id),'of'),'cat')
+  assert.equal(geometry.citations[id].length,1)
+}
 await provider.close()
+
+import {verifyRecovery} from './knowledge-recovery.mjs'
+console.log(await verifyRecovery(SQL,path,build))

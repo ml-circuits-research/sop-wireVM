@@ -69,3 +69,27 @@ export function joins(){
     }
   }
 }
+
+// Only an explicitly declared ownership chain can span multiple references.
+// Other paths follow one link. Missing targets and cycles invalidate the build.
+export function lookupValues(w,spec,local){
+  const parts=spec.split('.'),key=parts.pop()
+  if(!key||parts.length>1)throw Error('Invalid lookup path '+spec)
+  let row=w
+  if(parts.length){
+    const repeat=parts[0].endsWith('+'),edge=parts[0].replace(/\+$/,'')
+    const seen=new Set()
+    for(;;){
+      if(seen.has(row.id))throw Error('Repeated lookup owner '+row.id)
+      seen.add(row.id)
+      const references=row.slots.filter(([k,t])=>k===edge&&t==='ref')
+      if(repeat&&seen.size>1&&!references.length)break
+      if(references.length!==1)throw Error('Expected one owner '+row.id+' '+edge)
+      const id=references[0][2]
+      row=local.get(id)
+      if(!row)throw Error('Missing lookup owner '+id)
+      if(!repeat)break
+    }
+  }
+  return row.slots.filter(([k,t])=>k===key&&t!=='ref').map(([, ,v])=>v)
+}

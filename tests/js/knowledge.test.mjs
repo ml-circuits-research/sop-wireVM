@@ -45,3 +45,14 @@ test('partial assertions have identity and evidence, without weakening complete 
   check.observe([{type:'k.attributes.thing',slots:[['can','str','not a declared action']]}])
   assert.throws(()=>check.verify(),/Unresolved/)
 })
+
+test('index paths follow only declared references in the same source, including nested owners',async()=>{
+  const {lookupValues}=await import('../../tools/knowledge-profile.mjs')
+  const rows=parse('@a k.item name=first\n@b k.item owner=$a\n@c k.item owner=$b\n@d k.item owner=$d',
+    {ordered:true}).map(w=>({...w,slots:w.slots.map(([k,v])=>[k,v.startsWith('$')?'ref':'atom',v.replace(/^\$/,'')])}))
+  const local=new Map(rows.map(w=>[w.id,w]))
+  assert.deepEqual(lookupValues(rows[2],'owner.name',local),[])
+  assert.deepEqual(lookupValues(rows[2],'owner+.name',local),['first'])
+  assert.throws(()=>lookupValues(rows[2],'owner.name',new Map()),/Missing/)
+  assert.throws(()=>lookupValues(rows[3],'owner+.name',local),/Repeated/)
+})

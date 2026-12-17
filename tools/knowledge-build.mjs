@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {parse,str} from '../sopworld/src/parser.mjs'
 import {compileState} from '../browser/sop-world-instance.mjs'
-import {factProfile,components,normalizeTerm} from '../browser/knowledge-context.mjs'
+import {components,normalizeTerm} from '../browser/knowledge-context.mjs'
 
 const out=process.argv[2]||'runs/knowledge'
 mkdirSync(out,{recursive:true})
@@ -18,7 +18,7 @@ function checked([,path,,sha]){
   return text
 }
 const schemas=files.filter(([p])=>p.startsWith('k.')&&p.endsWith('/schema.sop')).map(checked)
-import {adapt,splitAssertions,joins} from './knowledge-profile.mjs'
+import {adapt,splitAssertions,joins,lookupValues} from './knowledge-profile.mjs'
 const links=joins()
 const {profile,evidence,privateTypes}=adapt(schemas)
 const request=compileState(['schemas/wirevm.sop','schemas/worlds/editor/common.sop','schemas/tools/knowledge/lookup.sop'].map(read),
@@ -27,6 +27,7 @@ const catalog={version:1,profile,evidence,request,maxFacts:config.maxFacts,maxBy
 const sources=Object.values(config.domains).flat()
 if(new Set(sources).size!==sources.length||sources.length!==schemas.length)throw Error('One domain per module')
 let total=0
+const coverage={direct:0,reference:0}
 const ids=new Map()
 function build(domain,part,shards){
   const name=domain+'-'+part+'.sqlite',path=out+'/'+name
@@ -50,6 +51,7 @@ function build(domain,part,shards){
     if(blocked.length)catalog.blocked.push({source:info[1],records:native.length-rows.length,blocked})
     links.observe(rows)
     if(!rows.length)continue
+    const local=new Map(rows.map(w=>[w.id,w]))
     const partial=new Set(splitAssertions(profile,evidence,rows).assertions)
     const r=file.run(info[1],license,info[3]).lastInsertRowid
     for(const w of rows){
@@ -66,6 +68,17 @@ function build(domain,part,shards){
         const word=normalizeTerm(v)
         terms.set(word,Math.min(terms.get(word)??rank,rank))
       }
+      // Expand only the declared path inside this source component. Never
+      // infer an edge from spelling or join assertions from another file.
+      for(const spec of config.lookupByType[w.type]??[]){
+        const rank=spec.includes('.')?2:1
+        for(const v of lookupValues(w,spec,local)){
+          const word=normalizeTerm(v)
+          if(word)terms.set(word,Math.min(terms.get(word)??rank,rank))
+        }
+      }
+      if(!terms.size)throw Error('No declared lookup key for '+w.id+' in '+info[1])
+      coverage[Math.min(...terms.values())===2?'reference':'direct']++
       for(const [term,rank] of terms)bind.run(term,key,rank)
       count++
     }
@@ -107,7 +120,7 @@ if(total!==audit.total.ready||total+catalog.blocked.reduce((s,x)=>s+x.records,0)
 const manifest=JSON.stringify(catalog)
 writeFileSync(out+'/catalog.json',manifest)
 const {domains,blocked}=catalog
-const report={catalog:hash(manifest),domains,blocked,records:total,distinctIDs:ids.size}
+const report={catalog:hash(manifest),domains,blocked,records:total,distinctIDs:ids.size,coverage}
 for(const p of ['dist/sql-wasm-browser.js','dist/sql-wasm-browser.wasm','LICENSE'])
   copyFileSync('node_modules/sql.js/'+p,out+'/'+p.split('/').pop())
 copyFileSync('schemas/worlds/LICENSES.md',out+'/LICENSES.md')

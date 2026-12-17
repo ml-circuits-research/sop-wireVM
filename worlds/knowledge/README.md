@@ -1,7 +1,7 @@
 # Optional SQLite knowledge package
 
 We read all 1,526 imported fact and vocabulary files and checked their original hashes.<br>
-The portable profile accepts 503,500 records with 499,705 distinct IDs. The 17 databases occupy 30,293,664 bytes in transit.<br>
+The portable profile accepts 503,500 records with 499,705 distinct IDs. The 17 databases occupy 36,316,652 bytes in transit.<br>
 Load selected domains on demand. Keep citations and the distinction between library evidence and session claims.
 
 ## Deployment
@@ -30,4 +30,24 @@ The adapter preserves multiple parents, repeated roles, bounds and quoted enums.
 
 The response separates 503,293 complete records in `context` from 207 partial assertions in `assertions`. The latter require an identity, a source and at least one substantive property. They cannot be used as complete objects. For example, an assertion that a triangle is a polygon does not provide its sides. Neither view may be silently promoted to a statement made by the user. A build with any unresolved component fails. The 7,188 core.word wires and 9,964 other wires outside k.* are counted separately. Old reader and planning rules are never invoked.
 
-The check used an actual stored rVSS reading and queried two local databases in Node. It observed 17 general hits and 15 language hits. In one run opening and querying took 105 ms after loading WASM. Among 100 cached repeats the median was 0.65 ms and the 95th percentile 2.15 ms. These measurements exclude network transfer and model inference.
+The check used an actual stored rVSS reading and queried two local databases in Node. It observed 17 general hits and 15 language hits. In one run opening and querying took 524 ms after loading WASM. Among 100 cached repeats the median was 0.64 ms and the 95th percentile 1.82 ms. These measurements exclude network transfer and model inference.
+
+## Regression check for the eight initially excluded files
+
+The [recovery inventory](recovered.json) records the intermediate audit at `296f937d`. The original reader dropped the whole file on a single failure. Splitting reference components recovered 191 complete records. Exposing the declared rank type and checking action joins recovered another 51. The remaining 207 have a source and one or more facts but lack mandatory attributes of complete objects.
+
+| Source under worlds | Complete | Partial |
+| --- | ---: | ---: |
+| k.animals/shards/psys2.sop | 0 | 55 |
+| k.animals/shards/sounds.sop | 0 | 32 |
+| k.attributes/shards/things-abilities.sop | 65 | 0 |
+| k.charts/shards/charts.sop | 97 | 0 |
+| k.geo/shards/numbers.sop | 78 | 22 |
+| k.people/shards/derived.sop | 0 | 78 |
+| k.shapes/shards/derived.sop | 0 | 12 |
+| k.shapes/shards/psys2.sop | 2 | 8 |
+| Total | 242 | 207 |
+
+`npm run test:knowledge` [reopens every database](../../tools/knowledge-recovery.mjs) with SQL.js. It compares the 449 canonical SOP records by source and ID with the imported files, verifies their file digests and license presence and checks that every record has an index entry. The build fails for a dangling lookup, an ownership cycle or a record without a term.
+
+The first SQLite index had no direct terms for 328,701 other records. The [type-specific paths](domains.json) add explicit lexical keys or follow a declared reference in that source only. A plus sign follows the same ownership slot to the root, as needed for nested schema metadata. 196,104 records have a direct key and 307,396 are indexed through a reference. The geometry check looks up a real reading of “cat” and verifies three points and the associated parts. Bounded results can still omit indexed matches. A contour excerpt must not be treated as a complete drawing.
