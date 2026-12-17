@@ -5,7 +5,7 @@ from dataclasses import dataclass, asdict
 from functools import lru_cache
 import os
 from . import runtime
-from .drawing_scene import ROOT, CAT, Scene, Item
+from .drawing_scene import ROOT, CAT, Scene, Item, INK
 
 BOOK = defaultdict(dict)
 CATALOG = parse((ROOT/'worlds/editor/catalog.sop').read_text())
@@ -22,7 +22,6 @@ PUBLIC = tuple(w for w in CATALOG if w.type!='vm.entry')
 for w in CATALOG:
     if w.type=='vm.entry':
         BOOK[w.get('category')][w.get('name')] = w.get('content')
-INK = CAT['colour'] | BOOK['colour']
 SIZES = {k:float(v) for k,v in BOOK['scale'].items()}
 OFFSETS = {k:tuple(map(int,v.split())) for k,v in BOOK['direction'].items()}
 @dataclass(frozen=True)

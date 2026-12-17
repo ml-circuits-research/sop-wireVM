@@ -12,6 +12,9 @@ TYPES={w.get('of'):w.get('to') for w in parse(CONTRACT.read_text())
        if w.type=='core.slot' and w.get('of').startswith('tool.')}
 with (ROOT/'worlds/dialogue/lexicon.csv').open() as f:
     KB={r['class']:set(r['values'].split()) for r in csv.DictReader(f)}
+for entry in parse((ROOT/'worlds/editor/references.sop').read_text()):
+    if entry.get('category')=='talk-reference' and entry.get('content') in ('speaker','listener'):
+        KB.setdefault(entry.get('content'),set()).add(entry.get('name'))
 
 
 def turn(sop,index,speaker):

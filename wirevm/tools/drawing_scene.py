@@ -5,9 +5,33 @@ from pathlib import Path
 from collections import defaultdict
 
 from ..vm import Refused
+from ..sop import parse
 
 ROOT=Path(__file__).resolve().parents[2]
+def palette():
+    """Imported CSS names and aliases, with the application's contrast-adjusted strokes."""
+    colours=parse((ROOT/'worlds/k.colours/shards/colours-css.sop').read_text())
+    names={w.id:w.get('name') for w in colours if w.type=='k.colours.colour'}
+    aliases={w.id:w for w in colours if w.type=='core.word' and w.get('of')=='k.colours.colour.name'}
+    ink,base={},{}
+    with (ROOT/'worlds/editor/palette.csv').open() as f:
+        for row in csv.DictReader(f):
+            name=names[row['reference']]
+            if name in ink or row['base'] not in ('0','1'):
+                raise ValueError('Invalid palette row '+str(row))
+            ink[name]=row['stroke']
+            if row['base']=='1':base[name]=ink[name]
+            if row['alias']:
+                alias=aliases[row['alias']]
+                if alias.get('means')!=name:raise ValueError('Unrelated colour alias')
+                for word in alias.all('text'):
+                    if word in ink:raise ValueError('Duplicate colour '+word)
+                    ink[word]=ink[name]
+    return ink,base
+
+
 CAT=defaultdict(dict)
+INK,CAT['colour']=palette()
 with (ROOT/'worlds/drawing/catalog.csv').open() as fh:
     for row in csv.DictReader(fh):
         CAT[row['kind']][row['key']]=row['value']

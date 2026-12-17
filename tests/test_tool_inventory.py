@@ -21,7 +21,13 @@ class LanguageCore(unittest.TestCase):
         with catalog.open() as stream:
             entries=list(csv.DictReader(stream))
         self.assertEqual({r['kind'] for r in entries},
-                         {'colour','size','style','shape','operation','property','position','question'})
+                         {'size','style','shape','operation','property','position','question'})
         self.assertEqual(len(entries),len({(r['kind'],r['key']) for r in entries}))
         for entry in entries:
             self.assertTrue(all(entry.values()))
+        from wirevm.tools.drawing_scene import CAT,INK
+        self.assertEqual(INK['gray'],INK['grey'])
+        self.assertTrue(CAT['colour'].items()<=INK.items())
+        self.assertEqual(len(INK),18)
+        with (ROOT/'worlds/dialogue/lexicon.csv').open() as f:
+            self.assertTrue({'speaker','listener'}.isdisjoint(r['class'] for r in csv.DictReader(f)))
