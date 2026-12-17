@@ -1,7 +1,9 @@
+import {addFeedback} from './feedback.mjs'
+import {transcript} from './transcript.mjs'
 const $=q=>document.querySelector(q)
-const {items}=await (await fetch('./manifest.json',{cache:'no-cache'})).json()
+const {items,files}=await (await fetch('./manifest.json',{cache:'no-cache'})).json()
 const describe={baseline:'60 operations',plain:'66 · without value types',typed:'66 · with value types'}
-const requests=[],panes=[]
+const requests=[],panes=[],reviews=new Map()
 const button=$('#send'),input=$('#request')
 const set=(el,text)=>{el.textContent=text}
 function block(parent,tag,text){
@@ -16,6 +18,7 @@ function refresh(){
   button.disabled=busy||active.length===0
   button.firstChild.textContent=active.length===2?'Send to both ':'Send '
   $('#reset').disabled=busy||requests.length===0
+  $('#export').disabled=busy||reviews.size===0
   for(const p of panes)p.select.disabled=busy&&!p.failed
 }
 function open(p){
@@ -67,12 +70,24 @@ function open(p){
       for(const source of data.evidence||['No result'])block(card,'div',source).className='evidence'
       const detail=block(card,'details','')
       block(detail,'summary','Tool calls')
-      block(detail,'pre',data.calls||'No valid calls')
+      const calls=data.calls||'No valid calls'
+      block(detail,'pre',calls)
       if(data.events){
         const output=block(card,'details','')
         block(output,'summary','Returned wires')
         block(output,'pre',data.events)
       }
+      const digest=files[selected==='toolLLM'?'gemma/model.json':selected+'.zip']
+      const key=JSON.stringify([p.letter,p.count,selected,digest,reply.textContent,calls,data.evidence])
+      if(!reviews.has(key)){
+        const lines=['Model '+p.letter+' · '+selected+' · '+digest.slice(0,12)+' · turn '+p.count,
+          'Calls · '+calls,...(data.evidence??[]).map(t=>'Source · '+t)]
+        const turn={user:requests[p.count-1],source:'typed',text:reply.textContent,rating:null,comparison:{lines}}
+        const controls=document.createElement('div')
+        addFeedback(controls,turn)
+        reviews.set(key,{turn,controls,number:p.count,letter:p.letter})
+      }
+      card.append(reviews.get(key).controls)
     }
     next(p)
   }
@@ -89,7 +104,7 @@ for(const [i,letter] of ['A','B'].entries()){
   const node=$('#pane').content.firstElementChild.cloneNode(true)
   $('#panes').append(node)
   set(node.querySelector('b'),letter)
-  const p={node,select:node.querySelector('select'),log:node.querySelector('.results'),status:node.querySelector('.status')}
+  const p={node,letter,select:node.querySelector('select'),log:node.querySelector('.results'),status:node.querySelector('.status')}
   p.select.setAttribute('aria-label','Model '+letter)
   for(const m of items)p.select.add(new Option(m.mode+' · '+describe[m.arm],m.name))
   if(i)p.select.add(new Option('Compare later',''))
@@ -109,7 +124,18 @@ $('form').onsubmit=e=>{
 input.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}
 }
+$('#export').onclick=()=>{
+  const turns=[...reviews.values()].sort((a,b)=>a.number-b.number||a.letter.localeCompare(b.letter)).map(r=>r.turn)
+  const file=new Blob([transcript('WireVM · Model comparison · rVSS','browser',turns)],{type:'text/plain;charset=utf-8'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(file)
+  a.download='circuit-chat-rvss-'+Date.now()+'.txt'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
 $('#reset').onclick=()=>{
+  if([...reviews.values()].some(r=>r.turn.rating)&&!confirm('Start over and clear ratings? Use Save chat first to keep them.'))return
+  reviews.clear()
   requests.length=0
   for(const p of panes)if(p.worker){
     p.log.replaceChildren()

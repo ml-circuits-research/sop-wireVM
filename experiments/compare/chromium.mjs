@@ -40,10 +40,26 @@ async function tab(){
     const article=pane.querySelector('article')
     if(!article||!article.querySelector('pre')||!pane.querySelector('img').naturalWidth)
       throw Error(item.name+' failed to render '+pane.textContent.slice(-300))
+    if(!results.length){
+      article.querySelector('button[title="Dislike"]').click()
+      const comment=article.querySelector('.feedback textarea')
+      comment.value='Evaluation check'
+      comment.dispatchEvent(new Event('input'))
+    }
     results.push({name:item.name,answer:article.querySelector('h2').textContent,
       source:article.querySelector('.evidence')?.textContent,calls:article.querySelector('pre').textContent})
   }
-  return {browser:navigator.userAgent,results}
+  const save=HTMLAnchorElement.prototype.click
+  let contents
+  try{
+    HTMLAnchorElement.prototype.click=function(){contents=fetch(this.href).then(r=>r.text())}
+    document.querySelector('#export').click()
+    const log=await contents
+    if(!log?.includes('[Dislike]')||!log.includes('Feedback: Evaluation check')||
+       results.some(r=>!log.includes('Model A · '+r.name+' ·')||!log.includes('Calls · '+r.calls.replaceAll('\n','\n  '))))
+      throw Error('Export is missing a model, call or rating')
+  }finally{HTMLAnchorElement.prototype.click=save}
+  return {browser:navigator.userAgent,feedbackExport:true,results}
 }
 
 async function bench(sample){

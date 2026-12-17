@@ -31,3 +31,13 @@ article{border-top:1px solid var(--line);padding:18px 22px;overflow-wrap:anywher
 summary{cursor:pointer;color:#435b68;font-size:14px;padding:4px 0;font-weight:600}
 pre{overflow:auto;white-space:pre-wrap;background:#f2f6f6;border-radius:9px;padding:13px;font-size:13px;max-height:290px}footer{padding:20px 4px 38px}
 @media(max-width:800px){#panes{grid-template-columns:1fr;gap:14px}.intro{align-items:start}header{padding:14px 0}.local{font-size:11px}.intro p{font-size:14px}.send{flex-wrap:wrap;gap:7px}.send textarea{flex-basis:100%}#send{width:100%}.results{max-height:53vh;overflow:auto}}
+.controls,.rating{display:flex;gap:8px;flex-wrap:wrap}
+.controls{justify-content:flex-end}
+.rating{margin-top:10px}
+.rating button{display:inline-grid;place-items:center;width:36px;height:32px;padding:0;color:#536871}
+.rating button[title="Dislike"] svg{transform:rotate(180deg)}
+.rating button[aria-pressed=true]{color:var(--teal);border-color:var(--teal);background:#e5f5ee}
+.rating button[title="Dislike"][aria-pressed=true]{color:#a1273f;border-color:#e4a3a9;background:#fff0f1}
+.feedback{margin-top:10px}
+.feedback textarea{width:100%;display:block;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.93rem;resize:vertical;min-height:60px}
+.feedback small{display:block;font-size:.75rem;margin-top:5px}

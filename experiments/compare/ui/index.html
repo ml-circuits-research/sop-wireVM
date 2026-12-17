@@ -9,7 +9,7 @@
 <header><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6H19L27 15L18 26H5M5 6L13 16L5 26" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="5" cy="6" r="4"/><circle cx="5" cy="26" r="4"/><circle cx="27" cy="15" r="4"/></svg>WireVM <span>Test build</span></div><div class="local">Runs in this browser</div></header>
 <main>
 <div class="intro"><div><h1>Compare models</h1><p>Send one English request to both models. Each keeps its own diagram and conversation.</p></div>
-<button id="reset">Start over</button></div>
+<div class="controls"><button id="export" disabled>Save chat</button><button id="reset">Start over</button></div></div>
 <form><label for="request">Your request</label><div class="send"><textarea id="request" rows="2" placeholder="Type a message or a diagram command…" required></textarea><button id="send">Send to both <span>↗</span></button></div></form>
 <div id="panes"></div>
 <template id="pane"><section>
@@ -17,7 +17,7 @@
 <div class="diagram"><img alt="Current diagram"></div>
 <div class="results" aria-live="polite"></div>
 </section></template>
-<footer>rVSS reads your request. Expand a turn to inspect every call, its arguments and the returned wires. Switching models replays the same requests from the start.</footer>
+<footer>rVSS reads your request. Expand a turn to inspect every call, its arguments and the returned wires. Switching models replays the same requests from the start. Save chat includes earlier models and your ratings. Feedback stays in this browser.</footer>
 </main>
 <script type="module" src="app.mjs"></script>
 </body></html>

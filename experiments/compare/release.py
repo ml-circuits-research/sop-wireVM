@@ -26,7 +26,8 @@ def assets():
     for p in (HERE/'ui').iterdir():copy(p,p.name)
     for name in ['soplang-nlu.mjs','soplang-nlu-assets.zip','rvss.zip']:
         copy(ROOT/'demo/dist/build/nlu'/name,'build/nlu/'+name)
-    copy(ROOT/'demo/ui/function-gemma.mjs','function-gemma.mjs')
+    for name in ['function-gemma.mjs','feedback.mjs','transcript.mjs']:
+        copy(ROOT/'demo/ui'/name,name)
     for p in (ROOT/'demo/vendor/gemma').iterdir():copy(p,'build/gemma/'+p.name)
     copy(ROOT/'../soplang-nlu/LICENSE','build/nlu/LICENSE')
     copy(ROOT/'../soplang-nlu/strategies/z3/src/lattice/morph.mjs','build/nlu/morph.mjs')
