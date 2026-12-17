@@ -4,6 +4,20 @@
 
 [Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
 
+## Ce folosește efectiv demo-ul din lumile importate
+
+Am integrat [sursele, schemele și cunoștințele](schemas/worlds/README.md) în Git și folosim [parserul local](browser/sop-world-instance.mjs). Cele 65 de scheme au fost încărcate la validarea importului. **Niciuna dintre cele 65 nu este inclusă în [profilul stării](tools/state-profile.mjs) sau în [profilul execuției](tools/effect-profile.mjs) pentru ediția antrenată acum.** Demo-ul folosește încă [propriul catalog](wirevm/tools/editor_scene.py) și [contractele locale](worlds/editor/effects.sop). [O execuție completă](experiments/editor/world/comparison/single-person.md) arată diferențele.
+
+| Funcție | Implementare activă | Ce trebuie unificat înainte de următoarea ediție |
+| --- | --- | --- |
+| Mesaj, ordine și interlocutori | [dialog.turn](schemas/tools/dialogue.sop), index de la 0 și referințe la firele sintactice | [w.dialogue.turn](schemas/worlds/w.dialogue/schema.sop) are număr de la 1 și tip de intervenție. Păstrăm autorul, destinatarul și legăturile cu sintaxa. |
+| Cerere și întrebare | Predicția alege direct o proprietate din catalog, apoi formează o adresă | [w.request](schemas/worlds/w.request/schema.sop) are deja `question`, `asked`, `asked_words`. Verificăm și [std.request.query](sopworld/src/contracts.mjs), inclusiv trimiterea la sursă. Un singur sens executabil pentru întrebare. |
+| Fapte, relații și temă | [state.claim](schemas/tools/session.sop) devine [talk.fact](browser/editor-dialogue.mjs) cu subiect și autor ca text | Selectăm firele active păstrând referințele. Păstrăm proveniența, corecturile și negațiile. Rolurile și identitatea trebuie despărțite. |
+| Întrebarea adresată omului | `state.question` și `talk.pending`, plus candidații unei clarificări | Folosim ciclul deschis, răspuns, abandonat din `w.dialogue.question`. Legăm cererea, subiectul, proprietatea și alternativele. |
+| Valori și răspunsuri | Nouă câmpuri din [conversation](schemas/tools/conversation.sop) și [references](schemas/tools/references.sop) depind de `draw.value`. Un răspuns factual cere `draw.result` cu revizie de desen. | Valoarea preluată are sursă. Răspunsul are un apel emitent. Niciuna dintre ele nu trebuie să ceară desen. O editare își păstrează revizia. |
+
+Aceasta este o propunere de migrare. [Compilatorul actual](browser/sop-world-instance.mjs) acceptă un subset din declarațiile SOP. Schemele importate folosesc și `std.schema.thing`, referințe exprimate prin `type=`, căutări `by=` și valori implicite. O redenumire ar putea pierde restricții. Testul de acceptare trebuie să poată încărca doar dialogul, fără catalog de desen, să păstreze referințele după salvare și reîncărcare și să interogheze aceeași persoană cu două proprietăți cunoscute. Repetăm apoi cu desen și verificăm că referințele rămân corecte. Păstrăm execuția în același cod JavaScript pentru toate modelele.
+
 ## 17 decembrie · reantrenarea pe starea SOP
 
 [Execuția verificată a exemplelor](experiments/editor/world/comparison/runtime-inputs.json) a trecut pe 895.889 prezentări de antrenare și 20.670 de dezvoltare, cu 2.698.000 de decizii VSS inclusiv opririle. Prima pornire VSS a găsit zero loturi după trecerea de la fișiere la RAM. Am corectat masca booleană, am verificat selecția efectivă a ambelor seturi și am reluat de la zero.
