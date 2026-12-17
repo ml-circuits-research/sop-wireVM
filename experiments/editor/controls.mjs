@@ -114,6 +114,6 @@ for(const preset of layouts){
   assert.deepEqual(centres(),expected)
 }
 const input=rows.map(row=>row.map(serialize).join(' ')).join('\n')+'\n'
-const validator=spawnSync(process.execPath,['experiments/editor/validate.mjs'],{input,encoding:'utf8',env:{...process.env,WIREVM_EDITOR_VERSION:'2',WIREVM_EDITOR_DIALOGUE:'1',WIREVM_EDITOR_REFERENCES:'1',WIREVM_EDITOR_STATE:'1'}})
+const validator=spawnSync(process.execPath,['experiments/editor/validate.mjs'],{input,encoding:'utf8'})
 assert.equal(validator.status,0,validator.stderr)
 console.log(validator.stdout.trim())

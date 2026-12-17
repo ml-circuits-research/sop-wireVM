@@ -1,6 +1,7 @@
 """Supervised FunctionGemma adaptation on the literal multi-call SOP program, with full vocabulary loss."""
 import time, math, sys, os
 import torch
+from circuits.lineage import attributes
 import torch.nn.functional as F
 from safetensors.torch import save_file
 from transformers import AutoModelForCausalLM
@@ -143,7 +144,7 @@ def fit(epochs):
         if score<best:
             best=score
             store={k:p.detach().bfloat16().cpu().contiguous() for k,p in m.named_parameters() if p.requires_grad}
-            save_file(store,str(WORK/'gemma-next.safetensors'),metadata={'dataset':fingerprint(),'epoch':str(ep+1)})
+            save_file(store,str(WORK/'gemma-next.safetensors'),metadata=attributes('toolLLM',epochs,ep+1))
             os.replace(WORK/'gemma-next.safetensors',WORK/'gemma.safetensors')
         (WORK/'gemma-fit.json').write_text(json.dumps(report,indent=2))
 

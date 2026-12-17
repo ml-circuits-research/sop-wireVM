@@ -2,19 +2,17 @@
 from pathlib import Path
 import json
 from hashlib import sha256
-from safetensors import safe_open
+from circuits.lineage import packaged
 from shared import WORK,HERE,fingerprint,V2,LIMITS
 
-root=WORK/'dist' if V2 else Path('models/editor')
+root=WORK/'dist'
 def info(path):
     return dict(name=path.name,bytes=path.stat().st_size,sha256=sha256(path.read_bytes()).hexdigest())
 
 release=dict(limits=LIMITS,dataset=fingerprint(),archives={'catalog':info(root/'catalog.zip')})
 for mode in ('toolVSS','wireVSS'):
-    with safe_open(WORK/(mode+'.safetensors'),framework='pt') as f:
-        epoch=int(f.metadata()['epoch'])
-        assert f.metadata()['dataset']==fingerprint()
+    info_for_model=packaged(mode)
+    epoch=info_for_model['selected']
     fit=json.loads((WORK/(mode+'-fit.json')).read_text())
-    assert len(fit)==6 and min(fit,key=lambda e:e['dev']['nll'])['epoch']==epoch
-    release['archives'][mode]=dict(**info(root/(mode+'.zip')),epoch=epoch,parameters=fit[-1]['parameters'])
+    release['archives'][mode]=dict(**info(root/(mode+'.zip')),epoch=epoch,lineage=info_for_model,parameters=fit[-1]['parameters'])
 (root/'release.json').write_text(json.dumps(release,indent=2)+'\n')

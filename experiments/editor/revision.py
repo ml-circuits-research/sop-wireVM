@@ -170,7 +170,6 @@ def exclusions():
 
 def regenerate():
     global reader
-    if not V2:raise RuntimeError('set WIREVM_EDITOR_VERSION=2')
     reader=Readings('rvss')
     base=json.loads((HERE/'dataset.json').read_text())
     splits={}

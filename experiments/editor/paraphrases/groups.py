@@ -41,7 +41,6 @@ def group(row):
     return key([family,masked.lower().strip()])[:24],family,masked,params
 
 def inventory():
-    if not V2:raise RuntimeError('use WIREVM_EDITOR_VERSION=2')
     counts=Counter()
     unit={}
     sources=defaultdict(set)

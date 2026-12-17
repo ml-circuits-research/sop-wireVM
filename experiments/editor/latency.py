@@ -24,8 +24,6 @@ def timed(model, row):
 
 
 def benchmark():
-    if not V2:
-        raise RuntimeError('use WIREVM_EDITOR_VERSION=2')
     def key(row):
         return digest('editor-latency.731.'+row['source']+'/'+row['session'])
     pool=sorted((group[0] for group in episodes(('test',))),key=key)

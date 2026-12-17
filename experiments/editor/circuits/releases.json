@@ -1,0 +1,385 @@
+{
+  "scope": "Historical editor distributions. Dataset revisions are reconstructions from matching manifests, not a record of local checkouts. Schemas and trainer files are the published commit snapshot. Null denotes unrecorded streams or missing packages. No historical model is valid for the current edition.",
+  "releases": [
+    {
+      "release": "models/editor/release.json",
+      "release_sha256": "fb4fdd696f5844173fcf7444d9286fdb4b5bc2147719b847760349d80fb0e63f",
+      "code_revision": "de83898fbbdca20640d91e5b90f9423f4cb9b3e5",
+      "dataset_revision_with_matching_modules": "f6a3168a8411a9848c586544add64898fca03922",
+      "matching_manifests": [
+        "dataset/assistant/editor-v1/clinc/manifest.csv.gz",
+        "dataset/assistant/editor-v1/generated/manifest.csv.gz",
+        "dataset/assistant/editor-v1/interruptions/manifest.csv.gz",
+        "dataset/assistant/editor-v1/original/manifest.csv.gz",
+        "dataset/assistant/editor-v1/practice/manifest.csv.gz",
+        "dataset/assistant/editor-v1/public/manifest.csv.gz",
+        "dataset/assistant/editor-v1/soda/manifest.csv.gz",
+        "dataset/assistant/editor-v1/varied/manifest.csv.gz",
+        "dataset/assistant/editor-v1/webmeet-diagram/manifest.csv.gz",
+        "dataset/assistant/editor-v1/webmeet-drawing/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/dataset.json",
+      "dataset": "ea34c47d36da28b62941f0b00d4e7f03adfd7b5e49ea16efb56c00dcbee4f189",
+      "training_stream": null,
+      "schema_snapshot": {
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "3a246da477b59e4c24679bec21765879abf4a7c9a3c2f486ee55f679794d0e82",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": null,
+        "orderedRoles": false
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "9dd1cf167e5851f63b972c875d83058b4353e9b9ddb3d739379e560e47d318ce",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "920346f813a140399aedaf13e85aba12495669c5d9d466d4cc91944fcd43ca3b"
+      },
+      "selected_epochs": {
+        "toolVSS": 6,
+        "wireVSS": 5
+      },
+      "language_model_manifest": "models/editor/toolLLM/model.json",
+      "language_manifest_sha256": "bc5ed68e667be8be9106fca8fe29ab653c1b67add542621cafaf74a8a2a457ac"
+    },
+    {
+      "release": "models/editor/revision/release.json",
+      "release_sha256": "4a6e432a8e47d91c5c1c99aee6924fcbbee4692cec36001b6218a1be3c928acb",
+      "code_revision": "de83898fbbdca20640d91e5b90f9423f4cb9b3e5",
+      "dataset_revision_with_matching_modules": "a5083987a5882a94c7d9c37ac15ea7f10d420373",
+      "matching_manifests": [
+        "dataset/assistant/editor-v1/clinc/manifest.csv.gz",
+        "dataset/assistant/editor-v1/generated/manifest.csv.gz",
+        "dataset/assistant/editor-v1/interruptions/manifest.csv.gz",
+        "dataset/assistant/editor-v1/original/manifest.csv.gz",
+        "dataset/assistant/editor-v1/practice/manifest.csv.gz",
+        "dataset/assistant/editor-v1/soda/manifest.csv.gz",
+        "dataset/assistant/editor-v1/varied/manifest.csv.gz",
+        "dataset/assistant/editor-v1/webmeet-diagram/manifest.csv.gz",
+        "dataset/assistant/editor-v1/webmeet-drawing/manifest.csv.gz",
+        "dataset/assistant/editor-v2/public/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-connections/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-coordinates/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-history/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-layouts/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-movement/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-publication/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-resizing/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-sessions/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-shapes/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-typography/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/revision/dataset.json",
+      "dataset": "dbce99c9dbc019ce8064b125f87b23c17dcb3bf7df3bd91c546b2b8c544db916",
+      "training_stream": null,
+      "schema_snapshot": {
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "74abf925508e820a82d7b7c4571f2a98314c72cadb9507093b18488279511dde",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": null,
+        "orderedRoles": true
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "9dd1cf167e5851f63b972c875d83058b4353e9b9ddb3d739379e560e47d318ce",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "920346f813a140399aedaf13e85aba12495669c5d9d466d4cc91944fcd43ca3b"
+      },
+      "selected_epochs": {
+        "toolVSS": 5,
+        "wireVSS": 4
+      },
+      "language_model_manifest": "models/editor/revision/toolLLM/model.json",
+      "language_manifest_sha256": "e3ecbe5c1d2dc15616be07f24d91b54c475d65ba171beb0aa9614f892ec7f107"
+    },
+    {
+      "release": "models/editor/varied/release.json",
+      "release_sha256": "16e27f1e079330465858f6637472815b47ec2b131a7d49edac33e02e98604a27",
+      "code_revision": "6707ab8e934fb72294eef71845adc4417da1bf04",
+      "dataset_revision_with_matching_modules": "2715f18b21ca13875da33f4f1f19b99ab22a0372",
+      "matching_manifests": [
+        "dataset/assistant/editor-connection-order-v1/manifest.csv.gz",
+        "dataset/assistant/editor-v1/clinc/manifest.csv.gz",
+        "dataset/assistant/editor-v1/generated/manifest.csv.gz",
+        "dataset/assistant/editor-v1/interruptions/manifest.csv.gz",
+        "dataset/assistant/editor-v1/original/manifest.csv.gz",
+        "dataset/assistant/editor-v1/practice/manifest.csv.gz",
+        "dataset/assistant/editor-v1/soda/manifest.csv.gz",
+        "dataset/assistant/editor-v1/varied/manifest.csv.gz",
+        "dataset/assistant/editor-v1/webmeet-diagram/manifest.csv.gz",
+        "dataset/assistant/editor-v1/webmeet-drawing/manifest.csv.gz",
+        "dataset/assistant/editor-v2/public/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-connections/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-coordinates/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-history/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-layouts/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-movement/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-publication/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-resizing/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-sessions/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-shapes/manifest.csv.gz",
+        "dataset/assistant/editor-v2/studio-typography/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/varied/dataset.json",
+      "dataset": "3c0c91ab2b41025642c6a9ac92a58b802ad101730e67e80086974aed74e3ed5d",
+      "training_stream": "901e51fff2340dfe083b35bf792cf6053b9dc2c8f621afba691cfebb7906b239",
+      "schema_snapshot": {
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "74abf925508e820a82d7b7c4571f2a98314c72cadb9507093b18488279511dde",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": true,
+        "orderedRoles": true
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "9dd1cf167e5851f63b972c875d83058b4353e9b9ddb3d739379e560e47d318ce",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "920346f813a140399aedaf13e85aba12495669c5d9d466d4cc91944fcd43ca3b"
+      },
+      "selected_epochs": {
+        "toolVSS": 6,
+        "wireVSS": 4
+      },
+      "language_model_manifest": null,
+      "language_manifest_sha256": null
+    },
+    {
+      "release": "models/editor/dialogue/release.json",
+      "release_sha256": "3d7b1fff8918cabf0a0d4d440ab9e2e8fa2db49635e4a2ee3c745e7f757ac9ad",
+      "code_revision": "2e41d7f16e498c9ef685278268d7d5a9759179f1",
+      "dataset_revision_with_matching_modules": "d155eb5b5b8010e879aa205d96b63c62f6f90008",
+      "matching_manifests": [
+        "dataset/assistant/editor-dialogue-v1/public/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/reader-errors/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-confusion/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-events/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-lookup/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-mixed/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-profile/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-questions/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-revision/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-roles/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/dialogue/dataset.json",
+      "dataset": "c13650dd2ce752b74b2077da0ee17272a4cb7bdcc7fd95d86c0ad7102b843374",
+      "training_stream": "af8c239f1f38f6ded6d284ebbdb096f9f8a5b6491de39ae0538370fd2aa8ca01",
+      "schema_snapshot": {
+        "schemas/tools/conversation.sop": "32a18ec7b0cee9d5c8feee3cedf4cc423d2c41e213b7e49b4c21eba4b67275f6",
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "2c9f1d7b1b53e1cd49467e2d1e7977ff5f891eac0bc03fbb09bea01184224231",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": true,
+        "orderedRoles": true
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "88f121c30a4cfdef8476fc760a4bc9833b31d690c4347e05ebfebbcec069fada",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "505b1e77391aaa2ea5f6093d55536f7b4dec35b7d190cbdea8969a3b7dd637f4"
+      },
+      "selected_epochs": {
+        "toolVSS": 6,
+        "wireVSS": 4
+      },
+      "language_model_manifest": null,
+      "language_manifest_sha256": null
+    },
+    {
+      "release": "models/editor/state/release.json",
+      "release_sha256": "f184f805ced312df92168fa17ffd383d8efc3fed03596f6e1319b753f52a1c1c",
+      "code_revision": "756fd6e5688c1e59427503fd4913235d826ba2c8",
+      "dataset_revision_with_matching_modules": "7ff9e00dd0227ca408310eab62fb3dc48bc357d4",
+      "matching_manifests": [
+        "dataset/assistant/editor-dialogue-v1/public/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/reader-errors/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-confusion/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-events/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-lookup/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-mixed/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-profile/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-questions/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-revision/manifest.csv.gz",
+        "dataset/assistant/editor-dialogue-v1/talk-roles/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/state/dataset.json",
+      "dataset": "4095713bf6f4118f84fa32002ed484ecff79ab3daccf7fa328ea6008ac875986",
+      "training_stream": "caebdc8fa849b6e0d32ebc3c8efb50d22654b66f8dd4d4a6f9d90b912c31a861",
+      "schema_snapshot": {
+        "schemas/tools/completion.sop": "2dcb0afbbaf00489b227c68ec0342792466dd79b1b7e040cc1cf4b734d14efd4",
+        "schemas/tools/conversation.sop": "32a18ec7b0cee9d5c8feee3cedf4cc423d2c41e213b7e49b4c21eba4b67275f6",
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/references.sop": "5edbb11e16859637010e0e63277e9bc0d284624060be8e0885dde8aceb7c05ff",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "070cb7d97fae8fb70417c2c9152f6dc4a3cb2f0ddf644d0a8cb25c64c64b15d8",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": true,
+        "orderedRoles": true
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "51584a09dad3306766835fbc05773beb44d512691b5f6c42b5f828c1b705a10f",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "505b1e77391aaa2ea5f6093d55536f7b4dec35b7d190cbdea8969a3b7dd637f4"
+      },
+      "selected_epochs": {
+        "toolVSS": 5,
+        "wireVSS": 4
+      },
+      "language_model_manifest": null,
+      "language_manifest_sha256": null
+    },
+    {
+      "release": "models/editor/references/release.json",
+      "release_sha256": "248fdfc71b8a25f7f393dcb1510d287cb4a6da42386f3f9a3df7ca21a6c5fcfa",
+      "code_revision": "11822521d8b058f532912c22ed0daa7fb3023651",
+      "dataset_revision_with_matching_modules": "7ff9e00dd0227ca408310eab62fb3dc48bc357d4",
+      "matching_manifests": [
+        "dataset/assistant/editor-dialogue-v1/public/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/migrated/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/reader-errors/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-ambiguity/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-correction/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-group/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-object/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-person/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-possessive/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-revisit/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-speaker/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-unknown/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-update/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/references/dataset.json",
+      "dataset": "faa0d4dc0752d86b113c025b9387375546a8e6f8db0d178c28002cbb70f0e734",
+      "training_stream": "25869628134e269fdf72a95fbf97d032b71a7915aade727730940cce2385f0b6",
+      "schema_snapshot": {
+        "schemas/tools/completion.sop": "2dcb0afbbaf00489b227c68ec0342792466dd79b1b7e040cc1cf4b734d14efd4",
+        "schemas/tools/conversation.sop": "32a18ec7b0cee9d5c8feee3cedf4cc423d2c41e213b7e49b4c21eba4b67275f6",
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/references.sop": "5edbb11e16859637010e0e63277e9bc0d284624060be8e0885dde8aceb7c05ff",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "40cca6509ab1699ae3e8d8e18784d933fdd277ebf05f64f8845cf3d6ee94b626",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": true,
+        "orderedRoles": true
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "51584a09dad3306766835fbc05773beb44d512691b5f6c42b5f828c1b705a10f",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "505b1e77391aaa2ea5f6093d55536f7b4dec35b7d190cbdea8969a3b7dd637f4"
+      },
+      "selected_epochs": {
+        "toolVSS": 5,
+        "wireVSS": 3
+      },
+      "language_model_manifest": "models/editor/references/toolLLM/model.json",
+      "language_manifest_sha256": "0dab31976c437c37e00c4314baa4ccb8aa71e2ddc442ceaf84d14fe81acdd5ca"
+    },
+    {
+      "release": "models/editor/references/typed/release.json",
+      "release_sha256": "a2bb3c522b8649d5754eb7a34091a22a097637d6772d38c533111e10e653d402",
+      "code_revision": "11822521d8b058f532912c22ed0daa7fb3023651",
+      "dataset_revision_with_matching_modules": "7ff9e00dd0227ca408310eab62fb3dc48bc357d4",
+      "matching_manifests": [
+        "dataset/assistant/editor-dialogue-v1/public/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/migrated/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/reader-errors/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-ambiguity/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-correction/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-group/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-object/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-person/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-possessive/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-revisit/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-speaker/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-unknown/manifest.csv.gz",
+        "dataset/assistant/editor-reference-v1/talk-reference-update/manifest.csv.gz"
+      ],
+      "source_specification": "experiments/editor/references/dataset.json",
+      "dataset": "faa0d4dc0752d86b113c025b9387375546a8e6f8db0d178c28002cbb70f0e734",
+      "training_stream": "25869628134e269fdf72a95fbf97d032b71a7915aade727730940cce2385f0b6",
+      "schema_snapshot": {
+        "schemas/tools/completion.sop": "2dcb0afbbaf00489b227c68ec0342792466dd79b1b7e040cc1cf4b734d14efd4",
+        "schemas/tools/conversation.sop": "32a18ec7b0cee9d5c8feee3cedf4cc423d2c41e213b7e49b4c21eba4b67275f6",
+        "schemas/tools/dialogue.sop": "762072590dfdc8f3cdb05f217d502bbedaeaeaf3e4d9370edcb7e96596214e54",
+        "schemas/tools/drawing.sop": "138abb2b60d3e286ef67a4262bb632d055862b59a1c282c9da2ef6d3ba366ed2",
+        "schemas/tools/editor.sop": "cc6dea04ba71e8c84538abcf0c7daa8b23a7a903ac84584f2e1b819407bf98e4",
+        "schemas/tools/gestures.sop": "7dd10cd6fb12db4baeda71c4c047ab4b7e1b470c020d062ba4e3c06ca9660c52",
+        "schemas/tools/max.sop": "61403f60391bbe8887889c6d1f9de1019667c4cdabcf2a6a14894e449be80cec",
+        "schemas/tools/references.sop": "5edbb11e16859637010e0e63277e9bc0d284624060be8e0885dde8aceb7c05ff",
+        "schemas/tools/rem.sop": "1563a1b64209833ed4e74351a7faaa1a70043ef999f701fa2e0f5da6c07d232a",
+        "schemas/wirevm.sop": "df4e1f2d50d18a39a002a50732c36d3e234e2ab7c876aad14344afb99b8bffdb"
+      },
+      "menu_sha256": "40cca6509ab1699ae3e8d8e18784d933fdd277ebf05f64f8845cf3d6ee94b626",
+      "configuration": {
+        "positions": 256,
+        "dim": 1024,
+        "limit": 12,
+        "literalParts": true,
+        "orderedRoles": true
+      },
+      "trainer_sources": {
+        "experiments/editor/gemma_fit.py": "51584a09dad3306766835fbc05773beb44d512691b5f6c42b5f828c1b705a10f",
+        "experiments/editor/policies.py": "c18929d0749185d1a29f5fab9cf28ac3e86b9e1da1be634a255c92e1c176819a",
+        "experiments/editor/wire_fit.py": "505b1e77391aaa2ea5f6093d55536f7b4dec35b7d190cbdea8969a3b7dd637f4"
+      },
+      "selected_epochs": {
+        "toolVSS": 5,
+        "wireVSS": 3
+      },
+      "language_model_manifest": null,
+      "language_manifest_sha256": null
+    }
+  ]
+}

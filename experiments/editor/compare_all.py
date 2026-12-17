@@ -40,7 +40,6 @@ def tool_report(rows):
 
 
 def aggregate():
-    if not V2:raise RuntimeError('use WIREVM_EDITOR_VERSION=2')
     folder=SPEC.parent/'comparison'
     folder.mkdir(parents=True,exist_ok=True)
     meta=dict(manifest=fingerprint(),replicates=B,

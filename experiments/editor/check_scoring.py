@@ -6,8 +6,6 @@ from shared import SPEC, V2, episodes, fingerprint, json, parse, replay, restore
 
 
 def check():
-    if not V2:
-        raise RuntimeError('use WIREVM_EDITOR_VERSION=2')
     outcomes={}
     for episode in episodes(('test',)):
         row=episode[0]

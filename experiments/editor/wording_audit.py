@@ -31,7 +31,6 @@ def mask_values(row,calls):
 
 
 def audit():
-    if not V2:raise RuntimeError('use WIREVM_EDITOR_VERSION=2')
     totals=Counter()
     raw=defaultdict(set)
     forms=defaultdict(Counter)

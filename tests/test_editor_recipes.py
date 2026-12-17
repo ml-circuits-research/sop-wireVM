@@ -41,3 +41,36 @@ for split in ('train','dev','test'):
         except (Refused,ValueError):continue
         raise AssertionError('Accepted unknown type in '+key)
 """)
+
+    def test_lineage_and_runtime_selection(self):
+        self.run_code("""
+import os
+from circuits.lineage import attributes,verify
+from shared import *
+for mode in ('wireVSS','toolVSS','toolLLM'):
+    m=attributes(mode,3,1)
+    assert verify(mode,m)['stream']==specification()['edition']['stream']
+    try:verify(mode,dict(m,dataset='incorrect'))
+    except ValueError:pass
+    else:raise AssertionError('Stale dataset allowed')
+assert not [p for p in HERE.rglob('*') if p.suffix in ('.py','.mjs','.sh') and 'WIREVM_EDITOR_' in p.read_text()]
+""")
+
+    def test_historical_artifacts(self):
+        import hashlib,json,zipfile
+        def digest(raw):
+            return hashlib.sha256(raw).hexdigest()
+        records=json.loads((ROOT/'experiments/editor/circuits/releases.json').read_text())['releases']
+        self.assertEqual({r['release'] for r in records},
+                         {str(p.relative_to(ROOT)) for p in (ROOT/'models/editor').rglob('release.json')})
+        for r in records:
+            path=ROOT/r['release']
+            self.assertEqual(digest(path.read_bytes()),r['release_sha256'])
+            self.assertEqual(digest((ROOT/r['source_specification']).read_bytes()),r['dataset'])
+            self.assertTrue(r['matching_manifests'])
+            if r['language_model_manifest']:
+                self.assertEqual(digest((ROOT/r['language_model_manifest']).read_bytes()),r['language_manifest_sha256'])
+            with zipfile.ZipFile(path.parent/'catalog.zip') as bundle:
+                cat=json.loads(bundle.read('catalog.json'))
+            menu={k:cat[k] for k in ('ops','slots','types','domain') if k in cat}
+            self.assertEqual(digest(json.dumps(menu,sort_keys=True,separators=(',',':')).encode()),r['menu_sha256'])

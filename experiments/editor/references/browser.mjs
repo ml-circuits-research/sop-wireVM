@@ -44,7 +44,7 @@ try{
       return rows
     },{mode,tests})
     const release=JSON.parse(await readFile(process.env.EDITOR_CANDIDATE+'/release.json'))
-    const folder=process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'../backgrounds/':'./'
+    const folder='../circuits/'
     const dataset=await readFile(new URL(folder+'dataset.json',import.meta.url))
     if(createHash('sha256').update(dataset).digest('hex')!==release.dataset)throw Error('Wrong comparison folder')
     await writeFile(new URL(folder+'comparison/'+mode+'-browser.json',import.meta.url),

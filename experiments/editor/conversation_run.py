@@ -1,18 +1,21 @@
-"""Pworker launcher for the mixed dialogue version. Keep the two previous releases reproducible."""
-from varied_run import env, run, HERE, sys, Path
-env['WIREVM_EDITOR_DIALOGUE']='1'
-edition='state'
-if sys.argv[1:2] in (['references'],['backgrounds'],['world'],['circuits']):
-    edition=sys.argv.pop(1)
-    env['WIREVM_EDITOR_REFERENCES']='1'
-    if edition=='circuits':env['WIREVM_EDITOR_CIRCUITS']='1'
-    if edition in ('world','circuits'):env['WIREVM_EDITOR_WORLD']='1'
-    if edition=='backgrounds':env['WIREVM_EDITOR_BACKGROUNDS']='1'
-if sys.argv[1:2]==['dialogue/rebuild']:
-    edition='dialogue'
-else:
-    env['WIREVM_EDITOR_STATE']='1'
-work=Path(env['DR'])/('reference-dialogue' if edition=='references' else edition)
+"""The same circuit edition, schema and catalog for replay and the three future fits."""
+import os,subprocess,sys,time
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+env=dict(os.environ,HF_HUB_OFFLINE='1')
+env.setdefault('DR',str(HERE.parents[2]/'external-data/wirevm/diagram-dialogue'))
+env['PYTHONPATH']=os.pathsep.join([str(HERE.parents[1]),str(HERE),env.get('PYTHONPATH','')])
+if sys.argv[1:2]==['circuits']:sys.argv.pop(1)
+edition='circuits'
+work=Path(env['DR'])/edition
+def run(script,*args):
+    command=[sys.executable,'-u',str(HERE/(script+'.py')),*args]
+    print(time.ctime(),*command,flush=True)
+    subprocess.run(command,env=env,check=True)
+    print(time.ctime(),script,'complete',flush=True)
+
+
 (work/'logs').mkdir(parents=True,exist_ok=True)
 for name in ('comparison','transfer'):(HERE/edition/name).mkdir(parents=True,exist_ok=True)
 if __name__=='__main__':
@@ -20,7 +23,6 @@ if __name__=='__main__':
     if job=='caches':
         sys.exit('Run wires or language directly. Inputs are now built in RAM by the simulator.')
     elif job=='evaluate-world':
-        if edition not in ('world','circuits'):raise ValueError('requires a world edition')
         for mode in sys.argv[2:]:
             if mode not in ('toolVSS','wireVSS','toolLLM'):raise ValueError(mode)
             run('compare',mode,'test','cuda')
@@ -28,11 +30,6 @@ if __name__=='__main__':
             run('dialogue/measure',mode)
             run('references/people',mode)
             run('references/boards',mode)
-    elif job=='package-world':
-        if edition!='world':raise ValueError('requires world edition')
-        run('distribute','catalog','wireVSS','toolVSS')
-        run('release')
-        run('references/package')
     elif job=='wires':
         run('wire_fit','both','6')
         for mode in ('toolVSS','wireVSS'):
@@ -42,7 +39,6 @@ if __name__=='__main__':
         run('release')
     elif job=='probes':
         for mode in sys.argv[2:]:
-            if edition in ('references','backgrounds','world'):run('references/diagnose',mode)
             run('dialogue/support',mode)
             run('dialogue/source_audit',mode)
             if mode!='toolLLM':run('dialogue/social','compare',mode)
@@ -56,12 +52,6 @@ if __name__=='__main__':
         run('references/boards',*sys.argv[2:])
         run('references/ontology',*sys.argv[2:])
         for mode in sys.argv[2:]:run('dialogue/support',mode,'--lexicon')
-    elif job=='typed':
-        assert edition in ('references','backgrounds','world')
-        run('references/package')
-        run('parity','--people')
-        import subprocess
-        subprocess.run(['node',str(HERE/'parity.mjs'),'--people'],env=env,check=True)
     elif job in ('parity','replay'):
         options=['--replay'] if job=='replay' else []
         if options:run('distribute','catalog')

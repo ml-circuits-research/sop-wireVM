@@ -6,7 +6,6 @@ from wirevm.tools.editor_policy import OPS
 
 
 def verify():
-    if not V2:raise RuntimeError('set WIREVM_EDITOR_VERSION=2')
     spec=specification()
     assert digest((HERE/'dataset.json').read_text())==spec['base']['sha256']
     for d in ['public',*spec['manifests']]:

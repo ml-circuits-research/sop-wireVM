@@ -8,12 +8,8 @@ import re
 
 
 def main():
-    if os.environ.get('WIREVM_EDITOR_WORLD') == '1':
-        from shared import SPEC, WORK
-        here,work=SPEC.parent,WORK
-    else:
-        here=Path(__file__).resolve().parent
-        work=Path(os.environ['DR'])/'reference-dialogue'
+    from shared import SPEC, WORK
+    here,work=SPEC.parent,WORK
     meta=json.loads((work/'toolLLM-test-report.json').read_text())
     assert meta['manifest']==sha256((here/'dataset.json').read_bytes()).hexdigest()
     rows=json.loads((work/'toolLLM-test.json').read_text())

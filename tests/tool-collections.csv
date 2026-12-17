@@ -70,6 +70,8 @@ experiments/editor/circuits/edition.py,"[""manifest.csv"",""file""]","CSV column
 experiments/editor/circuits/edition.py,"[""split"",""source"",""session""]","CSV columns, partition labels and signed file paths for the public edition."
 experiments/editor/circuits/generator_check.py,"[""generation.txt"",""file""]",Stored scenario checksums and canonical JSON separators for offline generator regression checks.
 experiments/editor/circuits/generator_check.py,"["","","":""]",Stored scenario checksums and canonical JSON separators for offline generator regression checks.
+experiments/editor/circuits/lineage.py,"[""gemma_fit.py"",""gemma_data.py""]","Code files defining each optimizer, network and input encoding."
+experiments/editor/circuits/lineage.py,"[""wire_fit.py"",""policies.py"",""wire_data.py"",""bind.py""]","Code files defining each optimizer, network and input encoding."
 experiments/editor/circuits/manifest.py,"[""dev"",""test""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""worlds/editor/palette.csv"",""worlds/k.colours/shards/colours-css.sop"",""worlds/drawing/catalog.csv"",""worlds/drawing/receipts.json"",""wirevm/tools/drawing.py"",""wirevm/tools/drawing_scene.py"",""tools/session-runtime.mjs"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""wirevm/tools/conversation.py"",""worlds/k.words/roles/roles.tsv.gz"",""worlds/k.words/roles/source.sha256"",""worlds/k.words/roles/categories.sop"",""experiments/editor/shared.py"",""experiments/editor/traces.py"",""experiments/editor/client-*.csv"",""experiments/editor/requests.csv"",""experiments/editor/clients.py"",""experiments/editor/revision_clients.py"",""experiments/editor/dialogue/scenarios.py"",""experiments/editor/dialogue/*.csv"",""experiments/editor/references/sessions.py"",""experiments/editor/circuits/edition.py"",""experiments/editor/circuits/manifest.py"",""experiments/editor/bind.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Source files and build checks covered by the application fingerprint.
 experiments/editor/circuits/manifest.py,"[""state"",""effect"",""gesture""]",Source files and build checks covered by the application fingerprint.
@@ -167,13 +169,8 @@ experiments/editor/compression.py,"[""server"",""browser"",""agree"",""refused""
 experiments/editor/connection_order.py,"[""source"",""session"",""turn"",""text"",""syntax""]","Offline connection order paths, record fields, variants and comparison fixtures."
 experiments/editor/connection_order.py,"[""manifest.csv"",""file""]","Offline connection order paths, record fields, variants and comparison fixtures."
 experiments/editor/conversation_run.py,"[""comparison"",""transfer""]",Restrict evaluation entry points to supported editions and strategies.
-experiments/editor/conversation_run.py,"[""world"",""circuits""]",Restrict evaluation entry points to supported editions and strategies.
-experiments/editor/conversation_run.py,"[""world"",""circuits""]",Restrict evaluation entry points to supported editions and strategies.
-experiments/editor/conversation_run.py,"[""toolVSS"",""wireVSS"",""toolLLM""]",Restrict evaluation entry points to supported editions and strategies.
 experiments/editor/conversation_run.py,"[""toolVSS"",""wireVSS""]",Restrict evaluation entry points to supported editions and strategies.
-experiments/editor/conversation_run.py,"[""references"",""backgrounds"",""world""]",Restrict evaluation entry points to supported editions and strategies.
-experiments/editor/conversation_run.py,"[""references"",""backgrounds"",""world""]",Restrict evaluation entry points to supported editions and strategies.
-experiments/editor/conversation_run.py,"[""node"",""--people""]",Restrict evaluation entry points to supported editions and strategies.
+experiments/editor/conversation_run.py,"[""toolVSS"",""wireVSS"",""toolLLM""]",Restrict evaluation entry points to supported editions and strategies.
 experiments/editor/conversation_run.py,"[""parity"",""replay""]",Restrict evaluation entry points to supported editions and strategies.
 experiments/editor/coverage.py,"[""train"",""dev"",""test""]","Offline coverage paths, record fields, variants and comparison fixtures."
 experiments/editor/coverage.py,"[""operator-coverage.csv"",""file""]","Offline coverage paths, record fields, variants and comparison fixtures."
@@ -295,7 +292,6 @@ experiments/editor/gemma_export.py,"[""Notice.txt"",""file""]","Offline gemma ex
 experiments/editor/gemma_export.py,"[""format"",""modifications""]","Offline gemma export paths, record fields, variants and comparison fixtures."
 experiments/editor/gemma_export.py,"[""Notice.txt"",""file""]","Offline gemma export paths, record fields, variants and comparison fixtures."
 experiments/editor/gemma_export.py,"[""*.txt"",""file""]","Offline gemma export paths, record fields, variants and comparison fixtures."
-experiments/editor/gemma_fit.py,"[""dataset"",""epoch""]","Offline gemma fit paths, record fields, variants and comparison fixtures."
 experiments/editor/grounding.py,"[""ambiguous"",""unknown""]","Offline grounding paths, record fields, variants and comparison fixtures."
 experiments/editor/grounding.py,"[""?"",""*""]","Offline grounding paths, record fields, variants and comparison fixtures."
 experiments/editor/grounding.py,"[""known"",""yes"",""no""]","Offline grounding paths, record fields, variants and comparison fixtures."
@@ -539,7 +535,6 @@ experiments/editor/transfer.py,"[""Undo."",""Undo that.""]",Historical grammar-s
 experiments/editor/transfer.py,"[""Redo."",""Redo it.""]",Historical grammar-selected MagicBrush diagnostic and synthetic paired controls. Excluded from scoring.
 experiments/editor/transfer.py,"[""What is your name?"",""Who are you?""]",Historical grammar-selected MagicBrush diagnostic and synthetic paired controls. Excluded from scoring.
 experiments/editor/transfer.py,"[""*.csv"",""file""]",Historical grammar-selected MagicBrush diagnostic and synthetic paired controls. Excluded from scoring.
-experiments/editor/varied_run.py,"[""toolVSS"",""wireVSS""]","Offline varied run paths, record fields, variants and comparison fixtures."
 experiments/editor/verify_revision.py,"[""train"",""dev"",""test""]","Offline verify revision paths, record fields, variants and comparison fixtures."
 experiments/editor/verify_revision.py,"[""manifest.csv"",""file""]","Offline verify revision paths, record fields, variants and comparison fixtures."
 experiments/editor/web.py,"[""left"",""right"",""up"",""down""]",Weak training labels selected by a grammar. No evaluation or inference.
@@ -588,7 +583,6 @@ experiments/editor/web.py,"[""X"",""Y"",""Z""]",Weak training labels selected by
 experiments/editor/wire_data.py,"[""state"",""input"",""trace""]","Offline wire data paths, record fields, variants and comparison fixtures."
 experiments/editor/wire_fit.py,"[""epoch"",""mode"",""parameters""]","Offline wire fit paths, record fields, variants and comparison fixtures."
 experiments/editor/wire_fit.py,"[""toolVSS"",""wireVSS""]","Offline wire fit paths, record fields, variants and comparison fixtures."
-experiments/editor/wire_fit.py,"[""dataset"",""epoch""]","Offline wire fit paths, record fields, variants and comparison fixtures."
 experiments/editor/wording_audit.py,"[""train"",""test""]","Offline wording audit paths, record fields, variants and comparison fixtures."
 experiments/editor/wording_audit.py,"[""group"",""training_requests"",""training_normalized"",""training_masked"",""top_masked_count"",""test_requests"",""test_normalized"",""test_masked"",""test_requests_new_masked""]","Offline wording audit paths, record fields, variants and comparison fixtures."
 experiments/editor/wording_audit.py,"[""train"",""test""]","Offline wording audit paths, record fields, variants and comparison fixtures."
@@ -645,8 +639,7 @@ experiments/editor/controls.mjs,"[""label=One"",""shape=star""]",UI regression f
 experiments/editor/controls.mjs,"[""target=obj1"",""to=obj2""]",UI regression fixtures with supplied operations.
 experiments/editor/controls.mjs,"[""target=obj1"",""to=obj3""]",UI regression fixtures with supplied operations.
 experiments/editor/controls.mjs,"[""preset"",""first=obj1""]",UI regression fixtures with supplied operations.
-experiments/editor/controls.mjs,"[""input"",""encoding=utf8"",""env""]",UI regression fixtures with supplied operations.
-experiments/editor/controls.mjs,"[""WIREVM_EDITOR_VERSION=2"",""WIREVM_EDITOR_DIALOGUE=1"",""WIREVM_EDITOR_REFERENCES=1"",""WIREVM_EDITOR_STATE=1""]",UI regression fixtures with supplied operations.
+experiments/editor/controls.mjs,"[""input"",""encoding=utf8""]",Node subprocess input and text encoding.
 experiments/editor/current-catalog.mjs,"[""-c"",""import json;from wirevm.tools.runtime import _catalog;print(json.dumps(_catalog()))""]","Offline current-catalog paths, record fields, variants and comparison fixtures."
 experiments/editor/parity.mjs,"[""toolVSS"",""wireVSS""]","Offline parity paths, record fields, variants and comparison fixtures."
 experiments/editor/references/browser.mjs,"[""My tutor is named Rosa."",""My friend lives in Rome."",""My lawyer lives in Rome."",""My tutor lives in Rome."",""My name is Ada."",""My book is red.""]","Offline browser paths, record fields, variants and comparison fixtures."

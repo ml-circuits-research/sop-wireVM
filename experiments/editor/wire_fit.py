@@ -1,6 +1,7 @@
 """Identical input turns, next-call decisions, reference constraints and batch order."""
 import time,sys,math
 import torch
+from circuits.lineage import attributes
 import torch.nn.functional as F
 from safetensors.torch import save_file
 from policies import EditorPolicy
@@ -129,7 +130,7 @@ def run(mode,epochs,data):
         score=stats['dev']['nll']
         if score<best:
             best=score
-            save_file(m.state_dict(),str(WORK/(mode+'.next')),metadata={'dataset':fingerprint(),'epoch':str(ep+1)})
+            save_file(m.state_dict(),str(WORK/(mode+'.next')),metadata=attributes(mode,epochs,ep+1))
             os.replace(WORK/(mode+'.next'),WORK/(mode+'.safetensors'))
         records.append(stats)
         print(stats,flush=True)

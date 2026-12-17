@@ -11,7 +11,6 @@ COLUMNS='split source session turn variant text syntax calls writer reviewer pro
 INDEX_COLUMNS='module rows base_manifest manifest_sha256'.split()
 
 def publish_snapshot():
-    if not V2:raise RuntimeError('use WIREVM_EDITOR_VERSION=2')
     cx=db()
     assert cx.execute("SELECT v FROM meta WHERE k='dataset'").fetchone()==(fingerprint(),)
     prior=[]
