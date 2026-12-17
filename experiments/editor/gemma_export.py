@@ -2,7 +2,7 @@
 import shutil,subprocess,sys
 from safetensors.torch import save_file
 from gemma_data import foundation
-from traces import V2,DIALOGUE
+from traces import V2,DIALOGUE,LIMITS
 from distribute import archive,load_weights,WORK,os,Path,sha256,json,load_file,fingerprint
 
 NOTICE=Path('models/editor/toolLLM')
@@ -47,7 +47,7 @@ def quantize(out,kind):
 def package(model):
     dest=WORK/'distribution'/model.stem
     dest.mkdir(parents=True,exist_ok=True)
-    info=dict(name=LABEL,dataset=fingerprint(),gguf=model.name,bytes=model.stat().st_size,
+    info=dict(name=LABEL,limits=LIMITS,dataset=fingerprint(),gguf=model.name,bytes=model.stat().st_size,
               sha256=sha256(model.read_bytes()).hexdigest(),parts=[])
     documents=notices()
     with model.open('rb') as f:

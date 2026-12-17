@@ -14,6 +14,10 @@ const json=async path=>JSON.parse(await readFile(path))
 const info=await json(join(editor,'typed/release.json'))
 const gemma=await json(join(editor,'toolLLM/model.json'))
 if(!info.dataset||gemma.dataset!==info.dataset)throw Error('Incompatible model editions')
+const limits=await json(join(vm,'worlds/editor/limits.json'))
+for(const bundle of [info,gemma])
+  if(Object.keys(limits).some(k=>bundle.limits?.[k]!==limits[k]))
+    throw Error('This release predates the active circuit contracts or has different context limits.')
 const dest=join(here,'dist'),temp=await mkdtemp(join(here,'.staging-'))
 // One cache key across the page, worker and all transitive runtime imports.
 // Include the weight hashes even when the training set version is unchanged.

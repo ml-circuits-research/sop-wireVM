@@ -7,7 +7,8 @@ from wirevm.tools.editor_policy import S, BINS, D, OPS, SLOTS, mask
 
 WIDTH=192
 FEATURES=80
-POSITIONS=256
+from wirevm.tools.editor_limits import LIMITS
+POSITIONS=LIMITS['positions']
 DEPTH=5
 
 

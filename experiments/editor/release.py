@@ -3,13 +3,13 @@ from pathlib import Path
 import json
 from hashlib import sha256
 from safetensors import safe_open
-from shared import WORK,HERE,fingerprint,V2
+from shared import WORK,HERE,fingerprint,V2,LIMITS
 
 root=WORK/'dist' if V2 else Path('models/editor')
 def info(path):
     return dict(name=path.name,bytes=path.stat().st_size,sha256=sha256(path.read_bytes()).hexdigest())
 
-release=dict(dataset=fingerprint(),archives={'catalog':info(root/'catalog.zip')})
+release=dict(limits=LIMITS,dataset=fingerprint(),archives={'catalog':info(root/'catalog.zip')})
 for mode in ('toolVSS','wireVSS'):
     with safe_open(WORK/(mode+'.safetensors'),framework='pt') as f:
         epoch=int(f.metadata()['epoch'])

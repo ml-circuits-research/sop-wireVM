@@ -26,6 +26,8 @@ def encode_rows(rows):
     for row in rows:
         rep,answers=demonstration(*(parse(row[k]) for k in ('state','input','trace')))
         assert len(answers)==len(parse(row['calls']))+1
+        if len(rep.types)>LIMITS['positions']:
+            raise ValueError(f"{row['session']} turn {row['turn']} needs {len(rep.types)} positions, configured {LIMITS['positions']}")
         ids=[*map(type_id,PUBLIC),*rep.types]
         for step,op,*args in answers:
             for j,k in enumerate(args):
@@ -70,8 +72,6 @@ def prepare(source=None):
     sizes=np.fromiter(((len(k)-1)//6 for k in keys),dtype=np.int32)
     print(len(lengths),len(keys),len(code),np.percentile(lengths,[0,50,95,100]),max(sizes),flush=True)
     if VARIED:
-        from policies import POSITIONS
-        assert max(lengths)<=POSITIONS
         if source is None:assert len(dev)-sum(dev)==specification()['counts']['train.turns']
     return dict(features=code,types=types,sizes=sizes,wire=np.concatenate(flat),
              lens=np.asarray(lengths,np.int32),dev=np.asarray(dev,dtype=bool),gold=np.concatenate(samples),digest=fingerprint())

@@ -6,6 +6,7 @@ from pathlib import Path
 import csv,gzip,io,json,os,re,random
 from wirevm.sop import parse,serialize
 from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
+from wirevm.tools.editor_limits import LIMITS
 from wirevm.tools.editor_scene import Figure,V2,DIALOGUE
 from wirevm.reading import Readings
 from wirevm.corpus import multiline
@@ -245,7 +246,7 @@ class Episode:
         syntax=' || '.join(single(parse(part)) for part in re.split(r'\s+\|\|\s+',syntax))
         vm=self.session.begin(syntax,svg_version=2 if V2 else 1)
         run(vm)
-        if not vm.trace or len(vm.trace)>12:
+        if not vm.trace or len(vm.trace)>LIMITS['limit']:
             raise Refused('action budget')
         calls=single(vm.trace)
         self.session=close(vm)

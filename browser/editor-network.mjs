@@ -33,6 +33,7 @@ function gelu(row){
 export async function network(zip,wasm,config){
   const files=await unpack(zip),body=files.get('weights')
   const {mode,tensors,dataset}=files.get('manifest.json')
+  if(tensors.pos&&tensors.pos.shape[0]!==config.positions)throw Error('Mismatched position table')
   const roles=files.get('order.json')
   if(roles&&(roles.dataset!==dataset||roles.mode!==mode||config.orderedRoles))throw Error('Incompatible role weights')
   if(dataset!==config.dataset)throw Error('Incompatible editor catalog')
@@ -123,7 +124,7 @@ export async function network(zip,wasm,config){
     const sum=vector(width)
     let step=0,state
     return rep=>{
-      if(rep.features.length>config.positions)throw Error('The board or request is too large for this model.')
+      if(rep.features.length>config.positions)throw Error('This decision needs '+rep.features.length+' positions. Model limit '+config.positions+'.')
       for(;step<rep.features.length;step++){
         let x=embed(rep.features[step])
         if(layers){

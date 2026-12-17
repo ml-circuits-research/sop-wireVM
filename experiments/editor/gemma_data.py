@@ -32,6 +32,8 @@ def example(s,r):
     codec=worker_codec()
     inputs=encode(codec,s,r['text'])
     target=codec.encode(r['calls'])
+    if len(inputs)+LIMITS['programTokens']>LIMITS['languageTokens'] or len(target)+1>LIMITS['programTokens']:
+        raise ValueError(f"{r['session']} turn {r['turn']} exceeds language context ({len(inputs)} input, {len(target)+1} output)")
     if codec.decode(target)!=r['calls']:
         raise ValueError('lossy SOP tokenization')
     return r['split']=='dev',len(inputs),inputs+target+[106]

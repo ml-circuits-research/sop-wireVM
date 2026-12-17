@@ -10,7 +10,8 @@ from wirevm.tools.editor_policy import (Representation, type_id, S, OPS, SLOTS,
                                         const_features, D, mask)
 from wirevm.sop import SopError
 
-LIMIT=12
+from wirevm.tools.editor_limits import LIMITS
+LIMIT=LIMITS['limit']
 
 @dataclass(frozen=True)
 class Request:
@@ -171,9 +172,16 @@ class Gemma:
     def run(self,requests):
         from gemma_data import encode
         seq=[encode(self.codec,r.session,r.text) for r in requests]
+        fitting=[i for i,x in enumerate(seq) if len(x)+LIMITS['programTokens']<=LIMITS['languageTokens']]
+        if len(fitting)!=len(seq):
+            output=[Outcome(r.session,[],error='context limit') for r in requests]
+            if fitting:
+                for i,value in zip(fitting,self.run([requests[i] for i in fitting])):
+                    output[i]=value
+            return output
         width=max(map(len,seq))
         x=torch.as_tensor([[0]*(width-len(v))+v for v in seq],device='cuda')
-        y=self.m.generate(input_ids=x,attention_mask=(x!=0).long(),max_new_tokens=384,
+        y=self.m.generate(input_ids=x,attention_mask=(x!=0).long(),max_new_tokens=LIMITS['programTokens'],
                           do_sample=False,eos_token_id=106,pad_token_id=0,use_cache=True,
                           top_p=None,top_k=None,temperature=None)
         result=[]
