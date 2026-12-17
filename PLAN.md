@@ -38,6 +38,12 @@ Niciun model nu a executat corect toți cei 12 pași ai vreunuia dintre cele 240
 
 `DR="$DR/compare/continued/verification" python experiments/compare/evaluate.py plain-toolVSS 4`
 
+## Salvări toolLLM
+
+Rularea lungă folosește meniul de 66 fără tip, cu prioritate pentru experimentul separat pe modelele mici. Comanda de pornire sau reluare este `python experiments/compare/language.py`. Din 14.126 de actualizări pe trecere (904.035 prezentări), salvez la pașii 3.532, 7.063, 10.594 și 14.126. La viteza anterioară înseamnă circa 6,5 ore între două evaluări. Evaluarea folosește toate cele 20.604 cereri de dezvoltare, cu apeluri proprii, efect strict, 16 sesiuni paralele și exportul Q5 efectiv. Se păstrează maximul anterior la prima stagnare sau scădere. Rata rămâne la 15% din vârf după prima trecere.
+
+Proba de infrastructură a folosit un singur lot real separat. Am verificat revenirea la parametri, optimizator și generatoarele aleatoare CPU și CUDA, exportul Q5 și o sesiune prin serverul local. Proba nu produce un scor de calitate. Versiunea publică rămâne cea cu șase modele mici.
+
 ## Runda inițială de trei treceri
 
 [Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Prima rulare toolLLM nu avea salvări intermediare și a fost oprită la cererea proprietarului.
