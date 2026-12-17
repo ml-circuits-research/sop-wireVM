@@ -1,6 +1,10 @@
 """Build real SOP programs from simulation actions. No sentence matching in the provider."""
-from prepare import *
-from scenarios import KINDS
+if __package__:
+    from shared import *
+    from .scenarios import KINDS
+else:
+    from prepare import *
+    from scenarios import KINDS
 from types import SimpleNamespace
 import subprocess
 
@@ -89,8 +93,8 @@ class Reference:
                 assert response.casefold()==self.fields[pair]+'.',(g,response,self.fields)
             else:assert response=='I don’t know that yet.'
         else:raise ValueError(g)
-        assert self.waiting==(s.world.waiting[::2] if s.world.waiting else ())
-        actual={pair:f.value.casefold() for pair,f in s.world.current().items() if f.positive}
+        assert self.waiting==((s.world.path(s.world.waiting[0]),s.world.waiting[2]) if s.world.waiting else ())
+        actual={(s.world.path(key),field):f.value.casefold() for (key,field),f in s.world.current().items() if f.positive}
         assert self.fields==actual,(g,actual,self.fields)
         assert {o.label:o.colour for o in s.scene.nodes()}==self.labels
         assert [(s.scene.get(o.start).label,s.scene.get(o.end).label) for o in s.scene.objects

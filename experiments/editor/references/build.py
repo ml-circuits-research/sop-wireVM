@@ -30,7 +30,7 @@ def program(vm,g):
             if rel:
                 person,=invoke('relate',parent=person,role=literal(vm,rel),kind='kind.'+g.category)
         slot,=invoke('field',subject=person,field='field.'+g.field)
-    if vm.wmem[person].get('key')!=g.key:raise ValueError((g,vm.wmem[person]))
+    if g.word and vm.before.world.path(vm.wmem[person].get('key'))!=g.key:raise ValueError((g,vm.wmem[person]))
     if g.op in ('write','correct'):
         invoke(g.op,address=slot,value=literal(vm,g.value))
     else:
@@ -59,7 +59,7 @@ def run(case,initial=None):
             if g.op in ('write','correct'):
                 expected[g.key,g.field]=(g.value,turn*2)
             elif g.key=='*':
-                assert vm.response.endswith('?') and set(session.world.clarification[1])=={
+                assert vm.response.endswith('?') and set(map(session.world.path,session.world.clarification[1]))=={
                     k for (k,f) in expected if f==g.field}
             elif g.key=='?':
                 assert vm.response=='I don’t know that yet.'
@@ -67,9 +67,9 @@ def run(case,initial=None):
                 at=expected[g.key,g.field]
                 assert g.value==at[0] and vm.response==g.value+'.'
                 finding=next(w for w in vm.events if w.type=='dialog.finding')
-                assert (finding.get('subject'),finding.get('field'),int(finding.get('turn')))==(g.key,g.field,at[1])
+                assert (session.world.path(finding.get('subject')),finding.get('field'),int(finding.get('turn')))==(g.key,g.field,at[1])
                 assert not session.world.clarification
-        assert {(k,f):(v.value,v.turn) for (k,f),v in session.world.current().items()}==expected
+        assert {(session.world.path(k),f):(v.value,v.turn) for (k,f),v in session.world.current().items()}==expected
         out.append([split,source,uid,str(turn),g.text,sop,single(vm.state),calls,single(vm.events),vm.response,
                     hash_scene(session),digest(vm.svg) if vm.svg else '',single(vm.messages),'base'])
     return out

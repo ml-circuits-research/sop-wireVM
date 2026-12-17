@@ -18,7 +18,9 @@ def call(vm, op, **kv):
 
 
 def close(vm):
-    if vm.revision!='rev':
+    if vm.trace[-1].type=='tool.draw-export':
+        call(vm,'check',image=vm.events[-1].id)
+    elif vm.revision!='rev':
         key,=call(vm,'render',revision=vm.revision)
         call(vm,'check',image=key)
     vm.step(vm.call('tool.halt',answer=vm.events[-1].id))
@@ -36,6 +38,70 @@ class EditorTest(unittest.TestCase):
 
     def one(self,text=CREATE,s=None):
         return (s or self.start).begin(self.readings[text])
+
+
+    def test_two_people_one_role_and_no_phantom_read(self):
+        import csv
+        with open(Path(__file__).with_name('relations.csv')) as source:
+            a,b,c,d,e,f=[r['syntax'] for r in csv.DictReader(source)]
+        def relation(v,fresh):
+            party,=call(v,'dialog-relate',parent='party.user',role='literal.friend',
+                        kind='fresh.person' if fresh else 'kind.person')
+            return party
+        def field(v,who,name):
+            return call(v,'dialog-field',subject=who,field='field.'+name)[0]
+        def store(v,who,name,value):
+            call(v,'dialog-write',address=field(v,who,name),value='literal.'+value)
+            return Session.load(close(v).dump())
+        def ask(s):
+            v=s.begin(b)
+            result,=call(v,'dialog-read',address=field(v,relation(v,False),'city'))
+            call(v,'dialog-report',finding=result)
+            return Session.load(close(v).dump()),v.wmem[result].get('status')
+        empty,status=ask(self.start)
+        self.assertEqual((empty.world.entities,status),((),'unknown'))
+        v=empty.begin(f)
+        first=store(v,relation(v,True),'name','Ada')
+        v=first.begin(a)
+        both=store(v,relation(v,True),'name','Vera')
+        self.assertEqual(len(both.world.entities),2)
+        self.assertEqual({r[1:] for r in both.world.entities},{('user','friend')})
+        self.assertEqual(len({r[0] for r in both.world.entities}),2)
+        v=both.begin(d)
+        vera=call(v,'dialog-find',mention='literal.Vera')[0]
+        saved=store(v,vera,'city','Milan')
+        waiting,status=ask(saved)
+        self.assertEqual(status,'ambiguous')
+        self.assertEqual(set(waiting.world.clarification[1]),{r[0] for r in saved.world.entities})
+        v=waiting.begin(c)
+        _,at=call(v,'dialog-pick',choice='literal.Vera')
+        result,=call(v,'dialog-read',address=at)
+        call(v,'dialog-report',finding=result)
+        final=close(v)
+        self.assertEqual(v.response,'Milan.')
+        self.assertFalse(final.world.clarification)
+        v=final.begin(e)
+        entity,binding=call(v,'dialog-resolve',mention='literal.her')
+        self.assertEqual(v.wmem[entity].get('key'),final.world.topic)
+        self.assertEqual(final.world.current()[final.world.topic,'name'].value,'Vera')
+        v=first.begin(f)
+        same=store(v,relation(v,True),'name','Ada')
+        v=same.begin(f)
+        person,=call(v,'dialog-find',mention='literal.Ada')
+        self.assertEqual(v.wmem[person].get('key'),'*')
+
+    def test_every_live_tool_on_portable_programs(self):
+        seen=set()
+        with gzip.open(Path(__file__).with_name('editor-programs.jsonl.gz'),'rt') as cases:
+            for row in map(json.loads,cases):
+                v=Session.load(row['beforeSOP']).begin(' || '.join(row['input']))
+                for w in parse(row['gold']):
+                    v.step(w)
+                state=close(v)
+                self.assertEqual(v.response,row['response'])
+                self.assertEqual(state.dump(),Session.load(state.dump()).dump())
+                seen.update(w.type for w in v.trace)
+        self.assertEqual(seen,ALLOWED)
 
     def test_multiword_literal_evidence(self):
         from wirevm.tools.editor import perception

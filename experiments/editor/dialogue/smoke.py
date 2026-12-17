@@ -72,7 +72,7 @@ def check():
     assert not state.world.waiting and state.scene.objects[0].colour=='orange'
     assert len(state.world.journal)==6
     assert [f.value for f in state.world.journal if f.field=='city']==['Rome','Berlin']
-    assert state.world.current()['user/friend','city'].turn==10
+    assert any(state.world.path(k)=='user/friend' and field=='city' and f.turn==10 for (k,field),f in state.world.current().items())
     # Missing values cannot be taken from a static palette or a different turn.
     bad=state.begin(readings[0])
     slot,=do(bad,'dialog-field',subject='party.user',field='field.name')

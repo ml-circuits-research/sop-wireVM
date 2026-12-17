@@ -75,14 +75,18 @@ function claims(c,{world=emptyWorld()}){
   const entities=new Map()
   function entity(key){
     if(!entities.has(key)){
-      const sep=key.lastIndexOf('/'),slots=[str('key',key)]
-      if(sep>=0)slots.push(ref('parent',entity(key.slice(0,sep))),str('role',key.slice(sep+1)))
+      check(key==='user'||key==='assistant','Unknown participant')
+      const slots=[str('key',key)]
       entities.set(key,wire(entityID(key),'dialog.entity',...slots))
     }
     return entities.get(key).id
   }
   // Addresses within one turn do not change if a previous turn is absent.
   const counts=new Map()
+  for(const [key,parent,role] of world.entities){
+    check(/^e[1-9]\d*$/.test(key)&&!entities.has(key)&&role.trim(),'Invalid identity')
+    entities.set(key,wire(entityID(key),'dialog.entity',str('key',key),ref('parent',entity(parent)),str('role',role)))
+  }
   function claimID(turn){
     const n=counts.get(turn)??0
     counts.set(turn,n+1)
@@ -121,14 +125,20 @@ export function activeMemory(s){
 
 function conversation(c,g){
   const key=id=>get(g.get(id,'dialog.entity'),'key'),subject=w=>key(get(w,'subject'))
+  const world=emptyWorld(),seen=new Set()
   for(const w of g.select('dialog.entity')){
-    const v=key(w.id),sep=v.lastIndexOf('/')
-    check(v&&w.id===entityID(v),'Bad entity identity')
-    check(sep<0?!get(w,'parent')&&!get(w,'role'):key(get(w,'parent'))===v.slice(0,sep)&&get(w,'role')===v.slice(sep+1)&&get(w,'role'),'Bad parent')
+    const v=key(w.id),parent=get(w,'parent'),role=get(w,'role')
+    check(v&&w.id===entityID(v)&&!seen.has(v),'Bad entity identity')
+    if(v==='user'||v==='assistant')check(!parent&&!role,'Invalid participant')
+    else{
+      check(/^e[1-9]\d*$/.test(v)&&parent&&seen.has(key(parent))&&role.trim(),'Bad parent or role')
+      world.entities.push([v,key(parent),role])
+    }
+    seen.add(v)
   }
-  const world=emptyWorld()
   world.journal=g.select('dialog.claim').map(w=>({subject:subject(w),speaker:key(get(w,'speaker')),
     value:get(w,'value'),field:get(w,'field'),category:get(w,'category'),positive:get(w,'polarity')==='positive',turn:+get(w,'turn')}))
+  check(world.journal.every(f=>f.speaker==='user'||f.speaker==='assistant'),'Invalid speaker')
   world.mentions=g.select('dialog.mention').map(w=>[subject(w),get(w,'field'),+get(w,'turn')])
   check(new Set(world.mentions.map(([k])=>k)).size===world.mentions.length,'Repeated mention')
   const t=g.one('dialog.topic',true),q=g.one('dialog.question',true),a=g.one('dialog.clarify',true)

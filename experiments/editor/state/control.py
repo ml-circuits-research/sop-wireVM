@@ -97,14 +97,14 @@ def check():
         vm=s.begin(readings[0])
         do(vm,'select',target='obj1')
         s=finish(vm)
-        assert s.world.waiting==(parent+'/project','activity','name')
+        assert s.world.path(s.world.waiting[0])==parent+'/project' and s.world.waiting[1:]==('activity','name')
         vm=s.begin(readings[13])
         _,slot=do(vm,'dialog-pending',source='user')
         do(vm,'dialog-write',address=slot,value='literal.Atlas')
         s=finish(vm)
         assert not s.world.waiting
         f,=s.world.current().values()
-        assert (f.subject,f.field,f.value,f.turn,f.speaker)==(parent+'/project','name','Atlas',4,'user')
+        assert (s.world.path(f.subject),f.field,f.value,f.turn,f.speaker)==(parent+'/project','name','Atlas',4,'user')
         assert 'I have a new project' not in s.prompt('Atlas.')
         fails(lambda:do(s.begin(readings[13]),'dialog-pending',source='user'),Refused)
     # Retired facts remain in the ledger for auditing. They must not enter either model representation.
@@ -129,7 +129,7 @@ def check():
         def question(s,expected):
             vm=s.begin(readings[6])
             entity,reason=do(vm,'dialog-resolve',mention=literal(vm,'she'))
-            assert vm.wmem[entity].get('key')==expected
+            assert s.world.path(vm.wmem[entity].get('key'))==expected
             slot,=do(vm,'dialog-field',subject=entity,field='field.city')
             result,=do(vm,'dialog-read',address=slot)
             do(vm,'dialog-report',finding=result)
@@ -155,7 +155,7 @@ def check():
         # An existing identity has precedence over a later hint, even when reintroduced.
         again=fact(replace(classified,role_types=MappingProxyType({'friend':'animal'})),1,
                    'friend','animal','name','Ada')
-        assert again.world.links()['user/friend'][0]=='person'
+        assert again.world.links()[again.world.topic][0]=='person'
         friend=fact(start,1,'friend','person','name','Ada')
         vm=friend.begin(readings[2])
         person,=do(vm,'dialog-find',mention=literal(vm,'Ada'))
@@ -166,7 +166,7 @@ def check():
         both=fact(friend,10,'manager','person','name','Ada')
         ambiguous,response=question(meeting(both),'*')
         assert response.endswith('?')
-        assert ambiguous.world.clarification==('city',('user/friend','user/manager'))
+        assert ambiguous.world.clarification[0]=='city' and tuple(map(ambiguous.world.path,ambiguous.world.clarification[1]))==('user/friend','user/manager')
         # Knowing only one answer cannot decide which person the question was about.
         fails(lambda:do(ambiguous.begin(readings[1]),'dialog-pick',choice='literal.Ada'),Refused)
         vm=ambiguous.begin(readings[0])

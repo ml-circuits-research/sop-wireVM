@@ -5,8 +5,10 @@ from references.sessions import SIZES, make
 from shared import episodes, fingerprint, initial_state, parse, simulate, WORK
 
 
-def check(s, row, goal, counts):
-    after, result = simulate(s, row)
+def check(s,row,goal,counts,observed=None):
+    after,result=observed if observed is not None else simulate(s,row)
+    if not row['text'].endswith(goal.text):raise ValueError('different request')
+    subject=after.world.path
     wires = {w.id:w for w in parse(result['trace'])}
     if goal.op == 'select':
         if after.world != s.world or after.scene.get(after.focus).label != goal.value:
@@ -17,23 +19,23 @@ def check(s, row, goal, counts):
         raise ValueError('changed drawing')
     if goal.word and goal.op not in ('choose','named'):
         binding, = (w for w in wires.values() if w.type == 'dialog.binding')
-        if wires[binding.get('entity')].get('key') != goal.key:
+        if subject(wires[binding.get('entity')].get('key')) != goal.key:
             raise ValueError('wrong referent')
         counts['basis.'+binding.get('basis')] += 1
     if goal.op in ('write','correct'):
-        fact = after.world.current()[goal.key,goal.field]
+        fact, = [v for (key,field),v in after.world.current().items() if (subject(key),field)==(goal.key,goal.field)]
         if (fact.value,fact.turn,fact.positive) != (goal.value,s.index,True):
             raise ValueError('wrong stored fact')
         counts[goal.op] += 1
         return after
     finding, = (w for w in wires.values() if w.type == 'dialog.finding')
-    if (finding.get('subject'),finding.get('field')) != (goal.key,goal.field):
+    if (subject(finding.get('subject')),finding.get('field')) != (goal.key,goal.field):
         raise ValueError('wrong subject or property')
     status = {'*':'ambiguous','?':'unknown'}.get(goal.key,'known')
     if finding.get('status') != status:
         raise ValueError('wrong certainty')
     if status == 'known':
-        fact = s.world.current()[goal.key,goal.field]
+        fact=s.world.current()[finding.get('subject'),goal.field]
         if (finding.get('content'),int(finding.get('turn'))) != (goal.value,fact.turn):
             raise ValueError('wrong value or source')
     elif finding.get('content') is not None:

@@ -9,6 +9,31 @@ from shared import HERE, WORK, batches_of_sessions, episodes, initial_state, liv
 SPLITS = ('train','dev','test')
 
 
+def old_identifiers(s):
+    # Only this differential check can translate an opaque ID to an old path.
+    # Fail on collisions. The frozen legacy stream did not support two peers.
+    state={k:s._data[k] for k in ('scene','pending','focus','names','world','last','index')}
+    memory=dict(state['world'])
+    state['world']=memory
+    entities=memory.pop('entities')
+    if not entities:return state
+    world=s.world
+    if len(set(world.paths.values()))!=len(entities):
+        raise ValueError('Legacy identity comparison is ambiguous')
+    for field in ('journal',):
+        memory[field]=[dict(f,subject=world.path(f['subject'])) for f in memory[field]]
+    memory['topic']=world.path(memory['topic'])
+    memory['mentions']=[[world.path(k),*v] for k,*v in memory['mentions']]
+    state['names']=[[world.path(k),*v] for k,*v in state['names']]
+    if memory['waiting']:
+        k,*v=memory['waiting']
+        memory['waiting']=[world.path(k),*v]
+    if memory['clarification']:
+        field,keys=memory['clarification']
+        memory['clarification']=[field,list(map(world.path,keys))]
+    return state
+
+
 def digest_batch(episodes):
     count = Counter()
     hashes = {k:sha256() for k in SPLITS}
@@ -18,7 +43,7 @@ def digest_batch(episodes):
             s, result = live_step(s,row)
             # The same portable VM has committed and read the graph back at this point.
             # Deliberately exclude derived model inputs, wire IDs and rendering bytes.
-            state = {k:s._data[k] for k in ('scene','pending','focus','names','world','last','index')}
+            state = old_identifiers(s)
             record = [row['session'],row['turn'],row['text'],row['calls'],result['response'],state]
             split = row['split']
             count[split] += 1

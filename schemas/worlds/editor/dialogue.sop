@@ -13,8 +13,14 @@
 @dialog.subject.key core.slot of=dialog.subject key=key kind=string required=true present=true
 @dialog.subject.category core.slot of=dialog.subject key=category kind=string required=true present=true
 
+@dialog.subject.parent core.slot of=dialog.subject key=parent kind=ref to=dialog.subject
+@dialog.subject.role core.slot of=dialog.subject key=role kind=ref to=vm.value
+@dialog.subject.candidate core.slot of=dialog.subject key=candidate kind=string many=true
+
 @dialog.category core.type of=dialog.category closed=true
 @dialog.category.name core.slot of=dialog.category key=name kind=string required=true present=true
+
+@dialog.category.fresh core.slot of=dialog.category key=fresh enum=true
 
 @dialog.predicate core.type of=dialog.predicate closed=true
 @dialog.predicate.name core.slot of=dialog.predicate key=name kind=string required=true present=true
