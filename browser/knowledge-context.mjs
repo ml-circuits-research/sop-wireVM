@@ -1,0 +1,203 @@
+// Immutable evidence for a host that explicitly imports a knowledge domain.
+// This provider can read published facts only. It cannot write to a user's session.
+import {parse,readValue,str} from '../sopworld/src/parser.mjs'
+import {SOPWorldInstance,compileState,validateWire} from './sop-world-instance.mjs'
+
+function require(ok,reason){if(!ok)throw Error(reason)}
+export async function verified(text,sha){
+  const bytes=typeof text==='string'?new TextEncoder().encode(text):text
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+  require(hash===sha,'Knowledge digest mismatch')
+  return text
+}
+
+// Keep the library's names, repeated keys, inheritance and bounds. Rule programs and
+// denials are checked at publication by the native library validator, never executed here.
+export function factProfile(schemas,types){
+  const declarations=[],owners=new Set(),parents=new Map()
+  for(const text of schemas){
+    const rows=parse(text)
+    const modules=rows.filter(w=>w.type==='core.module')
+    require(modules.length===1,'Expected exactly one imported module')
+    const {name,exports:exported}=modules[0].attrs
+    for(const item of exported||[])owners.add(str(name[0])+'.'+str(item))
+    for(const w of rows){
+      if(w.type!=='core.type'&&w.type!=='core.slot')continue
+      if(w.type==='core.type')parents.set(w.attrs.of[0],w.attrs.extends||[])
+      const attrs=[]
+      for(const [k,values] of Object.entries(w.attrs)){
+        if(k==='core.source')continue
+        for(const v of values){
+          if(k==='kind'&&v==='boolean'){
+            attrs.push('enum=true','enum=false')
+          }else attrs.push(k+'='+v)
+        }
+      }
+      declarations.push('@'+w.id+' '+w.type+' '+attrs.join(' '))
+    }
+  }
+  for(const t of types)require(owners.has(t),'Missing exported fact type '+t)
+  const lineage=t=>{
+    const order=new Set(),stack=new Set()
+    function visit(name){
+      require(!stack.has(name)&&parents.has(name),'Invalid inheritance for '+name)
+      if(order.has(name))return
+      stack.add(name)
+      order.add(name)
+      for(const base of parents.get(name))visit(base)
+      stack.delete(name)
+    }
+    visit(t)
+    return [...order]
+  }
+  const raw=compileState([declarations.join('\n')],{declared:[...parents.keys()]})
+  const profile={scopes:{knowledge:types},fields:Object.create(null),bases:Object.create(null)}
+  for(const t of types){
+    const bases=profile.bases[t]=lineage(t)
+    const f=profile.fields[t]=Object.assign({},...bases.slice().reverse().map(base=>structuredClone(raw.fields[base])))
+    for(const desc of Object.values(f)){
+      if(desc.enum){
+        if(desc.enum.some(v=>v.startsWith('"')))desc.kind=['atom','string']
+        desc.enum=desc.enum.map(str)
+      }
+      // In the source schema an atom alternative already accepts numeric atoms.
+      if(desc.kind?.includes('atom')&&desc.kind.includes('integer')){
+        require(!desc.min&&!desc.max,'Unsupported bounded union')
+        desc.kind=desc.kind.filter(v=>v!=='integer')
+      }
+    }
+    f['core.source']={required:['true'],kind:['string','atom'],many:['true']}
+    f['core.license']={kind:['string','atom']}
+  }
+  return profile
+}
+
+export function fact(w){
+  require(!w.pattern&&w.attrs['core.source']?.length,'Missing source or non-factual row '+w.id)
+  return {id:w.id,type:w.type,slots:w.slots.map(([k,token])=>{
+    const {kind,v}=readValue(token)
+    require(kind!=='var','Variable in published data')
+    return [k,kind==='string'?'str':kind,v]
+  })}
+}
+
+export function validateFacts(profile,rows){
+  const state=new SOPWorldInstance(profile,rows)
+  for(const w of state){
+    const seen=new Set(w.slots.map(([k])=>k))
+    for(const k of seen)for(const other of profile.fields[w.type][k].excludes||[])
+      require(!seen.has(other),'Conflicting fields on '+w.id)
+  }
+  return state
+}
+
+export const normalizeTerm=value=>value.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu," ")
+
+// SQL.js runs the same prepared statements in Node and in a browser. The host
+// supplies a trusted catalog and a fetch function restricted to the package.
+function query(db,sql,params){
+  const s=db.prepare(sql)
+  const results=[]
+  try{
+    s.bind(params)
+    while(s.step())results.push(s.getAsObject())
+    return results
+  }finally{s.free()}
+}
+
+export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
+  require(catalog.version===1&&Number.isSafeInteger(capacity)&&capacity>0,'Invalid catalog or cache size')
+  const cache=new Map()
+  const sources=Object.keys(catalog.domains).map(name=>({
+    id:'knowledge.'+name,type:'vm.entry',
+    slots:[['category','str','knowledge'],['name','str',name],['content','str',name]]
+  }))
+  const sourceIDs=new Map(sources.map(w=>[w.id,w.slots[1][2]]))
+  async function load(item){
+    const {file,sha256,unpacked}=item
+    if(cache.has(file)){
+      const db=cache.get(file)
+      cache.delete(file);cache.set(file,db)
+      return db
+    }
+    const bytes=await verified(await fetchBytes(file),sha256)
+    const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
+    const body=await new Response(stream).arrayBuffer()
+    require(body.byteLength===unpacked,'Malformed database '+file)
+    if(cache.size>=capacity){
+      const oldest=cache.keys().next().value
+      cache.get(oldest).close();cache.delete(oldest)
+    }
+    const db=new SQL.Database(new Uint8Array(body))
+    db.run('PRAGMA query_only=ON')
+    cache.set(file,db)
+    return db
+  }
+  async function execute(call,values){
+    const mem=new Map([...sources,...values].map(w=>[w.id,w]))
+    require(mem.size===sources.length+values.length&&!mem.has(call.id),'Duplicate input')
+    require(call.type==='tool.knowledge-find','Wrong call')
+    validateWire(catalog.request,call,mem)
+    const args=k=>call.slots.filter(s=>s[0]===k).map(s=>s[2])
+    const selected=args('source')
+    require(new Set(selected).size===selected.length&&selected.every(k=>sourceIDs.has(k)),'Unapproved source')
+    const value=mem.get(args('query')[0])
+    require(values.includes(value)&&value.type==='vm.value','Missing current evidence')
+    const refs=value.slots.filter(([k,t])=>k==='source'&&t==='ref')
+    const source=refs.length===1&&mem.get(refs[0][2])
+    require(source&&(source.type.startsWith('syntax.')||source.type==='vm.evidence'),'Unbound query source')
+    const texts=value.slots.filter(([k,t])=>k==='text'&&t==='str')
+    const term=texts.length===1&&normalizeTerm(texts[0][2])
+    require(term,'Invalid query')
+    const buckets=[]
+    const base='SELECT f.id,f.sop,f.source,s.path,s.digest,s.license FROM fact f JOIN source s ON f.source=s.rowid '
+    for(const key of selected){
+      const domain=sourceIDs.get(key),hits=[]
+      for(const item of catalog.domains[domain]){
+        const db=await load(item)
+        const rows=query(db,base+'JOIN term t ON t.hit=f.rowid WHERE t.key=? ORDER BY t.priority,t.hit LIMIT ?', [term,catalog.maxFacts+1])
+        for(const row of rows){
+          const group=new Map([[row.id,row]])
+          for(const r of group.values()){
+            const [w]=parse(r.sop,{ordered:true})
+            r.wire=fact(w)
+            for(const [,kind,id] of r.wire.slots)if(kind==='ref'&&!group.has(id)){
+              const [parent]=query(db,base+'WHERE f.id=? AND f.source=?',[id,r.source])
+              require(parent,'Missing source dependency '+id)
+              group.set(id,parent)
+            }
+          }
+          hits.push([...group.values()])
+        }
+      }
+      buckets.push(hits)
+    }
+    let bytes=0,more=false
+    const results=new Map(),evidence=new Map(),bySource=Object.fromEntries(selected.map(id=>[id,0]))
+    for(let i=0;i<Math.max(...buckets.map(b=>b.length));i++)for(const [n,rows] of buckets.entries()){
+      const id=selected[n]
+      bySource[id]??=0
+      if(!rows[i])continue
+      const fresh=rows[i].filter(row=>!results.has(row.id))
+      const size=fresh.reduce((sum,row)=>sum+new TextEncoder().encode(row.sop+'\n').length,0)
+      if(results.size+fresh.length>catalog.maxFacts||bytes+size>catalog.maxBytes){more=true;continue}
+      bytes+=size
+      for(const row of rows[i]){
+        results.set(row.id,row.wire)
+        if(!evidence.has(row.id))evidence.set(row.id,[])
+        evidence.get(row.id).push({source:id,path:row.path,sha256:row.digest,license:row.license})
+      }
+      bySource[id]++
+    }
+    const context=validateFacts(catalog.profile,results.values())
+    return {context,more,bySource,citations:Object.fromEntries(evidence)}
+  }
+  let tail=Promise.resolve()
+  const run=(call,values)=>{
+    const job=tail.then(()=>execute(call,values))
+    tail=job.catch(()=>{})
+    return job
+  }
+  return {sources,run,async close(){await tail;for(const db of cache.values())db.close();cache.clear()}}
+}

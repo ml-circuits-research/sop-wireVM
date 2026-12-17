@@ -171,9 +171,9 @@ CC BY-SA 3.0. All other worlds are CC0-1.0 and public domain only.
 
 ## Application decision for review
 
-Keep the imported schemas as references. The two active knowledge inputs supply data only. Continue using the editor profiles until an explicit owner decision changes that boundary. No imported reader or planner may interpret an incoming utterance. The sole source of syntax is soplang-nlu.
+The imported k.* schemas are the basis of the [SQLite knowledge package](../../worlds/knowledge/). The [per-module audit](fact-audit.json) counts data that can actually be loaded as typed SOP facts. Each selected snapshot preserves the original type and source. Existing editor documents retain their own schema and write permissions. A permanent user assertion and an imported fact have distinct owners and provenance.
 
-The table records a decision for every original module. **Used** supplies facts to an active tool. **Candidate** can inform shared concepts or a future domain. **Old engine** is queued for archival, with all imported files preserved for now. The names in the last column denote possible correspondences, not permitted imports or equivalences.
+The following status describes the current 60-tool editor only. **Used** identifies a direct editor input. **Candidate** denotes a possible application mapping. **Old engine** excludes legacy execution paths. The separate read-only provider may query published facts including knowledge of actions without invoking those paths.
 
 | Module | Status | Correspondence or intended use |
 | --- | --- | --- |

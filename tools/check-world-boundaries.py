@@ -39,6 +39,14 @@ def check():
 
 def ownership(home,editor,index):
     owners={t:w.get('name') for w in parse((editor/'modules.sop').read_text()) for t in w.all('exports')}
+    for modules in (ROOT/'worlds').glob('*/modules.sop'):
+        if modules.parent==editor:continue
+        for module in parse(modules.read_text()):
+            if module.type!='core.module' or module.get('name')!=modules.parent.name:
+                raise ValueError('Unexpected extension owner '+str(modules))
+            for t in module.all('exports'):
+                if t in owners:raise ValueError('Repeated extension '+t)
+                owners[t]=module.get('name')
     extra={}
     for row in csv.DictReader((home.parent/'owners.csv').open()):
         for t in row['types'].split():
@@ -53,6 +61,9 @@ def ownership(home,editor,index):
         for wire in parse(path.read_text(),variables=True):
             if wire.type!='core.type':continue
             t=wire.get('of')
+            if key.startswith('tools/') and '/' in key[6:]:
+                if not t.startswith('tool.') or owners.get(t)!=key.split('/')[1] or wire.get('extends')!='tool.call':
+                    raise ValueError('Invalid extension tool '+t)
             if t in found or (t not in owners and extra.get(t)!=key):
                 raise ValueError('Undeclared or duplicate live owner '+t)
             found.add(t)

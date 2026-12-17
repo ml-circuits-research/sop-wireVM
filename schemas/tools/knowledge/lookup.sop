@@ -1,0 +1,5 @@
+@tool.knowledge-find core.type of=tool.knowledge-find extends=tool.call closed=true
+@tool.knowledge-find.query core.slot of=tool.knowledge-find key=query kind=ref to=vm.value required=true
+@tool.knowledge-find.query.param tool.param twire="tool.knowledge-find" key="query" position=1 accepts=wire
+@tool.knowledge-find.source core.slot of=tool.knowledge-find key=source kind=ref to=vm.entry required=true many=true
+@tool.knowledge-find.source.param tool.param twire="tool.knowledge-find" key="source" position=2 accepts=wire
