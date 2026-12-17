@@ -1,3 +1,4 @@
+import {projection} from './symbols.mjs'
 import {createInterface} from 'node:readline'
 import {readFileSync} from 'node:fs'
 import init from 'sql.js'
@@ -24,6 +25,7 @@ const runtime=await restoreMenu(readFileSync(home+'/packed.json','utf8'),item.ar
   text=>parse(text,{ordered:true}),lemmatiseWord,await init(),f=>read('knowledge/'+f))
 const config=runtime.lib?.config??runtime.host
 config.dataset=item.dataset
+if(trial?.rename)runtime.symbols=projection(config,'unseen-display-names-0',false)
 let fault
 const model=name==='toolLLM'?{async generate(prompt){
   try{
@@ -37,11 +39,11 @@ const model=name==='toolLLM'?{async generate(prompt){
     return r.content.trim()
   }catch(err){fault=err;throw err}
 }}:await network(trial?
-  await verified(new Uint8Array(readFileSync(trial.path)).buffer,trial.sha256):await read(name+'.zip'),await read('kernels.wasm'),config)
+  await verified(new Uint8Array(readFileSync(trial.path)).buffer,trial.sha256):await read(name+'.zip'),await read('kernels.wasm'),runtime.symbols?.config??config)
 for await(const line of createInterface({input:process.stdin})){
   const {panel,groups}=JSON.parse(line)
   const results=[]
-  for(const g of groups)results.push(panel?await paired(runtime,model,g):await ordinary(runtime,model,g,trial?true:'test'))
+  for(const g of groups)results.push(panel?await paired(runtime,model,g):await ordinary(runtime,model,g,trial&&!trial.test?true:'test'))
   if(fault)throw fault
   console.log(JSON.stringify(results))
 }

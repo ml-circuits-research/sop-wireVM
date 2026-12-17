@@ -52,7 +52,7 @@ def evaluate(name,workers,trial=None):
     launch=time.monotonic()
     manifest=json.loads((DEST/'preview/manifest.json').read_text())
     entry=trial or next(x for x in manifest['items'] if x['name']==name)
-    split='dev' if trial else 'test'
+    split='dev' if trial and not trial.get('test') else 'test'
     arm=entry['arm']
     models=[]
     channel=local()
@@ -68,6 +68,7 @@ def evaluate(name,workers,trial=None):
         output=child.stdout.readline()
         if not output:raise RuntimeError('Test process exited')
         return panel,groups,json.loads(output)
+    strata={}
     stats=Counter()
     wins=Counter()
     content=Counter()
@@ -91,10 +92,17 @@ def evaluate(name,workers,trial=None):
                     keys.append('supplements')
                 else:
                     keys.extend(('ordinary','catalog' if social else 'without_catalog'))
-                keys.extend(set(reserved(r)))
+                for label in set(reserved(r)):
+                    keys.append(label)
+                    bucket='marked' if label in values[3] else 'unmarked'
+                    q=strata.setdefault(label+'.'+bucket,dict(total=0,resolved=0,question=0,unique=0))
+                    q['total']+=1
+                    q['resolved']+=int(hit)
+                    q['question']+=int(values[4])
+                    q['unique']+=int(bucket=='marked' and len(values[3])==1)
                 for k in keys:
                     record(k,hit)
-                    if not trial:content[k]+=int(values[2])
+                    if split=='test':content[k]+=int(values[2])
     with ExitStack() as stack:
         if name=='toolLLM':stack.enter_context(server(arm,workers))
         try:
@@ -112,9 +120,9 @@ def evaluate(name,workers,trial=None):
             for p in models:p.wait()
     assert stats['ordinary']==stats['catalog']+stats['without_catalog']
     assert wins['ordinary']==wins['catalog']+wins['without_catalog']
-    assert stats['ordinary']==(19703 if trial else 28972)
-    assert stats['supplements']==(0 if arm=='baseline' else 901 if trial else 1392)
-    if trial:
+    assert stats['ordinary']==(19703 if split=='dev' else 28972)
+    assert stats['supplements']==(0 if arm=='baseline' else 901 if split=='dev' else 1392)
+    if split=='dev':
         assert not stats['field.hobby'] and not stats['kind.group'] and not stats['dialogues']
     else:
         assert stats['dialogues']==240 and stats['field.hobby']==396 and stats['kind.group']==204
@@ -122,8 +130,10 @@ def evaluate(name,workers,trial=None):
     scores={k:dict(success=wins[k],total=stats[k]) for k in sorted(stats)}
     report=dict(model=name,sha256=trial['sha256'] if trial else manifest['files'][file],arm=arm,
                 seconds=round(time.monotonic()-launch),split=split,scores=scores)
-    if trial:return report
+    if split=='dev':return report
     report["content"]={k:dict(success=content[k],total=stats[k]) for k in sorted(stats)}
+    report['strata']=strata
+    if trial:return report
     print(report,flush=True)
     (DEST/(name+'-test.json')).write_text(json.dumps(report,indent=2)+'\n')
 

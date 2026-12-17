@@ -76,12 +76,22 @@ export async function ordinary(runtime,model,group,breakdown=false){
   const result=[]
   for(const row of group){
     const syntax=sentences(row.syntax)
-    const actual=await request(runtime,state,syntax,row.text).predict(model)
+    const step=request(runtime,state,syntax,row.text)
+    const actual=await step.predict(model)
     const expected=await reference(control,gold,syntax,row.text,parseProgram(row.calls))
     if(external)assert.equal(expected.response,row.expected)
     const ok=success(gold,expected,actual)
     const social=expected.actions.length===1&&choice(expected.actions).length===1
-    if(breakdown==='test')result.push([ok,social,content(gold,expected,actual)])
+    if(breakdown==='test'){
+      const refs=new Set()
+      for(const m of step.markers){
+        if(!['frames.match','frames.value-kind'].includes(m.type))continue
+        for(const [,t,id] of m.slots)if(t==='ref'&&(id.startsWith('field.')||id.startsWith('kind.')))refs.add(id)
+      }
+      const asked=!actual.error&&actual.observations.some(w=>
+        ['vm.result','frames.receipt'].includes(w.type)&&get(w,'status')==='question')
+      result.push([ok,social,content(gold,expected,actual),[...refs],asked])
+    }
     else result.push(breakdown?[ok,social]:ok)
     state=actual.session
     gold=expected.session
