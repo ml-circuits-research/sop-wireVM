@@ -40,6 +40,11 @@ if BACKGROUNDS:
     if not REFERENCES:raise RuntimeError('background variation requires reference tools')
     WORK=Path(os.environ['DR'])/'backgrounds'
     SPEC=HERE/'backgrounds/dataset.json'
+WORLD=os.getenv('WIREVM_EDITOR_WORLD')=='1'
+if WORLD:
+    if not REFERENCES or BACKGROUNDS:raise RuntimeError('world training needs the reference source')
+    WORK=Path(os.environ['DR'])/'world'
+    SPEC=HERE/'world/dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):

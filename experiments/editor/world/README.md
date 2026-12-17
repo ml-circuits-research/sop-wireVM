@@ -25,6 +25,25 @@ editor.loadWorld(SOPWorldInstance.fromBuffer(profile, bytes).toSOP())
 
 Pronouns use speaker and listener, compatible entity types, the current topic and most recent mentions. Tied candidates can require clarification. The WordNet hint distinguishes grammatical classes. It cannot change an established entity or override a declared role with the same pronoun set. Only actual tool calls create these bindings. A policy can still choose a wrong call or fail to record a fact.
 
+## Output contracts
+
+Each operation in [the editor](../../../worlds/editor/effects.sop) declares required results in order, optional results, repeatable types and permitted write scopes. A call that looks up a person, for example, returns a `talk.entity`. Resolving a pronoun must also return a `talk.binding`. A field lookup expects an entity and a predicate and returns a `talk.address`. A downstream read cannot consume a drawing handle as its subject.
+
+Run `node tools/effect-profile.mjs` with the sibling NLU source after changing a schema or a return declaration. The compiler checks coverage, result types and write scopes. The demo build and `npm test` check the generated profile against the SOP sources. The browser and simulator share [the validator](../../../browser/tool-contract.mjs). It checks each call and its completed result group before another model decision. Forward references within a syntax group are allowed. A reference to a future call fails. Immutable graph replacement checks the updated state, including surviving inbound links, before commit. The emitted role or label may still be semantically wrong. These contracts enforce structural compatibility only.
+
+## What each policy can see
+
+The durable graph stores IDs, typed links and values. A projection exposes the current board, selection, pending questions, active claims, topic, speaker and source turns. The executor resolves pronouns against the actual graph. The policy can still select the wrong tool. Earlier messages, their readings, retired claims and undo frames stay outside the policy input.
+
+For toolVSS and wireVSS [feature extraction](../../../wirevm/tools/editor_policy.py) associates each live wire with pairs such as `type=draw.node`, `draw.node/label=api` and `property/colour=teal`. These include evidence from the present reading, paths, incoming roles and repeated slot indices. A reference can contribute the target type, distance to an earlier wire or evidence for its label. The address table keeps the exact ID. The vector is a lossy description of the candidate.
+
+1. [Bind](../bind.py) the deterministic bipolar 1,024-component role and value vectors by elementwise multiplication. Add the products without thresholding. In parallel, sum the learned 80-component embeddings indexed by a hash of each whole pair. The 16,384 rows include padding. Hash collisions are possible.
+2. Divide each sum by the square root of the pair count. Project both to width 192, add and apply layer normalization. Public constants have separate addresses and keys.
+3. In [toolVSS](../policies.py), sum learned projections of all visible dynamic positions, divide by the square root of their count and combine with the current decision marker. Individual candidate keys remain available. In wireVSS, add positional embeddings and run five causal Transformer layers with three heads each. Read the current marker and contextualized candidate keys. The marker contains a choose signal, the number of previous calls on this request and the last operation.
+4. Score 60 calls plus stop. Each chosen argument slot has a learned query vector. Use its dot products against the candidate keys with a mask for type and availability. At inference, return the ID at the winning address. Append the executed call, its observations and another marker before deciding again. The limit is 256 dynamic positions and 12 proposed calls. The host handles rendering, checking and halting.
+
+[toolLLM](../gemma_data.py) receives [a text prompt](../../../browser/editor.mjs). The spelling hints use words of the current request only. It emits SOP calls token by token before execution. A reference to a prior result must predict its ID. The executor resolves and validates the reference at the time of use. In the browser the 2,048-token budget reserves 384 positions for the program.
+
 ## Python and Node
 
 In the environment of `conversation_run.py references`, the Python adapter keeps one Node process per worker. Handles are local. Transfer UTF-8 SOP across processes. In Python, import the editor after setting the application flags.
@@ -73,3 +92,29 @@ reference_job language
 The [first run with role types](role-before.json) found 52 different end states. The [development](dev.json) and [test](test.json) audits after the grammar change report only differences in archived SVG hashes. The test was already inspected, so this measures regression and offers no fresh generalization estimate.
 
 The [input audit](inputs.json) counts supervised examples after context-only requests. It ran before consolidating the identical FunctionGemma prompt formatter in JavaScript. The subsequent `world/batches` check passed with the shared formatter on 269 development requests from 256 sessions, 595 VSS decisions and 28,495 tokens including prompts. The [contract report](contracts.json) covers each callable tool with an actual request, schema-checked observations, and a state before and after. The three host actions to render, verify and halt are outside the model's menu.
+
+## Paired training on the live world
+
+The [manifest](dataset.json) pins the original supervised requests and a file of alternative initial boards. Keep all 730,491 original training requests. Present 165,398 of them a second time in 107,498 training sessions with another initial board, for 895,889 training presentations per pass. Each extra session contains only conversation calls. The loader verifies the original session ID and initial state hash, then executes the same programs with the same expected replies and checks that the new drawing is preserved throughout. It reads neither a new transcript nor saved tool outputs as policy inputs. No alternate episode enters the development or test set.
+
+Each model selects its checkpoint by development loss on 20,670 requests. The two VSS models start from scratch and train for six passes. FunctionGemma starts from the pinned instruction checkpoint and updates 100,326,016 parameters for two passes with the tied vocabulary frozen. For toolLLM the JS prompt includes the spellings of current words in literal ID format. The list comes from the current text alone. A spelling does not constitute evidence. Only the executor can resolve an ID to a value supported by the reading.
+
+The main test has 29,097 requests from 14,447 sessions. The models act on their own committed states. Evaluate the first tool and its family, argument binding, the executed effect, evidence for answers, and interference between domains separately. The independent 128 drawing dialogues require every step. Repeat the 388-session pronoun panel with four initial drawings. These are regression panels previously used for diagnosis. The training data, runtime and language prompt changed together, so differences from older scores cannot be attributed to a single cause.
+
+To reproduce, first reconstruct the reference stream as described above. Then use the commands below from the repository root. Each submission prints a job ID. Wait for the relevant fit before evaluation or packaging. The browser checks need the local demo build. The two evaluation jobs write separate per-policy reports. Run the paired analysis after both.
+
+```sh
+N=experiments/editor
+world_job() { bash "$N/paraphrases/submit.sh" "world-$1" "$N/conversation_run.py" world "${@:2}"; }
+world_job wires-fit wire_fit both 6
+world_job language-fit gemma_fit 2
+world_job wires-eval evaluate-world toolVSS wireVSS
+world_job wires-package package-world
+world_job wires-parity parity
+world_job wires-people typed
+world_job contracts world/contracts
+world_job language-eval evaluate-world toolLLM
+world_job language-package gemma_export Q5_0
+world_job paired dialogue/measure paired
+world_job install world/install
+```

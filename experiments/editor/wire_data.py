@@ -74,7 +74,7 @@ def prepare(source=None):
         assert max(lengths)<=POSITIONS
         if source is None:assert len(dev)-sum(dev)==specification()['counts']['train.turns']
     return dict(features=code,types=types,sizes=sizes,wire=np.concatenate(flat),
-             lens=np.asarray(lengths,np.int32),dev=dev,gold=np.concatenate(samples),digest=fingerprint())
+             lens=np.asarray(lengths,np.int32),dev=np.asarray(dev,dtype=bool),gold=np.concatenate(samples),digest=fingerprint())
 
 
 if __name__=='__main__':

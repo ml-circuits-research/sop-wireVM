@@ -4,6 +4,45 @@
 
 [Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
 
+## 17 decembrie · reantrenarea pe starea SOP
+
+[Execuția verificată a exemplelor](experiments/editor/world/comparison/runtime-inputs.json) a trecut pe 895.889 prezentări de antrenare și 20.670 de dezvoltare, cu 2.698.000 de decizii VSS inclusiv opririle. Prima pornire VSS a găsit zero loturi după trecerea de la fișiere la RAM. Am corectat masca booleană, am verificat selecția efectivă a ambelor seturi și am reluat de la zero.
+
+[toolVSS](experiments/editor/world/comparison/toolVSS-fit.json) și [wireVSS](experiments/editor/world/comparison/wireVSS-fit.json) au terminat câte șase treceri. Eroarea de dezvoltare a selectat trecerile 2 și 3. [Cele 516 cereri](experiments/editor/world/checks.json) care acoperă toate toolurile și [1.352 de cereri despre persoane](experiments/editor/world/people-checks.json) au coincis la rularea cu aceleași greutăți de 8 biți în PyTorch și JavaScript. Asta include refuzurile comune.
+
+[toolVSS în rulare liberă](experiments/editor/world/comparison/toolVSS-total.json) rezolvă 21.623/29.097 de cereri. Pe desenul din demo, a dat răspunsul cu sursa corectă în [144/192 de situații cu o persoană](experiments/editor/world/comparison/toolVSS-boards.json), față de [0/192 anterior](experiments/editor/references/comparison/toolVSS-boards.json). A făcut 14 modificări nedorite în 14.013 cereri de dialog. Comparația celor trei politici este în curs. Site-ul încă folosește greutățile anterioare.
+
+## Cum facem exemplele și cum verificăm învățarea
+
+O lecție pornește de la lumea inițială, mesajul omului, analiza lui sintactică, un program SOP și un rezultat așteptat. De exemplu, dacă omul cere săgeata Client → API, contează ambele capete și direcția. O săgeată inversă e o greșeală, chiar dacă se desenează fără erori.
+
+| Sursă | Cereri folosite într-o trecere |
+| --- | ---: |
+| [Set inițial, desen și dialog](experiments/editor/revision/) | 345.324 |
+| [Reformulări adăugate](experiments/editor/paraphrases/) | 102.517 |
+| [Situații de dialog](experiments/editor/dialogue/) | 195.067 |
+| [Pronume și referințe](experiments/editor/references/) | 87.583 |
+| [Repetări cu alt desen](experiments/editor/world/dataset.json) | 165.398 |
+| Total | 895.889 |
+
+O situație simulată stabilește cine a spus ce. Reformulările trec printr-o verificare separată de sens. Chiar și așa, execuția singură nu poate detecta un program care împărtășește aceeași eroare de interpretare cu rezultatul așteptat. La pronume, 181 dintre cele 197 de formulări normalizate de test apar și la antrenare. Testăm mai ales schimbarea răspunsului odată cu situația.
+
+Înainte de antrenare pornim de la starea inițială și rulăm programele cu executorul JavaScript din browser. La fiecare mesaj nou păstrăm lumea care a rezultat. Cele 40.425 de rânduri suplimentare pentru refacerea contextului nu primesc pondere la antrenare. La schimbarea unui tool refacem în RAM toate observațiile. Dacă se schimbă efectul așteptat, oprim pregătirea și analizăm diferența. Schimbarea cititorului cere recitirea textelor afectate. Schimbarea argumentelor unui tool cere și actualizarea programelor care îl apelează.
+
+| Model | Cum folosește lecția |
+| --- | --- |
+| toolVSS | Combină firele cererii și ale stării. Învață să aleagă următorul apel și argumentele. Poate vedea ce a întors apelul anterior. |
+| wireVSS | Citește aceleași fire ca secvență cu atenție și învață aceleași decizii pas cu pas. |
+| toolLLM | Primește textul curent, formele de copiere a cuvintelor și descrierea stării. Scrie programul întreg, inclusiv referințele către rezultate pe care încă nu le-a văzut. |
+
+Modelul nu vede conversația anterioară. La antrenare învață din pașii demonstrației verificate. La test fiecare politică alege singură pașii și își continuă propria stare. Măsurăm separat alegerea operației, efectul asupra lumii și sursa răspunsului. [Comenzi de reproducere](experiments/editor/world/#paired-training-on-the-live-world).
+
+## 17 decembrie · verificarea fiecărui rezultat
+
+[Contractele de ieșire](worlds/editor/effects.sop) și [verificatorul comun](browser/tool-contract.mjs) se aplică după fiecare apel, inclusiv la rularea din Node. Verificăm tipurile și ordinea rezultatelor obligatorii, câmpurile, referințele, autorul rezultatului și domeniile în care toolul poate scrie. O eroare anulează tranzacția. Un fir corect structural poate totuși atribui o afirmație persoanei greșite.
+
+Am verificat toate cele 29.097 de cereri de test cu programele de referință prin `conversation_run.py world runtime_check test`. [Raportul](experiments/editor/world/comparison/runtime-test.json) consemnează rezultate identice pentru stare și răspuns. Diferențele față de arhivă sunt amprentele SVG. [Testele negative](tests/js/tool-contract.test.mjs) includ ruperea celei de-a doua operații după o selecție reușită. Urmează evaluarea politicilor reantrenate în rulare liberă.
+
 ## 17 decembrie · o singură implementare a stării și a toolurilor
 
 [Contract și comenzi](experiments/editor/world/) · [Build din două repo-uri](demo/) · [Migrarea lumilor](docs/migration/)

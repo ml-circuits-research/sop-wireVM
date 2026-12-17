@@ -2,9 +2,10 @@
 from varied_run import env, run, HERE, sys, Path
 env['WIREVM_EDITOR_DIALOGUE']='1'
 edition='state'
-if sys.argv[1:2] in (['references'],['backgrounds']):
+if sys.argv[1:2] in (['references'],['backgrounds'],['world']):
     edition=sys.argv.pop(1)
     env['WIREVM_EDITOR_REFERENCES']='1'
+    if edition=='world':env['WIREVM_EDITOR_WORLD']='1'
     if edition=='backgrounds':env['WIREVM_EDITOR_BACKGROUNDS']='1'
 if sys.argv[1:2]==['dialogue/rebuild']:
     edition='dialogue'
@@ -17,6 +18,20 @@ if __name__=='__main__':
     job=sys.argv[1]
     if job=='caches':
         sys.exit('Run wires or language directly. Inputs are now built in RAM by the simulator.')
+    elif job=='evaluate-world':
+        if edition!='world':raise ValueError('requires world edition')
+        for mode in sys.argv[2:]:
+            if mode not in ('toolVSS','wireVSS','toolLLM'):raise ValueError(mode)
+            run('compare',mode,'test','cuda')
+            run('world/reporting',mode)
+            run('dialogue/measure',mode)
+            run('references/people',mode)
+            run('references/boards',mode)
+    elif job=='package-world':
+        if edition!='world':raise ValueError('requires world edition')
+        run('distribute','catalog','wireVSS','toolVSS')
+        run('release')
+        run('references/package')
     elif job=='wires':
         run('wire_fit','both','6')
         for mode in ('toolVSS','wireVSS'):
@@ -27,7 +42,7 @@ if __name__=='__main__':
         run('release')
     elif job=='probes':
         for mode in sys.argv[2:]:
-            if edition in ('references','backgrounds'):run('references/diagnose',mode)
+            if edition in ('references','backgrounds','world'):run('references/diagnose',mode)
             run('dialogue/support',mode)
             run('dialogue/source_audit',mode)
             if mode!='toolLLM':run('dialogue/social','compare',mode)
@@ -43,7 +58,7 @@ if __name__=='__main__':
         run('references/ontology',*sys.argv[2:])
         for mode in sys.argv[2:]:run('dialogue/support',mode,'--lexicon')
     elif job=='typed':
-        assert edition in ('references','backgrounds')
+        assert edition in ('references','backgrounds','world')
         run('references/package')
         run('parity','--people')
         import subprocess

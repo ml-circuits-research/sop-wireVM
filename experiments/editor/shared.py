@@ -44,7 +44,7 @@ def dialogue_stream(spec,splits,source=WORK):
     if (training['base_digest']!=digest((HERE/'varied/dataset.json').read_text()) or
             training['contract']!=digest(Path('schemas/tools/conversation.sop').read_text())):
         raise ValueError('incompatible dialogue source')
-    if STATE and source==WORK:
+    if STATE and (source==WORK or WORLD):
         if (training.get('input_contract')!='current-request-and-state' or
                 training.get('completion')!=digest(Path('schemas/tools/completion.sop').read_text()) or
                 training.get('source_manifest')!=digest((HERE/'dialogue/dataset.json').read_text())):
@@ -52,7 +52,7 @@ def dialogue_stream(spec,splits,source=WORK):
     if BACKGROUNDS and source==WORK:
         if training.get('reference_parent')!=digest((HERE/'references/dataset.json').read_text()):
             raise ValueError('incorrect parent for board variation')
-    if REFERENCES and source==WORK:
+    if REFERENCES and (source==WORK or WORLD):
         if (training.get('parent')!=digest((HERE/'state/dataset.json').read_text()) or
                 training.get('grammar')!=digest(Path('worlds/editor/references.sop').read_text()) or
                 training.get('references')!=digest(Path('schemas/tools/references.sop').read_text())):
@@ -80,6 +80,10 @@ def dialogue_stream(spec,splits,source=WORK):
 
 def episodes(splits=('train','dev')):
     spec=specification()
+    if WORLD:
+        from world.pairs import sessions
+        yield from sessions(spec,splits)
+        return
     if DIALOGUE:
         yield from dialogue_stream(spec,splits)
         return
@@ -110,6 +114,8 @@ def prepared(episode):
     scene=initial_state(episode[0])
     for r in episode:
         after,current=live_step(scene,r)
+        if r.get('paired_board') and scene.scene!=after.scene:
+            raise ValueError('a conversation changed a paired board')
         if r.get('example')!='context':yield scene,current
         scene=after
 
@@ -121,7 +127,7 @@ def batches_of_sessions(source,limit=256):
     for episode in source:
         compact=[]
         for i,r in enumerate(episode):
-            keep={k:r[k] for k in ('session','turn','split','text','syntax','calls','example','state_sha256','response') if k in r}
+            keep={k:r[k] for k in ('session','turn','split','text','syntax','calls','example','state_sha256','response','paired_board') if k in r}
             # Legacy audit metadata is read only after executing the target.
             if 'state_sha256' in r and 'trace' in r:keep['trace']=r['trace']
             if not i:

@@ -14,6 +14,12 @@ class Data:
         assert str(d['digest'])==fingerprint()
         self.dev=d['dev']
         self.lens=d['lens']
+        if self.dev.dtype!=np.bool_ or self.dev.shape!=self.lens.shape or self.dev.all() or not self.dev.any():
+            raise ValueError('Expected disjoint non-empty training and development splits')
+        if VARIED:
+            counts=specification()['counts']
+            if (int((~self.dev).sum()),int(self.dev.sum()))!=(counts['train.turns'],counts['dev.turns']):
+                raise ValueError('Unexpected numbers of training or development turns')
         self.starts=np.cumsum(self.lens)-self.lens
         self.wire=d['wire']
         self.gold=d['gold']
@@ -32,6 +38,7 @@ class Data:
     def order(self,valid,epoch):
         rng=np.random.default_rng(331+epoch)
         idx=np.flatnonzero(self.dev==valid)
+        if not len(idx):raise ValueError('Empty batch schedule')
         rng.shuffle(idx)
         idx=idx[np.argsort(self.lens[idx]//8,kind='stable')]
         groups=[idx[i:i+256] for i in range(0,len(idx),256)]

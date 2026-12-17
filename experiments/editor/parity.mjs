@@ -8,7 +8,7 @@ import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
 const {parseCircuit}=await import('../../demo/dist/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
-const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'/backgrounds':process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
+const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_WORLD==='1'?'/world':process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'/backgrounds':process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
 const people=process.argv.includes('--people')
 const dest=people?work+'/typed/':v2?work+'/dist/':'models/editor/'
 const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
@@ -71,7 +71,7 @@ for(const mode of ['replay',...Object.keys(models)]){
   if(errors)process.exitCode=1
 }
 if(process.env.WIREVM_EDITOR_REFERENCES==='1'&&!process.exitCode&&!replayOnly){
-  const folder=process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'backgrounds':'references'
+  const folder=process.env.WIREVM_EDITOR_WORLD==='1'?'world':process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'backgrounds':'references'
   const command='conversation_run.py '+folder+' '+(people?'typed':'parity')
   const checks=Object.fromEntries(Object.entries(totals).map(([mode,{ok,errors,refused}])=>
     [mode,{matched:ok,mismatch:errors,refused_in_both:refused}]))

@@ -5,7 +5,7 @@ import {compareGesture} from './editor-intent.mjs'
 import {direct} from './editor-controls.mjs'
 import {initial,start,dimensions,layouts,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
-import {represent,reading,get,serialize} from './editor-wires.mjs'
+import {represent,reading,get,serialize,handle} from './editor-wires.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
 
 import {dump,restore,clock,openState} from './editor-state.mjs'
@@ -32,7 +32,11 @@ export function sceneText(s){
 }
 export function prompt(session,text){
   const clean=s=>s.replaceAll('<','‹').replaceAll('>','›')
-  return '<start_of_turn>user\nBoard\n'+clean(sceneText(session))+'\nRequest '+clean(text)+'<end_of_turn>\n<start_of_turn>model\n'
+  // A copy aid made only from the request. The VM still checks each ID
+  // against the reader's actual evidence. Nothing here selects a role.
+  const words=[...new Set(text.match(/[\p{L}\p{M}\p{N}]+/gu)??[])]
+  const copies=words.map(word=>'$literal.'+handle(word)).join(' ')
+  return '<start_of_turn>user\nBoard\n'+clean(sceneText(session))+'\nRequest '+clean(text)+'\nSpelling '+copies+'<end_of_turn>\n<start_of_turn>model\n'
 }
 
 function trace(vm){
