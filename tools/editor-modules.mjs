@@ -139,3 +139,9 @@ export function checkLocations(source){
     }
   }
 }
+
+if(process.argv[1]===import.meta.filename){
+  const {execFileSync}=await import('node:child_process')
+  execFileSync(process.execPath,['tools/effect-profile.mjs','--check'],{cwd:new URL('..',import.meta.url),stdio:'inherit'})
+  console.log('Checked module ownership, imports, field domains and provider effects.')
+}
