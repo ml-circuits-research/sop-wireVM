@@ -4,6 +4,27 @@
 
 [Probleme deschise și exemple reproductibile](open-issues.md) · [Comparația dialogului cu desen](experiments/editor/dialogue/comparison/)
 
+## 17 decembrie · o singură implementare a stării și a toolurilor
+
+[Contract și comenzi](experiments/editor/world/) · [Build din două repo-uri](demo/) · [Migrarea lumilor](docs/migration/)
+
+Am integrat `claude/import-knowledge-worlds` în `main`. Importul intact se poate verifica în `7c85f029` față de cele trei manifeste, cu 5.759 de fișiere. Motorul, schemele, importatoarele și validatorul sunt în WireVM. [soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/commit/810969e) poate citi cunoașterea din WireVM. Cele două repo-uri vechi rămân surse istorice. Nu am modificat lucrul local din ele.
+
+| Ce am verificat | Rezultat |
+| --- | --- |
+| [Tooluri și circuite](experiments/editor/world/contracts.json) | 15 de dialog și 45 de desen. Toate cele 516 circuite de execuție și 1.032 de stări SOP au trecut verificarea. |
+| [Date de antrenare](experiments/editor/world/inputs.json) | 730.491 de cereri de antrenare și 20.670 de dezvoltare. Verificarea intrărilor a durat 276,5 s cu opt procese. În șase cazuri diferă doar dimensiunea automată a etichetei. Niciun exemplu exclus. |
+| [Test](experiments/editor/world/test.json) și [dezvoltare](experiments/editor/world/dev.json) | Starea publică și răspunsul au coincis la 29.097/29.097 și 20.670/20.670 de cereri când am executat programele de referință. Amprentele SVG diferă la 12.923, respectiv 10.588. |
+| [Execuție prin Node și browser](experiments/editor/references/checks.json) | 516/516 rezultate identice la reluare și pentru fiecare model VSS. Au fost trei refuzuri comune pentru toolVSS și unul pentru wireVSS. |
+| [Test Chromium](demo/smoke.mjs) | Cele trei modele cu rVSS și toolVSS cu brainVSS au adăugat Spark și au restaurat starea. Fișierul invalid a fost refuzat fără pierderea stării. La „Hello!”, toolVSS a răspuns greșit „Take care!”. |
+| Teste automate | 67 Python, 4 Node, 18 teste de integrare NLU. În motor, sursa și pachetul au trecut fiecare 1.093 de teste, cu 12 omise și un TODO. |
+
+Aceste rezultate verifică mecanismul. Greutățile rămân cele antrenate anterior. Am văzut rezultatele de test înainte de corecția lexicală. WordNet clasifica un depozit drept obiect chiar când avea rol de loc. [Cele 52 de stări diferite](experiments/editor/world/role-before.json) au motivat păstrarea tipului declarat atunci când ambele tipuri acceptă aceleași pronume. Repetarea probei verifică regresia. Pentru generalizare avem nevoie de dialoguri noi.
+
+**Pentru review.** Am construit din două clone fără dataseturi. `env.sh` stabilește calea absolută a motorului. Variabilele cer `parse(..., variables=True)` la citirea regulilor și sunt respinse în fapte. Vederea generată folosește copii izolate. Toate cele 65 de scheme se încarcă, iar validatorul a acceptat 1.552 de fișiere. `validate.mjs` folosește și schema sesiunii. Biblioteca importată păstrează licențele pe module. Demo-ul include vocabularul compact cu licența WordNet și modelele cu termenii lor. A rămas eroarea istorică de vocabular din `tools/knowledge-worlds/tests/ask-real.test.mjs`, „a word for every key”, la `k.biographies`.
+
+**Înainte de reantrenare.** Păstrăm cererea, citirea ei, starea inițială, programul și efectul așteptat. Toolurile JS generează observațiile în RAM. La evaluare fiecare model își continuă propria stare. Verificăm separat aceeași conversație pe desene diferite, aceeași întrebare după schimbarea persoanei și aceeași diagramă cu cereri diferite. Măsurăm efectul, atribuirea corectă, clarificările și modificările nesolicitate. În [comparația existentă](experiments/editor/references/comparison/routing.json), la 10.577 de cereri de desen, primul apel a fost de desen în 10.576 de cazuri pentru fiecare VSS și 10.577 pentru toolLLM. Asta măsoară alegerea familiei, fără să garanteze operația sau argumentele.
+
 ## 17 decembrie · rezultatele de peste noapte
 
 Am încheiat antrenările și evaluările. [Comparația comună](experiments/editor/references/comparison/paired.json) folosește 730.491 de cereri de antrenare și 29.097 de cereri de test în 14.447 de sesiuni, cu starea construită de fiecare asistent. Aceste cifre sunt pentru modelele locale necomprimate, fără WordNet. Cele două modele VSS au făcut câte șase treceri, iar [FunctionGemma 270M](experiments/editor/references/comparison/gemma-fit.json) două treceri în 5 ore și 45 de minute.
@@ -23,7 +44,7 @@ Pe testul de desen, toolLLM a reușit și [1.454 din 1.454 de comenzi cu ținta 
 
 [Diagnosticul cu starea anterioară verificată](experiments/editor/references/comparison/toolLLM-diagnosis.json) ridică toolLLM de la 653 la 1.412 din 1.440 de decizii legate de referințe. O prioritate justificată este să limităm argumentele de tip referință la identificatorii existenți și compatibili cu schema. Rămâne de verificat dacă scad și alegerile greșite între două referințe valide.
 
-Separat, [wireVSS cu table variate](experiments/editor/backgrounds/comparison/wireVSS-total.json) a rezolvat 73,8% din 29.097, față de 77,3% inițial. Cu WordNet, în [1.200 de dialoguri despre referințe](experiments/editor/backgrounds/comparison/wireVSS-lexicon.json), a urcat de la 726 la 874 de sesiuni corecte integral. Dar după eliminarea sursei din testul independent, afirmațiile factuale au crescut de la [69](experiments/editor/references/transfer/wireVSS-lexicon-support.json) la [446](experiments/editor/backgrounds/transfer/wireVSS-lexicon-support.json) din 1.536. Doar cele două modele VSS au primit varianta de antrenare cu table modificate. Păstrăm demo-ul public neschimbat.
+Separat, [wireVSS cu desene inițiale diferite](experiments/editor/backgrounds/comparison/wireVSS-total.json) a rezolvat 73,8% din 29.097, față de 77,3% inițial. Cu WordNet, în [1.200 de dialoguri despre referințe](experiments/editor/backgrounds/comparison/wireVSS-lexicon.json), a urcat de la 726 la 874 de sesiuni corecte integral. Dar după eliminarea sursei din testul independent, afirmațiile factuale au crescut de la [69](experiments/editor/references/transfer/wireVSS-lexicon-support.json) la [446](experiments/editor/backgrounds/transfer/wireVSS-lexicon-support.json) din 1.536. Doar cele două modele VSS au primit varianta de antrenare cu table modificate. Păstrăm demo-ul public neschimbat.
 
 ## Regula de lucru pentru toate cele trei modele
 

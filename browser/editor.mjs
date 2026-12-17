@@ -172,9 +172,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
   reset()
   const saveWorld=()=>dump(c,s)
   function loadWorld(text){
-    const restored=restore(c,text)
-    verifyImage(c,restored.scene,render(c,restored.scene))
-    s=restored
+    s=restore(c,text)
     return snapshot()
   }
   return {snapshot,reset,undo,redo,respond,shortcut,evaluateGesture,saveWorld,loadWorld}

@@ -2,6 +2,7 @@
 import {wire,atom,str,ref,get,all,object} from './editor-wires.mjs'
 import {emptyWorld,view as conversationView} from './editor-dialogue.mjs'
 import {requireThat as check,layouts,dimensions} from './editor-scene.mjs'
+import {render,verifyImage} from './editor-svg.mjs'
 import {SOPWorldInstance} from './sop-world-instance.mjs'
 import profile from './state-profile.mjs'
 
@@ -186,6 +187,7 @@ export function restore(c,text){
       if(o.kind==='node')ids.add(o.id)
     }
     if(scene.layout)check(scene.layout.order.length===ids.size&&scene.layout.order.every(id=>ids.has(id)),'Incomplete layout')
+    verifyImage(c,scene,render(c,scene))
   }
   check(!s.world?.journal.some(f=>f.turn>=index),'Future assertion')
   check(!s.world?.mentions.some(([, ,turn])=>turn>=index),'Future mention')

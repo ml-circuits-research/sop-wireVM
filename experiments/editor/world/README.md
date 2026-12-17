@@ -51,7 +51,7 @@ Both wire policies share one in-memory encoding per invocation. The decision for
 
 ## Reproduce
 
-Use the [reference job launcher](../references/README.md#reproduction) and the source stream reconstructed from the signed-off dataset manifests. Run from the repository root. The last two jobs below fit new weights and are separate from the checks.
+Use the [reference job launcher](../references/README.md#reproduction) and the source stream reconstructed from the dataset manifests. Run from the repository root. The last two jobs below fit new weights and are separate from the checks.
 
 ```sh
 reference_job state/control
@@ -60,8 +60,16 @@ reference_job world/inputs
 reference_job runtime_check dev
 reference_job runtime_check test
 reference_job parity
+reference_job world/contracts
 reference_job wires
 reference_job language
 ```
 
 `world/batches` deliberately corrupts archived intermediate columns in memory and checks the assembled VSS and language batches. `world/inputs` exercises both encoders over train and development without fitting. `runtime_check` compares outputs and observations with the archive. `parity` needs a built demo and the reference checkpoints. The process writes small reports to the external work directory. No new wires.npz, bound.npy or gemma-data.npz files are used. After editing the [session schema](../../../schemas/tools/session.sop), run `node tools/state-profile.mjs` and `npm test`.
+
+
+## Recorded checks
+
+The [first run with role types](role-before.json) found 52 different end states. The [development](dev.json) and [test](test.json) audits after the grammar change report only differences in archived SVG hashes. The test was already inspected, so this measures regression and offers no fresh generalization estimate.
+
+The [input audit](inputs.json) counts supervised examples after context-only requests. It ran before consolidating the identical FunctionGemma prompt formatter in JavaScript. The subsequent `world/batches` check passed with the shared formatter on 269 development requests from 256 sessions, 595 VSS decisions and 28,495 tokens including prompts. The [contract report](contracts.json) covers each callable tool with an actual request, schema-checked observations, and a state before and after. The three host actions to render, verify and halt are outside the model's menu.
