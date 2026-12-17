@@ -32,7 +32,11 @@ def require_fit_checks():
         if counts[split]!=spec['counts'][split+'.turns']:
             raise ValueError('Incomplete input replay '+split)
     from wirevm.tools.editor_policy import OPS
-    if set(report('runtime-contracts')['by_tool'])!=set(OPS[1:]):
+    contracts=report('runtime-contracts')
+    parity=report('runtime-parity')
+    if parity['errors'] or parity['refused'] or parity['matched']!=contracts['turns']:
+        raise ValueError('Browser execution differs from the saved programs')
+    if set(contracts['by_tool'])!=set(OPS[1:]):
         raise ValueError('Incomplete tool coverage')
     if not report('sessions')['checks']['reloads']:
         raise ValueError('No session round trips')
