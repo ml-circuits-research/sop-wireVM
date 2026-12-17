@@ -1,5 +1,5 @@
 # Write scopes on the same graph. A type belongs to one scope.
-@scope.clock state.scope module=host name="clock" type="state.clock"
-@scope.document state.scope module=drawing name="document" type="state.canvas" type="state.layout" type="draw.revision" type="draw.node" type="draw.edge" type="draw.group" type="draw.view" type="draw.focus" type="draw.pending" type="draw.bar"
-@scope.memory state.scope module=dialogue name="memory" type="state.entity" type="state.claim" type="state.mention" type="state.topic" type="state.question" type="state.clarify" type="dialog.memory"
-@scope.archive state.scope module=host name="archive" type="state.checkpoint"
+@scope.clock state.scope module=host name="clock" type="host.clock"
+@scope.document state.scope module=drawing name="document" type="draw.canvas" type="draw.layout" type="draw.revision" type="draw.node" type="draw.edge" type="draw.group" type="draw.view" type="draw.focus" type="draw.pending" type="draw.bar"
+@scope.memory state.scope module=dialogue name="memory" type="dialog.entity" type="dialog.claim" type="dialog.mention" type="dialog.topic" type="dialog.question" type="dialog.clarify"
+@scope.archive state.scope module=host name="archive" type="host.checkpoint"

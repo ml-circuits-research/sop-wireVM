@@ -1,5 +1,5 @@
 # Registered result contracts. Each declared call must be covered exactly once.
-@out.entity state.effect call="tool.dialog-relate" call="tool.dialog-find" call="tool.dialog-resume" must="dialog.subject"
+@out.entity state.effect call="tool.dialog-relate" call="tool.dialog-find" must="dialog.subject"
 @out.resolve state.effect call="tool.dialog-resolve" must="dialog.subject" must="dialog.binding"
 @out.address state.effect call="tool.dialog-field" must="dialog.address"
 @out.resume state.effect call="tool.dialog-pick" call="tool.dialog-pending" must="dialog.subject" must="dialog.address"
@@ -8,9 +8,8 @@
 @out.remember state.effect call="tool.dialog-write" must="vm.result" may="dialog.finding" writes="memory"
 @out.correct state.effect call="tool.dialog-correct" call="tool.dialog-deny" must="dialog.finding" must="vm.result" writes="memory"
 @out.ask state.effect call="tool.dialog-ask" must="vm.result" writes="memory"
-@out.report state.effect call="tool.dialog-report" call="tool.dialog-recall" must="vm.result"
-@out.name state.effect call="tool.dialog-name" must="dialog.memory" must="vm.result" writes="memory"
-@out.reply state.effect call="tool.dialog-reply" must="dialog.turn" must="vm.result" many="syntax.clause" many="syntax.nominal" many="syntax.coordination" many="syntax.relation"
+@out.report state.effect call="tool.dialog-report" must="vm.result"
+@out.reply state.effect call="tool.dialog-reply" must="channel.turn" must="vm.result" many="syntax.clause" many="syntax.nominal" many="syntax.coordination" many="syntax.relation"
 
 @out.select state.effect call="tool.draw-select" must="draw.focus" must="draw.result" writes="document"
 @out.cancel state.effect call="tool.draw-cancel" must="draw.result" writes="document"

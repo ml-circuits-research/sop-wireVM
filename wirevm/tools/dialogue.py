@@ -6,7 +6,7 @@ from ..sop import Wire,parse,serialize,REF,STR,ATOM
 from ..twires import register
 
 ROOT=Path(__file__).resolve().parents[2]
-CONTRACT=ROOT/'schemas/tools/dialogue.sop'
+CONTRACT=ROOT/'archive/schemas/dialogue/dialogue.sop'
 NAMES=schema.add_file(CONTRACT)+['tool.halt']
 TYPES={w.get('of'):w.get('to') for w in parse(CONTRACT.read_text())
        if w.type=='core.slot' and w.get('of').startswith('tool.')}

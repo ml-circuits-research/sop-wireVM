@@ -18,7 +18,7 @@ def check():
     scene=Canvas.initial([('Blue','grey'),('Ada','blue'),('Atlas','blue'),('Elsewhere','red')])
     start=Session.start(scene)
     current=Session.open([('Same label','grey')])
-    assert 'state.layout' in current.dump()
+    assert 'draw.layout' in current.dump()
     assert Session.load(current.buffer()).prompt('Hello')==current.prompt('Hello')
     if '--light' not in sys.argv:
         from gemma_data import tokenizer,encode

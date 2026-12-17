@@ -1,4 +1,4 @@
-"""Dialogue state is opt-in and must not change a previously trained editor."""
+"""The same active tool menu must work with and without dataset flags."""
 import os
 from pathlib import Path
 import subprocess
@@ -23,7 +23,7 @@ class ConversationControl(unittest.TestCase):
     def test_structured_references_without_transcript(self):
         root=Path(__file__).resolve().parents[1]
         editor=root/'experiments/editor'
-        env=dict(os.environ,WIREVM_EDITOR_DIALOGUE='1',WIREVM_EDITOR_LITERAL_PARTS='1',
+        env=dict(os.environ,WIREVM_EDITOR_DIALOGUE='1',WIREVM_EDITOR_LITERAL_PARTS='1',WIREVM_EDITOR_WORLD='1',WIREVM_EDITOR_CIRCUITS='1',
                  WIREVM_EDITOR_VERSION='2',WIREVM_EDITOR_VARIATION='1',WIREVM_EDITOR_STATE='1',
                  WIREVM_EDITOR_REFERENCES='1',PYTHONPATH=os.pathsep.join((str(root),str(editor))),
                  DR=os.getenv('DR','../external-data/wirevm'))
@@ -35,8 +35,8 @@ class ConversationControl(unittest.TestCase):
     def test_mixed_session_with_real_readings(self):
         root=Path(__file__).resolve().parents[1]
         editor=root/'experiments/editor'
-        env=dict(os.environ,WIREVM_EDITOR_DIALOGUE='1',WIREVM_EDITOR_LITERAL_PARTS='1',
-                 WIREVM_EDITOR_VERSION='2',WIREVM_EDITOR_VARIATION='1',
+        env=dict(os.environ,WIREVM_EDITOR_DIALOGUE='1',WIREVM_EDITOR_LITERAL_PARTS='1',WIREVM_EDITOR_WORLD='1',WIREVM_EDITOR_CIRCUITS='1',
+                 WIREVM_EDITOR_VERSION='2',WIREVM_EDITOR_VARIATION='1',WIREVM_EDITOR_STATE='1',WIREVM_EDITOR_REFERENCES='1',
                  PYTHONPATH=os.pathsep.join((str(root),str(editor))),DR=os.getenv('DR','../external-data/wirevm'))
         result=subprocess.run([sys.executable,str(editor/'dialogue/smoke.py'),'--fixture'],
                               env=env,cwd=root,text=True,capture_output=True)

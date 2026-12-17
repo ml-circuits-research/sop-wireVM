@@ -1,23 +1,16 @@
 """Persistent, two-dimensional drawing state. No language model or text routing."""
+import json
 from ..sop import parse
 from collections import defaultdict
 from dataclasses import dataclass, asdict
 from functools import lru_cache
-import os
 from . import runtime
 from .drawing_scene import ROOT, CAT, Scene, Item, INK
 
 BOOK = defaultdict(dict)
-CATALOG = parse((ROOT/'worlds/editor/catalog.sop').read_text())
-V2 = os.environ.get('WIREVM_EDITOR_VERSION','1') == '2'
-if V2:
-    CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/gestures.sop').read_text())]
-DIALOGUE = os.environ.get('WIREVM_EDITOR_DIALOGUE')=='1'
-if DIALOGUE:
-    if not V2:raise ValueError('Dialogue requires the current drawing tools')
-    CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/conversation.sop').read_text())]
-    if os.environ.get('WIREVM_EDITOR_REFERENCES')=='1':
-        CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/references.sop').read_text())]
+APPLICATION=json.loads((ROOT/'worlds/editor/application.json').read_text())
+CATALOG=[w for name in APPLICATION['catalogs']
+         for w in parse((ROOT/'worlds/editor'/(name+'.sop')).read_text())]
 PUBLIC = tuple(w for w in CATALOG if w.type!='vm.entry')
 for w in CATALOG:
     if w.type=='vm.entry':

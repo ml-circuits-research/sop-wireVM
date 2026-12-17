@@ -47,10 +47,10 @@ test('tool files cannot introduce data and new families require review',()=>{
     '\n@x core.type of=another.claim closed=true':'')
   assert.throws(()=>checkLocations(bad),/Misplaced declaration/)
   const obsolete=file=>file.endsWith('modules.sop')?
-    source(file).replace('exports=state.claim','exports=second.claim'):source(file)
+    source(file).replace('exports=dialog.claim','exports=second.claim'):source(file)
   assert.throws(()=>audit({source:obsolete}),/Unreviewed family/)
-  assert.equal(Object.hasOwn(contract.profile.fields,'dialog.claim'),false)
-  assert.deepEqual(contract.profile.fields['state.claim'],state.fields['state.claim'])
+  assert.equal(Object.hasOwn(contract.profile.fields,'talk.fact'),false)
+  assert.deepEqual(contract.profile.fields['dialog.claim'],state.fields['dialog.claim'])
 })
 
 test('a board ID cannot masquerade as a syntax member or the source of a pronoun',()=>{
@@ -58,7 +58,7 @@ test('a board ID cannot masquerade as a syntax member or the source of a pronoun
   const name=source.sentences[0].find(w=>w.slots.some(([,t,v])=>t==='str'&&v==='their'))
   const node=wire('n','draw.node',str('id','n'),str('label','their'))
   const call=wire('t','tool.dialog-resolve',ref('mention','n'))
-  const turn=wire('u','dialog.turn',atom('speaker','user'),ref('member','n'))
+  const turn=wire('u','channel.turn',atom('speaker','user'),ref('member','n'))
   const forged=wire('v','vm.value',str('text','their'),ref('source','n'))
   const good=wire('g','vm.value',str('text','their'),ref('source',name.id))
   const mem=new Map([name,node,call,turn,forged,good].map(w=>[w.id,w]))

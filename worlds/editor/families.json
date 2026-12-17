@@ -2,31 +2,53 @@
   "tool": {
     "purpose": "Executable calls with typed inputs, ordered parameters and declared results.",
     "alternatives": "Reuses the existing WireVM call protocol.",
-    "owners": ["vm", "host", "dialogue", "drawing"]
+    "owners": [
+      "vm",
+      "host",
+      "dialogue",
+      "drawing"
+    ]
   },
   "syntax": {
     "purpose": "Verbatim current reader circuit.",
     "alternatives": "Use the sole reader schema in soplang-nlu.",
-    "owners": ["syntax"]
+    "owners": [
+      "syntax"
+    ]
   },
   "vm": {
     "purpose": "Current literals and evidence, public constants and non-visual operation receipts.",
     "alternatives": "No drawing revision is meaningful for a dialogue reply.",
-    "owners": ["vm"]
+    "owners": [
+      "vm"
+    ]
   },
   "dialog": {
-    "purpose": "Channel turns and temporary handles, choices, field definitions and findings.",
-    "alternatives": "w.dialogue does not bind turn members to reader wires and a listener. Facts are state.claim only.",
-    "owners": ["channel", "dialogue"]
+    "purpose": "Entity graph, claim journal, temporary handles and findings.",
+    "alternatives": "w.person and w.dialogue do not record claim sources, denials and corrections.",
+    "owners": [
+      "dialogue"
+    ]
   },
   "draw": {
     "purpose": "Versioned editable geometry, object references and render verification.",
     "alternatives": "w.diagram has different size and geometry semantics and no revision protocol.",
-    "owners": ["drawing"]
+    "owners": [
+      "drawing"
+    ]
   },
-  "state": {
-    "purpose": "Session graph, durable assertions, open references and document checkpoints.",
-    "alternatives": "w.person lacks claim sources, denials and corrections. Each scope has one writer domain.",
-    "owners": ["dialogue", "drawing", "host"]
+  "channel": {
+    "purpose": "Turn author, listener and membership of reader wires.",
+    "alternatives": "w.dialogue has no typed reference to live syntax.",
+    "owners": [
+      "channel"
+    ]
+  },
+  "host": {
+    "purpose": "Session clock and private undo frames.",
+    "alternatives": "Storage metadata shared only by the application host.",
+    "owners": [
+      "host"
+    ]
   }
 }

@@ -2,12 +2,12 @@
 
 @vm.value core.type of=vm.value closed=true
 @vm.value.text core.slot of=vm.value key=text kind=string required=true present=true
-@vm.value.source core.slot of=vm.value key=source kind=ref required=true present=true type=syntax.clause type=syntax.nominal type=syntax.coordination type=syntax.relation type=vm.catalog type=vm.evidence type=dialog.turn
+@vm.value.source core.slot of=vm.value key=source kind=ref required=true present=true type=syntax.clause type=syntax.nominal type=syntax.coordination type=syntax.relation type=vm.catalog type=vm.evidence type=channel.turn
 
 @vm.catalog core.type of=vm.catalog closed=true
 
 @vm.evidence core.type of=vm.evidence closed=true
-@vm.evidence.turn core.slot of=vm.evidence key=turn kind=ref to=dialog.turn required=true present=true
+@vm.evidence.turn core.slot of=vm.evidence key=turn kind=ref to=channel.turn required=true present=true
 @vm.evidence.source core.slot of=vm.evidence key=source kind=ref required=true present=true many=true type=syntax.clause type=syntax.nominal type=syntax.coordination type=syntax.relation
 
 @vm.entry core.type of=vm.entry closed=true
@@ -19,4 +19,4 @@
 @vm.result.by core.slot of=vm.result key=by kind=ref to=tool.call required=true present=true
 @vm.result.status core.slot of=vm.result key=status enum=answer enum=question required=true present=true
 @vm.result.text core.slot of=vm.result key=text kind=string required=true present=true
-@vm.result.utterance core.slot of=vm.result key=utterance kind=ref to=dialog.turn
+@vm.result.utterance core.slot of=vm.result key=utterance kind=ref to=channel.turn

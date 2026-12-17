@@ -12,9 +12,6 @@
 @tool.dialog-find.mention core.slot of=tool.dialog-find key=mention kind=ref to=vm.value required=true present=true
 @tool.dialog-find.mention.param tool.param twire="tool.dialog-find" key="mention" position=1 accepts=wire
 
-@tool.dialog-resume core.type of=tool.dialog-resume extends=tool.call closed=true
-@tool.dialog-resume.source core.slot of=tool.dialog-resume key=source kind=ref to=dialog.turn required=true present=true
-@tool.dialog-resume.source.param tool.param twire="tool.dialog-resume" key="source" position=1 accepts=wire
 
 @tool.dialog-field core.type of=tool.dialog-field extends=tool.call closed=true
 @tool.dialog-field.subject core.slot of=tool.dialog-field key=subject kind=ref to=dialog.subject required=true present=true
@@ -63,5 +60,5 @@
 @tool.dialog-ask.address.param tool.param twire="tool.dialog-ask" key="address" position=1 accepts=wire
 
 @tool.dialog-pending core.type of=tool.dialog-pending extends=tool.call closed=true
-@tool.dialog-pending.source core.slot of=tool.dialog-pending key=source kind=ref to=dialog.turn required=true present=true
+@tool.dialog-pending.source core.slot of=tool.dialog-pending key=source kind=ref to=channel.turn required=true present=true
 @tool.dialog-pending.source.param tool.param twire="tool.dialog-pending" key="source" position=1 accepts=wire

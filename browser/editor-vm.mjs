@@ -9,7 +9,7 @@ const lower=s=>s.toLowerCase()
 const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
   Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
   Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k])))
-import {handle,view,question,activeMemory,memory,bar,clock,openState,changeState,readState} from './editor-state.mjs'
+import {handle,view,question,activeMemory,bar,clock,openState,changeState,readState} from './editor-state.mjs'
 export function context(c,s){
   const state=[wire('rev','draw.revision',atom('number',s.scene.revision))]
   for(const o of s.scene.objects)state.push(handle(o),view(c,'view.'+o.id,o,'rev'))
@@ -116,7 +116,7 @@ export function begin(c,parse,s,sentences,provided=[]){
       if(k==='distance')check(evidence.has(v),'Distance needs explicit evidence')
       if(object(w))item(v)
       if(w.type==='draw.revision')check(v===revision,'Stale revision')
-      if(w.type==='dialog.turn')check(v==='user','Wrong turn')
+      if(w.type==='channel.turn')check(v==='user','Wrong turn')
       if(k!=='revision')a[k]=unpack(v)
     }
     const from=events.length
@@ -157,19 +157,6 @@ export function begin(c,parse,s,sentences,provided=[]){
         put(wire('reply.'+w.id,w.type,...w.slots.map(([k,t,v])=>t==='ref'?ref(k,'reply.'+v):[k,t,v])))
       }
       answer(entry.text).slots.push(ref('utterance','reply.u'+(s.index+1)))
-    }else if(op==='name'||op==='recall'){
-      const owner=lower(a.owner)
-      if(op==='name'){
-        check(evidence.has(args.name),'Name needs evidence')
-        const entry=[owner,a.name,s.index]
-        names=[...names.filter(([o])=>o!==owner),entry]
-        put(memory(id(),entry))
-        answer('I’ll remember '+a.name+'.')
-      }else{
-        const name=names.find(([o])=>o===owner)?.[1]
-        if(name)answer(name+'.')
-        else answer('I don’t know that name yet.','question')
-      }
     }else if(op==='export'){
       svg=render(c,scene)
       add('svg',ref('by',by),ref('revision',revision),str('digest',digest(svg)))
@@ -286,7 +273,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last
     const session={...s,...stacks(s,history,changed),scene,focus,pending,names,last,index:s.index+2}
     session.current=graph.replace('clock',[clock(session)])
-    if(c.dialogue)session.world=world
+    session.world=world
     return {session,requested,calls,events,changed,response,reply,svg}
   }
   // On a failed call, discard its unpublished wires and invalidate this transaction.

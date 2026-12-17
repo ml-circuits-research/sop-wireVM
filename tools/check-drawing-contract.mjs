@@ -11,7 +11,7 @@ const contracts = [resolve(process.env.SOPLANG_NLU_ROOT||'../soplang-nlu','schem
   'schemas/worlds/editor/drawing.sop', 'schemas/tools/drawing.sop'].map(p => readFileSync(p, 'utf8'))
 const visible = `
 @palette vm.catalog
-@turn dialog.turn speaker=user listener=assistant index=0 member=$clause
+@turn channel.turn speaker=user listener=assistant index=0 member=$clause
 @clause syntax.nominal head="blue"
 @v draw.revision number=1
 @a draw.node id="n1" label="API"

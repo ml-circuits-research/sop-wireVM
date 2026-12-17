@@ -2,7 +2,8 @@
 import declarations from './effect-profile.mjs'
 import {validateWire} from './sop-world-instance.mjs'
 
-const {profile,effects}=declarations
+const {profile,effects,host}=declarations
+const expected=Object.keys(effects).filter(t=>!host.includes(t)).sort()
 
 function need(ok,why){if(!ok)throw Error(why)}
 // A reader-specific way to copy multi-part text, exclusively for vm.value
@@ -15,6 +16,11 @@ export function checkCopyGroup(group){
 }
 export function checkMenu(c){
   checkCopyGroup(c.copyGroup)
+  need(c.ops[0]===null&&c.ops.length===expected.length+1&&expected.every((k,i)=>k===c.ops[i+1]),
+    'Incomplete or unexpected tool catalog')
+  need(c.dialogue.length===expected.filter(k=>k.startsWith('tool.dialog-')&&k!=='tool.dialog-reply').length&&
+    expected.every(k=>c.dialogue.includes(k)===(k.startsWith('tool.dialog-')&&k!=='tool.dialog-reply')),
+    'Invalid dialogue dispatch')
   for(const key of ['workingWires','limit','positions','languageTokens','programTokens'])
     need(Number.isSafeInteger(c[key])&&c[key]>0,'Invalid or missing model limit '+key)
   need(c.languageTokens>c.programTokens,'No room for the request')
@@ -53,7 +59,7 @@ export function checkEffect(wires,mem,writes=[]){
     for(const w of outputs){
       if(w.type===rule.must[required])required++
       else need(optional.delete(w.type)||rule.many.includes(w.type),'Unexpected result '+w.type)
-      if(w.type==='dialog.turn')need(w.slots.some(([k])=>k==='member'),'Empty utterance')
+      if(w.type==='channel.turn')need(w.slots.some(([k])=>k==='member'),'Empty utterance')
       for(const [k,t,v] of w.slots){
         if(k==='by'&&t==='ref')need(v===call.id,'Incorrect producer of '+w.id)
       }

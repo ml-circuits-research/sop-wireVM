@@ -73,8 +73,6 @@ def record(index,before,gold,expected,predicted,row,origins=None):
         metrics['depends' if follows else 'independent']=ok
     if row['source'].startswith('webmeet'):
         metrics['webmeet']=ok
-    if any(w.type in ('tool.dialog-name','tool.dialog-recall') for w in target):
-        metrics['names']=ok
     if DIALOGUE:
         if 'field=$field.name' in row['calls']:metrics['names']=ok
         if 'tool.dialog-report ' in row['calls']:

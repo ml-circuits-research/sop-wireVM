@@ -26,12 +26,12 @@ export function reading(parse,sop){
 export function turn(words,index,speaker){
   const id='u'+index,rename=k=>id+'.'+k
   const sentences=words.map(w=>wire(rename(w.id),w.type,...w.slots.map(([k,t,v])=>t==='ref'?ref(k,rename(v)):[k,t,v])))
-  return [wire(id,'dialog.turn',atom('speaker',speaker),atom('listener',speaker==='user'?'assistant':'user'),
+  return [wire(id,'channel.turn',atom('speaker',speaker),atom('listener',speaker==='user'?'assistant':'user'),
     atom('index',index),...sentences.map(w=>ref('member',w.id))),...sentences]
 }
 export function perception(config,sentences,index){
   const syntax=sentences.flatMap((a,i)=>turn(a,i,'user').slice(1))
-  const user=wire('user','dialog.turn',atom('speaker','user'),atom('listener','assistant'),atom('index',index),
+  const user=wire('user','channel.turn',atom('speaker','user'),atom('listener','assistant'),atom('index',index),
     ...syntax.map(w=>ref('member',w.id)))
   const result=[user,...syntax],sources=new Map()
   for(const w of syntax){

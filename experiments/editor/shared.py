@@ -17,7 +17,7 @@ def fingerprint():
 
 def require_fit_checks():
     """Require the current replay, schema and encoder reports before touching any weights."""
-    if not CIRCUITS:return
+    if not CIRCUITS:raise ValueError('Fitting requires the reviewed circuits edition')
     spec=specification()
     stamp=fingerprint()
     def report(name,key='dataset'):
@@ -88,7 +88,7 @@ def dialogue_stream(spec,splits,source=WORK):
         raise ValueError('incompatible dialogue source')
     if STATE and (source==WORK or WORLD):
         if (training.get('input_contract')!='current-request-and-state' or
-                training.get('completion')!=digest(Path('schemas/tools/completion.sop').read_text()) or
+                not contract('completion','schemas/tools/completion.sop') or
                 training.get('source_manifest')!=digest((HERE/'dialogue/dataset.json').read_text())):
             raise ValueError('state-only training inputs required')
     if BACKGROUNDS and source==WORK:

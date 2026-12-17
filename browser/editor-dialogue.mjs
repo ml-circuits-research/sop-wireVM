@@ -104,7 +104,6 @@ export function perform({book,op,args,mem,evidence,id,put,answer,index},world,na
       const key=matches[0]
       return address(entity(key,links.get(key).category),'field.'+field)
     }
-    if(op==='resume')return entity(world.topic||'?',links.get(world.topic)?.category??'unknown')
     if(op==='pending'){
       check(world.waiting.length,'There is no open question')
       const [key,category,field]=world.waiting

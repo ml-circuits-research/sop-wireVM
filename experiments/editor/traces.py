@@ -7,7 +7,10 @@ import csv,gzip,io,json,os,re,random
 from wirevm.sop import parse,serialize
 from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
 from wirevm.tools.editor_limits import LIMITS
-from wirevm.tools.editor_scene import Figure,V2,DIALOGUE
+from wirevm.tools.editor_scene import Figure
+# Historical dataset names only. The executable menu is always application.json.
+V2 = os.environ.get('WIREVM_EDITOR_VERSION','2')=='2'
+DIALOGUE = os.environ.get('WIREVM_EDITOR_DIALOGUE')=='1'
 from wirevm.reading import Readings
 from wirevm.corpus import multiline
 
@@ -125,7 +128,7 @@ def simulate(s,row):
     from wirevm.tools import runtime
     try:
         out=s._handle.call('simulate',sentences=sentences(row['syntax']),program=row['calls'],
-            parts=os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1',lexicon=runtime.lexicon(s.role_types))
+            parts=True,lexicon=runtime.lexicon(s.role_types))
     except Refused as error:
         raise ValueError(f"{row['session']}, turn {row['turn']}: {error}") from error
     after=Session.attach(out.pop('state'),s.role_types)

@@ -1,51 +1,51 @@
 # Persistent state profile. Load with drawing.sop and dialogue.sop.
 # draw.view in storage records explicit extents (zero means automatic).
 # Policy and render observations continue to report computed extents.
-@state.clock core.type of=state.clock closed=true
-@state.clock.turn core.slot of=state.clock key=turn kind=integer min=0 required=true
-@state.clock.last core.slot of=state.clock key=last kind=string required=true
-@state.clock.version core.slot of=state.clock key=version enum=one required=true
-@state.canvas core.type of=state.canvas closed=true
-@state.canvas.serial core.slot of=state.canvas key=serial kind=integer min=0 required=true
-@state.canvas.revision core.slot of=state.canvas key=revision kind=ref to=draw.revision required=true present=true
-@state.layout core.type of=state.layout closed=true
-@state.layout.axis core.slot of=state.layout key=axis kind=string required=true
-@state.layout.manual core.slot of=state.layout key=manual enum=true enum=false required=true
-@state.layout.order core.slot of=state.layout key=order kind=ref to=draw.node many=true
+@host.clock core.type of=host.clock closed=true
+@host.clock.turn core.slot of=host.clock key=turn kind=integer min=0 required=true
+@host.clock.last core.slot of=host.clock key=last kind=string required=true
+@host.clock.version core.slot of=host.clock key=version enum=one required=true
+@draw.canvas core.type of=draw.canvas closed=true
+@draw.canvas.serial core.slot of=draw.canvas key=serial kind=integer min=0 required=true
+@draw.canvas.revision core.slot of=draw.canvas key=revision kind=ref to=draw.revision required=true present=true
+@draw.layout core.type of=draw.layout closed=true
+@draw.layout.axis core.slot of=draw.layout key=axis kind=string required=true
+@draw.layout.manual core.slot of=draw.layout key=manual enum=true enum=false required=true
+@draw.layout.order core.slot of=draw.layout key=order kind=ref to=draw.node many=true
 
 # The ledger keeps assertions, corrections and denials in wire order. Identity
 # comes from references. A parent is a participant or another entity.
-@state.entity core.type of=state.entity closed=true
-@state.entity.key core.slot of=state.entity key=key kind=string required=true
-@state.entity.parent core.slot of=state.entity key=parent kind=ref to=state.entity
-@state.entity.role core.slot of=state.entity key=role kind=string
-@state.claim core.type of=state.claim closed=true
-@state.claim.subject core.slot of=state.claim key=subject kind=ref to=state.entity required=true present=true
-@state.claim.speaker core.slot of=state.claim key=speaker kind=ref to=state.entity required=true present=true
-@state.claim.category core.slot of=state.claim key=category kind=string required=true
-@state.claim.field core.slot of=state.claim key=field kind=string required=true
-@state.claim.value core.slot of=state.claim key=value kind=string required=true
-@state.claim.turn core.slot of=state.claim key=turn kind=integer min=0 required=true
-@state.claim.polarity core.slot of=state.claim key=polarity enum=positive enum=negative required=true
+@dialog.entity core.type of=dialog.entity closed=true
+@dialog.entity.key core.slot of=dialog.entity key=key kind=string required=true
+@dialog.entity.parent core.slot of=dialog.entity key=parent kind=ref to=dialog.entity
+@dialog.entity.role core.slot of=dialog.entity key=role kind=string
+@dialog.claim core.type of=dialog.claim closed=true
+@dialog.claim.subject core.slot of=dialog.claim key=subject kind=ref to=dialog.entity required=true present=true
+@dialog.claim.speaker core.slot of=dialog.claim key=speaker kind=ref to=dialog.entity required=true present=true
+@dialog.claim.category core.slot of=dialog.claim key=category kind=string required=true
+@dialog.claim.field core.slot of=dialog.claim key=field kind=string required=true
+@dialog.claim.value core.slot of=dialog.claim key=value kind=string required=true
+@dialog.claim.turn core.slot of=dialog.claim key=turn kind=integer min=0 required=true
+@dialog.claim.polarity core.slot of=dialog.claim key=polarity enum=positive enum=negative required=true
 # One most recent successful reference per entity, including reads.
-@state.mention core.type of=state.mention closed=true
-@state.mention.subject core.slot of=state.mention key=subject kind=ref to=state.entity required=true present=true
-@state.mention.field core.slot of=state.mention key=field kind=string required=true
-@state.mention.turn core.slot of=state.mention key=turn kind=integer min=0 required=true
-@state.topic core.type of=state.topic closed=true
-@state.topic.subject core.slot of=state.topic key=subject kind=ref to=state.entity required=true present=true
-@state.question core.type of=state.question closed=true
-@state.question.subject core.slot of=state.question key=subject kind=ref to=state.entity required=true present=true
-@state.question.category core.slot of=state.question key=category kind=string required=true
-@state.question.field core.slot of=state.question key=field kind=string required=true
-@state.clarify core.type of=state.clarify closed=true
-@state.clarify.field core.slot of=state.clarify key=field kind=string required=true
-@state.clarify.candidate core.slot of=state.clarify key=candidate kind=ref to=state.entity many=true present=true required=true
+@dialog.mention core.type of=dialog.mention closed=true
+@dialog.mention.subject core.slot of=dialog.mention key=subject kind=ref to=dialog.entity required=true present=true
+@dialog.mention.field core.slot of=dialog.mention key=field kind=string required=true
+@dialog.mention.turn core.slot of=dialog.mention key=turn kind=integer min=0 required=true
+@dialog.topic core.type of=dialog.topic closed=true
+@dialog.topic.subject core.slot of=dialog.topic key=subject kind=ref to=dialog.entity required=true present=true
+@dialog.question core.type of=dialog.question closed=true
+@dialog.question.subject core.slot of=dialog.question key=subject kind=ref to=dialog.entity required=true present=true
+@dialog.question.category core.slot of=dialog.question key=category kind=string required=true
+@dialog.question.field core.slot of=dialog.question key=field kind=string required=true
+@dialog.clarify core.type of=dialog.clarify closed=true
+@dialog.clarify.field core.slot of=dialog.clarify key=field kind=string required=true
+@dialog.clarify.candidate core.slot of=dialog.clarify key=candidate kind=ref to=dialog.entity many=true present=true required=true
 
 # Private checkpoints are only present on disk. Their objects have separate IDs.
-@state.checkpoint core.type of=state.checkpoint closed=true
-@state.checkpoint.stack core.slot of=state.checkpoint key=stack enum=initial enum=undo enum=redo required=true
-@state.checkpoint.member core.slot of=state.checkpoint key=member kind=ref many=true required=true present=true
+@host.checkpoint core.type of=host.checkpoint closed=true
+@host.checkpoint.stack core.slot of=host.checkpoint key=stack enum=initial enum=undo enum=redo required=true
+@host.checkpoint.member core.slot of=host.checkpoint key=member kind=ref many=true required=true present=true
 
 @state.scope core.type of=state.scope closed=true
 @state.scope.module core.slot of=state.scope key=module kind=atom required=true

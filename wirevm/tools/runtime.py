@@ -17,7 +17,7 @@ _lexicons = {}
 
 
 def _catalog():
-    from .editor import TYPES,BOOK,DIALOGUE_TOOLS,PUBLIC,V2,DIALOGUE
+    from .editor import TYPES,BOOK,DIALOGUE_TOOLS,PUBLIC
     from wirevm.tools.editor_scene import INK, CAT
     from .editor_policy import CLASSES,BINS,OPS,SLOTS,mask,D
     from wirevm.tools.drawing_svg import font
@@ -35,8 +35,7 @@ def _catalog():
             dx=face.getlength(a+b)-widths[a]-widths[b]
             if dx:
                 kern[a+b]=dx
-    return dict(version=2 if V2 else 1,**({'literalParts':True} if os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1' else {}),
-                **({'dialogue':sorted(DIALOGUE_TOOLS)} if DIALOGUE else {}),
+    return dict(version=2,literalParts=True,dialogue=sorted(DIALOGUE_TOOLS),
                 copyGroup=json.loads((ROOT/'worlds/editor/copy-group.json').read_text()),
                 public=[vars(w) for w in PUBLIC],
                 replies=REPLIES,book=BOOK,cat=CAT,ink=INK,

@@ -9,7 +9,9 @@ from ..sop import parse
 from ..vm import Refused
 from . import runtime
 from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
-HOST = frozenset(k for k in ALLOWED if k=='tool.draw-render' or k=='tool.draw-check' or k=='tool.halt')
+from .editor_scene import APPLICATION
+
+HOST = frozenset(APPLICATION['host'])
 OPS = [None,*sorted(ALLOWED-HOST)]
 SLOTS = [[key for key,_ in schema.PARAMS[op]] if op else [] for op in OPS]
 CLASSES = [None,*sorted({TYPES[op,key] for op,keys in zip(OPS,SLOTS) for key in keys}|set(OBJECT_TYPES))]

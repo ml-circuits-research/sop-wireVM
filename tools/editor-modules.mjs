@@ -40,7 +40,7 @@ export function modules(text){
 // In this application the generic VM's open reference slots each have a closed domain.
 // Feed the narrowed targets into the same validator that handles explicit core.slot to=.
 export function constrain(profile,source){
-  const domains={'state.checkpoint/member':profile.scopes.document}
+  const domains={'host.checkpoint/member':profile.scopes.document}
   if(profile.scopes.execution){
     const grammar=compileState([source('schemas/worlds/editor/effects.sop')],{domains:['state.domain']})
     for(const row of SOPWorldInstance.fromSOP(grammar,source('worlds/editor/domains.sop'))){
@@ -66,6 +66,13 @@ export function checkModules({profile,effects,state,source}){
     const prefix=type.split('.')[0],row=families[prefix]
     need(Object.hasOwn(families,prefix)&&row.purpose?.trim()&&row.alternatives?.trim()&&
       row.owners?.includes(domain),'Unreviewed family or owner '+type+' in '+domain)
+  }
+  for(const [type,domain] of owner){
+    const prefix=type.split('.')[0]
+    const expected=prefix==='tool'?(type==='tool.call'?'vm':type==='tool.halt'?'host':
+       type.startsWith('tool.draw-')?'drawing':type.startsWith('tool.dialog-')?'dialogue':undefined):
+       families[prefix].owners.length===1?families[prefix].owners[0]:undefined
+    need(domain===expected,'Namespace does not identify a unique owner for '+type)
   }
   const declarations=new Set([...Object.keys(profile.fields),...Object.keys(state.fields)])
   for(const t of declarations)need(owner.has(t),'Unowned wire '+t)
@@ -108,9 +115,13 @@ export function checkModules({profile,effects,state,source}){
 // definition behind the back of the application profile.
 export function checkLocations(source){
   const seen=new Set()
+  const app=JSON.parse(source('worlds/editor/application.json'))
   for(const dir of ['schemas/tools','schemas/worlds/editor']){
     const calls=dir==='schemas/tools'
-    for(const file of readdirSync(new URL('../'+dir+'/',import.meta.url)).filter(f=>f.endsWith('.sop'))){
+    const files=readdirSync(new URL('../'+dir+'/',import.meta.url)).filter(f=>f.endsWith('.sop'))
+    const wanted=calls?app.tools:[...app.schemas,'effects']
+    need(files.length===wanted.length&&files.every(f=>wanted.includes(f.slice(0,-4))),'Unexpected schema in '+dir)
+    for(const file of files){
       const local=new Set(),used=new Set(),path=dir+'/'+file
       for(const {type,attrs} of parse(source(path))){
         const param=type==='tool.param'

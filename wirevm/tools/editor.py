@@ -1,45 +1,26 @@
 """One transaction per turn, with typed arguments from the public scene, KB and reader."""
 from .session_client import State, attributes, context, perception, sentences, wire, canvas, pending
 from . import runtime
-import os
 
 from .. import schema
 from ..sop import Wire, REF, parse
 from ..twires import register
 from ..vm import VM, Refused
 from .drawing import NAMES as BASE, TARGETS, OBJECT_TYPES
-from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, V2, DIALOGUE
+from .editor_scene import Canvas, BOOK, ROOT, PUBLIC, APPLICATION
 from . import conversation
 
 DOMAINS = {(w.get('of'),w.get('key')): frozenset(w.all('target'))
            for w in parse((ROOT/'worlds/editor/domains.sop').read_text())}
-PATH = ROOT/'schemas/tools/editor.sop'
-NEW = schema.add_file(PATH)
-TYPES = TARGETS | {(w.get('of'),w.get('key')): w.get('to') for w in parse(PATH.read_text())
-                   if w.type=='core.slot'}
-if V2:
-    extra = ROOT/'schemas/tools/gestures.sop'
-    NEW += schema.add_file(extra)
-    TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(extra.read_text())
-                  if w.type=='core.slot'})
-if os.environ.get('WIREVM_EDITOR_STATE')=='1':
-    completion = ROOT/'schemas/tools/completion.sop'
-    NEW += schema.add_file(completion)
-    TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(completion.read_text())
-                  if w.type=='core.slot'})
-DIALOGUE_TOOLS = set()
-if DIALOGUE:
-    graph_contract = ROOT/'schemas/tools/conversation.sop'
-    DIALOGUE_TOOLS = set(schema.add_file(graph_contract))
-    if 'talk-reference' in BOOK:
-        reference_contract = ROOT/'schemas/tools/references.sop'
-        DIALOGUE_TOOLS.update(schema.add_file(reference_contract))
-        TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(reference_contract.read_text())
+NEW = []
+TYPES = dict(TARGETS)
+for module in APPLICATION['tools']:
+    path=ROOT/'schemas/tools'/(module+'.sop')
+    if module!='drawing':
+        NEW.extend(schema.add_file(path))
+        TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(path.read_text())
                       if w.type=='core.slot'})
-    DIALOGUE_TOOLS.difference_update(BOOK['talk-replacement'])
-    NEW = [t for t in NEW if t not in BOOK['talk-replacement']] + sorted(DIALOGUE_TOOLS)
-    TYPES.update({(w.get('of'),w.get('key')): w.get('to') for w in parse(graph_contract.read_text())
-                  if w.type=='core.slot'})
+DIALOGUE_TOOLS = {t for t in NEW if t.startswith('tool.dialog-') and t!='tool.dialog-reply'}
 ALLOWED = frozenset([*BASE,*NEW,'tool.halt'])
 REPLIES = {}
 for phrase in parse((ROOT/'worlds/editor/replies.sop').read_text()):
@@ -69,7 +50,7 @@ class Editor(VM):
         self.history = ''
         self.svg = ''
         if literal_parts is None:
-            literal_parts = os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1'
+            literal_parts = True
         self.parts = literal_parts
         data = session._handle.call('begin',sentences=sentences(syntax),parts=literal_parts,
                                     lexicon=runtime.lexicon(session.role_types))

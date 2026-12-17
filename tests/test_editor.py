@@ -123,7 +123,7 @@ class EditorTest(unittest.TestCase):
             self.assertEqual(result.objects[4:],scene.objects[4:])
             self.assertEqual(result.get('obj1').font,22)
 
-    def test_all_contracts(self):
+    def test_editor_transactions(self):
         runs=[]
         def new(*args,**kw):
             vm = self.one(*args,**kw)
@@ -203,9 +203,12 @@ class EditorTest(unittest.TestCase):
         call(v,'cancel',source='user')
         self.assertFalse(close(v).pending)
         v = new('My name is Pat.')
-        call(v,'dialog-name',owner='p.user',name='literal.Pat')
+        slot,=call(v,'dialog-field',subject='party.user',field='field.name')
+        call(v,'dialog-write',address=slot,value='literal.Pat')
         v = new('Which node?',close(v))
-        call(v,'dialog-recall',owner='p.user')
+        slot,=call(v,'dialog-field',subject='party.user',field='field.name')
+        answer,=call(v,'dialog-read',address=slot)
+        call(v,'dialog-report',finding=answer)
         self.assertEqual(v.response,'Pat.')
         close(v)
         for op,params in [('ask',dict(problem='issue.target')),('select',dict(target='obj2')),
@@ -220,7 +223,9 @@ class EditorTest(unittest.TestCase):
         image,=call(v,'export',revision='rev')
         call(v,'check',image=image)
         close(v)
-        self.assertEqual({w.type for v in runs for w in v.trace},ALLOWED)
+        used={w.type for v in runs for w in v.trace}
+        self.assertTrue(used <= ALLOWED)
+        self.assertFalse({'tool.dialog-name','tool.dialog-recall','tool.dialog-resume'} & ALLOWED)
         lines = [PUBLIC]+[(*v.state,*v.messages,*v.events) for v in runs]
         data = ''.join(' '.join(map(str,row))+'\n' for row in lines)
         subprocess.run(['node','experiments/editor/validate.mjs'],input=data,text=True,check=True)

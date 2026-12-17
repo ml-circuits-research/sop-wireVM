@@ -3,18 +3,8 @@
 @tool.dialog-reply core.type of=tool.dialog-reply extends=tool.call closed=true
 @tool.dialog-reply.choice core.slot of=tool.dialog-reply key=choice kind=ref to=dialog.choice required=true present=true
 @tool.dialog-reply.choice.accepts tool.param twire="tool.dialog-reply" key="choice" position=1 accepts=wire
-@tool.dialog-reply.source core.slot of=tool.dialog-reply key=source kind=ref to=dialog.turn required=true present=true
+@tool.dialog-reply.source core.slot of=tool.dialog-reply key=source kind=ref to=channel.turn required=true present=true
 @tool.dialog-reply.source.accepts tool.param twire="tool.dialog-reply" key="source" position=2 accepts=wire
-
-@tool.dialog-name core.type of=tool.dialog-name extends=tool.call closed=true
-@tool.dialog-name.owner core.slot of=tool.dialog-name key=owner kind=ref to=vm.value required=true present=true
-@tool.dialog-name.owner.accepts tool.param twire="tool.dialog-name" key="owner" position=1 accepts=wire
-@tool.dialog-name.name core.slot of=tool.dialog-name key=name kind=ref to=vm.value required=true present=true
-@tool.dialog-name.name.accepts tool.param twire="tool.dialog-name" key="name" position=2 accepts=wire
-
-@tool.dialog-recall core.type of=tool.dialog-recall extends=tool.call closed=true
-@tool.dialog-recall.owner core.slot of=tool.dialog-recall key=owner kind=ref to=vm.value required=true present=true
-@tool.dialog-recall.owner.accepts tool.param twire="tool.dialog-recall" key="owner" position=1 accepts=wire
 
 @tool.draw-pair core.type of=tool.draw-pair extends=tool.call closed=true
 @tool.draw-pair.first core.slot of=tool.draw-pair key=first kind=ref to=draw.node required=true present=true
@@ -145,15 +135,15 @@
 @tool.draw-explain.revision.accepts tool.param twire="tool.draw-explain" key="revision" position=1 accepts=wire
 
 @tool.draw-help core.type of=tool.draw-help extends=tool.call closed=true
-@tool.draw-help.source core.slot of=tool.draw-help key=source kind=ref to=dialog.turn required=true present=true
+@tool.draw-help.source core.slot of=tool.draw-help key=source kind=ref to=channel.turn required=true present=true
 @tool.draw-help.source.accepts tool.param twire="tool.draw-help" key="source" position=1 accepts=wire
 
 @tool.draw-examples core.type of=tool.draw-examples extends=tool.call closed=true
-@tool.draw-examples.source core.slot of=tool.draw-examples key=source kind=ref to=dialog.turn required=true present=true
+@tool.draw-examples.source core.slot of=tool.draw-examples key=source kind=ref to=channel.turn required=true present=true
 @tool.draw-examples.source.accepts tool.param twire="tool.draw-examples" key="source" position=1 accepts=wire
 
 @tool.draw-cancel core.type of=tool.draw-cancel extends=tool.call closed=true
-@tool.draw-cancel.source core.slot of=tool.draw-cancel key=source kind=ref to=dialog.turn required=true present=true
+@tool.draw-cancel.source core.slot of=tool.draw-cancel key=source kind=ref to=channel.turn required=true present=true
 @tool.draw-cancel.source.accepts tool.param twire="tool.draw-cancel" key="source" position=1 accepts=wire
 
 @tool.draw-export core.type of=tool.draw-export extends=tool.call closed=true

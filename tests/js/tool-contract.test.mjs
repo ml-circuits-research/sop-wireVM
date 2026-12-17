@@ -11,6 +11,8 @@ import {catalog as c} from '../../experiments/editor/current-catalog.mjs'
 test('every selected tool has a current schema and return contract',()=>{
   execFileSync(process.execPath,['tools/effect-profile.mjs','--check'])
   checkMenu(c)
+  assert.throws(()=>checkMenu({...c,ops:c.ops.slice(0,-1)}),/catalog/)
+  assert.throws(()=>checkMenu({...c,dialogue:[]}),/dispatch/)
   const wrong=structuredClone(c)
   wrong.types[wrong.ops.indexOf('tool.dialog-field')].subject='draw.node'
   assert.throws(()=>checkMenu(wrong),/conflicts with schema/)
@@ -51,9 +53,9 @@ test('a malformed provider result rolls back an earlier valid edit and ends the 
 test('writes to a shared scope preserve identity and the original graph on failure',()=>{
   const original=openState(c,start(initial([['North','blue']])))
   const board=original.select('draw.node')[0]
-  const bad=[...original].filter(w=>!w.type.startsWith('state.clock')).map(w=>w===board?{...w,type:'draw.group'}:w)
+  const bad=[...original].filter(w=>!w.type.startsWith('host.clock')).map(w=>w===board?{...w,type:'draw.group'}:w)
   assert.throws(()=>original.replace('document',bad),/Changed type/)
   assert.throws(()=>original.patch('document',{put:[wire('bad','draw.focus',ref('object','rev'))]}),/Bad reference/)
-  assert.throws(()=>original.patch('clock',{put:[wire('clock','state.clock',atom('turn',-1),atom('version','one'),str('last',''))]}),/Invalid number/)
+  assert.throws(()=>original.patch('clock',{put:[wire('clock','host.clock',atom('turn',-1),atom('version','one'),str('last',''))]}),/Invalid number/)
   assert.equal(original.get(board.id).type,'draw.node')
 })

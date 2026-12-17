@@ -1,0 +1,135 @@
+{
+  "vm.result": {
+    "modules": [
+      "w.dialogue"
+    ],
+    "decision": "General operation receipt with a typed producer. The imported tab result is session specific."
+  },
+  "vm.value": {
+    "modules": [
+      "k.schema-vocabulary"
+    ],
+    "decision": "Copyable value with a reference to its source. A vocabulary definition is insufficient."
+  },
+  "syntax.relation": {
+    "modules": [
+      "k.kinds",
+      "k.layouts",
+      "k.schema-vocabulary",
+      "k.spatial2d",
+      "w.reader.en.requests"
+    ],
+    "decision": "Preserve the original reader contract and directional references."
+  },
+  "channel.turn": {
+    "modules": [
+      "k.faces",
+      "k.styles",
+      "w.dialogue"
+    ],
+    "decision": "A turn references reader wires directly and names both speaker and listener."
+  },
+  "dialog.binding": {
+    "modules": [
+      "k.procedures",
+      "w.reader.en"
+    ],
+    "decision": "The provider identifies the actual subject and records evidence for a pronoun."
+  },
+  "dialog.category": {
+    "modules": [
+      "k.charts"
+    ],
+    "decision": "Classification of a discourse entity, independent of chart axes."
+  },
+  "dialog.choice": {
+    "modules": [
+      "w.lang.en"
+    ],
+    "decision": "An addressable social act, with multiple possible realisations."
+  },
+  "dialog.phrase": {
+    "modules": [
+      "w.lang.en",
+      "w.lang.ro"
+    ],
+    "decision": "A validated complete utterance with its source and reader circuit."
+  },
+  "dialog.subject": {
+    "modules": [
+      "k.composition2d"
+    ],
+    "decision": "A transient entity handle spanning multiple turns, distinct from spatial composition."
+  },
+  "dialog.question": {
+    "modules": [
+      "w.dialogue"
+    ],
+    "decision": "A typed outstanding property bound to an entity in the session graph."
+  },
+  "dialog.topic": {
+    "modules": [
+      "k.diagrams"
+    ],
+    "decision": "A pointer to a recent discourse entity, independent of a diagram concept."
+  },
+  "draw.edge": {
+    "modules": [
+      "w.diagram"
+    ],
+    "decision": "Editable connector with persistent identity and a separate revisioned view."
+  },
+  "draw.group": {
+    "modules": [
+      "k.geo",
+      "w.diagram",
+      "w.drawing"
+    ],
+    "decision": "Membership links to the live node handles and participates in undo."
+  },
+  "draw.node": {
+    "modules": [
+      "w.diagram",
+      "w.reader.en"
+    ],
+    "decision": "Stable diagram identity, with coordinates and appearance versioned separately."
+  },
+  "draw.object": {
+    "modules": [
+      "k.objects",
+      "w.drawing"
+    ],
+    "decision": "Abstract base for editor handles with revision and deletion semantics."
+  },
+  "draw.result": {
+    "modules": [
+      "w.dialogue"
+    ],
+    "decision": "Edit receipt carries references to a revision, surviving objects and removed IDs."
+  },
+  "draw.revision": {
+    "modules": [
+      "w.dialogue"
+    ],
+    "decision": "Version of the current document, checked for stale edits."
+  },
+  "draw.view": {
+    "modules": [
+      "w.calendar",
+      "w.map"
+    ],
+    "decision": "All geometric and visual attributes for one document revision."
+  },
+  "draw.layout": {
+    "modules": [
+      "k.layouts"
+    ],
+    "decision": "An active placement policy with ordered node references and a manual flag."
+  },
+  "host.clock": {
+    "modules": [
+      "w.request"
+    ],
+    "decision": "Session turn sequence and serialization version owned by the host."
+  }
+}
