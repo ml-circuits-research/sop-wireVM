@@ -8,7 +8,9 @@ import {connector,rect,clear} from '../browser/editor-geometry.mjs'
 import {render,verifyImage} from '../browser/editor-svg.mjs'
 import {prompt,sceneText} from '../browser/editor.mjs'
 import {emptyWorld,view} from '../browser/editor-dialogue.mjs'
-import {perception,serialize} from '../browser/editor-wires.mjs'
+import {perception,serialize,represent,syntaxGraph,occurrences} from '../browser/editor-wires.mjs'
+import {constantFeatures} from '../browser/editor-network.mjs'
+import {checkObservations} from '../browser/tool-contract.mjs'
 
 const sessions=new Map(),transactions=new Map(),lexicons=new Map()
 let serial=0,c
@@ -63,7 +65,21 @@ function apply(tx,call){
 function dispatch(q){
   for(const id of q.release??[]){sessions.delete(id);transactions.delete(id)}
   switch(q.op){
-    case 'configure':c=q.catalog;return true
+    case 'configure':checkObservations(q.catalog.observations);c=q.catalog;return true
+    case 'constants':return constantFeatures(c)
+    case 'graph':return syntaxGraph(q.syntax,c.observations,q.ordered)
+    case 'occurrences':return [...occurrences(q.syntax)].map(([k,v])=>[k,[...v]])
+    case 'representation':{
+      const rep=represent(c,q.state,q.inputs)
+      const steps=[rep.features.length-1]
+      for(const group of q.groups){
+        rep.add(group)
+        steps.push(rep.features.length-1)
+      }
+      const n=c.public.length
+      return {features:rep.features,types:rep.types.slice(n),handles:rep.handles.slice(n),steps,
+        classified:q.query==null?null:rep.abstract(q.query)}
+    }
     case 'lexicon':lexicons.set(q.key,q.types);return true
     case 'start':return store(start(q.scene))
     case 'load':return store(restore(c,q.text))

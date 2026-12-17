@@ -115,8 +115,7 @@ export async function network(zip,wasm,config){
     add(x,mat(name+'proj',y))
     return add(x,ff(name+'mlp',norm(name+'ln2',x)))
   }
-  const pair=hasher(config.bins)
-  const constants=config.public.map(w=>mat('keys',embed([pair('type',w.type),pair('constant',w.id)])))
+  const constants=constantFeatures(config).map(features=>mat('keys',embed(features)))
   const layers=Object.keys(index).filter(k=>k.endsWith('.attn.weight')).length
   return {mode,begin(){
     const kv=Array.from({length:layers},()=>[]),keys=constants.slice()
@@ -154,6 +153,11 @@ export async function network(zip,wasm,config){
       return {type:config.ops[op],args}
     }
   }}
+}
+
+export function constantFeatures(config){
+  const pair=hasher(config.bins)
+  return config.public.map(w=>[pair('type',w.type),pair('constant',w.id)])
 }
 
 export function hasher(bins){

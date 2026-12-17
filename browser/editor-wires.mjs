@@ -45,8 +45,9 @@ export function perception(config,sentences,index){
         }
       }
     }
-    const deps=all(w,'dependent')
-    if(w.type==='syntax.nominal'&&deps.length)values.push([...deps,get(w,'head')].join(' '))
+    const {nominal}=config.observations
+    const deps=all(w,nominal.parts)
+    if(w.type===nominal.type&&deps.length)values.push([...deps,get(w,nominal.head)].join(' '))
     for(const value of values){
       if(!sources.has(value))sources.set(value,new Set())
       sources.get(value).add(w.id)
@@ -79,7 +80,7 @@ function syntaxSlots(w){
     return [total.get(k)===1?k:k+'['+n+']',t,v]
   })
 }
-function occurrences(syntax){
+export function occurrences(syntax){
   const words=new Map(syntax.map(w=>[w.id,w])),result=new Map()
   for(const w of syntax){
     const slots=syntaxSlots(w)
@@ -93,34 +94,43 @@ function occurrences(syntax){
   }
   return result
 }
-function evidenceOf(syntax,pair,ordered){
-  const outgoing=new Map(),links=new Map(),evidence=new Map()
+export function syntaxGraph(syntax,spec,ordered=true){
+  const {root,relation}=spec
+  const outgoing=new Map(),links=new Map(),rows=[]
   for(const w of syntax){
     for(const [k,t,v] of (ordered?syntaxSlots(w):w.slots))if(t==='ref')collect(outgoing,w.id,[k,v])
-    for(const a of all(w,'from'))for(const b of all(w,'to'))collect(outgoing,a,[w.type+'/'+lower(get(w,'marker')),b])
+    if(w.type===relation.type)for(const a of all(w,relation.start))for(const b of all(w,relation.end))
+      collect(outgoing,a,[w.type+'/'+lower(get(w,relation.label)),b])
   }
   let count=0
   function visit(id,verb,path,seen){
     if(seen.has(id))return
-    if(++count>50000)throw Error('Syntax graph is too large.')
+    if(++count>spec.pathBudget)throw Error('Syntax graph is too large.')
     collect(links,id,[verb,path])
     seen.add(id)
     for(const [role,dest] of outgoing.get(id)??[])visit(dest,verb,path+'/'+role,seen)
     seen.delete(id)
   }
-  for(const w of syntax)for(const v of all(w,'verb'))visit(w.id,lower(v),'',new Set())
+  if(spec.paths)for(const w of syntax)if(w.type===root.type)
+    for(const v of all(w,root.field))visit(w.id,lower(v),'',new Set())
   for(const w of syntax){
     for(const [k,t,v] of (ordered?syntaxSlots(w):w.slots))if(t==='str'){
-      const value=lower(v)
+      rows.push([lower(v),w.type+'/'+k,[...links.get(w.id)??[]]])
+    }
+  }
+  return rows
+}
+function evidenceOf(syntax,pair,ordered,spec){
+  const evidence=new Map()
+  for(const [value,role,links] of syntaxGraph(syntax,spec,ordered)){
       if(!evidence.has(value))evidence.set(value,new Map())
       const bag=evidence.get(value)
       const insert=entry=>bag.set(entry.toString(),entry)
-      insert(pair('mention',w.type+'/'+k))
-      for(const [verb,path] of links.get(w.id)??[]){
+      insert(pair('mention',role))
+      for(const [verb,path] of links){
         insert(pair('path',path))
         insert(pair('verb-path',verb+path))
       }
-    }
   }
   return v=>evidence.get(v)?.values()??[]
 }
@@ -134,7 +144,7 @@ export function represent(config,state,inputs){
   const syntax=inputs.filter(w=>w.type.startsWith('syntax.'))
   const ordered=config.orderedRoles===true
   const shapes=new Set(config.shapeFeatures??Object.keys(config.book.shape))
-  const evidence=evidenceOf(syntax,pair,ordered),roles=occurrences(syntax),candidates=new Map()
+  const evidence=evidenceOf(syntax,pair,ordered,config.observations)
   function register(w){
     if(address.has(w.id))throw Error('Duplicate wire ID')
     address.set(w.id,handles.length)
@@ -157,8 +167,6 @@ export function represent(config,state,inputs){
   }
   function append(w,source){
     register(w)
-    const occurrence=object(w)&&roles.get(lower(get(w,'label')))
-    if(occurrence)candidates.set(handles.length-1,[...occurrence].sort(sort))
     const f=[pair('type',w.type),pair('source',source)]
     for(const k of paths.get(w.id)??[])f.push(pair('incoming',k))
     for(const k of highlight.get(w.id)??[])f.push(pair('marked',k))
@@ -176,8 +184,14 @@ export function represent(config,state,inputs){
       }else{
         const v=lower(value)
         f.push(pair(role,v))
-        if(w.type.startsWith('syntax.'))f.push(pair('word',v),pair('abstract/'+name,abstract(v)))
-        if(w.type==='vm.value'||object(w)&&name==='label')f.push(pair('class',abstract(v)),...evidence(v))
+        if(w.type.startsWith('syntax.')){
+          f.push(pair('word',v))
+          if(config.observations.classes)f.push(pair('abstract/'+name,abstract(v)))
+        }
+        if(w.type==='vm.value'||object(w)&&name==='label'){
+          if(config.observations.classes)f.push(pair('class',abstract(v)))
+          f.push(...evidence(v))
+        }
       }
     }
     for(const view of properties.get(w.id)??[]){
@@ -200,7 +214,7 @@ export function represent(config,state,inputs){
   for(const w of state)append(w,'state')
   for(const w of inputs)append(w,'input')
   decision()
-  return {types,handles,features,candidates,add(events){
+  return {types,handles,features,abstract,add(events){
     for(const w of events)memory.set(w.id,w)
     for(const w of events){
       if(w.type.startsWith('tool.'))history.push(w.type)
