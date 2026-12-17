@@ -20,7 +20,7 @@ def export_trace(path, request, outcome, after):
     show('Public predicates shared across sessions',static)
     show('Executed wireVSS calls and results including the host stop',outcome.events)
     show('Same calls with the requested property supplied for diagnosis',after.events)
-    show('Text input that toolLLM would receive on the same world',request.session.prompt(request.text).splitlines())
+    show('Text input that toolLLM would receive on the same world',request.session.prompt(request.text,request.syntax).splitlines())
     path.write_text('\n'.join(lines))
 
 

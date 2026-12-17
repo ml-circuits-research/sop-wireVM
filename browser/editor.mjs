@@ -5,7 +5,7 @@ import {compareGesture} from './editor-intent.mjs'
 import {direct} from './editor-controls.mjs'
 import {initial,start,dimensions,layouts,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
-import {represent,reading,get,serialize,handle} from './editor-wires.mjs'
+import {represent,reading,get,serialize} from './editor-wires.mjs'
 import {checkMenu} from './tool-contract.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
 
@@ -30,12 +30,10 @@ export function sceneText(s){
   if(s.last)bits.push('last edit '+s.last)
   return bits.join('\n')
 }
-export function prompt(session,text){
+export function prompt(session,text,inputs=[]){
   const clean=s=>s.replaceAll('<','‹').replaceAll('>','›')
-  // A copy aid made only from the request. The VM still checks each ID
-  // against the reader's actual evidence. Nothing here selects a role.
-  const words=[...new Set(text.match(/[\p{L}\p{M}\p{N}]+/gu)??[])]
-  const copies=words.map(word=>'$literal.'+handle(word)).join(' ')
+  // Only the literal IDs copyable in this particular request. No syntax or earlier utterance.
+  const copies=inputs.filter(w=>w.type==='vm.value').map(w=>'$'+w.id).join(' ')
   return '<start_of_turn>user\nBoard\n'+clean(sceneText(session))+'\nRequest '+clean(text)+'\nSpelling '+copies+'<end_of_turn>\n<start_of_turn>model\n'
 }
 
@@ -141,7 +139,7 @@ export async function createEditor({mode,catalog,model,wasm,parse,generate,seed=
           rep.add(vm.step(action))
         }
       }else{
-        raw=await generate(prompt(s,text))
+        raw=await generate(prompt(s,text,vm.inputs))
         for(const action of parseProgram(raw))vm.step(action)
       }
       const result=vm.finish()

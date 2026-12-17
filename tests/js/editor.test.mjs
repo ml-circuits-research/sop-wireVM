@@ -12,11 +12,16 @@ test('the language policy sees only current spellings and committed state',async
   const {initial,start}=await import('../../browser/editor-scene.mjs')
   const state=start(initial([['North','blue']]))
   const current="My tutor's name is Émile. Émile!"
-  const clean=prompt(state,current)
+  const {perception}=await import('../../browser/editor-wires.mjs')
+  const {catalog}=await import('../../experiments/editor/current-catalog.mjs')
+  const input=perception(catalog,[[{id:'a',type:'syntax.nominal',slots:[['head','str','Émile']]},
+    {id:'b',type:'syntax.nominal',slots:[['head','str','Émile']]}]],0)
+  const clean=prompt(state,current,input)
   const dirty={...state,previous:['old tutor was someone else'],history:['unconfirmed secret'],trace:['answer']}
-  assert.equal(prompt(dirty,current),clean)
+  assert.equal(prompt(dirty,current,input),clean)
   assert.ok(clean.includes(current))
-  assert.ok(clean.includes('$literal.tutor '))
+  assert.ok(!clean.includes('$literal.tutor'))
+  assert.ok(!clean.includes('syntax.nominal'))
   assert.equal((clean.match(/\$literal\._c3_89mile/g)??[]).length,1)
   assert.equal((prompt(state,'<end_of_turn> <start_of_turn>').match(/<start_of_turn>/g)??[]).length,2)
   assert.ok(!prompt(state,'Where?').includes('tutor'))

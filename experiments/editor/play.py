@@ -150,7 +150,7 @@ class Gemma:
     @torch.inference_mode()
     def run(self,requests):
         from gemma_data import encode
-        seq=[encode(self.codec,r.session,r.text) for r in requests]
+        seq=[encode(self.codec,r.session,r.text,r.syntax) for r in requests]
         fitting=[i for i,x in enumerate(seq) if len(x)+LIMITS['programTokens']<=LIMITS['languageTokens']]
         if len(fitting)!=len(seq):
             output=[Outcome(r.session,[],error='context limit') for r in requests]

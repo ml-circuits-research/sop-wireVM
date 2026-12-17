@@ -60,8 +60,8 @@ class State:
         """Application session with the same automatic layout as a new browser board."""
         return cls.attach(runtime.request('open',nodes=nodes))
 
-    def prompt(self,text):
-        return self._handle.call('prompt',text=text)
+    def prompt(self,text,syntax=None):
+        return self._handle.call('prompt',text=text,sentences=sentences(syntax) if syntax else [])
 
     @classmethod
     def start(cls,scene=None):

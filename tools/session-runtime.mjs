@@ -83,7 +83,10 @@ function dispatch(q){
       .map(o=>({...o,extent:dimensions(c,o),primitive:c.book.primitives[o.shape]})),c.book.outline)
     case 'dimensions':return dimensions(c,q.item)
     case 'open':return store(start(initial(q.nodes)))
-    case 'prompt':return prompt(need(sessions,q.id),q.text)
+    case 'prompt':{
+      const s=need(sessions,q.id)
+      return prompt(s,q.text,perception(c,q.sentences,s.index))
+    }
     case 'add':return add(q.scene,q.kind,q.label,q.attrs)
     case 'edit':return edit(c,q.scene,q.name,q.args)
     case 'perception':return perception({...c,literalParts:q.parts},q.sentences,q.index)

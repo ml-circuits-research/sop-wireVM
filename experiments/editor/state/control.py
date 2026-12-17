@@ -37,7 +37,7 @@ def check():
     def inputs(s):
         vm=s.begin(readings[13])
         rep=Representation(vm.state,vm.messages)
-        text=s.prompt('Atlas.') if '--light' in sys.argv else encode(codec,s,'Atlas.')
+        text=s.prompt('Atlas.',readings[13]) if '--light' in sys.argv else encode(codec,s,'Atlas.',readings[13])
         return single(vm.state),rep.features,text
 
     def ask(i,field):
@@ -68,7 +68,13 @@ def check():
     assert 'poison' not in row['state']+row['input']+row['trace']+scene_text(before)
     assert row['state']==single(context(before)) and 'draw.edge' in row['trace']
     assert 'draw.edge' not in row['state']
-    fails(lambda:next(prepared([{**recipe,'state_sha256':'incorrect'}])),ValueError)
+    fails(lambda:next(prepared([{**recipe,'response':'incorrect'}])),ValueError)
+    if CIRCUITS:
+        # Old view digests are deliberately excluded. Full effect hashes run independently.
+        _,fresh=next(prepared([{**recipe,'state_sha256':'incorrect'}]))
+        assert fresh['state_sha256']==row['state_sha256']
+    else:
+        fails(lambda:next(prepared([{**recipe,'state_sha256':'incorrect'}])),ValueError)
     # A refused later call leaves the session untouched.
     saved=before.dump()
     fails(lambda:simulate(before,{**recipe,'calls':program+' @t2 tool.draw-delete target=$obj999'}),ValueError)

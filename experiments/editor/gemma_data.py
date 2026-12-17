@@ -19,8 +19,8 @@ def tokenizer():
     return codec
 
 
-def encode(codec,s,text):
-    return [codec.bos_id(),*codec.encode(s.prompt(text))]
+def encode(codec,s,text,syntax):
+    return [codec.bos_id(),*codec.encode(s.prompt(text,syntax))]
 
 
 @lru_cache(1)
@@ -30,7 +30,7 @@ def worker_codec():
 
 def example(s,r):
     codec=worker_codec()
-    inputs=encode(codec,s,r['text'])
+    inputs=encode(codec,s,r['text'],r['syntax'])
     target=codec.encode(r['calls'])
     if len(inputs)+LIMITS['programTokens']>LIMITS['languageTokens'] or len(target)+1>LIMITS['programTokens']:
         raise ValueError(f"{r['session']} turn {r['turn']} exceeds language context ({len(inputs)} input, {len(target)+1} output)")

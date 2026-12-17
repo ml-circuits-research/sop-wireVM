@@ -33,7 +33,7 @@ for(const mode of ['replay',...Object.keys(models)]){
     let crashed,actual
     try{
       if(mode==='replay'){
-        assert.equal(prompt(s,f.text),f.prompt)
+        assert.equal(prompt(s,f.text,vm.inputs),f.prompt)
         for(const call of parseProgram(f.gold))vm.step(call)
       }else{
         const rep=represent(c,vm.state,vm.inputs),choose=models[mode].begin()
