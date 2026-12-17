@@ -26,3 +26,7 @@ WORKERS=12 python experiments/compare/permuted.py fit
 ```
 
 The comparison reads only the control's packed menu, models, input arrays and panel. Each result under `$DR/compare/symbols` records the model and code digests. Copy the small reports only. Keep weights, generated arrays and server files in the external working directory.
+
+## Address diagnostic on development
+
+The regular measurement restores five declarations between training and evaluation. This changes the numerical addresses of every dynamic wire. To distinguish this effect from the extra choices, `python experiments/compare/positions.py toolVSS` runs the selected export twice on development. Both inputs keep the unpermuted 170 training declarations. They exclude all held-out markers and expose exactly the same choices. The second run reserves five inaccessible rows at the end of the constant table, leaving the addresses of the first 170 cells unchanged. The mask forbids selecting a reserved row in every argument position. Each policy follows its own calls. This diagnosis affects neither training nor model selection.
