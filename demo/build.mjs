@@ -14,6 +14,11 @@ const json=async path=>JSON.parse(await readFile(path))
 const info=await json(join(editor,'typed/release.json'))
 const gemma=await json(join(editor,'toolLLM/model.json'))
 if(!info.dataset||gemma.dataset!==info.dataset)throw Error('Incompatible model editions')
+const edition=await readFile(join(vm,'experiments/editor/circuits/dataset.json'))
+if(info.dataset!==hash(edition))throw Error('The packaged models were trained on another circuit edition.')
+for(const [name,expected] of Object.entries(JSON.parse(edition).files)){
+  if(hash(await readFile(join(vm,name)))!==expected)throw Error('Changed training input or executor '+name)
+}
 const limits=await json(join(vm,'worlds/editor/limits.json'))
 for(const bundle of [info,gemma])
   if(Object.keys(limits).some(k=>bundle.limits?.[k]!==limits[k]))
