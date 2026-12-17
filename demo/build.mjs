@@ -6,7 +6,7 @@ import {resolve, join} from 'node:path'
 
 const here=import.meta.dirname, vm=resolve(here,'..')
 const nlu=resolve(process.env.SOPLANG_NLU_ROOT||resolve(vm,'../soplang-nlu'))
-for(const generator of ['state-profile','effect-profile'])
+for(const generator of ['state-profile','effect-profile','gesture-profile'])
   execFileSync(process.execPath,['tools/'+generator+'.mjs','--check'],{cwd:vm,env:{...process.env,SOPLANG_NLU_ROOT:nlu}})
 const editor=join(vm,'models/editor/references')
 const hash=data=>createHash('sha256').update(data).digest('hex')

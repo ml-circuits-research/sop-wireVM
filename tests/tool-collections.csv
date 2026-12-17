@@ -9,6 +9,8 @@ wirevm/tools/dialogue.py,"[""dialog.record"",""dialog.ready""]","Separate dialog
 wirevm/tools/dialogue.py,"[""positive"",""negative""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""worlds/dialogue/lexicon.csv"",""file""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""speaker"",""listener""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
+wirevm/tools/drawing.py,"[""remove"",""ungroup""]",Operators sharing deletion or directed-edge receipts in the standalone drawing example.
+wirevm/tools/drawing.py,"[""arrow"",""redirect""]",Operators sharing deletion or directed-edge receipts in the standalone drawing example.
 wirevm/tools/drawing_scene.py,"[""worlds/drawing/catalog.csv"",""file""]",Base renderer property catalog.
 wirevm/tools/drawing_scene.py,"[""worlds/editor/palette.csv"",""file""]",Base renderer property catalog.
 wirevm/tools/drawing_scene.py,"[""0"",""1""]",Base renderer property catalog.
@@ -62,11 +64,14 @@ experiments/editor/check_scoring.py,"[""tool.draw-arrow"",""tool.draw-delete"","
 experiments/editor/circuits/generator_check.py,"[""generation.txt"",""file""]",Stored scenario checksums and canonical JSON separators for offline generator regression checks.
 experiments/editor/circuits/generator_check.py,"["","","":""]",Stored scenario checksums and canonical JSON separators for offline generator regression checks.
 experiments/editor/circuits/manifest.py,"[""dev"",""test""]",Freeze the implementation and verify the edition of the input corpus.
-experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""worlds/editor/palette.csv"",""worlds/k.colours/shards/colours-css.sop"",""worlds/drawing/catalog.csv"",""wirevm/tools/drawing_scene.py"",""tools/session-runtime.mjs"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""experiments/editor/shared.py"",""experiments/editor/traces.py"",""experiments/editor/world/pairs.py"",""experiments/editor/bind.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Freeze the implementation and verify the edition of the input corpus.
-experiments/editor/circuits/manifest.py,"[""state"",""effect""]",Freeze the implementation and verify the edition of the input corpus.
+experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""worlds/editor/palette.csv"",""worlds/k.colours/shards/colours-css.sop"",""worlds/drawing/catalog.csv"",""worlds/drawing/receipts.json"",""wirevm/tools/drawing.py"",""wirevm/tools/drawing_scene.py"",""tools/session-runtime.mjs"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""wirevm/tools/conversation.py"",""worlds/editor/wordnet/roles.tsv.gz"",""worlds/editor/wordnet/source.sha256"",""experiments/editor/shared.py"",""experiments/editor/traces.py"",""experiments/editor/client-*.csv"",""experiments/editor/requests.csv"",""experiments/editor/clients.py"",""experiments/editor/revision_clients.py"",""experiments/editor/dialogue/scenarios.py"",""experiments/editor/dialogue/*.csv"",""experiments/editor/references/sessions.py"",""experiments/editor/world/pairs.py"",""experiments/editor/bind.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""state"",""effect"",""gesture""]",Source files and build checks covered by the application fingerprint.
 experiments/editor/circuits/manifest.py,"[""sessions"",""turns""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""worlds/editor/palette.csv"",""file""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""worlds/drawing/catalog.csv"",""file""]",Freeze the implementation and verify the edition of the input corpus.
+experiments/editor/circuits/manifest.py,"[""experiments/editor/client-*.csv"",""file""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""experiments/editor/requests.csv"",""file""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""experiments/editor/dialogue/*.csv"",""file""]",Source files and build checks covered by the application fingerprint.
 experiments/editor/circuits/manifest.py,"[""node"",""--check""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/outcomes.py,"[""train"",""dev"",""test""]",Replay state fields and partitions for the migration guard.
 experiments/editor/circuits/outcomes.py,"[""scene"",""pending"",""focus"",""names"",""world"",""last"",""index""]",Replay state fields and partitions for the migration guard.
@@ -193,7 +198,6 @@ experiments/editor/dialogue/smoke.py,"[""Rome"",""Berlin""]",Fixed staged dialog
 experiments/editor/dialogue/smoke.py,"[""reader"",""text"",""syntax""]",Fixed staged dialogue with reader fixtures and known tool programs.
 experiments/editor/dialogue/smoke.py,"[""Blue"",""grey""]",Fixed staged dialogue with reader fixtures and known tool programs.
 experiments/editor/dialogue/smoke.py,"[""Test"",""grey""]",Fixed staged dialogue with reader fixtures and known tool programs.
-experiments/editor/dialogue/smoke.py,"[""user/friend"",""city""]",Fixed staged dialogue with reader fixtures and known tool programs.
 experiments/editor/dialogue/social.py,"[""references"",""backgrounds""]","Offline social paths, record fields, variants and comparison fixtures."
 experiments/editor/dialogue/social.py,"[""state"",""references""]","Offline social paths, record fields, variants and comparison fixtures."
 experiments/editor/dialogue/social.py,"[""dialogue"",""state""]","Offline social paths, record fields, variants and comparison fixtures."
@@ -445,7 +449,7 @@ experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record
 experiments/editor/shared.py,"[""context"",""base"",""alternative""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""train"",""dev"",""test""]","Offline shared paths, record fields, variants and comparison fixtures."
-experiments/editor/shared.py,"[""session"",""turn"",""split"",""text"",""syntax"",""calls"",""example"",""state_sha256"",""response"",""paired_board""]","Offline shared paths, record fields, variants and comparison fixtures."
+experiments/editor/shared.py,"[""source"",""session"",""turn"",""split"",""text"",""syntax"",""calls"",""example"",""state_sha256"",""response"",""paired_board""]","Fields carried into the simulator, including source identity for semantic auditing."
 experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""manifest.csv"",""file""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/speech.py,"[""social-e56-v1"",""persona-e56-v1"",""clinc-e60-train-v1""]","Offline speech paths, record fields, variants and comparison fixtures."
@@ -463,9 +467,9 @@ experiments/editor/state/control.py,"[""Same label"",""grey""]","Regression inpu
 experiments/editor/state/control.py,"[""obj3"",""obj1""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""obj1"",""obj3""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""to"",""obj1""]","Regression inputs to distinguish speaker, pending question, and referent."
-experiments/editor/state/control.py,"[""activity"",""name""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""name"",""Atlas"",""user""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""obj2"",""obj3""]","Regression inputs to distinguish speaker, pending question, and referent."
+experiments/editor/state/control.py,"[""activity"",""name""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""user/friend"",""user/manager""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/third_edge.py,"[""manifest"",""models""]","Offline third edge paths, record fields, variants and comparison fixtures."
 experiments/editor/third_edge.py,"[""wireVSS"",""toolVSS"",""toolLLM""]","Offline third edge paths, record fields, variants and comparison fixtures."
@@ -629,7 +633,7 @@ browser/editor-controls.mjs,"[""target"",""property=p.shape"",""value""]",Types 
 browser/editor-controls.mjs,"[""font"",""route"",""tail"",""tip""]",Types and arguments supplied by the Direct UI.
 browser/editor-controls.mjs,"[""label"",""shape"",""colour"",""background"",""style"",""font""]",Types and arguments supplied by the Direct UI.
 browser/editor-controls.mjs,"[""route"",""tail"",""tip""]",Types and arguments supplied by the Direct UI.
-browser/editor-dialogue.mjs,"[""journal"",""topic="",""mentions"",""waiting"",""clarification""]",Dialogue journal fields and status values allowed by the report tool.
+browser/editor-dialogue.mjs,"[""entities"",""journal"",""topic="",""mentions"",""waiting"",""clarification""]","Graph collections in a new session, with a separate identity table."
 browser/editor-dialogue.mjs,"[""ambiguous"",""unknown"",""yes"",""no""]",Dialogue journal fields and status values allowed by the report tool.
 browser/editor-guide.mjs,"[""arrows=arrow arrows connection connections connector connectors lines line edge edges link links connect direction style label"",""layout=layout layouts arrange rearrange align grid tree flow hub ring circle row column"",""editing=editing edit select selection move colour color resize size font text delete rename property properties node nodes shape shapes boxes star"",""chat=chat conversation talk greet remember memory names name persona"",""charts=chart charts plot graph bar bars data numbers"",""groups=group groups ungroup grouping"",""history=undo redo history restore reset clear export download svg save"",""walkthrough=walkthrough tutorial example examples demo story start""]","User-facing help topics, layout shortcuts and example descriptions. Exclude shortcuts from policy scores."
 browser/editor-guide.mjs,"[""horizontal=row"",""vertical=column"",""circle=ring"",""circular=ring"",""radial=hub"",""hierarchy=tree"",""hierarchical=tree""]","User-facing help topics, layout shortcuts and example descriptions. Exclude shortcuts from policy scores."
@@ -645,9 +649,6 @@ browser/editor-guide.mjs,"[""We can chat while we draw. Introduce yourself, then
 browser/editor-guide.mjs,"[""Give me a label and a number for each bar. The chart sits below the diagram."",""Try Undo to remove the last change. Use SVG to save the entire drawing.""]","User-facing help topics, layout shortcuts and example descriptions. Exclude shortcuts from policy scores."
 browser/editor-guide.mjs,"[""If an edit goes wrong, use Undo, then Redo if you change your mind. You can also ask about the last edit."",""Save chat keeps the conversation and your feedback. SVG saves the drawing. Download both before starting a new chat.""]","User-facing help topics, layout shortcuts and example descriptions. Exclude shortcuts from policy scores."
 browser/editor-guide.mjs,"[""walkthrough"",""editing"",""arrows"",""layout"",""groups"",""charts"",""chat"",""history""]","User-facing help topics, layout shortcuts and example descriptions. Exclude shortcuts from policy scores."
-browser/editor-intent.mjs,"[""right side"",""bottom right"",""bottom"",""bottom left"",""left side"",""top left"",""top"",""top right"",""right side""]","Generate visible descriptions of mouse gestures, independent of parsing and tool selection."
-browser/editor-intent.mjs,"[""nw=bottom right corner"",""n=bottom edge"",""ne=bottom left corner"",""e=left edge"",""se=top left corner"",""s=top edge"",""sw=top right corner"",""w=right edge""]","Generate visible descriptions of mouse gestures, independent of parsing and tool selection."
-browser/editor-intent.mjs,"[""row=a row"",""column=a column"",""grid=a grid"",""tree=a top-down tree"",""flow=a left-to-right flow"",""ring=a circle"",""hub=a hub-and-spoke layout""]","Generate visible descriptions of mouse gestures, independent of parsing and tool selection."
 browser/editor-intent.mjs,"[""start"",""end""]","Generate visible descriptions of mouse gestures, independent of parsing and tool selection."
 browser/editor-intent.mjs,"[""start"",""tail""]","Generate visible descriptions of mouse gestures, independent of parsing and tool selection."
 browser/editor-intent.mjs,"[""end"",""tip""]","Generate visible descriptions of mouse gestures, independent of parsing and tool selection."
@@ -681,7 +682,6 @@ browser/editor-svg.mjs,"[""xmlns=http://www.w3.org/2000/svg"",""width"",""height
 browser/editor-vm.mjs,"[""vm.value"",""draw.selection""]",UI evidence types and the operations which can restore an earlier scene.
 browser/editor-vm.mjs,"[""undo"",""redo"",""reset""]",UI evidence types and the operations which can restore an earlier scene.
 browser/editor-wires.mjs,"[""draw.node"",""draw.edge"",""draw.group""]",Typed object references used by the encoder.
-browser/editor.mjs,"[""tail"",""tip"",""route""]","Display properties, edit summaries and in-browser editor outcomes."
 browser/editor.mjs,"[""action"",""result=""]","Display properties, edit summaries and in-browser editor outcomes."
 browser/editor.mjs,"[""vm.result"",""draw.result"",""draw.outcome""]","Display properties, edit summaries and in-browser editor outcomes."
 browser/editor.mjs,"[""draw.node"",""draw.selection"",""draw.edge"",""draw.group"",""draw.svg""]","Display properties, edit summaries and in-browser editor outcomes."

@@ -1,44 +1,43 @@
+import L from './gesture-profile.mjs'
 import {dimensions} from './editor-scene.mjs'
 
-const article=word=>(/^[aeiou]/i.test(word)?'an ':'a ')+word
-const pixels=d=>Math.abs(d)+' pixel'+(Math.abs(d)===1?'':'s')
+const article=word=>(/^[aeiou]/i.test(word)?L.an:L.a)+word
+const pixels=d=>Math.abs(d)+L.pixel+(Math.abs(d)===1?'':L.plural)
 function offsets(dx,dy){
-  return [dx&&pixels(dx)+(dx>0?' to the right':' to the left'),dy&&pixels(dy)+(dy>0?' down':' up')].filter(Boolean).join(' and ')
+  return [dx&&pixels(dx)+(dx>0?L.toTheRight:L.toTheLeft),dy&&pixels(dy)+(dy>0?L.down:L.up)].filter(Boolean).join(L.and)
 }
 function side(angle){
   const i=Math.round(angle/45)
-  const near=['right side','bottom right','bottom','bottom left','left side','top left','top','top right','right side'][i]
+  const near=L.sides[i]
   const delta=angle-i*45
-  return Math.abs(delta)<3?'the '+near:Math.abs(delta)+' degrees '+(delta>0?'clockwise':'counterclockwise')+' from the '+near
+  return Math.abs(delta)<3?L.the+near:Math.abs(delta)+L.degrees+(delta>0?L.clockwise:L.counterclockwise)+L.fromThe+near
 }
 function reshape(name,f,o,grip){
   const [w,h]=o.extent,dw=f.width-w,dh=f.height-h
-  const changes=[dw&&pixels(dw)+(dw>0?' wider':' narrower'),dh&&pixels(dh)+(dh>0?' taller':' shorter')].filter(Boolean)
-  const fixed={nw:'bottom right corner',n:'bottom edge',ne:'bottom left corner',e:'left edge',
-    se:'top left corner',s:'top edge',sw:'top right corner',w:'right edge'}
-  const anchor=fixed[grip]
-  return changes.length?'Make '+name+' '+changes.join(' and ')+(anchor?', keeping the '+anchor+' in place':''):
-    'Keep '+name+' at its current size'
+  const changes=[dw&&pixels(dw)+(dw>0?L.wider:L.narrower),dh&&pixels(dh)+(dh>0?L.taller:L.shorter)].filter(Boolean)
+  const anchor=L.anchors[grip]
+  return changes.length?L.make+name+' '+changes.join(L.and)+(anchor?L.keepingThe+anchor+L.inPlace:''):
+    L.keep+name+L.atItsCurrentSize
 }
 function describeBend(name,f,o,gesture,board){
-  if(f.route==='auto')return 'Remove all the bends from '+name
+  if(f.route==='auto')return L.removeAllTheBendsFrom+name
   const points=v=>v?v.split(' ').map(p=>p.split(',').map(Number)):[]
   const a=points(o.route),b=points(f.route)
   if(b.length<a.length){
     const i=b.findIndex((p,k)=>p.join()!==a[k].join())
-    return 'Remove the '+(i<0?'last':'number '+(i+1))+' bend in '+name
+    return L.removeThe+(i<0?L.last:L.number+(i+1))+L.bendIn+name
   }
   const index=Number(gesture.grip?.split('-')[1]??0)
   const to=b[index]
   if(!to)throw Error('Missing bend')
   if(b.length===a.length){
     const [x,y]=a[index]
-    return 'Move '+(a.length===1?'the bend':'bend '+(index+1))+' in '+name+' '+offsets(to[0]-x,to[1]-y)
+    return L.move+(a.length===1?L.theBend:L.bend+(index+1))+L.in+name+' '+offsets(to[0]-x,to[1]-y)
   }
   const source=board.objects.find(obj=>obj.id===o.start)
   const dest=board.objects.find(obj=>obj.id===o.end)
   const [x,y]=gesture.origin??[Math.round((source.x+dest.x)/2),Math.round((source.y+dest.y)/2)]
-  return 'Bend '+name+' by pulling '+(!a.length?'the line':'segment '+(index+1))+' '+offsets(to[0]-x,to[1]-y)
+  return L.bendPrefix+name+L.byPulling+(!a.length?L.theLine:L.segment+(index+1))+' '+offsets(to[0]-x,to[1]-y)
 }
 // A description of a user gesture. Only this string enters the natural language path.
 export function intent(board,gesture){
@@ -46,53 +45,45 @@ export function intent(board,gesture){
   const o=board.objects.find(x=>x.id===target)
   const label=id=>board.objects.find(x=>x.id===id)?.label||id
   const link=o?.kind==='edge'
-  const name=link?'the arrow from '+label(o.start)+' to '+label(o.end):o?.label
+  const name=link?L.theArrowFrom+label(o.start)+L.to+label(o.end):o?.label
+  if(Object.hasOwn(L.simple,kind))return L.simple[kind].replace('{name}',()=>name)
   switch(kind){
     case 'layout': {
-      const name={row:'a row',column:'a column',grid:'a grid',tree:'a top-down tree',
-        flow:'a left-to-right flow',ring:'a circle',hub:'a hub-and-spoke layout'}[gesture.preset]
-      return 'Arrange all nodes in '+name+(gesture.first?' with '+label(gesture.first)+' in the centre':'')+'.'
+      const name=L.layouts[gesture.preset]
+      return L.arrangeAllNodesIn+name+(gesture.first?L.with+label(gesture.first)+L.inTheCentre:'')+'.'
     }
-    case 'node':return 'Add '+article(gesture.shape==='rounded'?'box':gesture.shape)+' named '+gesture.label+'.'
-    case 'arrow':return 'Connect '+name+' to '+label(gesture.to)+'.'
-    case 'select':return 'Select '+name+'.'
-    case 'reverse':return 'Reverse '+name+'.'
-    case 'copy':return 'Copy '+name+'.'
-    case 'delete':return 'Delete '+name+'.'
-    case 'ungroup':return 'Ungroup '+name+'.'
-    case 'undo':return 'Undo.'
-    case 'redo':return 'Redo.'
-    case 'cancel':return 'Cancel.'
+    case 'node':return L.add+article(gesture.shape==='rounded'?L.box:gesture.shape)+L.named+gesture.label+'.'
+    case 'arrow':return L.connect+name+L.to+label(gesture.to)+'.'
     case 'properties':break
     default:throw Error('Unknown gesture')
   }
   const parts=[]
   if(!link&&(f.x!=null||f.y!=null)&&!(gesture.grip&&f.width!=null)){
     const movement=offsets((f.x??o.x)-o.x,(f.y??o.y)-o.y)
-    if(movement)parts.push('Move '+name+' '+movement)
+    if(movement)parts.push(L.move+name+' '+movement)
   }
   if(f.width!=null)parts.push(reshape(name,f,o,gesture.grip))
-  if(f.shape)parts.push('Turn '+name+' into '+article(f.shape==='rounded'?'rounded box':f.shape))
-  if(f.colour)parts.push('Make '+name+' '+f.colour)
-  if(f.background)parts.push(f.background==='auto'?'Restore the original fill of '+name:'Fill '+name+' with '+f.background)
-  if(f.style)parts.push('Make '+name+' '+f.style)
-  if(f.font!=null)parts.push(f.font==='auto'?'Let the text in '+name+' resize automatically':'Set the text in '+name+' to '+pixels(f.font))
-  if(f.label!=null)parts.push(f.label?(link?'Label '+name+' as ':'Rename '+name+' to ')+f.label:'Remove the label from '+name)
-  if(f.route==='auto'&&f.tail==='auto'&&f.tip==='auto')parts.push('Reset the path and both ends of '+name)
+  if(f.shape)parts.push(L.turn+name+L.into+article(f.shape==='rounded'?L.roundedBox:f.shape))
+  if(f.colour)parts.push(L.make+name+' '+f.colour)
+  if(f.background)parts.push(f.background==='auto'?L.restoreTheOriginalFillOf+name:L.fill+name+L.with+f.background)
+  if(f.style)parts.push(L.make+name+' '+f.style)
+  if(f.font!=null)parts.push(f.font==='auto'?L.letTheTextIn+name+L.resizeAutomatically:L.setTheTextIn+name+L.to+pixels(f.font))
+  if(f.label!=null)parts.push(f.label?(link?L.label+name+L.as:L.rename+name+L.to)+f.label:L.removeTheLabelFrom+name)
+  if(f.route==='auto'&&f.tail==='auto'&&f.tip==='auto')parts.push(L.resetThePathAndBothEndsOf+name)
   else{
     if(f.route)parts.push(describeBend(name,f,o,gesture,board))
     for(const [end,k] of [['start','tail'],['end','tip']]){
       if(f[end]==null&&f[k]==null)continue
       const node=label(f[end]??o[end])
-      const which=k==='tail'?'start':'arrowhead'
-      if(f[k]==='auto')parts.push('Let the '+which+' attach automatically to '+node)
+      const which=k==='tail'?L.start:L.arrowhead
+      if(f[k]==='auto')parts.push(L.letThe+which+L.attachAutomaticallyTo+node)
       else{
-        const where=f[k]!=null?side(f[k])+' of '+node:node
+        const where=f[k]!=null?side(f[k])+L.of+node:node
         const source=label(o.start),dest=label(o.end)
-        if(k==='tail')parts.push(f.start?'Start the arrow to '+dest+' at '+where+' instead of '+source:
-          'Move the start of the arrow pointing to '+dest+' to '+where)
-        else parts.push(f.end?'Point the arrow from '+source+' at '+where+' instead of '+dest:
-          'Move the arrowhead from '+source+' to '+where)
+        if(k==='tail')parts.push(f.start?L.startTheArrowTo+dest+L.at+where+L.insteadOf+source:
+          L.moveTheStartOfTheArrowPointingTo+dest+L.to+where)
+        else parts.push(f.end?L.pointTheArrowFrom+source+L.at+where+L.insteadOf+dest:
+          L.moveTheArrowheadFrom+source+L.to+where)
       }
     }
   }
@@ -109,10 +100,10 @@ function diff(c,before,after){
     return !o?key||'none':o.kind==='edge'?(o.label?o.label+' ':'')+'('+map.get(o.start)?.label+' → '+map.get(o.end)?.label+')':o.label
   }
   const describe=(map,o)=>title(map,o.id)+(o.kind==='node'?' · '+o.colour+' '+o.shape+' ('+o.x+', '+o.y+')':'')
-  for(const [id,o] of old)if(!now.has(id))entries.push('Removed '+describe(old,o))
+  for(const [id,o] of old)if(!now.has(id))entries.push(L.removed+describe(old,o))
   for(const [id,o] of now){
     const a=old.get(id)
-    if(!a){entries.push('Added '+describe(now,o));continue}
+    if(!a){entries.push(L.added+describe(now,o));continue}
     const list=[]
     if(a.x!==o.x||a.y!==o.y)list.push('('+a.x+', '+a.y+') → ('+o.x+', '+o.y+') [Δx '+signed(o.x-a.x)+', Δy '+signed(o.y-a.y)+']')
     if(o.kind==='node'){
@@ -128,23 +119,23 @@ function diff(c,before,after){
     }
     if(list.length)entries.push(title(old,id)+' · '+list.join(', '))
   }
-  if(before.focus!==after.focus)entries.push('Selection '+title(old,before.focus)+' → '+title(now,after.focus))
-  if(JSON.stringify(before.scene.bars)!==JSON.stringify(after.scene.bars))entries.push('Chart '+JSON.stringify(after.scene.bars))
-  if(JSON.stringify(before.pending)!==JSON.stringify(after.pending))entries.push(after.pending?'Question about '+after.pending[0]:'Question closed')
-  if(JSON.stringify(before.names)!==JSON.stringify(after.names))entries.push('Names changed')
+  if(before.focus!==after.focus)entries.push(L.selection+title(old,before.focus)+' → '+title(now,after.focus))
+  if(JSON.stringify(before.scene.bars)!==JSON.stringify(after.scene.bars))entries.push(L.chart+JSON.stringify(after.scene.bars))
+  if(JSON.stringify(before.pending)!==JSON.stringify(after.pending))entries.push(after.pending?L.questionAbout+after.pending[0]:L.questionClosed)
+  if(JSON.stringify(before.names)!==JSON.stringify(after.names))entries.push(L.namesChanged)
   return entries.join(' · ')
 }
 export function compareGesture(c,via,before,after,result,reference){
   const direct=via==='direct'
-  const effect=diff(c,before,after)||'No visible change'
-  const lines=[(direct?'Direct':'Translated')+' · '+(result.program||'No calls').split('\n').map(t=>t.split(' ')[1]||'?').join(' → ')]
+  const effect=diff(c,before,after)||L.noVisibleChange
+  const lines=[(direct?L.direct:L.translated)+' · '+(result.program||L.noCalls).split('\n').map(t=>t.split(' ')[1]||'?').join(' → ')]
   if(direct)return {via,lines:[...lines,effect]}
-  const expected=reference.error?'Refused · '+reference.error:diff(c,before,reference.session)||'No visible change'
-  const gap=reference.error?'Direct edit unavailable':diff(c,reference.session,after)
+  const expected=reference.error?L.refused+reference.error:diff(c,before,reference.session)||L.noVisibleChange
+  const gap=reference.error?L.directEditUnavailable:diff(c,reference.session,after)
   const target=reference.requested?.map(w=>w.type).join(' → ')
   const used=(result.program||'').split('\n').map(t=>t.split(' ')[1]).join(' → ')
-  if(target&&target!==used)lines.push('Direct calls · '+target)
-  const same=!gap&&result.status!=='refused'&&(effect!=='No visible change'||target===used)
-  lines.push('Direct · '+expected,'Actual · '+effect,same?'Matches direct result':gap?'Difference · '+gap:result.status==='refused'?'The model refused the edit.':'Different action, no visible change.')
+  if(target&&target!==used)lines.push(L.directCalls+target)
+  const same=!gap&&result.status!=='refused'&&(effect!==L.noVisibleChange||target===used)
+  lines.push(L.directPrefix+expected,L.actual+effect,same?L.matchesDirectResult:gap?L.difference+gap:result.status==='refused'?L.theModelRefusedTheEdit:L.differentActionNoVisibleChange)
   return {via,lines,same}
 }

@@ -43,7 +43,7 @@ def collect():
             if f.suffix=='.py':
                 for line,terms in python_literals(f.read_text()):
                     yield name,line,terms
-            elif f.suffix=='.mjs' and name not in ('browser/effect-profile.mjs','browser/state-profile.mjs'):
+            elif f.suffix=='.mjs' and name not in ('browser/effect-profile.mjs','browser/state-profile.mjs','browser/gesture-profile.mjs'):
                 js.append(name)
     scan=subprocess.check_output(['node','tools/literal-inventory.mjs',*js],cwd=ROOT)
     for name,entries in json.loads(scan).items():

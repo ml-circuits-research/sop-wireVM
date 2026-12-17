@@ -1,6 +1,7 @@
 """Drawing TWires and their typed observation boundary. No private target reaches a session."""
 from dataclasses import dataclass,replace
 from hashlib import sha256
+import json
 from itertools import permutations
 from functools import lru_cache
 
@@ -182,23 +183,20 @@ class DrawingVM(VM):
 OBJECT_TYPES=frozenset('draw.'+k for k in dict(node=1,group=1,edge=1))
 
 
+RECEIPTS=json.loads((ROOT/'worlds/drawing/receipts.json').read_text())
+
+
 def describe(scene,op,args,key):
-    obj=scene.get(key) if op!='remove' and op!='ungroup' else None
-    if op=='arrow' or op=='redirect':
-        return f'{scene.get(obj.start).label} → {scene.get(obj.end).label}.'
+    if op in ('remove','ungroup'):
+        return RECEIPTS[op]
+    obj=scene.get(key)
+    if op in ('arrow','redirect'):
+        return RECEIPTS['edge'].format(start=scene.get(obj.start).label,end=scene.get(obj.end).label)
     if op=='group':
-        return obj.label+' now contains '+', '.join(scene.get(k).label for k in obj.members)+'.'
-    if op=='node':
-        return 'Added '+obj.label+'.'
-    if op=='rename':
-        return 'Renamed it to '+obj.label+'.'
-    if op=='set':
-        if args['property']=='label':
-            return 'The label is now “'+obj.label+'”.'
-        return f"{obj.label} · {args['property']} = {args['value']}."
-    if op=='move':
-        return 'Moved '+obj.label+'.'
-    return 'Removed the group.' if op=='ungroup' else 'Removed the object.'
+        return RECEIPTS[op].format(name=obj.label,members=', '.join(scene.get(k).label for k in obj.members))
+    if op=='set' and args['property']=='label':
+        return RECEIPTS['label'].format(name=obj.label)
+    return RECEIPTS[op].format(name=obj.label,property=args.get('property'),value=args.get('value'))
 
 
 def execute(vm,call):

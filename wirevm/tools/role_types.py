@@ -30,6 +30,11 @@ def wordnet_root():
 
 def from_wordnet(root=None):
     root=root or wordnet_root()
+    if root.resolve()==(CATEGORIES.parent/'wordnet').resolve():
+        data=gzip.decompress((root/'roles.tsv.gz').read_bytes())
+        if (root/'source.sha256').read_text().splitlines()!=[sha256(CATEGORIES.read_bytes()).hexdigest(),sha256(data).hexdigest()]:
+            raise ValueError('Rebuild role projection from verified WordNet inputs')
+        return MappingProxyType(dict(row.split('\t') for row in data.decode().splitlines()))
     def verified(name,digest):
         path=root/name
         data=path.read_bytes() if path.is_file() else gzip.decompress((root/(name+'.gz')).read_bytes())
