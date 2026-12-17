@@ -15,6 +15,13 @@ class LanguageCore(unittest.TestCase):
                        "x={'red':0,'blue':1}","x='second-list.csv'","x=r'green|blue'"):
             self.assertTrue(list(inventory['python_literals'](source)),source)
 
+    def test_unattributed_legacy_language_is_rejected(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'lexicon.csv'
+            path.write_text('class,values\nnegative,sad terrible\n')
+            self.assertTrue(inventory['lexicon_errors'](path))
+
     def test_drawing_inventory(self):
         catalog=ROOT/'worlds/drawing/catalog.csv'
         self.assertEqual(list(catalog.parent.glob('*.csv')),[catalog])

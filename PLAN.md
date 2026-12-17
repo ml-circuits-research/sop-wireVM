@@ -2,6 +2,10 @@
 
 Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului. Raportul rundei precedente rămâne mai jos.
 
+## Proveniența sentimentului
+
+`check-collections.py` scana listele Python și JavaScript. CSV-urile erau în afara controlului. Am păstrat [cele patru clase](worlds/dialogue/lexicon.csv) ale experimentului istoric, cu sursa manuală verificată la `cc555c48` și domeniul declarat. Aceste date nu alimentează editorul. Verificarea refuză acum date fără sursă, clase duplicate și un domeniu nedeclarat în acest fișier. Testul negativ reproduce formatul vechi.
+
 ## 5. Identitatea bazei de cunoaștere
 
 Un fișier gzip poate avea octeți diferiți pentru aceeași bază. Compararea înregistrărilor logice ar tolera și modificări în index. Am ales SHA-256 și dimensiunea bazei SQLite necomprimate, cu aceeași versiune SQL.js la scriere și citire. Catalogul nu mai depinde de mărimea gzip. Pachetul local are 36.316.631 de octeți comprimați. Citirea este limitată înainte de alocare. Testul cu două niveluri gzip trece pentru ambele și respinge o modificare de un octet. Nu am rulat pe o a doua arhitectură fizică.

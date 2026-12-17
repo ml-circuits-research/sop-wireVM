@@ -94,6 +94,21 @@ def admissible(source,terms,category,allowed):
     return False
 
 
+def lexicon_errors(path):
+    errors=[]
+    with path.open() as source:
+        rows=list(csv.DictReader(source))
+    seen=set()
+    for row in rows:
+        if (not row.get('class') or row['class'] in seen or not row.get('values','').strip()
+            or row.get('scope')!='legacy-dialogue'
+            or not re.fullmatch(r'manual:[a-f0-9]{8,40}:worlds/dialogue/lexicon[.]csv',row.get('source') or '')):
+            errors.append(f'Unattributed, duplicate or unscoped lexical data in {path}')
+        seen.add(row.get('class'))
+    if not rows:errors.append('Empty lexicon '+str(path))
+    return errors
+
+
 def audit():
     allowed=symbols()
     known=Counter()
@@ -103,7 +118,7 @@ def audit():
             if not admissible(r['source'],json.loads(r['terms']),r['class'],allowed):
                 raise ValueError('Undeclared language or misclassified collection in '+r['source']+' '+r['terms'])
             known[r['source'],r['terms']]+=1
-    errors=[]
+    errors=lexicon_errors(ROOT/'worlds/dialogue/lexicon.csv')
     for name,line,terms in collect():
         row=name,json.dumps(terms,ensure_ascii=False,separators=(',',':'))
         if not known[row]:
