@@ -1,6 +1,12 @@
-# Comparație pentru demo-ul de test
+# Continuarea antrenărilor
 
-[Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Antrenarea toolLLM continuă.
+* Fiecare dintre cele șase rulări continuă din greutățile de la trecerea 3. Starea AdamW nu fusese salvată. O reinițializez o singură dată și păstrez rata finală a programului inițial (12% din rata de vârf, 0,000192 pentru toolVSS și 0,000096 pentru wireVSS). Acest nivel e comun finalului rulării și continuării, fără a ghici câte treceri urmează. Păstrez pentru fiecare trecere greutățile, starea optimizatorului și scorul. Datele, ordinea determinată de numărul trecerii, limitele și executorul rămân aceleași.
+* La prima egalitate sau scădere a numărului de cereri rezolvate autonom pe dezvoltare opresc varianta și păstrez trecerea anterioară. Între meniuri aleg pentru fiecare model pe cele 19.703 cereri comune de dezvoltare. La egalitate prefer meniul de 60, apoi 66 fără tip. Pentru toolLLM aleg între cele două meniuri de 66 după suma rezultatelor celor două modele pe toate cele 20.604 cereri de dezvoltare, cu preferință pentru cel fără tip la egalitate.
+* Când trec verificările, demo-ul principal primește cele două modele selectate. Ascund toolLLM vechi până la publicarea celui nou. Experimentul de redenumire a conceptelor rămâne separat.
+
+## Runda inițială de trei treceri
+
+[Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Prima rulare toolLLM nu avea salvări intermediare și a fost oprită la cererea proprietarului.
 
 ## Testul cu apeluri executate de modele
 
