@@ -358,7 +358,7 @@ no change.
 
 What v1.1 excludes that v1 allows: an atom that starts with `?` (it is a variable now)
 or with `#` right after white space (it is a comment; after `=` it is text). Neither
-occurs in the v1 corpus of PSys2 (`compat/psys2`), which the tests read with this
+occurs in the v1 corpus of PSys2 (`archive/sopworld/compat/psys2`), which the tests read with this
 parser.
 
 The parser never resolves keys or references and never looks at types: short and

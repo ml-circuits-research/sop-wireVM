@@ -33,10 +33,10 @@
   },
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tools/build.mjs && node --test \"test/**/*.test.mjs\"",
+    "test": "node tools/build.mjs && node --test \"test/**/*.test.mjs\" \"../archive/sopworld/test/*.test.mjs\"",
     "test:full": "node tools/build.mjs && node --test && SOPWORLD_BUNDLE=1 node --test && SOPWORLD_COW_CHECK=1 node --test test/*.test.mjs",
     "test:slow": "node tools/slowest-tests.mjs",
-    "test:src": "node --test \"test/**/*.test.mjs\"",
+    "test:src": "node --test \"test/**/*.test.mjs\" \"../archive/sopworld/test/*.test.mjs\"",
     "test:browser": "node tools/browser-check.mjs",
     "test:browser-z3": "node tools/browser-z3-check.mjs",
     "bench": "node tools/bench.mjs",

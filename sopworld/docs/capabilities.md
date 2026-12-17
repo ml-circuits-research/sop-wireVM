@@ -1254,7 +1254,7 @@ print(ablation(cells, (t, c) => (c.strip ? t.replace(/^um /i, '') : t), { plain:
 
 ## Learn worlds from use (agent skills)
 
-*In `skills/`; since 0.97.*
+*In `archive/sopworld/skills/`; since 0.97.*
 *Works on: an application, its failures and held-out rows, and the knowledge repositories in `repos.pin`.*
 
 Eight skills turn the library's tools into steps an agent follows, always generically. A failing turn
@@ -1264,7 +1264,7 @@ honest list as "needs <generic piece>". The skills are: improve worlds from fail
 method (with the patch-smell checklist), author a live world, learn a world from examples, learn language
 rules, audit knowledge, expand and test a case, and consolidate. The gates are properties generated from
 the declared worlds, fresh probes and the honest list shrinking, with a two-phase acceptance rule. Each
-skill has a dry run, listed in skills/README.md.
+skill has a dry run, listed in archive/sopworld/skills/README.md.
 **Limits:** the dry runs read psys2's form pairs and the pinned catalog. A host's own run
 needs its adapter: the reader and the answers.
 

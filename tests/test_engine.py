@@ -46,8 +46,8 @@ class Engine(unittest.TestCase):
         import subprocess
         for name in ('narrative', 'decomposition'):
             out = subprocess.run(['node', os.path.join(ROOT, 'tools', 'check-schemas.mjs'), SOPWORLD,
-                                  os.path.join(ROOT, 'schemas', 'wirevm.sop'), os.path.join(ROOT, 'schemas', 'proposed', f'{name}.sop'),
-                                  '--', os.path.join(ROOT, 'schemas', 'proposed', f'{name}-example.sop')],
+                                  os.path.join(ROOT, 'schemas', 'wirevm.sop'), os.path.join(ROOT, 'archive', 'schemas', 'proposed', f'{name}.sop'),
+                                  '--', os.path.join(ROOT, 'archive', 'schemas', 'proposed', f'{name}-example.sop')],
                                  capture_output=True, text=True, timeout=60)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 

@@ -2,7 +2,7 @@
 
 How a system that already has its own schema, its own questions and its own operations
 can sit on the library, without the library knowing anything about it. The steps are
-general. The worked example at the end is `compat/psys2/`, a dialogue system whose three
+general. The worked example at the end is `archive/sopworld/compat/psys2/`, a dialogue system whose three
 sample worlds were rebuilt this way.
 
 The idea in one sentence: your wires go in unchanged, a small matrix says what they
@@ -153,7 +153,7 @@ failure in the report with its reason. A failure is usually one of three things:
 still to write, a convention of the old system that is not a fact (worth dropping), or
 logic that rules do not express (keep it in an action, and say so).
 
-## Current consumer integration: `compat/psys2/reader/`
+## Archived consumer integration: `archive/sopworld/compat/psys2/reader/`
 
 The owner retired the old PSys2 execution path. Its legend-dialect adapter,
 legacy dialogue matrices, recorded answer fixtures and replay runner are no longer
@@ -163,7 +163,7 @@ Git and worker-log.md; they are not acceptance criteria for the new application.
 The active reader integration uses declarations from the pinned knowledge repository,
 explicit request profiles and the public request schema. The application resolves
 validated requests against observed instances, executes declared tools, and supports
-replies with retained evidence. See `compat/psys2/reader/README.md` for corpus and
+replies with retained evidence. See `archive/sopworld/compat/psys2/reader/README.md` for corpus and
 provenance boundaries, and `test/reader-overlay-integration.test.mjs` for the published
 knowledge integration. Generic schema mapping remains a library capability; removing
 one retired consumer adapter does not remove that mechanism.

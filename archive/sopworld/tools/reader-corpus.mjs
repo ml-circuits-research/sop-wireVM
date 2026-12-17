@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {World,parse,str} from './lib-under-test.mjs';
+import {World,parse,str} from '../../../sopworld/tools/lib-under-test.mjs';
 const root=new URL('../compat/psys2/reader/',import.meta.url);
 export const sha256=text=>createHash('sha256').update(text).digest('hex');
 export const jsonRows=text=>text.split('\n').filter(line=>line.trim()&&!line.startsWith('//')).map(JSON.parse);

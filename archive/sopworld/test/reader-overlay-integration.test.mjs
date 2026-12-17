@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileGrammarOverlay, parseText, composeParses, readGrammarRequests, World, inspectRequest } from '../tools/lib-under-test.mjs';
-import { catalogWorld } from '../tools/worlds.mjs';
+import { compileGrammarOverlay, parseText, composeParses, readGrammarRequests, World, inspectRequest } from '../../../sopworld/tools/lib-under-test.mjs';
+import { catalogWorld } from '../../../sopworld/tools/worlds.mjs';
 import { ENGLISH_OVERLAY_TYPES, ENGLISH_READER_FACTS, ENGLISH_REQUEST_OPTIONS } from '../compat/psys2/reader/overlay.mjs';
 const world=await catalogWorld(ENGLISH_READER_FACTS);
 

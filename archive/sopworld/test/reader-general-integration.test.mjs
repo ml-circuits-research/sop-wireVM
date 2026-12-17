@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import * as api from '../tools/lib-under-test.mjs';import {catalogWorld}from'../tools/worlds.mjs';
+import * as api from '../../../sopworld/tools/lib-under-test.mjs';import {catalogWorld}from'../../../sopworld/tools/worlds.mjs';
 import {createGeneralEnglishReader,englishRequestMappings,ENGLISH_PHRASE_FACTS,ENGLISH_REQUEST_MAPPING_FACTS}from'../compat/psys2/reader/general.mjs';
 import {ENGLISH_FRAME_FACTS}from'../compat/psys2/reader/frames.mjs';
 const phraseWorld=await catalogWorld(ENGLISH_PHRASE_FACTS),frameWorld=await catalogWorld({...ENGLISH_FRAME_FACTS,...ENGLISH_REQUEST_MAPPING_FACTS,'w.lang.en':[...ENGLISH_FRAME_FACTS['w.lang.en'],'w.lang.en.prep'],'k.attributes':['k.attributes.attribute']});

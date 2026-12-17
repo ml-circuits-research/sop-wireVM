@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { World, readGrammarRequests, inspectRequest, valueText, composeParses } from '../tools/lib-under-test.mjs';
+import { World, readGrammarRequests, inspectRequest, valueText, composeParses } from '../../../sopworld/tools/lib-under-test.mjs';
 import { PROPERTY_CHANGE_REQUEST_PROFILE } from '../compat/psys2/reader/request-profile.mjs';
 const get=(...path)=>({$get:path});
 // Invented three-word language; adapter knowledge is explicit data, not English rules.

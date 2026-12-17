@@ -1,12 +1,10 @@
-// WireVM supplies the knowledge library locally. Optional pilot fixtures require an
-// explicit local checkout. Importing this module never invokes git or the network.
+// Use the checked-in WireVM view. No external pilot or network access.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
 import { buildView } from '../../tools/knowledge-worlds-view.mjs';
 
 const local = fileURLToPath(new URL('../../tools/knowledge-worlds/', import.meta.url));
-export const REPOS = [{ name: 'wirevm', kind: 'knowledge' }, { name: 'psys2', kind: 'application' }];
+export const REPOS = [{ name: 'wirevm', kind: 'knowledge' }];
 let ready = false;
 export function checkout(name) {
   if (name === 'wirevm') {
@@ -16,14 +14,12 @@ export function checkout(name) {
     }
     return local;
   }
-  const pilot = process.env.PSYS2_DIR;
-  return name === 'psys2' && pilot && existsSync(pilot) ? resolve(pilot) + '/' : null;
+  return null;
 }
 /** The knowledge repositories, in order of precedence: [{ name, dir }] (dir null offline). */
 export const knowledgeDirs = () => REPOS.filter((r) => r.kind === 'knowledge').map((r) => ({ name: r.name, dir: checkout(r.name) }));
 /** The first knowledge repository (the one the published w.* and k.* worlds come from today). */
 export const worldsDir = () => knowledgeDirs()[0]?.dir ?? null;
-export const psys2Dir = () => checkout('psys2');
 
 /** The SOP text of a published world: its schema and its shards, in order. */
 export function worldText(name) {

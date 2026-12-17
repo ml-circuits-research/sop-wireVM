@@ -143,12 +143,12 @@ class Machine(unittest.TestCase):
 class Registry(unittest.TestCase):
     def test_proposed_contracts_are_valid_schema(self):
         from wirevm import schema
-        root = os.path.join(os.path.dirname(__file__), '..', 'schemas', 'proposed', 'narrative.sop')
+        root = os.path.join(os.path.dirname(__file__), '..', 'archive', 'schemas', 'proposed', 'narrative.sop')
         names = schema.add_file(root)
         self.assertEqual(names, ['tool.at', 'tool.compose', 'tool.events', 'tool.realize', 'tool.summarize', 'tool.timeline'])
         self.assertEqual(schema.PARAMS['tool.compose'], [('content', 'wire'), ('spec', 'wire')])
         self.assertNotIn('tool.compose', TWIRES)                       # declared, not built
-        root = os.path.join(os.path.dirname(__file__), '..', 'schemas', 'proposed', 'decomposition.sop')
+        root = os.path.join(os.path.dirname(__file__), '..', 'archive', 'schemas', 'proposed', 'decomposition.sop')
         self.assertEqual(schema.add_file(root), ['tool.solve', 'tool.split'])
 
     def test_minimal_set(self):

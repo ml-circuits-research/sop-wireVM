@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as api from '../tools/lib-under-test.mjs';
-import { catalogWorld } from '../tools/worlds.mjs';
+import * as api from '../../../sopworld/tools/lib-under-test.mjs';
+import { catalogWorld } from '../../../sopworld/tools/worlds.mjs';
 import { createEnglishFrameBinder, ENGLISH_FRAME_FACTS } from '../compat/psys2/reader/frames.mjs';
 const base=await catalogWorld(ENGLISH_FRAME_FACTS),skip=!base&&'pinned knowledge unavailable';
 const input=(verb,valency,node)=>({verb,valency,mood:'do',context:{node},provenance:{source:'toy.source',ranges:[[0,5]]}});

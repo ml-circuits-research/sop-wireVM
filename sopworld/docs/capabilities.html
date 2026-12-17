@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sopworld What the library can do</title>
-<meta name="source-hash" content="3bc8f5147a56">
+<meta name="source-hash" content="5f1a3bf79182">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.0</small></a>
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.1</small></a>
   <nav aria-label="Documentation"><a href="index.html">Overview</a><a href="language.html">Language</a><a href="reference.html">Reference</a><a href="semantics.html">Semantics</a><a href="api.html">API</a><a href="glossary.html">Glossary</a><a href="kinds-of-worlds.html">Kinds of worlds</a><a href="integration.html">Integration</a><a href="capabilities.html" aria-current="page">Capabilities</a><a href="quickstart.html">Quickstart</a><a href="modules.html">Modules</a><a href="patterns.html">Patterns</a><a href="host-contract.html">Host contract</a><a href="lessons.html">Lessons</a><a href="decisions.html">Decisions</a><a href="generalisation.html">Generalisation</a><a href="literature.html">Literature</a><a href="instance-state.html">Instance state</a><a href="semantic-frame.html">Semantic frames</a><a href="playground.html">Playground</a></nav>
 </header>
 <main>
@@ -506,8 +506,8 @@ print(alignWorlds(a, b).map);</code></pre></figure>
 print(ablation(cells, (t, c) =&gt; (c.strip ? t.replace(/^um /i, &#x27;&#x27;) : t), { plain: {}, strip: { strip: true } }).buys.strip.gains);</code></pre></figure>
 <figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;a&quot;]</code></pre></figure>
 <h2 id="learn-worlds-from-use-agent-skills">Learn worlds from use (agent skills)</h2>
-<p><em>In <code>skills/</code>; since 0.97.</em> <em>Works on: an application, its failures and held-out rows, and the knowledge repositories in <code>repos.pin</code>.</em></p>
-<p>Eight skills turn the library's tools into steps an agent follows, always generically. A failing turn is triaged by its request evidence to the generic piece it needs (a declaration, a knowledge fact, a language word, a composition, a method, a library mechanism). The piece is built, or the turn stays on the honest list as "needs &lt;generic piece&gt;". The skills are: improve worlds from failures, propose a generic method (with the patch-smell checklist), author a live world, learn a world from examples, learn language rules, audit knowledge, expand and test a case, and consolidate. The gates are properties generated from the declared worlds, fresh probes and the honest list shrinking, with a two-phase acceptance rule. Each skill has a dry run, listed in skills/README.md. <strong>Limits:</strong> the dry runs read psys2's form pairs and the pinned catalog. A host's own run needs its adapter: the reader and the answers.</p>
+<p><em>In <code>archive/sopworld/skills/</code>; since 0.97.</em> <em>Works on: an application, its failures and held-out rows, and the knowledge repositories in <code>repos.pin</code>.</em></p>
+<p>Eight skills turn the library's tools into steps an agent follows, always generically. A failing turn is triaged by its request evidence to the generic piece it needs (a declaration, a knowledge fact, a language word, a composition, a method, a library mechanism). The piece is built, or the turn stays on the honest list as "needs &lt;generic piece&gt;". The skills are: improve worlds from failures, propose a generic method (with the patch-smell checklist), author a live world, learn a world from examples, learn language rules, audit knowledge, expand and test a case, and consolidate. The gates are properties generated from the declared worlds, fresh probes and the honest list shrinking, with a two-phase acceptance rule. Each skill has a dry run, listed in archive/sopworld/skills/README.md. <strong>Limits:</strong> the dry runs read psys2's form pairs and the pinned catalog. A host's own run needs its adapter: the reader and the answers.</p>
 <h2 id="building-blocks">Building blocks</h2>
 <p><em>In the core exports; since 0.1 (each as listed).</em> <em>Works on: any world.</em></p>
 <p>The functions and constants the jobs above are made of, for hosts and tools that need them directly. Each is in <a href="api.html">api</a> or <a href="reference.html">reference</a> with its example.</p>
@@ -522,7 +522,7 @@ print(serialize([w1]).trim(), quantity(&#x27;2kg&#x27;), STAGES.length &gt; 3);<
 <div class="table"><table><thead><tr><th>PSys2 package</th><th>here</th><th>PSys2 lines it replaces</th><th>refused (stays in the host)</th><th>since</th></tr></thead><tbody><tr><td>knowledge-loader</td><td><code>createCatalog</code>, <code>bundleReader</code>, <code>tools/build-bundle.mjs</code></td><td>254 (catalog 105, cache 52, source 20, bundle loader 20, bundle generator 57)</td><td>English lemma rules (the host passes <code>lemma</code>), decoding k.objects parts for drawing, the avatar's faces, the evaluation-set generator; taught facts are the act <code>teach</code></td><td>since 0.23</td></tr><tr><td>turn-pipeline</td><td><code>turn</code> (dry run on a fork, all or nothing, diff, why, guesses, replies, graded fallback)</td><td>the dry-run protocol, all-or-nothing holds and graded fallback (estimated 120 + 350 of its 900 general lines)</td><td>the reading of English, the per-turn tick budget wiring (the library has its own budgets), translation, the encoder accept rule</td><td>since 0.24</td></tr><tr><td>meta.worlds</td><td><code>route</code> (cards, referents, a dry run, a host signal)</td><td>its routing rules (the cards stay generated by the host)</td><td>the tab registry and the generated cards of one application</td><td>since 0.24</td></tr><tr><td>failure-ledger</td><td><code>ledgerAppend</code>, <code>ledgerGroups</code>, <code>stageOf</code>, <code>tools/ledger.mjs</code></td><td>the format, append and counting (of its 160 generator lines)</td><td>its cause-signal list and the replay of its own evaluation scripts</td><td>since 0.25</td></tr><tr><td>acts, session.things, session.dialogue, common.sense, space</td><td>compared (questions.md Q30): already covered by std.schema, std.acts, views, std.focus, <code>turn</code>, <code>createCatalog</code>; missing: a per-kind act hook, space selection and layouts, overlap enforcement, a turn log, pieces</td><td>—</td><td>English forms and readers, its tabs' words, facts (to sop-knowledge-worlds)</td><td>—</td></tr></tbody></table></div>
 <p class="source">Generated from <code>docs/capabilities.md</code>.</p>
 </main>
-<footer>sopworld 0.250.0 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
+<footer>sopworld 0.250.1 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
 
 </body>
 </html>

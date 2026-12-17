@@ -13,6 +13,6 @@ they can be declared obsolete.
 
 The two old repositories are historical sources. Commit `7c85f029` preserves the pristine import for all three manifests. Later changes, including the ordered parser and the offline fixture adapter, live here. No content from uncommitted work in other checkouts is required.
 
-The engine resolves test knowledge locally. The optional historical pilot fixtures need a separately supplied `PSYS2_DIR`. The imported validation scripts retain the pinned validator they shipped with. They run against disposable copies of the data, without writes through to the originals.
+The engine resolves test knowledge locally. The pilot integration lives under `archive/sopworld` and uses only local regression fixtures. The imported validation scripts retain the pinned validator they shipped with. They run against disposable copies of the data, without writes through to the originals.
 
 Use `SOP_KNOWLEDGE_DIR=/absolute/path/to/sop-wireVM` for the optional analysis and symbolic readers in soplang-nlu from commit `810969e`. The original patch, reference lists and notices here are kept for provenance. The active demo uses [these build instructions](../../demo/). The historic GitHub Pages checkout is independent.

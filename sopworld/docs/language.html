@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sopworld The language</title>
-<meta name="source-hash" content="3a79f1c3bb51">
+<meta name="source-hash" content="9b806cff85a8">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.0</small></a>
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.1</small></a>
   <nav aria-label="Documentation"><a href="index.html">Overview</a><a href="language.html" aria-current="page">Language</a><a href="reference.html">Reference</a><a href="semantics.html">Semantics</a><a href="api.html">API</a><a href="glossary.html">Glossary</a><a href="kinds-of-worlds.html">Kinds of worlds</a><a href="integration.html">Integration</a><a href="capabilities.html">Capabilities</a><a href="quickstart.html">Quickstart</a><a href="modules.html">Modules</a><a href="patterns.html">Patterns</a><a href="host-contract.html">Host contract</a><a href="lessons.html">Lessons</a><a href="decisions.html">Decisions</a><a href="generalisation.html">Generalisation</a><a href="literature.html">Literature</a><a href="instance-state.html">Instance state</a><a href="semantic-frame.html">Semantic frames</a><a href="playground.html">Playground</a></nav>
 </header>
 <main>
@@ -142,7 +142,7 @@ print(format(w.matrix.get(&#x27;p&#x27;)));</code></pre></figure>
 <h2 id="11-from-sop-lang-v1-to-v11">11. From SOP Lang v1 to v1.1</h2>
 <p>This file is v1.1. Every v1 text is a v1.1 text with the same meaning: a v1 file needs no change.</p>
 <div class="table"><table><thead><tr><th></th><th>v1</th><th>v1.1</th><th>Why</th></tr></thead><tbody><tr><td>Variables</td><td>none</td><td><code>?name</code> as a value</td><td>the matrix and queries are written in the language</td></tr><tr><td>Comments</td><td>none</td><td><code>#</code> to the end of the line, where a token could start</td><td>matrices are written by people</td></tr><tr><td>Identifiers</td><td>every segment starts with a letter or <code>_</code></td><td>a segment after the first may start with a digit</td><td>ids such as <code>pat.kids.shop.price.q.2</code> exist in v1 data</td></tr><tr><td>Atoms</td><td>no <code>"</code>, <code>@</code>, <code>$</code>, <code>=</code>, <code>\</code></td><td>no <code>"</code>, <code>\</code>; not starting with <code>$</code>, <code>?</code>, <code>@</code>, <code>#</code></td><td><code>a=b</code>, <code>ann@example.org</code> and <code>10$</code> are plain text once the first <code>=</code> and the first character have decided what the token is</td></tr><tr><td>Strings</td><td>JSON escapes; a bad escape is an error</td><td>the same; a line end may also be written as it is</td><td>long texts stay readable; the stored spelling is canonical either way</td></tr><tr><td>Errors</td><td>all reported, with offset, line and column</td><td>the same list, plus the three about quotes and backslashes</td><td></td></tr><tr><td>Namespaces</td><td>none</td><td>an id or a reference may name one: <code>shop::b1</code>, <code>$shop::b1</code>, <code>$::b1</code></td><td>facts from different requests or worlds must never be joined by mistake (<a href="#12-scope">section 12</a>)</td></tr><tr><td>Canonical serialization</td><td>entries sorted by key, repeats in order, JSON escapes, <code>\n</code></td><td>the same</td><td></td></tr></tbody></table></div>
-<p>What v1.1 excludes that v1 allows: an atom that starts with <code>?</code> (it is a variable now) or with <code>#</code> right after white space (it is a comment; after <code>=</code> it is text). Neither occurs in the v1 corpus of PSys2 (<code>compat/psys2</code>), which the tests read with this parser.</p>
+<p>What v1.1 excludes that v1 allows: an atom that starts with <code>?</code> (it is a variable now) or with <code>#</code> right after white space (it is a comment; after <code>=</code> it is text). Neither occurs in the v1 corpus of PSys2 (<code>archive/sopworld/compat/psys2</code>), which the tests read with this parser.</p>
 <p>The parser never resolves keys or references and never looks at types: short and qualified keys (section 6), kinds, cardinality and identity are the matrix's business.</p>
 <h2 id="12-scope">12. Scope</h2>
 <p>What a name means depends on where it is written. Each statement below is checked by the test it names.</p>
@@ -156,7 +156,7 @@ print(format(w.matrix.get(&#x27;p&#x27;)));</code></pre></figure>
 <p><strong>SC7. A module.</strong> A module of the library gets its name as a prefix of its ids, may declare types and slots only under that prefix, and with <code>exports=</code> lets other modules read only the types listed (<a href="reference.html#coremodule">core.module</a>). A short key that two modules declare along one type's lineage is reported as <code>ambiguous-key</code>. <em>Tests:</em> <code>composition: two different declarations of one key are a conflict unless one says how they combine</code>; <code>modules: ownership of names, exports, and a warning for keys two modules declare</code></p>
 <p class="source">Generated from <code>docs/language.md</code>.</p>
 </main>
-<footer>sopworld 0.250.0 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
+<footer>sopworld 0.250.1 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
 
 </body>
 </html>

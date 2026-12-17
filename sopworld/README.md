@@ -81,7 +81,7 @@ contain and where code lives: [docs/kinds-of-worlds.md](docs/kinds-of-worlds.md)
 | Compose a diagram from knowledge | `composeDiagram`, `sampleDiagram`, `diagramTopics`, `diagramKinds`, `arrangementOf` | [example](docs/capabilities.md#compose-a-diagram-from-knowledge) | 0.112 |
 | Align two worlds by structure | `alignWorlds` | [example](docs/capabilities.md#align-two-worlds-by-structure) | 0.77 |
 | Measure what a mechanism buys | `experiment`, `ablation` | [example](docs/capabilities.md#measure-what-a-mechanism-buys) | 0.96 |
-| Learn worlds from use (agent skills) | `skills/` | [example](docs/capabilities.md#learn-worlds-from-use-agent-skills) | 0.97 |
+| Learn worlds from use (agent skills) | `archive/sopworld/skills/` | [example](docs/capabilities.md#learn-worlds-from-use-agent-skills) | 0.97 |
 <!-- /capabilities -->
 
 ## Use
@@ -111,14 +111,9 @@ w.get('a1').attrs.magnitude;   // ['5N/kg'], filled by newton2
 w.explain('a1');               // ... from b1 and f1
 ```
 
-## Skills
+## WireVM integration
 
-Eight agent skills for improving worlds from use, generically (owner 2026-11-15: a case is solved by a
-generic piece, a declaration, a fact, a word, a method or a composition, or it stays on the honest list as
-"needs <generic piece>"). They are: triage failures, propose a generic method (ideas, adversarial review,
-patch smells), author a live world (declarations, coverage, generated properties), learn a world from
-examples, learn language rules, audit knowledge, expand and test a case, and consolidate. Each has a dry run
-on real material. See [skills/README.md](skills/README.md) and [skills/HONEST-LIST.md](skills/HONEST-LIST.md).
+Follow the [WireVM tool guide](../.claude/skills/teach-twire/SKILL.md). The old learning workflow and pilot adapters are [archived](../archive/sopworld/README.md).
 
 ## Develop
 

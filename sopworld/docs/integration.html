@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sopworld Putting a system on sopworld</title>
-<meta name="source-hash" content="b075c6c00eee">
+<meta name="source-hash" content="27449a3d5823">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,12 +12,12 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.0</small></a>
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.1</small></a>
   <nav aria-label="Documentation"><a href="index.html">Overview</a><a href="language.html">Language</a><a href="reference.html">Reference</a><a href="semantics.html">Semantics</a><a href="api.html">API</a><a href="glossary.html">Glossary</a><a href="kinds-of-worlds.html">Kinds of worlds</a><a href="integration.html" aria-current="page">Integration</a><a href="capabilities.html">Capabilities</a><a href="quickstart.html">Quickstart</a><a href="modules.html">Modules</a><a href="patterns.html">Patterns</a><a href="host-contract.html">Host contract</a><a href="lessons.html">Lessons</a><a href="decisions.html">Decisions</a><a href="generalisation.html">Generalisation</a><a href="literature.html">Literature</a><a href="instance-state.html">Instance state</a><a href="semantic-frame.html">Semantic frames</a><a href="playground.html">Playground</a></nav>
 </header>
 <main>
 <h1>Putting a system on sopworld</h1>
-<p class="lead">How a system that already has its own schema, its own questions and its own operations can sit on the library, without the library knowing anything about it. The steps are general. The worked example at the end is <code>compat/psys2/</code>, a dialogue system whose three sample worlds were rebuilt this way.</p>
+<p class="lead">How a system that already has its own schema, its own questions and its own operations can sit on the library, without the library knowing anything about it. The steps are general. The worked example at the end is <code>archive/sopworld/compat/psys2/</code>, a dialogue system whose three sample worlds were rebuilt this way.</p>
 <p>The idea in one sentence: your wires go in unchanged, a small matrix says what they mean, and the answers come from <code>world.query</code> and <code>world.act</code>.</p>
 <h2 id="1-schema-declare-it-or-map-the-one-you-have">1. Schema: declare it, or map the one you have</h2>
 <p>If you start fresh, write <code>core.type</code> and <code>core.slot</code> wires (SPEC 3.1, 3.2, 3.8, 3.9).</p>
@@ -57,12 +57,12 @@
 <p>Every call takes <code>{ budget: { steps, ms } }</code> (SPEC 4.11). A call that runs out returns a <code>budget</code> result and leaves the world as it was. Set a default for all calls with <code>new World({ budget })</code>. <code>world.stats()</code> says where the steps of the last call went.</p>
 <h2 id="7-prove-it-a-runner-over-your-own-tests">7. Prove it: a runner over your own tests</h2>
 <p>Take the dialogues or transactions your system already tests, dump for each turn the wires it produced and the answers it gave, and write a small runner: tell the wires, <code>query</code> each question, <code>act</code> each request, compare status and value. Keep every failure in the report with its reason. A failure is usually one of three things: a rule still to write, a convention of the old system that is not a fact (worth dropping), or logic that rules do not express (keep it in an action, and say so).</p>
-<h2 id="current-consumer-integration-compatpsys2reader">Current consumer integration: <code>compat/psys2/reader/</code></h2>
+<h2 id="archived-consumer-integration-archivesopworldcompatpsys2reader">Archived consumer integration: <code>archive/sopworld/compat/psys2/reader/</code></h2>
 <p>The owner retired the old PSys2 execution path. Its legend-dialect adapter, legacy dialogue matrices, recorded answer fixtures and replay runner are no longer maintained or shipped as compatibility checks. Historical measurements remain in Git and worker-log.md; they are not acceptance criteria for the new application.</p>
-<p>The active reader integration uses declarations from the pinned knowledge repository, explicit request profiles and the public request schema. The application resolves validated requests against observed instances, executes declared tools, and supports replies with retained evidence. See <code>compat/psys2/reader/README.md</code> for corpus and provenance boundaries, and <code>test/reader-overlay-integration.test.mjs</code> for the published knowledge integration. Generic schema mapping remains a library capability; removing one retired consumer adapter does not remove that mechanism.</p>
+<p>The active reader integration uses declarations from the pinned knowledge repository, explicit request profiles and the public request schema. The application resolves validated requests against observed instances, executes declared tools, and supports replies with retained evidence. See <code>archive/sopworld/compat/psys2/reader/README.md</code> for corpus and provenance boundaries, and <code>test/reader-overlay-integration.test.mjs</code> for the published knowledge integration. Generic schema mapping remains a library capability; removing one retired consumer adapter does not remove that mechanism.</p>
 <p class="source">Generated from <code>docs/integration.md</code>.</p>
 </main>
-<footer>sopworld 0.250.0 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
+<footer>sopworld 0.250.1 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
 
 </body>
 </html>

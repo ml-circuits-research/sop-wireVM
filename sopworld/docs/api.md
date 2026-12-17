@@ -1607,7 +1607,7 @@ supply callbacks or additional keys. They are trusted semantic declarations, not
 proof that the text means the resulting graph. The caller can use equality guards
 to reconstruct and compare the entire input record, refusing unhandled fields.
 The existing property-change interpretation is now declared only in
-`compat/psys2/reader/request-profile.mjs`; `ENGLISH_REQUEST_OPTIONS` selects it.
+`archive/sopworld/compat/psys2/reader/request-profile.mjs`; `ENGLISH_REQUEST_OPTIONS` selects it.
 
 `start` defaults to `S`. `terminalPunctuation` defaults to an empty list; it is an
 explicit language policy, not a list of marks the mechanism guesses harmless.
@@ -3735,7 +3735,7 @@ stratified per distance and axis (`n` each). The generalisation test
 `tools/generalisation-test.mjs` takes one example and a host and gives a table per distance ×
 axis, naming the pattern of breaks. With `split` and `oracle` it judges every clause of a
 compound text: the host's answer to the whole text must hold the world's answer to each
-clause, so answering one half fails. The skill `skills/expand-and-test-case` hands the
+clause, so answering one half fails. The skill `archive/sopworld/skills/expand-and-test-case` hands the
 failures to `learnRules`. `judgeOnRelated(answer, case, related)` judges a fix both ways: on
 the case alone and on its valid related cases by distance (`byDistance`). Judged that way, a
 fix that passes only its case shows a share of 0.
