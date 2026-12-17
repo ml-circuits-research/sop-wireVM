@@ -45,7 +45,8 @@ reference_job() { bash "$N/paraphrases/submit.sh" "reference-${1//\//-}" "$N/con
 reference_job references/verify --install
 reference_job state/control
 reference_job replay
-reference_job caches
+reference_job world/batches
+reference_job world/inputs
 reference_job wires
 reference_job probes toolVSS wireVSS
 reference_job parity
@@ -56,6 +57,6 @@ reference_job roles toolVSS wireVSS toolLLM
 reference_job typed
 ```
 
-The separate role comparison expects the local WordNet 3.1 source under `worlds/editor/wordnet`. Set `WIREVM_WORDNET` to override its location. The builder checks the source hashes. The optional catalog includes the original license. Use `reference_job references/people prepare` to regenerate the independent panel. To run the browser probe, serve nlu-demo/docs on localhost, set `EDITOR_CANDIDATE` to the absolute path of the typed directory and set `PLAYWRIGHT_PATH` to the local playwright-core module. Then use `node experiments/editor/references/browser.mjs http://127.0.0.1:18853/ toolVSS wireVSS`. The probe substitutes the candidate runtime and archives on that local page only.
+The separate role comparison expects the local WordNet 3.1 source under `worlds/editor/wordnet`. Set `WIREVM_WORDNET` to override its location. The builder checks the source hashes. The optional catalog includes the original license. Use `reference_job references/people prepare` to regenerate the independent panel. To run the browser probe, serve demo/dist on localhost, set `EDITOR_CANDIDATE` to the absolute path of the typed directory and set `PLAYWRIGHT_PATH` to the local playwright-core module. Then use `node experiments/editor/references/browser.mjs http://127.0.0.1:18853/ toolVSS wireVSS`. The probe substitutes the candidate runtime and archives on that local page only.
 
-For regeneration from the simulator use `reference_job references/read`, `reference_job references/build` and `reference_job references/build --merge` before verification. The reconstruction path needs only the published CSV modules and parent stream. Model fitting uses fresh weights for both VSS strategies and starts toolLLM from the original FunctionGemma 270M checkpoint. The tokenizer cache rejects the former transcript format. [Input and contract hashes](dataset.json) identify the run.
+For regeneration from the simulator use `reference_job references/read`, `reference_job references/build` and `reference_job references/build --merge` before verification. The reconstruction path needs only the published CSV modules and parent stream. Model fitting uses fresh weights for both VSS strategies and starts toolLLM from the original FunctionGemma 270M checkpoint. Inputs are [simulated in memory](../world/) at the start of each fit. [Input and contract hashes](dataset.json) identify the run.

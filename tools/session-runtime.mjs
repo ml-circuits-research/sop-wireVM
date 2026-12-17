@@ -6,7 +6,7 @@ import {begin,parseProgram,context} from '../browser/editor-vm.mjs'
 import {view as attributes,openState,readState,dump,restore} from '../browser/editor-state.mjs'
 import {connector,rect,clear} from '../browser/editor-geometry.mjs'
 import {render,verifyImage} from '../browser/editor-svg.mjs'
-import {sceneText} from '../browser/editor.mjs'
+import {prompt,sceneText} from '../browser/editor.mjs'
 import {emptyWorld,view} from '../browser/editor-dialogue.mjs'
 import {perception,serialize} from '../browser/editor-wires.mjs'
 
@@ -82,7 +82,8 @@ function dispatch(q){
     case 'connector':return connector(q.edge,q.scene.objects.filter(o=>o.kind==='node')
       .map(o=>({...o,extent:dimensions(c,o),primitive:c.book.primitives[o.shape]})),c.book.outline)
     case 'dimensions':return dimensions(c,q.item)
-    case 'initial':return initial(q.nodes)
+    case 'open':return store(start(initial(q.nodes)))
+    case 'prompt':return prompt(need(sessions,q.id),q.text)
     case 'add':return add(q.scene,q.kind,q.label,q.attrs)
     case 'edit':return edit(c,q.scene,q.name,q.args)
     case 'perception':return perception({...c,literalParts:q.parts},q.sentences,q.index)

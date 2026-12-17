@@ -4,6 +4,10 @@ We replayed 370,865 requests from the expanded set and compared three policies o
 toolLLM solved 88.9% of requests, toolVSS 86.3% and wireVSS 86.2%. On a separate set of 128 goal-driven dialogues, wireVSS completed 98, toolVSS 70 and toolLLM 62.<br>
 Keep [the public models](selection/README.md) separate from [the local candidates](revision/comparison/). [Training on the wording and board variants](varied/) adds two tests of transfer.
 
+## Current execution and training
+
+Use the [shared session simulator](world/) and [reference edition](references/). Older instructions below describe archived runs.
+
 ## Original editor-v1 experiment
 
 [Execution results and browser tests](results.md) · [Paired estimates](comparison.json) · [Blind sample](blind.md) · [Individual gesture predictions](gesture-language.csv)

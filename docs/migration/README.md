@@ -9,12 +9,10 @@ they can be declared obsolete.
 | sop-knowledge-worlds, everything else | bd6f83a | `tools/knowledge-worlds/` | `tools/knowledge-worlds/MANIFEST.tsv` (388 files) |
 | soplang-words-lib (the sopworld engine, 0.250.0) | 5384940 | `sopworld/` | `sopworld/MANIFEST.tsv` (587 files) |
 
-What is left to do outside this repository:
+## Current layout
 
-- **soplang-nlu** still loads worlds and the engine from a sop-knowledge-worlds checkout. The patch in
-  `soplang-nlu/` makes it accept a sop-wireVM checkout instead; apply it there with `git am`. The remaining
-  references (comments, archived tests, experiments, documents) are listed in `soplang-nlu/REMAINING-REFERENCES.md`.
-- The two `OBSOLETE-*.md` files are notices to commit into the old repositories.
-- The engine's own tests in `sopworld/` still fetch sop-knowledge-worlds at a pinned commit (`sopworld/repos.pin`,
-  `sopworld/tools/worlds.mjs`). They were copied unchanged. Pointing them at the in-repository worlds is a
-  separate decision, because the pinned commit is older than the imported one.
+The two old repositories are historical sources. Commit `7c85f029` preserves the pristine import for all three manifests. Later changes, including the ordered parser and the offline fixture adapter, live here. No content from uncommitted work in other checkouts is required.
+
+The engine resolves test knowledge locally. The optional historical pilot fixtures need a separately supplied `PSYS2_DIR`. The imported validation scripts retain the pinned validator they shipped with. They run against disposable copies of the data, without writes through to the originals.
+
+Use `SOP_KNOWLEDGE_DIR=/absolute/path/to/sop-wireVM` for the optional analysis and symbolic readers in soplang-nlu from commit `810969e`. The original patch, reference lists and notices here are kept for provenance. The active demo uses [these build instructions](../../demo/). The historic GitHub Pages checkout is independent.

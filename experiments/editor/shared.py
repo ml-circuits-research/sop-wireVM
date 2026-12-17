@@ -106,12 +106,6 @@ def scene_text(s):
     return s.policy_text
 
 
-def prompt(scene,text):
-    def clean(s):
-        return s.replace('<','‹').replace('>','›')
-    return '<start_of_turn>user\nBoard\n'+clean(scene)+'\nRequest '+clean(text)+'<end_of_turn>\n<start_of_turn>model\n'
-
-
 def prepared(episode):
     scene=initial_state(episode[0])
     for r in episode:

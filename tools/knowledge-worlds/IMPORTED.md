@@ -17,15 +17,14 @@ sha256 (388 files, 6,386,813 bytes). No copied file was changed.
 The tools find the worlds at `docs/worlds/` next to `tools/` (`tools/lib/worlds.mjs`: `WORLDS_DIR`), and many of
 the about 95 scripts also name `docs/worlds` themselves, so no single path could be changed. Instead,
 `tools/knowledge-worlds-view.mjs` (at the root of sop-wireVM) brings `tools/knowledge-worlds/docs/worlds/` up to
-date from the two trees with hard links (file by file, atomically; cheap enough to run before every use), and can
+date from the two trees with isolated copies (file by file, atomically), and can
 then run any command here:
 
     node tools/knowledge-worlds-view.mjs -- node tools/validate.mjs
     node tools/knowledge-worlds-view.mjs -- node tools/build-catalog.mjs --check
 
 The only file added inside this tree besides `MANIFEST.tsv` and this note is `docs/.gitignore`, which keeps the
-view out of git. A hard link shares the file, so a tool that rewrites a file in place updates `worlds/` or
-`schemas/worlds/`; a file a tool creates anew exists only in the view and must be copied back by hand.
+view out of git. Rebuilding the view discards changes made only inside it. Review any generated output before copying it back.
 
 On import, both commands gave the same result here and in the original checkout (and `npm test` of this tree:
 3290 tests, 3259 pass, 1 fail ("a word for every key", failing in the original too), 30 skipped, in both): `validate.mjs` "ok: 1552 files,
@@ -36,5 +35,5 @@ On import, both commands gave the same result here and in the original checkout 
 
 These tools use the pinned single-file build `tools/sopworld/sopworld.mjs`, sopworld 0.225.1 (see
 `tools/sopworld/VERSION`, sha256 c369901d...), kept byte-identical. The engine at the root of sop-wireVM
-(`sopworld/`, 0.250.0) is newer; switching these tools to it is a separate decision, not made here.
+(`sopworld/`, now 0.250.1) is newer; switching these tools to it is a separate decision, not made here.
 All 65 world schemas load in both (`node tools/check-world-schemas.mjs [engine]`).

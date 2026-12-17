@@ -56,7 +56,16 @@ class State:
         return cls(runtime.Handle(data.pop('id')),data,role_types)
 
     @classmethod
+    def open(cls,nodes=()):
+        """Application session with the same automatic layout as a new browser board."""
+        return cls.attach(runtime.request('open',nodes=nodes))
+
+    def prompt(self,text):
+        return self._handle.call('prompt',text=text)
+
+    @classmethod
     def start(cls,scene=None):
+        """Recorded fixtures with explicit positions and no automatic layout."""
         return cls.attach(runtime.request('start',scene=asdict(scene or Canvas())))
 
     @classmethod

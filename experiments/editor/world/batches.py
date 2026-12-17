@@ -1,0 +1,31 @@
+"""Integration check for live teacher inputs in memory, including final batch collation."""
+from itertools import islice
+import json,zipfile
+import numpy as np
+import wire_data,gemma_data,bind
+from shared import episodes
+from wirevm.tools.runtime import ROOT,_catalog
+
+
+def verify():
+    with zipfile.ZipFile(ROOT/'models/editor/references/typed/catalog.zip') as bundle:
+        assert json.loads(json.dumps(_catalog()))==json.loads(bundle.read('catalog.json'))
+    rows=list(islice(episodes(('dev',)),256))
+    for ep in rows:
+        for i,row in enumerate(ep):
+            # Old derived columns must never become features, even at the second turn.
+            if i:row['state']='poison'
+            row.update(input='poison',trace='poison',svg_sha256='poison')
+    vss=wire_data.prepare(rows)
+    vectors=bind.build(vss)
+    tokens=gemma_data.prepare(rows)
+    assert np.array_equal(vss['dev'],tokens['dev']) and all(tokens['dev'])
+    assert vectors.shape[0]==len(vss['sizes'])
+    assert vss['lens'].sum()==len(vss['wire'])
+    assert tokens['offsets'][-1]==len(tokens['tokens'])
+    assert (tokens['tokens'][tokens['offsets'][1:]-1]==106).all()
+    print({'sessions':len(rows),'turns':len(vss['dev']),'decisions':len(vss['gold']),
+           'catalog':'identical','bound':list(vectors.shape),'tokens':len(tokens['tokens'])})
+
+
+if __name__=='__main__':verify()

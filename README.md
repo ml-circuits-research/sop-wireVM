@@ -1,12 +1,25 @@
 # SOP WireVM
 
-Three policies turn chat and diagram requests into typed SOP tool calls.<br>
-The common execution test covers 8,137 requests. A second test requires all steps of each of 128 dialogues.<br>
-Use the [browser demo](https://ml-circuits-research.github.io/nlu-demo/) to inspect calls, change a drawing and compare mouse edits with translated requests.
+Chat, drawing and training use the same [portable JavaScript tools](experiments/editor/world/).<br>
+The state is a typed SOP graph. Save world and Open world preserve the session across reloads.<br>
+Build the [standalone demo](demo/) from this checkout and soplang-nlu. The [published demo](https://ml-circuits-research.github.io/nlu-demo/) has its own deployment schedule.
 
-[Current work on pronouns and clarification](experiments/editor/references/) · [State-only input](experiments/editor/state/) · [Open issues](open-issues.md)
+[Latest model comparison](experiments/editor/references/comparison/paired.json) · [Release checks](PLAN.md) · [World library](schemas/worlds/) · [Known problems](open-issues.md)
 
-The browser now passes only the current request and committed state. The table gives historical results with the previous input convention. The new reference models have separate reports.
+## Run
+
+Use Node.js 22.15 or later. The [portable reader build](https://github.com/ml-circuits-research/soplang-nlu/tree/main/portableLib) uses Python with PyTorch and NumPy. Set `SOP_PORTABLE_PYTHON` if needed. The browser needs only the contents of `demo/dist/`.
+
+```sh
+npm ci --prefix ../soplang-nlu/portableLib
+npm run build --prefix ../soplang-nlu/portableLib
+node demo/build.mjs
+python3 -m http.server 8789 --bind 127.0.0.1 --directory demo/dist
+```
+
+Open [localhost](http://127.0.0.1:8789/) and choose the strategy in Settings. Each uses only the current request and public state. Historical results below predate the state change.
+
+## Earlier measurements
 
 | Strategy | Input and prediction | Code | Distribution | Requests solved | Dialogues solved |
 |---|---|---|---|---:|---:|
@@ -18,19 +31,15 @@ See the [comparison, confidence intervals and gesture tests](experiments/editor/
 
 Most drawing requests are simulated. A correct action on this test does not measure conversational fluency. [Plan](PLAN.md) · [Open issues](open-issues.md) · [Protocol](experiments/editor/protocol.md) · [Shared data and reproduction](experiments/editor/README.md) · [Requirements](docs/specs/README.md) · [Research history and retirement revisions](archive/README.md)
 
-## Run
-
-With sibling checkouts of [nlu-demo](https://github.com/ml-circuits-research/nlu-demo) and soplang-nlu, use the packaged demo or run the active tests; the sopworld engine (formerly soplang-words-lib) is in `sopworld/`. Python requires the numerical, PyTorch and Pillow dependencies of the editor. Node requires version 22.13 or newer.
-
-```sh
-python3 -m http.server 8789 --bind 127.0.0.1 --directory ../nlu-demo/docs
-```
+## Checks
 
 ```sh
 npm ci
 source experiments/diagram_dialogue/env.sh
 python3 -m unittest discover -s tests -p 'test_*.py'
 npm test
+node tools/check-world-schemas.mjs
+node tools/knowledge-worlds-view.mjs -- node tools/validate.mjs
 ```
 
-Open [localhost](http://127.0.0.1:8789/) and choose the strategy in Settings. See [browser integration](browser/README.md) for rebuilding.
+See [migration and source manifests](docs/migration/) and [how to teach a tool](.claude/skills/teach-twire/SKILL.md).

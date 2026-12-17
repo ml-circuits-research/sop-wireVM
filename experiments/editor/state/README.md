@@ -33,7 +33,6 @@ N=experiments/editor
 state_job() { bash "$N/paraphrases/submit.sh" "state-$1" "$N/conversation_run.py" "$@"; }
 state_job state/build
 state_job state/control
-state_job caches
 state_job wires
 state_job parity
 ```

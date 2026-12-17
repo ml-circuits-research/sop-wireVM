@@ -20,7 +20,7 @@ def tokenizer():
 
 
 def encode(codec,s,text):
-    return [codec.bos_id(),*codec.encode(prompt(scene_text(s),text))]
+    return [codec.bos_id(),*codec.encode(s.prompt(text))]
 
 
 @lru_cache(1)

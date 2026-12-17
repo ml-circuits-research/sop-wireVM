@@ -17,6 +17,9 @@ def check():
     with gzip.open(HERE/'dialogue/control.csv.gz','rt') as f:readings=[row['syntax'] for row in csv.DictReader(f)]
     scene=Canvas.initial([('Blue','grey'),('Ada','blue'),('Atlas','blue'),('Elsewhere','red')])
     start=Session.start(scene)
+    current=Session.open([('Same label','grey')])
+    assert 'state.layout' in current.dump()
+    assert Session.load(current.buffer()).prompt('Hello')==current.prompt('Hello')
     if '--light' not in sys.argv:
         from gemma_data import tokenizer,encode
         codec=tokenizer()
@@ -34,7 +37,7 @@ def check():
     def inputs(s):
         vm=s.begin(readings[13])
         rep=Representation(vm.state,vm.messages)
-        text=prompt(scene_text(s),'Atlas.') if '--light' in sys.argv else encode(codec,s,'Atlas.')
+        text=s.prompt('Atlas.') if '--light' in sys.argv else encode(codec,s,'Atlas.')
         return single(vm.state),rep.features,text
 
     def ask(i,field):
@@ -96,7 +99,7 @@ def check():
         assert not s.world.waiting
         f,=s.world.current().values()
         assert (f.subject,f.field,f.value,f.turn,f.speaker)==(parent+'/project','name','Atlas',4,'user')
-        assert 'I have a new project' not in prompt(scene_text(s),'Atlas.')
+        assert 'I have a new project' not in s.prompt('Atlas.')
         fails(lambda:do(s.begin(readings[13]),'dialog-pending',source='user'),Refused)
     # Retired facts remain in the ledger for auditing. They must not enter either model representation.
     vm=start.begin(readings[2])

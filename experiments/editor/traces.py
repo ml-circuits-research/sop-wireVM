@@ -130,18 +130,21 @@ def legacy_size_only(after,row):
     Never change a returned observation or any explicit user dimension.
     """
     if not row.get('trace'):return False
-    auto={o.id for o in after.scene.objects if o.kind=='node' and not o.width}
+    auto={(o.id,k) for o in after.scene.objects if o.kind=='node'
+          for k in ('width','height') if not getattr(o,k)}
     if not auto:return False
-    widths={w.get('object'):w.get('width') for w in parse(row['trace']) if w.type=='draw.view'}
+    views={w.get('object'):w for w in parse(row['trace']) if w.type=='draw.view'}
     projection=list(context(after))
     changed=False
     for w in projection:
-        if w.type!='draw.view' or w.get('object') not in auto:continue
-        width=widths.get(w.get('object'))
-        if width and width!=w.get('width'):
-            if abs(int(width)-int(w.get('width')))>1:return False
-            w.slots=[(k,t,width if k=='width' else v) for k,t,v in w.slots]
-            changed=True
+        if w.type!='draw.view':continue
+        key=w.get('object')
+        if key not in views:continue
+        for dimension in ('width','height'):
+            value=views[key].get(dimension)
+            if (key,dimension) in auto and value and value!=w.get(dimension):
+                w.slots=[(k,t,value if k==dimension else v) for k,t,v in w.slots]
+                changed=True
     return changed and digest(single(projection))==row['state_sha256']
 
 

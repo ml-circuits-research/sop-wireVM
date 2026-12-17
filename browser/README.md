@@ -1,7 +1,5 @@
 # Browser integration
 
-The scene, SVG renderer, typed controls and learned policies run in the browser.<br>
-The [controls test](../experiments/editor/controls.mjs) checks emitted circuits against the schemas.<br>
-The static [nlu-demo](https://github.com/ml-circuits-research/nlu-demo) host loads just the selected model.
-
-After changing a module, run `npm test` here and `node scripts/build.mjs` in the sibling nlu-demo checkout. Serve its docs directory. Use the [editor guide](../experiments/editor/README.md) for distribution and parity checks. Keep experimental clients in [history](../archive/README.md).
+The browser and Node use the same [state, commands, catalog and rendering code](../experiments/editor/world/).<br>
+Run `npm test` and `node tools/state-profile.mjs --check` at the root of WireVM.<br>
+Build the [static editor](../demo/) with `node demo/build.mjs` after building the portable readers.

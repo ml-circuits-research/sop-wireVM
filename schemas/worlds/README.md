@@ -54,7 +54,7 @@ build is now in `tools/knowledge-worlds/tools/sopworld/sopworld.mjs`.
 - **Validator, catalog and the other tools of sop-knowledge-worlds**: `tools/knowledge-worlds/` is the rest of the
   source repository (commit `bd6f83a`), byte-identical (`tools/knowledge-worlds/MANIFEST.tsv`, `IMPORTED.md`). Its
   tools expect `docs/worlds/<world>/`; `tools/knowledge-worlds-view.mjs` keeps that view
-  (`tools/knowledge-worlds/docs/worlds/`, git-ignored, hard links to `schemas/worlds/` and `worlds/`) up to date and
+  (`tools/knowledge-worlds/docs/worlds/`, git-ignored, isolated copies of `schemas/worlds/` and `worlds/`) up to date and
   runs a command there:
 
       node tools/knowledge-worlds-view.mjs -- node tools/validate.mjs
@@ -63,10 +63,8 @@ build is now in `tools/knowledge-worlds/tools/sopworld/sopworld.mjs`.
 
   They use the pinned engine 0.225.1, as in the source. On import: `validate.mjs` ok, 1552 files, 0 errors;
   `build-catalog.mjs --check` 46 worlds, 1506 shards, 46657 words, version f0b777f3c9fe, not stale; `npm test`
-  3290 tests, 3259 pass, 1 fail, 30 skipped; all identical to the source checkout. A tool that writes a file in
-  place writes through the hard link into `schemas/worlds/` or `worlds/`; a file it creates anew stays in the view.
-- **soplang-nlu** can take a checkout of this repository as its knowledge directory once its patch
-  `lib/knowledge-dir.mjs` is applied; it reads the view `tools/knowledge-worlds/`.
+  3290 tests, 3259 pass, 1 fail, 30 skipped; all identical to the source checkout. Only reviewed changes copied back from the generated view persist.
+- **soplang-nlu** accepts this checkout through `SOP_KNOWLEDGE_DIR` from revision `810969e`.
 
 ## Licences (information)
 
@@ -174,7 +172,9 @@ CC BY-SA 3.0. All other worlds are CC0-1.0 and public domain only.
 
 ## Most relevant worlds
 
-- **Diagrams and drawing** (the editor tools): `w.diagram`, `w.drawing`, `w.chart` (live-world schemas), `k.diagrams`
+These are library modules. The active editor uses the [typed session profile](../../experiments/editor/world/) for its own state.
+
+- **Diagrams and drawing**: `w.diagram`, `w.drawing`, `w.chart` (live-world schemas), `k.diagrams`
   (kinds of diagram and their conventions), `k.layouts` (arrangements, anchors, outlines), `k.charts` (which chart
   fits which data), `k.shapes`, `k.colours`, `k.styles`, `k.values` (sizes, directions, positions), `k.spatial2d`,
   `k.composition2d`, `k.expect` (defaults for what a request leaves unsaid), `k.objects` (drawable objects).

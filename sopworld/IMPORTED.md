@@ -1,6 +1,6 @@
 # Imported: soplang-words-lib (sopworld)
 
-This directory is a byte-identical copy of the whole repository
+At WireVM revision `7c85f029` this directory held a byte-identical copy of the whole repository
 [ml-circuits-research/soplang-words-lib](https://github.com/ml-circuits-research/soplang-words-lib)
 at commit `5384940e54533b8920367fd6bd244c751d76087c` (2026-11-21), package `sopworld` version 0.250.0,
 licence MIT (see `LICENSE`). Imported on 2026-12-16. Only the `.git` directory was left out.

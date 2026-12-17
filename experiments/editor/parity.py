@@ -52,7 +52,7 @@ def examples():
                 before=scene(s),initial=asdict(s.initial),
                 index=s.index,back=[[asdict(a),b] for a,b in s.back],forward=[[asdict(a),b] for a,b in s.forward],
                 text=x.text,input=[serialize(parse(a)) for a in x.syntax.split(' || ')],gold=row['calls'],
-                response=current['response'],expected=scene(after),prompt=prompt(scene_text(s),x.text))
+                response=current['response'],expected=scene(after),prompt=s.prompt(x.text))
             fixtures.append((x,fixture))
             s=after
     for mode in ([] if '--replay' in sys.argv else ['toolVSS','wireVSS']):
