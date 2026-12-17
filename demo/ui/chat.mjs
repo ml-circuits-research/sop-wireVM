@@ -22,6 +22,7 @@ let worker,busy=true,ready=false,waiting
 const readerName=prefs.reader==='brainvss'?'brainVSS':'rVSS'
 el('active-reader').textContent=readerName
 el('active-mode').textContent=prefs.mode
+el('active-build').textContent=manifest.release.slice(0,10)
 input.spellcheck=prefs.spelling==='browser'
 input.setAttribute('autocorrect',input.spellcheck?'on':'off')
 el('spelling').textContent=({browser:'Browser',symbolic:'Hybrid',off:'Off'})[prefs.spelling]
