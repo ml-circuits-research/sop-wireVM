@@ -59,3 +59,23 @@ test('writes to a shared scope preserve identity and the original graph on failu
   assert.throws(()=>original.patch('clock',{put:[wire('clock','host.clock',atom('turn',-1),atom('version','one'),str('last',''))]}),/Invalid number/)
   assert.equal(original.get(board.id).type,'draw.node')
 })
+
+test('a tool must publish the whole changed object and its current revision',async()=>{
+  const {verifyEdits,context}=await import('../../browser/editor-vm.mjs')
+  const {prompt}=await import('../../browser/editor.mjs')
+  const {serialize}=await import('../../browser/editor-wires.mjs')
+  const {view,handle}=await import('../../browser/editor-state.mjs')
+  const s=start(initial([['NoncatalogueText','blue']]))
+  const item=s.scene.objects[0]
+  const full=view(c,'v',item,'rev')
+  const verify=rows=>verifyEdits(c,{objects:[]},s.scene,rows,'rev')
+  verify([handle(item),full])
+  assert.throws(()=>verify([handle(item)]),/Incomplete/)
+  assert.throws(()=>verify([full]),/Missing object handle/)
+  assert.throws(()=>verify([handle(item),view(c,'v',{...item,colour:'red'},'rev')]),/differs/)
+  assert.throws(()=>verify([handle(item),view(c,'v',item,'old')]),/differs/)
+  const visible=context(c,s)
+  assert.ok(visible.some(w=>w.type==='draw.layout'))
+  assert.ok(visible.some(w=>w.type==='draw.view'&&get(w,'object')===item.id&&get(w,'colour')==='blue'))
+  assert.equal(prompt(c,s,'test').split('Board\n')[1].split('\nRequest ')[0],visible.map(serialize).join('\n'))
+})

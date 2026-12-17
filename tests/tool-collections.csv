@@ -17,9 +17,6 @@ wirevm/tools/drawing_scene.py,"[""0"",""1""]",Base renderer property catalog.
 wirevm/tools/engine.py,"[""about"",""nominal""]",Proof records and the input role for the research engine.
 wirevm/tools/engine.py,"[""via"",""from""]",Proof records and the input role for the research engine.
 wirevm/tools/perceive.py,"[""^(\\d+)(?:st|nd|rd|th)$"",""pattern""]",English ordinal suffixes for the arithmetic reader.
-experiments/editor/backgrounds/prepare.py,"[""source"",""session"",""old_state_sha256"",""initial_state"",""turns""]","Offline prepare paths, record fields, variants and comparison fixtures."
-experiments/editor/backgrounds/prepare.py,"[""train"",""dev"",""test""]","Offline prepare paths, record fields, variants and comparison fixtures."
-experiments/editor/backgrounds/prepare.py,"[""manifest.csv"",""file""]","Offline prepare paths, record fields, variants and comparison fixtures."
 experiments/editor/backgrounds/verify.py,"[""dev"",""gold"",""lens""]","Offline verify paths, record fields, variants and comparison fixtures."
 experiments/editor/backgrounds/verify.py,"[""tokens"",""offsets"",""prefix"",""dev"",""input_contract""]","Offline verify paths, record fields, variants and comparison fixtures."
 experiments/editor/before_after.py,"[""base"",""varied""]","Offline before after paths, record fields, variants and comparison fixtures."
@@ -61,26 +58,85 @@ experiments/editor/build.py,"[""colour"",""colour-both""]","Offline scene constr
 experiments/editor/build.py,"[""bigger-colour"",""smaller-colour""]","Offline scene construction, module identifiers and example programs."
 experiments/editor/build.py,"[""shrink"",""smaller-colour""]","Offline scene construction, module identifiers and example programs."
 experiments/editor/check_scoring.py,"[""tool.draw-arrow"",""tool.draw-delete"",""tool.draw-help"",""tool.dialog-name""]","Offline check scoring paths, record fields, variants and comparison fixtures."
+experiments/editor/circuits/edition.py,"[""order split source session turn example paired_board initial_world text syntax calls"",""split""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""source split part rows sha256 schema_sha256 menu_sha256"",""split""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""train"",""dev"",""test""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""schemas/wirevm.sop"",""worlds/editor/modules.sop"",""worlds/editor/effects.sop"",""worlds/editor/state.sop"",""browser/effect-profile.mjs""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""worlds/editor/application.json"",""worlds/editor/domains.sop"",""worlds/editor/palette.csv"",""worlds/drawing/catalog.csv""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""worlds/editor/palette.csv"",""file""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""worlds/drawing/catalog.csv"",""file""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""manifest.csv"",""file""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""manifest.csv"",""file""]","CSV columns, partition labels and signed file paths for the public edition."
+experiments/editor/circuits/edition.py,"[""split"",""source"",""session""]","CSV columns, partition labels and signed file paths for the public edition."
 experiments/editor/circuits/generator_check.py,"[""generation.txt"",""file""]",Stored scenario checksums and canonical JSON separators for offline generator regression checks.
 experiments/editor/circuits/generator_check.py,"["","","":""]",Stored scenario checksums and canonical JSON separators for offline generator regression checks.
 experiments/editor/circuits/manifest.py,"[""dev"",""test""]",Freeze the implementation and verify the edition of the input corpus.
-experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""worlds/editor/palette.csv"",""worlds/k.colours/shards/colours-css.sop"",""worlds/drawing/catalog.csv"",""wirevm/tools/drawing_scene.py"",""tools/session-runtime.mjs"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""experiments/editor/shared.py"",""experiments/editor/traces.py"",""experiments/editor/world/pairs.py"",""experiments/editor/bind.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Source files and build checks covered by the application fingerprint.
-experiments/editor/circuits/manifest.py,"[""state"",""effect""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""worlds/editor/palette.csv"",""worlds/k.colours/shards/colours-css.sop"",""worlds/drawing/catalog.csv"",""worlds/drawing/receipts.json"",""wirevm/tools/drawing.py"",""wirevm/tools/drawing_scene.py"",""tools/session-runtime.mjs"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""wirevm/tools/conversation.py"",""worlds/k.words/roles/roles.tsv.gz"",""worlds/k.words/roles/source.sha256"",""worlds/k.words/roles/categories.sop"",""experiments/editor/shared.py"",""experiments/editor/traces.py"",""experiments/editor/client-*.csv"",""experiments/editor/requests.csv"",""experiments/editor/clients.py"",""experiments/editor/revision_clients.py"",""experiments/editor/dialogue/scenarios.py"",""experiments/editor/dialogue/*.csv"",""experiments/editor/references/sessions.py"",""experiments/editor/circuits/edition.py"",""experiments/editor/circuits/manifest.py"",""experiments/editor/bind.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""state"",""effect"",""gesture""]",Source files and build checks covered by the application fingerprint.
 experiments/editor/circuits/manifest.py,"[""sessions"",""turns""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""worlds/editor/palette.csv"",""file""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""worlds/drawing/catalog.csv"",""file""]",Freeze the implementation and verify the edition of the input corpus.
+experiments/editor/circuits/manifest.py,"[""experiments/editor/client-*.csv"",""file""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""experiments/editor/requests.csv"",""file""]",Source files and build checks covered by the application fingerprint.
+experiments/editor/circuits/manifest.py,"[""experiments/editor/dialogue/*.csv"",""file""]",Source files and build checks covered by the application fingerprint.
 experiments/editor/circuits/manifest.py,"[""node"",""--check""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/outcomes.py,"[""train"",""dev"",""test""]",Replay state fields and partitions for the migration guard.
 experiments/editor/circuits/outcomes.py,"[""scene"",""pending"",""focus"",""names"",""world"",""last"",""index""]",Replay state fields and partitions for the migration guard.
 experiments/editor/circuits/outcomes.py,"["","","":""]",Replay state fields and partitions for the migration guard.
+experiments/editor/circuits/outcomes.py,"["","","":""]",Replay state fields and partitions for the migration guard.
 experiments/editor/circuits/overlap.py,"[""train"",""dev"",""test""]",Stable serialization of sessions and partitions in the data overlap audit.
 experiments/editor/circuits/overlap.py,"["","","":""]",Stable serialization of sessions and partitions in the data overlap audit.
+experiments/editor/circuits/postconditions.py,"[""user"",""bot"",""both"",""inverse"",""remember"",""whoami"",""whoareyou"",""recall""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""whoami"",""whoareyou"",""recall""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""shape"",""shape-colour"",""series""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""create"",""new-""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""shape"",""shape-colour""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""create-back"",""series""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""arrow"",""chain""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""label"",""redirect"",""reconnect"",""solid"",""dashed"",""dotted"",""disconnect"",""reverse""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""user"",""assistant""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""assistant"",""user""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""bars"",""points""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""ask-from"",""ask-to""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""undo"",""reset"",""redo""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""count"",""chart"",""examples"",""help"",""scope"",""inventory"",""explain"",""export""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""delete"",""ungroup""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""below"",""above"",""leftof"",""rightof"",""row"",""column""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""up"",""down"",""left"",""right"",""bottom-row""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""grow"",""shrink"",""colour"",""colour-both"",""colour-bigger"",""smaller-colour"",""bigger-colour""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""colour"",""colour-both""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
+experiments/editor/circuits/postconditions.py,"[""shrink"",""smaller-colour""]","Expected actions, relationships or positions of scenario fixtures, never observed by a policy."
 experiments/editor/circuits/provider_check.py,"[""write"",""correct""]","Compare tool bindings and certainty with independently drawn properties, owners and values."
 experiments/editor/circuits/provider_check.py,"[""choose"",""named""]","Compare tool bindings and certainty with independently drawn properties, owners and values."
 experiments/editor/circuits/provider_check.py,"[""*"",""?""]","Compare tool bindings and certainty with independently drawn properties, owners and values."
+experiments/editor/circuits/semantics.py,"[""train"",""dev"",""test""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""dialogue"",""references"",""studio"",""generated""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""row"",""tree""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""train"",""dev"",""test""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""column"",""flow""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""layout"",""all""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""source"",""session"",""split""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""train"",""dev"",""test""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""undo"",""redo""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""ring"",""hub""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""user"",""assistant""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""studio-"",""talk-""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""select"",""paint"",""arrow"",""delete"",""undo"",""redo""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""undo"",""redo""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""at"",""box"",""shift"",""stretch"",""font"",""shape""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""at"",""box""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""shape"",""font""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""wider"",""narrower""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""tip"",""tail""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""wider"",""taller""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""label"",""style""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
+experiments/editor/circuits/semantics.py,"[""right"",""bottom"",""left"",""top""]",Simulator scenario identifiers used only to verify an effect after a supplied program runs.
 experiments/editor/circuits/sessions.py,"[""drawing"",""dialogue"",""mixed""]",Scripted dialogue episodes or checks of session effects and lengths.
 experiments/editor/circuits/sessions.py,"[""state"",""input"",""trace""]",Scripted dialogue episodes or checks of session effects and lengths.
 experiments/editor/circuits/shortcuts.py,"[""node"",""--input-type=module"",""-e""]",Node arguments used to invoke the real UI shortcut function for a measurement.
+experiments/editor/circuits/write_edition.py,"[""manifest.csv"",""file""]",Required recipe fields and example kinds for deterministic publication.
+experiments/editor/circuits/write_edition.py,"[""alternative"",""base"",""context""]",Required recipe fields and example kinds for deterministic publication.
+experiments/editor/circuits/write_edition.py,"[""text"",""calls"",""syntax"",""session""]",Required recipe fields and example kinds for deterministic publication.
 experiments/editor/clients.py,"[""drawing"",""diagram"",""board"",""drawing commands"",""tools"",""connections"",""nodes"",""colours"",""charts"",""labels"",""groups"",""moving nodes"",""shapes"",""names"",""memory"",""changing the layout"",""arrows"",""chat""]",Synthetic source prompts and controls with known actions. No runtime parsing.
 experiments/editor/clients.py,"[""examples"",""examples please"",""show examples"",""examples of commands"",""give me examples"",""some examples"",""show me a few examples"",""can you give me a more complex example"",""give me a demo"",""example"",""show me something harder""]",Synthetic source prompts and controls with known actions. No runtime parsing.
 experiments/editor/clients.py,"[""help"",""help me"",""help please"",""commands"",""menu"",""what do you support"",""what can you do"",""show me the commands"",""how do I use this"",""what are the options"",""can I have some help""]",Synthetic source prompts and controls with known actions. No runtime parsing.
@@ -343,14 +399,6 @@ experiments/editor/references/boards.py,"[""Cache"",""orange""]","Offline boards
 experiments/editor/references/boards.py,"[""manifest.csv"",""file""]","Offline boards paths, record fields, variants and comparison fixtures."
 experiments/editor/references/boards.py,"[""single"",""absent"",""ambiguous""]","Offline boards paths, record fields, variants and comparison fixtures."
 experiments/editor/references/boards.py,"[""session"",""source"",""turn"",""text"",""syntax"",""calls"",""response"",""trace""]","Offline boards paths, record fields, variants and comparison fixtures."
-experiments/editor/references/build.py,"[""input"",""example""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""additional_calls"",""text_diagnostic"",""manifests"",""projection"",""replayed"",""reader_errors""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""write"",""correct""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""turns"",""sessions""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""train"",""dev"",""test""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""write"",""correct""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""text"",""reader"",""problem"",""alternate"",""syntax""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/references/build.py,"[""it"",""its""]","Offline scene construction, module identifiers and example programs."
 experiments/editor/references/diagnose.py,"[""tool.dialog-resolve "",""tool.dialog-pick ""]","Offline diagnose paths, record fields, variants and comparison fixtures."
 experiments/editor/references/ontology.py,"[""success"",""complete"",""grounded"",""write_correct"",""resolve_entity"",""resolve_grounded"",""pronoun_write"",""pick_grounded"",""ambiguous_resolved"",""missing_resolved"",""assertion_on_unresolved"",""unexpected_write"",""invented_on_missing"",""unexpected_drawing"",""source_available""]","Offline ontology paths, record fields, variants and comparison fixtures."
 experiments/editor/references/ontology.py,"[""references"",""initial""]","Offline ontology paths, record fields, variants and comparison fixtures."
@@ -387,10 +435,6 @@ experiments/editor/references/sessions.py,"[""What color is it?"",""it""]",Scrip
 experiments/editor/references/sessions.py,"[""What is its colour?"",""its""]",Scripted dialogue episodes or checks of session effects and lengths.
 experiments/editor/references/sessions.py,"[""And its color?"",""its""]",Scripted dialogue episodes or checks of session effects and lengths.
 experiments/editor/references/sessions.py,"[""Can you tell me what colour it is?"",""it""]",Scripted dialogue episodes or checks of session effects and lengths.
-experiments/editor/references/verify.py,"[""train"",""dev"",""test""]","Offline verify paths, record fields, variants and comparison fixtures."
-experiments/editor/references/verify.py,"[""manifest.csv"",""file""]","Offline verify paths, record fields, variants and comparison fixtures."
-experiments/editor/references/verify.py,"[""train"",""dev"",""test""]","Offline verify paths, record fields, variants and comparison fixtures."
-experiments/editor/references/verify.py,"[""calls"",""trace""]","Offline verify paths, record fields, variants and comparison fixtures."
 experiments/editor/release.py,"[""toolVSS"",""wireVSS""]","Offline release paths, record fields, variants and comparison fixtures."
 experiments/editor/report.py,"[""# Conversații pentru evaluare oarbă"","""",""Cele 30 de mesaje în engleză provin din SODA. Fiecare apare singur într-o sesiune nouă."",""Amestecăm ordinea separat la fiecare întrebare. Alege răspunsurile care sună firesc și se potrivesc. Poți alege mai multe dacă sunt la fel de bune, ori niciunul. Aceste note nu intră la antrenare."",""""]","Offline report paths, record fields, variants and comparison fixtures."
 experiments/editor/report.py,"[""requests"",""""]","Offline report paths, record fields, variants and comparison fixtures."
@@ -443,18 +487,9 @@ experiments/editor/runtime_check.py,"[""input state state_sha256 trace response 
 experiments/editor/runtime_check.py,"[""refusal"",""unreachable"",""state_sha256"",""response""]","Offline runtime check paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
-experiments/editor/shared.py,"[""context"",""base"",""alternative""]","Offline shared paths, record fields, variants and comparison fixtures."
-experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
-experiments/editor/shared.py,"[""train"",""dev"",""test""]","Offline shared paths, record fields, variants and comparison fixtures."
-experiments/editor/shared.py,"[""session"",""turn"",""split"",""text"",""syntax"",""calls"",""example"",""state_sha256"",""response"",""paired_board""]","Fields carried into the simulator, including source identity for semantic auditing."
-experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
-experiments/editor/shared.py,"[""manifest.csv"",""file""]","Offline shared paths, record fields, variants and comparison fixtures."
+experiments/editor/shared.py,"[""source"",""session"",""turn"",""split"",""text"",""syntax"",""calls"",""example"",""state_sha256"",""response"",""paired_board""]","Fields carried into the simulator, including source identity for semantic auditing."
 experiments/editor/speech.py,"[""social-e56-v1"",""persona-e56-v1"",""clinc-e60-train-v1""]","Offline speech paths, record fields, variants and comparison fixtures."
 experiments/editor/speech.py,"[""clinc-intents.csv"",""file""]","Offline speech paths, record fields, variants and comparison fixtures."
-experiments/editor/state/build.py,"[""input"",""example""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/state/build.py,"[""train"",""dev"",""test""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/state/build.py,"[""draw."",""talk.""]","Offline scene construction, module identifiers and example programs."
-experiments/editor/state/build.py,"[""calls"",""state"",""state_sha256"",""trace"",""input""]","Offline scene construction, module identifiers and example programs."
 experiments/editor/state/control.py,"[""user"",""assistant""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""Blue"",""grey""]","Regression inputs to distinguish speaker, pending question, and referent."
 experiments/editor/state/control.py,"[""Ada"",""blue""]","Regression inputs to distinguish speaker, pending question, and referent."
@@ -581,8 +616,6 @@ experiments/editor/world/install.py,"[""Notice.txt"",""file""]","Offline install
 experiments/editor/world/install.py,"[""Terms.txt"",""file""]","Offline install paths, record fields, variants and comparison fixtures."
 experiments/editor/world/install.py,"[""Prohibited-Use.txt"",""file""]","Offline install paths, record fields, variants and comparison fixtures."
 experiments/editor/world/install.py,"[""toolVSS"",""wireVSS"",""replay""]","Offline install paths, record fields, variants and comparison fixtures."
-experiments/editor/world/pairs.py,"[""state"",""state_sha256"",""trace"",""svg_sha256"",""input""]","Offline pairs paths, record fields, variants and comparison fixtures."
-experiments/editor/world/pairs.py,"[""manifest.csv"",""file""]","Offline pairs paths, record fields, variants and comparison fixtures."
 experiments/editor/world/reporting.py,"[""dialogue"",""drawing"",""mixed""]","Offline reporting paths, record fields, variants and comparison fixtures."
 experiments/editor/world/reporting.py,"[""i"",""source"",""session"",""turn"",""text"",""target""]","Offline reporting paths, record fields, variants and comparison fixtures."
 experiments/editor/controls.mjs,"[""Client"",""Server"",""Cache""]",UI regression fixtures with supplied operations.

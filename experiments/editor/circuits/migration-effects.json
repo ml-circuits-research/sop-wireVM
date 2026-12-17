@@ -1,5 +1,17 @@
 {
-  "edition": "5d9153f785a6ddca05c418740ba500f9aa80e848d1d7d14dc50df02a3ad447ce",
+  "dataset": "2308d42a5c42f4dad794a003d69dc68466592f5e218d2317c2d357b50ac169dd",
+  "source": {
+    "rows": {
+      "train": 936314,
+      "dev": 20670,
+      "test": 29097
+    },
+    "manifest": "b0814b008b4d0ff4e238d4409da202b30a627ac27b1c66c5492a9801008b3841",
+    "stream": "c0af24826d9eb36a85fc0818f7e8b253b5533bf7ca7ef2ed76a600df0d7341ff",
+    "schema": "bebf73305187518a532a2bcce03d4ed9a7c2acc4079443bd65eea052fa938f79",
+    "menu": "f999d18dfa56de1bc2c94f208b5b1201f783af105b37343b39e2b2c24ae54e3d"
+  },
+  "validator": "60dd364f0533ddbe42c334ef4fab0b6251e306cbf44b371a7024b973ad087d01",
   "effects": {
     "train": {
       "turns": 936314,
@@ -13,5 +25,28 @@
       "turns": 29097,
       "sha256": "ae77b149108d2f7b5b549b31cd6dddf362a6a75222b22271997622e9c79938dc"
     }
+  },
+  "comparison": "effects reconstructs the prior empty choice list only on a proven same-name ambiguity",
+  "observed": {
+    "train": {
+      "turns": 936314,
+      "sha256": "df84082a0aec42845c5bab3de99582d7045d3a0fd11540c7f9fef638cdbbded1"
+    },
+    "dev": {
+      "turns": 20670,
+      "sha256": "ce9d8c8f4f06774cd6c42ff145e7008bccea680aa5ac8a06529e97134d4190b2"
+    },
+    "test": {
+      "turns": 29097,
+      "sha256": "bf68b98e19ab037b3af04d9e3ebf4aeb65b0abf9d3207480a7fce00667a6ac95"
+    }
+  },
+  "pending_choices_after_same_name": {
+    "train": 1470,
+    "train.carried": 232,
+    "dev": 34,
+    "dev.carried": 6,
+    "test": 55,
+    "test.carried": 9
   }
 }

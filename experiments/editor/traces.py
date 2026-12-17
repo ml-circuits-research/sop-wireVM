@@ -8,52 +8,17 @@ from wirevm.sop import parse,serialize
 from wirevm.tools.editor import Canvas,Session,Refused,context,PUBLIC,REPLIES
 from wirevm.tools.editor_limits import LIMITS
 from wirevm.tools.editor_scene import Figure
-# Historical dataset names only. The executable menu is always application.json.
-V2 = os.environ.get('WIREVM_EDITOR_VERSION','2')=='2'
-DIALOGUE = os.environ.get('WIREVM_EDITOR_DIALOGUE')=='1'
 from wirevm.reading import Readings
 from wirevm.corpus import multiline
 
 HERE = Path(__file__).resolve().parent
-WORK = Path(os.environ['DR'])/('next' if V2 else 'common')
-DATA = Path(os.getenv('SOP_LLM_DATASET','../sop-llm-dataset'))/'dataset'
-SPACE = 'assistant/editor-v2' if V2 else 'assistant/editor-v1'
-SPEC = HERE/'revision/dataset.json' if V2 else HERE/'dataset.json'
-VARIED = os.environ.get('WIREVM_EDITOR_VARIATION')=='1'
-if VARIED:
-    if not V2 or os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')!='1':
-        raise RuntimeError('Varied inputs require editor-v2 with literal parts')
-    WORK=Path(os.environ['DR'])/'varied'
-    SPEC=HERE/'varied/dataset.json'
-if DIALOGUE:
-    assert VARIED
-    WORK=Path(os.environ['DR'])/'dialogue'
-    SPEC=HERE/'dialogue/dataset.json'
-STATE=os.environ.get('WIREVM_EDITOR_STATE')=='1'
-if STATE:
-    if not DIALOGUE:raise RuntimeError('the state dataset requires both tool families')
-    WORK=Path(os.environ['DR'])/'state'
-    SPEC=HERE/'state/dataset.json'
-REFERENCES=os.environ.get('WIREVM_EDITOR_REFERENCES')=='1'
-if REFERENCES:
-    if not STATE:raise RuntimeError('reference tools require structured state')
-    WORK=Path(os.environ['DR'])/'reference-dialogue'
-    SPEC=HERE/'references/dataset.json'
-BACKGROUNDS=os.environ.get('WIREVM_EDITOR_BACKGROUNDS')=='1'
-if BACKGROUNDS:
-    if not REFERENCES:raise RuntimeError('background variation requires reference tools')
-    WORK=Path(os.environ['DR'])/'backgrounds'
-    SPEC=HERE/'backgrounds/dataset.json'
-WORLD=os.getenv('WIREVM_EDITOR_WORLD')=='1'
-if WORLD:
-    if not REFERENCES or BACKGROUNDS:raise RuntimeError('world training needs the reference source')
-    WORK=Path(os.environ['DR'])/'world'
-    SPEC=HERE/'world/dataset.json'
-CIRCUITS=os.getenv('WIREVM_EDITOR_CIRCUITS')=='1'
-if CIRCUITS:
-    if not WORLD:raise ValueError('Expected the world source')
-    WORK=Path(os.environ['DR'])/'circuits'
-    SPEC=HERE/'circuits/dataset.json'
+WORK = Path(os.getenv('DR',HERE.parents[2]/'external-data/wirevm/diagram-dialogue'))/'circuits'
+DATA = Path(os.getenv('SOP_LLM_DATASET',HERE.parents[2]/'sop-llm-dataset'))/'dataset'
+SPACE = 'assistant/editor-circuits-v1'
+SPEC = HERE/'circuits/dataset.json'
+# Constants for historical report scripts. No switch selects a different application.
+V2 = DIALOGUE = VARIED = STATE = REFERENCES = WORLD = CIRCUITS = True
+BACKGROUNDS = False
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):
