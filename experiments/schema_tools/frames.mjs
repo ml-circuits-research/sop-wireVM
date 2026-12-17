@@ -52,7 +52,7 @@ export function declarationTable(config){
   const groups=new Map()
   for(const w of config.public){
     if(!['dialog.category','dialog.predicate','dialog.subject','frames.act',
-      'frames.direction','frames.relation'].includes(w.type))continue
+      'frames.direction','frames.relation','knowledge.source','knowledge.field'].includes(w.type))continue
     const slots=w.slots.filter(([k])=>!['question','confirm'].includes(k))
     const header=[w.type,...slots.map(([key])=>key)].join(' ')
     if(!groups.has(header))groups.set(header,[])
@@ -74,10 +74,16 @@ const fold=text=>text.trim().toLowerCase()
 export function open(c,lib,parse,s,sentences){
   const vm=begin(c,parse,s,sentences),mem=references(lib,vm),markers=match(lib,vm,mem)
   if(c.sessionProfile)markers.push(...vm.circuit.select('frames.role'))
-  for(const m of markers)mem.set(m.id,m)
+  if(lib.library)markers.push(...lib.library.observe(vm.inputs))
+  for(const m of markers){
+    validateWire(lib.profile,m,mem)
+    need(!mem.has(m.id),'Repeated observation')
+    mem.set(m.id,m)
+  }
   const published=[],allowed=new Set(menu(c,lib))
   const evidence=new Set(vm.inputs.filter(w=>w.type==='vm.value').map(w=>w.id))
-  let aborted=false,n=0,terminal
+  let aborted=false,n=0,terminal,busy=false
+  const snapshots=new Map()
   const field=id=>{
     const p=lib.predicates.get(id)
     need(p,'Undeclared field')
@@ -126,7 +132,38 @@ export function open(c,lib,parse,s,sentences){
     validateWire(lib.profile,set,new Map(active.map(w=>[w.id,w])))
     return set
   }
+  async function libraryCall({type,args}){
+    need(!aborted&&!busy&&!terminal&&allowed.has(type)&&n<c.limit,'Library unavailable')
+    busy=true
+    try{
+      need(published.every(w=>!w.type.startsWith('tool.')||w.type==='tool.knowledge-find'),'Read-only library transaction')
+      const call=callWire({type,args},'t'+(++n))
+      validateWire(lib.profile,call,mem)
+      let results
+      if(type==='tool.knowledge-find'){
+        literal(args.query)
+        const found=await lib.library.find(call,vm.inputs)
+        need(!aborted,'Transaction was cancelled')
+        snapshots.set(found.results[0].id,found.snapshot)
+        results=found.results
+      }else{
+        need(snapshots.has(args.batch),'Unpublished library handle')
+        results=[lib.library.answer(call,mem)]
+        terminal={graph:vm.circuit,results}
+      }
+      for(const w of [call,...results]){
+        need(!mem.has(w.id)&&mem.size<c.workingWires,'Duplicate or excessive library result')
+        validateWire(lib.profile,w,mem)
+        mem.set(w.id,w)
+        published.push(w)
+      }
+      return results
+    }catch(e){aborted=true;throw e}finally{busy=false}
+  }
   function execute({type,args}){
+    need(!busy,'Await the current operation')
+    if(type.startsWith('tool.knowledge-'))return libraryCall({type,args})
+    need(!snapshots.size,'Use a library result before committing')
     need(!aborted&&!terminal&&allowed.has(type)&&n<c.limit,'Closed transaction or unsupported operation')
     const call=callWire({type,args},'t'+(++n))
     validateWire(lib.profile,call,mem)
@@ -194,9 +231,10 @@ export function open(c,lib,parse,s,sentences){
     return out.map(w=>mem.get(w.id))
   }
   return {inputs:vm.inputs,state:vm.state,markers,published,mem,
+    snapshot:id=>snapshots.get(id),
     step(item){try{return execute(item)}catch(e){aborted=true;throw e}},
     finish(){
-      need(!aborted,'Transaction has ended')
+      need(!aborted&&!busy,'Transaction has ended')
       aborted=true
       need(published.at(-1)?.type!=='frames.set','Use the query result before committing')
       if(terminal)return conclude(c,s,terminal.graph,terminal.results.at(-1),published.filter(w=>w.type.startsWith('tool.')),published)

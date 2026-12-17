@@ -22,9 +22,22 @@ const schemas=files.filter(([p])=>p.startsWith('k.')&&p.endsWith('/schema.sop'))
 import {adapt,splitAssertions,joins,lookupValues} from './knowledge-profile.mjs'
 const links=joins()
 const {profile,evidence,privateTypes}=adapt(schemas)
-const request=compileState(['schemas/wirevm.sop','schemas/worlds/editor/common.sop','schemas/tools/knowledge/lookup.sop'].map(read),
-  {call:['tool.knowledge-find','vm.entry','vm.value']})
-const catalog={version:2,profile,evidence,request,maxFacts:config.maxFacts,maxBytes:config.maxBytes,domains:{},blocked:[]}
+const request=compileState(['schemas/wirevm.sop','schemas/worlds/editor/common.sop','schemas/worlds/knowledge/observations.sop','schemas/tools/knowledge/lookup.sop'].map(read),
+  {call:['tool.knowledge-find','knowledge.source','vm.value']})
+const access=read('worlds/knowledge/access.sop')
+const primary=new Map(),labelKeys=new Set(),reverse=new Map()
+const labels=[]
+for(const field of parse(access).filter(w=>w.type==='knowledge.field')){
+  const {kind:[kind],key:[key],subject:[subject],act}=field.attrs
+  if(!profile.fields[kind]?.[key]||!profile.fields[kind][subject])throw Error('Unknown library field '+field.id)
+  primary.set(kind,subject)
+  labelKeys.add(kind+'.'+subject)
+  if(act.includes('in')){
+    if(!reverse.has(kind))reverse.set(kind,new Set())
+    reverse.get(kind).add(key)
+  }
+}
+const catalog={version:3,access,labels,profile,evidence,request,maxFacts:config.maxFacts,maxBytes:config.maxBytes,domains:{},blocked:[]}
 const sources=Object.values(config.domains).flat()
 if(new Set(sources).size!==sources.length||sources.length!==schemas.length)throw Error('One domain per module')
 let total=0
@@ -46,7 +59,11 @@ function build(domain,part,shards){
     const text=checked(info)
     const license=text.match(/^# license:\s*(.+)$/m)?.[1]?.trim()
     if(!license)throw Error('Missing licence '+info[1])
-    const native=parse(text,{ordered:true}).filter(w=>w.type.startsWith('k.'))
+    const parsed=parse(text,{ordered:true})
+    for(const w of parsed)if(w.type==='core.word'&&labelKeys.has(w.attrs.of?.[0])&&w.attrs.means?.length===1){
+      for(const token of w.attrs.text??[])labels.push([domain,normalizeTerm(str(token)),normalizeTerm(str(w.attrs.means[0])),w.id])
+    }
+    const native=parsed.filter(w=>w.type.startsWith('k.'))
     if(!native.length)continue
     const {rows,blocked}=components(evidence,native)
     if(blocked.length)catalog.blocked.push({source:info[1],records:native.length-rows.length,blocked})
@@ -66,7 +83,8 @@ function build(domain,part,shards){
       const terms=new Map()
       for(const [k,kind,v] of w.slots){
         const decl=profile.fields[w.type][k]
-        const rank=decl.id?.[0]==='true'?0:config.lookup.includes(k)?1:2
+        const rank=k===primary.get(w.type)?-2:reverse.get(w.type)?.has(k)?-1:
+          decl.id?.[0]==='true'?0:config.lookup.includes(k)?1:2
         if(rank===2||kind==='ref'||!normalizeTerm(v)||!/[\p{L}]/u.test(v))continue
         const word=normalizeTerm(v)
         terms.set(word,Math.min(terms.get(word)??rank,rank))

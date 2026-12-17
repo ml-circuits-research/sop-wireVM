@@ -8,12 +8,14 @@ import {open,modelInputs} from '../../experiments/schema_tools/frames.mjs'
 import {program} from '../../experiments/schema_tools/translate.mjs'
 import {decode,sentences} from '../../experiments/schema_tools/load.mjs'
 import {parseProgram} from '../../browser/editor-vm.mjs'
-import {handle,get} from '../../browser/editor-wires.mjs'
+import {handle,get,all,serialize} from '../../browser/editor-wires.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {start,initial} from '../../browser/editor-scene.mjs'
 import {dump,restore} from '../../browser/editor-state.mjs'
 
-const {host:c,lib}=combined(catalog)
+import {library} from '../../experiments/schema_tools/library.mjs'
+const options=process.argv.includes('--library')?{library:await library()}:{}
+const {host:c,lib}=combined(catalog,options)
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const menu=hash([lib.config.ops,lib.config.slots,lib.config.types,lib.config.public]),schema=hash(lib.profile)
 const literal=s=>'literal.'+handle(s)
@@ -62,12 +64,45 @@ function identify(row,call){
     }else assert.equal(w.clarification.length,0)
   }
 }
-let last='',s
+async function consult(row,call,tx,stats){
+  const {op,args:a}=row
+  if(op==='store'||op==='personal'){
+    const subject=call('frame-link',{parent:'party.user',kind:'kind.animal',role:literal(a.term),relation:'relation.role'})[0].id
+    if(op==='store')call('frame-set',{subject,field:'field.city',act:'act.write',value:literal(a.place)})
+    else call('dialog-report',{finding:call('frame-lookup',{subject,field:'field.city'})[0].id})
+    return result=>{
+      assert.equal(result.session.world.journal.length,1)
+      assert.equal(result.session.world.journal[0].value,a.place)
+      if(op==='personal')assert.equal(result.response,a.place+'.')
+    }
+  }
+  const batch=(await call('knowledge-find',{query:literal(a.term),source:'knowledge.'+a.source}))[0]
+  const snapshot=tx.snapshot(batch.id)
+  const field='kb.'+a.field
+  const marks=new Set(tx.markers.filter(w=>w.type==='knowledge.match').map(w=>get(w,'field')))
+  Object.assign(stats,{field,hit:marks.has(field),other:marks.size-Number(marks.has(field)),matched:snapshot.matched,
+    basis:snapshot.basis,changed:snapshot.term!==snapshot.matched,more:snapshot.more,records:get(batch,'total'),
+    facts:tx.published.filter(w=>w.type==='knowledge.fact').length})
+  const [answer]=await call('knowledge-get',{batch:batch.id,field,direction:'direction.'+a.direction})
+  return result=>{
+    assert.equal(snapshot.matched,a.matched.toLowerCase())
+    const proofs=all(answer,'proof').map(id=>tx.mem.get(id))
+    assert.ok(proofs.some(f=>get(f,'record')===a.record&&all(f,'source').includes(a.citation)&&
+      (op==='inverse'?get(f,'subject')===a.value:all(f,'value').includes(a.value))))
+    assert.ok(result.response.includes(a.citation)&&result.response.includes(a.value))
+    assert.equal(result.session.world.journal.length,row.turn?1:0)
+    if(row.turn)assert.equal(result.session.world.journal[0].value,a.place)
+    for(const fact of proofs)assert.ok(snapshot.citations[get(fact,'record')].every(q=>q.sha256&&q.license))
+  }
+}
+let last='',s,failed
 for await(const line of createInterface({input:process.stdin})){
   const row=JSON.parse(line)
   const {split,session,turn,text,syntax,op}=row
   const key=split+'|'+session
   if(key!==last){s=start(initial([]));last=key}
+  try{
+  if(failed===key)throw Error('Dependent on earlier failure')
   assert.equal(s.index,turn*2)
   const tx=open(c,lib,decode,s,sentences(syntax)),{enc,board}=modelInputs(lib,s,text,tx)
   const calls=[]
@@ -75,16 +110,20 @@ for await(const line of createInterface({input:process.stdin})){
     const item={type:'tool.'+name,args}
     wireTarget(lib.config,enc,item)
     const from=tx.published.length
-    const out=tx.step(item)
-    calls.push(item)
-    enc.add(tx.published.slice(from))
-    return out
+    const run=tx.step(item)
+    function append(out){
+      calls.push(item)
+      enc.add(tx.published.slice(from))
+      return out
+    }
+    return run instanceof Promise?run.then(append):append(run)
   }
-  const check=identify(row,call)
+  const stats={}
+  const check=row.args.source?await consult(row,call,tx,stats):identify(row,call)
   wireTarget(lib.config,enc,null)
   const code=program(calls)
   const again=open(c,lib,decode,s,sentences(syntax))
-  for(const item of parseProgram(code))again.step(item)
+  for(const item of parseProgram(code))await again.step(item)
   const result=again.finish()
   check(result)
   const stored=dump(c,result.session)
@@ -92,5 +131,13 @@ for await(const line of createInterface({input:process.stdin})){
   s=restore(c,stored)
   assert.equal(dump(c,s),stored)
   console.log(JSON.stringify({split,session,turn,op,text,syntax:syntax.replaceAll('\n',' '),calls:code,
-    expected:result.response,positions:enc.features.length,board,schema,menu}))
+    expected:result.response,positions:enc.features.length,board,schema,menu,stats,
+    search:stats.field?board+'\n'+tx.published.slice(0,-2).map(serialize).join('\n'):undefined,
+    observed:stats.field?board+'\n'+tx.published.map(serialize).join('\n'):undefined}))
+  }catch(e){
+    if(!process.argv.includes('--audit'))throw e
+    failed=key
+    process.stderr.write(JSON.stringify({row,error:e.message,where:e.stack.split('\n')[1]})+'\n')
+  }
 }
+await lib.close?.()

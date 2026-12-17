@@ -32,6 +32,35 @@ Meniul candidat adaugă `identity-also` și `identity-except`. Al doilea rol est
 
 [312 sesiuni de 13 cereri](tools/capabilities/identity.json), toate reexecutate, cu reîncărcare la fiecare pas. Sunt 4.056 de rânduri, 312 alegeri explicite de persoană nouă, 312 roluri suplimentare, 936 clarificări, 624 excluderi în ambele direcții. Exemplu cu Ion în Oslo și Mara în Londra. Întrebarea despre prieten cere clarificare, excluderea lui Ion produce „London.”, iar întrebarea despre coleg produce „Ion.”. Maxim 47 poziții, 967 tokeni de intrare și 59 de ieșire. [Rețeta](tools/capabilities/) și [datele de verificare](https://github.com/ml-circuits-research/sop-llm-dataset/tree/dccf6ea4/dataset/assistant/editor-capabilities-v1) folosesc nume separate pe partiții. Același scenariu repetat nu dovedește generalizare. `npm test` trece cu 36 de teste, plus 17 teste Python ale editorului.
 
+## 3. Citirea bibliotecii
+
+[Codul de căutare](browser/knowledge-context.mjs) folosește o sursă tipizată pe apel. Am ales apeluri repetabile în locul unei liste variabile în argument. [Adaptorul](browser/library-acts.mjs) aplică operații de citire, invers și relație pe o proiecție cu sursă. Funcționează în meniul candidat de 66 operații. Aceleași tipuri de operații au contracte separate pentru afirmațiile persoanei și pentru dovezile externe, astfel încât un rezultat extern să nu poată fi folosit drept afirmație personală. Sunt declarate [nouă câmpuri](worlds/knowledge/access.sop). Extinderea la alte câmpuri necesită declarații. Restul bibliotecii rămâne accesibil în instantaneele native.
+
+```sop
+@t1 tool.knowledge-find query=$literal.cats source=$knowledge.general
+@t2 tool.knowledge-get batch=$batch.t1 field=$kb.legs direction=$direction.value
+```
+
+„How many legs do cats have?” găsește cat prin lema soplang-nlu și întoarce „4 [hand-core 1]”. Sursa, identificatorul și statutul de fragment rămân pe firul de dovadă. Citațiile păstrează calea, licența și amprenta. Pentru fiecare răspuns am verificat prezența faptului așteptat și a sursei. Nu am verificat exhaustiv fiecare valoare suplimentară din fiecare sursă.
+
+În prima rulare 37 de eșecuri din 2.995. O mențiune secundară putea bloca lema sau umple rezultatele înainte să apară subiectul. Indexul prioritizează acum cheia subiectului declarat și apoi valorile relațiilor căutabile invers. Am păstrat forma literală la egalitate, apoi lemele și aliasurile declarate neambiguu prin core.word. Generatorul suprascria unele plurale cu sinonime din alte fișiere, de exemplu hens cu chicken. Am păstrat prima formă declarată și am refăcut lotul. [Date](https://github.com/ml-circuits-research/sop-llm-dataset/tree/0582c00a/dataset/assistant/editor-capabilities-v1), [comenzi](tools/capabilities/), [cifre](tools/capabilities/knowledge.json).
+
+| Verificare controlată | Rezultat |
+|---|---:|
+| Dovadă și sursă găsite, cu apelurile date | 2.140 / 2.140 |
+| Citire valoare, relație directă, inversă | 1.578 / 421 / 141 |
+| Formă literală, lemă, alias declarat | 1.908 / 220 / 12 |
+| Câmpul cerut printre marcaje | 2.140 / 2.140 |
+| Încă un câmp marcat, country la întrebările inverse despre capitală | 141 |
+| Scrieri personale și citiri din memorie | 285 și 570 |
+| Căutări cu rezultat parțial din cauza limitelor existente | 12 |
+| Poziții maxime cu execuție completă | 81 din 256 |
+| Tokeni maximi cerere și program toolLLM | 920 și 61 |
+| Simulare text după căutare | maxim 3.485, 43 peste 1.664 și 32 peste 2.048 |
+| Simulare text cu tot cu răspuns | maxim 3.541, 45 peste 1.664 și 36 peste 2.048 |
+
+Limitele sunt neschimbate. În toolLLM programul întreg este emis înainte de a vedea rezultatele. Dacă trecem la generarea textuală pas cu pas, va trebui rezolvată problema de lungime. Am păstrat toate cererile. Aceste exemple controlate nu măsoară capacitatea de a alege sursa sau câmpul din formulări spontane. Pachetul actual are 36.347.746 octeți comprimați, cu 17 baze. Indexarea se reproduce cu `npm run build:knowledge`. `npm run test:knowledge` verifică suplimentar pluralul, două surse succesive, dovezi lipsă, referințe viitoare și izolarea sesiunii.
+
 ## Proveniența sentimentului
 
 `check-collections.py` scana listele Python și JavaScript. CSV-urile erau în afara controlului. Am păstrat [cele patru clase](worlds/dialogue/lexicon.csv) ale experimentului istoric, cu sursa manuală verificată la `cc555c48` și domeniul declarat. Aceste date nu alimentează editorul. Verificarea refuză acum date fără sursă, clase duplicate și un domeniu nedeclarat în acest fișier. Testul negativ reproduce formatul vechi.

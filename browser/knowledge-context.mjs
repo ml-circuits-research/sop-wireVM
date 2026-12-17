@@ -121,14 +121,19 @@ function query(db,sql,params){
   }finally{s.free()}
 }
 
-export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
-  require(catalog.version===2&&Number.isSafeInteger(capacity)&&capacity>0,'Invalid catalog or cache size')
-  const cache=new Map()
+export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2,lemmatiseWord}={}){
+  require(typeof lemmatiseWord==='function','Missing soplang-nlu morphology')
+  require(catalog.version===3&&Number.isSafeInteger(capacity)&&capacity>0,'Invalid catalog or cache size')
+  const cache=new Map(),labels=new Map()
+  for(const [domain,form,lemma,id] of catalog.labels){
+    const key=JSON.stringify([domain,form])
+    if(!labels.has(key))labels.set(key,new Map())
+    labels.get(key).set(lemma,id)
+  }
   const sources=Object.keys(catalog.domains).map(name=>({
-    id:'knowledge.'+name,type:'vm.entry',
-    slots:[['category','str','knowledge'],['name','str',name],['content','str',name]]
+    id:'knowledge.'+name,type:'knowledge.source',slots:[['domain','atom',name]]
   }))
-  const sourceIDs=new Map(sources.map(w=>[w.id,w.slots[1][2]]))
+  const sourceIDs=new Map(sources.map(w=>[w.id,w.slots[0][2]]))
   async function load(item){
     const {file,sha256,unpacked}=item
     if(cache.has(file)){
@@ -162,13 +167,36 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
     const texts=value.slots.filter(([k,t])=>k==='text'&&t==='str')
     const term=texts.length===1&&normalizeTerm(texts[0][2])
     require(term,'Invalid query')
+    const forms=[...new Set([term,...lemmatiseWord(term).map(normalizeTerm)])]
+    let matched='',basis='',alias=''
     const buckets=[]
     const base='SELECT f.id,f.sop,f.source,f.partial,s.path,s.digest,s.license FROM fact f JOIN source s ON f.source=s.rowid '
     for(const key of selected){
       const domain=sourceIDs.get(key),hits=[]
-      for(const item of catalog.domains[domain]){
+      const items=catalog.domains[domain]
+      const variants=new Map(forms.map(form=>[form,'']))
+      const declared=labels.get(JSON.stringify([domain,term]))
+      if(declared?.size===1)for(const [form,id] of declared)if(!variants.has(form))variants.set(form,id)
+      const databases=[]
+      let best=Infinity
+      for(const item of items){
         const db=await load(item)
-        const rows=query(db,base+'JOIN term t ON t.hit=f.rowid WHERE t.key=? ORDER BY t.priority,t.hit LIMIT ?', [term,catalog.maxFacts+1])
+        for(const [form,id] of variants){
+          if(!form)continue
+          const rows=query(db,base+'JOIN term t ON t.hit=f.rowid WHERE t.key=? ORDER BY t.priority,t.hit LIMIT ?',[form,catalog.maxFacts+1])
+          if(!rows.length)continue
+          const rank=query(db,'SELECT min(priority) AS p FROM term WHERE key=?',[form])[0].p
+          databases.push({form,rows,item})
+          if(rank<best||rank===best&&forms.indexOf(form)>=0&&
+             (forms.indexOf(matched)<0||forms.indexOf(form)<forms.indexOf(matched))){
+            best=rank;matched=form;alias=id;basis=id?'alias':form===term?'literal':'lemma'
+          }
+        }
+      }
+      for(const {form,rows,item} of databases){
+        if(form!==matched)continue
+        if(!matched)break
+        const db=await load(item)
         for(const row of rows){
           const group=new Map([[row.id,row]])
           for(const r of group.values()){
@@ -207,7 +235,7 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
     const hits=[...results.values()]
     const context=validateFacts(catalog.profile,hits.filter(r=>!r.partial).map(r=>r.wire))
     const assertions=validateFacts(catalog.evidence,hits.filter(r=>r.partial).map(r=>r.wire))
-    return {context,assertions,more,bySource,citations:Object.fromEntries(evidence)}
+    return {context,assertions,more,bySource,term,matched,basis,alias,citations:Object.fromEntries(evidence)}
   }
   let tail=Promise.resolve()
   const run=(call,values)=>{

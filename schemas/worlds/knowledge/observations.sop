@@ -1,0 +1,32 @@
+@knowledge.source core.type of=knowledge.source closed=true
+@knowledge.source.domain core.slot of=knowledge.source key=domain kind=atom required=true
+@knowledge.field core.type of=knowledge.field closed=true
+@knowledge.field.kind core.slot of=knowledge.field key=kind kind=atom required=true
+@knowledge.field.key core.slot of=knowledge.field key=key kind=atom required=true
+@knowledge.field.subject core.slot of=knowledge.field key=subject kind=atom required=true
+@knowledge.field.act core.slot of=knowledge.field key=act kind=atom many=true required=true enum=value enum=in enum=out
+@knowledge.match core.type of=knowledge.match closed=true
+@knowledge.match.field core.slot of=knowledge.match key=field kind=ref to=knowledge.field required=true
+@knowledge.match.evidence core.slot of=knowledge.match key=evidence kind=ref to=vm.value required=true
+@knowledge.match.form core.slot of=knowledge.match key=form kind=string required=true
+@knowledge.batch core.type of=knowledge.batch closed=true
+@knowledge.batch.by core.slot of=knowledge.batch key=by kind=ref to=tool.knowledge-find required=true
+@knowledge.batch.source core.slot of=knowledge.batch key=source kind=ref to=knowledge.source required=true
+@knowledge.batch.term core.slot of=knowledge.batch key=term kind=string required=true
+@knowledge.batch.matched core.slot of=knowledge.batch key=matched kind=string required=true
+@knowledge.batch.basis core.slot of=knowledge.batch key=basis kind=string required=true
+@knowledge.batch.alias core.slot of=knowledge.batch key=alias kind=string
+@knowledge.batch.more core.slot of=knowledge.batch key=more kind=atom enum=true enum=false required=true
+@knowledge.batch.total core.slot of=knowledge.batch key=total kind=integer min=0 required=true
+@knowledge.fact core.type of=knowledge.fact closed=true
+@knowledge.fact.batch core.slot of=knowledge.fact key=batch kind=ref to=knowledge.batch required=true
+@knowledge.fact.record core.slot of=knowledge.fact key=record kind=string required=true
+@knowledge.fact.source core.slot of=knowledge.fact key=source kind=string many=true required=true
+@knowledge.fact.partial core.slot of=knowledge.fact key=partial kind=atom enum=true enum=false required=true
+@knowledge.fact.subject core.slot of=knowledge.fact key=subject kind=string required=true
+@knowledge.fact.field core.slot of=knowledge.fact key=field kind=ref to=knowledge.field required=true
+@knowledge.fact.value core.slot of=knowledge.fact key=value kind=string many=true required=true
+@knowledge.answer core.type of=knowledge.answer closed=true
+@knowledge.answer.by core.slot of=knowledge.answer key=by kind=ref to=tool.knowledge-get required=true
+@knowledge.answer.text core.slot of=knowledge.answer key=text kind=string required=true
+@knowledge.answer.proof core.slot of=knowledge.answer key=proof kind=ref to=knowledge.fact many=true required=true

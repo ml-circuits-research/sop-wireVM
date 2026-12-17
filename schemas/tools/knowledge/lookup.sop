@@ -1,5 +1,12 @@
 @tool.knowledge-find core.type of=tool.knowledge-find extends=tool.call closed=true
 @tool.knowledge-find.query core.slot of=tool.knowledge-find key=query kind=ref to=vm.value required=true
 @tool.knowledge-find.query.param tool.param twire="tool.knowledge-find" key="query" position=1 accepts=wire
-@tool.knowledge-find.source core.slot of=tool.knowledge-find key=source kind=ref to=vm.entry required=true many=true
+@tool.knowledge-find.source core.slot of=tool.knowledge-find key=source kind=ref to=knowledge.source required=true
 @tool.knowledge-find.source.param tool.param twire="tool.knowledge-find" key="source" position=2 accepts=wire
+@tool.knowledge-get core.type of=tool.knowledge-get extends=tool.call closed=true
+@tool.knowledge-get.batch core.slot of=tool.knowledge-get key=batch kind=ref to=knowledge.batch required=true
+@tool.knowledge-get.batch.param tool.param twire="tool.knowledge-get" key="batch" position=1 accepts=wire
+@tool.knowledge-get.field core.slot of=tool.knowledge-get key=field kind=ref to=knowledge.field required=true
+@tool.knowledge-get.field.param tool.param twire="tool.knowledge-get" key="field" position=2 accepts=wire
+@tool.knowledge-get.direction core.slot of=tool.knowledge-get key=direction kind=ref to=frames.direction required=true
+@tool.knowledge-get.direction.param tool.param twire="tool.knowledge-get" key="direction" position=3 accepts=wire

@@ -1,0 +1,11 @@
+# Fields approved for a single-hop answer. Existing imported schemas define their kinds.
+@direction.value frames.direction name=value
+@kb.legs knowledge.field kind=k.animals.animal subject=name key=legs act=value
+@kb.eats knowledge.field kind=k.animals.animal subject=name key=eats act=out act=in
+@kb.habitat knowledge.field kind=k.animals.animal subject=name key=habitat act=value act=in
+@kb.sound knowledge.field kind=k.animals.animal subject=name key=sound act=value
+@kb.baby knowledge.field kind=k.animals.animal subject=name key=baby act=value
+@kb.population knowledge.field kind=k.geo.country subject=name key=population act=value
+@kb.capital knowledge.field kind=k.geo.country subject=name key=capital act=out act=in
+@kb.country knowledge.field kind=k.geo.city subject=name key=country act=out
+@kb.next knowledge.field kind=k.time.weekday subject=name key=next act=out
