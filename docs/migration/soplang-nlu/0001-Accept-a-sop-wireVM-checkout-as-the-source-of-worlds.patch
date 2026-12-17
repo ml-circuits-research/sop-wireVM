@@ -1,0 +1,181 @@
+From d54b51d75ab0337bb8f0534097e9d40b37abf3cb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 16:30:26 +0100
+Subject: [PATCH] Accept a sop-wireVM checkout as the source of worlds and
+ engine
+
+lib/knowledge-dir.mjs: knowledgeRoot(dir) returns a knowledge-worlds checkout (docs/worlds/,
+tools/sopworld/sopworld.mjs) as it is; for a sop-wireVM checkout (schemas/worlds/, the worlds
+folder, tools/knowledge-worlds/) it runs that checkout's tools/knowledge-worlds-view.mjs, which
+brings tools/knowledge-worlds/docs/worlds up to date from the two trees, and returns
+tools/knowledge-worlds, which has the old layout. The engine stays the pinned build
+tools/sopworld/sopworld.mjs (0.225.1) of the knowledge-worlds tools.
+
+Used by lib/check-analysis.mjs (createAnalysisValidator, also behind lib/reader.mjs and
+SOP_KNOWLEDGE_DIR), strategies/z3/src/kb/load-worlds.mjs (loadKnowledge) and
+strategies/z3/src/verify/check.mjs (createVerifier), strategies/prolog/src/knowledge.mjs
+(openKnowledge, whose root the Prolog strategy reads docs/worlds from), and the archived
+check-analysis test.
+
+Checked: tests/archived/nlu-analysis/check-analysis.test.mjs 16/16 and reader-nlu.test.mjs 2/2
+with SOP_KNOWLEDGE_DIR set to either layout; loadKnowledge and createVerifier give identical
+knowledge (JSON) from a sop-knowledge-worlds bd6f83a checkout and from sop-wireVM.
+---
+ lib/check-analysis.mjs                        |  3 +-
+ lib/knowledge-dir.mjs                         | 34 +++++++++++++++++++
+ strategies/prolog/src/knowledge.mjs           |  3 +-
+ strategies/z3/src/kb/load-worlds.mjs          |  5 +--
+ strategies/z3/src/verify/check.mjs            |  3 +-
+ .../nlu-analysis/check-analysis.test.mjs      |  3 +-
+ 6 files changed, 45 insertions(+), 6 deletions(-)
+ create mode 100644 lib/knowledge-dir.mjs
+
+diff --git a/lib/check-analysis.mjs b/lib/check-analysis.mjs
+index c897ba6..ef5ed2f 100644
+--- a/lib/check-analysis.mjs
++++ b/lib/check-analysis.mjs
+@@ -1,6 +1,7 @@
+ import {readFile} from 'node:fs/promises'
+ import {resolve, join} from 'node:path'
+ import {pathToFileURL} from 'node:url'
++import {knowledgeRoot} from './knowledge-dir.mjs'
+ 
+ const baseSchema = new URL('../schemas/nlu/schema.sop', import.meta.url)
+ const first = (wire, key) => wire.attrs[key]?.[0]
+@@ -296,7 +297,7 @@ export async function createAnalysisValidator({knowledgeDir, schemaPaths = []} =
+   }
+   if (!Array.isArray(schemaPaths)) throw new TypeError('Expected analysis schema paths as an array.')
+   const [{parse}, ...schemas] = await Promise.all([
+-    import(pathToFileURL(join(resolve(knowledgeDir), 'tools/sopworld/sopworld.mjs'))),
++    import(pathToFileURL(join(resolve(knowledgeRoot(knowledgeDir)), 'tools/sopworld/sopworld.mjs'))),
+     ...[baseSchema, ...schemaPaths].map(path => readFile(path, 'utf8'))
+   ])
+   const types = declaredTypes(parse, schemas)
+diff --git a/lib/knowledge-dir.mjs b/lib/knowledge-dir.mjs
+new file mode 100644
+index 0000000..f379833
+--- /dev/null
++++ b/lib/knowledge-dir.mjs
+@@ -0,0 +1,34 @@
++// Where the world knowledge and its engine are, given the knowledge directory a caller passes (knowledgeDir,
++// SOP_KNOWLEDGE_DIR). Two layouts are accepted:
++//
++//   a knowledge-worlds checkout   docs/worlds/<world>/{schema.sop, shards}, tools/sopworld/sopworld.mjs, tools/lib/
++//   a sop-wireVM checkout         schemas/worlds/<world>/schema.sop and the rest of each world under its worlds
++//                                 folder; the knowledge-worlds tools, with the same pinned engine build, under
++//                                 tools/knowledge-worlds/
++//
++// For a sop-wireVM checkout, its own script tools/knowledge-worlds-view.mjs brings the view
++// tools/knowledge-worlds/docs/worlds (hard links to the two trees, git-ignored there) up to date, and that folder is
++// returned: it has the first layout, so every reader of the first layout works on it unchanged. The engine stays
++// the pinned build tools/sopworld/sopworld.mjs of the knowledge-worlds tools (no change of engine version).
++import {existsSync} from 'node:fs'
++import {join, resolve} from 'node:path'
++import {execFileSync} from 'node:child_process'
++
++const ENGINE = ['tools', 'sopworld', 'sopworld.mjs']
++const resolved = new Map()
++
++export function knowledgeRoot(knowledgeDir) {
++  if (typeof knowledgeDir !== 'string' || !knowledgeDir.trim()) return knowledgeDir
++  const dir = resolve(knowledgeDir)
++  if (resolved.has(dir)) return resolved.get(dir)
++  let root = dir
++  const tools = join(dir, 'tools', 'knowledge-worlds')
++  const view = join(dir, 'tools', 'knowledge-worlds-view.mjs')
++  if (!existsSync(join(dir, 'docs', 'worlds')) && existsSync(join(dir, 'schemas', 'worlds')) &&
++      existsSync(join(tools, ...ENGINE)) && existsSync(view)) {
++    execFileSync(process.execPath, [view], {cwd: dir, stdio: ['ignore', 'ignore', 'pipe']})
++    root = tools
++  }
++  resolved.set(dir, root)
++  return root
++}
+diff --git a/strategies/prolog/src/knowledge.mjs b/strategies/prolog/src/knowledge.mjs
+index bace5cb..08d76f4 100644
+--- a/strategies/prolog/src/knowledge.mjs
++++ b/strategies/prolog/src/knowledge.mjs
+@@ -1,12 +1,13 @@
+ import { AsyncLocalStorage } from 'node:async_hooks';
+ import { join, resolve } from 'node:path';
+ import { pathToFileURL } from 'node:url';
++import { knowledgeRoot } from '../../../lib/knowledge-dir.mjs';
+ 
+ const scope = new AsyncLocalStorage();
+ const installations = new Map();
+ 
+ export async function openKnowledge(directory) {
+-  const root = resolve(directory);
++  const root = resolve(knowledgeRoot(directory)); // a sop-wireVM checkout gives its tools/knowledge-worlds view
+   let installation = installations.get(root);
+   if (!installation) {
+     const entry = pathToFileURL(join(root, 'tools/sopworld/sopworld.mjs'));
+diff --git a/strategies/z3/src/kb/load-worlds.mjs b/strategies/z3/src/kb/load-worlds.mjs
+index c385c4f..96edd13 100644
+--- a/strategies/z3/src/kb/load-worlds.mjs
++++ b/strategies/z3/src/kb/load-worlds.mjs
+@@ -13,6 +13,7 @@ import { defaultOnFor, unquoteSop } from '../contracts.mjs';
+ import { indexRequestKeyDeclarations, readRequestKeyWires } from './request-keys.mjs';
+ 
+ import { overlayWires, readOverlayWires } from './overlays.mjs';
++import { knowledgeRoot } from '../../../../lib/knowledge-dir.mjs';
+ 
+ const SPELLING_PAIRS = [
+   ['colour', 'color'],
+@@ -1694,9 +1695,9 @@ function loadDomain(parse, worldsDir, vocabKinds, grammar, catalog) {
+ export async function loadKnowledge({ knowledgeDir, worldPaths = [], includeLegacy = true } = {}) {
+   const t0 = performance.now();
+   if (typeof knowledgeDir !== 'string' || !knowledgeDir.trim()) {
+-    throw new TypeError('Z3 requires knowledgeDir to point to a sop-knowledge-worlds checkout.');
++    throw new TypeError('Z3 requires knowledgeDir to point to a sop-knowledge-worlds or sop-wireVM checkout.');
+   }
+-  const kDir = resolve(knowledgeDir);
++  const kDir = resolve(knowledgeRoot(knowledgeDir)); // a sop-wireVM checkout gives its tools/knowledge-worlds view
+   const sopworldPath = join(kDir, 'tools', 'sopworld', 'sopworld.mjs');
+   if (!existsSync(sopworldPath)) throw new Error(`sop-knowledge-worlds not found at ${kDir}`);
+   const { parse } = await import(pathToFileURL(sopworldPath).href);
+diff --git a/strategies/z3/src/verify/check.mjs b/strategies/z3/src/verify/check.mjs
+index a663c4c..9d6d139 100644
+--- a/strategies/z3/src/verify/check.mjs
++++ b/strategies/z3/src/verify/check.mjs
+@@ -3,6 +3,7 @@
+ import { readFileSync, readdirSync, existsSync } from 'node:fs';
+ import { join, resolve } from 'node:path';
+ import { pathToFileURL } from 'node:url';
++import { knowledgeRoot } from '../../../../lib/knowledge-dir.mjs';
+ import { acceptsPropertyFamily } from '../contracts.mjs';
+ import { indexRequestKeyDeclarations, readRequestKeyWires } from '../kb/request-keys.mjs';
+ 
+@@ -57,7 +58,7 @@ export function properNames(text) {
+ }
+ 
+ export async function createVerifier({ knowledgeDir, requestKeys } = {}) {
+-  const KNOWLEDGE = resolve(knowledgeDir);
++  const KNOWLEDGE = resolve(knowledgeRoot(knowledgeDir)); // a sop-wireVM checkout gives its tools/knowledge-worlds view
+   if (!existsSync(join(KNOWLEDGE, 'tools', 'sopworld', 'sopworld.mjs'))) {
+     throw new Error(`sop-knowledge-worlds not found at ${KNOWLEDGE}`);
+   }
+diff --git a/tests/archived/nlu-analysis/check-analysis.test.mjs b/tests/archived/nlu-analysis/check-analysis.test.mjs
+index f1b06bf..58e3ff1 100644
+--- a/tests/archived/nlu-analysis/check-analysis.test.mjs
++++ b/tests/archived/nlu-analysis/check-analysis.test.mjs
+@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os'
+ import {join} from 'node:path'
+ import {fileURLToPath, pathToFileURL} from 'node:url'
+ import {createAnalysisValidator, hasCompleteSource} from '../../../lib/check-analysis.mjs'
++import {knowledgeRoot} from '../../../lib/knowledge-dir.mjs'
+ 
+ const knowledgeDir = process.env.SOP_KNOWLEDGE_DIR ?? fileURLToPath(new URL('../../../../sop-knowledge-worlds', import.meta.url))
+ const validate = await createAnalysisValidator({knowledgeDir})
+@@ -96,7 +97,7 @@ test('rejects absent or wrongly typed references, duplicates and legacy wire typ
+ })
+ 
+ test('the native SOP runtime loads the schema and accepts typed reference unions', async () => {
+-  const {World} = await import(pathToFileURL(join(knowledgeDir, 'tools/sopworld/sopworld.mjs')))
++  const {World} = await import(pathToFileURL(join(knowledgeRoot(knowledgeDir), 'tools/sopworld/sopworld.mjs')))
+   const schema = await readFile(new URL('../../../schemas/nlu/schema.sop', import.meta.url), 'utf8')
+   const world = new World({library: {nlu: schema}})
+   assert.equal(world.use('nlu').ok, true)
+-- 
+2.43.0
+

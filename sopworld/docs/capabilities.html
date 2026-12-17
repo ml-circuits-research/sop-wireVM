@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sopworld What the library can do</title>
+<meta name="source-hash" content="3bc8f5147a56">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.0</small></a>
+  <nav aria-label="Documentation"><a href="index.html">Overview</a><a href="language.html">Language</a><a href="reference.html">Reference</a><a href="semantics.html">Semantics</a><a href="api.html">API</a><a href="glossary.html">Glossary</a><a href="kinds-of-worlds.html">Kinds of worlds</a><a href="integration.html">Integration</a><a href="capabilities.html" aria-current="page">Capabilities</a><a href="quickstart.html">Quickstart</a><a href="modules.html">Modules</a><a href="patterns.html">Patterns</a><a href="host-contract.html">Host contract</a><a href="lessons.html">Lessons</a><a href="decisions.html">Decisions</a><a href="generalisation.html">Generalisation</a><a href="literature.html">Literature</a><a href="instance-state.html">Instance state</a><a href="semantic-frame.html">Semantic frames</a><a href="playground.html">Playground</a></nav>
+</header>
+<main>
+<h1>What the library can do</h1>
+<p class="lead">By job, not by API. Each job has a paragraph, an example that runs (every example on this page is run in CI and must print what is shown), the module and the version it came in, and its limits. Where a job is not done yet, it says so. API details: <a href="api.html">api</a>, <a href="reference.html">reference</a>; how worlds combine: <a href="patterns.html">patterns</a>.</p>
+<p>Three kinds of worlds are named throughout (see the <a href="glossary.html#the-three-kinds-of-worlds">glossary</a>): a <strong>world schema</strong> says what a kind of world is, a <strong>knowledge world</strong> holds facts true for everyone, and a <strong>live world</strong> is one running instance of a schema in a session, reading knowledge worlds. Each job below says which kind it works on; what each kind may contain and where code lives is on <a href="kinds-of-worlds.html">kinds of worlds</a>.</p>
+<h2 id="describe-a-world">Describe a world</h2>
+<p><em>In core: <code>core.type</code>, <code>core.slot</code>; since 0.1.</em> <em>Works on: a world schema (its types and slots).</em></p>
+<p>Kinds of things are types; their attributes are slots with kinds, value lists, ranges, defaults and questions to ask when they are missing. Everything told is checked against them at once. <strong>Limits:</strong> one value per key unless the slot says <code>many</code>; a missing required key is an open question, not a refusal.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@k1 core.slot of=room key=name id=true
+  @k2 core.slot of=room key=size kind=number min=4 max=40
+  @k3 core.slot of=room key=use enum=sleep enum=cook enum=work required=true ask=&quot;What is it for?&quot;`);
+print(w.tell(&#x27;@r1 room name=kitchen size=12 use=cook&#x27;).ok, w.tell(&#x27;@r2 room name=hall size=90&#x27;).violations[0].kind);
+w.tell(&#x27;@r3 room name=study size=10&#x27;);
+print(w.open().map((o) =&gt; o.ask));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>true domain
+[&quot;What is it for?&quot;]</code></pre></figure>
+<h2 id="state-facts-and-rules">State facts and rules</h2>
+<p><em>In core: <code>core.rule</code>, <code>core.deny</code>; since 0.1.</em> <em>Works on: any world: a world schema's rules, a knowledge world's facts, a live world's state.</em></p>
+<p>Rules derive wires from wires; a conclusion goes when what it rests on goes. Denies refuse a change that breaks them; soft denies only advise. <strong>Limits:</strong> no rule may negate or aggregate what its own conclusions produce (stratified).</p>
+<p>A rule joins two things through a reference by naming the other pattern (<code>@r line order=$o qty=?q</code> with <code>@o order ...</code>): a variable (<code>order=?x</code>) would join nothing.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@p person name=?n age=?a
+  @adult core.check fn=gte args=?a args=18
+  @t person core.on=$p adult=yes
+  @r core.rule when=$p if=$adult then=$t`);
+w.tell(&#x27;@a person name=ana age=30  @b person name=bo age=9&#x27;);
+print(w.get(&#x27;a&#x27;).attrs.adult, w.get(&#x27;b&#x27;).attrs.adult);
+w.retract(&#x27;a&#x27;);
+print(w.ofType(&#x27;person&#x27;).length);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;yes&quot;] undefined
+1</code></pre></figure>
+<h2 id="ask-and-explain">Ask and explain</h2>
+<p><em>In <code>world.query</code>, <code>world.why</code>; since 0.1.</em> <em>Works on: any world; <code>why</code> on a live world.</em></p>
+<p><code>query</code> answers with a status (<code>yes</code>, <code>no</code>, <code>unknown</code>, <code>supported</code>, ...) and what the answer rests on; <code>why</code> gives the chain behind a wire or a value, back to what was told (the rule, the act, the tier, the source).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@b box h=?h
+  @c core.calc out=?y fn=sub args=100 args=?h
+  @t box core.on=$b y=?y
+  @r core.rule when=$b with=$c then=$t`);
+w.tell(&#x27;@a box h=90&#x27;);
+print(w.query({ about: &#x27;a&#x27;, seek: &#x27;y&#x27; }).value, w.why(&#x27;a&#x27;, &#x27;y&#x27;).steps.map((s) =&gt; [s.id, s.how, s.rule ?? null]));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>10 [[&quot;a&quot;,&quot;rule&quot;,&quot;r&quot;],[&quot;a&quot;,&quot;told&quot;,null]]</code></pre></figure>
+<h2 id="act-undo-groups">Act, undo, groups</h2>
+<p><em>In <code>world.act</code>, <code>world.undo</code>; since 0.5.</em> <em>Works on: a live world.</em></p>
+<p>Actions change the world in one transaction (declared in SOP Lang, or a host function); several requests of one sentence go together or not at all and are one undo step; every action returns its difference. <strong>Limits:</strong> a collection replaced with <code>world.sync</code> is not given back by <code>undo</code> (take a <code>mark()</code>).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@k core.slot of=item key=name id=true
+  @it item name=?x
+  @to item core.on=$it place=?q
+  @move core.action name=move param=x param=q when=$it set=$to`);
+w.tell(&#x27;@a item name=cup place=table  @b item name=pen place=table&#x27;);
+const r = w.act([{ action: &#x27;move&#x27;, args: { x: &#x27;cup&#x27;, q: &#x27;shelf&#x27; } }, { action: &#x27;move&#x27;, args: { x: &#x27;pen&#x27;, q: &#x27;shelf&#x27; } }]);
+print(r.ok, r.results[0].diff.changed);
+w.undo();
+print(w.get(&#x27;a&#x27;).attrs.place, w.get(&#x27;b&#x27;).attrs.place);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>true [{&quot;id&quot;:&quot;a&quot;,&quot;key&quot;:&quot;place&quot;,&quot;from&quot;:&quot;table&quot;,&quot;to&quot;:&quot;shelf&quot;,&quot;toTier&quot;:&quot;told&quot;}]
+[&quot;table&quot;] [&quot;table&quot;]</code></pre></figure>
+<h2 id="worlds-that-do-things-as-data-refuse-with-alternatives">Worlds that do things, as data; refuse with alternatives</h2>
+<p><em>In <code>std.schema</code>, <code>std.acts</code>; since 0.18.</em> <em>Works on: a world schema (<code>std.schema</code>) and the live world it runs (<code>std.acts</code>).</em></p>
+<p>A world is a schema (<code>std.schema</code>): kinds, attributes, which acts apply. The acts (<code>std.acts</code>: make, remove, change, place, connect, group, pick, ask, copy, send, save, load, undo, redo, show, teach, forget) are the same everywhere; a new world needs no rule. A refusal says what is allowed and where.  <strong>Limits:</strong> <code>place</code> writes a position key; relations are std.relations' job.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+  @plan std.schema.world name=plan
+  @t core.type of=chair extends=std.schema.thing closed=true
+  @s core.slot of=chair key=colour enum=red enum=blue default=blue
+  @k std.schema.kind of=chair world=plan acts=make acts=change`);
+w.act({ action: &#x27;make&#x27;, args: { kind: &#x27;chair&#x27; } });
+const r = w.act({ action: &#x27;change&#x27;, args: { thing: &#x27;chair&#x27;, attr: &#x27;size&#x27;, value: 3 } });
+print(r.violations[0].why, r.violations[0].reason.attrs, r.violations[0].reason.allowed);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>a chair has no size [&quot;colour&quot;] [&quot;make&quot;,&quot;change&quot;]</code></pre></figure>
+<h2 id="drive-a-world-whose-state-is-not-wires">Drive a world whose state is not wires</h2>
+<p><em>In <code>std.schema.effect</code>; since 0.28.</em> <em>Works on: a live world whose state is partly the host's.</em></p>
+<p>One act on one kind can be given to the host (a drawing board, a diagram engine, a face): the act still checks the schema, its result and difference come back like any act's, and a refused sentence undoes the effects done before the refusal. <strong>Limits:</strong> <code>world.undo</code> of an effect act takes back its wires only; the host keeps its own history.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const board = [];
+const w = new World({ actions: { draw: (ctx, args) =&gt; { board.push(args.kind); return { thing: `s${board.length}`, diff: { added: [`s${board.length}`] }, undo: () =&gt; board.pop() }; } } });
+w.load(`@acts core.use world=std.acts
+  @b std.schema.world name=board
+  @t core.type of=circle extends=std.schema.thing
+  @k std.schema.kind of=circle world=board acts=make
+  @e std.schema.effect of=circle act=make action=draw`);
+print(w.act({ action: &#x27;make&#x27;, args: { kind: &#x27;circle&#x27; } }).diff.effects, w.act([{ action: &#x27;make&#x27;, args: { kind: &#x27;circle&#x27; } }, { action: &#x27;make&#x27;, args: { kind: &#x27;kite&#x27; } }]).ok, board);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[{&quot;added&quot;:[&quot;s1&quot;]}] false [&quot;circle&quot;]</code></pre></figure>
+<h2 id="fill-gaps-from-other-worlds">Fill gaps from other worlds</h2>
+<p><em>In <code>std.fill</code>, <code>std.know</code>; since 0.17.</em> <em>Works on: a live world, filled from knowledge worlds.</em></p>
+<p>When a request leaves a key out, other modules offer values in named tiers (<code>std.fill</code>: user, focus, scene, taught, knowledge, default); the best tier wins, the source is kept, a tie is advice. <code>std.know</code> offers from a knowledge catalog.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@u core.use world=std.fill
+  @g req thing=?t core.absent=place
+  @gn std.fill.need for=$g key=place
+  @gr core.rule when=$g then=$gn
+  @q req thing=?t
+  @n std.fill.need for=$q key=?k
+  @us usual thing=?t value=?v
+  @o std.fill.offer for=$n value=?v tier=knowledge source=usual
+  @r core.rule when=$q when=$n when=$us then=$o`);
+w.tell(&#x27;@u1 usual thing=cup value=table  @q1 req thing=cup&#x27;);
+const n = w.ofType(&#x27;std.fill.need&#x27;)[0];
+print(n.attrs.value, n.attrs.tier);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;table&quot;] [&quot;knowledge&quot;]</code></pre></figure>
+<h2 id="keep-focus-in-a-dialogue">Keep focus in a dialogue</h2>
+<p><em>In <code>std.focus</code>, <code>std.dialogue</code>; since 0.17.</em> <em>Works on: a live world.</em></p>
+<p><code>std.focus</code> keeps what a dialogue is about after each turn (thing, action, place, world); a request that leaves out its thing or action is completed from the turn before, and earlier turns keep theirs. <code>std.dialogue</code> (0.47) gives each turn its kind (why, correction, continuation, list, ellipsis, answer, request) from the host's cue phrases, with <code>dialogueTurn</code> and <code>focusLog</code>. <strong>Limits:</strong> a value chosen by std.fill is not a mention.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@u core.use world=std.focus
+  @any req
+  @turn std.focus.turn of=$any in=main
+  @r1 core.rule when=$any then=$turn
+  @sd req thing=?v
+  @m std.focus.mention of=$sd kind=thing value=?v
+  @r2 core.rule when=$sd then=$m
+  @gap req core.absent=thing
+  @n std.fill.need for=$gap key=thing
+  @r3 core.rule when=$gap then=$n`);
+w.tell(&#x27;@q1 req thing=cup&#x27;); w.tell(&#x27;@q2 req colour=red&#x27;);
+print(w.ofType(&#x27;std.fill.need&#x27;)[0].attrs.value);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;cup&quot;]</code></pre></figure>
+<h2 id="relate-and-place-things">Relate and place things</h2>
+<p><em>In <code>std.relations</code>, <code>std.boxes</code>, <code>placeFor</code>, <code>arrange</code>, <code>outlineOf</code>, <code>boxesOf</code>, <code>relationsOf</code>; since 0.16.</em> <em>Works on: a live world.</em></p>
+<p><code>std.relations</code>: on, in, next to, above, in front of, kept: when the other thing moves, the place follows; rows; the first; one per place. <code>std.boxes</code> has the geometry functions. <code>placeFor</code> (0.62) gives the spot for one thing (next to another, in a region, a default spot) avoiding overlaps; relation kinds are declared with <code>std.schema.relation</code>. <code>placeFor</code> (0.62) gives the spot for one thing (next to another, in a region, a default spot) avoiding overlaps; relation kinds are declared with <code>std.schema.relation</code>. <strong>Limits:</strong> boxes only; a row assumes equal widths.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(&#x27;@u core.use world=std.relations&#x27;);
+w.tell(`@t std.relations.box kind=table w=100 h=20  @ta std.relations.at thing=$t x=0 y=80
+  @b std.relations.box kind=book w=20 h=10  @kb std.relations.keep thing=$b rel=on ref=$t`);
+w.revise(&#x27;ta&#x27;, { x: 50 });
+print(w.get(&#x27;b&#x27;).attrs.x, w.get(&#x27;b&#x27;).attrs.y);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;90&quot;] [&quot;70&quot;]</code></pre></figure>
+<h2 id="share-things-between-views-teach-facts">Share things between views; teach facts</h2>
+<p><em>In <code>std.schema</code> views, <code>show</code>, <code>teach</code>, <code>complete</code>; since 0.21.</em> <em>Works on: a live world and its views; taught facts join it at the tier <code>taught</code>.</em></p>
+<p>Several views read the same things; a view shows some aspects; showing a thing that lacks one is refused with the reason. Facts the user teaches sit at their own tier and say who taught them; the act <code>complete</code> applies defaults learnt later to things already made. <strong>Limits:</strong> one value per key for all views (a view restyles in its renderer).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+  @z std.schema.world name=zoo
+  @a std.schema.aspect name=place keys=place doc=&quot;place on Earth&quot;
+  @t core.type of=table extends=std.schema.thing closed=true
+  @k std.schema.kind of=table world=zoo acts=make acts=show
+  @v std.schema.view name=map shows=place`);
+w.act({ action: &#x27;make&#x27;, args: { kind: &#x27;table&#x27; } });
+print(w.act({ action: &#x27;show&#x27;, args: { thing: &#x27;table&#x27;, view: &#x27;map&#x27; } }).violations[0].why);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>a table has no place on Earth</code></pre></figure>
+<h2 id="generate-cards-examples-replies-a-coverage-grid-and-tests">Generate cards, examples, replies, a coverage grid and tests</h2>
+<p><em>In <code>schemaCard</code>, <code>schemaExamples</code>, <code>actReply</code>, <code>schemaGrid</code>, <code>gridTests</code>; since 0.19.</em> <em>Works on: a world schema (cards, examples, grid, tests); a live world (replies).</em></p>
+<p>From a schema: the card of a world (kinds, attributes, acts, words), example sentences per act with their requests, the plain-English reply for a done act or a refusal, a coverage grid (every world × kind × act case run, with its expected difference; the holes are the cases not done) and a node:test file from the grid. <strong>Limits:</strong> English only (hosts translate).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+  @face std.schema.world name=face
+  @t core.type of=eye extends=std.schema.thing closed=true
+  @s core.slot of=eye key=colour enum=brown enum=blue default=brown
+  @k std.schema.kind of=eye world=face acts=make acts=change`);
+const req = { action: &#x27;make&#x27;, args: { kind: &#x27;eye&#x27; } };
+print(schemaExamples(w).map((e) =&gt; e.text), actReply(w, req, w.act(req)));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;make an eye&quot;,&quot;make the colour of the eye blue&quot;] I made an eye (eye1).</code></pre></figure>
+<h2 id="drop-readings-the-present-state-would-refuse">Drop readings the present state would refuse</h2>
+<p><em>In <code>world.score</code>; since 0.13.</em> <em>Works on: a live world.</em></p>
+<p><code>score</code> judges candidate readings of one sentence without applying anything: which would be refused and why, which lack something and what to ask.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@g game name=hangman state=running
+  @gs game core.on=$g guess=?l
+  @guess core.action name=guess param=l when=$g set=$gs`);
+const r = w.score([{ action: &#x27;guess&#x27;, args: { l: &#x27;a&#x27; } }]).candidates[0];
+print(r.ok, r.violations[0].why);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>false nothing matches game name=hangman state=running</code></pre></figure>
+<h2 id="measure-reuse">Measure reuse</h2>
+<p><em>In <code>tools/reuse.mjs</code>, option <code>advise</code>; since 0.21.</em> <em>Works on: world schemas.</em></p>
+<p><code>tools/reuse.mjs</code> finds candidates for shared modules across worlds (types and rules of the same shape, shared words, parameterised worlds) and a reuse number per world; the option <code>advise</code> gives the same advice to an author at load.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World({ advise: true, library: { shapes: &#x27;@s core.module name=shapes\n@b1 core.slot of=shapes.box key=x kind=number\n@b2 core.slot of=shapes.box key=y kind=number&#x27; } });
+w.load(&#x27;@m core.module name=app imports=shapes\n@a1 core.slot of=card key=x kind=number\n@a2 core.slot of=card key=y kind=number&#x27;);
+print(w.warnings[0].why);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>kind card here has the shape of shapes.box in module shapes: import it?</code></pre></figure>
+<h2 id="load-knowledge-by-lookup">Load knowledge by lookup</h2>
+<p><em>In <code>createCatalog</code>, <code>bundleReader</code>, <code>bundleThenRead</code>, <code>listOf</code>, <code>loadBundles</code>; since 0.23.</em> <em>Works on: knowledge worlds, loaded into a live world.</em></p>
+<p>A catalog (an index of worlds with their schemas, dependencies and shards, and a vocabulary from words to shards) finds what a word needs, reads each shard once through the host's <code>read</code> (a file, <code>fetch</code>, a bundle), caches it, and tells it into a world with the schemas first. <code>tools/build-bundle.mjs</code> writes an offline bundle for a list of words that <code>bundleReader</code> reads with the same code. <code>bundleThenRead</code> (0.49) answers from a bundled subset first and the catalog after, with <code>reachable()</code>; <code>listOf</code> lists loaded facts of a type; <code>loadBundles</code> tells a world's declared bundle once. <strong>Limits:</strong> the lemma of a word is the host's (<code>lemma</code> option); the library knows no language.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const index = { worlds: [{ id: &#x27;k.things&#x27;, schema: &#x27;k.things/schema.sop&#x27;, shards: [{ id: &#x27;k.things/s1&#x27;, path: &#x27;k.things/s1.sop&#x27; }] }] };
+const files = { &#x27;k.things/schema.sop&#x27;: &#x27;@k core.slot of=k.thing key=name id=true&#x27;, &#x27;k.things/s1.sop&#x27;: &#x27;@cup k.thing name=cup usual=table&#x27; };
+const cat = createCatalog({ index, vocab: { cup: [&#x27;k.things/s1&#x27;] }, read: bundleReader({ files }) });
+const w = new World();
+print(cat.intoSync(w, &#x27;cup&#x27;).told, w.get(&#x27;cup&#x27;).attrs.usual);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;k.things/schema.sop&quot;,&quot;k.things/s1.sop&quot;] [&quot;table&quot;]</code></pre></figure>
+<h2 id="handle-one-request-end-to-end">Handle one request end to end</h2>
+<p><em>In <code>turn</code>; since 0.24.</em> <em>Works on: a live world.</em></p>
+<p><code>turn</code> takes the candidate readings of one message, tries each on a fork, applies the first the world takes as one sentence, and gives back the difference, the why of each changed value, the guesses it made and the replies; when none is taken, a graded fallback: one question, "not here but there", or the best guess named. The host reads text into readings and renders. <strong>Limits:</strong> the readings are the host's; replies are plain English unless the host passes <code>reply</code>.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+  @plan std.schema.world name=plan
+  @t core.type of=chair extends=std.schema.thing closed=true
+  @s core.slot of=chair key=colour enum=red enum=blue default=blue
+  @k std.schema.kind of=chair world=plan acts=make acts=change`);
+w.act({ action: &#x27;make&#x27;, args: { kind: &#x27;chair&#x27; } });
+const t = turn(w, [{ action: &#x27;change&#x27;, args: { thing: &#x27;chair&#x27;, attr: &#x27;colour&#x27;, value: &#x27;red&#x27; } }]);
+print(t.replies, t.why[0].steps[0].action);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;I changed the colour of the chair (chair1) from blue to red.&quot;] change</code></pre></figure>
+<h2 id="change-the-path-of-a-request-by-telling-facts">Change the path of a request by telling facts</h2>
+<p><em>In <code>std.turn</code>, <code>turnFlow</code>, <code>TURN_STAGES</code>; since 0.26.</em> <em>Works on: a live world (its pipeline is a world schema of its own, <code>std.turn</code>).</em></p>
+<p>The stages of <code>turn</code> are declared with <code>std.turn</code>: an application adds a stage (a confirmation before removing many things, a permission check), gives a stage a second provider ranked by tier (a second reader), or skips one, by telling wires; <code>turnFlow</code> runs the declared path and gives a trace of every stage taken. <strong>Limits:</strong> what a stage does is a function; candidates are tried one after the other, not in parallel.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+  @t core.use world=std.turn
+  @plan std.schema.world name=plan
+  @c core.type of=chair extends=std.schema.thing closed=true
+  @k std.schema.kind of=chair world=plan acts=make
+  @p2 std.turn.provider stage=read name=second tier=2`);
+const t = turnFlow(w, [{ action: &#x27;make&#x27;, args: { kind: &#x27;sofa&#x27; } }], { providers: { second: () =&gt; [{ action: &#x27;make&#x27;, args: { kind: &#x27;chair&#x27; } }] } });
+print(t.status, t.reading, t.replies);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>done 1 [&quot;I made a chair (chair1).&quot;]</code></pre></figure>
+<h2 id="choose-a-world-for-a-request">Choose a world for a request</h2>
+<p><em>In <code>arbitrate</code>; since 0.24.</em> <em>Works on: world schemas (which one a request is for).</em></p>
+<p><code>arbitrate</code> gives each world a verdict for a request: <code>own</code>, <code>decline</code> (it has no use for the kind: the library's rule) or <code>refuse</code> (it has the kind but not the act, or its dry run refuses; only in the exact pass), with a <code>resolves</code> hook for ties. Among several owners, std.decide kind <code>world</code> chooses: the coverage of the request's words, then the world's priority; an application's own criterion (the open tab) is the host's. <strong>Limits:</strong> no reading of text: the request comes from the host.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+  @a std.schema.world name=garden
+  @t core.type of=rose extends=std.schema.thing closed=true
+  @k std.schema.kind of=rose world=garden acts=make`);
+print(arbitrate(w, { action: &#x27;make&#x27;, args: { kind: &#x27;rose&#x27; } }).owner);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>garden</code></pre></figure>
+<h2 id="tools-for-authors">Tools for authors</h2>
+<p><em>In <code>tools/validate.mjs</code>, <code>tools/ledger.mjs</code>, <code>ledgerGroups</code>; since 0.25.</em> <em>Works on: world schemas and knowledge worlds.</em></p>
+<p>Validate a world in one command (what is refused, what is noted, the grid's holes); keep a failure ledger (append-only, grouped by the pipeline stage where a case failed and by cause signals the host plugs in); find reuse; measure with the benches in <code>bench/</code>. <strong>Limits:</strong> the cause signals and the replay of the sources are the host's.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const g = ledgerGroups([{ text: &#x27;remove eyeglasses&#x27;, source: &#x27;logs&#x27;, stage: &#x27;routing&#x27;, class: &#x27;kind&#x27; }, { text: &#x27;delete the box&#x27;, source: &#x27;logs&#x27;, stage: &#x27;routing&#x27;, class: &#x27;kind&#x27; }]);
+print(g.map((x) =&gt; [x.key, x.count]), stageOf({ status: &#x27;ask&#x27; }));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[[&quot;routing / kind / other&quot;,2]] filling</code></pre></figure>
+<h2 id="read-noun-phrases-with-a-languages-knowledge-world">Read noun phrases with a language's knowledge world</h2>
+<p><em>In <code>parseText</code>, <code>nounPhrase</code>; since 0.29.</em> <em>Works on: a knowledge world about a language (the grammar); <code>resolve</code> then reads a live world.</em></p>
+<p>A language is a world of facts (its lexicon, its rules, its coordinating words); the library's parser reads text with it into noun phrases with determiners, numbers, modifiers and a prepositional phrase, and coordinations, every parse best first. <strong>Limits:</strong> noun phrases only for now (verbs and frames next); the grammar of a real language lives in sop-knowledge-worlds, not here.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(`@a g.word text=ko lemma=cup cat=N  @b g.word text=mi lemma=red cat=Adj  @r g.rule lhs=NP rhs=N rhs=Adj*`);
+print(nounPhrase(parseText(w, &#x27;ko mi&#x27;, { start: &#x27;NP&#x27; })[0].tree));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>{&quot;span&quot;:[0,2],&quot;rule&quot;:&quot;r&quot;,&quot;mods&quot;:[&quot;red&quot;],&quot;head&quot;:&quot;ko&quot;,&quot;lemma&quot;:&quot;cup&quot;}</code></pre></figure>
+<h2 id="resolve-what-a-phrase-refers-to">Resolve what a phrase refers to</h2>
+<p><em>In <code>resolve</code>; since 0.31.</em> <em>Works on: a live world, with a grammar (a knowledge world about a language).</em></p>
+<p>The things a noun phrase names, and how sure the reading is (<code>user</code>, <code>scene</code>, <code>focus</code>, <code>slip</code>), with each step in <code>how</code>. It handles synonyms through <code>core.word</code>, modifiers, names, ordinals, numbers, sets, coordination (a choice is asked), relations, pronouns and the focus, "the other one", and parts of a set. <strong>Limits:</strong> time phrases wait for an order in time; the words come from the grammar and <code>core.word</code>, so there is no language here.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(`@d x.det text=the  @r x.rule lhs=NP rhs=DET? rhs=MOD* rhs=N
+  @t1 std.schema.thing kind=cup colour=red  @t2 std.schema.thing kind=cup colour=blue`);
+const opt = { grammar: { types: { rule: &#x27;x.rule&#x27; }, classes: { DET: &#x27;x.det&#x27; }, lexicon: { cup: { cat: &#x27;N&#x27; }, blue: { cat: &#x27;MOD&#x27; } } }, cats: { det: &#x27;DET&#x27;, mod: &#x27;MOD&#x27;, head: &#x27;N&#x27; } };
+print(resolve(w, &#x27;the blue cup&#x27;, opt).ids, resolve(w, &#x27;the cup&#x27;, opt).which);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;t2&quot;] [&quot;t1&quot;,&quot;t2&quot;]</code></pre></figure>
+<h2 id="fill-any-key-from-a-catalog">Fill any key from a catalog</h2>
+<p><em>In <code>std.know</code> (<code>std.know.fill</code>); since 0.35.</em> <em>Works on: a live world, filled from knowledge worlds.</em></p>
+<p>One line says which keys a catalog type gives when <code>make</code> leaves them out: <code>std.know.fill from=&lt;type&gt; match=&lt;key&gt; key=&lt;key&gt; ...</code>. The value comes at tier <code>knowledge</code> with its source, and a choice at a better tier wins. <strong>Limits:</strong> only on <code>make</code>; <code>complete</code> applies what std.fill chose later.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts  @know core.use world=std.know  @home std.schema.world name=home
+  @any std.schema.kinds world=home from=k.furniture acts=make  @kf std.know.fill from=k.furniture key=w`);
+w.tell(&#x27;@f k.furniture name=sofa w=200 core.source=&quot;shop list&quot;&#x27;);
+print(w.act({ action: &#x27;make&#x27;, args: { kind: &#x27;sofa&#x27; } }).result.filled);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[{&quot;key&quot;:&quot;w&quot;,&quot;value&quot;:&quot;200&quot;,&quot;tier&quot;:&quot;knowledge&quot;,&quot;source&quot;:&quot;shop list&quot;}]</code></pre></figure>
+<h2 id="say-what-must-be-loaded-first">Say what must be loaded first</h2>
+<p><em>In <code>std.schema.needs</code>, <code>needsOf</code>, <code>turn({ load })</code>; since 0.39.</em> <em>Works on: a live world and the world schemas or views it follows.</em></p>
+<p>A world or a view says which types it needs loaded before acting. An act there is refused with the list until they are; <code>turn</code> asks the host to load them and dry-runs again. <strong>Limits:</strong> "loaded" means some wire of the type exists; what to load is the host's.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts  @home std.schema.world name=home
+  @t core.type of=lamp extends=std.schema.thing  @k std.schema.kind of=lamp world=home acts=make
+  @n std.schema.needs of=home type=k.furniture`);
+print(needsOf(w), w.act({ action: &#x27;make&#x27;, args: { kind: &#x27;lamp&#x27; } }).violations[0].why);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[{&quot;of&quot;:&quot;home&quot;,&quot;type&quot;:&quot;k.furniture&quot;,&quot;loaded&quot;:false}] needs k.furniture loaded first</code></pre></figure>
+<h2 id="act-on-a-view-itself">Act on a view itself</h2>
+<p><em>In <code>std.schema.view state=</code>; since 0.37.</em> <em>Works on: a live world's view.</em></p>
+<p>A view's own attributes (zoom, the layer shown) live on one thing of a declared kind, made on first use with its defaults. "Zoom in" names no thing: the view whose state has the attribute is meant. <strong>Limits:</strong> one state thing per view.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts  @geo std.schema.world name=geo
+  @t core.type of=map.state extends=std.schema.thing  @z core.slot of=map.state key=zoom kind=integer min=1 max=10 step=1 default=3
+  @k std.schema.kind of=map.state world=geo acts=change  @v std.schema.view name=map state=map.state`);
+print(w.act({ action: &#x27;change&#x27;, args: { attr: &#x27;zoom&#x27;, by: 1 } }).result.value);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>4</code></pre></figure>
+<h2 id="ask-over-attributes-and-relations">Ask over attributes and relations</h2>
+<p><em>In <code>std.acts</code> (<code>ask</code>); since 0.38.</em> <em>Works on: a live world and the knowledge worlds loaded in it.</em></p>
+<p><code>ask</code> answers with the shape of the answer: a number with its unit, a value, a list, or yes / no. It takes a thing or a knowledge fact by name, a relation either way round, "which" and "how many" of a kind. <strong>Limits:</strong> one relation per question; no chains.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(&#x27;@acts core.use world=std.acts&#x27;);
+w.tell(&#x27;@fr k.country name=france population=68000000people borders=spain  @es k.country name=spain borders=france&#x27;);
+const ask = (args) =&gt; w.act({ action: &#x27;ask&#x27;, args }).result;
+print(ask({ thing: &#x27;france&#x27;, attr: &#x27;population&#x27; }).unit, ask({ kind: &#x27;k.country&#x27;, rel: &#x27;borders&#x27;, of: &#x27;france&#x27; }).names, ask({ thing: &#x27;spain&#x27;, rel: &#x27;borders&#x27;, of: &#x27;france&#x27; }).answer);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>people [&quot;spain&quot;] true</code></pre></figure>
+<h2 id="read-several-knowledge-repositories">Read several knowledge repositories</h2>
+<p><em>In <code>createCatalogs</code>; since 0.43.</em> <em>Works on: knowledge worlds from several repositories, loaded into a live world.</em></p>
+<p>Several catalogs in an order of precedence. Each fact keeps its catalog in its source, and a thing two catalogs define differently is reported while the first version stays. <strong>Limits:</strong> a conflict is found by id, or by type and <code>name</code>.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const cat = (name, text) =&gt; ({ name, index: { worlds: [{ id: &#x27;k.f&#x27;, shards: [{ id: &#x27;k.f/s&#x27;, path: &#x27;k.f/s.sop&#x27; }] }] }, vocab: { sofa: [&#x27;k.f/s&#x27;] }, read: bundleReader({ files: { &#x27;k.f/s.sop&#x27;: text } }) });
+const w = new World();
+const r = createCatalogs([cat(&#x27;one&#x27;, &#x27;@a k.f name=sofa w=200&#x27;), cat(&#x27;two&#x27;, &#x27;@b k.f name=sofa w=210&#x27;)]).intoSync(w, &#x27;sofa&#x27;);
+print(r.conflicts.length, w.ofType(&#x27;k.f&#x27;).map((x) =&gt; x.attrs.w[0]));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>1 [&quot;200&quot;]</code></pre></figure>
+<h2 id="cut-a-message-into-clauses">Cut a message into clauses</h2>
+<p><em>In <code>segment</code>, <code>actWords</code>; since 0.46.</em> <em>Works on: a language's knowledge world (its joiners and frame leads) and the live world's acts.</em></p>
+<p>One segmenter that knows the act forms: a joiner cuts where an act word follows it, lists and coordinations stay whole, a run of joiners is one, and a comma after a frame lead stays. Hosts need no clause encoder. <strong>Limits:</strong> "it" in the second clause is resolved later (by <code>resolve</code> and the focus), not here; corrections ("no wait") are <code>std.dialogue</code>'s.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(&#x27;@acts core.use world=std.acts  @j g.joiner text=and card_cut=yes  @f g.frame_lead text=&quot;from now on&quot;  @k g.joiner text=&quot;,&quot; card_cut=yes&#x27;);
+print(segment(w, &#x27;from now on, make blue boxes and remove the red one&#x27;).map((c) =&gt; c.text));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;from now on, make blue boxes&quot;,&quot;remove the red one&quot;]</code></pre></figure>
+<h2 id="inflect-and-analyse-the-words-of-any-language">Inflect and analyse the words of any language</h2>
+<p><em>In <code>morphOf</code>, <code>generate</code>, <code>analyse</code>, <code>fold</code>, <code>splitClitics</code>, <code>dictionary</code>, <code>realise</code>, <code>templateFor</code>; since 0.52.</em> <em>Works on: a language's knowledge world (its paradigm classes, folds and templates) and its external dictionary.</em></p>
+<p>A language world is compact rules plus a dictionary: paradigm classes (a stem rule and the endings per feature cell, inheritance with overrides, alternations), irregulars, spelling folds, clitic joiners and realisation templates. The library generates and analyses forms with the same declarations (a suffix index, no form lists) and realises a template with agreement. <strong>Limits:</strong> one suffix per cell (no prefixes or infixes yet); syntax-level agreement in the parser is still to come; <code>w.lang.ro</code> is not published yet, so the Romanian measurements wait.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@c m.class name=n1 alt=a&gt;e  @e1 m.ending class=n1 num=sg suffix=_  @e2 m.ending class=n1 num=pl suffix=i alt=yes&#x27;);
+const m = morphOf(w);
+print(generate(m, &#x27;bak&#x27;, &#x27;n1&#x27;, { num: &#x27;pl&#x27; }), analyse(m, &#x27;beki&#x27;).some((r) =&gt; r.lemma === &#x27;bak&#x27;));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>beki true</code></pre></figure>
+<h2 id="change-states-over-time-by-rules">Change states over time by rules</h2>
+<p><em>In <code>readMotion</code>, <code>planMotionFacts</code>, <code>splitText</code>, <code>motionRun</code>; since 0.54.</em> <em>Works on: a live world's view (a face, a drawing, a diagram) and the rules a world schema gives it.</em></p>
+<p>Rules as data: on an event (with a condition on its fields), or repeated idly, a sequence of steps sets keys of a state for durations. Priorities hold a key, and a new event cancels the rest of the earlier one. A step can play one state per unit of a stream (the generic form of lip sync). The plan is pure and seeded; the host plays it. The rules are the knowledge repository's format (<code>k.motion</code>: layers, during, until, emits, holds until an event, conditions on features, via, splitters as facts). <strong>Limits:</strong> the steps of one rule run in sequence (no parallel branches inside a rule); durations are whole milliseconds.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(`@l k.motion.layer name=idle priority=1 key=eyes about=x
+  @r k.motion.rule name=blink about=x layer=idle repeat_min=3000 repeat_max=3000
+  @s k.motion.step rule=blink n=1 about=x onset_min=0 onset_max=0 hold_min=150 hold_max=150 back_min=0 back_max=0
+  @v k.motion.set rule=blink step=1 key=eyes value=closed`);
+print(planMotionFacts(readMotion(w), { end: 7000, base: { eyes: &#x27;open&#x27; } }).changes.map((c) =&gt; [c.t, c.value]));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[[0,&quot;open&quot;],[3000,&quot;closed&quot;],[3150,&quot;open&quot;],[6150,&quot;closed&quot;],[6300,&quot;open&quot;]]</code></pre></figure>
+<h2 id="reach-a-goal-by-methods-that-are-knowledge">Reach a goal by methods that are knowledge</h2>
+<p><em>In <code>planner</code>, <code>factStore</code>, <code>PlanLive</code>, <code>readMethods</code>, <code>PLAN_LIMITS</code>; since 0.55.</em> <em>Works on: a knowledge world of methods (<code>k.procedures</code>) and a live world.</em></p>
+<p>Complex and planned actions come from knowledge and orchestration, not from code in live worlds. A goal ("a person sitting on a swing", "set a table for four") is reached by the methods of a knowledge world. The planner chooses among alternatives by fit, world, preconditions and rank. It decomposes steps into further methods, fills roles from the goal, earlier steps, the live world, history and knowledge, and explains each step in one line. <strong>Limits:</strong> depth 3, 200 acts. The requests are named by k.actions roles: the table that maps them onto std.acts arguments (Q44 a) and a one-call apply come next, so for now the host applies <code>requests</code> with that mapping.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const store = factStore([{ id: &#x27;k.procedures&#x27;, schemaText: &#x27;@s core.slot of=k.procedures.method key=name id=true&#x27;, shards: [{ text: &#x27;@m k.procedures.method name=x about=y act=make&#x27; }] }, { id: &#x27;k.actions&#x27;, schemaText: &#x27;&#x27;, shards: [] }]);
+print(planner(store).plan({ act: &#x27;make&#x27;, roles: { kind: &#x27;cup&#x27; } }, new PlanLive({ store })).method);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>x</code></pre></figure>
+<h2 id="suggest-random-commands-that-work">Suggest random commands that work</h2>
+<p><em>In <code>sample</code>, <code>diversity</code>; since 0.59.</em> <em>Works on: a live world, its world schemas and the knowledge they join.</em></p>
+<p>Randomness as a mechanism, with no example lists: small commands chosen from what the worlds allow in the current state, with values legal for their slots and kinds from the catalogs the worlds join. Recency and novelty weigh in, it is seeded, and every suggestion is checked by a dry run (and, with the host's language world, by reading it back). <strong>Limits:</strong> <code>place</code> is not suggested (it needs a space the host knows); the sentences come from the host's realiser until the generation templates of Round 30 land.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(&#x27;@acts core.use world=std.acts  @zoo std.schema.world name=zoo  @any std.schema.kinds world=zoo from=k.animal acts=make  @a k.animal name=owl&#x27;);
+print(sample(w, { mode: &#x27;one&#x27;, seed: 1 }).frames[0].args);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>{&quot;kind&quot;:&quot;owl&quot;}</code></pre></figure>
+<h2 id="summarise-a-log-or-a-text">Summarise a log or a text</h2>
+<p><em>In <code>actsOf</code>, <code>summarizeLog</code>, <code>summarizeText</code>, <code>overlap</code>; since 0.61.</em> <em>Works on: a live world's history; any text.</em></p>
+<p>A history of acts becomes a few frames: acts and kinds counted, siblings generalised up the chain of kinds, failures kept, the most salient first, for the language world to render. A text gets an extractive summary by centrality, information and position, with nothing said twice and every sentence from the source. <strong>Limits:</strong> text summaries are extractive; regenerating sentences from frames waits for the language worlds' generation; the reference set is small and written for the tests.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>print(summarizeText(&#x27;Owls hunt at night. Their eyes are large. An owl can turn its head about 270 degrees. Some owls live in barns.&#x27;, { n: 1 }).picked);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;Owls hunt at night.&quot;]</code></pre></figure>
+<h2 id="compose-a-text-from-knowledge">Compose a text from knowledge</h2>
+<p><em>In <code>compose</code>, <code>discourseRealiser</code>, <code>discourseTemplates</code>, <code>joinList</code>, <code>clauseOf</code>, <code>phraseOf</code>, <code>narrationOf</code>, <code>realiseFrame</code>, <code>paraphrasesOf</code>, <code>actSentence</code>, <code>renderFrames</code>, <code>inflectBy</code>, <code>articleFor</code>, <code>writeDocument</code>, <code>readDocument</code>, <code>solveChoices</code>, <code>readStory</code>, <code>storyPlan</code>, <code>STORY_RELATIONS</code>, <code>interestOf</code>, <code>measuresOf</code>, <code>shapeShare</code>, <code>interestModel</code>; since 0.64.</em> <em>Works on: knowledge worlds (facts about a topic, genres, interest features).</em></p>
+<p>A composition with the moves of a genre: an outline from the topic's relations across the worlds, chosen by interest (the published <code>k.interest</code>: appraisals and features over measures computed from facts, each score explained), facts that each cite their wire and never repeat, and an exact size or a list of what the knowledge lacked. With the published <code>k.genres</code>, the layout follows the genre's parts, steps and register, and its choice points are solved jointly. A story is planned from <code>k.story</code>: its elements are solved jointly under its constraints over the catalog. <strong>Limits:</strong> measures of words and sentences (word band, concreteness, words over the register's maximum) come from the host. The sentences come from the language world's discourse templates when it has them (the clause of a fact is the host's). A composition is written as a <code>w.document</code> live world (<code>writeDocument</code>) and read back in order (<code>readDocument</code>). The procedures of <code>k.procedures</code> come next. The sentences come from the host's realiser.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@owl k.animal name=owl  @f1 k.fact about=owl eggs=4&#x27;);
+print(compose(w, &#x27;owl&#x27;, { size: { chapters: 1, sections: 1, sentences: 2 } }).chapters[0].sections[0].sentences.map((x) =&gt; x.cites));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;owl&quot;,&quot;f1&quot;]</code></pre></figure>
+<h2 id="read-a-question-by-the-types-of-its-words">Read a question by the types of its words</h2>
+<p><em>In <code>readText</code>, <code>moodOf</code>, <code>confidentTypo</code>, <code>READERS</code>, <code>readByTypes</code>, <code>typedLexicon</code>, <code>nearWords</code>, <code>normalise</code>, <code>alternationsOf</code>, <code>wordClassesOf</code>, <code>canonicalise</code>, <code>readCanonical</code>, <code>splitRunOn</code>, <code>fillersFrom</code>, <code>storyState</code>, <code>readEnsemble</code>, <code>defaultReaders</code>, <code>riskCoverage</code>, <code>calibrate</code>, <code>signatureOf</code>, <code>chunk</code>, <code>minePatterns</code>, <code>patternReader</code>, <code>resolveEllipsis</code>; since 0.72.</em> <em>Works on: any world with facts (names, keys, values) and acts.</em></p>
+<p>"what sound does a cow make", "a cow makes which sound" and "cow sound?" read to one frame, the attribute <code>sound</code> of the thing <code>cow</code>, because the words are typed through the world's own facts and order only ranks. Inverse questions ("which animal says moo") and acts with arguments by type are read too. An unknown word is read as its nearest known word through k.words senses (a synonym, a kind), with a cost. Variants (passive, "could you", "please", dative shift) are brought back to the canonical form by the language world's alternation rules, written once. <code>readCanonical</code> puts the inverse operators in front of the reader: clauses split, fillers dropped, alternations undone. <code>readEnsemble</code> runs several readers as voices and returns a frame with a confidence, or a question back when they disagree. A question after a word problem's story is answered from the story's quantities (<code>storyState</code>). <strong>Limits:</strong> a first version. The alternation rules are a toy set until the language world publishes them; induced rules are the next item (questions.md Q54).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@cow k.animal name=cow sound=moo  @dog k.animal name=dog sound=woof&#x27;);
+print(readByTypes(w, &#x27;which animal makes woof&#x27;, { question: [&#x27;which&#x27;] }).best.answer);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;dog&quot;]</code></pre></figure>
+<h2 id="judge-a-fix-on-the-related-cases-of-its-case">Judge a fix on the related cases of its case</h2>
+<p><em>In <code>relatedCases</code>, <code>ancestorsOf</code>, <code>kindChain</code>, <code>judgeOnRelated</code>, <code>learnRules</code>, <code>learnFormOperators</code>, <code>formOperator</code>, <code>formEdits</code>, <code>learnFormEdits</code>, <code>familyOf</code>, <code>delexicalise</code>; since 0.73.</em> <em>Works on: worlds with kinds (kind, class, is, is_a) and facts with keys.</em></p>
+<p>A failing case is expanded into its related cases: perturbations along named axes, as in metamorphic testing (up the kinds, then down to other members), valid ones only. A fix is then judged on the case and on its related cases by distance, which measures how general it is. <code>learnRules</code> induces reading rules from cases (the library's <code>induce</code>, fillers lifted to their kind) and admits them only on held-out cases and related cases. <code>learnFormOperators</code> extracts the few operators of form (wrappers, fillers, passive) from aligned pairs and counts how many cover 80 % and 95 % of them. Each generates related cases and is a normalisation rule. <strong>Limits:</strong> the axes are fillers, keys and wording (operators, alternations, published paraphrases). Act families and world structure kinds come with the items of Q54. A filler related case's wording is the case's text with the filler replaced.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@cow k.animal name=cow kind=bovine sound=moo  @yak k.animal name=yak kind=bovine sound=grunt&#x27;);
+const kase = { text: &#x27;cow sound&#x27;, frame: readByTypes(w, &#x27;cow sound&#x27;).best };
+print(judgeOnRelated((t) =&gt; (t === &#x27;cow sound&#x27; ? [&#x27;moo&#x27;] : null), kase, relatedCases(w, kase)).share);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>0</code></pre></figure>
+<h2 id="read-a-language-by-its-frames">Read a language by its frames</h2>
+<p><em>In <code>readFrames</code>, <code>senseOf</code>; since 0.115.</em> <em>Works on: a language world with frames, parts, closed classes and std.morph morphology (w.lang.ro), and its lemma dictionary.</em></p>
+<p>A request in another language is read straight into the act and roles of the reference language: "deseneaza doua case" is <code>make</code>, amount 2, thing house. The parts are matched in order, verbs by the act of their lemma's sense, nouns and adjectives through the morphology and the dictionary, so forms typed without diacritics read too. <strong>Limits:</strong> a word missing from the language's dictionary stays as typed; lists ("a house and three clouds") are one role. On PSys2's 161 real Romanian turns glossed by hand (<code>node tools/bench-ro-frames.mjs</code>): 65 % read by a frame; of the 121 glosses with an act, 75 % read with the right act and 68 % with the right act and thing (40 glosses have no verb to compare).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@f ex.frame name=x.make act=make priority=1\n@a ex.part frame=x.make at=1 is=word word=zap\n@b ex.part frame=x.make at=2 is=role role=thing takes=words&#x27;);
+print(readFrames(w, &#x27;zap a tree&#x27;, { lang: &#x27;ex&#x27; }).best.act);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>make</code></pre></figure>
+<h2 id="read-revise-plan-and-say-a-request-from-what-a-world-declares">Read, revise, plan and say a request from what a world declares</h2>
+<p><em>In <code>readRequest</code>, <code>requestWires</code>, <code>reviseRequest</code>, <code>planRequest</code>, <code>runPlan</code>, <code>capabilitiesOf</code>, <code>canBe</code>, <code>declares</code>, <code>honoursKind</code>, <code>joinedKinds</code>, <code>sayRequest</code>, <code>ASSUMED_SAY</code>, <code>ASSUMED_MAX</code>, <code>REQUEST_SOURCES</code>, <code>REQUEST_KEYS</code>, <code>VALUE_TYPES</code>; since 0.149.</em> <em>Works on: the published w.request, w.dialogue (its revision facts), k.expect and the w.lang.en cues; any live world that declares <code>std.schema.honours</code>.</em></p>
+<p>What was asked is a world: "draw a sketch, not circles" is a w.request with act make, target picture and a constraint kind circle not wanted; "5-10 nodes", "a few", "about 7", "a small pond", "in a corner", "with water plants and a duck", "about bees", "of 3 chapters" are constraints; every other content word is unread. A reaction ("too many", "no", "again", "put it back", "not all circles, better layout") revises the last request by the w.dialogue revision facts, and the result replaces the last one. A live world plans the request from what it declares (<code>std.schema.honours act=make on=kind on=count ... of=picture</code>, its kinds, its slots, its own k.expect facts), fills each gap from the sources in order (said &gt; dialogue &gt; induced &gt; world &gt; the catalog's k.expect &gt; sampled; random varies within the typical range, never the minimum) and names what it assumed and what it does not honour. A new world gets this by declaring its capabilities and nothing else: <code>examples/request-app.mjs</code> runs two invented worlds (shapes on a page, short notes) through one session with no code per world, and <code>test/request.test.mjs</code> runs the properties P1-P8 over each, reading what it declares.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const toy = new World();
+toy.load(`@acts core.use world=std.acts
+@w std.schema.world name=toy
+@t.box core.type of=box extends=std.schema.thing closed=true
+@k std.schema.kind of=box world=toy acts=make
+@h std.schema.honours act=make on=count of=box`);
+const p = planRequest(toy, { act: &#x27;make&#x27;, target: &#x27;box&#x27;, text: &#x27;two red boxes&#x27;, unread: [], constraints: [{ on: &#x27;count&#x27;, want: &#x27;yes&#x27;, number: 2, words: &#x27;2&#x27; }, { on: &#x27;attribute&#x27;, want: &#x27;yes&#x27;, attribute: &#x27;colour&#x27;, value: &#x27;red&#x27;, words: &#x27;red&#x27; }] });
+print(p.steps.length, p.notHonoured.map((x) =&gt; `${x.words}: ${x.why}`));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>2 [&quot;red: this world does not take attribute for make&quot;]</code></pre></figure>
+<h2 id="place-schedule-or-choose-under-constraints-with-a-proof-when-it-cannot-be-done">Place, schedule or choose under constraints, with a proof when it cannot be done</h2>
+<p><em>In <code>solveProblem</code> and <code>compileRequest</code> (<code>std.problem</code>), <code>node/smt-z3.mjs</code>, <code>smt-z3.mjs</code> (browsers, since 0.228); since 0.226.</em> <em>Works on: any packet of variables with declared domains, boxes and spans, and constraints over the fixed predicates.</em></p>
+<p>One problem is solved at once: a new house near the tree, off the lake and on the page is one decision, not four. The built-in search runs anywhere and says <code>exhausted</code> when no grid point holds; the optional Z3 provider proves <code>unsatisfiable</code> and names the conflicting constraints. In Node it comes from the z3-solver package; in a browser <code>smt-z3.mjs</code> loads Z3 on the first problem from the library's site, on a cross-origin isolated page, and otherwise declines so the built-in search answers (<code>provider=internal</code>).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+const text = w.compileRequest(`@p std.problem.request var=$s span=$m span=$busy constraint=$free constraint=$late
+@s std.problem.var name=start min=0 max=480 step=30
+@m std.problem.span name=meeting start=start length=60
+@busy std.problem.span name=busy start=0 length=240
+@free std.problem.constraint name=free predicate=disjoint a=meeting b=busy
+@late std.problem.constraint name=late predicate=minimise a=start strength=soft weight=1`);
+print(parse(text).find((r) =&gt; r.type === &#x27;std.problem.assignment&#x27;).attrs.value);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;240&quot;]</code></pre></figure>
+<h2 id="turn-big-smaller-or-twice-as-big-into-the-number-a-tool-takes">Turn "big", "smaller" or "twice as big" into the number a tool takes</h2>
+<p><em>In <code>compileRequest</code> (<code>std.capability.degree</code>, <code>std.capability.base</code>); since 0.230.</em> <em>Works on: any request condition with <code>operator=degree</code> or <code>operator=factor baseline=before</code> whose property binds a numeric parameter.</em></p>
+<p>A degree word has no number of its own: a big sun is bigger than the sun the tool would draw, and a bigger house is bigger than the house as it is. The world declares the scale once per concept (<code>std.capability.degree concept=size label="big" factor=1.4</code>), and the compiler multiplies the value the tool would otherwise choose (a <code>std.capability.base</code> the host measured, an argument already bound, the declared default) or the target's observed value. Nothing names a word or a tool in code; an undeclared word stays unapplied and is reported.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.use(&#x27;std.capability&#x27;);
+w.load(`@scope std.capability.scope instance=&quot;toy&quot; version=&quot;1&quot;
+@mode std.capability.mode act=make target=new
+@op std.capability.operation scope=$scope name=&quot;lamp.make&quot; act=make on=&quot;lamp&quot; order=0 eligible=true
+@p std.capability.parameter operation=$op name=&quot;glow&quot; kind=number default=40
+@t std.capability.target scope=$scope canonical=toy.lamp label=&quot;lamp&quot; operation=$op
+@prop std.capability.property scope=$scope concept=glow on=&quot;lamp&quot; parameter=&quot;glow&quot; order=0
+@bright std.capability.degree concept=glow label=&quot;bright&quot; factor=1.5`);
+const out = w.compileRequest(`@s std.request.source text=&quot;a bright lamp&quot;
+@r std.request act=make mood=do source=$s
+@l std.request.target request=$r mode=new kind=toy.lamp
+@c std.request.constraint request=$r target=$l concept=glow operator=degree value=bright polarity=positive character=requirement
+@x std.capability.context request=$r scope=$scope`);
+print(parse(out).find((r) =&gt; r.type === &#x27;std.capability.arg&#x27; &amp;&amp; str(r.attrs.name[0]) === &#x27;glow&#x27;).attrs.value);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;60&quot;]</code></pre></figure>
+<h2 id="bind-a-live-world-to-its-tool-by-wires-and-run-its-plans-with-a-timeline">Bind a live world to its tool by wires, and run its plans with a timeline</h2>
+<p><em>In <code>runPlan</code>, <code>runWorldPlan</code>, <code>toolBindings</code>, <code>toolTimeline</code>, <code>toolSession</code>, <code>toolCapabilities</code>, <code>askWorld</code>, <code>nearestAccepted</code>, <code>readView</code>, <code>stateDiff</code>, <code>mirrorState</code>, <code>stateIds</code>, <code>TOOL_ARG_SOURCES</code>, <code>WORLD_QUESTIONS</code>, <code>STATE_FEW</code>, <code>kindLineage</code>, <code>expectedValue</code>, <code>cutToCount</code>, <code>fillToCount</code>, <code>notAllOneKind</code>, <code>EXPECT_TYPES</code>; since 0.152.</em> <em>Works on: any live world that declares <code>std.tool.op</code> / <code>std.tool.param</code> / <code>std.tool.bind</code> (and <code>std.tool.custom</code>), the published k.expect.scale, w.lang.en cues and replies.</em></p>
+<p>The link between a live world and the generic mechanisms is wires: a world declares its tool's operations with their typed parameters and accepted values, binds each act of a plan to one of them with the source of every argument, and names its custom constraints and searches. The library fills the arguments (said, revised, the plan's values, conditional expectations <code>k.expect.when</code>), translates what the tool does not take by knowledge (the nearest grade of k.expect.scale, the nearest kind of the lineage or what <code>std.schema.drawn</code> says), checks preconditions, calls the primitive, reads the view before and after and says the diff ("I added 2 atlases", "Nothing changed. That is what is there already."). It keeps the timeline: one plan is one undo step, a revision replaces it, a question is no step. A question about the world ("what can you do here?", "how many novels?") is answered from its declarations and its view. <code>examples/tool-app.mjs</code> declares two invented worlds (books on a shelf, beads on a necklace) by wires and a few primitives, and runs them through <code>toolSession</code> with no code per world; <code>test/tool.test.mjs</code> runs properties over both.</p>
+<p>Since 0.153 (<code>test/acts-on-things.test.mjs</code>): a revision is said as its net change ("too many" → "I removed the novel.", not every book removed and added again; a place the tool computes is not said); "make the comic blue" and "make it green" change what is there, decided by reference over the view (a definite kind with things of it, the last result), while "make a red comic" makes one; "remove everything", "remove the shelf" and, in the sketch, "delete the drawing" act on the whole world; a move says its place ("I moved the atlas to the left."); kinds said together keep each its own count, size and values ("a tiny novel and a big atlas", "a novel and a comic": one of each); a plural kind with no number takes its count from the expectations (<code>k.expect.value of=book on=count when.plural=yes</code>); a whole of the expectations whose parts the world cannot make is made as one thing (<code>plan.asOne</code>).</p>
+<p>Since 0.154 (<code>test/references-fragments.test.mjs</code>, <code>stateIds</code>): the things of an act are the things of the state, never declaration rows ("remove everything" leaves every <code>std.schema.drawn</code> row); a thing's name or label is the object of any act ("move summary to the left", "connect start to end"), with the question when two things share it; a message with no verb that wants a kind ("a sun" after "draw a fish") continues the last act as a new request, never when it is a reaction or a question; "remove the atlases" takes every atlas, "remove the atlas" with two asks which; a turn read only in part never revises or keeps the last result; "bigger" steps the size and keeps the count; a revision that changes no key it set says "Nothing changed."; "how many beads?" counts the beads only; <code>when.in=none</code> in an expectation; <code>std.tool.value</code> gives a tool its own name for a value of the world; "draw a boat" says one boat as said, and the reply names an assumption by its source (<code>ASSUMED_SAY</code>, data), not a tool parameter's default.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const p = { name: &#x27;size&#x27;, type: &#x27;ex.scale&#x27;, by: &#x27;step&#x27;, accepts: [&#x27;small&#x27;, &#x27;big&#x27;] };
+const scale = new World();
+scale.load(&#x27;@a ex.scale step=tiny order=1\n@b ex.scale step=small order=2\n@c ex.scale step=big order=3\n@d ex.scale step=huge order=4&#x27;);
+print(nearestAccepted(&#x27;tiny&#x27;, p, { catalog: [scale] }).value, nearestAccepted(&#x27;huge&#x27;, p, { catalog: [scale] }).value);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>small big</code></pre></figure>
+<h2 id="reason-a-little-on-the-state-of-a-live-world-before-acting">Reason a little on the state of a live world before acting</h2>
+<p><em>In <code>planRequest</code> (its reasoning cycle), <code>factsOf</code>, <code>kindFactsOf</code>, <code>deduceState</code>, <code>induceStyle</code>, <code>induceCorrections</code>, <code>REASONING</code>, <code>KIND_FACTS</code>, <code>REASON_RULES</code>; since 0.150.</em> <em>Works on: any live world (its schema gives the view); the catalog's k.commonsense, k.scenes and k.kinds parents for what a kind expects.</em></p>
+<p>The gap filler reasons a little, shallow and bounded, on the state of the concrete world, the same for every world. <code>factsOf(world)</code> is one flat view of any world as <code>(thing, attribute, value)</code> and <code>(thing, relation, thing)</code>, kept per version and built from the last view by the changes since (also on a fork). <code>planRequest</code> proposes at most five candidates (where the things could go, a reference word such as "there"), runs each on a fork (generate-and-test), deduces on the simulated state by forward chaining to depth 2 (what the world refuses, a relation to nothing, the request's own bounds are hard; what the catalog expects of the kinds present is soft: a fish is at water, and a pond is a thing made of water), and keeps the cheapest survivor by weighted abduction (Hobbs et al. 1993: the assumptions weighted by their source; the shorter chain of inference is cheaper). Before that, one step of anti-unification (Plotkin 1970) over the world's things of a kind and over the session's corrections gives soft defaults that rank before the world's own facts and k.expect: after three blue circles a fourth is blue unless told otherwise; "too many" twice makes the next picture smaller. The plan says what it assumed, what it rejected and why, and what it cannot do. <code>examples/request-app.mjs</code> adds an invented garden (animals in areas, a pond with room for one fish): "add a fish" goes to the pond with room, "add a bird" to the tree, "add 9 fish in the pond" cannot be done and says why; <code>test/request.test.mjs</code> runs P9-P11 over every example world by its declarations.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+@w std.schema.world name=toy
+@t.box core.type of=box extends=std.schema.thing closed=true
+@s.room core.slot of=box key=room kind=integer
+@t.ball core.type of=ball extends=std.schema.thing closed=true
+@s.in core.slot of=ball key=in type=box
+@k1 std.schema.kind of=box world=toy acts=remove
+@k2 std.schema.kind of=ball world=toy acts=make
+@cap std.schema.capacity of=box key=room holds=ball via=in
+@h std.schema.honours act=make on=kind on=count on=place of=ball
+@b1 box kind=box world=toy room=1
+@b2 box kind=box world=toy room=3
+@x ball kind=ball world=toy in=$b2`);
+const q = { act: &#x27;make&#x27;, target: &#x27;ball&#x27;, text: &#x27;two balls there&#x27;, unread: [], constraints: [{ on: &#x27;count&#x27;, want: &#x27;yes&#x27;, number: 2, words: &#x27;2&#x27; }, { on: &#x27;place&#x27;, want: &#x27;yes&#x27;, value: null, ref: &#x27;there&#x27;, words: &#x27;there&#x27; }] };
+const p = planRequest(w, q, { dialogue: { lastRun: { made: [&#x27;b1&#x27;] } } });
+print(p.steps.map((s) =&gt; s.args.in), p.rejected.map((r) =&gt; `${r.label}: ${r.why[0]}`));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;$b2&quot;,&quot;$b2&quot;] [&quot;in b1: b1 has room for 0 more balls (room 1)&quot;]</code></pre></figure>
+<h2 id="repair-a-near-miss-word-by-the-words-of-the-live-worlds">Repair a near-miss word by the words of the live worlds</h2>
+<p><em>In <code>repairWords</code>, <code>editCost</code>, <code>worldWords</code>, <code>languageWords</code>, <code>SPELL</code>, <code>SPELL_SOURCES</code>, <code>SPELL_COSTS</code>, and <code>readRequest</code> with <code>spell</code>; since 0.151.</em> <em>Works on: any live world (its facts, kinds, words and actions), the dialogue's words, the language world's words.</em></p>
+<p>A typo is repaired from context, not by a global dictionary alone: the open world's words rank first, then the other live worlds', then the dialogue's, then the language's (the order is data, <code>SPELL_SOURCES</code>). The cost is a keyboard-aware edit distance; a word is changed only on a unique best within the threshold, otherwise <code>asks</code> lists candidates.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(`@acts core.use world=std.acts
+@t.gadget core.type of=gadget extends=std.schema.thing closed=true
+@s.label core.slot of=gadget key=label kind=string
+@g1 gadget label=&quot;turbine&quot;`);
+const r = repairWords([&#x27;show&#x27;, &#x27;the&#x27;, &#x27;trubine&#x27;], { worlds: [w] });
+print(r.tokens.join(&#x27; &#x27;), r.repairs[0].source);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>show the turbine world</code></pre></figure>
+<h2 id="run-an-applications-worlds-with-the-host-kit">Run an application's worlds with the host kit</h2>
+<p><em>In <code>loadWorldSet</code>, <code>readTurn</code>, <code>turnScope</code>, <code>openSession</code>, <code>replyFrom</code>, <code>referentOf</code>, <code>countClass</code>, <code>clauses</code>, <code>cutPoints</code>, <code>chooseRewrite</code>, <code>snapshotSet</code>, <code>restoreSet</code>, <code>whyTurn</code>, <code>KIT_REPLIES</code>; since 0.130.</em> <em>Works on: published world schemas (w.list, w.tasks, ...), a language world's frames, the knowledge the worlds join.</em></p>
+<p>An application loads its worlds and reads each message: "make a shopping list", "add 2 apples to my shopping list" act; "make a purple dragon" is not understood and the reply names "purple" and "dragon"; "I have two kids" is a statement, not a request. Each world runs in its own World (w.tasks reads the w.list it imports), and a world with no kind of its own is refused. Every role a frame fills is used or named: "add a guest called Ann at table 1" on w.seating says "A guest has no place at a table." instead of naming her "ann at table 1". Only complete readings act, and a turn changes only the world it addresses. A session keeps the open question: "make a list" asks "What name?" and "groceries" names it; "There is no party list yet. Shall I make it?" is answered by yes; undo and redo step the world back and forward. Replies come from the language world's reply facts, in English or Romanian ("Am adăugat o casă."), with the plural class of the number by its CLDR rules. "add a table called one and add a table called two" is two requests; "remove the second table" and "remove it" name things; a host plugs in its own reader and takes navigation through a hook. "why?" answers from the last turn's facts ("The shape is round by default."), and a session saved as data comes back with its undo and redo. <code>examples/lists-app.mjs</code> is a whole application in a page. <strong>Limits:</strong> replies use the library's English act replies (a language world's reply templates are a knowledge ask); the binding of a frame's needs to a world's entry keys is given by the host; the session (pending questions, timeline) is the next part of the kit.</p>
+<h2 id="step-round-a-cycle-read-a-clock-say-what-sets-a-kind-apart">Step round a cycle, read a clock, say what sets a kind apart</h2>
+<p><em>In <code>cycleOf</code>, <code>cycleAdd</code>, <code>cycleDiff</code>, <code>statedDay</code>, <code>readClock</code>, <code>writeClock</code>, <code>expandRecurrence</code>, <code>contrastOf</code>; since 0.128.</em> <em>Works on: k.time's ordered members (weekdays, months, seasons, parts of the day), any kinds with parents (k.shapes).</em></p>
+<p>"Today is Friday", then "what day is tomorrow" (Saturday); "how many days until Friday"; "3 o'clock plus 2 hours" (5 o'clock); "how is a circle different from other shapes" (no corners and no sides, round). Cycles are arithmetic over the knowledge's members, not a calendar in code. <strong>Limits:</strong> no dates and no time zones; the clock words are English until the language world has them.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@a ex.day name=Thu cycle=wk n=1  @b ex.day name=Fri cycle=wk n=2  @c ex.day name=Sat cycle=wk n=3&#x27;);
+print(cycleAdd(w, statedDay(w, &#x27;today is Fri&#x27;, { cycle: &#x27;wk&#x27;, type: &#x27;ex.day&#x27; }), 1, { type: &#x27;ex.day&#x27; }));</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>Sat</code></pre></figure>
+<h2 id="learn-about-the-user-from-what-they-say">Learn about the user from what they say</h2>
+<p><em>In <code>readStatement</code>, <code>tellStatement</code>, <code>describeThing</code>, <code>readAboutSelf</code>; since 0.127.</em> <em>Works on: a person type's keys and their words (w.person when published), a live world's session.</em></p>
+<p>"I have two kids", "I am 40", "I like cats, dogs and horses", "my name is Ana" become facts on the user's thing, read by the keys' types; a list grows, a single value is replaced. "How many kids do I have" reads back through the same keys, and "what do you know about me" describes the thing. Only statements are read so: a request is not. <strong>Limits:</strong> one key per sentence; a statement whose key the person type has no word for is said, not guessed ("I am happy" without a mood key).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.load(&#x27;@p core.type of=ex.person  @l core.slot of=ex.person key=likes many=true  @w core.word text=like means=likes&#x27;);
+tellStatement(w, &#x27;I like cats and dogs&#x27;, { type: &#x27;ex.person&#x27; });
+print(w.get(&#x27;me&#x27;).attrs.likes);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;cats&quot;,&quot;dogs&quot;]</code></pre></figure>
+<h2 id="sum-a-list-total-change-what-is-left">Sum a list: total, change, what is left</h2>
+<p><em>In <code>listSums</code>, <code>listMeant</code>; since 0.126.</em> <em>Works on: a list world (w.list) and an application's prices.</em></p>
+<p>A shopping list's total (quantity × price per entry), the change from the money handed over, what is short, what is left of a budget, and whether it can be bought, all computed when asked and never stored. A request that names no list means the one made last. Real turns: "I want a puzzle and I pay 10 lei. What is the change?", "I want 2 pencils and I give the cashier 10 lei". <strong>Limits:</strong> prices are the application's (no knowledge world holds prices); an entry with no price leaves the total unknown, never guessed.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(&#x27;@l lst name=shop tendered=20\n@a ent text=ball list=$l price=9\n@b ent text=pencil list=$l price=2&#x27;);
+print(listSums(w, &#x27;l&#x27;, { itemType: &#x27;ent&#x27; }).change);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>9</code></pre></figure>
+<h2 id="build-the-typed-world-of-a-world">Build the typed world of a world</h2>
+<p><em>In <code>typedWorldFor</code>, <code>schemaOf</code>, <code>fitsSlot</code>, <code>freeTextType</code>; since 0.114.</em> <em>Works on: a world's schema (a World, or a host's description of its kinds and keys) and the knowledge its slots join.</em></p>
+<p>The typed readers need typed facts. A world made of patterns and a matrix gets them from its schema and the knowledge it joins: kinds and keys with their words, closed sets, the joined things, the session's things, and a type for every free-text slot. A slot then refuses words that do not fit it, such as a relation read as an instrument's name. <strong>Limits:</strong> a free-text slot's type is guessed from its key unless the host names it; a join must be named by the schema or the host.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const t = typedWorldFor({ kinds: [{ type: &#x27;ex.room&#x27;, keys: [{ key: &#x27;light&#x27;, enum: [&#x27;on&#x27;, &#x27;off&#x27;] }] }] });
+print(fitsSlot(t, &#x27;ex.room&#x27;, &#x27;light&#x27;, &#x27;dim&#x27;).ok);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>false</code></pre></figure>
+<h2 id="compose-a-diagram-from-knowledge">Compose a diagram from knowledge</h2>
+<p><em>In <code>composeDiagram</code>, <code>sampleDiagram</code>, <code>diagramTopics</code>, <code>diagramKinds</code>, <code>arrangementOf</code>; since 0.112.</em> <em>Works on: k.diagrams (kinds, fills, shapes) and the knowledge its fills name; w.diagram for the result.</em></p>
+<p>A diagram kind × a topic whose knowledge has the kind's structure: a cycle of the seasons from their <code>next=</code> facts, a tree of kinds from <code>is_a=</code>, a mind map of a bee from its parts, a Venn diagram of the kinds under a kind, a network of a country's neighbours. The nodes, edges and groups are w.diagram wires, shaped by k.diagrams shapes and laid out by the kind's layout with <code>arrange</code>. An arrangement request ("in a circle", "from right to left") is read by the language world's phrases and changes the layout. <code>sampleDiagram</code> draws a random kind × topic. <strong>Limits:</strong> a topic with no knowledge of the kind's structure gets a reason, not a diagram (a flowchart of making tea needs a procedure for it). A tree goes down breadth first, up to <code>max</code> nodes.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const w = new World();
+w.tell(`@k k.diagrams.kind name=cycle form=cycle layout=circular edges=directed role=stage
+@f k.diagrams.fill kind=cycle type=ex.stage key=next gives=edges topic=cycle
+@a ex.stage name=egg cycle=moth next=larva  @b ex.stage name=larva cycle=moth next=moth
+@c ex.stage name=moth cycle=moth next=egg`);
+print(composeDiagram(w, { kind: &#x27;cycle&#x27;, topic: &#x27;moth&#x27; }).edges.length);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>3</code></pre></figure>
+<h2 id="align-two-worlds-by-structure">Align two worlds by structure</h2>
+<p><em>In <code>alignWorlds</code>; since 0.77.</em> <em>Works on: any two world schemas.</em></p>
+<p>A seating world and a timeline world align: table to day, seat to slot, guest to event. Types are paired by the shape of their slots and references, not by their names. What one has and the other lacks (a default, a closed set of choices, a required slot) is offered with the map, never told. <strong>Limits:</strong> the offers are defaults, choices and required slots. Rules, procedures and question forms come next. The pairing is greedy (the best pairs first).</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const a = new World(); a.load(&#x27;@s core.type of=seat  @s1 core.slot of=seat key=n kind=number default=1&#x27;);
+const b = new World(); b.load(&#x27;@s core.type of=slot  @s1 core.slot of=slot key=hour kind=number&#x27;);
+print(alignWorlds(a, b).map);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>{&quot;seat&quot;:&quot;slot&quot;}</code></pre></figure>
+<h2 id="measure-what-a-mechanism-buys">Measure what a mechanism buys</h2>
+<p><em>In <code>experiment</code>, <code>ablation</code>; since 0.96.</em> <em>Works on: any host function and a set of cells with expectations.</em></p>
+<p>Cells with expectations become ledger rows. An ablation runs every configuration on every set and reports a table, the cells each mechanism gains or loses against the baseline, and the failures grouped by cause. <strong>Limits:</strong> the host's <code>run</code> and <code>judge</code> decide what a pass is. The rows are in memory: a host appends them to its ledger with <code>ledgerAppend</code>.</p>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const cells = [{ id: &#x27;a&#x27;, input: &#x27;Um yes&#x27;, expect: &#x27;yes&#x27; }];
+print(ablation(cells, (t, c) =&gt; (c.strip ? t.replace(/^um /i, &#x27;&#x27;) : t), { plain: {}, strip: { strip: true } }).buys.strip.gains);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>[&quot;a&quot;]</code></pre></figure>
+<h2 id="learn-worlds-from-use-agent-skills">Learn worlds from use (agent skills)</h2>
+<p><em>In <code>skills/</code>; since 0.97.</em> <em>Works on: an application, its failures and held-out rows, and the knowledge repositories in <code>repos.pin</code>.</em></p>
+<p>Eight skills turn the library's tools into steps an agent follows, always generically. A failing turn is triaged by its request evidence to the generic piece it needs (a declaration, a knowledge fact, a language word, a composition, a method, a library mechanism). The piece is built, or the turn stays on the honest list as "needs &lt;generic piece&gt;". The skills are: improve worlds from failures, propose a generic method (with the patch-smell checklist), author a live world, learn a world from examples, learn language rules, audit knowledge, expand and test a case, and consolidate. The gates are properties generated from the declared worlds, fresh probes and the honest list shrinking, with a two-phase acceptance rule. Each skill has a dry run, listed in skills/README.md. <strong>Limits:</strong> the dry runs read psys2's form pairs and the pinned catalog. A host's own run needs its adapter: the reader and the answers.</p>
+<h2 id="building-blocks">Building blocks</h2>
+<p><em>In the core exports; since 0.1 (each as listed).</em> <em>Works on: any world.</em></p>
+<p>The functions and constants the jobs above are made of, for hosts and tools that need them directly. Each is in <a href="api.html">api</a> or <a href="reference.html">reference</a> with its example.</p>
+<div class="table"><table><thead><tr><th>Export</th><th>What it is for</th><th>Since</th></tr></thead><tbody><tr><td><code>parse</code>, <code>serialize</code>, <code>tokenize</code>, <code>quote</code>, <code>str</code>, <code>valueText</code>, <code>readValue</code>, <code>writeValue</code>, <code>SopError</code></td><td>read and write SOP Lang text and values (<code>str</code>: a value token as plain text)</td><td>0.1</td></tr><tr><td><code>unify</code>, <code>walk</code>, <code>PatternIndex</code></td><td>match patterns against wires</td><td>0.1</td></tr><tr><td><code>builtins</code>, <code>quantity</code></td><td>the standard function pack; numbers with units</td><td>0.1</td></tr><tr><td><code>solvers</code>, <code>Problem</code>, <code>Sat</code>, <code>toDimacs</code>, <code>toASP</code></td><td>search: pluggable solvers and exports for outside ones</td><td>0.3</td></tr><tr><td><code>abduce</code>, <code>adopt</code></td><td>what would have to be true; taking one explanation</td><td>0.4</td></tr><tr><td><code>induce</code>, <code>induceRule</code>, <code>induceSlots</code></td><td>rules and slots from examples</td><td>0.5</td></tr><tr><td><code>genreOf</code>, <code>topicIndex</code>, <code>randomTopics</code>, <code>judgeReply</code>, <code>tabulate</code>, <code>tableText</code></td><td>general host code taken in (genres and topics, a typed world from a session, judging replies and tabulating related cases)</td><td>0.103</td></tr><tr><td><code>aggregates</code>, <code>rank</code>, <code>RANKING</code>, <code>choose</code>, <code>rankingOf</code>, <code>learnRanking</code></td><td>aggregates; ranking readings with reasons; vetoes; one way to choose at every choice point (std.decide criteria as data, docs/decisions.md)</td><td>0.13; choose 0.92</td></tr><tr><td><code>GRAMMAR</code>, <code>MODIFIERS</code>, <code>SCHEMA_TYPES</code></td><td>what each matrix wire type reads (the reference is checked against them)</td><td>0.6</td></tr><tr><td><code>grammarOf</code>, <code>grammarView</code>, <code>viewDiff</code>, <code>grammarCheck</code></td><td>the grammar a world holds; the views of a closed class and where two differ; checks of a grammar</td><td>0.29, 0.30, 0.58</td></tr><tr><td><code>ledgerAppend</code>, <code>ledgerGroups</code>, <code>ledgerKey</code>, <code>stageOf</code>, <code>STAGES</code></td><td>the failure ledger: rows, groups, keys, pipeline stages</td><td>0.25</td></tr><tr><td><code>needsOf</code></td><td>the typed needs of a world or view</td><td>0.39</td></tr><tr><td><code>coordinationParts</code></td><td>coordinated noun phrases of one request as request texts of their own, with the shared head and tail; the language's words from the caller</td><td>0.250</td></tr><tr><td><code>stripPhrase</code>, <code>splitPhrase</code>, <code>readLexicalPhrase</code>, <code>readNumberSpan</code>, <code>unitConversion</code>, <code>decodeCode</code>, <code>nearestName</code></td><td>a span of said text read against a declared space: declared edge words removed, a listing phrase split, the declared entry a phrase names (forms, avoided class, declared spelling tolerance), the number a span spells from declared number words and unit conversions, the declared name nearest a channel code</td><td>0.245</td></tr></tbody></table></div>
+<figure class="code"><figcaption>js (run by the tests)</figcaption><pre><code>const [w1] = parse(&#x27;@cup thing size=2kg&#x27;);
+print(serialize([w1]).trim(), quantity(&#x27;2kg&#x27;), STAGES.length &gt; 3);</code></pre></figure>
+<figure class="code"><figcaption>prints</figcaption><pre><code>@cup thing size=2kg {&quot;n&quot;:2,&quot;unit&quot;:&quot;kg&quot;} true</code></pre></figure>
+<h2 id="not-done-yet">Not done yet</h2>
+<ul><li><strong>The other PSys2 hand-over packages</strong> (acts, space, session.things, session.dialogue, common.sense) are compared with std.acts, std.relations, the views and std.focus as they are taken; until then those jobs are done by the modules above, with their limits.</li></ul>
+<h2 id="taken-over-from-psys2">Taken over from PSys2</h2>
+<p>General modules PSys2 hands over (its <code>handover/</code> folder) land here; what is general is taken, what is about one language, one interface or one application is refused.</p>
+<div class="table"><table><thead><tr><th>PSys2 package</th><th>here</th><th>PSys2 lines it replaces</th><th>refused (stays in the host)</th><th>since</th></tr></thead><tbody><tr><td>knowledge-loader</td><td><code>createCatalog</code>, <code>bundleReader</code>, <code>tools/build-bundle.mjs</code></td><td>254 (catalog 105, cache 52, source 20, bundle loader 20, bundle generator 57)</td><td>English lemma rules (the host passes <code>lemma</code>), decoding k.objects parts for drawing, the avatar's faces, the evaluation-set generator; taught facts are the act <code>teach</code></td><td>since 0.23</td></tr><tr><td>turn-pipeline</td><td><code>turn</code> (dry run on a fork, all or nothing, diff, why, guesses, replies, graded fallback)</td><td>the dry-run protocol, all-or-nothing holds and graded fallback (estimated 120 + 350 of its 900 general lines)</td><td>the reading of English, the per-turn tick budget wiring (the library has its own budgets), translation, the encoder accept rule</td><td>since 0.24</td></tr><tr><td>meta.worlds</td><td><code>route</code> (cards, referents, a dry run, a host signal)</td><td>its routing rules (the cards stay generated by the host)</td><td>the tab registry and the generated cards of one application</td><td>since 0.24</td></tr><tr><td>failure-ledger</td><td><code>ledgerAppend</code>, <code>ledgerGroups</code>, <code>stageOf</code>, <code>tools/ledger.mjs</code></td><td>the format, append and counting (of its 160 generator lines)</td><td>its cause-signal list and the replay of its own evaluation scripts</td><td>since 0.25</td></tr><tr><td>acts, session.things, session.dialogue, common.sense, space</td><td>compared (questions.md Q30): already covered by std.schema, std.acts, views, std.focus, <code>turn</code>, <code>createCatalog</code>; missing: a per-kind act hook, space selection and layouts, overlap enforcement, a turn log, pieces</td><td>—</td><td>English forms and readers, its tabs' words, facts (to sop-knowledge-worlds)</td><td>—</td></tr></tbody></table></div>
+<p class="source">Generated from <code>docs/capabilities.md</code>.</p>
+</main>
+<footer>sopworld 0.250.0 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
+
+</body>
+</html>

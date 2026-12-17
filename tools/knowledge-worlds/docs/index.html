@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sop-knowledge-worlds</title>
+<style>
+  body { font: 16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1d1d1f; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  .lead { color: #555; margin-top: 0; }
+  code, pre { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background: #f5f5f7; padding: .8rem 1rem; border-radius: 8px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #e5e5e5; }
+  .muted { color: #777; }
+</style>
+</head>
+<body>
+<h1>sop-knowledge-worlds</h1>
+<p class="lead">Reusable knowledge worlds for <a href="https://github.com/ml-circuits-research/soplang-words-lib">sopworld</a>:
+schemas and instances in SOP Lang, loaded by applications on demand.</p>
+
+<p>Each world is a sopworld <em>module</em> named <code>k.&lt;world&gt;</code> (its schema: types, slots, rules and
+soft rules) plus small <em>shards</em> of facts. Everything is SOP Lang and English; every fact names its source in
+<code>core.source</code>. An application loads a schema as a module of its own world and tells only the shards that
+the words of the current message point to.</p>
+
+<h2>Files</h2>
+<ul>
+  <li><a href="worlds/index.json"><code>worlds/index.json</code></a>: the catalog: <code>version</code> (pin it and cache
+    by it), <code>sopworld</code> (the sopworld commit everything was validated with), and per world its
+    <code>schema</code>, <code>exports</code>, <code>depends</code>, <code>shards</code> (path, wires, bytes, keys,
+    sources, license, <code>nc</code> for non-commercial terms, warnings), sources and licenses.</li>
+  <li><a href="worlds/vocab.json"><code>worlds/vocab.json</code></a>: an English lemma mapped to the ids of the shards where it matters.</li>
+  <li><a href="worlds/vocab-kinds.json"><code>worlds/vocab-kinds.json</code></a>: the same, grouped by what the word names there (a river, a body part, a key), so a reader can skip kinds it cannot resolve.</li>
+  <li><code>worlds/k.&lt;world&gt;/schema.sop</code>, <code>worlds/k.&lt;world&gt;/shards/*.sop</code> and
+    <code>worlds/k.&lt;world&gt;/WORLD.md</code>.</li>
+</ul>
+
+<p>The drawable objects of <code>k.objects</code> can be browsed in the <a href="gallery.html">gallery</a>: every
+object with its preview, a search box, and the source and licence of each.</p>
+<p>The faces of <code>k.faces</code> (presets, expressions, random combinations, and every variant with its slot and
+features) can be browsed in the <a href="faces.html">faces gallery</a>.</p>
+<p>The scenes of <code>k.scenes</code>, each composed into a picture from its facts and the object drawings, are in
+<a href="worlds/k.scenes/preview/index.html">the scene previews</a>.</p>
+
+<h2>Worlds</h2>
+<div id="worlds" class="muted">No worlds published yet.</div>
+
+<h2>Use from an application</h2>
+<p>Fetch the catalog, fetch a schema and the shard that a word points to, load them into a sopworld
+<code>World</code>, and ask. The library of the world must hold the schema of every world listed in
+<code>depends</code> too.</p>
+<pre id="example">import { World } from './sopworld.mjs';   // sopworld 0.144.0: the commit in catalog.sopworld
+
+const base = 'https://ml-circuits-research.github.io/sop-knowledge-worlds/worlds/';
+const get = async (path) => {
+  const r = await fetch(base + path);
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r;
+};
+
+const catalog = await (await get('index.json')).json();   // pin catalog.version, cache by it
+const vocab = await (await get('vocab.json')).json();
+
+// The schema of a world, and those it depends on, as modules of the library.
+const library = {};
+const addSchema = async (id) => {
+  const entry = catalog.worlds.find((w) => w.id === id);
+  if (library[id]) return entry;
+  library[id] = await (await get(entry.schema)).text();
+  for (const dep of entry.depends) await addSchema(dep);
+  return entry;
+};
+const world = await addSchema('k.commonsense');
+
+const w = new World({ library });
+w.use('k.commonsense');   // or, in the application's own matrix: @app core.module name=app imports=k.commonsense
+
+// Only the shards that the words of the message point to. (A word for a type or a key of a world points to the
+// world's schema path instead, e.g. vocab['capital'] is ['k.geo/schema.sop']: that world is relevant.)
+for (const id of vocab['fish'] ?? []) {
+  const shard = world.shards.find((s) => s.id === id);
+  if (shard) w.tell(await (await get(shard.path)).text());
+}
+
+const answer = w.query({ type: 'k.commonsense.thing', where: { name: 'fish' }, seek: 'at' });
+console.log(answer.status, answer.value);   // supported water
+
+// Soft knowledge: advice after acting, never a refusal.
+const r = w.tell('@p1 k.commonsense.placed thing=fish at=sky scene=s1', { ns: 'scene' });
+console.log(r.ok, r.issues.map((i) => i.why));   // true, [ 'A fish is usually in water, not in the sky.', ... ]
+// The advice does not change what the world knows.
+console.log(w.query({ type: 'k.commonsense.thing', where: { name: 'fish' }, seek: 'at' }).status);   // supported</pre>
+<p class="muted">The contract is in PLAN.md §2 of the repository. Facts can also be given to a world as a fact provider
+(<code>new World({ facts })</code>) instead of being told. Knowledge types are <code>shared=true</code>, so facts the
+application tells in its own namespace are joined with them.</p>
+
+<script>
+fetch('worlds/index.json').then((r) => r.ok ? r.json() : null).then((c) => {
+  if (!c || !Array.isArray(c.worlds) || !c.worlds.length) return;
+  const esc = (s) => String(s).replace(/[&<>]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]));
+  const rows = c.worlds.map((w) => `<tr><td><code>${esc(w.id)}</code></td><td>${(w.shards || []).length}</td><td>${(w.shards || []).reduce((n, s) => n + s.wires, 0)}</td><td>${esc((w.licenses || []).join(', '))}</td></tr>`).join('');
+  document.getElementById('worlds').outerHTML = `<p class="muted">Catalog version <code>${esc(c.version)}</code>, sopworld <code>${esc(c.sopworld)}</code>.</p><table><tr><th>World</th><th>Shards</th><th>Wires</th><th>Licenses</th></tr>${rows}</table>`;
+}).catch(() => {});
+</script>
+</body>
+</html>

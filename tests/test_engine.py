@@ -1,4 +1,4 @@
-"""Needs node and a checkout of soplang-words-lib: set SOPWORLD_ROOT. Skipped otherwise."""
+"""Needs node. The engine is the in-repository sopworld/ (SOPWORLD_ROOT selects another checkout). Skipped without it."""
 import os
 import sys
 import unittest
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from wirevm import VM, search                                     # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SOPWORLD = os.environ.get('SOPWORLD_ROOT')
+SOPWORLD = os.environ.get('SOPWORLD_ROOT') or os.path.join(ROOT, 'sopworld')
 
 FACT1 = ('@w1 syntax.clause form=declarative verb="is" subject=$w2 complement=$w3\n@w2 syntax.nominal head="Ana"\n'
          '@w3 syntax.nominal dependent="the" head="mother"\n@w4 syntax.relation marker="of" from=$w3 to=$w5\n@w5 syntax.nominal head="Dan"')
@@ -19,7 +19,7 @@ ASK = ('@w1 syntax.clause form=declarative verb="is" subject=$w2 complement=$w3\
        '@w8 syntax.nominal dependent="the" head="grandparent"\n@w9 syntax.relation marker="of" from=$w8 to=$w10\n@w10 syntax.nominal head="Mia"')
 
 
-@unittest.skipUnless(SOPWORLD and os.path.exists(os.path.join(SOPWORLD, 'src', 'index.mjs')), 'SOPWORLD_ROOT is not set')
+@unittest.skipUnless(SOPWORLD and os.path.exists(os.path.join(SOPWORLD, 'src', 'index.mjs')), 'no sopworld engine (sopworld/ or SOPWORLD_ROOT)')
 class Engine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

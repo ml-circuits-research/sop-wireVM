@@ -1,0 +1,279 @@
+# w.diagram: a reusable world: diagrams of nodes, edges and groups (a flowchart of a recipe, the life cycle of a frog
+# as a cycle, a tree of kinds of animals, a Venn diagram of what cats and dogs share, a mind map of a topic). Declared
+# as data in the library's std.schema format; the acts of std.acts drive it; it has no function of its own, and three
+# denies (one code per thing of a kind, one membership per node and group, one value per series and category). What each kind of diagram is (its structure, layout, shapes and the knowledge that fills it) is k.diagrams'.
+# sources: hand-core 1 (hand-written in this repository; block "04:40")
+# license: CC0-1.0
+# script: none (hand-written)
+# needs: sopworld with std.schema and std.acts (tools/sopworld/VERSION)
+
+@w.diagram core.module name=w.diagram version=1 exports=diagram exports=node exports=edge exports=group exports=member exports=series exports=datum core.source="hand-core 1"
+@w.diagram.world std.schema.world name=w.diagram doc="diagrams of nodes joined by edges, in groups, laid out by the diagram's kind" core.source="hand-core 1"
+
+# A diagram. `title` what it shows; `form` its kind (the names of k.diagrams.kind form=: flowchart, tree, cycle, timeline,
+# mind_map, venn, org_chart, network, pipeline, table; not `kind`, which the act `make` reads as the kind of thing to
+# make); `layout` how its nodes are laid out (top_down, left_right, radial, circular, grid, overlapping, free); `topic`
+# what the diagram is about (a name of the catalog: frog, water cycle).
+@w.diagram.diagram core.type of=w.diagram.diagram extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.diagram.title core.slot of=w.diagram.diagram key=title kind=atom kind=string core.source="hand-core 1"
+@w.diagram.diagram.form core.slot of=w.diagram.diagram key=form enum=flowchart enum=tree enum=cycle enum=timeline enum=mind_map enum=venn enum=org_chart enum=network enum=pipeline enum=table default=flowchart core.source="hand-core 1"
+@w.diagram.diagram.layout core.slot of=w.diagram.diagram key=layout enum=top_down enum=left_right enum=radial enum=circular enum=grid enum=overlapping enum=free core.source="hand-core 1"
+@w.diagram.diagram.topic core.slot of=w.diagram.diagram key=topic kind=atom kind=string core.source="hand-core 1"
+
+# For an editor, the page's settings (one diagram per page): `arrange` how the editor lays the page out (tree and
+# layered: levels by graph depth; row, column, grid; circle: one ring; radial: rings by level; free: where each node
+# was put), before `layout`; `direction` the way levels follow each other (down, right, up, left); `spacing` the gaps
+# (compact, normal, loose); `route` how links are drawn (orthogonal, straight, curved); `theme` the name of a visual
+# style (k.styles.theme) new nodes follow; `background` the page colour; `numbered` true when each node shows its step
+# number; `code` its identifier.
+@w.diagram.diagram.arrange core.slot of=w.diagram.diagram key=arrange enum=tree enum=layered enum=row enum=column enum=grid enum=circle enum=radial enum=free core.source="hand-core 1"
+@w.diagram.diagram.direction core.slot of=w.diagram.diagram key=direction enum=down enum=right enum=up enum=left core.source="hand-core 1"
+@w.diagram.diagram.spacing core.slot of=w.diagram.diagram key=spacing enum=compact enum=normal enum=loose core.source="hand-core 1"
+@w.diagram.diagram.route core.slot of=w.diagram.diagram key=route enum=orthogonal enum=straight enum=curved core.source="hand-core 1"
+@w.diagram.diagram.theme core.slot of=w.diagram.diagram key=theme kind=atom kind=string core.source="hand-core 1"
+@w.diagram.diagram.background core.slot of=w.diagram.diagram key=background kind=atom kind=string core.source="hand-core 1"
+@w.diagram.diagram.numbered core.slot of=w.diagram.diagram key=numbered kind=boolean core.source="hand-core 1"
+@w.diagram.diagram.code core.slot of=w.diagram.diagram key=code kind=atom kind=string core.source="hand-core 1"
+
+# A node: `label` its text, `diagram` its diagram, `role` what it is in the diagram (a flowchart's start, end, process,
+# decision, data, document, subprocess, connector; a tree's root and item; a cycle's stage; a timeline's event; a mind
+# map's centre and branch; a Venn diagram's item; an org chart's post; a network's node; a table's row, column, cell);
+# `shape` how it is drawn (k.diagrams.shape gives the usual one for each kind and role); `parent` the node it hangs
+# from (a tree, an org chart, a mind map); `group` the groups it is in (a Venn diagram's sets: one or several); `n` its
+# place in order (a step, a stage, an event), from 1; `x`, `y` where the layout put it; `colour`.
+@w.diagram.node core.type of=w.diagram.node extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.node.label core.slot of=w.diagram.node key=label required=true kind=atom kind=string core.source="hand-core 1"
+@w.diagram.node.diagram core.slot of=w.diagram.node key=diagram type=w.diagram.diagram core.source="hand-core 1"
+@w.diagram.node.role core.slot of=w.diagram.node key=role enum=start enum=end enum=process enum=decision enum=data enum=document enum=subprocess enum=connector enum=root enum=item enum=stage enum=event enum=centre enum=branch enum=post enum=node enum=row enum=column enum=cell enum=database enum=actor enum=note enum=external core.source="hand-core 1"
+@w.diagram.node.shape core.slot of=w.diagram.node key=shape enum=oval enum=rectangle enum=rounded_rectangle enum=diamond enum=parallelogram enum=document enum=double_rectangle enum=circle enum=ellipse enum=dot enum=chevron enum=square enum=triangle enum=hexagon enum=star enum=text enum=cylinder enum=cloud enum=actor enum=note enum=picture enum=table core.source="hand-core 1"
+@w.diagram.node.parent core.slot of=w.diagram.node key=parent type=w.diagram.node core.source="hand-core 1"
+@w.diagram.node.group core.slot of=w.diagram.node key=group many=true type=w.diagram.group core.source="hand-core 1"
+@w.diagram.node.n core.slot of=w.diagram.node key=n kind=integer min=1 step=1 core.source="hand-core 1"
+@w.diagram.node.x core.slot of=w.diagram.node key=x kind=number core.source="hand-core 1"
+@w.diagram.node.y core.slot of=w.diagram.node key=y kind=number core.source="hand-core 1"
+@w.diagram.node.colour core.slot of=w.diagram.node key=colour kind=atom kind=string core.source="hand-core 1"
+# For an editor: `code` the identifier tools and people use ("n1"); `size` a grade (tiny, small, medium, large, huge);
+# `width` and `height` an exact size that overrides the grade; `value` the number a node stands for (a bar of a chart);
+# `pinned` true when `x`, `y` were set by hand and the layout keeps them.
+@w.diagram.node.code core.slot of=w.diagram.node key=code kind=atom kind=string core.source="hand-core 1"
+@w.diagram.node.size core.slot of=w.diagram.node key=size enum=tiny enum=small enum=medium enum=large enum=huge core.source="hand-core 1"
+@w.diagram.node.width core.slot of=w.diagram.node key=width kind=number min=8 core.source="hand-core 1"
+@w.diagram.node.height core.slot of=w.diagram.node key=height kind=number min=8 core.source="hand-core 1"
+@w.diagram.node.value core.slot of=w.diagram.node key=value kind=number core.source="hand-core 1"
+# `error` the uncertainty of a chart member's value (drawn as an error bar from value - error to value + error).
+@w.diagram.node.error core.slot of=w.diagram.node key=error kind=number min=0 core.source="hand-core 1"
+@w.diagram.node.pinned core.slot of=w.diagram.node key=pinned kind=boolean core.source="hand-core 1"
+
+# Its style, for an editor: `outline` the colour of its border, `text_colour` the colour of its label, `font_size` the
+# label's size in pixels, `font_weight` normal or bold, `font_style` normal or italic (slanted letters). Roles for software and business diagrams: database (drawn as a
+# cylinder), actor (a person), note (a comment), external (a system outside: a cloud). Shapes: cylinder, cloud, actor
+# (a stick figure), note (a sheet with a folded corner).
+@w.diagram.node.outline core.slot of=w.diagram.node key=outline kind=atom kind=string core.source="hand-core 1"
+@w.diagram.node.text_colour core.slot of=w.diagram.node key=text_colour kind=atom kind=string core.source="hand-core 1"
+@w.diagram.node.font_size core.slot of=w.diagram.node key=font_size kind=number min=6 max=72 core.source="hand-core 1"
+@w.diagram.node.font_weight core.slot of=w.diagram.node key=font_weight enum=normal enum=bold core.source="hand-core 1"
+@w.diagram.node.font_style core.slot of=w.diagram.node key=font_style enum=normal enum=italic core.source="hand-core 1"
+# Effects, for an editor: `effect` a shadow under the shape or a glow round it (none: neither), `opacity` from 0.1 (faint)
+# to 1, `corner` the radius of a box's corners in pixels.
+@w.diagram.node.effect core.slot of=w.diagram.node key=effect enum=none enum=shadow enum=glow core.source="hand-core 1"
+@w.diagram.node.opacity core.slot of=w.diagram.node key=opacity kind=number min=0.1 max=1 core.source="hand-core 1"
+@w.diagram.node.corner core.slot of=w.diagram.node key=corner kind=number min=0 max=40 core.source="hand-core 1"
+# `rotation` the turn of a node about its centre, in degrees clockwise.
+@w.diagram.node.rotation core.slot of=w.diagram.node key=rotation kind=number min=-360 max=360 core.source="hand-core 1"
+# Pictures and tables on a page: a node whose shape is `picture` is an image frame (a placeholder picture until it has
+# a `source`, the address or name of its image) with an optional `caption` under it; a node whose shape is `table` is a
+# grid of `rows` and `columns` (3 by 3 unless given), each `cell` a w.diagram.cell.
+@w.diagram.node.source core.slot of=w.diagram.node key=source kind=atom kind=string core.source="hand-core 1"
+@w.diagram.node.caption core.slot of=w.diagram.node key=caption kind=atom kind=string core.source="hand-core 1"
+@w.diagram.node.rows core.slot of=w.diagram.node key=rows kind=integer min=1 max=40 step=1 core.source="hand-core 1"
+@w.diagram.node.columns core.slot of=w.diagram.node key=columns kind=integer min=1 max=20 step=1 core.source="hand-core 1"
+
+# An edge from one node to another (`from`, `to`; an end without a node is free, below): `label` what the link says (yes, no, then, eats), `direction` forward (an arrow from
+# `from` to `to`; the default), both, or none (a line: a tree's branch, a network's link); `diagram` its diagram.
+@w.diagram.edge core.type of=w.diagram.edge extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.edge.from core.slot of=w.diagram.edge key=from type=w.diagram.node core.source="hand-core 1"
+@w.diagram.edge.to core.slot of=w.diagram.edge key=to type=w.diagram.node core.source="hand-core 1"
+@w.diagram.edge.label core.slot of=w.diagram.edge key=label kind=atom kind=string core.source="hand-core 1"
+@w.diagram.edge.direction core.slot of=w.diagram.edge key=direction enum=forward enum=back enum=both enum=none default=forward core.source="hand-core 1"
+@w.diagram.edge.diagram core.slot of=w.diagram.edge key=diagram type=w.diagram.diagram core.source="hand-core 1"
+# An end of an edge may be free (an arrow pointing at nothing yet, a line drawn off the page's things): it has no node
+# and ends at a point of the page, `from_x` and `from_y` for its start, `to_x` and `to_y` for its end.
+@w.diagram.edge.from_x core.slot of=w.diagram.edge key=from_x kind=number core.source="hand-core 1"
+@w.diagram.edge.from_y core.slot of=w.diagram.edge key=from_y kind=number core.source="hand-core 1"
+@w.diagram.edge.to_x core.slot of=w.diagram.edge key=to_x kind=number core.source="hand-core 1"
+@w.diagram.edge.to_y core.slot of=w.diagram.edge key=to_y kind=number core.source="hand-core 1"
+# For an editor: `code` ("e1"), `n` its place in the order edges were made, `colour`, `style` (solid, dashed, dotted)
+# and `width` of the line.
+@w.diagram.edge.code core.slot of=w.diagram.edge key=code kind=atom kind=string core.source="hand-core 1"
+@w.diagram.edge.n core.slot of=w.diagram.edge key=n kind=integer min=1 step=1 core.source="hand-core 1"
+@w.diagram.edge.colour core.slot of=w.diagram.edge key=colour kind=atom kind=string core.source="hand-core 1"
+@w.diagram.edge.style core.slot of=w.diagram.edge key=style enum=solid enum=dashed enum=dotted core.source="hand-core 1"
+@w.diagram.edge.width core.slot of=w.diagram.edge key=width kind=number min=0.5 max=12 core.source="hand-core 1"
+
+# `direction` back: the arrowhead at `from` only; `route` how it is drawn (orthogonal, straight, curved; the page's
+# route when it has none).
+@w.diagram.edge.route core.slot of=w.diagram.edge key=route enum=orthogonal enum=straight enum=curved core.source="hand-core 1"
+
+# A group of nodes drawn as one shape around them (a set of a Venn diagram, a lane, a cluster): `label`, `diagram`,
+# `shape` (circle, ellipse, rectangle, rounded_rectangle), `parent` the group it lies in (nested groups).
+@w.diagram.group core.type of=w.diagram.group extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.group.label core.slot of=w.diagram.group key=label required=true kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.diagram core.slot of=w.diagram.group key=diagram type=w.diagram.diagram core.source="hand-core 1"
+@w.diagram.group.shape core.slot of=w.diagram.group key=shape enum=circle enum=ellipse enum=rectangle enum=rounded_rectangle default=circle core.source="hand-core 1"
+@w.diagram.group.parent core.slot of=w.diagram.group key=parent type=w.diagram.group core.source="hand-core 1"
+# For an editor: `code` ("g1" or the name it was given), `n` its place in order, `colour`; `layout` how its members
+# are set out inside it (row, column, grid; bar and line: the members' values as the bars or points of a chart);
+# circle: its members on a ring; pie and doughnut: the members' values as slices; treemap: the members' values as
+# rectangles that fill the chart, each as large as its share of the whole; `framed` false for an arrangement
+# drawn without its outline; `scale` the size of its members (1 as made); `x`, `y`
+# its centre, kept by the layout when `pinned` is true.
+@w.diagram.group.code core.slot of=w.diagram.group key=code kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.n core.slot of=w.diagram.group key=n kind=integer min=1 step=1 core.source="hand-core 1"
+@w.diagram.group.colour core.slot of=w.diagram.group key=colour kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.layout core.slot of=w.diagram.group key=layout enum=row enum=column enum=grid enum=circle enum=bar enum=line enum=area enum=pie enum=doughnut enum=scatter enum=radar enum=treemap core.source="hand-core 1"
+@w.diagram.group.framed core.slot of=w.diagram.group key=framed kind=boolean core.source="hand-core 1"
+@w.diagram.group.scale core.slot of=w.diagram.group key=scale kind=number min=0.05 max=20 core.source="hand-core 1"
+@w.diagram.group.x core.slot of=w.diagram.group key=x kind=number core.source="hand-core 1"
+@w.diagram.group.y core.slot of=w.diagram.group key=y kind=number core.source="hand-core 1"
+@w.diagram.group.pinned core.slot of=w.diagram.group key=pinned kind=boolean core.source="hand-core 1"
+# A chart group's formatting: `x_label` and `y_label` the axes' titles, `value_labels` false to hide the values,
+# `gridlines` true for lines across the plot at each quarter, `legend` where the key of a pie or doughnut goes (none,
+# right, bottom); its title is its `label`, its categories its members (their labels) and its values theirs.
+@w.diagram.group.x_label core.slot of=w.diagram.group key=x_label kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.y_label core.slot of=w.diagram.group key=y_label kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.value_labels core.slot of=w.diagram.group key=value_labels kind=boolean core.source="hand-core 1"
+@w.diagram.group.gridlines core.slot of=w.diagram.group key=gridlines kind=boolean core.source="hand-core 1"
+@w.diagram.group.legend core.slot of=w.diagram.group key=legend enum=none enum=right enum=bottom core.source="hand-core 1"
+# `y_max` the top of a chart's value axis (a value above it is drawn at the top); the largest value when it has none.
+@w.diagram.group.y_max core.slot of=w.diagram.group key=y_max kind=number core.source="hand-core 1"
+# How a chart group is drawn beyond its data: `font_size` the size of its text (12 when it has none); the title's
+# `title_weight` (normal, bold), `title_colour` and `title_position` (top, top_left, bottom); the side of the value
+# axis `y_axis` (left, right) and of the category axis `x_axis` (bottom, top); `invert` an axis drawn the other way
+# (x: the categories from the right; y: the values from the top); `axis_scale` the value axis linear or log;
+# `tick_format` how its numbers are written (plain, magnitude: 1.2k, 3M; power: 10^3); `precision` the decimals of
+# the values and the shares of a pie (0 to 4); `line_style` (solid, dashed, dotted, dash_dot) and `line_width` of a
+# line chart; `marker_size` and `marker_edge` (the outline's width; 0 none) of its points; `bar_width` the share of a
+# category's room its bar takes (0.1 to 1; 1 leaves no gap between the bars); `pie_radius` the radius of a pie or
+# doughnut; `grid_style` (solid, dashed, dotted) of its gridlines.
+@w.diagram.group.font_size core.slot of=w.diagram.group key=font_size kind=number min=6 max=40 core.source="hand-core 1"
+@w.diagram.group.title_weight core.slot of=w.diagram.group key=title_weight enum=normal enum=bold core.source="hand-core 1"
+@w.diagram.group.title_colour core.slot of=w.diagram.group key=title_colour kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.title_position core.slot of=w.diagram.group key=title_position enum=top enum=top_left enum=bottom core.source="hand-core 1"
+@w.diagram.group.y_axis core.slot of=w.diagram.group key=y_axis enum=left enum=right core.source="hand-core 1"
+@w.diagram.group.x_axis core.slot of=w.diagram.group key=x_axis enum=bottom enum=top core.source="hand-core 1"
+@w.diagram.group.invert core.slot of=w.diagram.group key=invert enum=none enum=x enum=y core.source="hand-core 1"
+@w.diagram.group.axis_scale core.slot of=w.diagram.group key=axis_scale enum=linear enum=log core.source="hand-core 1"
+@w.diagram.group.tick_format core.slot of=w.diagram.group key=tick_format enum=plain enum=magnitude enum=power core.source="hand-core 1"
+@w.diagram.group.precision core.slot of=w.diagram.group key=precision kind=integer min=0 max=4 core.source="hand-core 1"
+@w.diagram.group.line_style core.slot of=w.diagram.group key=line_style enum=solid enum=dashed enum=dotted enum=dash_dot core.source="hand-core 1"
+@w.diagram.group.line_width core.slot of=w.diagram.group key=line_width kind=number min=0.5 max=12 core.source="hand-core 1"
+@w.diagram.group.marker_size core.slot of=w.diagram.group key=marker_size kind=number min=2 max=40 core.source="hand-core 1"
+@w.diagram.group.marker_edge core.slot of=w.diagram.group key=marker_edge kind=number min=0 max=8 core.source="hand-core 1"
+@w.diagram.group.bar_width core.slot of=w.diagram.group key=bar_width kind=number min=0.1 max=1 core.source="hand-core 1"
+@w.diagram.group.pie_radius core.slot of=w.diagram.group key=pie_radius kind=number min=30 max=300 core.source="hand-core 1"
+@w.diagram.group.grid_style core.slot of=w.diagram.group key=grid_style enum=solid enum=dashed enum=dotted core.source="hand-core 1"
+# What a chart group was asked to show: `dimension` the categories' dimension (month, region), `measure` what the
+# values measure (sales, staff), `aggregate` how the values of a category are made from the measure (count, sum, avg,
+# min, max), `sample` true while its values are a sample drawn for a chart asked for without data.
+@w.diagram.group.dimension core.slot of=w.diagram.group key=dimension kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.measure core.slot of=w.diagram.group key=measure kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.aggregate core.slot of=w.diagram.group key=aggregate enum=count enum=sum enum=avg enum=min enum=max core.source="hand-core 1"
+@w.diagram.group.sample core.slot of=w.diagram.group key=sample kind=boolean core.source="hand-core 1"
+# The data fields a chart group's marks come from, when the request names them: `x_field` and `y_field` a scatter's
+# source fields along its two axes, `series_field` the categorical field that defines its series (the second grouping
+# beside `dimension`). They name data, not the axes' titles (`x_label`, `y_label`), the chart's place on the page
+# (`x`, `y`) or the concrete series of `w.diagram.series`.
+@w.diagram.group.x_field core.slot of=w.diagram.group key=x_field kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.y_field core.slot of=w.diagram.group key=y_field kind=atom kind=string core.source="hand-core 1"
+@w.diagram.group.series_field core.slot of=w.diagram.group key=series_field kind=atom kind=string core.source="hand-core 1"
+# `error_bars` true to draw the members' errors as error bars, `error_cap` the half width of their caps (0: none).
+@w.diagram.group.error_bars core.slot of=w.diagram.group key=error_bars kind=boolean core.source="hand-core 1"
+@w.diagram.group.error_cap core.slot of=w.diagram.group key=error_cap kind=number min=0 max=30 core.source="hand-core 1"
+# How a chart group is shaped: `y_min` the bottom of its value axis (0 when it has none; a value below it is drawn at
+# the bottom); `orientation` vertical (bars standing on the category axis) or horizontal (bars lying, the categories
+# down the side); `stacking` how its series are set out: none (side by side), stacked (on top of each other), percent
+# (on top of each other as shares of each category's total); `width` and `height` the size of its plot in pixels
+# (the categories' room and the usual plot height when it has none); `effect` a shadow under its frame or a glow round
+# it (none: neither). Layouts scatter (each member a point at its `x_value` and its value) and radar (each member a
+# spoke, its value the distance from the centre).
+@w.diagram.group.y_min core.slot of=w.diagram.group key=y_min kind=number core.source="hand-core 1"
+@w.diagram.group.orientation core.slot of=w.diagram.group key=orientation enum=vertical enum=horizontal core.source="hand-core 1"
+@w.diagram.group.stacking core.slot of=w.diagram.group key=stacking enum=none enum=stacked enum=percent core.source="hand-core 1"
+@w.diagram.group.width core.slot of=w.diagram.group key=width kind=number min=60 max=2000 core.source="hand-core 1"
+@w.diagram.group.height core.slot of=w.diagram.group key=height kind=number min=60 max=2000 core.source="hand-core 1"
+@w.diagram.group.effect core.slot of=w.diagram.group key=effect enum=none enum=shadow enum=glow core.source="hand-core 1"
+# `x_value` the second number a node stands for: the x of a point of a scatter chart (its place among the categories
+# when it has none).
+@w.diagram.node.x_value core.slot of=w.diagram.node key=x_value kind=number core.source="hand-core 1"
+
+# A series of a chart group beyond its first (the members' own values are its first series): `label` its name in the
+# legend, `group` its chart, `code`, `n` its place among the chart's series, `colour`. Its values are its data.
+@w.diagram.series core.type of=w.diagram.series extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.series.label core.slot of=w.diagram.series key=label required=true kind=atom kind=string core.source="hand-core 1"
+@w.diagram.series.group core.slot of=w.diagram.series key=group required=true type=w.diagram.group core.source="hand-core 1"
+@w.diagram.series.code core.slot of=w.diagram.series key=code kind=atom kind=string core.source="hand-core 1"
+@w.diagram.series.n core.slot of=w.diagram.series key=n kind=integer min=1 step=1 core.source="hand-core 1"
+@w.diagram.series.colour core.slot of=w.diagram.series key=colour kind=atom kind=string core.source="hand-core 1"
+# A value of a series at one category of its chart (a member node of the chart group): `series`, `node`, `value`.
+# Removing the series or the category removes it; one value per series and category.
+@w.diagram.datum core.type of=w.diagram.datum extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.datum.series core.slot of=w.diagram.datum key=series required=true type=w.diagram.series core.source="hand-core 1"
+@w.diagram.datum.node core.slot of=w.diagram.datum key=node required=true type=w.diagram.node core.source="hand-core 1"
+@w.diagram.datum.value core.slot of=w.diagram.datum key=value required=true kind=number core.source="hand-core 1"
+@w.diagram.datum.code core.slot of=w.diagram.datum key=code kind=atom kind=string core.source="hand-core 1"
+
+# The text of one cell of a table node (a node whose shape is table): `node` the table, `row` and `column` from 1, `text`.
+# Removing the table removes its cells; one text per table, row and column.
+@w.diagram.cell core.type of=w.diagram.cell extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.cell.node core.slot of=w.diagram.cell key=node required=true type=w.diagram.node core.source="hand-core 1"
+@w.diagram.cell.row core.slot of=w.diagram.cell key=row required=true kind=integer min=1 max=40 step=1 core.source="hand-core 1"
+@w.diagram.cell.column core.slot of=w.diagram.cell key=column required=true kind=integer min=1 max=20 step=1 core.source="hand-core 1"
+@w.diagram.cell.text core.slot of=w.diagram.cell key=text required=true kind=atom kind=string core.source="hand-core 1"
+@w.diagram.cell.code core.slot of=w.diagram.cell key=code kind=atom kind=string core.source="hand-core 1"
+
+# A node's membership in a group as a thing of its own, for an editor: std.acts cannot take a reference away, and
+# removing a group removes the things that refer to it, so a membership that comes and goes is made and removed.
+# Removing the group or the node removes it. (`w.diagram.node group=` stays the plain way to say it in data.)
+@w.diagram.member core.type of=w.diagram.member extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.diagram.member.group core.slot of=w.diagram.member key=group required=true type=w.diagram.group core.source="hand-core 1"
+@w.diagram.member.node core.slot of=w.diagram.member key=node required=true type=w.diagram.node core.source="hand-core 1"
+
+# One thing of each kind per code; one membership per node and group; one value per series and category; one text per
+# table cell.
+@w.diagram.code.first std.schema.thing kind=?kind code=?code
+@w.diagram.code.second std.schema.thing kind=?kind code=?code
+@w.diagram.code.other core.check fn=neq args=$w.diagram.code.first args=$w.diagram.code.second
+@w.diagram.code.unique core.deny when=$w.diagram.code.first when=$w.diagram.code.second if=$w.diagram.code.other why="The code ?code is already used by another ?kind." core.source="hand-core 1"
+@w.diagram.member.first w.diagram.member group=?g node=?n
+@w.diagram.member.second w.diagram.member group=?g node=?n
+@w.diagram.member.other core.check fn=neq args=$w.diagram.member.first args=$w.diagram.member.second
+@w.diagram.member.unique core.deny when=$w.diagram.member.first when=$w.diagram.member.second if=$w.diagram.member.other why="That node is already in that group." core.source="hand-core 1"
+@w.diagram.datum.first w.diagram.datum series=?s node=?n
+@w.diagram.datum.second w.diagram.datum series=?s node=?n
+@w.diagram.datum.other core.check fn=neq args=$w.diagram.datum.first args=$w.diagram.datum.second
+@w.diagram.datum.unique core.deny when=$w.diagram.datum.first when=$w.diagram.datum.second if=$w.diagram.datum.other why="That series already has a value for that category." core.source="hand-core 1"
+@w.diagram.cell.first w.diagram.cell node=?n row=?r column=?c
+@w.diagram.cell.second w.diagram.cell node=?n row=?r column=?c
+@w.diagram.cell.other core.check fn=neq args=$w.diagram.cell.first args=$w.diagram.cell.second
+@w.diagram.cell.unique core.deny when=$w.diagram.cell.first when=$w.diagram.cell.second if=$w.diagram.cell.other why="That cell of the table already has a text." core.source="hand-core 1"
+
+# The kinds and the acts that apply to them. At most 20 diagrams, 500 nodes, 1,000 edges, 100 groups, 1,000 memberships,
+# 200 series, 5,000 series values and 5,000 table cells.
+@w.diagram.kind.diagram std.schema.kind of=w.diagram.diagram world=w.diagram acts=make acts=remove acts=change acts=pick acts=ask acts=copy core.source="hand-core 1"
+@w.diagram.kind.node std.schema.kind of=w.diagram.node world=w.diagram acts=make acts=remove acts=change acts=place acts=connect acts=group acts=pick acts=ask acts=copy core.source="hand-core 1"
+@w.diagram.kind.edge std.schema.kind of=w.diagram.edge world=w.diagram acts=make acts=remove acts=change acts=pick acts=ask core.source="hand-core 1"
+@w.diagram.kind.group std.schema.kind of=w.diagram.group world=w.diagram acts=make acts=remove acts=change acts=pick acts=ask acts=copy core.source="hand-core 1"
+@w.diagram.kind.member std.schema.kind of=w.diagram.member world=w.diagram acts=make acts=remove acts=pick acts=ask core.source="hand-core 1"
+@w.diagram.kind.series std.schema.kind of=w.diagram.series world=w.diagram acts=make acts=remove acts=change acts=pick acts=ask acts=copy core.source="hand-core 1"
+@w.diagram.kind.datum std.schema.kind of=w.diagram.datum world=w.diagram acts=make acts=remove acts=change acts=pick acts=ask core.source="hand-core 1"
+@w.diagram.kind.cell std.schema.kind of=w.diagram.cell world=w.diagram acts=make acts=remove acts=change acts=pick acts=ask core.source="hand-core 1"
+@w.diagram.limit.diagram std.schema.limit of=w.diagram.diagram max=20 core.source="hand-core 1"
+@w.diagram.limit.node std.schema.limit of=w.diagram.node max=500 core.source="hand-core 1"
+@w.diagram.limit.edge std.schema.limit of=w.diagram.edge max=1000 core.source="hand-core 1"
+@w.diagram.limit.group std.schema.limit of=w.diagram.group max=100 core.source="hand-core 1"
+@w.diagram.limit.member std.schema.limit of=w.diagram.member max=1000 core.source="hand-core 1"
+@w.diagram.limit.series std.schema.limit of=w.diagram.series max=200 core.source="hand-core 1"
+@w.diagram.limit.datum std.schema.limit of=w.diagram.datum max=5000 core.source="hand-core 1"
+@w.diagram.limit.cell std.schema.limit of=w.diagram.cell max=5000 core.source="hand-core 1"
+
+# Words: for the world (how a host finds it by name), its kinds and its keys.

@@ -1,0 +1,1751 @@
+[
+ {
+  "id": "grid.seating.make.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (make, table) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "kids"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.make.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (make, guest) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "cy"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.change.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (change, table) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_seating_table1",
+     "attr": "shape",
+     "value": "square"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.change.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (change, guest) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_seating_guest1",
+     "attr": "name",
+     "value": "anna"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.remove.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (remove, table) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_seating_table2"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.remove.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (remove, guest) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_seating_guest2"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.ask.table",
+  "stage": "replying",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (ask, table) expects 'an answer that is not a refusal'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "w_seating_table1",
+     "attr": "seats"
+    },
+    "expect": {
+     "ok": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.ask.guest",
+  "stage": "replying",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (ask, guest) expects 'an answer that is not a refusal'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "w_seating_guest1",
+     "attr": "seat"
+    },
+    "expect": {
+     "ok": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.copy.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (copy, table) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "copy",
+    "args": {
+     "thing": "w_seating_table1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.connect.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (connect, guest) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "connect",
+    "args": {
+     "a": "w_seating_guest1",
+     "b": "w_seating_guest2"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.group.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (group, guest) expects 'the state of the world changes'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "group",
+    "args": {
+     "things": [
+      "w_seating_guest1",
+      "w_seating_guest2"
+     ]
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.pick.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (pick, table) expects 'a reply that is not a refusal'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "pick",
+    "args": {
+     "kind": "w.seating.table"
+    },
+    "expect": {
+     "ok": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.pick.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (pick, guest) expects 'a reply that is not a refusal'; read on the published w.seating",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "pick",
+    "args": {
+     "kind": "w.seating.guest"
+    },
+    "expect": {
+     "ok": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.timeline.make.moment",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.timeline grid: (make, moment) expects 'the state of the world changes'; read on the published w.timeline (an event)",
+  "world": "w.timeline",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.timeline",
+     "name": "school year",
+     "unit": "day"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "birthday",
+     "at": 12,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "holiday",
+     "at": 200,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "exam",
+     "at": 30
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.timeline.change.moment",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.timeline grid: (change, moment) expects 'the state of the world changes'; read on the published w.timeline (an event)",
+  "world": "w.timeline",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.timeline",
+     "name": "school year",
+     "unit": "day"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "birthday",
+     "at": 12,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "holiday",
+     "at": 200,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_timeline_event1",
+     "attr": "at",
+     "by": "more"
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "w_timeline_event1",
+       "key": "at",
+       "from": "12",
+       "to": "13"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.timeline.copy.moment",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.timeline grid: (copy, moment) expects 'the state of the world changes'; read on the published w.timeline (an event)",
+  "world": "w.timeline",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.timeline",
+     "name": "school year",
+     "unit": "day"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "birthday",
+     "at": 12,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "holiday",
+     "at": 200,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "copy",
+    "args": {
+     "thing": "w_timeline_event1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.timeline.remove.moment",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.timeline grid: (remove, moment) expects 'the state of the world changes'; read on the published w.timeline (an event)",
+  "world": "w.timeline",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.timeline",
+     "name": "school year",
+     "unit": "day"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "birthday",
+     "at": 12,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "holiday",
+     "at": 200,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_timeline_event2"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.timeline.ask.moment",
+  "stage": "replying",
+  "source": "PSys2 training/eval/cases.jsonl, plan.timeline grid: (ask, moment) expects 'an answer that is not a refusal'; read on the published w.timeline (an event)",
+  "world": "w.timeline",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.timeline",
+     "name": "school year",
+     "unit": "day"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "birthday",
+     "at": 12,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "holiday",
+     "at": 200,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "w_timeline_event1",
+     "attr": "at"
+    },
+    "expect": {
+     "ok": true,
+     "result": {
+      "shape": "number",
+      "number": 12
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.face.make.hair_back",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (make, hair_back) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.hair_back"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.hair_back",
+     "colour": "brown"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.change.hair_back",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (change, hair_back) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.hair_back"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_face_hair_back1",
+     "attr": "size",
+     "by": "more"
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "w_face_hair_back1",
+       "key": "size",
+       "to": "1.1"
+      }
+     ]
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.remove.hair_back",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (remove, hair_back) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.hair_back"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_face_hair_back1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.place.hair_back",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (place, hair_back) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.hair_back"
+    }
+   },
+   {
+    "act": "place",
+    "args": {
+     "thing": "w_face_hair_back1",
+     "x": 40
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.ask.hair_back",
+  "stage": "replying",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (ask, hair_back) expects 'an answer that is not a refusal'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.hair_back"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "w_face_hair_back1",
+     "attr": "size"
+    },
+    "expect": {
+     "ok": true,
+     "result": {
+      "shape": "number",
+      "number": 1
+     }
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.make.shoulders",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (make, shoulders) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.shoulders"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.shoulders",
+     "colour": "brown"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.change.shoulders",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (change, shoulders) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.shoulders"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_face_shoulders1",
+     "attr": "size",
+     "by": "more"
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "w_face_shoulders1",
+       "key": "size",
+       "to": "1.1"
+      }
+     ]
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.remove.shoulders",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (remove, shoulders) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.shoulders"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_face_shoulders1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.place.shoulders",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (place, shoulders) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.shoulders"
+    }
+   },
+   {
+    "act": "place",
+    "args": {
+     "thing": "w_face_shoulders1",
+     "x": 40
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.ask.shoulders",
+  "stage": "replying",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (ask, shoulders) expects 'an answer that is not a refusal'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.shoulders"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "w_face_shoulders1",
+     "attr": "size"
+    },
+    "expect": {
+     "ok": true,
+     "result": {
+      "shape": "number",
+      "number": 1
+     }
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.make.neck",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (make, neck) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck",
+     "colour": "brown"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.change.neck",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (change, neck) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_face_neck1",
+     "attr": "size",
+     "by": "more"
+    },
+    "expect": {
+     "ok": true,
+     "changed": [
+      {
+       "id": "w_face_neck1",
+       "key": "size",
+       "to": "1.1"
+      }
+     ]
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.remove.neck",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (remove, neck) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck"
+    }
+   },
+   {
+    "act": "remove",
+    "args": {
+     "thing": "w_face_neck1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.place.neck",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (place, neck) expects 'the state of the world changes'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck"
+    }
+   },
+   {
+    "act": "place",
+    "args": {
+     "thing": "w_face_neck1",
+     "x": 40
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.ask.neck",
+  "stage": "replying",
+  "source": "PSys2 training/eval/cases.jsonl, ui.avatar grid: (ask, neck) expects 'an answer that is not a refusal'; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck"
+    }
+   },
+   {
+    "act": "ask",
+    "args": {
+     "thing": "w_face_neck1",
+     "attr": "size"
+    },
+    "expect": {
+     "ok": true,
+     "result": {
+      "shape": "number",
+      "number": 1
+     }
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.face.change.too-big",
+  "stage": "acting",
+  "source": "PSys2 ui.avatar schema: size is 0.6..1.5; read on the published w.face",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.face.neck"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_face_neck1",
+     "attr": "size",
+     "value": 2
+    },
+    "expect": {
+     "ok": false,
+     "why": "at most 1.5"
+    }
+   }
+  ],
+  "world": "w.face"
+ },
+ {
+  "id": "grid.seating.connect.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (connect, table) expects 'the state of the world changes'; read on the published w.seating (2)",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "connect",
+    "args": {
+     "a": "w_seating_table1",
+     "b": "w_seating_table2"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.group.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (group, table) expects 'the state of the world changes'; read on the published w.seating (2)",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "group",
+    "args": {
+     "things": [
+      "w_seating_table1",
+      "w_seating_table2"
+     ]
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.place.table",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (place, table) expects 'the state of the world changes'; read on the published w.seating (2)",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "place",
+    "args": {
+     "thing": "w_seating_table2",
+     "x": 300
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.copy.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (copy, guest) expects 'the state of the world changes'; read on the published w.seating (2)",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "copy",
+    "args": {
+     "thing": "w_seating_guest1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.seating.place.guest",
+  "stage": "acting",
+  "source": "PSys2 training/eval/cases.jsonl, plan.seating grid: (place, guest) expects 'the state of the world changes'; read on the published w.seating (2)",
+  "world": "w.seating",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "family",
+     "seats": 4
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.table",
+     "name": "friends",
+     "seats": 6
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.seat",
+     "table": "$w_seating_table1",
+     "n": 1
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "ann",
+     "seat": "$w_seating_seat1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.seating.guest",
+     "name": "bob"
+    }
+   },
+   {
+    "act": "place",
+    "args": {
+     "thing": "w_seating_guest2",
+     "at": "$w_seating_seat1"
+    },
+    "expect": {
+     "ok": true,
+     "changes": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "grid.timeline.change.out-of-range",
+  "stage": "acting",
+  "source": "PSys2 plan.timeline: a moment's time is bounded; w.timeline (2) bounds at to -10000..10000",
+  "world": "w.timeline",
+  "steps": [
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.timeline",
+     "name": "school year",
+     "unit": "day"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "birthday",
+     "at": 12,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "make",
+    "args": {
+     "kind": "w.timeline.event",
+     "title": "holiday",
+     "at": 200,
+     "timeline": "$w_timeline_timeline1"
+    }
+   },
+   {
+    "act": "change",
+    "args": {
+     "thing": "w_timeline_event1",
+     "attr": "at",
+     "value": 20000
+    },
+    "expect": {
+     "ok": false,
+     "why": "at most 10000"
+    }
+   }
+  ]
+ }
+]

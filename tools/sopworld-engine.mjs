@@ -1,18 +1,21 @@
 #!/usr/bin/env node
-// A rule engine behind a TWire: sopworld (soplang-words-lib) as a line server.
-//   node tools/sopworld-engine.mjs <soplang-words-lib checkout> <rules.sop> [facts.sop ...]
+// A rule engine behind a TWire: sopworld (in-repository sopworld/, formerly soplang-words-lib) as a line server.
+//   node tools/sopworld-engine.mjs [sopworld root] <rules.sop> [facts.sop ...]   (default root: SOPWORLD_ROOT, else sopworld/)
 // One request per input line, one answer per output line, both JSON:
 //   {"facts": "<wires as SOP text>"}  ->  {"ok": true, "derived": [{"sop": "@id type ...", "via": "<rule>", "from": [...]}]}
 // Every request gets a fresh world: the rules, then the knowledge files, then the request's facts. Only what
 // the request's facts made derivable is returned, each wire with its proof: the rule that made it (`via`) and
 // the wires it read (`from`: an id for a told wire, a nested proof for a derived one).
-import {readFileSync} from 'node:fs'
+import {readFileSync, statSync} from 'node:fs'
 import {createInterface} from 'node:readline'
-import {pathToFileURL} from 'node:url'
-import {resolve} from 'node:path'
+import {pathToFileURL, fileURLToPath} from 'node:url'
+import {resolve, dirname} from 'node:path'
 
-const [root, rulesFile, ...knowledgeFiles] = process.argv.slice(2)
-if (!root || !rulesFile) { console.error('usage: node tools/sopworld-engine.mjs <soplang-words-lib> <rules.sop> [facts.sop ...]'); process.exit(2) }
+const argv = process.argv.slice(2)
+const isDir = p => { try { return statSync(p).isDirectory() } catch { return false } }
+const root = isDir(argv[0]) ? argv.shift() : process.env.SOPWORLD_ROOT || resolve(dirname(fileURLToPath(import.meta.url)), '../sopworld')
+const [rulesFile, ...knowledgeFiles] = argv
+if (!rulesFile) { console.error('usage: node tools/sopworld-engine.mjs [sopworld root] <rules.sop> [facts.sop ...]'); process.exit(2) }
 const {World, format} = await import(pathToFileURL(resolve(root, 'src/index.mjs')).href)
 const rules = readFileSync(rulesFile, 'utf8')
 const knowledge = knowledgeFiles.map(f => readFileSync(f, 'utf8')).join('\n')

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sopworld Putting a system on sopworld</title>
+<meta name="source-hash" content="b075c6c00eee">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>sopworld <small>0.250.0</small></a>
+  <nav aria-label="Documentation"><a href="index.html">Overview</a><a href="language.html">Language</a><a href="reference.html">Reference</a><a href="semantics.html">Semantics</a><a href="api.html">API</a><a href="glossary.html">Glossary</a><a href="kinds-of-worlds.html">Kinds of worlds</a><a href="integration.html" aria-current="page">Integration</a><a href="capabilities.html">Capabilities</a><a href="quickstart.html">Quickstart</a><a href="modules.html">Modules</a><a href="patterns.html">Patterns</a><a href="host-contract.html">Host contract</a><a href="lessons.html">Lessons</a><a href="decisions.html">Decisions</a><a href="generalisation.html">Generalisation</a><a href="literature.html">Literature</a><a href="instance-state.html">Instance state</a><a href="semantic-frame.html">Semantic frames</a><a href="playground.html">Playground</a></nav>
+</header>
+<main>
+<h1>Putting a system on sopworld</h1>
+<p class="lead">How a system that already has its own schema, its own questions and its own operations can sit on the library, without the library knowing anything about it. The steps are general. The worked example at the end is <code>compat/psys2/</code>, a dialogue system whose three sample worlds were rebuilt this way.</p>
+<p>The idea in one sentence: your wires go in unchanged, a small matrix says what they mean, and the answers come from <code>world.query</code> and <code>world.act</code>.</p>
+<h2 id="1-schema-declare-it-or-map-the-one-you-have">1. Schema: declare it, or map the one you have</h2>
+<p>If you start fresh, write <code>core.type</code> and <code>core.slot</code> wires (SPEC 3.1, 3.2, 3.8, 3.9).</p>
+<p>If you already have schema wires in another notation, do not translate them. Tell the world how to read them, once, with <code>core.schema.map</code> wires, then load your schema as it is:</p>
+<figure class="code"><pre><code># wires of type `field` declare a key of the type and key named by their id (book.title)
+@m1 core.schema.map from=field owner=id.prefix key=id.suffix
+    value=is many=multi:yes required=must ask=prompt default=usually
+# wires of type `class` declare a type
+@m2 core.schema.map from=class as=type name=id extends=parent closed=sealed:yes root=object
+# wires of type `package` are modules with imports
+@m3 core.schema.map from=package as=module name=name imports=needs</code></pre></figure>
+<p>Check: every schema file loads with <code>tell(...).ok === true</code>, and <code>world.schema(type)</code> shows the keys you expect.</p>
+<p>Bookkeeping keys (source, sequence number, provenance) belong in an open namespace: <code>core.</code> is one, <code>@n core.namespace prefix=audit. open=true</code> declares another. They are accepted on closed types and are not validated unless a slot declares them.</p>
+<h2 id="2-facts-tell-them-as-they-are">2. Facts: tell them as they are</h2>
+<p><code>world.tell(text)</code> takes your wires with your ids. Three declarations make them behave:</p>
+<div class="table"><table><thead><tr><th>You have</th><th>Declare</th><th>Effect</th></tr></thead><tbody><tr><td>A key that says "this is the same thing"</td><td><code>core.slot ... id=true</code></td><td>Telling it again completes the same wire; the old id becomes an alias</td></tr><tr><td>A key that carries the order of events</td><td><code>core.sequence key=&lt;key&gt;</code></td><td><code>before</code>, <code>after</code>, <code>core.select=latest</code>, <code>asOf</code> and states use it</td></tr><tr><td>A value that changes over time</td><td><code>core.fluent</code>, <code>core.effect</code></td><td>The wire shows the current value; events and later statements move it</td></tr></tbody></table></div>
+<p>A change that the matrix does not allow is refused whole, with the reason and the wires it rests on. Your system decides what to say to its user; the world stays as it was.</p>
+<h2 id="3-questions-worldquery">3. Questions: <code>world.query</code></h2>
+<p>A question is <code>{ type, seek, where }</code> or a wire of the same shape (<code>@q core.question type=item seek=stock where.name=bolt</code>). The answer has a status: <code>supported</code>, <code>conflicting</code>, <code>missing</code>, <code>refused</code>, <code>no</code>, <code>unknown</code>, <code>budget</code> (SPEC 4.10). Map them to what your system calls them; a <code>missing</code> answer carries the question to ask.</p>
+<p>If your wire types or key names differ, pass them: <code>new World({ vocabulary: { question, answer, request, type, seek, where, status, ... } })</code>.</p>
+<h2 id="4-operations-rules-first-functions-last">4. Operations: rules first, functions last</h2>
+<p>Most "operations" compute a value from facts. Write them as rules, in this order of preference:</p>
+<ol><li><strong>A rule that fills a key on the thing asked about.</strong> The question type is a wire type; when no such wire exists the world supposes one with the question's keys, runs the rules, reads the answer and undoes it. Use <code>core.on=$pattern</code> to put the result on the supposed wire:</li></ol>
+<p><code> @q quote item=?i count=?n @p price item=?i cost=?c @c core.calc out=?t fn=mul args=?n args=?c @a quote core.on=$q total=?t @r core.rule when=$q when=$p with=$c then=$a </code></p>
+<p><code>world.query({ type: 'quote', seek: 'total', where: { item: 'pen', count: 3 } })</code> answers with the total, <code>missing</code> when the price is unknown, and nothing is recorded.</p>
+<ol><li><strong>A deny for what cannot be.</strong> "Paid less than the cost" is a <code>core.deny</code> over the supposed wire: the answer is <code>refused</code>, with your <code>why</code>.</li><li><strong>A state</strong> (<code>core.fluent</code>) for anything that is replayed today: balances, counts, progress. Undo is <code>retract</code>; the past is <code>asOf</code>.</li><li><strong>An aggregate</strong> (<code>over=</code>) for totals, counts, the largest of a group.</li><li><strong><code>core.absent=&lt;key&gt;</code></strong> for "when this was not given": on a pattern, in <code>ask</code> text, on a <code>core.question</code> wire, and as <code>absent: ['key']</code> in the object form of <code>query</code> and <code>score</code> (a wire that has no value for that key).</li><li><strong>A producer</strong> (<code>core.producer</code>) for a value that only a function can compute.</li><li><strong>An action</strong> (<code>core.action</code>) for an operation that changes the world: written as wires where it is "check, then update", else a function registered under <code>actions</code> (its own registry: an action named <code>add</code> does not replace the arithmetic) that runs in one transaction with <code>find</code>, <code>val</code>, <code>tell</code>, <code>fill</code>, <code>replace</code>, <code>retract</code>. Declare its required arguments and the question for each; a call without them returns <code>missing</code> with those questions.</li></ol>
+<p>What stays outside the matrix: turning text into wires, wording of replies, string handling (splitting "milk, eggs and bread"). Keep those in your own code or in actions.</p>
+<h2 id="5-sessions-what-if-persistence">5. Sessions, what-if, persistence</h2>
+<ul><li>One <code>World</code> per session or per device. Build one with the schema and matrix loaded, and <code>fork()</code> it for each session: a fork copies nothing until it changes.</li><li><code>world.trial(fn)</code> and <code>{ dry: true }</code> try a change and undo it. <code>world.asOf(at, fn)</code> reads the past.</li><li><code>world.toJSON()</code> and <code>World.fromJSON(data, options)</code> save and restore.</li><li><code>world.on(listener)</code> receives the committed events.</li></ul>
+<h2 id="5a-worlds-as-modules-needs-offers-an-order-a-source">5a. Worlds as modules: needs, offers, an order, a source</h2>
+<p>A world can let other worlds fill what a request leaves open, with what the language already has (<code>examples/delegation.mjs</code>, tested in <code>test/delegation.test.mjs</code>):</p>
+<ul><li><strong>The need</strong> is a request with an absent key: <code>@gap draw.request thing=?t core.absent=place</code>.</li><li><strong>An offer</strong> is a wire another module derives for that request: <code>draw.offer for=$gap value=?p source=know rank=4</code>, from its own facts. A module offers only what it knows; nothing is asked of a module that has nothing.</li><li><strong>The order</strong> of fillers is the <code>rank</code> each module states (1 the user, 2 the dialogue focus, 3 the scene, 4 knowledge, 5 the world's own default); an aggregate takes the best rank per request and counts the offers at each rank.</li><li><strong>The choice</strong> is a rule: the offer of the best rank, when it is alone at that rank, fills the request (<code>use_place</code>) with its <code>source</code>; two offers at the best rank raise a soft issue and fill nothing. The user's own value comes first by a rule of its own.</li><li><strong>The source</strong> is on the filled wire (<code>place_source</code>), and <code>query</code> names the rule that filled it (<code>via</code>).</li></ul>
+<p>When a better offer comes or goes, the choice follows. The standard pack ships the pattern: <code>std.fill</code> (named tiers, one need per key; <code>examples/fill.mjs</code>) and <code>std.focus</code> (the dialogue focus per turn, offered in tier <code>focus</code>; <code>examples/focus.mjs</code>); see the <a href="reference.html#stdfill-a-value-for-a-key-a-request-left-out">reference</a>.</p>
+<h2 id="5b-readings-the-present-state-would-refuse">5b. Readings the present state would refuse</h2>
+<p>A router with several readings of one sentence ("hangman cat": a guess, a new word for the game, a drawing of a cat) gives them all to <code>world.score</code> and drops the ones that are not <code>ok</code> before it chooses; nothing is applied or recorded. Each says why: <code>judgedBy</code> is what refused (<code>action</code>: a declared action's guard, which names the pattern nothing matches, as in <code>nothing matches game name=hangman state=running</code>; <code>denies</code>: a deny on the wire a host action would be; <code>slots</code>; <code>referents</code>), and <code>violations[0].why</code> is the reason. A reading that is not refused but incomplete has <code>lacks</code>, with the question to ask. <code>examples/refusal.mjs</code> sifts readings this way; <code>node bench/refusal.mjs</code> measures the cost per reading (tens of microseconds, not growing with unrelated facts).</p>
+<h2 id="6-limits">6. Limits</h2>
+<p>Every call takes <code>{ budget: { steps, ms } }</code> (SPEC 4.11). A call that runs out returns a <code>budget</code> result and leaves the world as it was. Set a default for all calls with <code>new World({ budget })</code>. <code>world.stats()</code> says where the steps of the last call went.</p>
+<h2 id="7-prove-it-a-runner-over-your-own-tests">7. Prove it: a runner over your own tests</h2>
+<p>Take the dialogues or transactions your system already tests, dump for each turn the wires it produced and the answers it gave, and write a small runner: tell the wires, <code>query</code> each question, <code>act</code> each request, compare status and value. Keep every failure in the report with its reason. A failure is usually one of three things: a rule still to write, a convention of the old system that is not a fact (worth dropping), or logic that rules do not express (keep it in an action, and say so).</p>
+<h2 id="current-consumer-integration-compatpsys2reader">Current consumer integration: <code>compat/psys2/reader/</code></h2>
+<p>The owner retired the old PSys2 execution path. Its legend-dialect adapter, legacy dialogue matrices, recorded answer fixtures and replay runner are no longer maintained or shipped as compatibility checks. Historical measurements remain in Git and worker-log.md; they are not acceptance criteria for the new application.</p>
+<p>The active reader integration uses declarations from the pinned knowledge repository, explicit request profiles and the public request schema. The application resolves validated requests against observed instances, executes declared tools, and supports replies with retained evidence. See <code>compat/psys2/reader/README.md</code> for corpus and provenance boundaries, and <code>test/reader-overlay-integration.test.mjs</code> for the published knowledge integration. Generic schema mapping remains a library capability; removing one retired consumer adapter does not remove that mechanism.</p>
+<p class="source">Generated from <code>docs/integration.md</code>.</p>
+</main>
+<footer>sopworld 0.250.0 · consistency matrices for SOP Lang circuits · one file, no dependencies, Node and browsers · <a href="selftest.html">self-test</a></footer>
+
+</body>
+</html>

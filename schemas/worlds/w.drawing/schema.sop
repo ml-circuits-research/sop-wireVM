@@ -1,0 +1,130 @@
+# w.drawing: a drawing made of placed objects, each a kind of k.objects (or a basic shape), with groups and edits of parts
+# sources: hand-core 1 (own project declarations; sources/hand-core/SOURCE.md)
+# license: CC0-1.0
+# script: none (hand-written)
+# needs: pinned sopworld std.schema/std.acts; no new runtime capability
+
+@w.drawing core.module name=w.drawing version=1 exports=object exports=group exports=part exports=page core.source="hand-core 1"
+@w.drawing.world std.schema.world name=w.drawing doc="a drawing of placed objects with sizes, colours, labels, groups and edited parts" core.source="hand-core 1"
+
+# An object on the page. `code` is the identifier tools and people use ("o1"); `drawing` names a k.objects object or a
+# basic shape; `x` and `y` are its centre in page units, `size` its larger extent; `width` and `height`, when
+# given, override the shape's own proportions. `colour` paints the parts that take a colour; `z` orders drawing.
+# `look` (many): the w.face faces the object is drawn with, over its drawing: a person's face (style plain, on the part
+# that bears a face: its head) and its figure (style figure: its body and clothes, k.faces.frame), or a face put on a
+# thing (eyes on the sun's disc). `seed`: the number a host picks a look by when nothing asks for one (two people of
+# one kind look different; a "different" one takes another seed); when absent, the host uses `z`.
+@w.drawing.object core.type of=w.drawing.object extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.drawing.object.code core.slot of=w.drawing.object key=code required=true kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.drawing core.slot of=w.drawing.object key=drawing required=true kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.x core.slot of=w.drawing.object key=x required=true kind=number core.source="hand-core 1"
+@w.drawing.object.y core.slot of=w.drawing.object key=y required=true kind=number core.source="hand-core 1"
+@w.drawing.object.size core.slot of=w.drawing.object key=size required=true kind=number min=1 core.source="hand-core 1"
+@w.drawing.object.width core.slot of=w.drawing.object key=width kind=number min=1 core.source="hand-core 1"
+@w.drawing.object.height core.slot of=w.drawing.object key=height kind=number min=1 core.source="hand-core 1"
+@w.drawing.object.colour core.slot of=w.drawing.object key=colour kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.label core.slot of=w.drawing.object key=label kind=string core.source="hand-core 1"
+@w.drawing.object.name core.slot of=w.drawing.object key=name kind=string core.source="hand-core 1"
+@w.drawing.object.z core.slot of=w.drawing.object key=z kind=integer core.source="hand-core 1"
+@w.drawing.object.look core.slot of=w.drawing.object key=look type=w.face.face many=true core.source="hand-core 1"
+@w.drawing.object.seed core.slot of=w.drawing.object key=seed kind=integer core.source="hand-core 1"
+# `holder`: the code of the person whose hand holds the object (a kite, an umbrella): it is attached there and moves,
+# turns and goes with the holder. `material`: the k.styles material it is made of (wood, glass, brick), shown on the
+# part that carries it (its walls, its body), not on its windows or doors.
+@w.drawing.object.holder core.slot of=w.drawing.object key=holder kind=atom kind=string core.source="hand-core 1"
+# `on`: the code of the thing the object sits or rests on (a person on a bench): it is drawn in front of that thing.
+@w.drawing.object.on core.slot of=w.drawing.object key=on kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.material core.slot of=w.drawing.object key=material kind=atom kind=string type=k.styles.material by=name core.source="hand-core 1"
+# How an object is posed and styled. `rotation`: degrees clockwise about its centre (0 upright, 180 upside down);
+# `mirror`: horizontal (its left and right swapped: it faces the other way), vertical (top and bottom swapped), both,
+# or none; `skew`: degrees its top leans to the right (negative: to the left); `opacity`: 0 (invisible) to 1 (solid);
+# `effect`: the k.styles.effect it is drawn with (a glow, a drop shadow, a blur); `fill`: the k.styles.fill its
+# colour is laid in (solid, striped, dotted, a gradient) and `gradient` the colour a gradient ends in; `outline`: the
+# colour of its outline and `stroke` the outline's width in page units.
+@w.drawing.object.rotation core.slot of=w.drawing.object key=rotation kind=number min=-360 max=360 core.source="hand-core 1"
+@w.drawing.object.mirror core.slot of=w.drawing.object key=mirror enum=none enum=horizontal enum=vertical enum=both core.source="hand-core 1"
+@w.drawing.object.skew core.slot of=w.drawing.object key=skew kind=number min=-75 max=75 core.source="hand-core 1"
+@w.drawing.object.opacity core.slot of=w.drawing.object key=opacity kind=number min=0 max=1 core.source="hand-core 1"
+@w.drawing.object.effect core.slot of=w.drawing.object key=effect kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.fill core.slot of=w.drawing.object key=fill kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.gradient core.slot of=w.drawing.object key=gradient kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.outline core.slot of=w.drawing.object key=outline kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.stroke core.slot of=w.drawing.object key=stroke kind=number min=0 max=40 core.source="hand-core 1"
+# Writing on the page (an object whose `drawing` is text): `text` the words written; `font` the k.styles.font they are
+# set in; `weight` normal or bold; `slant` normal or italic; `align` where the words sit on the object's centre (start:
+# they begin there, middle: centred, end: they end there); `frame` the k.styles.frame drawn round them (a speech bubble,
+# a caption box). Its `size` is its larger extent, as for every object; its letters are its `height` over 1.3 tall
+# and its words are stretched to its `width`; `colour` paints them.
+@w.drawing.object.text core.slot of=w.drawing.object key=text kind=string core.source="hand-core 1"
+@w.drawing.object.font core.slot of=w.drawing.object key=font kind=atom kind=string core.source="hand-core 1"
+@w.drawing.object.weight core.slot of=w.drawing.object key=weight enum=normal enum=bold core.source="hand-core 1"
+@w.drawing.object.slant core.slot of=w.drawing.object key=slant enum=normal enum=italic core.source="hand-core 1"
+@w.drawing.object.align core.slot of=w.drawing.object key=align enum=start enum=middle enum=end core.source="hand-core 1"
+@w.drawing.object.frame core.slot of=w.drawing.object key=frame kind=atom kind=string core.source="hand-core 1"
+# `action`: what a drawn figure is doing, in the words asked ("chase the cat", "ride the boat"); its `pose` is how the
+# host shows it.
+@w.drawing.object.action core.slot of=w.drawing.object key=action kind=string core.source="hand-core 1"
+
+# A group keeps objects together under one code.
+@w.drawing.group core.type of=w.drawing.group extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.drawing.group.code core.slot of=w.drawing.group key=code required=true kind=atom kind=string core.source="hand-core 1"
+@w.drawing.group.member core.slot of=w.drawing.group key=member type=w.drawing.object many=true core.source="hand-core 1"
+@w.drawing.group.label core.slot of=w.drawing.group key=label kind=string core.source="hand-core 1"
+# A group turned or mirrored as a whole, about the middle of the box its members fill (as an object is).
+@w.drawing.group.rotation core.slot of=w.drawing.group key=rotation kind=number min=-360 max=360 core.source="hand-core 1"
+@w.drawing.group.mirror core.slot of=w.drawing.group key=mirror enum=none enum=horizontal enum=vertical enum=both core.source="hand-core 1"
+# `arrangement`: how the members stand together (in a row, in a line, in a column, in a circle, in a grid, side by side).
+@w.drawing.group.arrangement core.slot of=w.drawing.group key=arrangement enum=row enum=line enum=column enum=circle enum=grid enum=side_by_side core.source="hand-core 1"
+
+# An edited part of an object: the part at `index` (in the order its kind draws them) recoloured, moved,
+# resized, reshaped or removed. `shape` draws the part with another outline in its box: a basic shape of k.shapes
+# (circle, oval, rectangle, triangle) or an outline of k.layouts (irregular, wavy, star). A part the drawing does not
+# have is added with `drawing` (the k.objects drawing it draws, at an index after the drawing's own parts) and
+# `anchor` (the k.layouts anchor of the object's kind it sits at: a chimney on the roof).
+@w.drawing.part core.type of=w.drawing.part extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.drawing.part.object core.slot of=w.drawing.part key=object required=true type=w.drawing.object core.source="hand-core 1"
+@w.drawing.part.index core.slot of=w.drawing.part key=index required=true kind=integer min=0 core.source="hand-core 1"
+@w.drawing.part.colour core.slot of=w.drawing.part key=colour kind=atom kind=string core.source="hand-core 1"
+@w.drawing.part.dx core.slot of=w.drawing.part key=dx kind=number core.source="hand-core 1"
+@w.drawing.part.dy core.slot of=w.drawing.part key=dy kind=number core.source="hand-core 1"
+@w.drawing.part.width core.slot of=w.drawing.part key=width kind=number min=0 core.source="hand-core 1"
+@w.drawing.part.height core.slot of=w.drawing.part key=height kind=number min=0 core.source="hand-core 1"
+@w.drawing.part.removed core.slot of=w.drawing.part key=removed kind=boolean core.source="hand-core 1"
+@w.drawing.part.shape core.slot of=w.drawing.part key=shape kind=atom kind=string core.source="hand-core 1"
+@w.drawing.part.drawing core.slot of=w.drawing.part key=drawing kind=atom kind=string core.source="hand-core 1"
+@w.drawing.part.anchor core.slot of=w.drawing.part key=anchor kind=atom kind=string core.source="hand-core 1"
+# A part turned, mirrored, faded or drawn with an effect about its own centre (as an object is).
+@w.drawing.part.rotation core.slot of=w.drawing.part key=rotation kind=number min=-360 max=360 core.source="hand-core 1"
+@w.drawing.part.mirror core.slot of=w.drawing.part key=mirror enum=none enum=horizontal enum=vertical enum=both core.source="hand-core 1"
+@w.drawing.part.opacity core.slot of=w.drawing.part key=opacity kind=number min=0 max=1 core.source="hand-core 1"
+@w.drawing.part.effect core.slot of=w.drawing.part key=effect kind=atom kind=string core.source="hand-core 1"
+
+# The page as a whole: `filter` the k.styles.filter the whole picture is shown through (sepia, black and white, a
+# night or sunset tint). `code` names it (one page: "page").
+@w.drawing.page core.type of=w.drawing.page extends=std.schema.thing closed=true core.source="hand-core 1"
+@w.drawing.page.code core.slot of=w.drawing.page key=code required=true kind=atom kind=string core.source="hand-core 1"
+@w.drawing.page.filter core.slot of=w.drawing.page key=filter kind=atom kind=string core.source="hand-core 1"
+# What the picture shows as a whole (read from requests such as "a harbour at dusk in the fog, as a pencil sketch"):
+# `scene` the k.scenes scene it shows; `time` the time of day; `weather` the weather; `style` the art style the whole
+# picture is drawn in. A host that does not draw them yet keeps them as asked (a night `time` may be shown through the
+# night filter); they are not invented when a request does not say them.
+@w.drawing.page.scene core.slot of=w.drawing.page key=scene kind=atom kind=string type=k.scenes.scene by=name core.source="hand-core 1"
+@w.drawing.page.time core.slot of=w.drawing.page key=time enum=dawn enum=early_morning enum=morning enum=noon enum=afternoon enum=evening enum=sunset enum=dusk enum=night enum=golden_hour core.source="hand-core 1"
+@w.drawing.page.weather core.slot of=w.drawing.page key=weather enum=sun enum=clear enum=cloud enum=overcast enum=mist enum=fog enum=haze enum=rain enum=snow enum=frost enum=ice enum=breeze enum=wind enum=storm core.source="hand-core 1"
+@w.drawing.page.style core.slot of=w.drawing.page key=style kind=string core.source="hand-core 1"
+
+# One thing of each kind per code; one edit per part of an object.
+@w.drawing.code.first std.schema.thing kind=?kind code=?code
+@w.drawing.code.second std.schema.thing kind=?kind code=?code
+@w.drawing.code.other core.check fn=neq args=$w.drawing.code.first args=$w.drawing.code.second
+@w.drawing.code.unique core.deny when=$w.drawing.code.first when=$w.drawing.code.second if=$w.drawing.code.other why="The code ?code is already used by another ?kind." core.source="hand-core 1"
+@w.drawing.edit.first w.drawing.part object=?o index=?i
+@w.drawing.edit.second w.drawing.part object=?o index=?i
+@w.drawing.edit.other core.check fn=neq args=$w.drawing.edit.first args=$w.drawing.edit.second
+@w.drawing.edit.unique core.deny when=$w.drawing.edit.first when=$w.drawing.edit.second if=$w.drawing.edit.other why="That part already has its edit." core.source="hand-core 1"
+
+@w.drawing.kind.object std.schema.kind of=w.drawing.object world=w.drawing acts=make acts=remove acts=change acts=place acts=pick acts=ask acts=group core.source="hand-core 1"
+@w.drawing.kind.group std.schema.kind of=w.drawing.group world=w.drawing acts=make acts=remove acts=change acts=pick acts=ask core.source="hand-core 1"
+@w.drawing.kind.part std.schema.kind of=w.drawing.part world=w.drawing acts=make acts=remove acts=change core.source="hand-core 1"
+@w.drawing.kind.page std.schema.kind of=w.drawing.page world=w.drawing acts=make acts=remove acts=change core.source="hand-core 1"
+@w.drawing.limit.object std.schema.limit of=w.drawing.object max=2000 core.source="hand-core 1"

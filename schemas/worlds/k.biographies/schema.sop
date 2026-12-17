@@ -1,0 +1,37 @@
+# k.biographies: provenance-bearing Pantheon 1.0 historical biography records
+# sources: hand-core 1 (schema for pinned source columns)
+# license: CC0-1.0
+# script: none
+
+@k.biographies core.module name=k.biographies version=1 exports=person exports=asset core.source="hand-core 1"
+@k.biographies.person core.type of=k.biographies.person closed=true
+@k.biographies.person.page_id core.slot of=k.biographies.person key=page_id kind=string id=true present=true
+@k.biographies.person.name core.slot of=k.biographies.person key=name kind=string id=true present=true
+@k.biographies.person.language_count_source core.slot of=k.biographies.person key=language_count_source kind=string present=true
+@k.biographies.person.birth_city_source core.slot of=k.biographies.person key=birth_city_source kind=string present=true
+@k.biographies.person.birth_state_source core.slot of=k.biographies.person key=birth_state_source kind=string present=true
+@k.biographies.person.birth_country_label_source core.slot of=k.biographies.person key=birth_country_label_source kind=string present=true
+@k.biographies.person.birth_country_code_source core.slot of=k.biographies.person key=birth_country_code_source kind=string present=true
+@k.biographies.person.birth_country_code3_source core.slot of=k.biographies.person key=birth_country_code3_source kind=string present=true
+@k.biographies.person.latitude_source core.slot of=k.biographies.person key=latitude_source kind=string present=true
+@k.biographies.person.longitude_source core.slot of=k.biographies.person key=longitude_source kind=string present=true
+@k.biographies.person.continent_label_source core.slot of=k.biographies.person key=continent_label_source kind=string present=true
+@k.biographies.person.birth_year_source core.slot of=k.biographies.person key=birth_year_source kind=string present=true
+@k.biographies.person.gender_source core.slot of=k.biographies.person key=gender_source kind=string present=true
+@k.biographies.person.occupation core.slot of=k.biographies.person key=occupation kind=string present=true
+@k.biographies.person.industry core.slot of=k.biographies.person key=industry kind=string present=true
+@k.biographies.person.domain core.slot of=k.biographies.person key=domain kind=string present=true
+@k.biographies.person.total_page_views_source core.slot of=k.biographies.person key=total_page_views_source kind=string present=true
+@k.biographies.person.l_star_source core.slot of=k.biographies.person key=l_star_source kind=string present=true
+@k.biographies.person.page_view_stddev_source core.slot of=k.biographies.person key=page_view_stddev_source kind=string present=true
+@k.biographies.person.english_page_views_source core.slot of=k.biographies.person key=english_page_views_source kind=string present=true
+@k.biographies.person.non_english_page_views_source core.slot of=k.biographies.person key=non_english_page_views_source kind=string present=true
+@k.biographies.person.average_views_source core.slot of=k.biographies.person key=average_views_source kind=string present=true
+@k.biographies.person.historical_popularity_index_source core.slot of=k.biographies.person key=historical_popularity_index_source kind=string present=true
+@k.biographies.person.birthplace core.slot of=k.biographies.person key=birthplace kind=string
+@k.biographies.person.birth_year core.slot of=k.biographies.person key=birth_year kind=string
+@k.biographies.person.birth_date_precision core.slot of=k.biographies.person key=birth_date_precision kind=string present=true
+@k.biographies.asset core.type of=k.biographies.asset closed=true
+@k.biographies.asset.filename core.slot of=k.biographies.asset key=filename kind=string present=true
+@k.biographies.asset.bytes core.slot of=k.biographies.asset key=bytes kind=string present=true
+@k.biographies.asset.digest core.slot of=k.biographies.asset key=digest kind=string present=true

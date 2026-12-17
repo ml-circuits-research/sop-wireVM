@@ -1,11 +1,11 @@
 // Static contract checks only. These probes never become training or evaluation data.
-// From the repository root: node tools/check-drawing-contract.mjs ../soplang-words-lib
+// From the repository root: node tools/check-drawing-contract.mjs [sopworld root]   (default: SOPWORLD_ROOT, else sopworld/)
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {resolve, dirname} from 'node:path'
+import {pathToFileURL, fileURLToPath} from 'node:url'
 
-const root = process.argv[2] ?? '../soplang-words-lib'
+const root = process.argv[2] ?? process.env.SOPWORLD_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '../sopworld')
 const {World} = await import(pathToFileURL(resolve(root, 'src/index.mjs')).href)
 const contracts = ['schemas/wirevm.sop', 'schemas/tools/drawing.sop'].map(p => readFileSync(p, 'utf8'))
 const visible = `

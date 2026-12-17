@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-// Two checks against sopworld, the SOP Lang engine of soplang-words-lib:
+// Two checks against sopworld, the SOP Lang engine (in-repository sopworld/, formerly soplang-words-lib):
 //   1. schemas/wirevm.sop loads as a matrix, and a run of the machine (a circuit) is accepted as facts under it;
 //   2. TWires can be hosted as sopworld actions (core.action with a host function): the same two steps give 72.
-//   node tools/check-with-sopworld.mjs <soplang-words-lib checkout> [run.sop]
-import {readFileSync} from 'node:fs'
+//   node tools/check-with-sopworld.mjs [sopworld root] [run.sop]     (default root: SOPWORLD_ROOT, else sopworld/)
+import {readFileSync, statSync} from 'node:fs'
 import {pathToFileURL, fileURLToPath} from 'node:url'
 import {resolve, dirname} from 'node:path'
 
-const [root, runFile] = process.argv.slice(2)
-if (!root) { console.error('usage: node tools/check-with-sopworld.mjs <soplang-words-lib checkout> [run.sop]'); process.exit(2) }
-const {World} = await import(pathToFileURL(resolve(root, 'src/index.mjs')).href)
 const here = dirname(fileURLToPath(import.meta.url))
+const argv = process.argv.slice(2)
+const isDir = p => { try { return statSync(p).isDirectory() } catch { return false } }
+const root = isDir(argv[0]) ? argv.shift() : process.env.SOPWORLD_ROOT || resolve(here, '../sopworld')
+const [runFile] = argv
+const {World} = await import(pathToFileURL(resolve(root, 'src/index.mjs')).href)
 const schema = readFileSync(resolve(here, '../schemas/wirevm.sop'), 'utf8')
 const run = runFile ? readFileSync(runFile, 'utf8') : `
 @w1 syntax.clause form=declarative verb="sold" subject=$w2 complement=$w3

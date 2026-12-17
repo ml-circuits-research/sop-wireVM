@@ -14,7 +14,7 @@ and about which wire. The TWire keeps three promises of every TWire:
   safe        an engine that fails or runs out of time is a refused call; the machine stays as it was
 
 An engine is any object with derive(wires) -> [(Wire, proof)]. SopworldEngine is one: the SOP Lang rule
-engine of soplang-words-lib, kept running as a line server (tools/sopworld-engine.mjs).
+engine of sopworld (in-repository sopworld/), kept running as a line server (tools/sopworld-engine.mjs).
 """
 import atexit
 import json
@@ -57,7 +57,7 @@ class SopworldEngine:
     def __init__(self, root, rules, knowledge=(), timeout=20):
         tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'sopworld-engine.mjs')
         if not os.path.exists(os.path.join(root, 'src', 'index.mjs')):
-            raise FileNotFoundError(f'no soplang-words-lib checkout at {root}')
+            raise FileNotFoundError(f'no sopworld engine at {root}')
         self.command = ['node', tools, root, rules, *knowledge]
         self.timeout, self.process, self.calls, self.cache = timeout, None, 0, {}
 
