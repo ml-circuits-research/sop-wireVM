@@ -51,30 +51,14 @@ class EditorTest(unittest.TestCase):
         self.assertEqual(len(new['evidence.Flint'].all('source')),2)
         self.assertEqual(new['literal.Payment'].get('source'),new['literal.201'].get('source'))
 
-    def test_roles_survive_wire_permutation(self):
-        from wirevm.tools.editor_policy import graph
-        sop = self.readings[CREATE]
-        self.assertTrue(any(paths for word,key,paths in graph(sop) if word=='cloud'))
-        self.assertEqual(graph(sop),graph('\n'.join(reversed(sop.splitlines()))))
-
-    def test_order_belongs_to_the_repeated_role(self):
-        from wirevm.tools.editor_policy import graph, occurrences
-        sop = self.readings[COORD]
-        roles = occurrences(parse(sop))
-        self.assertEqual(roles['50'], {'syntax.coordination/conjunct[1]/2'})
-        self.assertEqual(roles['60'], {'syntax.coordination/conjunct[2]/2'})
-        reverse = '\n'.join(reversed(sop.splitlines()))
-        self.assertEqual(occurrences(parse(reverse)),roles)
-        self.assertEqual(graph(sop),graph(reverse))
-
-    def test_signed_integer_class(self):
+    def test_only_explicit_wires_supply_features(self):
         from wirevm.tools.editor_policy import Representation
-        v = self.one()
-        rep = Representation(v.state, v.messages)
-        for word in ('30', '-30', '+20'):
-            self.assertEqual(rep.abstract(word), '$number')
-        for word in ('-', '--30', '30-40', 'AB-30'):
-            self.assertEqual(rep.abstract(word), word)
+        first=self.one(CREATE)
+        other=self.one(CREATE,Session.start(Canvas.initial([('Sun','blue'),('New','green'),('Blank','grey')])))
+        a,b=[Representation(v.state,v.messages) for v in (first,other)]
+        self.assertNotEqual(a.features,b.features)
+        self.assertEqual(a.features[len(first.state):],b.features[len(other.state):])
+        self.assertIn('literal.Sun',a.handles)
 
     def test_decisions_see_only_executed_prefix(self):
         from wirevm.tools.editor_policy import Representation, demonstration, S, OPS, SLOTS

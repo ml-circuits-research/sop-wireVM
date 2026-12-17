@@ -4,18 +4,11 @@ Only a static schema action or a live wire can be chosen. The indices used insid
 batch are local addresses in working memory, never predictions of text offsets.
 """
 from functools import lru_cache
-import json
 from .. import schema
 from ..sop import parse
 from ..vm import Refused
 from . import runtime
 from .editor import PUBLIC, TYPES, ALLOWED, OBJECT_TYPES
-from .editor_scene import BOOK, V2, ROOT
-
-# The rendering palette may grow independently of the feature dictionary of a fitted model.
-SHAPE_FEATURES = frozenset(BOOK['shape'] if V2 else
-                           json.loads((ROOT/'models/editor/features-v1.json').read_text())['shapes'])
-
 HOST = frozenset(k for k in ALLOWED if k=='tool.draw-render' or k=='tool.draw-check' or k=='tool.halt')
 OPS = [None,*sorted(ALLOWED-HOST)]
 SLOTS = [[key for key,_ in schema.PARAMS[op]] if op else [] for op in OPS]
@@ -23,17 +16,6 @@ CLASSES = [None,*sorted({TYPES[op,key] for op,keys in zip(OPS,SLOTS) for key in 
 S = len(PUBLIC)
 BINS = 16384
 D = 1024
-
-
-@lru_cache(512)
-def graph(sop, ordered=True):
-    rows=runtime.request('graph',syntax=[vars(w) for w in parse(sop)],ordered=ordered)
-    return tuple(sorted((v,k,tuple(sorted(set(map(tuple,links))))) for v,k,links in rows))
-
-
-def occurrences(inputs):
-    syntax=[vars(w) for w in inputs if w.type.startswith('syntax.')]
-    return {word:set(roles) for word,roles in runtime.request('occurrences',syntax=syntax)}
 
 
 def type_id(w):
@@ -80,10 +62,10 @@ class Representation:
         self.memory.update((w.id,w) for w in events)
         self.history.extend(w.type for w in events if w.type.startswith('tool.'))
 
-    def _encode(self,query=None):
+    def _encode(self):
         try:
             return runtime.request('representation',state=list(map(vars,self.state)),
-                                   inputs=list(map(vars,self.inputs)),query=query,
+                                   inputs=list(map(vars,self.inputs)),
                                    groups=[list(map(vars,g)) for g in self.groups])
         except Refused as exc:
             raise ValueError(str(exc)) from exc
@@ -96,9 +78,6 @@ class Representation:
         self.steps=data['steps']
         self.address={w.id:i for i,w in enumerate(PUBLIC)}
         self.address.update((k,i) for i,k in enumerate(self.handles,S) if k is not None)
-
-    def abstract(self,v):
-        return self._encode(v)['classified']
 
     def add(self,events):
         self.groups.append(list(events))

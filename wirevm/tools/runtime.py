@@ -19,7 +19,7 @@ _lexicons = {}
 def _catalog():
     from .editor import TYPES,BOOK,DIALOGUE_TOOLS,PUBLIC,V2,DIALOGUE
     from wirevm.tools.editor_scene import INK, CAT
-    from .editor_policy import CLASSES,BINS,SHAPE_FEATURES,OPS,SLOTS,mask,D
+    from .editor_policy import CLASSES,BINS,OPS,SLOTS,mask,D
     from wirevm.tools.drawing_svg import font
     from .editor import REPLIES
     if 'talk-reference' in BOOK:
@@ -37,9 +37,8 @@ def _catalog():
                 kern[a+b]=dx
     return dict(version=2 if V2 else 1,**({'literalParts':True} if os.environ.get('WIREVM_EDITOR_LITERAL_PARTS')=='1' else {}),
                 **({'dialogue':sorted(DIALOGUE_TOOLS)} if DIALOGUE else {}),
-                orderedRoles=V2 or os.environ.get('WIREVM_EDITOR_ORDER')=='joint',
-                observations=json.loads((ROOT/'worlds/editor/observations.json').read_text()),
-                shapeFeatures=sorted(SHAPE_FEATURES),public=[vars(w) for w in PUBLIC],
+                copyGroup=json.loads((ROOT/'worlds/editor/copy-group.json').read_text()),
+                public=[vars(w) for w in PUBLIC],
                 replies=REPLIES,book=BOOK,cat=CAT,ink=INK,
                 bins=BINS,dim=D,classes=CLASSES,ops=OPS,slots=SLOTS,domain=mask(),
                 types=[{k:TYPES[op,k] for k in keys} for op,keys in zip(OPS,SLOTS)],

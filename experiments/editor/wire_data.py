@@ -10,7 +10,7 @@ from wirevm.tools.editor_policy import (PUBLIC, const_features, demonstration, t
 
 
 def signature(features):
-    return np.asarray(features,dtype='<u2').tobytes()
+    return np.asarray(features,dtype='<u4').tobytes()
 
 
 def chunk(sessions):
@@ -67,9 +67,9 @@ def prepare(source=None):
             dev.extend(d for _,d in rows)
             if i%100==0:
                 print('turns',len(lengths),'unique wires',len(keys),'s',round(time.monotonic()-start,1),flush=True)
-    code=np.frombuffer(b''.join(k[1:] for k in keys),dtype='<u2').reshape(-1,3)
+    code=np.frombuffer(b''.join(k[1:] for k in keys),dtype='<u4').reshape(-1,3)
     types=np.fromiter((k[0] for k in keys),dtype=np.uint8)
-    sizes=np.fromiter(((len(k)-1)//6 for k in keys),dtype=np.int32)
+    sizes=np.fromiter(((len(k)-1)//12 for k in keys),dtype=np.int32)
     print(len(lengths),len(keys),len(code),np.percentile(lengths,[0,50,95,100]),max(sizes),flush=True)
     if VARIED:
         if source is None:assert len(dev)-sum(dev)==specification()['counts']['train.turns']

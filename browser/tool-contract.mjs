@@ -5,24 +5,16 @@ import {validateWire} from './sop-world-instance.mjs'
 const {profile,effects}=declarations
 
 function need(ok,why){if(!ok)throw Error(why)}
-export function checkObservations(spec){
-  const {nominal,relation,root,pathBudget,paths,classes}=spec
-  function field(type,key,kind){
-    need(type.startsWith('syntax.')&&profile.fields[type]?.[key]?.kind?.includes(kind),
-      'Unknown or mistyped observation '+type+'.'+key)
-  }
-  field(nominal.type,nominal.head,'string')
-  field(nominal.type,nominal.parts,'string')
-  field(relation.type,relation.start,'ref')
-  field(relation.type,relation.end,'ref')
-  field(relation.type,relation.label,'string')
-  field(root.type,root.field,'string')
-  need(nominal.head!==nominal.parts&&relation.start!==relation.end,'Repeated observation role')
-  need(Number.isSafeInteger(pathBudget)&&pathBudget>0&&typeof paths==='boolean'&&typeof classes==='boolean',
-    'Invalid feature settings')
+// A reader-specific way to copy multi-part text, exclusively for vm.value
+// evidence. No syntactic keys cross the wire encoder boundary.
+export function checkCopyGroup(group){
+  const {type,head,parts}=group
+  need(type.startsWith('syntax.')&&head!==parts&&
+    [head,parts].every(key=>profile.fields[type]?.[key]?.kind?.includes('string')),
+    'Invalid reader copy group')
 }
 export function checkMenu(c){
-  checkObservations(c.observations)
+  checkCopyGroup(c.copyGroup)
   for(const key of ['workingWires','limit','positions','languageTokens','programTokens'])
     need(Number.isSafeInteger(c[key])&&c[key]>0,'Invalid or missing model limit '+key)
   need(c.languageTokens>c.programTokens,'No room for the request')

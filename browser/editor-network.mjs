@@ -1,5 +1,6 @@
+import {constantFeatures,bundle} from './editor-encoder.mjs'
 // Compact CPU inference. Matrix products use the same portable SIMD kernel as the wire language model.
-const enc=new TextEncoder(),dec=new TextDecoder()
+const dec=new TextDecoder()
 export async function unpack(zip){
   const view=new DataView(zip), result=new Map()
   let p=0
@@ -77,26 +78,10 @@ export async function network(zip,wasm,config){
   }
   const width=index['op.weight'].d,head=64
   const cache=new Map()
-  function atom(id){
-    if(cache.has(id))return cache.get(id)
-    const bits=new Int8Array(config.dim)
-    if(id)for(let i=0;i<bits.length;i+=32){
-      let u=id*(config.dim/32)+i/32+731
-      u=Math.imul(u^(u>>>16),0x7feb352d)
-      u=Math.imul(u^(u>>>15),0x846ca68b)
-      u=u^(u>>>16)
-      for(let j=0;j<32;++j)bits[i+j]=((u>>>j)&1)*2-1
-    }
-    cache.set(id,bits)
-    return bits
-  }
   function embed(pairs){
-    const x=vector(config.dim),words=vector(index['words.weight'].d)
-    for(const [r,v,k] of pairs){
-      const a=atom(r),b=atom(v)
-      for(let j=0;j<x.length;j++)x[j]+=a[j]*b[j]
-      add(words,row('words',k))
-    }
+    if(cache.size>8192)cache.clear()
+    const x=bundle(pairs,config.dim,cache),words=vector(index['words.weight'].d)
+    for(const [,,k] of pairs)add(words,row('words',k))
     const scale=1/Math.sqrt(pairs.length)
     return norm('start',add(mat('lexical',words.map(v=>v*scale)),mat('bundle',x.map(v=>v*scale))))
   }
@@ -153,23 +138,4 @@ export async function network(zip,wasm,config){
       return {type:config.ops[op],args}
     }
   }}
-}
-
-export function constantFeatures(config){
-  const pair=hasher(config.bins)
-  return config.public.map(w=>[pair('type',w.type),pair('constant',w.id)])
-}
-
-export function hasher(bins){
-  const known=new Map()
-  function hash(s){
-    if(known.has(s))return known.get(s)
-    let n=2166136261
-    for(const b of enc.encode(s))n=Math.imul(n^b,16777619)>>>0
-    const value=1+n%(bins-1)
-    if(known.size>32768)known.clear()
-    known.set(s,value)
-    return value
-  }
-  return (role,value)=>[hash(role),hash(value),hash(role+'='+value)]
 }

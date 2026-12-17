@@ -30,25 +30,16 @@ test('the language policy sees only current spellings and committed state',async
   assert.ok(!prompt(state,'Where?').includes('tutor'))
 })
 
-test('observation roles must exist and feature switches cannot change copyable handles',async()=>{
+test('copyable handles have reader evidence even with no semantic encoder hints',async()=>{
   const {checkMenu}=await import('../../browser/tool-contract.mjs')
   const {catalog}=await import('../../experiments/editor/current-catalog.mjs')
   const {perception,represent}=await import('../../browser/editor-wires.mjs')
-  for(const field of ['absent','subject']){
-    const root={...catalog.observations.root,field}
-    assert.throws(()=>checkMenu({...catalog,observations:{...catalog.observations,root}}),/observation/)
+  for(const head of ['absent','subject']){
+    assert.throws(()=>checkMenu({...catalog,copyGroup:{...catalog.copyGroup,head}}),/reader copy group/)
   }
-  const {sentences}=fixtures[1]
-  function read(extra){
-    const c={...catalog,observations:{...catalog.observations,...extra}}
-    checkMenu(c)
-    return represent(c,[],perception(c,sentences,0))
-  }
-  const full=read({})
+  const input=perception(catalog,fixtures[1].sentences,0)
+  const full=represent(catalog,[],input)
   assert.ok(full.handles.includes('literal._2d20'))
-  for(const reduced of [read({classes:false}),read({paths:false})]){
-    assert.deepEqual(reduced.handles,full.handles)
-    assert.deepEqual(reduced.types,full.types)
-    assert.notDeepEqual(reduced.features,full.features)
-  }
+  const {bins,classes,public:rows}=catalog
+  assert.deepEqual(represent({bins,classes,public:rows},[],input).features,full.features)
 })

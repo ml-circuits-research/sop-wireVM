@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import torch
 from safetensors import safe_open
 from safetensors.torch import load_file
-from bind import atoms, bind, np
+from bind import bind, np
 from shared import *
 from policies import EditorPolicy, POSITIONS
 from wirevm.tools.editor_policy import (Representation, type_id, S, OPS, SLOTS,
@@ -62,7 +62,7 @@ class Wires:
         self.m.load_state_dict(load_weights(mode) if weights is None else weights)
         self.m.to(device).eval()
         self.device=device
-        self.basis=atoms()
+        self.basis={}
         self.public=[const_features(w) for w in PUBLIC]
         self.allowed=mask()
 
@@ -80,16 +80,13 @@ class Wires:
             kinds[i,S:S+lens[i]]=r.types
         count=np.array([len(f) for f in bank])
         start=count.cumsum()-count
-        features=np.asarray([v for f in bank for v in f],np.int32)
-        if max(count)<=127:
-            vectors=bind(self.basis,features,start)
-        else:
-            vectors=np.add.reduceat(self.basis[features[:,0]]*self.basis[features[:,1]],start,axis=0,dtype=np.int32)
+        features=np.asarray([v for f in bank for v in f],np.uint32)
+        vectors=bind(features,start,self.basis)
         cols=np.arange(max(count))
         terms=features[np.where(cols<count[:,None],start[:,None]+cols,0),2]
         def gpu(data):
             return torch.as_tensor(data,device=self.device)
-        table=self.m.embed(gpu(vectors),gpu(terms).long(),gpu(count))
+        table=self.m.embed(gpu(vectors),gpu(terms.astype(np.int64)),gpu(count))
         ops,slots=self.m(table,gpu(ids),gpu(kinds),gpu(np.arange(len(reps))),gpu(lens-1),
                          None if actions is None else gpu(actions))
         if actions is not None:
