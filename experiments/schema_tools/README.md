@@ -18,3 +18,18 @@ The [extension](../../worlds/frames/boundary.json) may reuse eight specific type
 The [executor](frames.mjs) exposes wire and language inputs before seeing a target. Both wire encoders use the same constant table and dynamic match wires. The text view includes field names and labels, kinds, relations and the same match IDs, without templates or cue inventories. The executable contract, a substituted field from w.person, negative and corrected facts, late failure, unsupported acts and both query directions are covered by tests. A passing execution check shows representability. A policy has yet to choose actions.
 
 The new set and link calls have four pointers. The existing wire network reserves three argument slots. Before fitting or exporting an alternative model the argument stride must come from its typed menu across dataset, network, checkpoint and browser. The experiment cannot be used with existing weights.
+
+## Translating the public edition
+
+Run from the project Python environment with the [public editor data](../editor/circuits/) installed.
+
+```sh
+PYTHONPATH=.:experiments/editor python experiments/schema_tools/run.py --out /tmp/paired.json --workers 16
+diff -u experiments/schema_tools/pairs.json /tmp/paired.json
+```
+
+[Translation](translate.mjs) consumes supplied calls. It uses an address output to check the immediately following consumer before folding a pair. It serializes the new program and parses it back. Each side starts from its own freshly loaded session. No previous text or gold state is supplied. Both run to completion, with their own subsequent states. A difference in the full SOP snapshot, reply or SVG rejects the whole session. Two negative controls corrupt a literal and a reference. Both were caught.
+
+The [record](pairs.json) pins 540,048 sessions. All 332,695 structured turns had equal effects. Another 159,293 social and 453,403 drawing turns retained their original handlers. The independent session streams also reproduced 40,425 context-only turns. The weak WebMeet labels in development and test remain excluded. No failed translation to inspect. Approximately 134 seconds with 16 workers on the local CPU. The digest hashes ordered per-batch SHA-256 values for rows of split, source, session, turn and translated program. Batches end at the first session boundary at or above 256 turns. There is no second materialized training corpus.
+
+This measures an interface change compiled to shared operations. Equality is expected and gives no estimate of learned generalization, correctness of the old labels, or choice quality.
