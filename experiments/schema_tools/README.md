@@ -33,3 +33,36 @@ diff -u experiments/schema_tools/pairs.json /tmp/paired.json
 The [record](pairs.json) pins 540,048 sessions. All 332,695 structured turns had equal effects. Another 159,293 social and 453,403 drawing turns retained their original handlers. The independent session streams also reproduced 40,425 context-only turns. The weak WebMeet labels in development and test remain excluded. No failed translation to inspect. Approximately 134 seconds with 16 workers on the local CPU. The digest hashes ordered per-batch SHA-256 values for rows of split, source, session, turn and translated program. Batches end at the first session boundary at or above 256 turns. There is no second materialized training corpus.
 
 This measures an interface change compiled to shared operations. Equality is expected and gives no estimate of learned generalization, correctness of the old labels, or choice quality.
+
+## Measurements before fitting
+
+Run the following after the translation check. This uses the original FunctionGemma SentencePiece tokenizer without loading a language model.
+
+```sh
+PYTHONPATH=.:experiments/editor python experiments/schema_tools/run.py --measure --out /tmp/measurements.json --workers 16
+diff -u experiments/schema_tools/measurements.json /tmp/measurements.json
+node experiments/schema_tools/arguments.mjs >/tmp/arguments.json
+diff -u experiments/schema_tools/arguments.json /tmp/arguments.json
+```
+
+The [report](measurements.json) gives totals for each split, its query, mutation and ask subsets and all explicit fields. Per argument, divide choices by arguments for the mean number of pointers with the declared type in the prefix. A missing counter means zero. The [evidence calculation](arguments.json) also removes 49 static vm.value constants from slots requiring a current literal. Those slots are [listed explicitly](../../worlds/frames/arguments.json) and checked against their schemas. Such constants cannot be accepted by the dialogue providers. This calculation describes the allowed inputs. It does not implement a neural mask or measure its accuracy.
+
+| Structured turns | Train | Development | Test |
+| --- | ---: | ---: | ---: |
+| Current calls per request | 3.21 | 3.23 | 3.22 |
+| Alternative calls per request | 2.22 | 2.24 | 2.25 |
+| Current pointers per request | 5.92 | 5.93 | 5.90 |
+| Alternative pointers per request | 6.19 | 6.20 | 6.18 |
+| Queries with explicit field | 115,858 | 2,573 | 4,648 |
+| Correct field among declared matches | 95.29% | 95.57% | 90.75% |
+| Same, adding one WordNet hop | 95.91% | 96.11% | 91.09% |
+| Correct field alone with declared matches | 82.60% | 84.18% | 78.23% |
+| Correct field alone with WordNet | 61.54% | 61.76% | 50.60% |
+
+The read and yes/no query subset excludes 270 inherited test addresses from pick and pending. All 15 fields remain available regardless of marking. A cue does not decide whether a request belongs to dialogue. In the test set, 2,679 of 14,959 drawing commands have a direct cue and 5,881 have at least one cue with WordNet. The counts for social replies are 990 and 1,408 of 2,030. The observations are correlated within sessions and many training presentations repeat text with a different board. These are census counts for this edition.
+
+The [first serialization](previous-text.json) exceeded the configured input allowance on 13 training and 26 test turns. The text interface now groups the same constant declarations by type and ordered slot signature, keeping every ID and value. Repeating the entire replay and encoding check produced identical program hashes and match counts. The longest input fell from 1,739 to 1,582 tokens. The output maximum including the turn delimiter was 75. No overflows on 945,391 presentations with targets. The maximum wire sequence used 165 dynamic positions. Only the metadata formatting changed. There is no truncation, weight update, or model quality result.
+
+The contract tests cover an added field and a negative control. The held-out concept, renamed schema, unseen schema and end-to-end dialogue tests require fitted policies. Keep the development and test roles frozen. If choosing features based on this report, treat these examples as diagnostics and reserve independent dialogues for a final claim.
+
+The measured morphology module comes from soplang-nlu at `810969e4d26a8c3db808a106c205a2e903b79fe7`. SHA-256 of `strategies/z3/src/lattice/morph.mjs` is `a9cf418ceee512f06a3224065d12fa895aff84e8934fab7372e9c1dad3cf42d0`.

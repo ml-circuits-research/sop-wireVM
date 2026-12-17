@@ -62,7 +62,7 @@ export function pair(c,lib,convert,group,inspect=()=>{}){
       const actual=candidate.finish()
       if(dump(c,reference.session)!==dump(c,actual.session))throw Error('Unequal SOP snapshots')
       if(reference.response!==actual.response||reference.svg!==actual.svg)throw Error('Unequal responses')
-      inspect({row,original,candidate,calls,outputs,translated:reloaded,seen})
+      inspect({row,original,candidate,calls,outputs,translated:reloaded,seen,current,text})
       old=reference.session
       current=actual.session
       kept.push(text)

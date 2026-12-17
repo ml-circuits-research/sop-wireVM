@@ -44,15 +44,30 @@ function match(lib,vm,mem){
 }
 // The language view gets the same pointers and marker provenance as the two wire views.
 // A compact list omits response templates and seed lists. They stay in the tool.
+const encoded=new WeakMap()
+export function declarationTable(config){
+  // A type and an ordered slot signature appear once per group. Every pointer
+  // keeps its literal ID. Grouping is independent of this turn and its goal.
+  const groups=new Map()
+  for(const w of config.public){
+    if(!['dialog.category','dialog.predicate','dialog.subject','frames.act',
+      'frames.direction','frames.relation'].includes(w.type))continue
+    const slots=w.slots.filter(([k])=>!['question','confirm'].includes(k))
+    const header=[w.type,...slots.map(([key])=>key)].join(' ')
+    if(!groups.has(header))groups.set(header,[])
+    groups.get(header).push(['@'+w.id,...slots.map(([,kind,v])=>kind==='ref'?'$'+v:
+      kind==='str'?JSON.stringify(v):v)].join(' '))
+  }
+  return Array.from(groups,([h,rows])=>[h,...rows].join('\n')).join('\n')
+}
 export function modelInputs(lib,s,text,transaction){
   const {config}=lib,{inputs,state,markers}=transaction
-  const catalog=config.public.filter(w=>['dialog.category','dialog.predicate','dialog.subject','frames.act',
-    'frames.direction','frames.relation'].includes(w.type)).map(w=>wire(w.id,w.type,
-      ...w.slots.filter(([k])=>!['question','confirm'].includes(k))))
-  const facts=[...catalog,...markers].map(serialize).join('\n').replaceAll('<','‹').replaceAll('>','›')
+  if(!encoded.has(config))encoded.set(config,{catalog:constantFeatures(config),table:declarationTable(config)})
+  const {catalog,table}=encoded.get(config)
+  const facts=[table,...markers.map(serialize)].join('\n').replaceAll('<','‹').replaceAll('>','›')
   const board=prompt(config,s,text,inputs).replace('\nBoard\n',()=> '\nBoard\n'+facts+'\n')
   const enc=represent(config,state,[...inputs,...markers])
-  return {catalog:constantFeatures(config),enc,board}
+  return {catalog,enc,board}
 }
 const fold=text=>text.trim().toLowerCase()
 export function open(c,lib,parse,s,sentences){
