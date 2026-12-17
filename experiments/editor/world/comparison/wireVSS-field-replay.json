@@ -1,0 +1,53 @@
+{
+  "dataset": "e1327ef6bf91130b0a52325452ecff9e688cda8a58c75982aff29af276fc90c6",
+  "model": "wireVSS",
+  "changed_argument": "city -> name",
+  "cases": 83,
+  "reader_has_nominal_name": 83,
+  "correct_reply_and_finding": 83,
+  "example": {
+    "session": "single-0-0-aide",
+    "trace": [
+      {
+        "text": "My aide's name is Ada.",
+        "syntax": "@x0 syntax.nominal dependent=\"My\" head=\"aide\" @x1 syntax.relation marker=\"'s\" from=$x2 to=$x0 @x2 syntax.nominal head=\"name\" @x3 syntax.clause form=declarative verb=\"is\" subject=$x2 complement=$x4 @x4 syntax.nominal head=\"Ada\"",
+        "calls": "@t1 tool.dialog-relate parent=$party.user role=$literal.aide kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.name @t3 tool.dialog-write address=$d2 value=$literal.Ada",
+        "outputs": [
+          "@d1 talk.entity key=\"user/aide\" category=\"person\"",
+          "@d2 talk.address subject=$d1 field=$field.name",
+          "@d3 talk.finding subject=\"user/aide\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0"
+        ],
+        "reply": "Your aide’s name is Ada."
+      },
+      {
+        "text": "My book is red.",
+        "syntax": "@x0 syntax.nominal dependent=\"My\" head=\"book\" @x1 syntax.clause form=declarative verb=\"is\" modifier=\"red\" subject=$x0",
+        "calls": "@t1 tool.dialog-relate parent=$party.user role=$literal.book kind=$kind.object @t2 tool.dialog-field subject=$d1 field=$field.colour @t3 tool.dialog-write address=$d2 value=$literal.red",
+        "outputs": [
+          "@d1 talk.entity key=\"user/book\" category=\"object\"",
+          "@d2 talk.address subject=$d1 field=$field.colour",
+          "@d3 talk.finding subject=\"user/book\" field=\"colour\" status=\"introduced\" content=\"red\" turn=2"
+        ],
+        "reply": "Your book is red."
+      },
+      {
+        "text": "What is their name?",
+        "syntax": "@x0 syntax.nominal head=\"What\" @x1 syntax.clause form=interrogative verb=\"is\" complement=$x0 subject=$x2 @x2 syntax.nominal dependent=\"their\" head=\"name\"",
+        "calls": "@t1 tool.dialog-resolve mention=$literal.their @t2 tool.dialog-field subject=$d1 field=$field.city @t3 tool.dialog-read address=$d3 @t4 tool.dialog-report finding=$d4",
+        "outputs": [
+          "@d1 talk.entity key=\"user/aide\" category=\"person\"",
+          "@d2 talk.binding entity=$d1 mention=$literal.their basis=\"unique\" candidate=\"user/aide\" turn=0",
+          "@d3 talk.address subject=$d1 field=$field.city",
+          "@d4 talk.finding subject=\"user/aide\" field=\"city\" status=\"unknown\""
+        ],
+        "reply": "I don’t know that yet."
+      }
+    ],
+    "after_intervention": {
+      "result": [
+        "@d4 talk.finding subject=\"user/aide\" field=\"name\" status=\"known\" content=\"Ada\" turn=0"
+      ],
+      "reply": "Ada."
+    }
+  }
+}
