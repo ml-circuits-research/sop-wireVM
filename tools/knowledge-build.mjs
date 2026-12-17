@@ -1,6 +1,7 @@
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync,rmSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
-import {DatabaseSync} from 'node:sqlite'
+import init from 'sql.js'
+const SQL=await init()
 import {createHash} from 'node:crypto'
 import {parse,str} from '../sopworld/src/parser.mjs'
 import {compileState} from '../browser/sop-world-instance.mjs'
@@ -23,7 +24,7 @@ const links=joins()
 const {profile,evidence,privateTypes}=adapt(schemas)
 const request=compileState(['schemas/wirevm.sop','schemas/worlds/editor/common.sop','schemas/tools/knowledge/lookup.sop'].map(read),
   {call:['tool.knowledge-find','vm.entry','vm.value']})
-const catalog={version:1,profile,evidence,request,maxFacts:config.maxFacts,maxBytes:config.maxBytes,domains:{},blocked:[]}
+const catalog={version:2,profile,evidence,request,maxFacts:config.maxFacts,maxBytes:config.maxBytes,domains:{},blocked:[]}
 const sources=Object.values(config.domains).flat()
 if(new Set(sources).size!==sources.length||sources.length!==schemas.length)throw Error('One domain per module')
 let total=0
@@ -31,7 +32,7 @@ const coverage={direct:0,reference:0}
 const ids=new Map()
 function build(domain,part,shards){
   const name=domain+'-'+part+'.sqlite',path=out+'/'+name
-  const db=new DatabaseSync(':memory:')
+  const db=new SQL.Database()
   db.exec(`PRAGMA page_size=4096;
    CREATE TABLE source(path TEXT,license TEXT,digest TEXT);
    CREATE TABLE fact(id TEXT,source INTEGER,sop TEXT,partial INTEGER, UNIQUE(id,source));
@@ -40,7 +41,7 @@ function build(domain,part,shards){
   const file=db.prepare('INSERT INTO source VALUES(?,?,?)')
   const insert=db.prepare('INSERT INTO fact VALUES(?,?,?,?)')
   const bind=db.prepare('INSERT INTO term VALUES(?,?,?)')
-  let count=0
+  let count=0,sources=0
   for(const info of shards){
     const text=checked(info)
     const license=text.match(/^# license:\s*(.+)$/m)?.[1]?.trim()
@@ -53,13 +54,15 @@ function build(domain,part,shards){
     if(!rows.length)continue
     const local=new Map(rows.map(w=>[w.id,w]))
     const partial=new Set(splitAssertions(profile,evidence,rows).assertions)
-    const r=file.run(info[1],license,info[3]).lastInsertRowid
+    file.run([info[1],license,info[3]])
+    const r=++sources
     for(const w of rows){
       const sop='@'+w.id+' '+w.type+' '+w.slots.map(([k,t,v])=>k+'='+(t==='ref'?'$'+v:t==='str'?JSON.stringify(v):v)).join(' ')
       const identity=hash(sop)
       if(ids.has(w.id)&&ids.get(w.id)!==identity)throw Error('Conflicting definition '+w.id)
       ids.set(w.id,identity)
-      const key=insert.run(w.id,r,sop,+partial.has(w)).lastInsertRowid
+      insert.run([w.id,r,sop,+partial.has(w)])
+      const key=count+1
       const terms=new Map()
       for(const [k,kind,v] of w.slots){
         const decl=profile.fields[w.type][k]
@@ -79,20 +82,20 @@ function build(domain,part,shards){
       }
       if(!terms.size)throw Error('No declared lookup key for '+w.id+' in '+info[1])
       coverage[Math.min(...terms.values())===2?'reference':'direct']++
-      for(const [term,rank] of terms)bind.run(term,key,rank)
+      for(const [term,rank] of terms)bind.run([term,key,rank])
       count++
     }
   }
   db.exec('COMMIT; CREATE INDEX lookup ON term(key,priority,hit)')
-  if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error(name)
-  db.exec("VACUUM INTO '"+path.replaceAll("'","''")+".tmp'")
+  for(const s of [file,insert,bind])s.free()
+  db.exec('VACUUM')
+  if(db.exec('PRAGMA integrity_check')[0].values[0][0]!=='ok')throw Error(name)
+  const data=db.export()
   db.close()
-  const data=readFileSync(path+'.tmp')
-  rmSync(path+'.tmp')
   const body=gzipSync(data,{level:9})
   if(body.length>=50_000_000||data.length>=50_000_000)throw Error('Reduce domain size '+name)
-  const sha256=hash(body)
-  const item={file:name+'.gz',sha256,bytes:body.length,unpacked:data.length,records:count}
+  const sha256=hash(data)
+  const item={file:name+'.gz',sha256,unpacked:data.length,records:count}
   writeFileSync(path+'.gz',body)
   catalog.domains[domain].push(item)
   console.log(domain,part,count,body.length,data.length)

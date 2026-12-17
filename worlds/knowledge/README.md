@@ -1,7 +1,7 @@
 # Optional SQLite knowledge package
 
 We read all 1,526 imported fact and vocabulary files and checked their original hashes.<br>
-The portable profile accepts 503,500 records with 499,705 distinct IDs. The 17 databases occupy 36,316,652 bytes in transit.<br>
+The portable profile accepts 503,500 records with 499,705 distinct IDs. The 17 databases occupy 36,316,631 bytes in transit.<br>
 Load selected domains on demand. Keep citations and the distinction between library evidence and session claims.
 
 ## Deployment
@@ -9,6 +9,8 @@ Load selected domains on demand. Keep citations and the distinction between libr
 From the repository root, run `npm ci`, `npm run build:knowledge` and `npm run test:knowledge`. The output is under `runs/knowledge/`. The build includes SQL.js for browsers, its license, source notices, the compiled schema profile, per-file integrity hashes and a database per partition. Keep it as a separate static asset directory. The package can be rebuilt from tracked sources. The demo currently does not load this directory.
 
 Use [the build record](build.json) from a trusted application release. The catalog controls which files can be opened. Verify its SHA-256 before handing it to [knowledgeTool](../../browser/knowledge-context.mjs), as in [the check](../../tools/knowledge-check.mjs). Supply SQL.js and a fetch function returning the named gzip file as a Uint8Array. Gzip decompression uses DecompressionStream. A two-database cache is the default. Uncompressed databases occupy 172,670,976 bytes in total. Each database is below 22 MB. Fetch times and browser memory still need measurement on real devices.
+
+Both the builder and runtime use the pinned SQL.js SQLite engine. Catalog version 2 stores the SHA-256 and length of each uncompressed database. Gzip is transport only and its size varies by compressor. Each member is decompressed with the catalog size bound and verified before SQLite opens it. The regression uses different gzip encodings of one database and corrupts a database byte.
 
 ## Contract
 

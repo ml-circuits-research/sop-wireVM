@@ -1,3 +1,13 @@
+# Înainte de antrenare · runda a doua
+
+Antrenarea și actualizarea demo-ului așteaptă acordul proprietarului. Raportul rundei precedente rămâne mai jos.
+
+## 5. Identitatea bazei de cunoaștere
+
+Un fișier gzip poate avea octeți diferiți pentru aceeași bază. Compararea înregistrărilor logice ar tolera și modificări în index. Am ales SHA-256 și dimensiunea bazei SQLite necomprimate, cu aceeași versiune SQL.js la scriere și citire. Catalogul nu mai depinde de mărimea gzip. Pachetul local are 36.316.631 de octeți comprimați. Citirea este limitată înainte de alocare. Testul cu două niveluri gzip trece pentru ambele și respinge o modificare de un octet. Nu am rulat pe o a doua arhitectură fizică.
+
+Comenzile sunt `npm run build:knowledge`, `npm run test:knowledge` și `npm test`. [Manifestul](worlds/knowledge/build.json) fixează cele 17 baze. Verificarea de recuperare citește 503.500 de intrări indexate, inclusiv cele 449 recuperate.
+
 # Asistentul cu editor · 17 decembrie 2026
 
 **Pentru review.** Am terminat curățenia și pașii 1–3 ai [experimentului cu operații generale](experiments/schema_tools/). Am verificat programe furnizate și intrările celor trei strategii. Aștept decizia proprietarului înainte de antrenare. [Demo-ul public](https://ml-circuits-research.github.io/nlu-demo/) păstrează versiunea anterioară.

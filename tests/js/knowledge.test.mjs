@@ -56,3 +56,21 @@ test('index paths follow only declared references in the same source, including 
   assert.throws(()=>lookupValues(rows[2],'owner.name',new Map()),/Missing/)
   assert.throws(()=>lookupValues(rows[3],'owner+.name',local),/Repeated/)
 })
+
+test('SQLite identity is independent of the transport compressor',async()=>{
+  const {verifyDatabase}=await import('../../browser/knowledge-context.mjs')
+  const {gzipSync}=await import('node:zlib')
+  const {createHash}=await import('node:crypto')
+  const init=(await import('sql.js')).default
+  const db=new (await init()).Database()
+  db.run('CREATE TABLE numbers(n INTEGER)')
+  const bytes=db.export()
+  db.close()
+  const digest=createHash('sha256').update(bytes).digest('hex')
+  const large=gzipSync(bytes,{level:1}),small=gzipSync(bytes,{level:9})
+  assert.notDeepEqual(large,small)
+  for(const b of [large,small])assert.deepEqual(await verifyDatabase(b,digest,bytes.length),bytes)
+  await assert.rejects(verifyDatabase(large,digest,bytes.length-1),/exceeds/)
+  bytes[bytes.length-1]^=1
+  await assert.rejects(verifyDatabase(gzipSync(bytes),digest,bytes.length),/digest/)
+})

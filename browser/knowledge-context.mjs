@@ -94,6 +94,21 @@ export function validateFacts(profile,rows){
 
 export const normalizeTerm=value=>value.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu," ")
 
+// Limit decompression to the authenticated catalog size before handing data to SQLite.
+export async function verifyDatabase(bytes,sha256,unpacked){
+  require(Number.isSafeInteger(unpacked)&&unpacked>0&&unpacked<50_000_000,'Invalid database size')
+  const body=new Uint8Array(unpacked)
+  const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
+  let offset=0
+  for await(const chunk of stream){
+    require(offset+chunk.length<=body.length,'Database exceeds its declared size')
+    body.set(chunk,offset)
+    offset+=chunk.length
+  }
+  require(offset===unpacked,'Malformed database')
+  return verified(body,sha256)
+}
+
 // SQL.js runs the same prepared statements in Node and in a browser. The host
 // supplies a trusted catalog and a fetch function restricted to the package.
 function query(db,sql,params){
@@ -107,7 +122,7 @@ function query(db,sql,params){
 }
 
 export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
-  require(catalog.version===1&&Number.isSafeInteger(capacity)&&capacity>0,'Invalid catalog or cache size')
+  require(catalog.version===2&&Number.isSafeInteger(capacity)&&capacity>0,'Invalid catalog or cache size')
   const cache=new Map()
   const sources=Object.keys(catalog.domains).map(name=>({
     id:'knowledge.'+name,type:'vm.entry',
@@ -121,15 +136,12 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
       cache.delete(file);cache.set(file,db)
       return db
     }
-    const bytes=await verified(await fetchBytes(file),sha256)
-    const stream=new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
-    const body=await new Response(stream).arrayBuffer()
-    require(body.byteLength===unpacked,'Malformed database '+file)
+    const body=await verifyDatabase(await fetchBytes(file),sha256,unpacked)
     if(cache.size>=capacity){
       const oldest=cache.keys().next().value
       cache.get(oldest).close();cache.delete(oldest)
     }
-    const db=new SQL.Database(new Uint8Array(body))
+    const db=new SQL.Database(body)
     db.run('PRAGMA query_only=ON')
     cache.set(file,db)
     return db

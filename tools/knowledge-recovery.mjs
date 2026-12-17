@@ -19,8 +19,8 @@ export async function verifyRecovery(SQL,path,build){
   }
   let recovered=0,partial=0,indexed=0
   for(const {file,sha256,records} of Object.values(build.domains).flat()){
-    const bytes=await verified(readFileSync(path+'/'+file),sha256)
-    const db=new SQL.Database(gunzipSync(bytes))
+    const bytes=await verified(gunzipSync(readFileSync(path+'/'+file)),sha256)
+    const db=new SQL.Database(bytes)
     try{
       const [[count,found]]=db.exec('SELECT (SELECT COUNT(*) FROM fact), COUNT(DISTINCT hit) FROM term')[0].values
       assert.equal(count,records)
