@@ -4,7 +4,11 @@ from traces import *
 
 
 def specification():
-    return json.loads(SPEC.read_text())
+    spec=json.loads(SPEC.read_text())
+    if CIRCUITS:
+        from circuits.manifest import freeze
+        if freeze()!=spec:raise ValueError('Changed editor contracts, recheck the circuits edition')
+    return spec
 
 
 def fingerprint():
@@ -41,8 +45,19 @@ def fit_stream(spec,splits):
 
 def dialogue_stream(spec,splits,source=WORK):
     training=spec['training']
+    if CIRCUITS:
+        # The parent manifest pins the original contract hashes and the stream.
+        # The active schema and executable checksums are in the child manifest.
+        current=specification()
+        if spec!=json.loads((HERE/'references/dataset.json').read_text()):
+            raise ValueError('Unexpected source for the migrated circuits')
+        def contract(key,path):
+            return current['files'][path]==sha256(Path(path).read_bytes()).hexdigest()
+    else:
+        def contract(key,path):
+            return training[key]==digest(Path(path).read_text())
     if (training['base_digest']!=digest((HERE/'varied/dataset.json').read_text()) or
-            training['contract']!=digest(Path('schemas/tools/conversation.sop').read_text())):
+            not contract('contract','schemas/tools/conversation.sop')):
         raise ValueError('incompatible dialogue source')
     if STATE and (source==WORK or WORLD):
         if (training.get('input_contract')!='current-request-and-state' or
@@ -54,8 +69,8 @@ def dialogue_stream(spec,splits,source=WORK):
             raise ValueError('incorrect parent for board variation')
     if REFERENCES and (source==WORK or WORLD):
         if (training.get('parent')!=digest((HERE/'state/dataset.json').read_text()) or
-                training.get('grammar')!=digest(Path('worlds/editor/references.sop').read_text()) or
-                training.get('references')!=digest(Path('schemas/tools/references.sop').read_text())):
+                not contract('grammar','worlds/editor/references.sop') or
+                not contract('references','schemas/tools/references.sop')):
             raise ValueError('changed reference contracts')
     h=sha256()
     counts=Counter()

@@ -5,7 +5,7 @@ from wirevm.tools.editor_policy import OPS
 
 
 def validate():
-    fixtures=json.loads((WORK/'parity.json').read_text())
+    fixtures=json.loads((WORK/('replay.json' if CIRCUITS else 'parity.json')).read_text())
     used=Counter()
     rows=[single(PUBLIC)]
     for f in fixtures:

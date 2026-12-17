@@ -3,15 +3,18 @@ from itertools import islice
 import json,zipfile
 import numpy as np
 import wire_data,gemma_data,bind
-from shared import episodes
+from shared import episodes,WORK,fingerprint,CIRCUITS
 from types import SimpleNamespace
 from wire_fit import Data
 from wirevm.tools.runtime import ROOT,_catalog
 
 
 def verify():
-    with zipfile.ZipFile(ROOT/'models/editor/references/typed/catalog.zip') as bundle:
-        assert json.loads(json.dumps(_catalog()))==json.loads(bundle.read('catalog.json'))
+    path=WORK/'dist/catalog.zip' if CIRCUITS else ROOT/'models/editor/references/typed/catalog.zip'
+    with zipfile.ZipFile(path) as bundle:
+        catalog=json.loads(bundle.read('catalog.json'))
+        if CIRCUITS:assert catalog.pop('dataset')==fingerprint()
+        assert json.loads(json.dumps(_catalog()))==catalog
     rows=list(islice(episodes(('dev',)),256))
     for ep in rows:
         for i,row in enumerate(ep):

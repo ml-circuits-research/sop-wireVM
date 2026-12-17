@@ -46,6 +46,11 @@ if WORLD:
     if not REFERENCES or BACKGROUNDS:raise RuntimeError('world training needs the reference source')
     WORK=Path(os.environ['DR'])/'world'
     SPEC=HERE/'world/dataset.json'
+CIRCUITS=os.getenv('WIREVM_EDITOR_CIRCUITS')=='1'
+if CIRCUITS:
+    if not WORLD:raise ValueError('Expected the world source')
+    WORK=Path(os.environ['DR'])/'circuits'
+    SPEC=HERE/'circuits/dataset.json'
 HEADER = 'split source session turn text syntax state calls trace response state_sha256 svg_sha256'.split()
 BLOCKED = set((HERE/'reserved.sha256').read_text().splitlines())
 def digest(text):
@@ -158,7 +163,9 @@ def live_step(s,row):
     """Check the intended outcome, independently of the current observations and SVG bytes."""
     after,current=simulate(s,row)
     # A frozen outcome is an independent regression check, never a policy feature.
-    for field in ('state_sha256','response'):
+    # Old state_sha256 hashes the retired policy view. For the new wire
+    # vocabulary require the independent effect replay across every split.
+    for field in (('response',) if CIRCUITS else ('state_sha256','response')):
         if field in row and current[field]!=row[field]:
             if field=='state_sha256' and legacy_size_only(after,row):
                 current['legacy_size_only']=True

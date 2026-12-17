@@ -2,10 +2,11 @@
 from varied_run import env, run, HERE, sys, Path
 env['WIREVM_EDITOR_DIALOGUE']='1'
 edition='state'
-if sys.argv[1:2] in (['references'],['backgrounds'],['world']):
+if sys.argv[1:2] in (['references'],['backgrounds'],['world'],['circuits']):
     edition=sys.argv.pop(1)
     env['WIREVM_EDITOR_REFERENCES']='1'
-    if edition=='world':env['WIREVM_EDITOR_WORLD']='1'
+    if edition=='circuits':env['WIREVM_EDITOR_CIRCUITS']='1'
+    if edition in ('world','circuits'):env['WIREVM_EDITOR_WORLD']='1'
     if edition=='backgrounds':env['WIREVM_EDITOR_BACKGROUNDS']='1'
 if sys.argv[1:2]==['dialogue/rebuild']:
     edition='dialogue'

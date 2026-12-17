@@ -8,11 +8,11 @@ import {prompt} from '../../browser/editor.mjs'
 globalThis.fetch=async url=>new Response(await readFile(new URL(url)))
 const {parseCircuit}=await import('../../demo/dist/build/nlu/soplang-nlu.mjs')
 const bytes=async p=>Uint8Array.from(await readFile(p)).buffer
-const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_WORLD==='1'?'/world':process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'/backgrounds':process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
+const v2=process.env.WIREVM_EDITOR_VERSION==='2',work=process.env.DR+(process.env.WIREVM_EDITOR_CIRCUITS==='1'?'/circuits':process.env.WIREVM_EDITOR_WORLD==='1'?'/world':process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'/backgrounds':process.env.WIREVM_EDITOR_REFERENCES==='1'?'/reference-dialogue':process.env.WIREVM_EDITOR_STATE==='1'?'/state':process.env.WIREVM_EDITOR_DIALOGUE==='1'?'/dialogue':v2?'/next':'/common')
 const people=process.argv.includes('--people')
 const dest=people?work+'/typed/':v2?work+'/dist/':'models/editor/'
 const c=(await unpack(await bytes(dest+'catalog.zip'))).get('catalog.json')
-if(process.env.WIREVM_EDITOR_REFERENCES==='1'&&!people){
+if(process.env.WIREVM_EDITOR_REFERENCES==='1'&&!people&&process.env.WIREVM_EDITOR_CIRCUITS!=='1'){
   const typed=(await unpack(await bytes('models/editor/references/typed/catalog.zip'))).get('catalog.json')
   c.book['talk-role-types']=typed.book['talk-role-types']
 }
