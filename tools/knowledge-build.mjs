@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {parse,str} from '../sopworld/src/parser.mjs'
 import {compileState} from '../browser/sop-world-instance.mjs'
-import {factProfile,fact,validateFacts,normalizeTerm} from '../browser/knowledge-context.mjs'
+import {factProfile,components,normalizeTerm} from '../browser/knowledge-context.mjs'
 
 const out=process.argv[2]||'runs/knowledge'
 mkdirSync(out,{recursive:true})
@@ -46,14 +46,9 @@ function build(domain,part,shards){
     if(!license)throw Error('Missing licence '+info[1])
     const native=parse(text,{ordered:true}).filter(w=>w.type.startsWith('k.'))
     if(!native.length)continue
-    let rows
-    try{
-      rows=native.map(fact)
-      validateFacts(profile,rows)
-    }catch(e){
-      catalog.blocked.push({source:info[1],records:native.length,reason:e.message})
-      continue
-    }
+    const {rows,blocked}=components(profile,native)
+    if(blocked.length)catalog.blocked.push({source:info[1],records:native.length-rows.length,blocked})
+    if(!rows.length)continue
     const r=file.run(info[1],license,info[3]).lastInsertRowid
     for(const w of rows){
       const sop='@'+w.id+' '+w.type+' '+w.slots.map(([k,t,v])=>k+'='+(t==='ref'?'$'+v:t==='str'?JSON.stringify(v):v)).join(' ')

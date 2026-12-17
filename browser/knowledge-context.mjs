@@ -201,3 +201,34 @@ export function knowledgeTool(catalog,SQL,fetchBytes,{capacity=2}={}){
   }
   return {sources,run,async close(){await tail;for(const db of cache.values())db.close();cache.clear()}}
 }
+
+// On a failing shard, isolate undirected reference components so that losing a
+// prerequisite also withholds its dependants. Named assertions are never merged.
+export function components(profile,native){
+  const pack=group=>{
+    const rows=group.map(fact)
+    validateFacts(profile,rows)
+    return rows
+  }
+  try{return {rows:pack(native),blocked:[]}}catch{
+    const edges=new Map(native.map(w=>[w.id,new Set()]))
+    require(edges.size===native.length,'Duplicate assertion ID')
+    const byID=new Map(native.map(w=>[w.id,w]))
+    for(const w of native)for(const [,token] of w.slots)if(token.startsWith('$')&&edges.has(token.slice(1))){
+      edges.get(w.id).add(token.slice(1))
+      edges.get(token.slice(1)).add(w.id)
+    }
+    const rows=[],blocked=[]
+    for(const w of native){
+      if(!edges.has(w.id))continue
+      const ids=new Set([w.id])
+      for(const id of ids){
+        for(const k of edges.get(id))ids.add(k)
+        edges.delete(id)
+      }
+      try{rows.push(...pack([...ids].map(id=>byID.get(id))))}
+      catch(e){blocked.push({ids:[...ids],reason:e.message})}
+    }
+    return {rows,blocked}
+  }
+}

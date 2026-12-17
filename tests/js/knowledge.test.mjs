@@ -17,3 +17,15 @@ test('the library adapter keeps both parents, source and boolean domains',()=>{
   assert.throws(()=>validateFacts(profile,[wrong]))
   assert.throws(()=>validateFacts(profile,[{...wrong,slots:rows[0].slots.filter(([k])=>k!=='core.source')}]))
 })
+
+test('an invalid component never discards an unrelated record or leaves dangling references',async()=>{
+  const {components}=await import('../../browser/knowledge-context.mjs')
+  const profile=factProfile(['k.shapes','k.kinds'].map(n=>
+    readFileSync('schemas/worlds/'+n+'/schema.sop','utf8')),['k.shapes.shape'])
+  const group=parse(readFileSync('worlds/k.shapes/shards/psys2.sop','utf8'),{ordered:true})
+  const {rows,blocked}=components(profile,group)
+  assert.equal(rows.length,2)
+  assert.equal(blocked.length,8)
+  const ref=parse('@a k.shapes.shape name=test kind=flat round=true thing=$b core.source="test"\n@b k.shapes.shape name=broken core.source="test"',{ordered:true})
+  assert.equal(components(profile,ref).rows.length,0)
+})

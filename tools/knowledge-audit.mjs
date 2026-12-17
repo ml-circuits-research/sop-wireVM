@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {parse} from '../sopworld/src/parser.mjs'
-import {factProfile,fact,validateFacts} from '../browser/knowledge-context.mjs'
+import {factProfile,components} from '../browser/knowledge-context.mjs'
 const read=p=>readFileSync(p,'utf8')
 const files=read('schemas/worlds/MANIFEST.tsv').trim().split('\n').slice(1).map(s=>s.split('\t'))
 const schemas=files.filter(([p])=>p.endsWith('/schema.sop'))
@@ -25,14 +25,12 @@ for(const [name,path,size,sha] of files){
     else if(!w.type.startsWith('k.'))row.legacy++
     else {row.facts++;candidates.push(w)}
   }
-  try{
-    validateFacts(profile,candidates.map(fact))
-    row.ready+=candidates.length
-  }catch(e){
-    // One failed check blocks the whole shard. Never discard a field to make the load pass.
-    const key=name.split('/')[0]+' '+e.message.split(' ').slice(0,3).join(' ')
-    if(!issues.has(key))issues.set(key,{first:path,error:e.message,shards:0})
-    issues.get(key).shards++
+  const {rows,blocked}=components(profile,candidates)
+  row.ready+=rows.length
+  if(blocked.length){
+    const counts={}
+    for(const group of blocked)counts[group.reason]=(counts[group.reason]||0)+group.ids.length
+    issues.set(path,{path,accepted:rows.length,total:candidates.length,counts})
   }
 }
 const total=Object.fromEntries(Object.keys(Object.values(report)[0]).map(k=>[k,Object.values(report).reduce((a,r)=>a+r[k],0)]))
@@ -40,4 +38,4 @@ const body=JSON.stringify({total,privateTypes:types.filter(t=>!publicNames.has(t
 const target='schemas/worlds/fact-audit.json'
 if(process.argv.includes('--write'))writeFileSync(target,body)
 if(read(target)!==body)throw Error('Review changes to the imported facts')
-console.log(total,issues.size,'classes of blocked shards')
+console.log(total,issues.size,'shards containing blocked components')
