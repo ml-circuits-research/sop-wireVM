@@ -1,0 +1,29 @@
+@frames.match core.type of=frames.match closed=true
+@frames.match.field core.slot of=frames.match key=field kind=ref to=dialog.predicate required=true
+@frames.match.value core.slot of=frames.match key=value kind=ref to=vm.value required=true
+@frames.match.basis core.slot of=frames.match key=basis kind=atom required=true
+
+@frames.field core.type of=frames.field closed=true
+@frames.field.field core.slot of=frames.field key=field kind=ref to=dialog.predicate required=true
+@frames.field.cue core.slot of=frames.field key=cue kind=string many=true required=true
+@frames.field.import core.slot of=frames.field key=import kind=atom
+@frames.field.identity core.slot of=frames.field key=identity kind=atom
+
+@frames.act core.type of=frames.act closed=true
+@frames.act.name core.slot of=frames.act key=name kind=atom required=true
+
+@frames.kind core.type of=frames.kind closed=true
+@frames.kind.kind core.slot of=frames.kind key=kind kind=ref to=dialog.category required=true
+@frames.kind.act core.slot of=frames.kind key=act kind=atom many=true required=true
+
+@frames.relation core.type of=frames.relation closed=true
+@frames.relation.name core.slot of=frames.relation key=name kind=atom required=true
+@frames.relation.direction core.slot of=frames.relation key=direction kind=ref to=frames.direction many=true required=true
+
+@frames.direction core.type of=frames.direction closed=true
+@frames.direction.name core.slot of=frames.direction key=name kind=atom required=true
+
+@frames.set core.type of=frames.set closed=true
+@frames.set.count core.slot of=frames.set key=count kind=integer required=true
+@frames.set.item core.slot of=frames.set key=item kind=ref to=dialog.entity many=true
+@frames.set.proof core.slot of=frames.set key=proof kind=ref to=dialog.claim many=true

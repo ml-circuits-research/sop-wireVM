@@ -41,7 +41,7 @@ def python_literals(text):
 
 def collect():
     js=['tools/session-runtime.mjs']
-    for folder in ('wirevm/tools','experiments/editor','browser','demo/ui'):
+    for folder in ('wirevm/tools','experiments/editor','experiments/schema_tools','browser','demo/ui'):
         for f in sorted((ROOT/folder).rglob('*')):
             name=f.relative_to(ROOT).as_posix()
             if f.suffix=='.py':
@@ -55,7 +55,7 @@ def collect():
 
 
 def provider(name):
-    return name.startswith(('wirevm/tools/','browser/')) or name=='tools/session-runtime.mjs'
+    return name.startswith(('wirevm/tools/','browser/','experiments/schema_tools/')) or name=='tools/session-runtime.mjs'
 
 
 def generator(name):

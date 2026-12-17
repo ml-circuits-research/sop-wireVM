@@ -47,6 +47,7 @@ def ownership(home,editor,index):
             for t in module.all('exports'):
                 if t in owners:raise ValueError('Repeated extension '+t)
                 owners[t]=module.get('name')
+    extensions={m.parent.name for m in (ROOT/'worlds').glob('*/modules.sop') if m.parent!=editor}
     extra={}
     for row in csv.DictReader((home.parent/'owners.csv').open()):
         for t in row['types'].split():
@@ -56,17 +57,22 @@ def ownership(home,editor,index):
     for path in home.parent.rglob('*.sop'):
         key=path.relative_to(home.parent).as_posix()
         if key.startswith('teach/') or path.relative_to(ROOT).as_posix() in index:continue
-        if key!='wirevm.sop' and not key.startswith(('worlds/editor/','tools/')):
+        extension=key.split('/')[1] if key.startswith('worlds/') and key.split('/')[1] in extensions else None
+        if not extension and key!='wirevm.sop' and not key.startswith(('worlds/editor/','tools/')):
             raise ValueError('Unregistered schema '+key)
         for wire in parse(path.read_text(),variables=True):
             if wire.type!='core.type':continue
             t=wire.get('of')
+            if extension and (owners.get(t)!=extension or not t.startswith(extension+'.')):
+                raise ValueError('Wrong extension owner '+t)
             if key.startswith('tools/') and '/' in key[6:]:
                 if not t.startswith('tool.') or owners.get(t)!=key.split('/')[1] or wire.get('extends')!='tool.call':
                     raise ValueError('Invalid extension tool '+t)
             if t in found or (t not in owners and extra.get(t)!=key):
                 raise ValueError('Undeclared or duplicate live owner '+t)
             found.add(t)
+    missing={t for t,m in owners.items() if m in extensions}-found
+    if missing:raise ValueError('Undeclared extension exports '+str(missing))
     if extra.keys()-found:raise ValueError('Stale owner declaration')
     statuses={}
     for line in (home/'README.md').read_text().splitlines():

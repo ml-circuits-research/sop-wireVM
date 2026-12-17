@@ -1,0 +1,30 @@
+# English cues are hypotheses attached to fields. Imported terms come from w.person.
+@cue.name frames.field field=$field.name cue="name" import=w.person.person.name identity=true
+@cue.city frames.field field=$field.city cue="city" cue="live" cue="reside" cue="town" cue="home"
+@cue.work frames.field field=$field.work cue="work" import=w.person.person.occupation
+@cue.hobby frames.field field=$field.hobby cue="hobby" cue="pastime" cue="fun"
+@cue.likes frames.field field=$field.likes cue="like" cue="enjoy" cue="prefer" cue="preference" cue="love"
+@cue.colour frames.field field=$field.colour cue="colour" cue="color"
+@cue.age frames.field field=$field.age cue="age" import=w.person.person.age
+@cue.feeling frames.field field=$field.feeling cue="feel" cue="mood" cue="feeling"
+@cue.goal frames.field field=$field.goal cue="want" cue="hope" cue="goal" cue="plan"
+@cue.place frames.field field=$field.place cue="place" cue="where" cue="location"
+@cue.time frames.field field=$field.time cue="time" cue="when" cue="date"
+@cue.cause frames.field field=$field.cause cue="reason" cue="why" cue="cause" cue="delay"
+@cue.companion frames.field field=$field.companion cue="with" cue="companion" cue="join" cue="accompany"
+@cue.activity frames.field field=$field.activity cue="doing" cue="activity"
+@cue.type frames.field field=$field.type cue="kind" cue="type" cue="sort"
+@act.write frames.act name=write
+@act.correct frames.act name=correct
+@act.deny frames.act name=deny
+@direction.out frames.direction name=out
+@direction.in frames.direction name=in
+@relation.role frames.relation name=role direction=$direction.out direction=$direction.in
+@accept.person frames.kind kind=$kind.person act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.group frames.kind kind=$kind.group act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.place frames.kind kind=$kind.place act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.object frames.kind kind=$kind.object act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.animal frames.kind kind=$kind.animal act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.event frames.kind kind=$kind.event act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.activity frames.kind kind=$kind.activity act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in
+@accept.concept frames.kind kind=$kind.concept act=link act=write act=correct act=deny act=value act=test act=inverse act=count act=out act=in

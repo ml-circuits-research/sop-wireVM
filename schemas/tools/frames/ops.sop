@@ -1,0 +1,75 @@
+@tool.frame-link core.type of=tool.frame-link extends=tool.call closed=true
+@tool.frame-link.parent core.slot of=tool.frame-link key=parent kind=ref to=dialog.subject required=true
+@tool.frame-link.parent.param tool.param twire="tool.frame-link" key="parent" position=1 accepts=wire
+@tool.frame-link.relation core.slot of=tool.frame-link key=relation kind=ref to=frames.relation required=true
+@tool.frame-link.relation.param tool.param twire="tool.frame-link" key="relation" position=2 accepts=wire
+@tool.frame-link.role core.slot of=tool.frame-link key=role kind=ref to=vm.value required=true
+@tool.frame-link.role.param tool.param twire="tool.frame-link" key="role" position=3 accepts=wire
+@tool.frame-link.kind core.slot of=tool.frame-link key=kind kind=ref to=dialog.category required=true
+@tool.frame-link.kind.param tool.param twire="tool.frame-link" key="kind" position=4 accepts=wire
+
+@tool.frame-find core.type of=tool.frame-find extends=tool.call closed=true
+@tool.frame-find.field core.slot of=tool.frame-find key=field kind=ref to=dialog.predicate required=true
+@tool.frame-find.field.param tool.param twire="tool.frame-find" key="field" position=1 accepts=wire
+@tool.frame-find.value core.slot of=tool.frame-find key=value kind=ref to=vm.value required=true
+@tool.frame-find.value.param tool.param twire="tool.frame-find" key="value" position=2 accepts=wire
+
+@tool.frame-set core.type of=tool.frame-set extends=tool.call closed=true
+@tool.frame-set.subject core.slot of=tool.frame-set key=subject kind=ref to=dialog.subject required=true
+@tool.frame-set.subject.param tool.param twire="tool.frame-set" key="subject" position=1 accepts=wire
+@tool.frame-set.field core.slot of=tool.frame-set key=field kind=ref to=dialog.predicate required=true
+@tool.frame-set.field.param tool.param twire="tool.frame-set" key="field" position=2 accepts=wire
+@tool.frame-set.act core.slot of=tool.frame-set key=act kind=ref to=frames.act required=true
+@tool.frame-set.act.param tool.param twire="tool.frame-set" key="act" position=3 accepts=wire
+@tool.frame-set.value core.slot of=tool.frame-set key=value kind=ref to=vm.value required=true
+@tool.frame-set.value.param tool.param twire="tool.frame-set" key="value" position=4 accepts=wire
+
+@tool.frame-lookup core.type of=tool.frame-lookup extends=tool.call closed=true
+@tool.frame-lookup.subject core.slot of=tool.frame-lookup key=subject kind=ref to=dialog.subject required=true
+@tool.frame-lookup.subject.param tool.param twire="tool.frame-lookup" key="subject" position=1 accepts=wire
+@tool.frame-lookup.field core.slot of=tool.frame-lookup key=field kind=ref to=dialog.predicate required=true
+@tool.frame-lookup.field.param tool.param twire="tool.frame-lookup" key="field" position=2 accepts=wire
+
+@tool.frame-confirm core.type of=tool.frame-confirm extends=tool.call closed=true
+@tool.frame-confirm.subject core.slot of=tool.frame-confirm key=subject kind=ref to=dialog.subject required=true
+@tool.frame-confirm.subject.param tool.param twire="tool.frame-confirm" key="subject" position=1 accepts=wire
+@tool.frame-confirm.field core.slot of=tool.frame-confirm key=field kind=ref to=dialog.predicate required=true
+@tool.frame-confirm.field.param tool.param twire="tool.frame-confirm" key="field" position=2 accepts=wire
+@tool.frame-confirm.value core.slot of=tool.frame-confirm key=value kind=ref to=vm.value required=true
+@tool.frame-confirm.value.param tool.param twire="tool.frame-confirm" key="value" position=3 accepts=wire
+
+@tool.frame-address core.type of=tool.frame-address extends=tool.call closed=true
+@tool.frame-address.subject core.slot of=tool.frame-address key=subject kind=ref to=dialog.subject required=true
+@tool.frame-address.subject.param tool.param twire="tool.frame-address" key="subject" position=1 accepts=wire
+@tool.frame-address.field core.slot of=tool.frame-address key=field kind=ref to=dialog.predicate required=true
+@tool.frame-address.field.param tool.param twire="tool.frame-address" key="field" position=2 accepts=wire
+
+@tool.frame-update core.type of=tool.frame-update extends=tool.call closed=true
+@tool.frame-update.address core.slot of=tool.frame-update key=address kind=ref to=dialog.address required=true
+@tool.frame-update.address.param tool.param twire="tool.frame-update" key="address" position=1 accepts=wire
+@tool.frame-update.act core.slot of=tool.frame-update key=act kind=ref to=frames.act required=true
+@tool.frame-update.act.param tool.param twire="tool.frame-update" key="act" position=2 accepts=wire
+@tool.frame-update.value core.slot of=tool.frame-update key=value kind=ref to=vm.value required=true
+@tool.frame-update.value.param tool.param twire="tool.frame-update" key="value" position=3 accepts=wire
+
+@tool.frame-get core.type of=tool.frame-get extends=tool.call closed=true
+@tool.frame-get.address core.slot of=tool.frame-get key=address kind=ref to=dialog.address required=true
+@tool.frame-get.address.param tool.param twire="tool.frame-get" key="address" position=1 accepts=wire
+
+@tool.frame-inverse core.type of=tool.frame-inverse extends=tool.call closed=true
+@tool.frame-inverse.field core.slot of=tool.frame-inverse key=field kind=ref to=dialog.predicate required=true
+@tool.frame-inverse.field.param tool.param twire="tool.frame-inverse" key="field" position=1 accepts=wire
+@tool.frame-inverse.value core.slot of=tool.frame-inverse key=value kind=ref to=vm.value required=true
+@tool.frame-inverse.value.param tool.param twire="tool.frame-inverse" key="value" position=2 accepts=wire
+
+@tool.frame-related core.type of=tool.frame-related extends=tool.call closed=true
+@tool.frame-related.subject core.slot of=tool.frame-related key=subject kind=ref to=dialog.subject required=true
+@tool.frame-related.subject.param tool.param twire="tool.frame-related" key="subject" position=1 accepts=wire
+@tool.frame-related.relation core.slot of=tool.frame-related key=relation kind=ref to=frames.relation required=true
+@tool.frame-related.relation.param tool.param twire="tool.frame-related" key="relation" position=2 accepts=wire
+@tool.frame-related.direction core.slot of=tool.frame-related key=direction kind=ref to=frames.direction required=true
+@tool.frame-related.direction.param tool.param twire="tool.frame-related" key="direction" position=3 accepts=wire
+
+@tool.frame-match core.type of=tool.frame-match extends=tool.call closed=true
+@tool.frame-match.source core.slot of=tool.frame-match key=source kind=ref to=channel.turn required=true
+@tool.frame-match.source.param tool.param twire="tool.frame-match" key="source" position=1 accepts=wire
