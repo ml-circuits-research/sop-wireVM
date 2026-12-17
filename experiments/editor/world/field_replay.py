@@ -7,7 +7,7 @@ from compare import WORK, SPEC, Canvas, Session, Request, PUBLIC, records, verif
 def export_trace(path, request, outcome, after):
     vm = request.session.begin(request.syntax)
     assert request.session.dump() == Session.load(request.session.dump()).dump()
-    static = [w for w in PUBLIC if w.type == 'talk.predicate']
+    static = [w for w in PUBLIC if w.type == 'dialog.predicate']
     lines = ['# A request from reader to result', '',
              'Replayed with the portable editor. The model chose the city. The diagnostic changes only the field argument.',
              '', request.text, '']
@@ -54,14 +54,14 @@ def run():
             assert not outcome.error and outcome.response == r['reply']
             s = outcome.session
             trace.append(dict(text=r['text'],syntax=ref['syntax'],calls=r['program'],
-                              outputs=[str(w) for w in outcome.events if w.type.startswith('talk.')],
+                              outputs=[str(w) for w in outcome.events if w.type.startswith('dialog.')],
                               reply=outcome.response))
         syntax += any(w.type=='syntax.nominal' and w.get('head')=='name' for w in parse(request.syntax))
         assert last['program'].count('field=$field.city ') == 1
         intervention = last['program'].replace('field=$field.city ', 'field=$field.name ')
         after = verify(request,intervention)
-        answer = [str(w) for w in after.events if w.type=='talk.finding']
-        expected = [str(w) for w in parse(ref['trace']) if w.type=='talk.finding']
+        answer = [str(w) for w in after.events if w.type=='dialog.finding']
+        expected = [str(w) for w in parse(ref['trace']) if w.type=='dialog.finding']
         fixed += not after.error and answer == expected and len(answer) == 1 and after.response == ref['response']
         if not example:
             export_trace(folder/'single-person.md',request,outcome,after)

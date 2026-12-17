@@ -12,7 +12,7 @@ def evidence(events):
     reports=[w for w in events if w.type=='tool.dialog-report']
     if not reports:return None
     # A later tool can replace a previous answer. Credit only the displayed report.
-    last=next((w for w in reversed(events) if w.type=='draw.result'),None)
+    last=next((w for w in reversed(events) if w.type in ('vm.result','draw.result')),None)
     if last is not None and last.get('by')!=reports[-1].id:return None
     w=by_id[reports[-1].get('finding')]
     cause=next((a for a in reversed(events[:events.index(w)]) if a.type.startswith('tool.')),None)

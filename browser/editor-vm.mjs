@@ -2,14 +2,14 @@
 import {wire,str,atom,ref,get,all,object,turn,perception,reading,serialize} from './editor-wires.mjs'
 import {edit,lookup,requireThat as check} from './editor-scene.mjs'
 import {render,verifyImage} from './editor-svg.mjs'
-import {emptyWorld,dialogueContext,perform} from './editor-dialogue.mjs'
+import {emptyWorld,perform} from './editor-dialogue.mjs'
 import {checkEffect,checkMenu,checkLinks} from './tool-contract.mjs'
 const lower=s=>s.toLowerCase()
 // Records can come back from a snapshot with another field order. Arrays stay ordered.
 const same=(a,b)=>a===b||Boolean(a&&b&&typeof a==='object'&&typeof b==='object'&&
   Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
   Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k])))
-import {handle,view,question,memory,bar,clock,openState,changeState,readState} from './editor-state.mjs'
+import {handle,view,question,activeMemory,memory,bar,clock,openState,changeState,readState} from './editor-state.mjs'
 export function context(c,s){
   const state=[wire('rev','draw.revision',atom('number',s.scene.revision))]
   for(const o of s.scene.objects)state.push(handle(o),view(c,'view.'+o.id,o,'rev'))
@@ -17,8 +17,7 @@ export function context(c,s){
   state.push(wire('history','draw.history',atom('undo',s.back.length),atom('redo',s.forward.length),str('last',s.last)))
   if(s.pending)state.push(question('pending',s.pending))
   s.scene.bars.forEach((entry,i)=>state.push(bar('bar'+i,entry)))
-  if(c.dialogue)state.push(...dialogueContext(s.world??emptyWorld()))
-  else s.names.forEach((entry,i)=>state.push(memory('memory'+i,entry)))
+  state.push(...activeMemory(s.current?s:{...s,current:openState(c,s)}))
   return state
 }
 function describe(o){
@@ -93,7 +92,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     const w=mem.get(key)
     if(w.type==='draw.selection')return all(w,'member')
     if(w.type==='draw.issue')return get(w,'field')
-    if(w.type==='draw.value')return get(w,'text')
+    if(w.type==='vm.value')return get(w,'text')
     return get(w,'id')
   }
   const call=(type,args)=>{
@@ -133,6 +132,7 @@ export function begin(c,parse,s,sentences,provided=[]){
     function answer(text,status='answer',ids=[],removed=[]){
       check(text,'Empty response')
       response=text
+      if(type.startsWith('tool.dialog-'))return put(wire(id(),'vm.result',ref('by',by),atom('status',status),str('text',text)))
       return add('result',ref('by',by),ref('revision',revision),atom('status',status),str('text',text),
                  ...ids.map(k=>ref('object',k)),...removed.map(k=>str('removed',k)))
     }
@@ -277,7 +277,7 @@ export function begin(c,parse,s,sentences,provided=[]){
       verify(events.at(-1).id)
     }
     const lastWire=events.at(-1)
-    check(response&&['draw.result','draw.outcome'].includes(lastWire.type)&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
+    check(response&&['vm.result','draw.result','draw.outcome'].includes(lastWire.type)&&get(lastWire,'by')===calls.at(-1).id,'Unfinished program')
     call('tool.halt',{answer:lastWire.id})
     checkEffect(events.slice(-1),mem,['clock'])
     const last=changed?events.filter(w=>w.type==='draw.result'&&get(w,'status')==='changed').map(w=>get(w,'text')).join(' '):s.last

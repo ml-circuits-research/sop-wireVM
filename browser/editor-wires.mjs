@@ -1,3 +1,4 @@
+import stateSchema from './state-profile.mjs'
 // A wire has an id, a type, and ordered slots of the form [key, str|atom|ref, value].
 import {hasher} from './editor-network.mjs'
 export const str=(k,v)=>[k,'str',v],ref=(k,v)=>[k,'ref',v],atom=(k,v)=>[k,'atom',String(v)]
@@ -56,9 +57,9 @@ export function perception(config,sentences,index){
     let source=ids[0]
     if(ids.length>1){
       source='evidence.'+key
-      result.push(wire(source,'draw.evidence',ref('turn','user'),...ids.map(k=>ref('source',k))))
+      result.push(wire(source,'vm.evidence',ref('turn','user'),...ids.map(k=>ref('source',k))))
     }
-    result.push(wire('literal.'+key,'draw.value',str('text',value),ref('source',source)))
+    result.push(wire('literal.'+key,'vm.value',str('text',value),ref('source',source)))
   }
   for(const k of Object.keys(config.book.issue))result.push(wire('issue.'+k,'draw.issue',ref('source','user'),str('field',k)))
   return result
@@ -124,7 +125,7 @@ function evidenceOf(syntax,pair,ordered){
   return v=>evidence.get(v)?.values()??[]
 }
 export function represent(config,state,inputs){
-  if(state.some(w=>!w.type.startsWith('draw.')&&!w.type.startsWith('talk.')))
+  if(state.some(w=>!w.type.startsWith('draw.')&&!stateSchema.scopes.memory.includes(w.type)))
     throw Error('Expected only board and world observations')
   const pair=hasher(config.bins)
   const labels=new Set(),paths=new Map(),properties=new Map(),highlight=new Map()
@@ -168,7 +169,7 @@ export function represent(config,state,inputs){
         const target=memory.get(value),index=address.get(value)
         if(!target)throw Error('Missing reference '+value)
         f.push(pair(role,target.type))
-        if(target.type==='draw.value')f.push(pair(role,lower(get(target,'text'))))
+        if(target.type==='vm.value')f.push(pair(role,lower(get(target,'text'))))
         if(object(target))for(const item of evidence(lower(get(target,'label'))))f.push(pair(role+'/binding',String(item[2])))
         if(index<config.public.length)f.push(pair(role,value))
         else if(index!=null)f.push(pair(role+'/distance',String(handles.length-1-index)))
@@ -176,7 +177,7 @@ export function represent(config,state,inputs){
         const v=lower(value)
         f.push(pair(role,v))
         if(w.type.startsWith('syntax.'))f.push(pair('word',v),pair('abstract/'+name,abstract(v)))
-        if(w.type==='draw.value'||object(w)&&name==='label')f.push(pair('class',abstract(v)),...evidence(v))
+        if(w.type==='vm.value'||object(w)&&name==='label')f.push(pair('class',abstract(v)),...evidence(v))
       }
     }
     for(const view of properties.get(w.id)??[]){

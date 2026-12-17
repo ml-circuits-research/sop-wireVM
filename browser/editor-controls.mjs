@@ -10,7 +10,7 @@ export function direct(session,control){
   const add=(name,args)=>steps.push({type:'tool.draw-'+name,args})
   const value=v=>{
     const text=String(v),id='form.value.'+handle(text)
-    if(!sources.has(id))sources.set(id,wire(id,'draw.value',str('text',text),ref('source','user')))
+    if(!sources.has(id))sources.set(id,wire(id,'vm.value',str('text',text),ref('source','user')))
     return id
   }
   if(kind==='help'||kind==='examples')add(kind,{source:'user'})

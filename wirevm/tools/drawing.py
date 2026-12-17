@@ -149,7 +149,7 @@ class DrawingVM(VM):
         return None
 
     def add(self,wtype,slots,origin):
-        wire=Wire(self.new_id('d'),'draw.'+wtype,slots)
+        wire=Wire(self.new_id('d'),'vm.value' if wtype=='value' else 'draw.'+wtype,slots)
         self.into_wmem(wire,origin)
         return wire.id
 
@@ -174,7 +174,7 @@ class DrawingVM(VM):
             return tuple(wire.all('member'))
         if wire.type=='draw.issue':
             return wire.get('field')
-        if wire.type=='draw.value':
+        if wire.type=='vm.value':
             return wire.get('text')
         return wire.get('id')
 

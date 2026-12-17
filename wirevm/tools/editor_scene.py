@@ -18,9 +18,9 @@ if DIALOGUE:
     CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/conversation.sop').read_text())]
     if os.environ.get('WIREVM_EDITOR_REFERENCES')=='1':
         CATALOG = [*CATALOG,*parse((ROOT/'worlds/editor/references.sop').read_text())]
-PUBLIC = tuple(w for w in CATALOG if w.type!='draw.entry')
+PUBLIC = tuple(w for w in CATALOG if w.type!='vm.entry')
 for w in CATALOG:
-    if w.type=='draw.entry':
+    if w.type=='vm.entry':
         BOOK[w.get('category')][w.get('name')] = w.get('content')
 INK = CAT['colour'] | BOOK['colour']
 SIZES = {k:float(v) for k,v in BOOK['scale'].items()}

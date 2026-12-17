@@ -197,7 +197,7 @@ def replay(s,row):
     return s,vm
 
 def literal(vm,text):
-    options=[w for w in vm.messages if w.type=='draw.value' and w.get('text').casefold()==text.casefold()]
+    options=[w for w in vm.messages if w.type=='vm.value' and w.get('text').casefold()==text.casefold()]
     exact=[w for w in options if w.get('text')==text]
     if len(exact or options)!=1:
         raise Refused('literal missing or ambiguous')

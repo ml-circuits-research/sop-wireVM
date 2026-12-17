@@ -91,7 +91,7 @@ class Editor(VM):
             return 'wrong argument set'
         if call.type=='tool.halt':
             key = call.get('answer')
-            if not self.trace or self.origin[key]!=self.trace[-1].id or self.wmem[key].type!='draw.result' and self.wmem[key].type!='draw.outcome':
+            if not self.trace or self.origin[key]!=self.trace[-1].id or self.wmem[key].type not in ('vm.result','draw.result','draw.outcome'):
                 return 'halt needs the last answer'
             if self.revision!='rev' and (self.checked!=self.revision or self.trace[-1].type!='tool.draw-check'):
                 return 'unchecked change'

@@ -19,6 +19,8 @@ HOST = frozenset(k for k in ALLOWED if k=='tool.draw-render' or k=='tool.draw-ch
 OPS = [None,*sorted(ALLOWED-HOST)]
 SLOTS = [[key for key,_ in schema.PARAMS[op]] if op else [] for op in OPS]
 CLASSES = [None,*sorted({TYPES[op,key] for op,keys in zip(OPS,SLOTS) for key in keys}|set(OBJECT_TYPES))]
+MEMORY = frozenset(t for row in parse((ROOT/'worlds/editor/state.sop').read_text())
+                   if row.get('name')=='memory' for t in row.all('type'))
 S = len(PUBLIC)
 BINS = 16384
 D = 1024
@@ -132,7 +134,7 @@ def mask():
 class Representation:
     """Wire roles, links, observed slots, and evidence for a handle. No raw text."""
     def __init__(self,state,inputs,ordered=V2 or os.environ.get("WIREVM_EDITOR_ORDER")=="joint"):
-        if any(not w.type.startswith('draw.') and not w.type.startswith('talk.') for w in state):
+        if any(not w.type.startswith('draw.') and w.type not in MEMORY for w in state):
             raise ValueError('model state must contain only board and world observations')
         self.ordered = ordered
         self.occurrences = occurrences(inputs)
@@ -196,7 +198,7 @@ class Representation:
             if t==REF:
                 target = self.memory[value]
                 yield pair(role,target.type)
-                if target.type=='draw.value':
+                if target.type=='vm.value':
                     yield pair(role,target.get('text').lower())
                 if target.type in OBJECT_TYPES:
                     for item in sorted(self.evidence[target.get('label').lower()]):
@@ -211,7 +213,7 @@ class Representation:
                 if w.type.startswith('syntax.'):
                     yield pair('word',value)
                     yield pair('abstract/'+name,self.abstract(value))
-                if w.type=='draw.value' or w.type in OBJECT_TYPES and name=='label':
+                if w.type=='vm.value' or w.type in OBJECT_TYPES and name=='label':
                     yield pair('class',self.abstract(value))
                     yield from sorted(self.evidence[value])
         for view in self.properties[w.id]:

@@ -21,7 +21,7 @@ export function question(id,[field,anchor,ids]){
   return wire(id,'draw.pending',str('field',field),...(anchor?[ref('anchor',anchor)]:[]),...ids.map(k=>ref('candidate',k)))
 }
 export function memory(id,[owner,value,n]){
-  return wire(id,'draw.memory',str('owner',owner),str('value',value),atom('turn',n))
+  return wire(id,'dialog.memory',str('owner',owner),str('value',value),atom('turn',n))
 }
 export function bar(id,[k,v]){
   return wire(id,'draw.bar',str('label',k),atom('amount',Number.isInteger(v)?v+'.0':v))
@@ -85,7 +85,14 @@ function claims(c,{world=emptyWorld(),names}){
     }
     return entities.get(key).id
   }
-  const rows=world.journal.map((f,i)=>wire('claim.'+i,'state.claim',ref('subject',entity(f.subject)),ref('speaker',entity(f.speaker)),
+  // Addresses within one turn do not change if a previous turn is absent.
+  const counts=new Map()
+  function claimID(turn){
+    const n=counts.get(turn)??0
+    counts.set(turn,n+1)
+    return 'claim.'+turn+'.'+n
+  }
+  const rows=world.journal.map(f=>wire(claimID(f.turn),'state.claim',ref('subject',entity(f.subject)),ref('speaker',entity(f.speaker)),
     str('category',f.category),str('field',f.field),str('value',f.value),atom('turn',f.turn),atom('polarity',f.positive?'positive':'negative')))
   world.mentions.forEach(([key,field,turn],i)=>rows.push(wire('mention.'+i,'state.mention',
     ref('subject',entity(key)),str('field',field),atom('turn',turn))))
@@ -101,12 +108,27 @@ function claims(c,{world=emptyWorld(),names}){
   return [...entities.values(),...rows]
 }
 
+// A projection selects existing wires. Only the journal includes superseded
+// claims. Keep the subject, speaker, parents and open questions as references.
+export function activeMemory(s){
+  const graph=s.current
+  check(graph instanceof SOPWorldInstance,'Expected a session graph')
+  const ledger=graph.select('state.claim')
+  const wanted=conversationView({journal:ledger.map(w=>({
+    id:w.id,subject:get(w,'subject'),field:get(w,'field'),value:get(w,'value'),
+    positive:get(w,'polarity')==='positive'
+  }))}).facts.values()
+  const activeIDs=new Set(Array.from(wanted,f=>f.id))
+  return [...graph].filter(w=>profile.scopes.memory.includes(w.type)&&
+    (w.type!=='state.claim'||activeIDs.has(w.id)))
+}
+
 function conversation(c,g){
   if(!c.dialogue){
-    check(![...g].some(w=>profile.scopes.memory.includes(w.type)&&w.type!=='draw.memory'),'Dialogue disabled')
-    return {names:g.select('draw.memory').map(w=>[get(w,'owner'),get(w,'value'),+get(w,'turn')])}
+    check(![...g].some(w=>profile.scopes.memory.includes(w.type)&&w.type!=='dialog.memory'),'Dialogue disabled')
+    return {names:g.select('dialog.memory').map(w=>[get(w,'owner'),get(w,'value'),+get(w,'turn')])}
   }
-  check(!g.select('draw.memory').length,'Legacy memory')
+  check(!g.select('dialog.memory').length,'Legacy memory')
   const key=id=>get(g.get(id,'state.entity'),'key'),subject=w=>key(get(w,'subject'))
   for(const w of g.select('state.entity')){
     const v=key(w.id),sep=v.lastIndexOf('/')

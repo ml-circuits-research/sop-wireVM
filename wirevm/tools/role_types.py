@@ -37,7 +37,7 @@ def from_wordnet(root=None):
         return data.decode('utf8').splitlines()
     entries=parse(CATEGORIES.read_text())
     mapping={w.get('name'):w.get('content') for w in entries
-             if w.type=='draw.entry' and w.get('category')=='talk-lexname'}
+             if w.type=='vm.entry' and w.get('category')=='talk-lexname'}
     if len(entries)!=len(mapping) or not mapping:raise ValueError('Invalid WordNet mapping')
     names=verified('lexnames','4767e2a1c6e68c1a93aa6b7c4ef7ebe9a815b50d7d5aac2788696f2cf3633bf1')
     labels={f[0]:mapping[f[1]] for f in map(str.split,names) if f[1] in mapping}

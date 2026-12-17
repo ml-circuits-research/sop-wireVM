@@ -42,6 +42,7 @@ export function checkEffect(wires,mem,writes=[]){
     for(const w of outputs){
       if(w.type===rule.must[required])required++
       else need(optional.delete(w.type)||rule.many.includes(w.type),'Unexpected result '+w.type)
+      if(w.type==='dialog.turn')need(w.slots.some(([k])=>k==='member'),'Empty utterance')
       for(const [k,t,v] of w.slots){
         if(k==='by'&&t==='ref')need(v===call.id,'Incorrect producer of '+w.id)
       }

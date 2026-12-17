@@ -89,8 +89,8 @@ def record(index,before,gold,expected,predicted,row,origins=None):
         score(before,gold,expected,predicted,row,metrics,origins)
         if REFERENCES and ('tool.dialog-resolve ' in row['calls'] or 'tool.dialog-pick ' in row['calls']):
             # A coincidentally right name or generic clarification is not a verified reference.
-            want=next(w for w in parse(row['trace']) if w.type=='talk.entity')
-            got=next((w for w in predicted.events if w.type=='talk.entity'),None)
+            want=next(w for w in parse(row['trace']) if w.type=='dialog.subject')
+            got=next((w for w in predicted.events if w.type=='dialog.subject'),None)
             kind='pick' if 'tool.dialog-pick ' in row['calls'] else 'resolve'
             matched=any(w.type=='tool.dialog-'+kind for w in predicted.calls)
             key=want.get('key')

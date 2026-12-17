@@ -66,7 +66,7 @@ def run(case,initial=None):
             else:
                 at=expected[g.key,g.field]
                 assert g.value==at[0] and vm.response==g.value+'.'
-                finding=next(w for w in vm.events if w.type=='talk.finding')
+                finding=next(w for w in vm.events if w.type=='dialog.finding')
                 assert (finding.get('subject'),finding.get('field'),int(finding.get('turn')))==(g.key,g.field,at[1])
                 assert not session.world.clarification
         assert {(k,f):(v.value,v.turn) for (k,f),v in session.world.current().items()}==expected
@@ -110,7 +110,7 @@ def migrate(episode):
             s,_=replay(s,row)
             continue
         vm=s.begin(row['syntax'],svg_version=renderer_version(row))
-        mentions=[w for w in vm.messages if w.type=='draw.value' and w.get('text').casefold() in ('it','its')]
+        mentions=[w for w in vm.messages if w.type=='vm.value' and w.get('text').casefold() in ('it','its')]
         pronoun,=mentions
         person,_=do(vm,'dialog-resolve',mention=pronoun.id)
         slot,=do(vm,'dialog-field',subject=person,field='field.colour')

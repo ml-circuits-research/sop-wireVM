@@ -9,7 +9,7 @@ import {represent,reading,get,serialize,handle} from './editor-wires.mjs'
 import {begin,parseProgram,program,control} from './editor-vm.mjs'
 
 import {dump,restore,clock,openState} from './editor-state.mjs'
-import {dialogueText} from './editor-dialogue.mjs'
+import {activeMemory} from './editor-state.mjs'
 
 export function sceneText(s){
   const bits=[]
@@ -24,8 +24,7 @@ export function sceneText(s){
   if(s.scene.bars.length)bits.push('bars '+s.scene.bars.map(([k,v])=>k+' '+v+(Number.isInteger(v)?'.0':'')).join(', '))
   if(s.focus)bits.push('selected '+s.focus)
   if(s.pending)bits.push('waiting '+s.pending[0]+' '+s.pending[1]+' '+s.pending[2].join(' '))
-  if(s.world)bits.push(...dialogueText(s.world))
-  else for(const [owner,name] of s.names)bits.push(owner+' named '+name)
+  if(s.current)bits.push(...activeMemory(s).map(serialize))
   bits.push('rev '+s.scene.revision+' undo '+s.back.length+' redo '+s.forward.length)
   if(s.last)bits.push('last edit '+s.last)
   return bits.join('\n')
@@ -45,7 +44,7 @@ function trace(vm){
     if(w.type.startsWith('tool.'))result.push({action:serialize(w),result:''})
     else{
       const last=result.at(-1)
-      if(['draw.result','draw.outcome'].includes(w.type))last.result=get(w,'text')||get(w,'status')
+      if(['vm.result','draw.result','draw.outcome'].includes(w.type))last.result=get(w,'text')||get(w,'status')
       else if(['draw.node','draw.selection','draw.edge','draw.group','draw.svg'].includes(w.type))last.result=w.id
     }
   }
