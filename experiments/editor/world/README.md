@@ -4,6 +4,8 @@ We run the browser providers in Node during training and evaluation.<br>
 A session is a graph of typed SOP wires, including entity relationships, pending questions and the current drawing.<br>
 Persist the source examples and checkpoints. Recompute observations in RAM when fitting. See [the audit](../../../PLAN.md).
 
+[One complete turn](comparison/single-person.md) shows the wires returned by the reader, stored in SOP, projected for the models and returned by each tool. Reproduce it with `conversation_run.py world world/field_replay` after the field audit.
+
 ## API
 
 [The state profile](../../../worlds/editor/state.sop) assigns each stored wire type to one write scope. A scope limits what a provider can replace. A typed reference determines identity. Matching labels or nearby text never merge two IDs. A view references an object and its revision, a claim references its subject and speaker, and an entity can reference its parent. New cross-domain links need explicit typed slots.

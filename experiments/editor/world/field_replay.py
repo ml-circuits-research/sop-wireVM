@@ -1,7 +1,27 @@
 """Diagnostic only. Change one field argument after replaying the model's own earlier calls."""
 from collections import defaultdict
 import json
-from compare import WORK, SPEC, Canvas, Session, Request, records, verify, parse, fingerprint
+from compare import WORK, SPEC, Canvas, Session, Request, PUBLIC, records, verify, parse, fingerprint
+
+
+def export_trace(path, request, outcome, after):
+    vm = request.session.begin(request.syntax)
+    assert request.session.dump() == Session.load(request.session.dump()).dump()
+    static = [w for w in PUBLIC if w.type == 'talk.predicate']
+    lines = ['# A request from reader to result', '',
+             'Replayed with the portable editor. The model chose the city. The diagnostic changes only the field argument.',
+             '', request.text, '']
+    def show(title, wires):
+        lines.extend(['## '+title, '', '```', *(str(w) for w in wires), '```', ''])
+    show('Syntax from the reader',parse(request.syntax))
+    show('Current message and copyable values in the VM',vm.messages)
+    show('Complete saved world at the start of this turn',request.session.dump().splitlines())
+    show('Active state projected for the wire policies',vm.state)
+    show('Public predicates shared across sessions',static)
+    show('Executed wireVSS calls and results including the host stop',outcome.events)
+    show('Same calls with the requested property supplied for diagnosis',after.events)
+    show('Text input that toolLLM would receive on the same world',request.session.prompt(request.text).splitlines())
+    path.write_text('\n'.join(lines))
 
 
 def run():
@@ -44,6 +64,7 @@ def run():
         expected = [str(w) for w in parse(ref['trace']) if w.type=='talk.finding']
         fixed += not after.error and answer == expected and len(answer) == 1 and after.response == ref['response']
         if not example:
+            export_trace(folder/'single-person.md',request,outcome,after)
             example = dict(session=last['session'], trace=trace,
                            after_intervention=dict(result=answer,reply=after.response))
     assert n == measured['single_person']['demo']['total']['city_instead_of_name']
