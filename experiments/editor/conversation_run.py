@@ -37,7 +37,6 @@ if __name__=='__main__':
         run('wire_fit','both','6')
         for mode in ('toolVSS','wireVSS'):
             run('compare',mode,'test','cuda')
-            run('transfer',mode)
             run('dialogue/measure',mode)
         run('distribute','catalog','wireVSS','toolVSS')
         run('release')
@@ -50,7 +49,6 @@ if __name__=='__main__':
     elif job=='language':
         run('gemma_fit','2')
         run('compare','toolLLM','test','cuda')
-        run('transfer','toolLLM')
         run('dialogue/measure','toolLLM')
         run('gemma_export','Q5_0')
     elif job=='roles':

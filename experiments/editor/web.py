@@ -1,4 +1,4 @@
-"""Conservative, training-only extraction. The paired scene is simulated, even for an archived utterance."""
+"""Historical weak labels from a command grammar. Source text is from the training directory. The paired scene is simulated, even for an archived utterance."""
 import subprocess
 from traces import *
 from build import session

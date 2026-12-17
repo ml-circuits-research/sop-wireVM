@@ -1,4 +1,4 @@
-"""Held-out editor probes. Only text and a public board enter the assistant."""
+"""Historical diagnostic. English pattern matches supplied both inclusion and weak labels."""
 from collections import Counter,defaultdict
 from shared import *
 from wirevm.tools.editor_scene import INK
@@ -262,6 +262,8 @@ def scripted():
 
 
 if __name__=='__main__':
+    if CIRCUITS:
+        raise SystemExit('Grammar-labelled cases are ineligible for the circuits evaluation')
     if sys.argv[1]=='inventory':
         for entry in magic():print(*entry,sep=' | ')
     elif sys.argv[1]=='freeze':freeze()

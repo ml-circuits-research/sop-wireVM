@@ -93,11 +93,23 @@ def dialogue_stream(spec,splits,source=WORK):
         raise ValueError('mismatched mixed training stream')
 
 
-def episodes(splits=('train','dev')):
+def episodes(splits=('train','dev'),*,audit_all_sources=False):
     spec=specification()
     if WORLD:
         from world.pairs import sessions
-        yield from sessions(spec,splits)
+        weak=spec.get('weak_labels',{})
+        seen=Counter()
+        for group in sessions(spec,splits):
+            first=group[0]
+            if first['source'] in weak and first['split']!='train':
+                if len(group)!=1:raise ValueError('Review a multi-turn weak source before partitioning')
+                seen[first['source'],first['split']]+=1
+                if not audit_all_sources:continue
+            yield group
+        for name,counts in weak.items():
+            for part in splits:
+                if part!='train' and seen[name,part]!=counts[part]:
+                    raise ValueError('Untracked weak labels in '+name)
         return
     if DIALOGUE:
         yield from dialogue_stream(spec,splits)

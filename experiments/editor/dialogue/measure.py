@@ -38,7 +38,7 @@ def summarize(mode):
     assert info['manifest']==fingerprint() and totals(rows)==info['counts']
     original=[r for r in rows if not r['source'].startswith('talk-')]
     new=[r for r in rows if r['source'].startswith('talk-')]
-    assert len(original)==13213 and len(new)==specification()['counts']['test.additional_turns']
+    assert len(original)==specification()['counts']['test.turns']-specification()['counts']['test.additional_turns'] and len(new)==specification()['counts']['test.additional_turns']
     # The former models could use earlier syntax on open questions. Do not treat those
     # outputs as the control for an identical input contract.
     prior=None

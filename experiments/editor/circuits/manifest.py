@@ -20,6 +20,16 @@ def freeze():
     source=json.loads(parent.read_text())
     if checksum(HERE/'references/dataset.json')!=source['parent']:
         raise ValueError('Changed source manifest')
+    # Each selected WebMeet prompt was a single-turn case. Count these rows
+    # at replay as well, so a multi-turn source cannot be removed accidentally.
+    refs=json.loads((HERE/'references/dataset.json').read_text())
+    weak={k:v for k,v in refs['by_source'].items() if k.startswith('webmeet-')}
+    source['source_counts']=dict(source['counts'])
+    source['weak_labels']=weak
+    for split in ('dev','test'):
+        excluded=sum(group[split] for group in weak.values())
+        for unit in ('sessions','turns'):
+            source['counts'][split+'.'+unit]-=excluded
     paths=['schemas/tools/*.sop','schemas/worlds/editor/*.sop','schemas/wirevm.sop',
            'worlds/editor/*.sop','worlds/editor/*.json','browser/*-profile.mjs',
            'browser/editor*.mjs','browser/sop-world-instance.mjs','browser/tool-contract.mjs',

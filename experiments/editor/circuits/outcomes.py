@@ -30,7 +30,7 @@ def main():
     digests = {k:sha256() for k in SPLITS}
     counts = Counter()
     with get_context('fork').Pool(int(os.getenv('WIREVM_SIM_WORKERS','8'))) as pool:
-        stream = batches_of_sessions(episodes(SPLITS))
+        stream = batches_of_sessions(episodes(SPLITS,audit_all_sources=True))
         for i,(n,keys) in enumerate(pool.imap(digest_batch,stream)):
             counts.update(n)
             for k,h in keys.items():
