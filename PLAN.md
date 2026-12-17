@@ -1,6 +1,23 @@
 # Comparație pentru demo-ul de test
 
-[Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Antrenarea toolLLM și comparația pe test continuă.
+[Pagina separată de test](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) oferă cele șase modele pe fire. Am verificat în Chromium [comutarea, răspunsurile și exportul cu verdict](experiments/compare/results/six-hosted.json). În Save chat rămân și replicile modelelor schimbate între timp. Pagina principală de chat nu s-a schimbat. Antrenarea toolLLM continuă.
+
+## Testul cu apeluri executate de modele
+
+Pe 28.972 de cereri comune, wireVSS cu informații despre tip rezolvă 18.368. Cu meniul de 60 rezolvă 16.780. Avantajul pe cereri individuale nu se extinde la dialogurile complete. Niciuna dintre cele șase variante nu trece toți pașii în vreunul dintre cele 240 de dialoguri mixte de 12 pași. Niciuna nu reușește pe cele 396 de cereri cu proprietatea rezervată `hobby`. Categoria rezervată `group` apare în ultima coloană. Pentru modelele pe fire, nota strictă și cea după conținut coincid la nivelul totalurilor raportate.
+
+| Model | Operații | Strict | Conținut | Fără catalog | Doar catalog | Supliment | Grup |
+|---|---|---:|---:|---:|---:|---:|---:|
+| toolVSS | 60 | 45,9% | 45,9% | 44,7% | 62,7% | — | 1/204 |
+| toolVSS | 66 fără tip | 46,7% | 46,7% | 45,6% | 61,1% | 87,9% | 0/204 |
+| toolVSS | 66 cu tip | 46,1% | 46,1% | 45,0% | 61,5% | 75,3% | 2/204 |
+| wireVSS | 60 | 57,9% | 57,9% | 57,3% | 66,0% | — | 1/204 |
+| wireVSS | 66 fără tip | 61,0% | 61,0% | 60,7% | 64,7% | 99,3% | 1/204 |
+| wireVSS | 66 cu tip | 63,4% | 63,4% | 63,2% | 65,6% | 97,9% | 0/204 |
+
+Fără catalog sunt 26.942 de cereri, iar catalogul are 2.030. Suplimentul de identitate și cunoaștere are 1.392 de cereri separate. [Fișierele de rezultate](experiments/compare/results/) conțin numărătorii și ambele note pentru fiecare categorie. În cele 20.604 cereri de dezvoltare cu tipuri, prima greșeală la [wireVSS](experiments/compare/results/typed-wireVSS-first-error.json) este un argument în 3.066 din 3.138 de ratări. Primele trei sunt categoria entității (815), grupul replicii (743) și obiectul modificat (391). La [toolVSS](experiments/compare/results/typed-toolVSS-first-error.json), 5.248 din 5.372 de ratări încep cu un argument greșit, cel mai des rolul entității (1.044). Aceste diagnostice folosesc prefixele corecte.
+
+## Cum am făcut selecția
 
 * La cererea proprietarului am schimbat selecția pe 17 decembrie, după ce au fost calculate [primele rezultate pe test](experiments/compare/results/loss-selection/) pentru variantele cu tipuri. Testul a fost deci văzut. Rezultatele acelea rămân istorice. Alegerea nouă folosește numai dezvoltarea, fără sesiuni cu concepte rezervate. Reiau antrenările mici cu aceleași date, ordine, inițializare și trei treceri. Salvez toate trecerile. Aleg cea cu cele mai multe cereri rezolvate prin execuție autonomă pe dezvoltare, cu greutățile de browser. La egalitate aleg prima. Pentru toolLLM aleg dintre cele două meniuri noi după media proporțiilor rezolvate de toolVSS și wireVSS pe dezvoltare. La egalitate aleg meniul fără observații. toolLLM are o singură trecere.
 * Rezultatul principal este efectul pe test pornind de la starea proprie după fiecare pas, cu și fără cererile rezolvate exclusiv prin catalog. Catalogul definește o singură alegere pe grup de intenție. Orice replică din grup este acceptată. Programele exacte cu pașii anteriori furnizați corect sunt diagnostice pe dezvoltare. La [control](experiments/compare/results/scorer-control.json), evaluatorul a acceptat toate cele 28.972 de programe comune traduse și toate cele 1.392 suplimentare.
