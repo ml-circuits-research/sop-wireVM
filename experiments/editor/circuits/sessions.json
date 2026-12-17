@@ -1,0 +1,151 @@
+{
+  "dataset": "140e4d707d4114bde568d7206d66df5fb2a99d659beb2d6e7d3b63d59192fcce",
+  "by_requests": {
+    "drawing": {
+      "1": 8937,
+      "2": 492,
+      "3": 96
+    },
+    "dialogue": {
+      "1": 2408,
+      "2": 142,
+      "3": 135,
+      "4": 303,
+      "5": 112,
+      "6": 206,
+      "7": 69
+    },
+    "mixed": {
+      "4": 225,
+      "5": 153,
+      "6": 446,
+      "7": 67,
+      "8": 37,
+      "9": 60,
+      "10": 22,
+      "11": 52,
+      "12": 443,
+      "13": 42
+    }
+  },
+  "checked": "dialogue and mixed sessions with 5 to 20 requests",
+  "checks": {
+    "dialogue_checks": 9029,
+    "reloads": 13679,
+    "drawing_checks": 4650
+  },
+  "peaks": {
+    "wire_positions": 64,
+    "input_tokens": 958,
+    "output_tokens": 75,
+    "active_wires": 32,
+    "saved_wires": 99
+  },
+  "longest_mixed": {
+    "session": "talk-test-3",
+    "turns": [
+      {
+        "request": "My hobby is photography.",
+        "response": "Your hobby is photography.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-write"
+        ]
+      },
+      {
+        "request": "Correction, my hobby is coding.",
+        "response": "Thanks for the correction. Your hobby is coding.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-correct"
+        ]
+      },
+      {
+        "request": "Select the node named Valiko.",
+        "response": "Selected Valiko (rounded, grey, medium, x=0, y=0).",
+        "operations": [
+          "tool.draw-select"
+        ]
+      },
+      {
+        "request": "Is my hobby coding?",
+        "response": "Yes.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-test",
+          "tool.dialog-report"
+        ]
+      },
+      {
+        "request": "Is my hobby photography?",
+        "response": "No.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-test",
+          "tool.dialog-report"
+        ]
+      },
+      {
+        "request": "What is my hobby?",
+        "response": "coding.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-read",
+          "tool.dialog-report"
+        ]
+      },
+      {
+        "request": "My hobby is not coding.",
+        "response": "Thanks for clarifying.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-deny"
+        ]
+      },
+      {
+        "request": "Change its colour to orange.",
+        "response": "set Valiko.",
+        "operations": [
+          "tool.draw-set"
+        ]
+      },
+      {
+        "request": "What do I do for fun?",
+        "response": "I don’t know that yet.",
+        "operations": [
+          "tool.dialog-field",
+          "tool.dialog-read",
+          "tool.dialog-report"
+        ]
+      },
+      {
+        "request": "Undo that.",
+        "response": "undo Valiko.",
+        "operations": [
+          "tool.draw-undo"
+        ]
+      },
+      {
+        "request": "Redo that.",
+        "response": "redo Valiko.",
+        "operations": [
+          "tool.draw-redo"
+        ]
+      },
+      {
+        "request": "Draw an arrow from Valiko to Semobi.",
+        "response": "arrow.",
+        "operations": [
+          "tool.draw-arrow"
+        ]
+      },
+      {
+        "request": "Delete Kufosi.",
+        "response": "delete.",
+        "operations": [
+          "tool.draw-delete"
+        ]
+      }
+    ]
+  }
+}
