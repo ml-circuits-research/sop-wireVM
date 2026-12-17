@@ -1,4 +1,5 @@
 export interface Wire {
+  slots?: [string, string][];
   id: string;
   type: string;
   attrs: Record<string, string[]>;
@@ -442,7 +443,7 @@ export const SCHEMA_TYPES: Set<string>;
 export const aggregates: Record<string, Function>;
 /** `anonymous`: a declaration may leave out its `@id` (queries) */
 /** `lenient`: read what versions before 0.6.1 read (an id twice in one text, non-JSON escapes, a quote or backslash in an atom) */
-export function parse(text: string, options?: { anonymous?: boolean; lenient?: boolean }): Wire[];
+export function parse(text: string, options?: { anonymous?: boolean; lenient?: boolean; ordered?: boolean }): Wire[];
 /** `canonical`: entries on their own lines, sorted by key, strings in one spelling */
 export function format(wire: Wire, options?: { multiline?: boolean; canonical?: boolean }): string;
 /** wires as a text, each followed by a line end */

@@ -36,7 +36,7 @@ export class SopError extends Error {
 // with a letter or "_", a later one with a letter, a digit or "_" (q.2). ASCII only.
 const IDENT = /^[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_][A-Za-z0-9_-]*)*$/;
 // The id of a wire, and a reference, may name a namespace: shop::b1; ::b1 is the default one.
-const QID = /^(?:(?:[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_][A-Za-z0-9_-]*)*)?::)?[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_][A-Za-z0-9_-]*)*$/;
+export const QID = /^(?:(?:[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_][A-Za-z0-9_-]*)*)?::)?[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_][A-Za-z0-9_-]*)*$/;
 const QUOTED = /["\\\n]/g;
 const ESCAPES = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
 
@@ -132,7 +132,7 @@ export function tokenize(text, { lenient = false } = {}) {
  * A string value is kept in its canonical spelling (see quote()), so one text has one
  * spelling whatever escapes the source used.
  */
-export function parse(text, { anonymous = false, lenient = false } = {}) {
+export function parse(text, { anonymous = false, lenient = false, ordered = false } = {}) {
   const wires = [];
   const errors = [];
   const toks = scan(text, lenient, errors);
@@ -180,6 +180,8 @@ export function parse(text, { anonymous = false, lenient = false } = {}) {
     } else if (value[0] === '?') {
       if (!IDENT.test(value.slice(1))) { fail(`invalid identifier in the variable ${value}`, at); continue; }
     }
+    // An optional pair list preserves interleaved repetitions across keys.
+    if (ordered) (cur.slots ??= []).push([key, value]);
     if (Object.hasOwn(cur.attrs, key)) cur.attrs[key].push(value);
     else Object.defineProperty(cur.attrs, key, { value: [value], enumerable: true, writable: true, configurable: true });
   }

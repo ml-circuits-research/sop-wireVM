@@ -6735,3 +6735,10 @@ No runtime code changed. Full source and bundle checks each passed 1015 with one
 The test adapter reads the local knowledge view and accepts optional PSYS2_DIR fixtures.
 No engine source change or automatic network checkout. Both `npm test` and
 `SOPWORLD_BUNDLE=1 npm test` passed 1093 tests each, 12 skipped, 1 TODO, 0 failed.
+
+## G2 · Ordered syntax slots, 2026-12-17
+
+The optional `parse(text, {ordered:true})` returns each pair in wire order, including
+interleaved repeated keys. Existing callers receive the original object shape.
+Both `npm test` and `SOPWORLD_BUNDLE=1 npm test` on 0.250.1 passed 1093 tests each,
+12 skipped, 1 TODO, 0 failed.
