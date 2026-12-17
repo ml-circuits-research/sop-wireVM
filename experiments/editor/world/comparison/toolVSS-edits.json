@@ -1,0 +1,203 @@
+{
+  "model": "toolVSS",
+  "dataset": "e1327ef6bf91130b0a52325452ecff9e688cda8a58c75982aff29af276fc90c6",
+  "edits": 12877,
+  "board_correct": 12433,
+  "board_correct_but_strict_failed": 1320,
+  "failure_partition": {
+    "first_tool": 168,
+    "tool_arguments": 251,
+    "tool_sequence": 19,
+    "matching_program": 6
+  },
+  "first_difference": {
+    "tool.draw-set -> tool.draw-stretch": 117,
+    "tool.draw-redirect/to": 80,
+    "tool.draw-place/relation": 22,
+    "tool.draw-shift/direction": 19,
+    "tool.draw-at/x": 17,
+    "tool.draw-stretch/change": 16,
+    "tool.draw-scale/direction": 15,
+    "tool.draw-node -> tool.draw-set": 11,
+    "tool.draw-arrow/to": 11,
+    "tool.draw-bar/label": 10,
+    "tool.draw-place/target": 9,
+    "tool.draw-move/position": 8,
+    "tool.draw-node/name": 8,
+    "tool.draw-bar/amount": 6,
+    "tool.draw-at/y": 6,
+    "tool.draw-dimensions/width": 6,
+    "tool.draw-set -> tool.draw-ask-link": 6,
+    "matching program": 6,
+    "tool.draw-dimensions -> tool.draw-render": 5,
+    "tool.draw-set/property": 4,
+    "tool.draw-copy -> tool.draw-scale": 4,
+    "tool.draw-layout -> stop": 4,
+    "extra tool.draw-render": 4,
+    "tool.draw-delete -> tool.draw-scale": 3,
+    "tool.draw-scale -> tool.draw-move": 3,
+    "tool.draw-scale -> tool.dialog-reply": 3,
+    "tool.draw-set/target": 3,
+    "tool.draw-shape -> tool.draw-set": 2,
+    "tool.draw-arrow/from": 2,
+    "tool.draw-arrow -> tool.draw-place": 2,
+    "tool.draw-place -> stop": 2,
+    "tool.draw-place/anchor": 2,
+    "tool.draw-move -> tool.draw-place": 2,
+    "tool.draw-place -> tool.draw-swap": 2,
+    "tool.draw-reconnect -> tool.draw-redirect": 2,
+    "tool.draw-pair/second": 2,
+    "tool.draw-shift/distance": 2,
+    "tool.draw-stretch/distance": 2,
+    "tool.draw-dimensions -> stop": 2,
+    "tool.draw-delete -> tool.draw-rename": 1,
+    "tool.draw-node -> tool.draw-shape": 1,
+    "tool.draw-shape -> tool.draw-node": 1,
+    "tool.draw-rename -> tool.draw-delete": 1,
+    "tool.draw-scale -> tool.draw-rename": 1,
+    "tool.draw-scale -> tool.draw-inspect": 1,
+    "tool.draw-scale -> tool.draw-set": 1,
+    "tool.draw-arrow -> tool.draw-swap": 1,
+    "tool.draw-remove -> tool.draw-arrow": 1,
+    "tool.draw-remove -> tool.draw-place": 1,
+    "tool.draw-set/value": 1,
+    "tool.draw-place -> tool.draw-arrow": 1,
+    "tool.draw-copy -> tool.draw-delete": 1,
+    "tool.draw-include -> stop": 1
+  },
+  "matching_program_previous_state": {
+    "different_session_only": 2,
+    "different_visible_board": 4
+  },
+  "matching_program_replay": {
+    "same_calls_on_expected_start": 6
+  },
+  "failed_by_source": {
+    "generated": [
+      130,
+      4565
+    ],
+    "studio-connections": [
+      80,
+      1454
+    ],
+    "studio-coordinates": [
+      0,
+      240
+    ],
+    "studio-history": [
+      0,
+      150
+    ],
+    "studio-layouts": [
+      7,
+      553
+    ],
+    "studio-movement": [
+      21,
+      736
+    ],
+    "studio-publication": [
+      1,
+      92
+    ],
+    "studio-resizing": [
+      58,
+      650
+    ],
+    "studio-sessions": [
+      0,
+      368
+    ],
+    "studio-shapes": [
+      14,
+      476
+    ],
+    "studio-typography": [
+      117,
+      127
+    ],
+    "talk-confusion": [
+      0,
+      194
+    ],
+    "talk-events": [
+      0,
+      525
+    ],
+    "talk-lookup": [
+      6,
+      535
+    ],
+    "talk-mixed": [
+      2,
+      706
+    ],
+    "talk-profile": [
+      0,
+      515
+    ],
+    "talk-questions": [
+      0,
+      212
+    ],
+    "talk-revision": [
+      0,
+      470
+    ],
+    "talk-roles": [
+      0,
+      196
+    ],
+    "webmeet-diagram": [
+      8,
+      95
+    ],
+    "webmeet-drawing": [
+      0,
+      18
+    ]
+  },
+  "examples": {
+    "tool.draw-set -> tool.draw-stretch": {
+      "session": "typography-5",
+      "turn": "0",
+      "text": "Use a font size of 38 pixels for Reply.",
+      "program": "@t1 tool.draw-stretch target=$obj5 change=$p.shorter.centre distance=$literal.38",
+      "target": "@t1 tool.draw-set target=$obj5 property=$p.font value=$literal.38",
+      "error": ""
+    },
+    "tool.draw-redirect/to": {
+      "session": "connections-606-0",
+      "turn": "0",
+      "text": "Please redirect the connection from Backend to Bluejay to Inbox.",
+      "program": "@t1 tool.draw-redirect edge=$obj6 to=$obj5",
+      "target": "@t1 tool.draw-redirect edge=$obj6 to=$obj3",
+      "error": "That arrow already runs from Backend to Bluejay."
+    },
+    "tool.draw-place/relation": {
+      "session": "61-1124",
+      "turn": "0",
+      "text": "Slide Gateway just abve Task on the board",
+      "program": "@t1 tool.draw-place target=$obj1 relation=$p.below anchor=$obj2",
+      "target": "@t1 tool.draw-place target=$obj1 anchor=$obj2 relation=$p.above",
+      "error": ""
+    },
+    "tool.draw-shift/direction": {
+      "session": "movement-301",
+      "turn": "0",
+      "text": "Could you nudge Shop 46 pixels to the left and 22 pixels up?",
+      "program": "@t1 tool.draw-shift target=$obj3 direction=$p.left distance=$literal.46 @t2 tool.draw-shift target=$obj3 direction=$p.down distance=$literal.22",
+      "target": "@t1 tool.draw-shift target=$obj3 direction=$p.left distance=$literal.46 @t2 tool.draw-shift target=$obj3 direction=$p.up distance=$literal.22",
+      "error": ""
+    },
+    "tool.draw-at/x": {
+      "session": "resizing-420",
+      "turn": "0",
+      "text": "Position Mobile at x -42, y -23, with width 179 and height 78.",
+      "program": "@t1 tool.draw-at target=$obj1 x=$literal.179 y=$literal._2d42 @t2 tool.draw-dimensions target=$obj1 width=$literal.78 height=$literal.78",
+      "target": "@t1 tool.draw-at target=$obj1 x=$literal._2d42 y=$literal._2d23 @t2 tool.draw-dimensions target=$obj1 width=$literal.179 height=$literal.78",
+      "error": ""
+    }
+  }
+}

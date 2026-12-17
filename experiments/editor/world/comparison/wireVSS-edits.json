@@ -1,0 +1,193 @@
+{
+  "model": "wireVSS",
+  "dataset": "e1327ef6bf91130b0a52325452ecff9e688cda8a58c75982aff29af276fc90c6",
+  "edits": 12877,
+  "board_correct": 12692,
+  "board_correct_but_strict_failed": 979,
+  "failure_partition": {
+    "first_tool": 60,
+    "tool_arguments": 69,
+    "tool_sequence": 35,
+    "matching_program": 21
+  },
+  "first_difference": {
+    "tool.draw-set -> tool.draw-stretch": 27,
+    "tool.draw-dimensions -> stop": 25,
+    "matching program": 21,
+    "tool.draw-set -> tool.draw-copy": 11,
+    "tool.draw-arrow/to": 10,
+    "tool.draw-place/target": 8,
+    "tool.draw-shift/direction": 7,
+    "tool.draw-scale/direction": 6,
+    "tool.draw-node/name": 5,
+    "tool.draw-bar/amount": 4,
+    "tool.draw-pair/second": 4,
+    "tool.draw-at/y": 4,
+    "tool.draw-dimensions/width": 4,
+    "tool.draw-dimensions -> tool.draw-render": 4,
+    "tool.draw-place/relation": 3,
+    "tool.draw-place/anchor": 3,
+    "tool.draw-move/position": 3,
+    "tool.draw-layout -> stop": 3,
+    "tool.draw-clear -> tool.draw-cancel": 2,
+    "tool.draw-scale -> tool.draw-rename": 2,
+    "tool.draw-move -> tool.draw-scale": 2,
+    "tool.draw-bar/label": 2,
+    "tool.draw-redirect/to": 2,
+    "tool.draw-stretch -> tool.draw-shift": 2,
+    "tool.draw-redo -> tool.draw-undo": 2,
+    "tool.draw-delete -> tool.draw-scale": 1,
+    "tool.draw-delete -> tool.draw-undo": 1,
+    "tool.draw-node -> tool.draw-shape": 1,
+    "tool.draw-set/property": 1,
+    "tool.draw-scale -> tool.draw-copy": 1,
+    "tool.draw-scale -> tool.draw-set": 1,
+    "tool.draw-scale -> stop": 1,
+    "tool.draw-arrow -> tool.draw-place": 1,
+    "tool.draw-arrow/from": 1,
+    "tool.draw-set/value": 1,
+    "tool.draw-place -> tool.draw-scale": 1,
+    "tool.draw-move -> tool.draw-delete": 1,
+    "tool.draw-place -> tool.draw-swap": 1,
+    "tool.draw-move -> tool.draw-arrow": 1,
+    "tool.draw-all -> tool.draw-pair": 1,
+    "tool.draw-shift/distance": 1,
+    "extra tool.draw-render": 1,
+    "tool.draw-at -> tool.draw-stretch": 1,
+    "tool.draw-shape -> tool.draw-help": 1
+  },
+  "matching_program_previous_state": {
+    "different_visible_board": 21
+  },
+  "matching_program_replay": {
+    "same_calls_on_expected_start": 21
+  },
+  "failed_by_source": {
+    "generated": [
+      59,
+      4565
+    ],
+    "studio-connections": [
+      2,
+      1454
+    ],
+    "studio-coordinates": [
+      0,
+      240
+    ],
+    "studio-history": [
+      0,
+      150
+    ],
+    "studio-layouts": [
+      8,
+      553
+    ],
+    "studio-movement": [
+      8,
+      736
+    ],
+    "studio-publication": [
+      0,
+      92
+    ],
+    "studio-resizing": [
+      41,
+      650
+    ],
+    "studio-sessions": [
+      0,
+      368
+    ],
+    "studio-shapes": [
+      11,
+      476
+    ],
+    "studio-typography": [
+      27,
+      127
+    ],
+    "talk-confusion": [
+      0,
+      194
+    ],
+    "talk-events": [
+      5,
+      525
+    ],
+    "talk-lookup": [
+      0,
+      535
+    ],
+    "talk-mixed": [
+      0,
+      706
+    ],
+    "talk-profile": [
+      6,
+      515
+    ],
+    "talk-questions": [
+      0,
+      212
+    ],
+    "talk-revision": [
+      11,
+      470
+    ],
+    "talk-roles": [
+      1,
+      196
+    ],
+    "webmeet-diagram": [
+      5,
+      95
+    ],
+    "webmeet-drawing": [
+      1,
+      18
+    ]
+  },
+  "examples": {
+    "tool.draw-set -> tool.draw-stretch": {
+      "session": "typography-5",
+      "turn": "0",
+      "text": "Use a font size of 38 pixels for Reply.",
+      "program": "@t1 tool.draw-stretch target=$obj5 change=$p.taller.centre distance=$literal.38",
+      "target": "@t1 tool.draw-set target=$obj5 property=$p.font value=$literal.38",
+      "error": ""
+    },
+    "tool.draw-dimensions -> stop": {
+      "session": "resizing-420",
+      "turn": "0",
+      "text": "Position Mobile at x -42, y -23, with width 179 and height 78.",
+      "program": "@t1 tool.draw-at target=$obj1 x=$literal._2d42 y=$literal._2d42",
+      "target": "@t1 tool.draw-at target=$obj1 x=$literal._2d42 y=$literal._2d23 @t2 tool.draw-dimensions target=$obj1 width=$literal.179 height=$literal.78",
+      "error": ""
+    },
+    "matching program": {
+      "session": "talk-test-369",
+      "turn": "5",
+      "text": "Delete Selafe.",
+      "program": "@t1 tool.draw-delete target=$obj4",
+      "target": "@t1 tool.draw-delete target=$obj4",
+      "error": ""
+    },
+    "tool.draw-set -> tool.draw-copy": {
+      "session": "shapes-372",
+      "turn": "0",
+      "text": "Use a cloud for Input.",
+      "program": "@t1 tool.draw-copy target=$obj1",
+      "target": "@t1 tool.draw-set target=$obj1 property=$p.shape value=$literal.cloud",
+      "error": ""
+    },
+    "tool.draw-arrow/to": {
+      "session": "27-831",
+      "turn": "0",
+      "text": "I want you to add an arrow betwenen Approve and Book please",
+      "program": "@t1 tool.draw-arrow from=$obj1 to=$obj1",
+      "target": "@t1 tool.draw-arrow from=$obj1 to=$obj3",
+      "error": "Two different nodes required"
+    }
+  }
+}
