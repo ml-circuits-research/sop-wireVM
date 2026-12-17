@@ -2,17 +2,21 @@
 import itertools
 import random
 from dataclasses import dataclass
-from clients import NAMES, PEOPLE
+from clients import NAMES, PEOPLE, HERE, pools
+import csv
 from wirevm.tools.editor_scene import BOOK
 from wirevm.reading import Readings
 
 LAYOUTS=dict(column='a column',row='a row',ring='a circle',tree='a top-down tree',
              grid='a grid',flow='a left-to-right flow',hub='a hub-and-spoke layout')
 SHAPES=sorted(BOOK['primitives'])
-NODES=[v for v in NAMES if v.lower() not in BOOK['shape']]+['Cache','Client','API','Server','Mirror','Core','Socket','Access']
+NODES=[v for v in NAMES if v.lower() not in BOOK['shape']]+pools['extra-label']
 EDGES=['label','style','reverse','redirect','reconnect','bend','tip','tail','delete']
-SIZES={'layouts':4600,'movement':14000,'coordinates':5000,'resizing':14500,'shapes':9200,
-       'connections':14400,'typography':2800,'sessions':3500,'history':1300,'publication':900}
+with (HERE/'client-mix.csv').open() as stream:
+    mix=list(csv.DictReader(stream))
+SIZES={row['family']:int(row['draws']) for row in mix}
+if len(SIZES)!=len(mix) or any(not row['coverage'] or int(row['draws'])<=0 for row in mix):
+    raise ValueError('Invalid scenario mix')
 
 @dataclass(frozen=True)
 class Case:

@@ -1,15 +1,34 @@
 """Synthetic client requests, drawn independently of the editor. No private state in the text."""
 from pathlib import Path
 import random, re, csv
+from collections import defaultdict
+from wirevm.tools.editor_scene import CATALOG,INK
+
 HERE=Path(__file__).resolve().parent
-NAMES='Gate Proxy View Room Checkout Gateway Update Error Sale Fetch Product Order Bank Log Lake Start Plan Notify Mobile Ticket Module Exit Home Send Check East Reply Bot Hub Invoice Shop Port Mail Code Click Confirm Review Pump Stage Screen Design Process Desk Panel Test Open Done Link Path System Record Payment Save Approve Queue Router Manager Backend Cloud Service Task Reject Memory Source Input Output Bluejay Report Trigger Welcome Stream Header Target Book Bean Sales Inbox Alert Action NewItem OutputBox'.split()
-PEOPLE='Leo James Tom John Marco Isabel Mia Lucy Sarah Nina Rose Alice Sam Bob Alberto Peter Ron Adrian Andrea Felix Albert James Kelly Nick Alex Daniel Fred Holly Eve Julia Lily Max Mandy Grace Lina Iris Omar Klaus Jane Oliver Emma Robert Arlo Jess Buddy Socks Spot Rocky Charlie Lucky Pepper Tiger Molly Toby Oscar Maple Luna Gus Pip Patch Jack Daisy Belle Pip Goldie'.split()
-PETS='cat dog horse kitten bird puppy hamster parrot turtle rabbit pony pet fish snake lizard cousin brother friend sister son daughter wife husband uncle aunt dad father mother neighbour coach partner'.split()
-SHAPES='circle rectangle star oval ellipse box diamond triangle square node hexagon rounded'.split()
-COLOURS='black blue green red orange purple yellow white pink gray grey teal brown cyan magenta navy gold violet'.split()
-PREFIX=['','','','','','please','could you','can you','will you','now','hey','please,','go ahead and','I want you to','I need you to',"I'd like you to","would you please","next","actually","ok"]
-SUFFIX=['','','','','.','!','?',' please',' for me',' on the board',' please. Thanks!',' right now',' if possible']
-QUESTIONS=['','','','','','hey','hi','well','actually','so','ok','wait','by the way']
+
+# Retain the original order of the random draws. Blank entries have explicit
+# weights. A name may occupy two different places in the frozen source order.
+pools=defaultdict(list)
+with (HERE/'client-pools.csv').open() as stream:
+    for row in csv.DictReader(stream):
+        weight=int(row['weight'])
+        if weight<1:raise ValueError(row)
+        pools[row['pool']].extend([row['value']]*weight)
+
+def shapes(pool):
+    labels={w.id:w.get('name') for w in CATALOG if w.get('category')=='shape'}
+    return [labels[key] for key in pools[pool]]
+
+NAMES,PEOPLE=pools['label'],pools['name']
+RELATIONS=pools['animal']+pools['relation']
+SHAPES,SERIES=shapes('shape-ref'),shapes('series-ref')
+# Sample strokes in palette order and equivalent spellings alphabetically.
+COLOURS=[name for stroke in dict.fromkeys(INK.values())
+         for name in sorted(k for k,v in INK.items() if v==stroke)]
+PREFIX,SUFFIX=pools['prefix'],pools['suffix']
+QUESTIONS,ENDINGS=pools['question-prefix'],pools['question-suffix']
+
+
 def noise(text,values,r):
     if r.random()<.27:
         parts=text.split()
@@ -52,10 +71,10 @@ def samples():
             voice=int(row['conversational'])
             for i in range(int(row['number'])):
                 a,b,c=r.sample(PEOPLE if voice and kind!='inspect' else NAMES,3)
-                slots=dict(X=a,Y=b,Z=c,S=r.choice(SHAPES),C=r.choice(COLOURS),P=r.choice(PETS))
+                slots=dict(X=a,Y=b,Z=c,S=r.choice(SHAPES),C=r.choice(COLOURS),P=r.choice(RELATIONS))
                 form=r.choice(row['form'].split('|'))
                 intro=r.choice(QUESTIONS if voice else PREFIX)
-                end=r.choice(['','','','?','.',' please',' again',' now','!'] if voice else SUFFIX)
+                end=r.choice(ENDINGS if voice else SUFFIX)
                 if kind=='reply':
                     intro=''
                 phrase=' '.join((intro+' '+form+end).split())
@@ -75,7 +94,7 @@ def samples():
         yield uid,kind,text,'',{}
     for i in range(2100):
         a,b,c=r.sample(NAMES,3)
-        shape=r.choice(['pentagon','octagon','diamond','star','circle','triangle','rectangle'])
+        shape=r.choice(SERIES)
         x,y=map(str,[r.randint(100,850),r.randint(240,800)])
         w,h=map(str,[r.randint(160,360),r.randint(70,180)])
         for kind,text in [
@@ -105,7 +124,7 @@ def supporting():
         yield f'Draw a node called {name}.'
         yield f'To {name}.'
         yield f'From {name}.'
-    for pet in PETS:
+    for pet in RELATIONS:
         for name in ('Leo','Judy','Lynx','Neo'):
             yield f'My {pet} is named {name}.'
 
