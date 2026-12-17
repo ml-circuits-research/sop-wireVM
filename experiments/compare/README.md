@@ -56,3 +56,17 @@ The ordinary test compares the effects on the current drawing and dialogue. It c
 The test reports two views of each execution. `scores` is the strict effect used for selection. `content` allows a bijection of person IDs preserving participants, names, current facts, role edges, topic, pending question, clarification and any reported subject. For the same subject, field, direction and values it requires all expected value–source pairs and permits additional citations supporting exactly those values. It never substitutes a library fact for a session finding. The dialogue panel rules are unchanged. The catalogue subset uses exactly one `tool.dialog-reply` call in the reference, independent of the model prediction. Both views include the ordinary total and the same ordinary turns minus the catalogue. Supplementary turns are separate.
 
 The CPU wire tests run the packed browser kernels. The language test runs the preview GGUF locally through llama.cpp with one 4,096 token context per slot. The two dedicated browser latency records include the search result and then the entire observation trace, respectively. They measure runtime only.
+
+## Published editor of 17 December
+
+[Release revisions](results/continued/site.json) tie the browser site to its code, source dataset and readers. The selected editor and comparison page use the same model bytes and simulator. A checkout of [the site tag](https://github.com/ml-circuits-research/nlu-demo/tree/editor-2026-12-17) needs only a static server. Verify the assets with `node scripts/build.mjs` there. The [reader tag](https://github.com/ml-circuits-research/soplang-nlu/tree/readers-2026-12-17.1) rebuilds the four deployed reader assets without historical run folders.
+
+After the initial three passes and development evaluation, run `python experiments/compare/extend.py` and `python experiments/compare/package_selected.py` with the environment above. For each selected model run the following from the WireVM root. The second command checks that drawing and dialogue add up to the published scores before reporting results by the first reference operation.
+
+```sh
+model=typed-toolVSS
+DR="$DR/compare/continued/verification" python experiments/compare/evaluate.py "$model" 12
+DR="$DR/compare/continued/verification" python experiments/compare/domains.py "$model"
+```
+
+The long, separate job uses `experiments/compare/language-run.sh` within the training environment. Run the same command after an interruption. The job verifies the previous inputs, resumes from the last checkpoint and stops after a non-improving development interval. A staged site requires the browser and feedback checks before publication. Experimental remappings and second opinions stay outside this release.
