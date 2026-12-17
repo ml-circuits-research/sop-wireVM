@@ -14,6 +14,8 @@
 
 [Clasificarea după primul apel](experiments/editor/world/comparison/wireVSS-execution.json) este aproape perfectă la wireVSS. A ales un tool de desen la toate cele 15.084 de cereri de desen și la 15 din 14.013 cereri de dialog. În comparația cu [toolVSS](experiments/editor/world/comparison/toolVSS-execution.json), diferența de 525 de cereri rezolvate vine în cea mai mare parte din desen, unde avantajul este de 513 cereri. La dialog cele două modele rezolvă 8.689, respectiv 8.677 de cereri. Comparația cu toolLLM este în curs. Site-ul încă folosește greutățile anterioare.
 
+[Proba separată de referințe](experiments/editor/world/comparison/wireVSS-boards.json) arată o regresie la wireVSS. Cu desenul inițial din demo, reușește 85/192 de răspunsuri despre o singură persoană, față de [148/192 anterior](experiments/editor/references/comparison/wireVSS-boards.json). Cu două persoane, cere lămuriri justificate în 115/192 de situații. În aceleași condiții toolVSS reușește 144/192 și 164/192. Cazurile sunt simulate, cu roluri noi și puține formulări distincte.
+
 ## Cum facem exemplele și cum verificăm învățarea
 
 O lecție pornește de la lumea inițială, mesajul omului, analiza lui sintactică, un program SOP și un rezultat așteptat. De exemplu, dacă omul cere săgeata Client → API, contează ambele capete și direcția. O săgeată inversă e o greșeală, chiar dacă se desenează fără erori.
