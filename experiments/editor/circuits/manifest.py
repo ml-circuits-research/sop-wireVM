@@ -31,10 +31,13 @@ def freeze():
         for unit in ('sessions','turns'):
             source['counts'][split+'.'+unit]-=excluded
     paths=['schemas/tools/*.sop','schemas/worlds/editor/*.sop','schemas/wirevm.sop',
-           'worlds/editor/*.sop','worlds/editor/*.json','browser/*-profile.mjs',
+           'worlds/editor/*.sop','worlds/editor/*.json','worlds/editor/palette.csv',
+           'worlds/k.colours/shards/colours-css.sop','worlds/drawing/catalog.csv','wirevm/tools/drawing_scene.py',
+           'tools/session-runtime.mjs','browser/*-profile.mjs',
            'browser/editor*.mjs','browser/sop-world-instance.mjs','browser/tool-contract.mjs',
            'wirevm/tools/editor*.py','wirevm/tools/runtime.py','wirevm/tools/session_client.py',
-           'wirevm/tools/role_types.py','experiments/editor/wire_data.py','experiments/editor/gemma_data.py']
+           'wirevm/tools/role_types.py','experiments/editor/shared.py','experiments/editor/traces.py',
+           'experiments/editor/world/pairs.py','experiments/editor/bind.py','experiments/editor/wire_data.py','experiments/editor/gemma_data.py']
     hashes={str(p):checksum(p) for pattern in paths for p in sorted(Path('.').glob(pattern))}
     return dict(source,source_edition=previous['edition'],inputs='active SOP graph and current request',
                 limits=json.loads(Path('worlds/editor/limits.json').read_text()),files=hashes)

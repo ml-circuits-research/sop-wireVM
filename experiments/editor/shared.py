@@ -15,6 +15,29 @@ def fingerprint():
     return digest(SPEC.read_text())
 
 
+def require_fit_checks():
+    """Require the current replay, schema and encoder reports before touching any weights."""
+    if not CIRCUITS:return
+    spec=specification()
+    stamp=fingerprint()
+    def report(name,key='dataset'):
+        result=json.loads((SPEC.parent/(name+'.json')).read_text())
+        if result.get(key)!=stamp:raise ValueError('Recheck '+name+' for this edition')
+        return result
+    original=json.loads((SPEC.parent/'previous-effects.json').read_text())
+    if report('migration-effects','edition')['effects']!=original['effects']:
+        raise ValueError('The source programs changed their effects')
+    counts=report('runtime-inputs')['counts']
+    for split in ('train','dev'):
+        if counts[split]!=spec['counts'][split+'.turns']:
+            raise ValueError('Incomplete input replay '+split)
+    from wirevm.tools.editor_policy import OPS
+    if set(report('runtime-contracts')['by_tool'])!=set(OPS[1:]):
+        raise ValueError('Incomplete tool coverage')
+    if not report('sessions')['checks']['reloads']:
+        raise ValueError('No session round trips')
+
+
 def fit_stream(spec,splits):
     training=spec['training']
     assert training['base_digest']==digest((HERE/'revision/dataset.json').read_text())

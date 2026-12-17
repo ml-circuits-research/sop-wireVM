@@ -9,6 +9,7 @@ from wire_data import *
 
 class Data:
     def __init__(self):
+        require_fit_checks()
         from bind import build
         d=prepare()
         assert str(d['digest'])==fingerprint()

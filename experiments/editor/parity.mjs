@@ -70,8 +70,13 @@ for(const mode of ['replay',...Object.keys(models)]){
   console.log(mode,totals[mode])
   if(errors)process.exitCode=1
 }
+if(replayOnly&&!process.exitCode){
+  const {ok,errors,refused}=totals.replay
+  if(!ok||refused)throw Error('Incomplete reference replay')
+  await writeFile(work+'/runtime-parity.json',JSON.stringify({dataset:c.dataset,matched:ok,errors,refused},null,2)+'\n')
+}
 if(process.env.WIREVM_EDITOR_REFERENCES==='1'&&!process.exitCode&&!replayOnly){
-  const folder=process.env.WIREVM_EDITOR_WORLD==='1'?'world':process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'backgrounds':'references'
+  const folder=process.env.WIREVM_EDITOR_CIRCUITS==='1'?'circuits':process.env.WIREVM_EDITOR_WORLD==='1'?'world':process.env.WIREVM_EDITOR_BACKGROUNDS==='1'?'backgrounds':'references'
   const command='conversation_run.py '+folder+' '+(people?'typed':'parity')
   const checks=Object.fromEntries(Object.entries(totals).map(([mode,{ok,errors,refused}])=>
     [mode,{matched:ok,mismatch:errors,refused_in_both:refused}]))

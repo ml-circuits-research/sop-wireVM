@@ -80,6 +80,8 @@ def calculate(m,data,ids,train):
 
 
 def fit(epochs):
+    from shared import require_fit_checks
+    require_fit_checks()
     torch.manual_seed(731)
     from gemma_data import prepare
     data=prepare()

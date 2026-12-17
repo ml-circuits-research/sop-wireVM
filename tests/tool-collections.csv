@@ -4,11 +4,14 @@ wirevm/tools/core.py,"[""b"",""num""]",Arithmetic parameter names and value clas
 wirevm/tools/dialogue.py,"[""tool.resolve"",""tool.note"",""tool.recall"",""tool.select"",""tool.appraise"",""tool.vary"",""tool.say"",""tool.social"",""tool.react"",""tool.clarify"",""tool.scope"",""tool.ask-about""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""greeting"",""thanks"",""leave""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""user"",""assistant""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
+wirevm/tools/dialogue.py,"[""speaker"",""listener""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""dialog.record"",""dialog.ready""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""positive"",""negative""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""worlds/dialogue/lexicon.csv"",""file""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/dialogue.py,"[""speaker"",""listener""]","Separate dialogue research provider. Declares tool dispatch, KB path, parties, social and tone categories."
 wirevm/tools/drawing_scene.py,"[""worlds/drawing/catalog.csv"",""file""]",Base renderer property catalog.
+wirevm/tools/drawing_scene.py,"[""worlds/editor/palette.csv"",""file""]",Base renderer property catalog.
+wirevm/tools/drawing_scene.py,"[""0"",""1""]",Base renderer property catalog.
 wirevm/tools/engine.py,"[""about"",""nominal""]",Proof records and the input role for the research engine.
 wirevm/tools/engine.py,"[""via"",""from""]",Proof records and the input role for the research engine.
 wirevm/tools/perceive.py,"[""^(\\d+)(?:st|nd|rd|th)$"",""pattern""]",English ordinal suffixes for the arithmetic reader.
@@ -57,9 +60,11 @@ experiments/editor/build.py,"[""bigger-colour"",""smaller-colour""]","Offline sc
 experiments/editor/build.py,"[""shrink"",""smaller-colour""]","Offline scene construction, module identifiers and example programs."
 experiments/editor/check_scoring.py,"[""tool.draw-arrow"",""tool.draw-delete"",""tool.draw-help"",""tool.dialog-name""]","Offline check scoring paths, record fields, variants and comparison fixtures."
 experiments/editor/circuits/manifest.py,"[""dev"",""test""]",Freeze the implementation and verify the edition of the input corpus.
-experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Freeze the implementation and verify the edition of the input corpus.
+experiments/editor/circuits/manifest.py,"[""schemas/tools/*.sop"",""schemas/worlds/editor/*.sop"",""schemas/wirevm.sop"",""worlds/editor/*.sop"",""worlds/editor/*.json"",""worlds/editor/palette.csv"",""worlds/k.colours/shards/colours-css.sop"",""worlds/drawing/catalog.csv"",""wirevm/tools/drawing_scene.py"",""tools/session-runtime.mjs"",""browser/*-profile.mjs"",""browser/editor*.mjs"",""browser/sop-world-instance.mjs"",""browser/tool-contract.mjs"",""wirevm/tools/editor*.py"",""wirevm/tools/runtime.py"",""wirevm/tools/session_client.py"",""wirevm/tools/role_types.py"",""experiments/editor/shared.py"",""experiments/editor/traces.py"",""experiments/editor/world/pairs.py"",""experiments/editor/bind.py"",""experiments/editor/wire_data.py"",""experiments/editor/gemma_data.py""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""state"",""effect""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""sessions"",""turns""]",Freeze the implementation and verify the edition of the input corpus.
+experiments/editor/circuits/manifest.py,"[""worlds/editor/palette.csv"",""file""]",Freeze the implementation and verify the edition of the input corpus.
+experiments/editor/circuits/manifest.py,"[""worlds/drawing/catalog.csv"",""file""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/manifest.py,"[""node"",""--check""]",Freeze the implementation and verify the edition of the input corpus.
 experiments/editor/circuits/outcomes.py,"[""train"",""dev"",""test""]",Replay state fields and partitions for the migration guard.
 experiments/editor/circuits/outcomes.py,"[""scene"",""pending"",""focus"",""names"",""world"",""last"",""index""]",Replay state fields and partitions for the migration guard.
@@ -437,6 +442,7 @@ experiments/editor/revision_report.py,"[""success"",""board"",""unwanted"",""ref
 experiments/editor/revision_report.py,"[""gestures.csv"",""file""]","Offline revision report paths, record fields, variants and comparison fixtures."
 experiments/editor/runtime_check.py,"[""input state state_sha256 trace response svg_sha256"",""split""]","Offline runtime check paths, record fields, variants and comparison fixtures."
 experiments/editor/runtime_check.py,"[""refusal"",""unreachable"",""state_sha256"",""response""]","Offline runtime check paths, record fields, variants and comparison fixtures."
+experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""context"",""base"",""alternative""]","Offline shared paths, record fields, variants and comparison fixtures."
 experiments/editor/shared.py,"[""train"",""dev""]","Offline shared paths, record fields, variants and comparison fixtures."
