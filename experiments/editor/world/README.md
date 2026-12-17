@@ -118,6 +118,11 @@ world_job language-package gemma_export Q5_0
 world_job explain-edits world/edit_audit toolVSS wireVSS toolLLM
 world_job explain-fields world/field_audit training toolVSS wireVSS toolLLM
 world_job explain-roles references/role_audit
+world_job wording world/wording wireVSS toolVSS toolLLM
 world_job paired dialogue/measure paired
 world_job install world/install
 ```
+
+The optional wording comparison reuses [the previously frozen pairs](../revision/comparison/#reproduce) from `$DR/next/paired-wording.json.gz`, created with `paired_wording.py prepare` in the revision environment. One missing coordinate variant stays excluded from that comparison only. The main test retains its original request. The audit checks each session, held-out text, reading and target. It changes only the text and reading of each turn in the second run. The initial worlds are identical. Subsequent worlds depend on the executed calls. Report the visible effect only where an edit was requested. An unchanged current request can still follow a changed earlier request.
+
+The edit audit groups failed visible changes by the earliest difference in tool order, then by arguments if the order matches. Exact programs that still fail are executed on the intended starting state. The property audit checks whether the value and its source were available before the question, whether the entity matched, and whether the requested field was read. Its separate person panel varies both the introduction and the final question. It cannot attribute differences to the question alone.
