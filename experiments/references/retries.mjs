@@ -1,6 +1,7 @@
 // Separate development replays. A legal first choice is common to all arms.
 // Aborted transactions never contribute their (possibly partial) state.
 import assert from 'node:assert/strict'
+import {isDeepStrictEqual as same} from 'node:util'
 import {createInterface} from 'node:readline'
 import {readFileSync} from 'node:fs'
 import {initRuntime,home,read} from '../api-diagnostic/runtime.mjs'
@@ -29,7 +30,12 @@ async function run(group){
     const syntax=sentences(row.syntax)
     const baseline=await request(runtime,state,syntax,row.text).predict(policy.model)
     const outputs=[]
-    for(const b of branches){
+    // Isolate a single retry, always starting at the original policy's
+    // own pre-turn state. This arm cannot affect the next request.
+    if(spec.isolate&&baseline.error&&row.example!=='context'){
+      outputs.push(await constrained(runtime,state,syntax,row.text,policy,currentLiteral,8))
+    }
+    for(const b of spec.isolate?[]:branches){
       // All proof requirements are mandatory at execution. A committed
       // baseline contains no rejected tuple and already used eligible values.
       const result=b.state===state&&!baseline.error?baseline:
@@ -38,7 +44,17 @@ async function run(group){
       outputs.push(result)
     }
     const target=await gold(expected,row)
-    if(row.example!=='context'){
+    if(spec.isolate&&outputs.length){
+      const [actual]=outputs
+      const scene=s=>[s.scene.objects,s.scene.bars]
+      records.push({id:[row.source,row.session,row.turn],calls:baseline.calls,error:baseline.error,
+        ok:success(expected,target,actual),rejected:!!actual.error,
+        edit:!same(scene(actual.session),scene(state)),
+        selection:actual.session.focus!==state.focus,
+        boardMatches:same(scene(actual.session),scene(target.session)),
+        selectionMatches:actual.session.focus===target.session.focus,
+        changed:actual.changes})
+    }else if(!spec.isolate&&row.example!=='context'){
       records.push({calls:baseline.calls,ok:success(expected,target,baseline),
         error:baseline.error??null,arms:outputs.map(r=>({ok:success(expected,target,r),
           rejected:!!r.error,changed:r.changes??[]}))})

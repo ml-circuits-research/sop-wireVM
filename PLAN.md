@@ -4,6 +4,19 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Merită reîncercată o comandă refuzată?
+
+**Păstrăm refuzul în produs.** [Am verificat sursa](experiments/references/results/current-literal.json) pentru toate argumentele acoperite de declarația `currentLiteral`. Din 523.237 de poziții admise de tip la 9.461 de decizii de dezvoltare au rămas 59.648 după verificarea sursei. Toate țintele rămân disponibile aici și la cele 415.719 alegeri de antrenare. Aplicat singur, acest filtru nu a schimbat nicio reușită la toolVSS cu adrese separate.
+
+În [reluarea autonomă](experiments/references/results/separate-toolVSS-retries.json), după un refuz am încercat până la opt combinații ordonate de model pentru aceeași operație. La toolVSS cu adrese separate, desenul urcă de la 7.313 la 7.739 din 11.506 cereri, cu 3,70 puncte procentuale (IC 95% 3,36–4,06). La dialog recuperează 6/8.197. Modelul rămâne înghețat. Beneficiul scorului ascunde costul transformării unor refuzuri în acțiuni eronate.
+
+În [verificarea separată](experiments/references/README.md#is-a-refused-edit-safer-than-a-retry) am reluat fiecare refuz pornind de la starea modelului inițial. Tabelul cuprinde doar cazurile în care proiecția de la intrare corespunde referinței. Nu propagăm efectul reîncercării către cererea următoare.
+
+| Model cu adrese separate | Refuzuri la desen | Rezolvate după reîncercare | Desen schimbat greșit | Selecție schimbată greșit |
+|---|---:|---:|---:|---:|
+| [toolVSS](experiments/references/results/separate-toolVSS-retry-safety.json) | 1.326 | 420 (31,7%) | 879 | 27 |
+| [wireVSS](experiments/references/results/separate-wireVSS-retry-safety.json) | 37 | 15 (40,5%) | 16 | 6 |
+
 ## Alegerea săgeții când se schimbă doar identificatorul intern
 
 [Procedura și comanda](experiments/references/README.md#does-the-pointer-follow-a-connection) · [rezultate cu adrese separate](experiments/references/results/separate-edge-rotation.json). În cele 1.375 de comenzi de dezvoltare cu trei săgeți, ținta inițială apare de 685 de ori prima, de 690 de ori a doua și niciodată a treia. La antrenare ordinea este deja amestecată. În 1.373 de cereri apare în valorile cititorului eticheta unei singure destinații, cea cerută.

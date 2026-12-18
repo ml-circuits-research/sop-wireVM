@@ -6,7 +6,7 @@ from pathlib import Path
 import json,os,subprocess,sys
 from measure import OUT,selected,tests,save,key,read,digest,interval,population_hash
 
-def replay(spec,workers):
+def replay(spec,workers,keep=None):
     channel=local()
     children=[]
     def init():
@@ -20,7 +20,8 @@ def replay(spec,workers):
         return json.loads(p.stdout.readline())
     try:
         with ThreadPoolExecutor(workers,initializer=init) as pool:
-            for chunk in pool.map(run,(groups for _,groups in tests('typed','dev'))):
+            batches=([g for g in groups if keep is None or key(g[0])[:2] in keep] for _,groups in tests('typed','dev'))
+            for chunk in pool.map(run,filter(bool,batches)):
                 yield from chunk
     finally:
         for p in children:p.stdin.close()
