@@ -10,6 +10,15 @@
 
 [Regula de publicare](experiments/references/release.md) păstrează ambele domenii cel puțin la nivelul versiunii instalate. Din curba completă de dezvoltare am ales trecerea 7 la toolVSS, 13.711/20.604 în loc de 12.653, desen 8.563/11.506 față de 7.610, dialog 4.514/8.197 față de 4.488. Pentru experiment, trecerea 8 rămâne cea cu maxim total și pierde 186 cereri de dialog față de versiunea veche. [Verificarea în browser](experiments/references/release-results.json) acoperă 57 de cereri și 126 de apeluri. Nicio etapă de selecție nu folosește testul.
 
+### Ce reușesc versiunile publicate pe testul comun
+
+| Model cu 66 de operații | Desen, 14.959 cereri | Dialog, 14.013 cereri | Sesiuni mixte complete |
+|---|---:|---:|---:|
+| [toolVSS publicat, trecerea 7](experiments/references/results/release-toolVSS-test.json) | 10.150 · 67,85% | 7.217 · 51,50% | 0/240 |
+| [wireVSS din demo](experiments/compare/results/continued/typed-wireVSS-domains.json) | 11.289 · 75,47% | 7.079 · 50,52% | 0/240 |
+
+Rezultatul este efectul strict cu starea proprie pe același test deja consultat. La toolVSS, câștigul pe dezvoltare s-a confirmat mai ales la desen. Cele 240 de conversații cer toate cele 12 etape corecte. Succesul pe cerere nu arată cât de coerent se poartă un dialog complet. Niciunul dintre aceste modele nu a fost antrenat cu SimulatedConversation.
+
 ## Review validat · SimulatedConversation
 
 **Ce este confirmat la 82717b84.** [Recalcularea pe cele trei module originale](experiments/simulated_conversation/legacy-audit.json) se reproduce cu `python experiments/simulated_conversation/legacy_audit.py ../sop-llm-dataset/dataset/assistant`. Sunt cinci obiective repetate cu trei profesori și același utilizator Haiku. Cele 15 încercări au costat estimativ 3,371 USD. Din 157 de cereri încercate au rămas 40 în sesiuni cu scop final atins. Reviewerul a notat 25 bune, 6 ambigue și 9 greșite. Acestea sunt judecățile sale, verificate ca distribuție și confruntate cu urmele. Randamentul inițial este 25/157 (15,9%), 0,135 USD pe cerere bună înainte de deduplicare. Avem 22 de intrări distincte bune. Păstrăm lotul vechi ca regresie, în afara antrenării.
