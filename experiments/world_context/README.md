@@ -544,3 +544,9 @@ for m in toolVSS wireVSS; do
   python -B "$W/transfer_check.py" "$m" --language
 done
 ```
+
+## Drawing continuations awaiting execution checks
+
+The current drawing collection is **proposals only**. It contributes zero training or score rows. `node "$W/board_followups.mjs"` reads the saved prefixes used above and writes an immutable intent inventory. The first 1,536 stems have train provenance from 128 drawing histories. The final 240 use development-only edits. Each of 12 families has 128 train and 20 dev intents. They cover named nodes, repeated shapes, connecting a new node, styling a link, colouring a pair, changing shape and colour, swapping, renaming and recolouring, a new named shape, naming a copy, two sequential arrows and layouts. The 1,776 prior-state fingerprints are distinct. Prefixes overlap the language experiments. They are not new independent conversations.
+
+AGY and Devin alternate drafting and checking intended commands, in batches of 16 with `return_language.mjs "$actor" "$phase" "$JOB" 56 --board` through PWorker. Each provider receives the intent and relevant labels only. Preserve responses and the cache under WORKDIR/board-language. Reuse completed batches, including proposals declined by the peer. Before admission we still need fresh reader syntax, executable target calls, full after-state and collateral change checks, and separated export to the dataset repo. Do not treat peer approval alone as verified execution.
