@@ -6,7 +6,7 @@
 
 ## Decizia următoare pe legăturile SOP
 
-Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după patru treceri, 13.194 cereri sunt corecte, față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
+Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după șase treceri, 13.358 cereri sunt corecte (72,0% desen și 54,1% dialog), față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
 
 **Experiment separat, fixat înainte de antrenare.** După verificarea rundei cu un pas, încercăm doi pași pe aceleași referințe. Unicul lucru schimbat este distanța direct accesibilă într-un fir. Reutilizăm aceleași ponderi pe ambele treceri prin graf. Nicio listă de cuvinte, etichetă, nouă observație sau regulă de alegere. La fiecare decizie refacem calculul pentru prefixul vizibil. Modelul alege și execută apelurile pe starea proprie.
 
@@ -16,7 +16,7 @@ Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceea�
 
 **Păstrăm refuzul în produs.** [Am verificat sursa](experiments/references/results/current-literal.json) pentru toate argumentele acoperite de declarația `currentLiteral`. Din 523.237 de poziții admise de tip la 9.461 de decizii de dezvoltare au rămas 59.648 după verificarea sursei. Toate țintele rămân disponibile aici și la cele 415.719 alegeri de antrenare. Aplicat singur, acest filtru nu a schimbat nicio reușită la toolVSS cu adrese separate.
 
-În [reluarea autonomă](experiments/references/results/separate-toolVSS-retries.json), după un refuz am încercat până la opt combinații ordonate de model pentru aceeași operație. La toolVSS cu adrese separate, desenul urcă de la 7.313 la 7.739 din 11.506 cereri, cu 3,70 puncte procentuale (IC 95% 3,36–4,06). La dialog recuperează 6/8.197. Modelul rămâne înghețat. Beneficiul scorului ascunde costul transformării unor refuzuri în acțiuni eronate.
+În [reluarea autonomă](experiments/references/results/separate-toolVSS-retries.json), după un refuz am încercat până la opt combinații ordonate de model pentru aceeași operație. La toolVSS cu adrese separate, desenul urcă de la 7.313 la 7.739 din 11.506 cereri, cu 3,70 puncte procentuale (IC 95% 3,36–4,06). La dialog recuperează 6/8.197. La [wireVSS](experiments/references/results/separate-wireVSS-retries.json), din 20.604 cereri, câștigul net este 20 (18 desen și 2 dialog), adică 0,097 puncte (IC 95% 0,048–0,165). Nici aici nu s-a schimbat scorul la filtrarea după sursă. Modelele rămân înghețate. Beneficiul scorului ascunde costul transformării unor refuzuri în acțiuni eronate.
 
 În [verificarea separată](experiments/references/README.md#is-a-refused-edit-safer-than-a-retry) am reluat fiecare refuz pornind de la starea modelului inițial. Tabelul cuprinde doar cazurile în care proiecția de la intrare corespunde referinței. Nu propagăm efectul reîncercării către cererea următoare.
 
@@ -31,12 +31,14 @@ Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceea�
 
 Am rotit destinațiile între identificatorii celor trei săgeți păstrând desenul vizibil și cererea. Fiecare cerere a fost executată de trei ori, inclusiv în forma inițială. Executorul a recalculat efectele de referință. Selecția modelelor rămâne cea de pe dezvoltarea completă.
 
-| Adrese separate | Efect corect inițial din 1.375 | Efect corect pe 4.125 de rulări | Același ID la toate rotațiile din 1.375 | Urmărește ținta de trei ori din 1.375 |
+| Variantă | Efect corect inițial din 1.375 | Efect corect pe 4.125 de rulări | Același ID la toate rotațiile din 1.375 | Urmărește ținta de trei ori din 1.375 |
 |---|---:|---:|---:|---:|
-| toolVSS | 473 | 1.334 (32,3%) | 1.367 | 0 |
-| wireVSS | 306 | 1.379 (33,4%) | 1.270 | 0 |
+| [toolVSS de control](experiments/references/results/control-edge-rotation.json) | 462 | 1.332 (32,3%) | 1.368 | 0 |
+| [wireVSS de control](experiments/references/results/control-edge-rotation.json) | 461 | 1.382 (33,5%) | 1.316 | 0 |
+| toolVSS cu adrese separate | 473 | 1.334 (32,3%) | 1.367 | 0 |
+| wireVSS cu adrese separate | 306 | 1.379 (33,4%) | 1.270 | 0 |
 
-Ambele modele au ales operația și ținta corectă în 1.379/4.125 cazuri, aproape de o alegere uniformă între trei săgeți. Discrepanța dintre scorurile inițiale este în mare parte legată de preferința pentru anumite poziții. În graful SOP, `draw.view` indică atât `draw.edge` prin `object`, cât și `draw.node` prin `to`. Un singur schimb de informație între vecini direcți nu transmite eticheta nodului până la reprezentarea locală a săgeții. Rezumatul și atenția pot avea în continuare acces la restul lumii. Merită verificat separat dacă al doilea pas pe aceleași legături ajută la alegere.
+Ambele modele cu adrese separate au ales operația și ținta corectă în 1.379/4.125 cazuri, aproape de o alegere uniformă între trei săgeți. Discrepanța dintre scorurile inițiale este în mare parte legată de preferința pentru anumite poziții. În graful SOP, `draw.view` indică atât `draw.edge` prin `object`, cât și `draw.node` prin `to`. Un singur schimb de informație între vecini direcți nu transmite eticheta nodului până la reprezentarea locală a săgeții. Rezumatul și atenția pot avea în continuare acces la restul lumii. Merită verificat separat dacă al doilea pas pe aceleași legături ajută la alegere.
 
 ## Comparația pe aceleași cereri · 18 decembrie
 
