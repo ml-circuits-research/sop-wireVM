@@ -38,9 +38,9 @@ def magic():
 
 
 
-def paired():
+def paired(seed=735295, reserved=()):
     """Change exactly one early observation in each pair. No future reply enters the history."""
-    rng=random.Random(735295)
+    rng=random.Random(seed)
     def label():
         return ''.join(rng.choice('bdfklmnprstv')+rng.choice('aeiou') for _ in range(3)).title()
     for axis in ['selection','user','assistant']:
@@ -48,7 +48,7 @@ def paired():
             words=[]
             while len(words)<8:
                 s=label()
-                if s not in words:words.append(s)
+                if s not in words and s not in reserved:words.append(s)
             labels=words[:4]
             selected,other,a,b=rng.sample(labels,4)
             colour=rng.choice('red orange purple green blue'.split())
