@@ -4,6 +4,23 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Livrare verificată și colectarea conversațiilor · 15:24 CET
+
+[Versiunea 71705323](https://github.com/ml-circuits-research/nlu-demo/commit/71705323267dc1067b4ad33868eb3fd454445d3d) rulează pe [Pages](https://ml-circuits-research.github.io/nlu-demo/?mode=wireVSS). Am verificat pe server paginile, manifestele și amprentele arhivelor. wireVSS folosește două traversări, toolVSS păstrează o traversare. Varianta toolVSS cu două traversări rămâne în [comparație](https://ml-circuits-research.github.io/nlu-demo/model-comparison/).
+
+[Comparația pe aceleași sesiuni](experiments/references/two-hop-release/versus-installed.json) folosește efectul autonom strict. Intervalele de 95% sunt calculate prin reeșantionarea sesiunilor. Pentru refacere se folosește `python -B experiments/references/two-hop-release/compare_releases.py` pe urmele locale identificate prin amprente. Acest test a mai fost consultat.
+
+| Candidat față de versiunea instalată anterior | Cereri recuperate | Regresii | Diferență în puncte procentuale și interval de 95% |
+|---|---:|---:|---:|
+| wireVSS desen | 1.579 | 790 | +5,27 [4,27, 6,28] |
+| wireVSS dialog | 1.280 | 1.055 | +1,61 [0,37, 2,82] |
+| toolVSS desen | 1.837 | 1.835 | +0,01 [−1,19, 1,25] |
+| toolVSS dialog | 695 | 2.510 | −12,95 [−14,36, −11,51] |
+
+În [cele 240 de sesiuni mixte](experiments/references/results/round/twice-wireVSS-731-panel.json), noul wireVSS trece primele șase cereri fără greșeală în 73 de sesiuni, primele șapte în 4 și primele opt în 0. Rezultatul măsoară secvența completă până la fiecare punct.
+
+**Cererea proprietarului.** Prin pworker, agy și Devin joacă independent utilizatorul pe obiective sintetice diferite. Pentru fiecare decizie păstrăm firele vizibile înainte și după apel. Verificarea în executor precedă judecata de intenție. Evaluăm separat și turele utile din sesiuni întrerupte. O eroare ulterioară nu invalidează automat o alegere anterioară dovedită. Scopurile private nu intră în decizia modelului sau în revizia semantică.
+
 ## Două traversări ale legăturilor SOP · 15:13 CET
 
 **Concluzie.** Noua variantă wireVSS câștigă 789 de cereri de desen și 225 de dialog pe testul comun față de cea instalată la 14:22. La toolVSS diferența dintre dezvoltare și test este prea mare pentru a considera problema rezolvată. Modelele din tabel au văzut aceleași date ca runda anterioară. Niciunul nu a primit încă datele simulate.

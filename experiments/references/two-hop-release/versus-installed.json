@@ -1,0 +1,910 @@
+{
+  "wireVSS": {
+    "groups": {
+      "dialog": {
+        "base": 7079,
+        "candidate": 7304,
+        "total": 14013,
+        "wins": 1280,
+        "losses": 1055,
+        "sessions": 4922,
+        "points": 1.606,
+        "ci95": [
+          0.366,
+          2.815
+        ]
+      },
+      "all": {
+        "base": 19731,
+        "candidate": 20658,
+        "total": 30364,
+        "wins": 2872,
+        "losses": 1945,
+        "sessions": 14719,
+        "points": 3.053,
+        "ci95": [
+          2.077,
+          4.009
+        ]
+      },
+      "ordinary": {
+        "base": 18368,
+        "candidate": 19382,
+        "total": 28972,
+        "wins": 2859,
+        "losses": 1845,
+        "sessions": 14322,
+        "points": 3.5,
+        "ci95": [
+          2.503,
+          4.499
+        ]
+      },
+      "draw": {
+        "base": 11289,
+        "candidate": 12078,
+        "total": 14959,
+        "wins": 1579,
+        "losses": 790,
+        "sessions": 10947,
+        "points": 5.274,
+        "ci95": [
+          4.269,
+          6.277
+        ]
+      },
+      "supplement": {
+        "base": 1363,
+        "candidate": 1276,
+        "total": 1392,
+        "wins": 13,
+        "losses": 100,
+        "sessions": 397,
+        "points": -6.25,
+        "ci95": [
+          -10.14,
+          -3.049
+        ]
+      },
+      "paired": {
+        "base": 0,
+        "candidate": 0,
+        "total": 240,
+        "wins": 0,
+        "losses": 0,
+        "sessions": 120,
+        "points": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "examples": {
+      "regressed": [
+        {
+          "key": [
+            "generated",
+            "0-1207",
+            "0"
+          ],
+          "request": "Discard the Save ndode",
+          "before": "delete.",
+          "after": "move Save.",
+          "expected": "delete.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "tool",
+            "tool.draw-delete"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "3-149",
+            "0"
+          ],
+          "request": "hey wiepe the diagram.",
+          "before": "clear.",
+          "after": "Home (rounded, grey, medium, x=0, y=0) / Open (rounded, purple, medium, x=320, y=-320) / Path (rounded, green, medium, x=640, y=0) / Output (rounded, orange, medium, x=960, y=-320)",
+          "expected": "clear.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "tool",
+            "tool.draw-clear"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "11-1677",
+            "0"
+          ],
+          "request": "I need you to add a square naed East then connect East to Bank",
+          "before": "arrow.",
+          "after": "",
+          "expected": "arrow.",
+          "before_first": null,
+          "after_first": [
+            2,
+            "argument",
+            "tool.draw-arrow.to"
+          ]
+        }
+      ],
+      "fixed": [
+        {
+          "key": [
+            "generated",
+            "1-313",
+            "1"
+          ],
+          "request": "Erase the selecteed item",
+          "before": "move Product.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": [
+            0,
+            "tool",
+            "tool.draw-delete"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "3-668",
+            "0"
+          ],
+          "request": "Empty tihis picture please",
+          "before": "What do you mean?",
+          "after": "clear.",
+          "expected": "clear.",
+          "before_first": [
+            0,
+            "tool",
+            "tool.draw-clear"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "7-153",
+            "0"
+          ],
+          "request": "draw a ellipse for Start if possible",
+          "before": "",
+          "after": "set Start.",
+          "expected": "set Start.",
+          "before_first": [
+            2,
+            "stop",
+            "stop"
+          ],
+          "after_first": null
+        }
+      ]
+    },
+    "split": "test",
+    "population": "5ba9167445493914ec16e5f858b17bd2921486457d660fbf2d00034a0cdc93b8",
+    "trace_sha256": [
+      "c6d215bf6dfc512e7fd636c5b7c50c55e5f17df1a5f5762d70607ef47c698c34",
+      "7a42e80cc45fdfed0dfb4573dc2ec4927d4b57c251557d0796193f9f22e08a36"
+    ],
+    "prior": "typed-wireVSS",
+    "candidate": "twice-wireVSS",
+    "prior_sha256": "47687e8073aa48383212cc25da748ef47757c10aa1df811aaebc07e1ba436a1a",
+    "candidate_sha256": "03acabca9d664801afaac7ef229f7a89699e734836f5eece6d58926d9e68819e",
+    "dialogue_by_entry_operation_and_source": {
+      "entry different to different": {
+        "n": 3829,
+        "prior": 9,
+        "candidate": 19,
+        "wins": 15,
+        "losses": 5
+      },
+      "entry different to matching": {
+        "n": 851,
+        "prior": 1,
+        "candidate": 718,
+        "wins": 717,
+        "losses": 0
+      },
+      "entry matching to different": {
+        "n": 657,
+        "prior": 573,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 573
+      },
+      "entry matching to matching": {
+        "n": 8676,
+        "prior": 6496,
+        "candidate": 6567,
+        "wins": 548,
+        "losses": 477
+      },
+      "first reference tool.dialog-pending": {
+        "n": 150,
+        "prior": 110,
+        "candidate": 111,
+        "wins": 12,
+        "losses": 11
+      },
+      "first reference tool.dialog-pick": {
+        "n": 120,
+        "prior": 0,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "first reference tool.dialog-reply": {
+        "n": 2030,
+        "prior": 1331,
+        "candidate": 1284,
+        "wins": 188,
+        "losses": 235
+      },
+      "first reference tool.dialog-resolve": {
+        "n": 1470,
+        "prior": 383,
+        "candidate": 419,
+        "wins": 143,
+        "losses": 107
+      },
+      "first reference tool.frame-confirm": {
+        "n": 150,
+        "prior": 108,
+        "candidate": 100,
+        "wins": 4,
+        "losses": 12
+      },
+      "first reference tool.frame-find": {
+        "n": 1355,
+        "prior": 590,
+        "candidate": 663,
+        "wins": 174,
+        "losses": 101
+      },
+      "first reference tool.frame-link": {
+        "n": 6517,
+        "prior": 2989,
+        "candidate": 3150,
+        "wins": 585,
+        "losses": 424
+      },
+      "first reference tool.frame-lookup": {
+        "n": 814,
+        "prior": 409,
+        "candidate": 471,
+        "wins": 134,
+        "losses": 72
+      },
+      "first reference tool.frame-set": {
+        "n": 1407,
+        "prior": 1159,
+        "candidate": 1106,
+        "wins": 40,
+        "losses": 93
+      },
+      "source clinc": {
+        "n": 8,
+        "prior": 7,
+        "candidate": 7,
+        "wins": 0,
+        "losses": 0
+      },
+      "source generated": {
+        "n": 437,
+        "prior": 431,
+        "candidate": 426,
+        "wins": 2,
+        "losses": 7
+      },
+      "source practice": {
+        "n": 435,
+        "prior": 371,
+        "candidate": 360,
+        "wins": 26,
+        "losses": 37
+      },
+      "source soda": {
+        "n": 1572,
+        "prior": 938,
+        "candidate": 903,
+        "wins": 162,
+        "losses": 197
+      },
+      "source studio-sessions": {
+        "n": 184,
+        "prior": 47,
+        "candidate": 48,
+        "wins": 35,
+        "losses": 34
+      },
+      "source talk-confusion": {
+        "n": 995,
+        "prior": 717,
+        "candidate": 665,
+        "wins": 7,
+        "losses": 59
+      },
+      "source talk-events": {
+        "n": 900,
+        "prior": 473,
+        "candidate": 361,
+        "wins": 48,
+        "losses": 160
+      },
+      "source talk-lookup": {
+        "n": 900,
+        "prior": 467,
+        "candidate": 486,
+        "wins": 102,
+        "losses": 83
+      },
+      "source talk-mixed": {
+        "n": 900,
+        "prior": 683,
+        "candidate": 703,
+        "wins": 125,
+        "losses": 105
+      },
+      "source talk-profile": {
+        "n": 900,
+        "prior": 387,
+        "candidate": 444,
+        "wins": 105,
+        "losses": 48
+      },
+      "source talk-questions": {
+        "n": 600,
+        "prior": 469,
+        "candidate": 457,
+        "wins": 43,
+        "losses": 55
+      },
+      "source talk-reference-ambiguity": {
+        "n": 600,
+        "prior": 30,
+        "candidate": 46,
+        "wins": 26,
+        "losses": 10
+      },
+      "source talk-reference-correction": {
+        "n": 600,
+        "prior": 126,
+        "candidate": 274,
+        "wins": 151,
+        "losses": 3
+      },
+      "source talk-reference-group": {
+        "n": 360,
+        "prior": 0,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "source talk-reference-object": {
+        "n": 360,
+        "prior": 89,
+        "candidate": 148,
+        "wins": 69,
+        "losses": 10
+      },
+      "source talk-reference-person": {
+        "n": 480,
+        "prior": 98,
+        "candidate": 55,
+        "wins": 30,
+        "losses": 73
+      },
+      "source talk-reference-possessive": {
+        "n": 360,
+        "prior": 139,
+        "candidate": 147,
+        "wins": 34,
+        "losses": 26
+      },
+      "source talk-reference-revisit": {
+        "n": 720,
+        "prior": 118,
+        "candidate": 252,
+        "wins": 134,
+        "losses": 0
+      },
+      "source talk-reference-speaker": {
+        "n": 480,
+        "prior": 328,
+        "candidate": 334,
+        "wins": 23,
+        "losses": 17
+      },
+      "source talk-reference-unknown": {
+        "n": 240,
+        "prior": 134,
+        "candidate": 140,
+        "wins": 24,
+        "losses": 18
+      },
+      "source talk-reference-update": {
+        "n": 480,
+        "prior": 198,
+        "candidate": 203,
+        "wins": 36,
+        "losses": 31
+      },
+      "source talk-revision": {
+        "n": 902,
+        "prior": 543,
+        "candidate": 550,
+        "wins": 47,
+        "losses": 40
+      },
+      "source talk-roles": {
+        "n": 600,
+        "prior": 286,
+        "candidate": 295,
+        "wins": 51,
+        "losses": 42
+      }
+    }
+  },
+  "toolVSS": {
+    "groups": {
+      "dialog": {
+        "base": 7217,
+        "candidate": 5402,
+        "total": 14013,
+        "wins": 695,
+        "losses": 2510,
+        "sessions": 4922,
+        "points": -12.952,
+        "ci95": [
+          -14.356,
+          -11.51
+        ]
+      },
+      "all": {
+        "base": 18258,
+        "candidate": 16493,
+        "total": 30364,
+        "wins": 2705,
+        "losses": 4470,
+        "sessions": 14719,
+        "points": -5.813,
+        "ci95": [
+          -6.977,
+          -4.626
+        ]
+      },
+      "ordinary": {
+        "base": 17367,
+        "candidate": 15554,
+        "total": 28972,
+        "wins": 2532,
+        "losses": 4345,
+        "sessions": 14322,
+        "points": -6.258,
+        "ci95": [
+          -7.439,
+          -5.065
+        ]
+      },
+      "draw": {
+        "base": 10150,
+        "candidate": 10152,
+        "total": 14959,
+        "wins": 1837,
+        "losses": 1835,
+        "sessions": 10947,
+        "points": 0.013,
+        "ci95": [
+          -1.19,
+          1.249
+        ]
+      },
+      "supplement": {
+        "base": 891,
+        "candidate": 939,
+        "total": 1392,
+        "wins": 173,
+        "losses": 125,
+        "sessions": 397,
+        "points": 3.448,
+        "ci95": [
+          -2.804,
+          9.929
+        ]
+      },
+      "paired": {
+        "base": 0,
+        "candidate": 0,
+        "total": 240,
+        "wins": 0,
+        "losses": 0,
+        "sessions": 120,
+        "points": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "examples": {
+      "fixed": [
+        {
+          "key": [
+            "clinc",
+            "12048",
+            "0"
+          ],
+          "request": "what do you prefer being called",
+          "before": "I am a computer program.",
+          "after": "My name is toolVSS.",
+          "expected": "My name is toolVSS.",
+          "before_first": [
+            0,
+            "argument",
+            "tool.dialog-reply.choice"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "2-1523",
+            "0"
+          ],
+          "request": "will you spltit up Reject right now",
+          "before": "scale OutputBox.",
+          "after": "ungroup.",
+          "expected": "ungroup.",
+          "before_first": [
+            0,
+            "tool",
+            "tool.draw-ungroup"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "9-981",
+            "0"
+          ],
+          "request": "Go ahead and can we get a gray oval with label Payment.",
+          "before": "set a gray oval.",
+          "after": "set Payment.",
+          "expected": "set Payment.",
+          "before_first": [
+            0,
+            "argument",
+            "tool.draw-node.name"
+          ],
+          "after_first": null
+        }
+      ],
+      "regressed": [
+        {
+          "key": [
+            "generated",
+            "0-971",
+            "0"
+          ],
+          "request": "Go ahead and remove the Bank shape if possible",
+          "before": "delete.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "argument",
+            "tool.draw-delete.target"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "0-1815",
+            "0"
+          ],
+          "request": "pleease discard the Open node please",
+          "before": "delete.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "argument",
+            "tool.draw-delete.target"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "1-258",
+            "0"
+          ],
+          "request": "Select Fetch.",
+          "before": "Selected Fetch (rounded, orange, medium, x=960, y=0).",
+          "after": "Selected Book (rounded, blue, medium, x=320, y=320).",
+          "expected": "Selected Fetch (rounded, orange, medium, x=960, y=0).",
+          "before_first": null,
+          "after_first": [
+            0,
+            "argument",
+            "tool.draw-select.target"
+          ]
+        }
+      ]
+    },
+    "split": "test",
+    "population": "5ba9167445493914ec16e5f858b17bd2921486457d660fbf2d00034a0cdc93b8",
+    "trace_sha256": [
+      "20b5227a8ecfd62f654b664aefbab46e8f2cb4b68a33b87628f16c6bafab2acb",
+      "1ca9926e03495b32be1a8a6dda0bd5b516c6f2f59cf92c6c7f82ab8e4500e02c"
+    ],
+    "prior": "linked-toolVSS",
+    "candidate": "twice-toolVSS",
+    "prior_sha256": "a8997e1ef1d39951978aa5ac8a90f9f41c4fb89b64769d3c30b5b6afb275ed08",
+    "candidate_sha256": "08ddb3b9546e77718b6fa0c3c0e5a9d08b9549b8a20b9169b5d41a5f55149266",
+    "dialogue_by_entry_operation_and_source": {
+      "entry different to different": {
+        "n": 4104,
+        "prior": 19,
+        "candidate": 25,
+        "wins": 21,
+        "losses": 15
+      },
+      "entry different to matching": {
+        "n": 496,
+        "prior": 1,
+        "candidate": 425,
+        "wins": 424,
+        "losses": 0
+      },
+      "entry matching to different": {
+        "n": 1941,
+        "prior": 1468,
+        "candidate": 5,
+        "wins": 0,
+        "losses": 1463
+      },
+      "entry matching to matching": {
+        "n": 7472,
+        "prior": 5729,
+        "candidate": 4947,
+        "wins": 250,
+        "losses": 1032
+      },
+      "first reference tool.dialog-pending": {
+        "n": 150,
+        "prior": 106,
+        "candidate": 100,
+        "wins": 0,
+        "losses": 6
+      },
+      "first reference tool.dialog-pick": {
+        "n": 120,
+        "prior": 11,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 11
+      },
+      "first reference tool.dialog-reply": {
+        "n": 2030,
+        "prior": 1301,
+        "candidate": 1271,
+        "wins": 176,
+        "losses": 206
+      },
+      "first reference tool.dialog-resolve": {
+        "n": 1470,
+        "prior": 373,
+        "candidate": 98,
+        "wins": 15,
+        "losses": 290
+      },
+      "first reference tool.frame-confirm": {
+        "n": 150,
+        "prior": 67,
+        "candidate": 89,
+        "wins": 28,
+        "losses": 6
+      },
+      "first reference tool.frame-find": {
+        "n": 1355,
+        "prior": 614,
+        "candidate": 438,
+        "wins": 29,
+        "losses": 205
+      },
+      "first reference tool.frame-link": {
+        "n": 6517,
+        "prior": 3306,
+        "candidate": 2030,
+        "wins": 243,
+        "losses": 1519
+      },
+      "first reference tool.frame-lookup": {
+        "n": 814,
+        "prior": 409,
+        "candidate": 323,
+        "wins": 108,
+        "losses": 194
+      },
+      "first reference tool.frame-set": {
+        "n": 1407,
+        "prior": 1030,
+        "candidate": 1053,
+        "wins": 96,
+        "losses": 73
+      },
+      "source clinc": {
+        "n": 8,
+        "prior": 6,
+        "candidate": 7,
+        "wins": 1,
+        "losses": 0
+      },
+      "source generated": {
+        "n": 437,
+        "prior": 427,
+        "candidate": 428,
+        "wins": 7,
+        "losses": 6
+      },
+      "source practice": {
+        "n": 435,
+        "prior": 367,
+        "candidate": 361,
+        "wins": 25,
+        "losses": 31
+      },
+      "source soda": {
+        "n": 1572,
+        "prior": 914,
+        "candidate": 889,
+        "wins": 150,
+        "losses": 175
+      },
+      "source studio-sessions": {
+        "n": 184,
+        "prior": 25,
+        "candidate": 15,
+        "wins": 13,
+        "losses": 23
+      },
+      "source talk-confusion": {
+        "n": 995,
+        "prior": 726,
+        "candidate": 627,
+        "wins": 2,
+        "losses": 101
+      },
+      "source talk-events": {
+        "n": 900,
+        "prior": 315,
+        "candidate": 299,
+        "wins": 44,
+        "losses": 60
+      },
+      "source talk-lookup": {
+        "n": 900,
+        "prior": 466,
+        "candidate": 352,
+        "wins": 40,
+        "losses": 154
+      },
+      "source talk-mixed": {
+        "n": 900,
+        "prior": 607,
+        "candidate": 538,
+        "wins": 137,
+        "losses": 206
+      },
+      "source talk-profile": {
+        "n": 900,
+        "prior": 458,
+        "candidate": 351,
+        "wins": 84,
+        "losses": 191
+      },
+      "source talk-questions": {
+        "n": 600,
+        "prior": 444,
+        "candidate": 420,
+        "wins": 0,
+        "losses": 24
+      },
+      "source talk-reference-ambiguity": {
+        "n": 600,
+        "prior": 132,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 132
+      },
+      "source talk-reference-correction": {
+        "n": 600,
+        "prior": 294,
+        "candidate": 1,
+        "wins": 0,
+        "losses": 293
+      },
+      "source talk-reference-group": {
+        "n": 360,
+        "prior": 0,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "source talk-reference-object": {
+        "n": 360,
+        "prior": 50,
+        "candidate": 29,
+        "wins": 18,
+        "losses": 39
+      },
+      "source talk-reference-person": {
+        "n": 480,
+        "prior": 85,
+        "candidate": 0,
+        "wins": 0,
+        "losses": 85
+      },
+      "source talk-reference-possessive": {
+        "n": 360,
+        "prior": 111,
+        "candidate": 1,
+        "wins": 0,
+        "losses": 110
+      },
+      "source talk-reference-revisit": {
+        "n": 720,
+        "prior": 397,
+        "candidate": 1,
+        "wins": 0,
+        "losses": 396
+      },
+      "source talk-reference-speaker": {
+        "n": 480,
+        "prior": 416,
+        "candidate": 248,
+        "wins": 0,
+        "losses": 168
+      },
+      "source talk-reference-unknown": {
+        "n": 240,
+        "prior": 72,
+        "candidate": 50,
+        "wins": 30,
+        "losses": 52
+      },
+      "source talk-reference-update": {
+        "n": 480,
+        "prior": 126,
+        "candidate": 1,
+        "wins": 0,
+        "losses": 125
+      },
+      "source talk-revision": {
+        "n": 902,
+        "prior": 450,
+        "candidate": 481,
+        "wins": 129,
+        "losses": 98
+      },
+      "source talk-roles": {
+        "n": 600,
+        "prior": 329,
+        "candidate": 303,
+        "wins": 15,
+        "losses": 41
+      }
+    }
+  }
+}
