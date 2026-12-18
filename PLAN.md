@@ -33,6 +33,8 @@ PWorker execută [observațiile despre roluri](experiments/role-observations/rol
 
 [Proba pereche cu 540 de conversații de dezvoltare](experiments/world_context/README.md#per-request-comparisons-for-the-referents-and-role-experiments) separă efectul desenului existent de pierderile acumulate în dialog. Verificăm aceeași cerere cu desenul inițial și după 45 de editări. Păstrăm ambele evaluări, cu starea produsă de model și cu starea restabilită înaintea fiecărei cereri. Nicio alegere de model după această probă.
 
+[Costul ferestrei mai mari](experiments/world_context/results/window.json). Pe CPU-ul DGX ocupat, o singură decizie la 255 și la 477 de poziții durează în mediană 123 și 242 ms la toolVSS, 1,03 și 3,65 s la wireVSS. Am folosit 25 de repetări pe fiecare dintre opt prefixe salvate, într-un proces Node cu Wasm. Sunt aceleași scoruri la toate cele opt combinații model–prefix care încap în 256. Extensia wireVSS peste 256 are poziții neantrenate, temporare, doar pentru cronometrare. Păstrăm limita în distribuție până verificăm antrenarea și latența în browser.
+
 ### Răspuns la review-ul din 18 decembrie, 19:10
 
 1. Un program de referință per intrare și efect. Pentru meniul extins propun să păstrăm operația singulară pentru obiecte și varianta pe selecție numai pentru mulțimi. Un singur membru cu identitate disponibilă direct intră la singular. Toate întrebările noi se suspendă și se reiau prin familia comună. Pentru aceeași observație cu același efect alegem programul valid cu cele mai puține apeluri, apoi ordinea stabilă a serializării fără identificatorii locali. Efectele incompatibile rămân în raportul de conflicte. Rejucăm fiecare transformare înainte de antrenare. Profilul public al modelelor mici are în continuare 66 de operații.

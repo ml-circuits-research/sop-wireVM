@@ -51,9 +51,11 @@ def main():
     rows=[];sources=[];failed=checked=0
     with subprocess.Popen(['node',Path(__file__).with_suffix('.mjs')],text=True,
                           stdin=subprocess.PIPE,stdout=subprocess.PIPE) as worker:
-        for directory in sorted(data.glob('simulated-conversation-human-*')):
-            if not directory.name.startswith(('simulated-conversation-human-open-','simulated-conversation-human-continue-')):
-                continue
+        # Freeze this cohort as the archive grows. Extra subscription runs
+        # are separate measurements, never new rows in the historical report.
+        modules=[f'{stem}-{i}' for stem,ids in [('continue-2',(0,2,4)),('open',range(5))] for i in ids]
+        for suffix in modules:
+            directory=data/f'simulated-conversation-human-{suffix}-v1'
             edition=Edition(directory)
             assert edition.info['purpose']=='training' and edition.info['positions']==256
             sources.append(edition.stamp)

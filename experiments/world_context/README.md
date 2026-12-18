@@ -391,3 +391,13 @@ do
   PYTHONPATH="experiments/role-observations:$PYTHONPATH" python -B "$W/role_checkpoint.py" "$m" --check
 done
 ```
+
+### Can a longer window cover the saved prefixes?
+
+```bash
+PYTHONPATH="experiments/simulated_conversation:$PYTHONPATH" python -B experiments/world_context/window.py
+```
+
+[Raw timings](results/window.json) use the 8 frozen training modules in [the length audit](results/simulated-positions.json). Pick the longest successful STOP prefix below or at each multiple of 64 through 512, keeping the first on ties. Rebuild each public SOP prefix, including all call groups and their actual results. Check the size against the archived encoder measurement. All eight prefixes represent distinct requests. Only one prefix represents each size. These are timings on those requests, without an estimate for the entire distribution.
+
+The runner uses Node and the portable Wasm kernel on the DGX CPU while training and concurrent scoring are active. It times one cold decision with the whole visible prefix, after model load, parsing and warmup. The 25 samples per prefix rotate through sizes. Scheduling adds substantial variation. The timing says little about a different user's browser. The toolVSS weights can be used unchanged. For wireVSS a scratch archive adds randomly initialised positional embeddings from index 256 onwards. It is never shipped. The old 256-position models reject the longer requests. For all eight in-range model/input combinations the script requires exactly identical logits, argument scores and actions. Nothing in this measurement establishes accuracy on new positions.
