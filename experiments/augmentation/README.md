@@ -8,6 +8,8 @@ The full autonomous development set determines whether an improvement survives a
 
 Each policy starts from the checkpoint selected by total autonomous development successes in the two-pass reference round. The newer graph is fixed across arms. The public site uses a separate deployment rule. Neither policy gets dialogue history or private outcomes. Original training, reader, menu and evaluation data remain intact.
 
+All matched pilot objectives, including the Terra-user Sol-teacher replication of the original five goals, are calibration only. Use fresh goal draws for training. The two historical batches in the command below produced 147 reviewed requests after re-execution. The final edition is identified by its own input manifest.
+
 Take the same next epoch of the original run and uniformly sample distinct replacement slots before either fit. The control gets the original rows in those slots. The other arm receives independent shuffles of the reviewed requests. The exposure per simulated row equals the average exposure per training row in the four existing supplemental modules. This inherits the scale used for the other small modules, since there is no simulated development split. Repeat counts convey exposure only. No additional optimization steps are granted. Record the actual number of decisions because programs can have different lengths.
 
 Both arms use the same batch boundaries. Inside a batch with replacements, compute two gradients weighted by the number of decisions, then clip once and perform one AdamW update. Keep the original cosine schedule and optimizer clock. Exact reproduction of the original unsplit run is not assumed. Freeze both neutral embedding rows for roles absent from the original graph vocabulary. Report their occurrences to identify information the model cannot use. New roles never borrow an unrelated index.
@@ -27,7 +29,7 @@ export PWORKER_HOME="$(realpath ../.pworker-home)"
 D=experiments/augmentation
 CUDA_VISIBLE_DEVICES='' python -B "$D/test_paired.py"
 CUDA_VISIBLE_DEVICES='' python -B "$D/freeze.py" --out "$R/augmentation/terra-pilot" \
-  simulated-conversation-human-terra-{sol,replication,variety}-v1
+  simulated-conversation-human-terra-{replication,variety}-v1
 node ../external/Ploinky-Worker/bin/pworker.mjs gpu-job plan --kinds "$PWD/workflows/jobs" \
   --kind wirevm-augmentation --name wirevm-augmented-terra --param "root=$PWD" \
   --param "venv=$VIRTUAL_ENV" --param edition=terra-pilot

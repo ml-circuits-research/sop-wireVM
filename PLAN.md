@@ -28,6 +28,12 @@ Rezultatul este efectul strict cu starea proprie pe același test deja consultat
 * La T2 în `37340887` și `6a5ab884`, intrarea este identică și desenul final coincide. Diferă răspunsul și `host.clock.last`. Unificarea automată doar după aspectul desenului ar putea ascunde diferențe observabile. T0 este duplicat la toate cele trei diagrame. Cel puțin un mesaj notat bun, `32211b21` T4, merită o a doua opinie asupra rolului, fiindcă omul îi atribuie asistentului identitatea Ion.
 * Lipsa omului din rol este observabilă. Cheile ambigue din transcriere, erorile interne și absența unei vederi a diagramei sunt cauze posibile. Nu avem încă o măsurare care să le izoleze. Cele cinci obiective originale nu includ niciun succes la persoane. În pilotul ulterior cu Terra la utilizator scenariul persoanelor a reușit.
 
+### A doua verificare independentă a celor 40 de ture
+
+Un agent a citit cererile și stările publice înaintea programelor, fără acces la primul verdict. Am legat [cele 40 de decizii motivate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/5980ff23/dataset/assistant/simulated-reviews-v1/legacy-pilot-control) de sesiunile și pozițiile originale. Primul review dă 25 bune, 6 ambigue și 9 greșite. Al doilea dă 24, 5 și 11. Acord exact la 34/40 (85%). Ambii ar păstra 23/40, adică 20 de intrări distincte după eliminarea dublurilor. Fără o evaluare umană independentă, această concordanță nu dovedește că restul etichetelor sunt corecte.
+
+Cele [șase dezacorduri](experiments/simulated_conversation/legacy-audit.json) contează. La `8f36fb8c/T3`, „based in Dublin” nu stabilește domiciliul fără echivoc. La `32211b21/T4` întrebarea despre Taiwan este corect rezolvată, dar utilizatorul inversează mai întâi identitățile. La `a715d35d/T3`, inspecția nodului este potrivită, însă cererea repetă o eroare tehnică transmisă omului. Toate cele 40 rămân excluse de la antrenare. Pentru materialul nou, punem verdictul pe cererea întreagă, inclusiv rolul și răspunsul vizibil.
+
 ### Ordinea după review
 
 1. Înainte de noi loturi, transcript cu roluri explicite pentru utilizatorul simulat, diagrama publică așa cum se vede, răspuns obișnuit la eșec, fără erori interne. Oprim o tură la a doua respingere a aceleiași propuneri pe același prefix. Executorul anulează integral tranzacția. Reluarea istorică păstrează protocolul vechi.

@@ -2,6 +2,8 @@
 from pathlib import Path
 from collections import Counter,defaultdict
 from hashlib import sha256
+import csv
+import gzip
 import json
 import sys
 from review import read_pilot
@@ -18,6 +20,17 @@ VOTES={
 }
 
 def calculate(root):
+    blind_path=root/"simulated-reviews-v1/legacy-pilot-control/second-review.csv.gz"
+    if blind_path.exists():
+        with gzip.open(blind_path,"rt") as source:
+            blind_rows=list(csv.DictReader(source))
+    else:
+        blind_rows=[]
+    blind={(r["session"],int(r["turn"])):r["verdict"] for r in blind_rows}
+    assert len(blind)==len(blind_rows)
+    judgments=Counter()
+    disagreements=[]
+    agreed=set()
     rows=[]
     costs=[]
     flags=Counter()
@@ -53,6 +66,14 @@ def calculate(root):
             i=int(r["turn"])
             v=VOTES[k][i]
             rows.append((k,i,v,r["text"]))
+            if blind_rows:
+                other=blind.pop((r["session"],i))
+                assert other in ("good","ambiguous","wrong")
+                judgments[other]+=1
+                if other[0].upper()!=v:
+                    disagreements.append(dict(id=f"{k}/T{i}",first=v,second=other))
+                elif v=="G":
+                    agreed.add((r["text"],r["public_context"]))
             if v=="G":
                 signatures[(r["text"],r["public_context"])].append(dict(id=f"{k}/T{i}",
                     program=r["program"],world=sha256(r["after"].encode()).hexdigest(),response=r["response"]))
@@ -61,7 +82,13 @@ def calculate(root):
     assert len(set((k,i) for k,i,_,_ in rows))==len(rows)==sum(map(len,VOTES.values()))
     good=sum(v=="G" for _,_,v,_ in rows)
     attempted=sum(x["turns"] for x in costs)
-    return dict(sources=costs,attempted_turns=attempted,retained_turns=len(rows),
+    assert not blind
+    independent=None if not blind_rows else dict(
+        sha256=sha256(gzip.decompress(blind_path.read_bytes())).hexdigest(), counts=judgments,
+        same_verdict=len(rows)-len(disagreements), disagreements=disagreements,
+        agreed_good=good-sum(t["first"]=="G" for t in disagreements),
+        distinct_agreed_good_inputs=len(agreed))
+    return dict(independent=independent,sources=costs,attempted_turns=attempted,retained_turns=len(rows),
                 reviewer=dict(labels=VOTES,counts=Counter(v for _,_,v,_ in rows),
                               distinct_good_texts=len({t for _,_,v,t in rows if v=="G"}),
                               distinct_good_inputs=len(signatures)),
