@@ -1,3 +1,4 @@
+import {referenceNetwork} from './network.mjs'
 import {createInterface} from 'node:readline'
 import {readFileSync} from 'node:fs'
 import init from 'sql.js'
@@ -34,7 +35,7 @@ const convert=translator(runtime.lib)
 if(trial.control==='rename')runtime.projection=renamed(config)
 else if(trial.control)runtime.projection=offset(config,trial.control)
 const c=runtime.projection?.config??config
-const model=await network(await verified(new Uint8Array(readFileSync(trial.path)).buffer,trial.sha256),await read('kernels.wasm'),c)
+const model=await (trial.variant?referenceNetwork:network)(await verified(new Uint8Array(readFileSync(trial.path)).buffer,trial.sha256),await read('kernels.wasm'),c,{alpha:trial.alpha??0})
 function first(want,got){
   for(let i=0;i<Math.max(want.length,got.length);i++){
     const w=want[i],g=got[i]
