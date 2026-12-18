@@ -301,3 +301,25 @@ PYTHONPATH="experiments/simulated_conversation:$PYTHONPATH" python -B "$W/positi
 [Summary](results/simulated-positions.json) · [One row per attempted choice](results/simulated-positions.csv). Includes the five open training modules and three continuations. Public state ends before the current channel.turn. Previous turns count the committed clock, including the upstream session when a continuation starts. Read the initial marker and each additional choose after an accepted action. Include STOP and failed attempts. Check the complete sequence of stored public prefixes, every added result, final encoded length and archive digests. Rebuild the first turn in every session through the JS executor and encoder as a cross-check. To also re-execute all later turns append --replay-all. Only the default check is reported. The maximum for a request counts positions when a prediction is required. The last accepted action of a rolled-back request may publish other wires after its final decision. The cases in committed_requests are successful transactions, including those repaired after a failed attempt. These are available examples before split exclusions or semantic review.
 
 The 256, 384, 448, 512 and 576 cut points are measured capacities. A count of zero above a capacity says nothing about the model's ability to use that much context.
+
+## Connected diagrams preceding unrelated dialogue
+
+From the base training stream in a fresh working directory, build the board overlay independently of the inventory overlay.
+
+```bash
+python -B "$W/board_source.py"
+dir="$WORKDIR/boards-v1"
+for k in {0..3}
+do
+  node "$W/board_edits.mjs" "$k" > "$dir/edits-$k.jsonl"
+done
+python -B "$W/board_plan.py"
+for k in {0..3}
+do
+  node "$W/boards.mjs" "$k" 4 > "$dir/solved-$k.jsonl"
+done
+python -B "$W/board_data.py"
+cmp "$dir/editor-board-histories-v1/edition.json" ../sop-llm-dataset/dataset/assistant/editor-board-histories-v1/edition.json
+```
+
+[Counts by family](results/boards.csv). The number of objects is sampled uniformly from 50–80 so two public wires per object clear 100 while leaving room for the current request and results. The node count is sampled between 18 and half the object count rounded up. A spanning tree is grown before adding cross-links. Property changes are optional, including those rejected at execution. The 128 histories amortize drawing work over 1,600 distinct source sessions. These choices deliberately exercise the window. They are not estimated usage frequencies. We do not teach an old action after a new world has made it invalid. The current version accepts all 1,600 dialogue sessions after this substitution.
