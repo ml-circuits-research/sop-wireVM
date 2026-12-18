@@ -1,0 +1,13 @@
+# One verified lexical witness per distinct (current value, category) pair.
+# partial means the noun classes are not known to cover all senses.
+@frames.role-source core.type of=frames.role-source closed=true
+@frames.role-source.value core.slot of=frames.role-source key=value kind=ref to=vm.value required=true
+@frames.role-source.basis core.slot of=frames.role-source key=basis kind=atom enum=literal required=true
+@frames.role-source.record core.slot of=frames.role-source key=record kind=string required=true
+@frames.role-source.partial core.slot of=frames.role-source key=partial kind=atom enum=true enum=false required=true
+
+# This describes a possible category. It does not resolve a person or assert a fact.
+@frames.role-match core.type of=frames.role-match closed=true
+@frames.role-match.value core.slot of=frames.role-match key=value kind=ref to=vm.value required=true
+@frames.role-match.category core.slot of=frames.role-match key=category kind=ref to=dialog.category required=true
+@frames.role-match.source core.slot of=frames.role-match key=source kind=ref to=frames.role-source required=true

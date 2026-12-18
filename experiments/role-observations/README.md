@@ -76,3 +76,52 @@ export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 nice -n 15 python -B experiments/role-observations/audit.py
 ```
+
+## Observatorul experimental, fără antrenare
+
+Am implementat o [extensie JavaScript portabilă](../../browser/experimental/role-observations/provider.mjs), activată explicit la construirea unei instanțe. Se adaugă la rezultatele `tool.observe-types` pe fiecare cerere, inclusiv la desen. Meniul rămâne la 66 de operații. Cele două tipuri noi pot fi citite de model, dar nu devin argumente legale ale operațiilor. Starea salvată nu se modifică.
+
+- [Schema](schemas/frames/role-observations.sop) declară `frames.role-source` pentru valoarea citită, baza literală, înregistrarea verificabilă și incertitudinea sursei. `frames.role-match` are legături tipizate către același `vm.value`, o declarație `dialog.category` și propria dovadă. Fiecare pereche distinctă valoare–categorie are un martor. Mai multe sensuri din aceeași categorie împart un martor. Toate categoriile atestate pentru formă se emit împreună.
+- Pentru consens, martorul este rândul identificat de forma literală în `worlds/k.words/roles/roles.tsv.gz`. Pentru o categorie suplimentară folosim identificatorul primei înregistrări SOP care o atestă în ordinea deterministă a [indexului](noun-index.mjs). `partial=true` marchează propunerile care nu beneficiază de consens unic. Termenii fără categorie cunoscută nu generează o clasificare implicită.
+- [Modulul](worlds/frames/modules.sop), [limitele](worlds/frames/boundary.json) și [rezultatele](worlds/frames/effects.sop) se compilează numai pentru extensie. Registrul activ verifică recursiv toate fișierele SOP din `schemas/`. De aceea schema provizorie stă lângă experiment. Constructorul verifică proprietarul, importurile directe, referințele permise și contractul de rezultate fără drepturi de scriere.
+- [Constructorul](build.mjs) nu citește date de învățare ori de evaluare. Verifică amprentele proiecției existente. La încărcare se verifică atât amprenta JSON-ului necomprimat, cât și cea a consensului din instanța gazdă. La fiecare cerere se verifică originea în firele curente, referințele, categoria, înregistrarea și completitudinea ipotezelor. Un martor lipsă, o legătură spre altă valoare ori o categorie de identitate nouă sunt respinse.
+- [Verificarea](verify.mjs) încarcă atât configurația nativă din pregătirea datelor, cât și cea reconstruită pentru browser. Verifică argumentele permise, ambiguitatea, erorile de sursă, firele, intrările ambelor interfețe, pozițiile țintă și starea la salvare și reîncărcare pe o sesiune de antrenare. Este o probă a codului comun în Node, fără un browser grafic sau o predicție neuronală.
+
+### Conectarea la o viitoare comparație
+
+Se înregistrează amprentele catalogului sursă înainte de atașare, pentru validarea modulelor originale. Separat, configurația experimentală trebuie să includă amprenta observatorului, codul său, schema extinsă și măștile recalculate. Amprenta datelor inițiale nu semnează noile observații. În copia destinată pregătirii datelor, apelul se face imediat după `combined`, înainte de `translator`, `open` și `modelInputs`. La inferență, se face imediat după `restoreMenu` și înainte de construirea proiecției sau încărcarea modelului. În ambele locuri se folosește obiectul returnat.
+
+```js
+import {attachRoleObservations} from '../../browser/experimental/role-observations/provider.mjs'
+const experimental = await attachRoleObservations(runtime, jsonBytes, manifest.digest)
+```
+
+Instanța inițială rămâne disponibilă drept control. Cele două configurații împart biblioteca deschisă, care se închide o singură dată. `jsonBytes` conține pachetul decomprimat, iar `manifest.digest` trebuie să provină din configurația verificată a experimentului. Sunt necesare intrări recalculate și modele compatibile cu clasele suplimentare.
+
+### Rulare locală a verificărilor
+
+Cu mediul de mai sus, distribuția `typed` și biblioteca verificată din `runs/knowledge`, se poate construi extensia fără fișierele WordNet originale. Se refolosesc proiecția publicată și sursele SOP din acest depozit.
+
+```sh
+OUT="$R/role-observations"
+nice -n 15 node --v8-pool-size=1 experiments/role-observations/build.mjs "$OUT"
+nice -n 15 node --v8-pool-size=1 --test experiments/role-observations/verify.mjs
+nice -n 15 python -B experiments/role-observations/positions.py
+```
+
+[Numărătoarea](positions.py) folosește toate rândurile inițiale de antrenare și dezvoltare. [Observatorul](observe.mjs) primește numai circuitele de sintaxă, o dată pentru fiecare circuit distinct. Pentru fiecare rând, codurile și ordinea tuturor valorilor citite trebuie să coincidă cu intrările semnate ale meniului inițial. Lungimea finală este lungimea programului original plus două fire pentru fiecare pereche atestată. Numărătoarea verifică spațiul pentru programele corecte. Predicțiile autonome pot urma alte trasee. Nu s-au măsurat tokenii toolLLM.
+
+### Rezultate de fezabilitate
+
+[Construcția](build-results.json) adaugă 5.135 de perechi la consensul deja disponibil. Indicele acoperă 56.454 de forme, 1.130 cu mai multe categorii. Pachetul suplimentar are 234.389 de octeți, respectiv 37.608 octeți gzip. Pe mașina de lucru construcția a durat 5,07 secunde cu prioritate redusă. La repetare JSON-ul necomprimat a fost identic octet cu octet. Atașarea în procesul de măsurare a durat 433 ms. Niciuna dintre durate nu măsoară latența pe dispozitivul utilizatorului.
+
+[Am verificat](positions.json) 476.489 de circuite distincte, reprezentând 891.655 de cereri. Numărul de poziții include marcajele de decizie și toate rezultatele de pe traseul corect.
+
+| Cereri | Cu ipoteze | Maxim inițial | Maxim cu observator | Percentila 95 | Peste 256 |
+|---|---:|---:|---:|---:|---:|
+| 871.051 de antrenare | 750.507 | 166 | 202 | 75 | 0 |
+| 20.604 de dezvoltare | 17.652 | 130 | 164 | 74 | 0 |
+| Dintre cele de dezvoltare, 11.506 de desen | 9.905 | 80 | 103 | 75 | 0 |
+| Dintre cele de dezvoltare, 3.735 cu primul apel `frame-link` | 3.503 | 60 | 78 | 63 | 0 |
+
+La primul apel `frame-link` numărul de perechi propuse coincide exact cu auditul lexical inițial, 393.716 la antrenare și 9.367 la dezvoltare. Faptul că observatorul marchează și 9.905 cereri de desen justifică măsurarea separată a eventualelor regresii. Efectul asupra calității rămâne de măsurat prin antrenări comparabile.
