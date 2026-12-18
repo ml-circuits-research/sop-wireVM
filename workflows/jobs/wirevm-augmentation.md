@@ -8,7 +8,7 @@ Resume both local policies with the same slots replaced by reviewed simulation t
 {
   "root": {"type":"path"},
   "venv": {"type":"path"},
-  "edition": {"type":"enum:terra-pilot", "default":"terra-pilot"}
+  "edition": {"type":"enum:terra-pilot|reviewed-steps", "default":"terra-pilot"}
 }
 ```
 

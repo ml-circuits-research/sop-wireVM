@@ -4,6 +4,20 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Ce învață fiecare model dintr-o conversație · 15:49 CET
+
+O conversație de zece cereri poate furniza zece stări de pornire și mai multe decizii la fiecare cerere. La fiecare alegere, politica primește firele cererii curente, lumea vizibilă și rezultatele deja publicate. Executorul produce lumea următoare. Politica învață apelul și argumentele. Încheierea unei cereri este o decizie separată. Scopul privat, terminarea întregii conversații și replicile viitoare rămân în afara intrării și a țintelor.
+
+Dacă din „I have an interview on Sunday in Paris” apar doar interviul și ziua, păstrăm cele două decizii corecte. Omiterea orașului face nepotrivită oprirea acolo. La următoarea cerere se vede exact lumea creată, cu orașul încă absent. [Regula de selecție](experiments/simulated_conversation/training.md) permite și excluderea unui apel inutil urmat de două apeluri corecte. Refacem toate efectele acceptate de executor pentru a păstra contextul real.
+
+[Comparația stabilită înaintea antrenării](experiments/augmentation/README.md) pornește fiecare pereche din aceleași greutăți și aceeași stare AdamW. Păstrăm numărul de actualizări și înlocuim o parte din cereri cu exemplele revizuite. Comparăm efectul autonom pe dezvoltare și, separat, pe conversații cu alt utilizator simulat și alte obiective. Publicăm și rezultatul la aceeași trecere, chiar dacă selecția păstrează modelul de pornire. Coerența rămâne o ipoteză de verificat în conversații noi.
+
+[Exercițiul separat despre roluri](experiments/role-observations/role-job.md) a trecut verificarea CPU pe cele două implementări de inferență, cu 42 de decizii identice. Urmează după comparația datelor simulate. [Comparația prin API](comparation.md) include și probele cu Terra, Sol și Opus pe aceleași 24 de cereri.
+
+## Stabilitatea referințelor în wireVSS publicat
+
+Pe dezvoltare, cele cinci poziții goale în [catalog](experiments/references/results/round/twice-wireVSS-731-catalog.json) sau la începutul [sesiunii](experiments/references/results/round/twice-wireVSS-731-session.json) păstrează exact aceleași 16.576 de reușite din 20.604 (80,45%). La [redenumirea declarațiilor](experiments/references/results/round/twice-wireVSS-731-rename.json) rămân 12.919 (62,70%), cu 3.722 pierderi și 65 câștiguri. Modelul încă depinde de numele declarațiilor. Reproducere prin `python -B experiments/references/final.py twice-wireVSS rename catalog session` în mediul rundei de referințe.
+
 ## Livrare verificată și colectarea conversațiilor · 15:24 CET
 
 [Versiunea 71705323](https://github.com/ml-circuits-research/nlu-demo/commit/71705323267dc1067b4ad33868eb3fd454445d3d) rulează pe [Pages](https://ml-circuits-research.github.io/nlu-demo/?mode=wireVSS). Am verificat pe server paginile, manifestele și amprentele arhivelor. wireVSS folosește două traversări, toolVSS păstrează o traversare. Varianta toolVSS cu două traversări rămâne în [comparație](https://ml-circuits-research.github.io/nlu-demo/model-comparison/).

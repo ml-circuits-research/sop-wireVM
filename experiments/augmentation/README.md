@@ -36,3 +36,18 @@ node ../external/Ploinky-Worker/bin/pworker.mjs gpu-job plan --kinds "$PWD/workf
 ```
 
 Inspect `inputs.json` and the pworker plan. Change `plan` to `submit` to queue one exclusive job after the two-pass round. Reuse the same inputs and job on interruption. The checkpoint signatures and stream hashes must agree. Scratch files stay under the external run directory. The signed public source and the turn reviews live separately in sop-llm-dataset.
+
+## Reviewed steps · 18 December 2026
+
+The first matched continuation uses the full set below. It includes training sessions from Terra, agy and Devin as users. Sol and the new transfer objectives are reserved for the separate [transfer check](transfer/README.md). Sol can be an assistant in training. All previous controls, exposure and stopping rules above apply. The teaching signal consists of allowed individual calls and their arguments, plus a separate decision to end the current request when justified. A partially useful request occupies one replacement slot. A later error in the conversation cannot invalidate an earlier good example. The simulator's private end condition has no loss term.
+
+The two source partitions from an actor run share one cost ledger. Their sets of sessions are disjoint. The unfinished partition includes sessions with at least one committed turn. The selection process replays the public state, rejects contradictory targets for identical observations and keeps only actionable labels. It does not require a final perfect session.
+
+```bash
+CUDA_VISIBLE_DEVICES='' python -B "$D/freeze.py" --out "$R/augmentation/reviewed-steps" \
+  simulated-conversation-human-terra-{replication,variety,actor-board{,-unfinished},actor-conversation{,-unfinished}}-v1 \
+  simulated-conversation-human-partner-{agy,devin}-observed-{terra,opus}{,-unfinished}-v1
+node ../external/Ploinky-Worker/bin/pworker.mjs gpu-job plan --kinds "$PWD/workflows/jobs" \
+  --kind wirevm-augmentation --name wirevm-augmented-steps --param "root=$PWD" \
+  --param "venv=$VIRTUAL_ENV" --param edition=reviewed-steps
+```
