@@ -87,3 +87,17 @@ python -B "$D/packets.py" verify "$MODULE" "$PACKETS"/* --with-votes
 ```
 
 The check rejects overlaps, missing turns, changes to the public request or outcome, and missing or surplus votes. Never train from a packet. Freeze only the final reviewed editions in the dataset repository. For the held-out user use `freeze.py --evaluation`.
+
+## Offline packets
+
+When the last session has finished, export the immutable module first. Verify each packet against the episode, turn number, visible input and recorded effects in that edition. Seal the independent votes only once.
+
+```bash
+key=terra-actor-board
+module=../sop-llm-dataset/dataset/assistant/simulated-conversation-human-$key-v1
+python -B experiments/simulated_conversation/seal_reviews.py "$module" "$R"/review-packets/"$key"/* --date 2026-12-18
+```
+
+The archive under `simulated-reviews-v1` binds the uncompressed vote digest to the source manifest. Only committed requests receive votes. For transfer editions every committed turn also needs one or more independent categories before policy evaluation. A reference requires an anaphoric link. A correction revises a fact. A return resumes a topic after an intervening topic. Multipart requests include multiple facts, edits or questions. Use other alone when none apply.
+
+The human sees a board change, so a short truthful confirmation may suffice. A write can acknowledge the last fact if the executor stored every requested fact and the speaker did not request a readback. A question about multiple facts needs all the answers. Incomplete replies can provide safe context for a later request. An unsupported change makes the turn ineligible and the dependent prefix unsafe.
