@@ -88,8 +88,12 @@ function create({provider,model,maxTokens=1024},post,key){
     const body=native?{model,system,messages,max_tokens:limit}:
       {model,messages:[{role:'system',content:system},...messages],max_completion_tokens:limit}
     if(wire){
-      if(native)body.thinking={type:model==='claude-sonnet-5-5'?'between_tools':'disabled'}
-      else if(model==='gpt-6-luna')body.reasoning_effort='none'
+      if(native&&model==='claude-opus-5-5'){
+        body.thinking={type:'adaptive'}
+        body.output_config={effort:'low'}
+      }else if(native)body.thinking={type:model==='claude-sonnet-5-5'?'between_tools':'disabled'}
+      else if(model==='gpt-6-luna'||model==='gpt-6.1-terra')body.reasoning_effort='none'
+      else if(model==='gpt-6.2-sol')body.reasoning_effort='low'
     }
     if(tools){
       if(native){
@@ -129,7 +133,7 @@ function create({provider,model,maxTokens=1024},post,key){
     protect(value)
     return {text:value,usage:cost}
   }
-  const client={provider,model,step:invoke,completeWire:({system,text,signal})=>invoke({system,text,signal,wire:true,maxTokens:256})}
+  const client={provider,model,step:invoke,completeWire:({system,text,signal})=>invoke({system,text,signal,wire:true,maxTokens:(model==='gpt-6.2-sol'||model==='claude-opus-5-5')?2048:256})}
   if(!key)client.message=({system,text,signal,maxTokens})=>invoke({system,text,signal,maxTokens})
   return Object.freeze(client)
 }

@@ -118,12 +118,12 @@ function checkAbort(signal){
   if(signal?.aborted)throw new DOMException('API request cancelled','AbortError')
 }
 
-export async function apiRequest(runtime,state,reading,text,{client,history,signal,onStep,capture=false}={}){
+export async function apiRequest(runtime,state,reading,text,{client,history,signal,onStep,capture=false,protocol}={}){
   checkAbort(signal)
   const contract=functionsFor(runtime),menu=runtime.lib.config
   const simple=typeof client.wire==='function'
   if(simple&&history!==undefined)throw Error('Single wire uses only the current request and world')
-  const prefix=simple?wirePolicy(runtime):previous(history)
+  const prefix=simple?wirePolicy(runtime,protocol):previous(history)
   const snapshot=capture?snapshotter(runtime,state,reading):null
   const trace=[],calls=[],usage=emptyUsage()
   const metadata={provider:client.provider,model:client.model,withHistory:history!==undefined,trace,usage,raw:''}

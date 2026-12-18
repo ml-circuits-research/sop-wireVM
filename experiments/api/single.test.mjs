@@ -75,3 +75,36 @@ test('plain requests use no native functions and reject a truncated but parseabl
     fake.mock.restore()
   }
 })
+
+test('the live instruction is identical to the corrected experimental instruction and supports pilot replay',async()=>{
+  const {wirePolicy}=await import('./single.mjs')
+  const {receipts}=await import('../api-diagnostic/receipt.mjs')
+  const before=wirePolicy(runtime,'single-sop-wire')
+  const revised=await receipts({wire:input=>input.system}).wire({system:before})
+  assert.equal(wirePolicy(runtime),revised)
+  assert.notEqual(before,revised)
+  assert.throws(()=>wirePolicy(runtime,'custom'))
+})
+
+test('Opus and Sol receive the same single wire task with their supported low effort options',async t=>{
+  for(const [provider,model] of [['anthropic','claude-opus-5-5'],['openai','gpt-6.2-sol']]){
+    const client=pworkerClient({provider,model,job:'job-offline',purpose:'test',upstream:'offline'})
+    const fake=t.mock.method(globalThis,'fetch',async(url,{body})=>{
+      const payload=JSON.parse(body)
+      assert.equal(payload.model,model)
+      assert.equal(payload.messages.at(-1).content,'Ion')
+      assert(!payload.tools)
+      if(provider==='anthropic'){
+        assert.equal(payload.max_tokens,2048)
+        assert.equal(payload.thinking.type,'adaptive')
+        assert.equal(payload.output_config.effort,'low')
+        return Response.json({content:[{type:'thinking',thinking:'hidden'},{type:'text',text:create}],stop_reason:'end_turn'})
+      }
+      assert.equal(payload.max_completion_tokens,2048)
+      assert.equal(payload.reasoning_effort,'low')
+      return Response.json({choices:[{message:{content:create},finish_reason:'stop'}]})
+    })
+    assert.equal((await client.completeWire({text:'Ion',system:'SOP'})).raw,create)
+    fake.mock.restore()
+  }
+})

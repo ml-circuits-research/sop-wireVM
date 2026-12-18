@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto'
 import {resolve,join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {apiRequest,pworkerClient} from '../api/engine.mjs'
-import {singleWireClient,wirePolicy} from '../api/single.mjs'
+import {singleWireClient,wirePolicy,currentProtocol} from '../api/single.mjs'
 import {exchange} from '../api-diagnostic/store.mjs'
 import {sentences} from '../schema_tools/load.mjs'
 import {dump} from '../../browser/editor-state.mjs'
@@ -48,19 +48,20 @@ function parseModel(value){
   assert(['anthropic','openai'].includes(provider)&&upstream&&model&&!rest.length,'Expected provider:upstream:model')
   return {provider,upstream,model}
 }
-function instructions(ctx){
-  const prompts={human:HUMAN,assistant:wirePolicy(ctx.runtime)}
+function instructions(ctx,protocol){
+  const prompts={human:HUMAN,assistant:wirePolicy(ctx.runtime,protocol)}
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){
   assert(!args.history,'Only the human sees a transcript')
+  const protocol=args.protocol??currentProtocol
   return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:Number(args.limit),
-    protocol:'single-sop-wire',history:false,assistant:parseModel(args.assistant??defaults.assistant),
+    protocol,history:false,assistant:parseModel(args.assistant??defaults.assistant),
     human:parseModel(args.human??defaults.human),
-    ...instructions(ctx)}
+    ...instructions(ctx,protocol)}
 }
 
-async function respond(ctx,before,utterance,client){
+async function respond(ctx,before,utterance,client,protocol){
   const text=utterance.text.trim()
   assert(text)
   const info=await ctx.read(text)
@@ -69,13 +70,13 @@ async function respond(ctx,before,utterance,client){
   if(turn.readerError)return {...turn,error:turn.readerError}
   const state=restored(ctx.runtime,before)
   const policy={provider:client.provider,model:client.model,async wire(prompt){
-    assert.equal(prompt.system,wirePolicy(ctx.runtime))
+    assert.equal(prompt.system,wirePolicy(ctx.runtime,protocol))
     const {raw,usage}=await client.wire(prompt)
     assert.equal(typeof raw,'string')
     turn.tape.push({hash:signature(prompt),raw,usage})
     return {raw,usage}
   }}
-  const result=await apiRequest(ctx.runtime,state,sentences(info.syntax),text,{client:policy,capture:true})
+  const result=await apiRequest(ctx.runtime,state,sentences(info.syntax),text,{client:policy,capture:true,protocol})
   assert.equal(dump(ctx.runtime.host,state),before)
   return {...turn,error:result.error??'',trace:structuredClone(result.trace),response:result.response,
     repaired:result.repaired,after:dump(ctx.runtime.host,result.session)}
@@ -85,9 +86,9 @@ async function respond(ctx,before,utterance,client){
 // The human alone receives a transcript. The assistant sees only public state and the current turn.
 export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
-  assert.equal(config.protocol,'single-sop-wire')
+  assert([currentProtocol,'single-sop-wire'].includes(config.protocol))
   assert.equal(config.history,false)
-  const frozen=instructions(ctx)
+  const frozen=instructions(ctx,config.protocol)
   assert.deepEqual(config.prompts,frozen.prompts)
   assert.deepEqual(config.promptDigest,frozen.promptDigest)
   const id=hash([config,goal]).slice(0,24)
@@ -110,7 +111,7 @@ export async function session(ctx,config,goal,dir,clients=null){
       const utterance=await clients.human.message(prompt)
       if(utterance.text.trim()==='DONE')data.end={hash:signature(prompt),usage:utterance.usage}
       else {
-        const turn=await respond(ctx,before,utterance,clients.assistant)
+        const turn=await respond(ctx,before,utterance,clients.assistant,config.protocol)
         data.turns.push({...turn,humanPrompt:signature(prompt),before})
       }
       save(file,data)
@@ -124,7 +125,7 @@ export async function session(ctx,config,goal,dir,clients=null){
     const turn=data.turns[i]
     assert.equal(turn.humanPrompt,signature(prompt))
     assert.equal(turn.before,before)
-    const checked=await replay(ctx,before,turn)
+    const checked=await replay(ctx,before,turn,config.protocol)
     assert.equal(checked.after,turn.after,'World diverged on replay')
     const {observations,...fields}=checked
     records.push({clock:restored(ctx.runtime,before).index,observations,response:turn.response})
@@ -157,7 +158,7 @@ export function folder(root,i){
 async function main(){
   const {values:args}=parseArgs({options:Object.fromEntries([
     ['paid',{type:'boolean',default:false}],
-    ...Object.entries({root:'',job:'',seed:'pilot',sessions:'5',limit:'12',parallel:'1',...defaults})
+    ...Object.entries({root:'',job:'',seed:'pilot',sessions:'5',limit:'12',parallel:'1',protocol:currentProtocol,...defaults})
       .map(([k,value])=>[k,{type:'string',default:value}])
   ])})
   assert(args.paid&&args.root&&args.job,'Specify --paid --job job-… --root EXTERNAL_PATH')

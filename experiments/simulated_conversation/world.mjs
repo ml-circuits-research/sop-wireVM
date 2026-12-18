@@ -78,7 +78,7 @@ export function signature({system,text}){
 // Replay through the exact same policy boundary using a tape of selections.
 // Rejected calls have to be rejected again with the same reason. We compare
 // request hashes at each choice, including visible handles and error feedback.
-export async function replay(ctx,before,turn){
+export async function replay(ctx,before,turn,protocol){
   const {runtime}=ctx
   const state=restored(runtime,before)
   if(!turn.syntax){
@@ -93,7 +93,7 @@ export async function replay(ctx,before,turn){
     assert.equal(signature(prompt),decision.hash,'Policy input changed')
     return {raw:decision.raw,usage:decision.usage}
   }}
-  const result=await apiRequest(runtime,state,reading,turn.text,{client,capture:true})
+  const result=await apiRequest(runtime,state,reading,turn.text,{client,capture:true,protocol})
   assert.equal(index,turn.tape.length)
   assert.deepEqual(structuredClone(result.trace),turn.trace)
   assert.equal(result.response,turn.response)
