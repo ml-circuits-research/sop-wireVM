@@ -4,7 +4,7 @@ const stage=message=>postMessage({type:'stage',message})
 self.onmessage=async ({data})=>{
   try {
     if(data.type==='open') {
-      session=await createSession(data.reader,data.spelling,stage,data.mode)
+      session=await createSession(data.reader,data.spelling,stage,data.mode,data.api)
       postMessage({type:'ready',board:session.snapshot?.()})
     } else if(data.type==='saveWorld') {
       postMessage({type:'saved',sop:session.saveWorld()})

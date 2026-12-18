@@ -11,8 +11,8 @@ import {begin,control} from './browser/editor-vm.mjs'
 import {reading,serialize} from './browser/editor-wires.mjs'
 import {dump,restore,clock,openState} from './browser/editor-state.mjs'
 
-export async function createStudio({active,parse,stage,seed}){
-  const {runtime,model}=await loadPolicy(active.name,parse,stage,active.sha256)
+export async function createStudio({active,parse,stage,seed,api}){
+  const {runtime,model}=await loadPolicy(active.name,parse,stage,active.sha256,api)
   const c=runtime.host
   let s
   function snapshot(){
@@ -25,6 +25,7 @@ export async function createStudio({active,parse,stage,seed}){
       canRedo:!!s.forward.length&&!s.pending,pending:s.pending?.[0]||''}
   }
   function reset(nodes=seed){
+    model.reset?.()
     s=start(initial(nodes))
     s.current=openState(c,s)
     return snapshot()
@@ -56,7 +57,8 @@ export async function createStudio({active,parse,stage,seed}){
     let result,calls=''
     try{
       const syntax=input.map(sop=>reading(parse,sop))
-      result=command?gesture(s,command,syntax):await request(runtime,s,syntax,text).predict(model)
+      result=command?gesture(s,command,syntax):model.mode==='apiLLM'
+        ?await model.run(runtime,s,syntax,text):await request(runtime,s,syntax,text).predict(model)
       calls=result.calls.map(({type,args},i)=>'@t'+(i+1)+' '+type+' '+Object.entries(args).map(([k,v])=>k+'=$'+v).join(' ')).join('\n')
       if(result.error)throw Error(result.error)
       if(!command)s=result.session
@@ -70,17 +72,17 @@ export async function createStudio({active,parse,stage,seed}){
       const status=result.changed?'changed':result.reply?'chat':s.pending?'question':'answer'
       const sources=evidence(result)
       return {text:lesson?lesson.parts.map(p=>p.body).join('\n'):result.response,rawResponse:result.response,
-        program:calls,bindings:result.bindings??[],sources,status,lesson,board:snapshot(),output,
+        apiLines:result.apiLines,program:calls,bindings:result.bindings??[],sources,status,lesson,board:snapshot(),output,
         trace:result.observations.map(w=>({action:serialize(w)})),
         sentences:output.length?[result.response]:[],wires:result.calls.length}
     }catch(error){
       s=before
       return {text:'No change. '+error.message,status:'refused',program:result?.raw||calls,
-        trace:[],board:snapshot(),output:[],sentences:[],wires:0,sources:['Rejected by the executor.']}
+        apiLines:result?.apiLines,trace:[],board:snapshot(),output:[],sentences:[],wires:0,sources:['Rejected by the executor.']}
     }
   }
   reset()
   return {reset,respond,snapshot,shortcut,evaluateGesture,saveWorld:()=>dump(c,s),
-    loadWorld:text=>{s=restore(c,text);return snapshot()},undo:()=>history('undo'),redo:()=>history('redo'),
+    loadWorld:text=>{s=restore(c,text);model.reset?.();return snapshot()},undo:()=>history('undo'),redo:()=>history('redo'),
     close:async()=>{await model.close?.();await runtime.lib?.close?.()}}
 }

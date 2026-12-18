@@ -5,7 +5,7 @@ import {restoreMenu} from './experiments/compare/restore-menu.mjs'
 import {loadGemma} from './function-gemma.mjs'
 import initSQL from './build/sql/sql.mjs'
 
-export async function loadPolicy(key,parse,stage,expected){
+export async function loadPolicy(key,parse,stage,expected,api){
   const manifest=await (await fetch(new URL('./manifest.json',import.meta.url),{cache:'no-cache'})).json()
   const files=manifest.files
   const load=async file=>{
@@ -14,7 +14,8 @@ export async function loadPolicy(key,parse,stage,expected){
     if(!r.ok)throw Error('Could not load '+file+' ('+r.status+')')
     return verified(await r.arrayBuffer(),files[file])
   }
-  const item=manifest.items.find(r=>r.name===key)
+  const external=key==='apiLLM'
+  const item=manifest.items.find(r=>external?r.arm==='typed':r.name===key)
   if(!item)throw Error('Unknown model '+key)
   const hash=files[item.mode==='toolLLM'?'gemma/model.json':key+'.zip']
   if(expected&&expected!==hash)throw Error('Updated model available. Reload the page.')
@@ -25,9 +26,13 @@ export async function loadPolicy(key,parse,stage,expected){
   const runtime=await restoreMenu(text,item.arm,parse,lemmatiseWord,sql,f=>load('knowledge/'+f))
   const config=runtime.lib?.config??runtime.host
   config.dataset=item.dataset
-  stage('Preparing '+item.mode)
+  stage('Preparing '+(external?'external API':item.mode))
   let model
-  if(item.mode==='toolLLM'){
+  if(external){
+    if(!runtime.lib||config.ops.length!==67)throw Error('The required 66-operation menu is unavailable.')
+    const {apiPolicy}=await import('./api-policy.mjs')
+    model=apiPolicy(api,stage)
+  }else if(item.mode==='toolLLM'){
     const info=JSON.parse(new TextDecoder().decode(await load('gemma/model.json')))
     if(info.dataset!==item.dataset||info.arm!==item.arm||info.limits.languageTokens!==config.languageTokens||
        !config.ops.slice(1).every((op,i)=>JSON.stringify(info.arguments[op])===JSON.stringify(config.slots[i+1])))

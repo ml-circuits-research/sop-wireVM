@@ -10,15 +10,16 @@ const stage=message=>postMessage({stage:message})
 let runtime,model,engine,state
 const board=()=>render(runtime.host,state.scene)
 async function reset(){
+  model.reset?.()
   state=start(initial([['Client','blue'],['API','teal'],['Cache','orange']]))
   postMessage({ready:true,svg:board()})
 }
-async function boot(key){
+async function boot(key,api){
   const files=(await (await fetch('./manifest.json',{cache:'no-cache'})).json()).files
   const path='nlu/rvss.zip'
   const bytes=await (await fetch('./build/'+path+'?v='+files[path].slice(0,12))).arrayBuffer()
   engine=await nlu.createReader({strategy:nlu.rvss,readings:1,modelUrl:await verified(bytes,files[path])})
-  const loaded=await loadPolicy(key,nlu.parseCircuit,stage)
+  const loaded=await loadPolicy(key,nlu.parseCircuit,stage,undefined,api)
   runtime=loaded.runtime
   model=loaded.model
   await reset()
@@ -28,17 +29,17 @@ async function run(text){
   const syntax=await engine.propose(text)
   if(!syntax.candidates?.length)throw Error(syntax.error||'No valid syntax reading.')
   const inputs=[reading(nlu.parseCircuit,syntax.candidates[0].sop)]
-  const tx=request(runtime,state,inputs,text)
-  const result=await tx.predict(model)
+  const result=model.mode==='apiLLM'?await model.run(runtime,state,inputs,text)
+    :await request(runtime,state,inputs,text).predict(model)
   state=result.session
   const calls=result.calls.map(({type,args},i)=>'@t'+(i+1)+' '+type+' '+Object.entries(args).map(([k,v])=>k+'=$'+v).join(' '))
   postMessage({done:true,answer:result.error||result.response,failed:!!result.error,
     calls:result.error&&result.raw?result.raw:calls.join('\n'),evidence:evidence(result),
-    events:result.observations.map(serialize).join('\n'),elapsed:Math.round(performance.now()-now),svg:board()})
+    apiLines:result.apiLines,events:result.observations.map(serialize).join('\n'),elapsed:Math.round(performance.now()-now),svg:board()})
 }
 onmessage=async({data})=>{
   try{
-    if(data.start)await boot(data.start)
+    if(data.start)await boot(data.start,data.api)
     else if(data.reset)await reset()
     else await run(data.text)
   }catch(e){postMessage({error:e.message})}

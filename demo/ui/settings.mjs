@@ -14,12 +14,34 @@ if(manifest.active&&!manifest.active.toolLLM){
   document.getElementById('language-mention').hidden=true
   if(preferences.mode==='toolLLM')preferences.mode='toolVSS'
 }
+const apiOption=mode.querySelector('[value="apiLLM"]')
+const apiSection=document.getElementById('api-section')
+if(manifest.active){
+  const {configureApi,apiSettings,notice,label,watchApi}=await import('./model-comparison/api-settings.mjs')
+  apiOption.hidden=false
+  apiSection.hidden=false
+  const showApi=()=>{
+    const config=apiSettings()
+    document.getElementById('api-config').textContent=config?label(config):'No key saved'
+    document.getElementById('api-description').textContent=notice(config)
+  }
+  document.getElementById('api-settings').onclick=()=>configureApi(config=>{
+    showApi()
+    status.textContent=config?'API settings saved for this browser.':'API key cleared from this browser.'
+  })
+  watchApi(showApi)
+  showApi()
+}else{
+  apiOption.disabled=true
+  if(preferences.mode==='apiLLM')preferences.mode='toolVSS'
+}
 mode.value = preferences.mode;
 spelling.value = preferences.spelling;
 for(const name of ['toolVSS','wireVSS']){
   document.getElementById(name+'-size').textContent=((manifest.active?.[name]??manifest.files['wire/'+name+'.zip']).bytes/1e6).toFixed(2)+' MB'
 }
 function describe(){
+  apiSection.classList.toggle('selected',mode.value==='apiLLM')
   document.getElementById('language-note').hidden=mode.value!=='toolLLM'
   if(!manifest.gemma)return
   document.getElementById('model-size').textContent=Math.ceil(manifest.gemma.parts.reduce((n,p)=>n+p.bytes,0)/1e6)+' MB'

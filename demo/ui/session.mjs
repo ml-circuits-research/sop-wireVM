@@ -12,9 +12,9 @@ async function load(name) {
   if(hex!==spec.sha256)throw Error('Incomplete or outdated '+name+'. Reload the page.')
   return bytes
 }
-export async function createSession(reader,spelling,stage=()=>{},mode='toolVSS') {
-  const language=mode==='toolLLM'
-  if(!['toolVSS','wireVSS','toolLLM'].includes(mode))throw Error('Select a response mode.')
+export async function createSession(reader,spelling,stage=()=>{},mode='toolVSS',api) {
+  const language=mode==='toolLLM',external=mode==='apiLLM'
+  if(!['toolVSS','wireVSS','toolLLM'].includes(mode)&&!(external&&manifest.active))throw Error('Select a response mode.')
   if(!['rvss','brainvss'].includes(reader))throw Error('Select a syntax reader.')
   if(!globalThis.crypto?.subtle)throw Error('Open the demo on localhost or HTTPS to run the local model.')
   stage('Loading '+(reader==='rvss'?'rVSS':'brainVSS')+' and '+mode)
@@ -27,10 +27,10 @@ export async function createSession(reader,spelling,stage=()=>{},mode='toolVSS')
   const seed=[['Client','blue'],['API','teal'],['Cache','orange']]
   let chat,gemma
   if(manifest.active){
-    const active=manifest.active[mode]
+    const active=external?{name:mode}:manifest.active[mode]
     if(!active)throw Error('This model is not in this release.')
     const {createStudio}=await import('./model-comparison/studio.mjs')
-    chat=await createStudio({active,stage,parse:nlu.parseCircuit,seed})
+    chat=await createStudio({active,stage,parse:nlu.parseCircuit,seed,api})
   }else{
     const [model,wasm,editor,catalog]=await Promise.all([
       language?null:load('wire/'+mode+'.zip'),language?null:load('wire/kernels.wasm'),
@@ -58,7 +58,7 @@ export async function createSession(reader,spelling,stage=()=>{},mode='toolVSS')
       const assess=gesture?chat.evaluateGesture(gesture):null
       if(gesture?.via==='translated')command=undefined
       const direct=!!command
-      if(!gesture&&!command)command=chat.shortcut(message)
+      if(!external&&!gesture&&!command)command=chat.shortcut(message)
       if(spell&&!command)stage('Checking spelling with Hybrid')
       const correction=spell&&!command?await spell.check(message):null
       const clean=correction?correction.cleanText:message
@@ -78,7 +78,7 @@ export async function createSession(reader,spelling,stage=()=>{},mode='toolVSS')
         }
       }
       const read=performance.now()
-      stage(command?'Running direct tool':language?'FunctionGemma is writing calls':'Choosing tools')
+      stage(command?'Running direct tool':external?'Calling external API':language?'FunctionGemma is writing calls':'Choosing tools')
       const result=problem?{status:'refused',text:'No change. '+problem,trace:[],board:chat.snapshot(),output:[],wires:0}:await chat.respond(input,clean,command)
       const end=performance.now()
       const valid=result.output.map((s,i)=>nlu.validateSyntax(result.sentences[i],s).valid)
