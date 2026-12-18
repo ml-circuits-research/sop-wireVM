@@ -31,14 +31,21 @@ def prepare():
     return digest(raw),Counter(g[-1]['category'] for g in seqs)
 
 
-def report():
+def report(steps=False):
     inputs,counts = prepare()
     counts['all'] = sum(counts.values())
     with (here/'results/probes.csv').open() as f:
         archives = {(r['model'],r['arm']):r['archive'] for r in csv.DictReader(f)}
+    arms = ['released','original','retained']
+    if steps:
+        arms.append('steps')
+        with (here/'results/setup-dev.csv').open() as f:
+            for r in csv.DictReader(f):
+                k = r['model'],r['arm']
+                checked(archives.setdefault(k,r['archive'])==r['archive'],'Inconsistent model hash')
     rows = []
     for model in ('toolVSS','wireVSS'):
-        for arm in ('released','original','retained'):
+        for arm in arms:
             trial = json.loads((root/f'multipart-test-{model}-{arm}.json').read_bytes())
             checked((trial['inputs'],trial['model'],trial['arm'],trial['archive'])==
                     (inputs,model,arm,archives[model,arm]), 'Split or checkpoint mismatch')
@@ -62,4 +69,4 @@ if __name__=='__main__':
     if '--prepare' in sys.argv:
         print(prepare())
     else:
-        report()
+        report('--steps' in sys.argv)

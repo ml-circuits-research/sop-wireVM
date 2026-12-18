@@ -57,7 +57,9 @@ def scores(path,index):
     require(seen==index.keys(),'Missing predictions')
 
 
-def audit(split):
+def audit(split, steps=False):
+    prefix = 'steps-' if steps else ''
+    names = ('retained','steps') if steps else ('parent','retained')
     parts = ('dev',) if split=='dev' else ('test','supplement')
     index = reference_index(parts)
     with (CAT/'results/matrix.csv').open() as f:
@@ -75,6 +77,16 @@ def audit(split):
         run, = [r for r in json.loads((ROOT/'runs/retained.json').read_bytes()) if r['model']==model]
         parent,child = run['curve']
         require(child['archive']==trial['archive'] and parent['epoch']==4, 'Starting checkpoint mismatch')
+        if steps:
+            base = candidate
+            candidate = ROOT/'runs'/model/'steps/5'/base.name
+            record = json.loads((candidate.parent/'training.json').read_bytes())
+            run, = [r for r in json.loads((ROOT/'runs/steps.json').read_bytes()) if r['model']==model]
+            start,final = run['curve']
+            require(start['archive']==parent['archive'] and final['archive']==record['archive'] and
+                    all(trial[k]==record[k] for k in ('initial','initial_steps','order','turns','updates')),
+                    'Not a paired continuation')
+            parent,trial = child,record
         for path,archive in ((base,parent['archive']), (candidate,trial['archive'])):
             meta = json.loads(path.with_suffix('.json').read_bytes())
             require(meta['archive']==archive,'Archive changed')
@@ -94,14 +106,14 @@ def audit(split):
                 both = c[True,True]
                 wins, losses = c[False,True], c[True,False]
                 rows.append(dict(case=label,split=part,model=model,train=r['train'],
-                    train_texts=r['distinct_train_text'],requests=n,parent=both+losses,
-                    retained=both+wins,improved=wins,regressed=losses,
+                    train_texts=r['distinct_train_text'],requests=n,
+                    **{names[0]:both+losses,names[1]:both+wins},improved=wins,regressed=losses,
                     neither=c[False,False],net_points=round(100*(wins-losses)/n,3) if n else ''))
         stats = paired(base,candidate,split)
         stats.pop('examples')
-        (OUT/f'paired-{model}-{split}.json').write_text(json.dumps(stats,indent=2)+'\n')
+        (OUT/f'paired-{prefix}{model}-{split}.json').write_text(json.dumps(stats,indent=2)+'\n')
         print(split,model,stats['groups']['all'],flush=True)
-    with (OUT/f'cases-{split}.csv').open('w') as f:
+    with (OUT/f'cases-{prefix}{split}.csv').open('w') as f:
         writer = csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
@@ -109,4 +121,4 @@ def audit(split):
 
 if __name__=='__main__':
     assert sys.argv[1] in ('dev','test')
-    audit(sys.argv[1])
+    audit(sys.argv[1], '--steps' in sys.argv)

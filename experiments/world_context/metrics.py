@@ -1,7 +1,7 @@
 """Summarize the same request IDs for every arm, after verifying hashes and scope."""
 from collections import Counter,defaultdict
 from hashlib import sha256
-import csv,json,os
+import csv,json,os,sys
 from pathlib import Path
 
 ROOT=Path(os.environ['WORKDIR'])
@@ -21,7 +21,7 @@ def save(filename,records):
 
 def results(mode,arm,inputs):
     folder=ROOT/'runs'/mode/arm/'5'
-    if arm in ('compound','retained'):
+    if arm in ('compound','retained','steps'):
         pages=[read(folder/f'shard-{k}.json') for k in range(6)]
         for k,p in enumerate(pages):
             assert p['shard']==k and p['size']==6
@@ -53,18 +53,22 @@ def results(mode,arm,inputs):
     return archive,data,sorted(parts,key=lambda r:r["id"])
 
 
-def run():
+def run(steps=False):
     OUT.mkdir(exist_ok=True)
     inputs=[sha(ROOT/name) for name in ('panel.json','multi-dev.json')]
     seen={k:set(read(ROOT/(k+'-seen.json'))) for k in ('recall','edit')}
     versions=read(ROOT/'runs/completed.json')+read(ROOT/'runs/compound.json')+read(ROOT/'runs/retained.json')
     assert len(versions)==10
+    arms=ARMS
+    if steps:
+        arms=(*ARMS,'steps')
+        versions+=read(ROOT/'runs/steps.json')
     dev=[]; probes=[];multi=[];double=[]
     for mode in MODES:
         group=[v for v in versions if v['model']==mode]
-        assert [r['arm'] for r in group]==list(ARMS)
+        assert [r['arm'] for r in group]==list(arms)
         control=None;orders=set()
-        for arm in (*ARMS,'released'):
+        for arm in (*arms,'released'):
             archive,data,parts=results(mode,arm,inputs)
             for row in parts:
                 if row['category']!='two-questions':continue
@@ -111,10 +115,10 @@ def run():
                     multi.append(dict(model=mode,arm=arm,total=len(items),**{
                         k:sum(t[k] for t in items) for k in ('strict','answer','ok','prefix','bound')}))
         assert len(orders)==1
-    assert len(double)==12*len(MODES)*(len(ARMS)+1)
+    assert len(double)==12*len(MODES)*(len(arms)+1)
     save('double-questions.csv',double)
     save('development.csv',dev);save('probes.csv',probes);save('multipart.csv',multi)
     (OUT/'inputs.json').write_text(json.dumps(dict(inputs=inputs,measurements=versions),indent=2)+'\n')
     for row in dev:print(row['model'],row['arm'],row['all'],row['selected'])
 
-if __name__=='__main__':run()
+if __name__=='__main__':run('--steps' in sys.argv)
