@@ -2,6 +2,88 @@
 
 **Ținta proprietarului este spre 90% cereri rezolvate autonom de fiecare model, separat pe dialog și pe desen.** Măsurăm efectul după executarea apelurilor cu starea produsă de model, inclusiv greșelile propagate. Raportăm patru procente, numărătorii și numitorii. Un scor global, copierea programului sau succesul cu prefix impus nu pot înlocui aceste măsuri. Verificăm separat cele 240 de dialoguri mixte de 12 pași și verdictul oamenilor.
 
+## Ce se poate încerca și verifica · 18 decembrie 2026
+
+[Demo wireVSS](https://ml-circuits-research.github.io/nlu-demo/?mode=wireVSS) · [Comparație directă](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) · [Catalog pentru review](experiments/world_context/results/review.csv) · [Definiții](experiments/use_cases/README.md) · [Reproducere](experiments/world_context/README.md)
+
+**wireVSS s-a îmbunătățit pe testul comun. Conversațiile mai libere rămân dificile.** Cei 28.972 de pași de test au fost consultați în mai multe runde. Niciunul nu are peste 100 de fire în lumea inițială. Nu folosim aceste rezultate ca promisiune despre conversațiile oamenilor. Procentul cere ca efectul să fie corect în lumea produsă autonom, inclusiv ce a rămas greșit de la o cerere anterioară.
+
+| Variantă | Desen, 14.959 | Dialog, 14.013 | Toate cele 12 ture corecte, 240 sesiuni |
+|---|---:|---:|---:|
+| [wireVSS înainte de rundă](experiments/references/results/round/twice-wireVSS-731-test.json) | 12.078 · 80,74% | 7.304 · 52,12% | 0 |
+| [wireVSS public acum, steps](experiments/world_context/results/test-steps-wireVSS.json) | 12.615 · 84,33% | 8.575 · 61,19% | 0 |
+| [toolVSS public păstrat](experiments/references/results/release-toolVSS-test.json) | 10.150 · 67,85% | 7.217 · 51,50% | 0 |
+| [toolVSS steps, experiment](experiments/world_context/results/test-steps-toolVSS.json) | 10.352 · 69,20% | 5.935 · 42,35% | 0 |
+
+Până la 90% pentru wireVSS mai lipsesc 849 de cereri corecte de desen și 4.037 de dialog, la aceiași numitori. [Versiunea cb9001d9fe9d6f71](https://github.com/ml-circuits-research/nlu-demo/commit/0d4086de3e8ce9c2c42cb24fc4925a196c9cbdac) încarcă modelul 061e149f3e23 la alegerea wireVSS. Am păstrat celelalte variante în pagina de comparație. [Chromium](experiments/world_context/results/browser-steps.json) a reprodus cele 57 de cereri, 121 de apeluri și 3 tranzacții anulate din eșantionul de dezvoltare. După publicare, toate cele 16 fișiere schimbate față de 1b514d7 au avut aceleași amprente pe Pages și local.
+
+### Ce a învățat și ce lipsește
+
+În [catalogul cu 281 de rânduri](experiments/world_context/results/review.csv), comparați coloanele slots, distinct_text, both și test. Fiecare rând privește o categorie, operație sau valoare. O cerere poate apărea în mai multe rânduri. Rezultatele toolVSS din acest tabel sunt ale experimentului steps. Un procent gol arată că lipsesc cereri de evaluare. [Cele 62 de rânduri suplimentare](experiments/use_cases/results/extended.csv) descriu operațiile de selecție, întrebările și cererile compuse.
+
+* Dintre 89.893 de prezentări în ultima continuare, 63.810 au cel puțin zece ture precedente, 62.931 au peste 100 de fire publice, iar 62.931 (70,01%) îndeplinesc ambele condiții. Acestea au 41.394 de texte normalizate din 23.480 de sesiuni sursă. 58.550 au simultan fapte și noduri, 5.775 cer mai multe efecte, 7.601 raportează un fapt de acum cel puțin două ture. Istoricul suplimentar constă în introduceri sintetice. Modelele nu l-au creat singure la antrenare.
+* [Ultima intervenție](https://github.com/ml-circuits-research/sop-llm-dataset/tree/e8b045fd/dataset/assistant/editor-multipart-steps-v1) înlocuiește 1.068 de exemple scurte cu toate replicile de pregătire din 436 de sesiuni. Are 281 de formulări exacte. Doar trei operații apar între țintele adăugate. Cele două variante pornesc separat din aceeași trecere 4, cu aceeași stare AdamW, ordine și 352 de actualizări. Am schimbat și proporțiile operațiilor. Nu atribuim tot câștigul lungimii contextului.
+* Pe dezvoltare [wireVSS](experiments/world_context/results/paired-steps-wireVSS-dev.json) trece de la 16.589 la 16.953 din 20.604. Corectează 1.057 și strică 693. [toolVSS](experiments/world_context/results/paired-steps-toolVSS-dev.json) scade de la 14.886 la 14.706. Am ales varianta publicată pe dezvoltare. Nu am schimbat toolVSS public.
+* Pe [testul pereche](experiments/world_context/results/paired-steps-wireVSS-test.json), peste varianta intermediară retained, wireVSS câștigă 244 de editări și 789 de cereri de dialog. Intervalele de 95% sunt +0,82 până la +2,45 și +4,41 până la +6,87 puncte. În cele 1.392 de suplimente pierde 30, de la 1.327 la 1.297. La [toolVSS](experiments/world_context/results/paired-steps-toolVSS-test.json) scăderile sunt 307, 341 și 76. Intervalele acoperă sesiunile la o singură inițializare.
+* [Pe categorii](experiments/world_context/results/cases-steps-test.csv), la relații între persoane, wireVSS trece de la 3.538 la 4.083 din 6.517. La corecturi scade de la 129 la 116 din 270. La pronume trece de la 469 la 467 din 1.470. La clarificări ajunge la 7 din 120. Niciuna dintre cele 373 de prezentări de clarificări și niciuna dintre cele 221 de corecturi cu pronume nu are peste 100 de fire.
+
+### Unde cade conversația
+
+[În 54 de sesiuni rezervate](experiments/world_context/results/multipart-test.csv), wireVSS steps păstrează toate efectele de pregătire în 21, față de 6 la retained. Are 6 sesiuni complete față de 3. Ultima cerere e corectă în 6 față de 7 cu starea proprie, în 12 față de 18 cu istoria corectă. Cele 12 întrebări duble de test rămân toate ratate. La antrenare au existat 1.460 de prezentări cu două raportări, dar numai 56 de texte. În [exemplele de dezvoltare](experiments/world_context/results/double-questions.csv), la cererea de a spune ambele nume, wireVSS poate citi de două ori numele utilizatorului.
+
+La 515 cereri din 152 de conversații simulate cu Sol, [wireVSS](experiments/world_context/results/transfer-steps-wireVSS.json) trece de la 55 la 53 reușite autonome și de la 121 la 140 cu starea corectă. [toolVSS](experiments/world_context/results/transfer-steps-toolVSS.json) trece de la 35 la 46 și de la 111 la 154. Niciuna dintre cererile suplimentare de antrenare din modulul compus nu coincide textual, după normalizare, cu aceste 515. Scorul strict poate penaliza erori mai vechi. Rezultatele nu dovedesc că wireVSS conversează mai bine în situații libere.
+
+[Probele controlate de dezvoltare](experiments/world_context/results/probes.csv) dau o lume lungă corectă înaintea cererii. La editare wireVSS steps reușește 235/240, iar toolVSS steps 221/240. La reamintirea unui fapt după întrerupere rezultatele sunt 219/240 și 141/240.
+
+[După 34–48 de introduceri, pornind de la zero](experiments/world_context/results/long-development.csv), rezultatul e mult mai slab. Cele 53 de sesiuni sintetice din dezvoltare au 2.314 cereri înaintea ultimelor întrebări. Am verificat în executor răspunsul și efectul de referință la fiecare tură. Pentru 47 de sesiuni am putut păstra lungimea aleasă inițial. Pentru cele șase cu altă formulare a salutului am încercat alte lungimi în același interval. Am păstrat toate sesiunile, fără schimbarea etichetei. [Rezultate pe fiecare sesiune](experiments/world_context/results/long-requests.csv).
+
+| Variantă | Peste 100 de fire și cel puțin 10 ture înainte de final | Greșeală la prima replică | Ultimul răspuns complet, text exact | Ultimul răspuns și starea corecte | Cu starea anterioară corectă |
+|---|---:|---:|---:|---:|---:|
+| wireVSS anterior | 14/53 | 40/53 | 0/53 | 0/53 | 0/53 |
+| wireVSS steps | 53/53 | 20/53 | 8/53 | 0/53 | 17/53 |
+| toolVSS public | 0/53 | 44/53 | 0/53 | 0/53 | 0/53 |
+| toolVSS steps | 53/53 | 30/53 | 0/53 | 0/53 | 9/53 |
+
+**Interpretare.** Numărul firelor arată cât de mult s-a scris în lume. O valoare atribuită persoanei greșite poate crește dimensiunea și rămâne greșită până la final. Pentru wireVSS steps, executorul a respins doar 20 dintre cele 2.314 cereri pregătitoare. Starea cumulată a fost corectă după doar 103. Această măsură nu spune că fiecare dintre celelalte replici a fost eronată în sine. Scorul scade și dacă o singură eroare veche persistă. Următoarea verificare utilă este cât de des e corectă scrierea locală, ce a fost confundat și cât se păstrează din faptele corecte după fiecare intervenție. La antrenare trebuie exersate și introducerile succesive care au construit lumea, cu referințele lor, corecturi și reluări. Nu formați un nou set din erorile de evaluare.
+
+## Prima comparație cu contexte lungi · 18 decembrie 2026
+
+**Încă nu atingem 90% pe niciunul dintre cele patru rezultate principale.** Scorul strict cere efectul întregii cereri cu lumea pe care a produs-o fiecare model. O eroare dintr-o tură poate afecta răspunsurile următoare. Testul comun a mai fost consultat. Nu îl interpretăm ca estimare pentru chat liber.
+
+| Model și variantă | Desen din 14.959 | Dialog din 14.013 | Sesiuni mixte complete din 240 |
+|---|---:|---:|---:|
+| [wireVSS anterior, două traversări](experiments/references/results/round/twice-wireVSS-731-test.json) | 12.078 · 80,74% | 7.304 · 52,12% | 0 |
+| [wireVSS cu contexte lungi și cereri compuse, retained](experiments/world_context/results/test-wireVSS.json) | 12.371 · 82,70% | 7.786 · 55,56% | 0 |
+| [toolVSS public, o traversare](experiments/references/results/release-toolVSS-test.json) | 10.150 · 67,85% | 7.217 · 51,50% | 0 |
+| [toolVSS de pornire pentru experiment, două traversări](experiments/references/results/round/twice-toolVSS-731-test.json) | 10.152 · 67,87% | 5.402 · 38,55% | 0 |
+| [toolVSS retained, experimental](experiments/world_context/results/test-toolVSS.json) | 10.659 · 71,25% | 6.276 · 44,79% | 0 |
+
+Pe test, [wireVSS](experiments/world_context/results/paired-wireVSS-test.json) a corectat 919 și a stricat 626 de cereri de desen. La dialog a corectat 1.491 și a stricat 1.009. Diferențele sunt +1,96 și +3,44 puncte, cu intervale de 95% de la +1,07 la +2,86 și de la +2,22 la +4,68. Reeșantionăm sesiuni pereche, la o singură inițializare. Mai lipsesc 1.093 de reușite la desen și 4.826 la dialog. Cele 1.392 de cereri suplimentare sunt separate. Rezultatele sunt 1.327 pentru wireVSS și 927 pentru toolVSS retained.
+
+Am evaluat ambele modele la sfârșitul aceleiași intervenții. **Selecția se face pe întreaga dezvoltare.** wireVSS retained a obținut 16.589/20.604 față de 16.576 pentru părintele său. A câștigat 26 de cereri la desen și 33 la dialog și a pierdut 46 în supliment. Nicio sursă întreagă cu reușite nu a ajuns la zero. Plusul total de 0,06 puncte rămâne incert. toolVSS retained a rămas la 14.886 față de 14.897 pentru părintele său. Rezultatul final al acestui experiment este raportat separat de alegerea pentru demo. Rămâne disponibil în comparație. [Curbe și amprente](experiments/world_context/results/inputs.json) și [rezultate pe dezvoltare](experiments/world_context/results/development.csv).
+
+### De unde începe review-ul
+
+1. [Catalogul celor 95 de operații](experiments/world_context/results/exposure.csv) arată exemplele din fiecare împărțire și expunerea reală în retained. Ambele modele au 66 de operații. 64 au apărut în antrenarea acestei runde, 58 cu context lung. Lipsesc frame-inverse și frame-related. Cele 379 de prezentări cu dialog-pick și cele 899 cu knowledge-find au doar context scurt. [Cele 29 de operații noi](experiments/use_cases/results/operations.csv) sunt în meniu la apiLLM. Au date separate verificate. Nu au fost antrenate în modelele mici.
+2. [Catalogul cazurilor cu definiții](experiments/use_cases/README.md), [dezvoltare](experiments/world_context/results/cases-dev.csv), [test comun și supliment](experiments/world_context/results/cases-test.csv). Un rând poate indica un tip de cerere, o operație sau o valoare din catalog. Rândurile se suprapun. Aceste rezultate privesc cererea întreagă. De exemplu, la wireVSS, crearea săgeților trece de la 891 la 1.002 din 1.386, corecturile scad de la 145 la 129 din 270, alegerea după clarificare trece de la 0 la 6 din 120. Verificați ce candidați existau înaintea întrebării.
+3. [Comenzi și metodologia completă](experiments/world_context/README.md). Pentru fiecare situație nouă precizăm și ce informații trebuie să rămână neschimbate. Numărăm separat formulările, sesiunile, contextele și repetările la antrenare. Păstrăm inclusiv eșecurile de citire și de execuție.
+
+### Ce schimbă efectiv datele
+
+[Rețetele de context](https://github.com/ml-circuits-research/sop-llm-dataset/tree/e8b045fd/dataset/assistant/editor-context-v1) acoperă 864.502 cereri comune de antrenare. La 590.206 (68,27%) putem adăuga în siguranță peste 100 de fire de stare după cel puțin 10 cereri anterioare. Numărătoarea exclude sintaxa curentă, catalogul și apelurile. Istoricul provine din 2.048 de combinații sintetice de 34–48 de introduceri de fapte, executate succesiv în JavaScript. Aceste combinații testează rezistența la informații nerelevante. Ele nu reprezintă sute de mii de conversații umane. Reproducerea pe prima partiție a dat aceleași înregistrări la toate cele 50.771 de sesiuni. Reîmpachetarea tuturor celor zece partiții a confirmat toate amprentele repartizărilor și tablourilor de antrenare.
+
+Am continuat separat cele două modele de la trecerea 4, cu AdamW păstrat, **89.893 de prezentări și 352 de actualizări pe variantă**. În retained sunt 62.931 (70,01%) cu context lung. 4.990 de prezentări provin din [436 de cereri compuse cu 337 de texte distincte](https://github.com/ml-circuits-research/sop-llm-dataset/tree/e8b045fd/dataset/assistant/editor-compound-context-v1). Am restabilit în retained 3.931 de exemple din modulele de identitate și cunoaștere. Comparația față de părinte schimbă mai multe lucruri simultan.
+
+**Unde putem izola efectul contextului.** Pe [probele pereche](experiments/world_context/results/probes.csv), la aceleași cereri și aceleași greutăți inițiale, comparația original → history schimbă numai contextul de antrenare. În 240 de editări după multe fapte, wireVSS trece de la 125 la 239, toolVSS de la 0 la 225. La 240 de întrebări despre un fapt anterior, wireVSS trece de la 223 la 225, toolVSS de la 0 la 145. Fiecare cerere pornește cu starea corectă. Aceste probe sunt construite pe dezvoltare. Pe întreaga dezvoltare, simpla adăugare a contextului a scăzut ambele scoruri.
+
+**Cererile compuse.** În [54 de sesiuni de test separate](experiments/world_context/results/multipart-test.csv), wireVSS retained rezolvă 18 cu starea anterioară dată corect, 7 dacă trebuie s-o construiască singur și 3 cu toate replicile corecte. toolVSS retained obține 10, 2 și 0. Pe [dezvoltare](experiments/world_context/results/multipart.csv), verificarea tuturor răspunsurilor afișate împreună cu efectul reduce wireVSS retained de la 27 la 22 din 53. [Cele 12 întrebări duble](experiments/world_context/results/double-questions.csv) arată distinct repetiția unei valori și simpla inversare a ordinii. Păstrăm scorul strict neschimbat.
+
+**Conversații separate.** Pe 515 cereri din 152 de conversații simulate cu Sol, varianta original antrenată același număr de pași → retained scade la [wireVSS](experiments/world_context/results/transfer-wireVSS.json) de la 63 la 55 și la [toolVSS](experiments/world_context/results/transfer-toolVSS.json) de la 43 la 35 cu starea proprie. Cu starea corectă, 153 → 121 și 144 → 111. Nu există dovezi aici că dialogul liber s-a îmbunătățit.
+
+**Date suplimentare.** [Șapte continuări](experiments/world_context/results/continuations.json) cu AGY, Devin și Terra, profesor Terra, publicate în [repo-ul de date](https://github.com/ml-circuits-research/sop-llm-dataset/tree/b9a533ca/dataset/assistant). Din 342 de cereri, 257 au fost executate, 83 anulate de executor și 2 au avut erori de citire. Toate cele 257 au cel puțin zece ture precedente, 236 au fapte și noduri, iar 182 au și peste 100 de fire de stare. 67 rămân izolate în sesiuni cu concepte rezervate, alte 91 depășesc fereastra actuală. Cele 99 de candidate rămase, dintre care 38 lungi, nu au intrat în această antrenare. Estimarea cumulată PWorker pentru apelurile plătite din 18 decembrie este de 99,373 USD. Generarea plătită este oprită.
+
+## Istoricul deciziilor și al măsurătorilor
+
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
 ## Catalogul pentru review · ce învață modelele și ce măsurăm
@@ -1227,3 +1309,7 @@ Repetăm varianta compusă cu ambele modele, înlocuind o parte dintre cererile 
 Sesiunile de antrenare din editor-multipart-v1 conțin 436 de cereri finale și 1.068 de replici pregătitoare. Până acum doar ultimele 436 au produs ținte în acest modul. Cele 1.068 apar în starea executată. Verificăm cerința proprietarului ca fiecare pas valid să poată fi învățat. Selecția folosește **toate** replicile de pregătire din train, o singură dată, indiferent de text sau de rezultatele de evaluare. Păstrăm fișierul inițial. Nu antrenăm pe variantele din dezvoltare, test sau istoricul proprietarului.
 
 Comparăm `retained` și `steps` de la aceleași greutăți și același AdamW. Înlocuim 1.068 dintre exemplele comune scurte, alese aleator cu seed 731, cu aceste replici executate la starea lor inițială. Ambele variante păstrează cele 3.931 de prezentări suplimentare vechi, 4.990 de prezentări ale cererilor compuse și toate cele 62.931 de contexte lungi. Bugetul rămâne 89.893 de cereri în 352 de actualizări. Măsurăm la ambele modele efectul autonom pe întreaga dezvoltare, plus cât de corect reconstruiesc singure starea înaintea celor 53 de cereri compuse și câte cereri rezolvă cu propria stare. Nu folosim rezultatele de test la alegerea variantei. Comparația între rețete rămâne exploratorie, cu o singură inițializare de model.
+
+### Diagnostic după publicare · conversații compuse după multe introduceri
+
+Folosim cele 53 de cereri compuse din dezvoltare după câte 34–48 de introduceri independente din dezvoltare. Repetăm cu versiunile publice dinainte și cu cele două variante steps. Verificăm mai întâi că adăugarea istoricului păstrează răspunsurile și efectul fiecărei referințe. Alegem istoriile fără predicții. Raportăm incompatibilitățile. Fiecare model începe de la lumea goală, produce toate turele și răspunde la cererea finală. Comparăm cu aceeași întrebare după istoric corect, verificând separat răspunsul afișat și efectul global. Numărăm câte lumi ale modelului ajung efectiv la peste 100 de fire. Nu folosim acest diagnostic la selecție. Este o probă sintetică dură, cu multe introduceri consecutive și puțină varietate de acte.
