@@ -46,6 +46,10 @@ Păstrăm numitorii și scorul strict de la pornire. Un efect local corect, o re
 
 În panoul mixt, după șase pași erau încă perfecte 18/240 sesiuni la toolVSS și 98/240 la wireVSS. Săgeata de la pasul 7 le pierde pe toate cele 18 și 93 din cele 98. Ștergerea de la pasul 8 pierde ultimele cinci. Numărate separat cu dovada cerută, întrebările de nume reușesc în 208/480, respectiv 338/480 cazuri. Așadar 0/240 sesiuni perfecte nu dovedește lipsa memoriei numelor.
 
+### Sunt cerute decizii incompatibile pentru aceleași intrări?
+
+[Audit complet pe antrenare și dezvoltare](experiments/observation-audit/README.md) cu 2.309.854 de decizii și 3.399.302 argumente. Toate țintele de referință erau admise de măștile de tip pe traseul corect. Am găsit patru grupuri cu intrare identică și ținte diferite, toate la antrenare. Trei schimbă doar replica socială. Într-unul „My name is Sam.” salvează numele, iar „My name is Sam!” doar salută, deși cititorul a produs aceeași intrare. Nicio observație inițială completă din cele 20.604 de dezvoltare nu se repetă exact în antrenare. După înlocuirea valorilor și păstrarea relațiilor de egalitate, 50,9% au o structură văzută. Aceasta nu măsoară sensul sau calitatea etichetelor fără duplicate.
+
 ### Ce permite executorul înainte de alegerea modelului
 
 Am verificat [60 de programe impuse](experiments/dialogue-capabilities/README.md) pe 32 de texte, în memorie și după salvare și redeschidere. Cele opt refuzuri intenționate sunt reflectate în raport. Nicio schimbare la cele 66 de operații din rundă.
