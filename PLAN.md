@@ -4,6 +4,41 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Ce acoperă demo-ul și testul · 16:30 CET
+
+[Demo-ul publicat](https://ml-circuits-research.github.io/nlu-demo/) la [ad9a459](https://github.com/ml-circuits-research/nlu-demo/commit/ad9a459) păstrează ponderile. Am verificat cele 12 fișiere livrate. Cele patru butoane de fișiere au pictograme, titluri și nume accesibile. [Settings](https://ml-circuits-research.github.io/nlu-demo/settings.html) arată dacă e activ API-ul și permite pornirea explicită cu modelul ales. În chat vezi cine răspunde. O propunere de ștergere a unui obiect de către model cere confirmare, inclusiv pentru săgețile care ar dispărea. La refuz se păstrează lumea inițială. Editarea directă rămâne la fel.
+
+| Ce am verificat | Stadiu măsurabil | Ce am aflat |
+|---|---:|---|
+| Adrese, legături, apoi două traversări | 8/8 antrenări și evaluări, 100% | În demo rulează wireVSS cu două traversări și toolVSS cu una |
+| Comparație comună API și local | 8/8 modele pe 106 cereri, 100% | [Opus 102, Terra 98](comparation.md). Comparația completă pe 149 are modele lipsă |
+| Verificare separată cu Terra | 14/14 probe executate, 100% | [12/14 reușite](experiments/api-diagnostic/sample-board.md) cu starea inițială verificată la fiecare probă |
+| Sesiuni mixte de 12 cereri | 240/240 evaluate, 100% | wireVSS a rezolvat integral 0/240 |
+| [Simulări revizuite](experiments/augmentation/results/reviewed-steps.json) | 774 cereri pregătite | Comparăm ambele modele cu și fără aceste cereri, la același buget. Selecția e pe dezvoltare |
+| [Evaluare separată cu Sol](https://github.com/ml-circuits-research/sop-llm-dataset/tree/d751f90f/dataset/assistant/simulated-reviews-v1/simulated-conversation-human-sol-new-dialogue-transfer-v1) | 643/643 ture confirmate revizuite, 100% | 520 acceptate înainte de verificarea finală, 122 păstrate pentru context, una respinsă. Din 176 sesiuni au intrat aici cele 152 cu scop atins |
+| [Conversații libere Terra](https://github.com/ml-circuits-research/sop-llm-dataset/tree/d751f90f/dataset/assistant/simulated-conversation-human-open-0-v1) | Primul lot publicat, 24/24 sesiuni | 367/448 tranzacții confirmate. Procentul de 81,9% privește executarea, calitatea semantică rămâne necunoscută |
+| [Observații despre roluri](experiments/role-observations/role-job.md) | 2/2 verificări CPU, 0/2 antrenări | Se păstrează comparația separată de schimbarea datelor |
+| Alegerea argumentelor pe rând, recurență, panou orb final | 0% pe aceste probe | În așteptare. toolLLM rămâne în pauză |
+
+### De ce cifrele de test nu descriu o sesiune liberă
+
+[Auditul](experiments/references/results/request-coverage.json) folosește amprentele matricelor antrenate și ale predicțiilor publicate. Textul este comparat după normalizarea majusculelor și a spațiilor. Starea poate fi diferită chiar când textul este același.
+
+| Model public | Desen, 14.959 | Desen cu text nou, 12.643 | Dialog, 14.013 | Dialog cu text nou, 10.977 |
+|---|---:|---:|---:|---:|
+| wireVSS | 80,74% | 86,24% | 52,12% | 45,93% |
+| toolVSS | 69,86% | 76,10% | 47,12% | 43,13% |
+
+În 871.051 de cereri de antrenare sunt 83 de secvențe distincte de operații dacă ignorăm argumentele. Toate cele 77 din test sunt între ele. 5.352/28.972 texte din test se repetă la antrenare. Cele două domenii se comportă diferit pe formulări noi. Repetarea textului explică doar o parte posibilă din diferență. Consultarea repetată a testului creează risc de optimizare indirectă. Cifrele de aici sunt diagnostic retrospectiv.
+
+Atât în antrenare, cât și în test sunt zero programe cu două creări de nod prin draw-node sau draw-shape în aceeași cerere, zero replici de catalog combinate cu alt apel și zero scrieri de fapt urmate de raportare în aceeași cerere. În antrenare există totuși 443 de cereri scurte de identificare proprie, normalizate fără punctuație finală, cu citirea și raportarea unui fapt. Lipsa exemplelor nu poate explica toate confuziile dintre vorbitori.
+
+[Controlul de redenumire](experiments/references/results/rename-context.json) păstrează aceeași selecție și schimbă doar formularea pentru fiecare dintre 81 de perechi de etichete. wireVSS trece 81 cu subiect explicit, 80 cu pronume și 68 cu subiect omis. toolVSS trece 78, 79 și 65. Niciuna dintre aceste probe nu a provocat ștergerea văzută de proprietar. Am reprodus separat toate cele 14 replici din prima sesiune a proprietarului în Chromium înaintea schimbării interfeței. Ulterior am verificat anularea ștergerii. Conversațiile proprietarului rămân private, în afara antrenării și a selecției.
+
+În a doua sesiune, exportul indică wireVSS pentru fiecare decizie din text și un gest direct. rVSS citește cererea. Numele rostit de bot vine din catalogul de replici. Pe proba separată Terra, toolul de formă a refuzat pluralul deși cititorul avea cuvântul, iar două apeluri cu singularul au trecut. La o cerere pentru două noduri generice, Terra a cerut nume, deși executorul putea crea ambele obiecte. Proba mică nu estimează fluența.
+
+Pentru reproducere, din mediul comparației cu `R` exportat și ambele arhive în demo, rulați `python -B experiments/references/request_coverage.py` și `node experiments/references/rename-context.mjs`. Pentru interfață folosiți `node experiments/api-ui/refresh-chat.mjs ../nlu-demo/docs` și `node experiments/api-ui/check-browser.mjs ../nlu-demo/docs`. Testul în Chromium folosește furnizori simulați, iar proba Terra folosește pworker.
+
 ## Câte exemple folosim · 15:57 CET
 
 [Numărătoarea](experiments/augmentation/results/reviewed-steps-volume.json) folosește intrările reale pentru meniul cu 66 de operații. O cerere este un mesaj împreună cu lumea de la acel moment. Numărul formulărilor distincte ignoră diferențele de majuscule și spații. Același text poate cere alte acțiuni în altă stare.
