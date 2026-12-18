@@ -46,7 +46,15 @@ La wireVSS, cu desenul inițial, cele 600 de cereri cu pronume produc toate răs
 
 La toolVSS, pe desen mare, în 536/540 de conversații prima operație a fost ștergerea unui nod, deși toate începeau cu dialog. Evaluatorul autonom aplică propunerea. Demo-ul [cere acordul înaintea ștergerii](experiments/compare/ui/reset-consent.mjs). [Testul tranzacției](tests/js/model-removal.test.mjs) verifică păstrarea desenului și a memoriei la refuz chiar dacă modelul adaugă apoi un răspuns.
 
+### Ce am păstrat din două simulări lungi
+
+[Arhiva de date](https://github.com/ml-circuits-research/sop-llm-dataset/tree/930b34d3/dataset/assistant) · [toate cele 64 de verdicte](experiments/world_context/results/continuations.csv) · [procedura](experiments/world_context/README.md#subscription-pilots-with-32-new-turns-each). Fiecare simulare continuă un proiect cu 11 ture anterioare. AGY și Devin au schimbat rolurile pe două proiecte diferite, prin PWorker. Fiecare citire validă a fost reluată în JavaScript. Din 64 de cereri, 3 au eșuat la citire și 15 la execuție. Din 46 aplicate, la o primă lectură am găsit 16 plauzibile, 27 incomplete sau greșite și 3 incerte. Din 43 de cereri cu ambele condiții de context, 10 sunt plauzibile, iar 6 încap și în fereastra de 256. Rămân separate de comparația de antrenare. Abonamentele nu raportează prețul.
+
+Exemplu din 810be855 la tura 25, toate cele cinci etichete au fost scurtate. La turele 17 și 19, numele vechi și cel nou produceau aceeași valoare. Am [corectat păstrarea parantezei](https://github.com/ml-circuits-research/soplang-nlu/commit/b063a72) și am verificat ambele forme de ghilimele pe CPU cu rVSS. Rămâne [fragmentarea citatelor](https://github.com/ml-circuits-research/soplang-nlu/blob/b063a72/known-failures.md). Toate cele 13 teste de sintaxă trec. Testul separat de trimiteri externe eșuează în soplang-nlu, cele 31 de semnalări sunt în fișiere identice cu cele din 3ff239f1.
+
 ### Verificări în curs
+
+[Comparația cu reveniri](experiments/world_context/README.md#paired-continuation-after-an-interruption) este în coada PWorker ca `gpu-fe0948f2a283`. Verificarea pe CPU confirmă 104.629 prezentări, 288.908 decizii și 409 actualizări planificate pentru fiecare dintre cele patru rulări. Cele două variante au 62.931 (60,15%) și 77.667 (74,23%) prezentări cu ambele condiții de context. Cele 38 de legături cu tip necunoscut la adăugarea desenului reprezintă poziții în ordinea nodurilor. Păstrăm tratamentul lor din modelul inițial pentru ambele variante.
 
 PWorker execută [observațiile despre roluri](experiments/role-observations/role-job.md) în `gpu-d0a387ace3d7`. După acesta urmează [referințele în lumi lungi](workflows/jobs/wirevm-referents-context.md) în `gpu-005268b90f40`. Am verificat separat că [evaluarea finală](experiments/world_context/role_checkpoint.py) reproduce cele 20 de verdicte de dezvoltare din primul lot pentru fiecare arhitectură, la trecerea 1. Verificarea măsoară acordul evaluatorilor.
 
