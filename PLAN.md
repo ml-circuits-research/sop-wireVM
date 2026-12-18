@@ -10,9 +10,22 @@
 
 **Ce merită verificat independent.** Din 281 de rânduri suprapuse, inclusiv totalul, 56 lipsesc din baza de antrenare și 56 lipsesc din toate cele trei împărțiri de evaluare. Cele două grupuri au 54 de rânduri în comun. Verificați dacă definițiile măsoară ce îi trebuie omului, în special la corecturi, clarificări și două solicitări simultane. Pentru cererile compuse verificați separat intenția, cele două rezultate vizibile și atribuirea persoanei. În testul obișnuit sunt **zero din 28.972** de cereri cu minimum zece schimburi anterioare și peste 100 de fire. Cele 216 probe noi au lumea corectă la începutul cererii. Rămâne de măsurat ce se întâmplă după ce modelul construiește singur aceste istorice.
 
-**Cât din antrenare respectă ambele cerințe.** În demo, toolVSS roles are 0/4.520.175 prezentări lungi și wireVSS steps are 62.931/3.706.033 (1,70%). Pentru noile variante în curs, 79.679/106.641 (74,72%) în continuarea experimentală și 79.679/3.722.781 (2,14%) cumulat cu cele patru treceri inițiale. Volumul cumulat include repetări. Nu avem încă o antrenare majoritar pe istorice lungi de la început. Nu toate istoricele mari sunt conversații naturale. Unele sunt compuse din editări independente și fapte fără legătură. Cititorul este rVSS. Agentul care scrie enunțul și cel care îl verifică alternează pe ambele împărțiri. Evaluarea nu dovedește transfer la un vorbitor independent.
+**Cât din antrenare respectă ambele cerințe.** În demo, toolVSS roles are 0/4.520.175 prezentări lungi și wireVSS steps are 62.931/3.706.033 (1,70%). Pentru noile variante, 79.679/106.641 (74,72%) în continuarea experimentală și 79.679/3.722.781 (2,14%) cumulat cu cele patru treceri inițiale. Volumul cumulat include repetări. Nu avem încă o antrenare majoritar pe istorice lungi de la început. Nu toate istoricele mari sunt conversații naturale. Unele sunt compuse din editări independente și fapte fără legătură. Cititorul este rVSS. Agentul care scrie enunțul și cel care îl verifică alternează pe ambele împărțiri. Evaluarea nu dovedește transfer la un vorbitor independent.
 
-**Ce nu e în acest review.** PWorker gpu-eded163c8c2a compară cereri simple și duble la ambele modele. Rezultatele finale urmează separat. Noile formulări de desen în pregătire nu sunt numărate ca date acceptate. Versiunea din demo rămâne cea de mai jos.
+### Rezultate la închiderea rulării gpu-eded163c8c2a
+
+[Comparația pe două cerințe](experiments/world_context/results/joint-paired.csv) · [dezvoltare pe cazuri](experiments/world_context/results/cases-language-dev.csv) · [comenzi](experiments/world_context/README.md#matched-continuation-on-joint-requests). În fiecare pereche, stânga repetă 680 de cereri simple și dreapta le înlocuiește cu cereri duble în aceleași lumi. Ambele includ 1.332 de reformulări simple.
+
+| Model | Ambele răspunsuri din 216 | Efect și text exacte din 216 | Desen din 11.506 | Dialog din 8.197 | Dezvoltare din 20.604 | Sol din 515 |
+|---|---:|---:|---:|---:|---:|---:|
+| [toolVSS](experiments/world_context/results/paired-language-toolVSS-dev.json) | 95 → 7 | 85 → 7 | 9.650 → 9.373 | 5.330 → 4.700 | 15.464 → 14.612 | [37 → 44](experiments/world_context/results/transfer-language-toolVSS.json) |
+| [wireVSS](experiments/world_context/results/paired-language-wireVSS-dev.json) | 38 → 175 | 37 → 174 | 10.691 → 10.565 | 5.537 → 5.312 | 16.978 → 16.704 | [58 → 72](experiments/world_context/results/transfer-language-wireVSS.json) |
+
+La wireVSS, cu starea corectă la intrare, ambele cerințe sunt satisfăcute în 81,02% din cele 216 de cazuri față de 17,59%. Pe cele 173 de formulări absente din extensia de antrenare, 28 → 133. În dezvoltarea autonomă, wireVSS pierde 274 de cereri și toolVSS pierde 852. O singură inițializare. Nu promovăm variantele duble în demo. Varianta simplă wireVSS are 25 de reușite peste versiunea publicată pe dezvoltarea completă, adică 0,12 puncte.
+
+**Stres cu 53 de noduri.** [540 de sesiuni cu aceleași 2.160 de cereri de dialog](experiments/world_context/results/panel-roles.csv), calculate cu reference_panel.py --roles. În coloanele public-to-roles, public înseamnă versiunea anterioară. La toolVSS roles, versiunea din demo, 1.177/2.160 la 8 noduri și numai 3/2.160 la 53. La wireVSS steps, versiunea din demo, 1.046 și 1.058. Ambele politici își continuă propria stare după ce primesc desenul. [Înlocuirea de referințe](experiments/world_context/results/panel-referents.csv) și [prima abatere](experiments/world_context/results/first-referents.csv) provin din reference_panel.py --referents și first_reference.py --referents.
+
+**Date de desen.** [1.776 de propuneri arhivate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/318d4f2e/dataset/assistant/editor-board-proposals-v1), inclusiv cele șase dezacorduri între autor și verificator. Zero admise. Nu există încă verificarea prin executare a acestor comenzi.
 
 ### Demo public · ce85e76758bfaa5d
 
