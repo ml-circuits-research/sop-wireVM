@@ -16,7 +16,7 @@ from sampling import indices
 from wire_fit import Data
 
 
-def audit(d, menu):
+def audit(d, menu, *, per_row=False):
     # Use the encoder's own role/value keys, never the learned hash buckets.
     js = """
     import {hasher} from './browser/editor-encoder.mjs'
@@ -104,6 +104,9 @@ def audit(d, menu):
     require(np.array_equal(first_ops[:,0],np.arange(len(lengths))) and
             np.array_equal(first_ops[:,1],initial),'Expected complete first targets')
     draw=np.array([(s or '').startswith('tool.draw-') for s in menu['ops']])[first_ops[:,2]]
+    if per_row:
+        return dict(state=state+roles,clock=idx,gap=age,nodes=nodes,claims=claims,roles=roles,
+                    first=head,starts=starts,until=starts+initial,role_tags=tags==names.index('frames.role')+1)
     train=np.flatnonzero(~d['dev']) if 'dev' in d else np.arange(len(state))
     def summary(mask):
         def n(condition):

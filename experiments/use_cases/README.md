@@ -1,0 +1,42 @@
+# Catalogue for independent review
+
+Start with [one row per use case](results/matrix.csv), then [the operational definitions](cases.csv) and [detail by split](results/coverage.csv). The [ordered programs](results/programs.csv) count requests once, including different orders. [Sources](results/sources.csv) and [fingerprints](results/manifest.json) identify the inputs. No weights are scored here.
+
+## What a row means
+
+Each manually reviewed question in cases.csv has a stable id, an area, and a machine-readable condition on the **reference** actions, reader or prior state. Terms separated by spaces are required together. A vertical bar gives alternatives. A suffix *2 means at least two calls. @ denotes a public constant actually bound to an argument. The remaining derived predicates are in markers() in catalog.py. A fan requires distinct endpoints. A chain needs three consecutive arrow operations in order through four distinct nodes. A detour includes unscored context turns. “Return” means a domain pattern A–B–A, a weak proxy for a topic. “Compound” covers multiple writes or reports or catalogue replies in combination, edits mixed with non-drawing calls, multiple new nodes or multiple arrows. “Questions” uses interrogative clauses from the reader. It can miss or split questions.
+
+The matrix then includes the static values, fields, kinds, choices and operations in the released menu even if never used. Cases overlap. Never sum the case counts. A zero means no matching program or observable, even if a user asked for it in free text. The older-of-two and stale-issue cases cannot be identified by the 66-operation profile. Their zeros mean **unsupported in this representation**. Review them again with a new profile. The list is open to changes. Add the desired outcome, then a condition and a positive and negative regression before counting it. A count alone does not demonstrate either valid annotation or good generalization.
+
+## Data and interpretation
+
+* Train and dev are exactly the supervised rows in the published 66-operation typed arrays before weighting. Entire sessions containing the reserved hobby field or group kind are excluded as in the trainer. Distinguish these intentional holdouts from missing coverage. The common test keeps these cases. Supplemental test rows are separate. The 240 scripted 12-turn sessions and private owner messages are outside these splits.
+* Simulation is an independent candidate pool. This snapshot covers open-first and open-second, after actual replay and admission by the executor. Neither is part of the base training counts. These are **not** human quality labels. Other cohorts are left out until replayed and versioned. Retain incomplete and failed traces as diagnostics outside targets.
+* A request ends at one STOP. Earlier context still advances the session. Repetitions from sampling do not increase coverage. Normalized text folds case and collapses whitespace. A source session is a (source, session) key, shared by variants. An example locator identifies a source family and turn. Several variations can share it. Distinct worlds use SHA-256 over the exact ordered per-wire structural features before the first call, including prior role wires and excluding current literals, syntax and static catalogue. This representation distinguishes physical order, IDs, times and layout differences. It does not count semantic diversity directly.
+* The columns previous_10 and world_over_100 are marginals. Both requires ten previous committed exchanges and strictly more than 100 public world wires before the request. The simulator has the same clock convention. Inputs are never shortened. Seen counts are row counts against normalized training texts or the exact pair with an encoded world. They are not training-set self-overlaps.
+* scenario_lower_bound counts only talk-* and studio-* sources with complete scenario checks in the separate [semantic audit](../editor/circuits/semantic-check.json). It intentionally omits partially covered sources. Compare this minimum to the total. Replay alone checks contract legality, not whether a program covers the entire intent. No label is changed by this measurement.
+* To review a cell, inspect examples from different source sessions and different worlds. First write down the expected changes, prohibited side effects and required answers from the request and visible state. Then inspect the program, actual receipts, sources and final world. A correct answer to only the first question is incomplete. Keep decisions and alternative valid programs separate from the original references. Never turn development or test cases into training rows.
+
+## Rebuild
+
+Use the [comparison prerequisites](../compare/README.md) including the typed arrays and the released runtime, and the [frozen simulation inputs](../augmentation/README.md). The test replay loads the same menu and reader library as the API diagnostic. Run at repository root.
+
+```sh
+source experiments/diagram_dialogue/env.sh
+export R="$(realpath "$DR")/references-round"
+U=experiments/use_cases
+C="$R/coverage"
+mkdir -p "$C"
+export PYTHONPATH="experiments/compare:experiments/editor:experiments/augmentation:experiments/references:$PYTHONPATH"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=''
+python -B "$U/test_cache.py" "$C/test.jsonl"
+python -B "$U/training_cache.py" "$C"
+for name in open-first open-second
+do
+  python -B "$U/training_cache.py" "$C" "$R/augmentation/$name"
+done
+python -B "$U/catalog.py" "$C" "$U/results" open-first open-second
+python -B "$U/test_catalog.py"
+```
+
+The local caches are disposable. Train/dev join the verified array stream to the manifest order and check clock, module, partition and STOP boundaries. The test recomputes the original and translated programs in JS, checks world, SVG, response and every target, then builds its index. The test cache file contains the test utterances and targets and is never fed to a learner. Compare catalogue revisions with fixed denominators and read the source manifests before attributing any change to the model.

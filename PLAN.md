@@ -4,6 +4,24 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Catalogul pentru review · ce învață modelele și ce măsurăm
+
+Deschideți [tabelul de acoperire](experiments/use_cases/results/matrix.csv), [definițiile](experiments/use_cases/cases.csv), [măsurile și exemplele pe împărțiri](experiments/use_cases/results/coverage.csv) și [metoda de reproducere](experiments/use_cases/README.md). Pentru fiecare situație nouă declarăm ce ar trebui să schimbe în lume, ce trebuie să rămână neschimbat și ce răspuns trebuie livrat. Numărăm și cazurile absente. Rezultatul măsoară ce programe au etichetele, fără predicții de model.
+
+| Situație observabilă | Antrenare | Texte distincte la antrenare | Dezvoltare | Test comun | Test suplimentar | Simulări separate |
+|---|---:|---:|---:|---:|---:|---:|
+| Cereri | 871.051 | 461.752 | 20.604 | 28.972 | 1.392 | 2.087 |
+| Pronume urmat de raportarea unui fapt | 28.437 | 28 | 560 | 1.230 | 0 | 12 |
+| Mai multe scrieri de fapte | 13.813 | 7.599 | 285 | 240 | 60 | 3 |
+| Două raportări | 0 | 0 | 0 | 0 | 0 | 1 |
+| Scriere și replică din catalog | 0 | 0 | 0 | 0 | 0 | 1 |
+| Desen și alt domeniu în aceeași cerere | 0 | 0 | 0 | 0 | 0 | 55 |
+| Crearea mai multor noduri | 0 | 0 | 0 | 0 | 0 | 107 |
+| Reluarea unei săgeți după intervenție | 1.143 | 1.052 | 0 | 0 | 0 | 0 |
+| Cel puțin zece ture anterioare și peste 100 de fire de stare | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Cele 560 de cereri de dezvoltare cu rezolvare de pronume și raportare au toate formulări întâlnite la antrenare. Pe testul comun sunt 100/1.230. Lumile sunt diferite. Primele două loturi libere, open-first și open-second, sunt coloana separată de simulări. Un program executabil poate fi incomplet sau greșit semantic. Verificarea manuală trebuie să distingă aceste situații, inclusiv la rândurile cu succes la executor. Exemplele proprietarului rămân exclusiv pentru test individual.
+
 ## Următoarea versiune · selecții și reluări înainte de multiplicarea datelor
 
 Decizia proprietarului din 18 decembrie permite publicarea după verificări. „Meniu” înseamnă lista de apeluri, tipurile și ordinea argumentelor, țintele admise și rezultatele declarate. Cele 66 de operații rămân reproductibile pentru modelele existente. Noul profil se construiește separat. În demo se oferă numai profilul pe care fiecare model îl poate executa. Pentru cele mici facem exemple și antrenare după probele de executor și comparația cu Terra.

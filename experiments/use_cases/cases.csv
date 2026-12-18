@@ -1,0 +1,64 @@
+id,area,observable,question_for_reviewer
+facts,dialogue,frame-set|frame-update,Is an assertion saved to the correct subject and field?
+correction,dialogue,@act.correct,Does the new value replace the right old one?
+denial,dialogue,@act.deny,Is the denied value excluded from later positive answers?
+self,dialogue,frame-lookup @party.assistant,Is the assistant the subject of the lookup?
+user,dialogue,frame-lookup @party.user,Is the speaker the subject of the lookup?
+relationship,dialogue,frame-link,Is the named relationship attached to the correct parent?
+fresh,dialogue,fresh,Is an additional person kept distinct from an existing one?
+shared,dialogue,identity-also,Are both roles attached to one identity?
+exception,dialogue,identity-except,Does the exclusion preserve other candidates?
+pronoun,dialogue,dialog-resolve,Is the antecedent supported by the world?
+answer-pronoun,dialogue,dialog-resolve dialog-report,Is the property reported about the selected antecedent?
+correct-pronoun,dialogue,dialog-resolve @act.correct,Does the correction reach the right person?
+ambiguous,dialogue,dialog-pick,Does a short answer resolve the right ambiguity?
+pending,dialogue,dialog-pending,Can the user supply an earlier missing fact?
+several-facts,compound,writes2,Are all assertions recorded?
+two-reports,compound,dialog-report*2,Are two results actually reported including both sources?
+set-and-reply,compound,writes dialog-reply,Are both the saved fact and catalogue reply delivered?
+set-and-report,compound,writes dialog-report,Is the requested fact reported after the update?
+two-reads,compound,reads2,Are both facts read?
+multiple-interrogatives,reader,questions2,Did the reader mark two or more interrogative clauses?
+multiple-interrogatives-reported,reader,questions2 dialog-report*2,Do two interrogative clauses have at least two reports?
+assertion-question,reader,question writes,Is a question in a turn with a fact handled?
+mixed-call,compound,draw nondraw,Does a single request invoke both domains?
+speech,dialogue,only-reply,Is a catalogue reply alone justified?
+lookup,knowledge,knowledge-find knowledge-get,Does a lookup deliver an evidenced answer?
+multi-source,knowledge,knowledge-find*2,Can the program check more than one batch?
+personal-and-library,knowledge,knowledge-get dialog-report,Can a single turn report both sources?
+create-two,drawing,creates2,Are multiple nodes created in the same request?
+create-five,drawing,creates5,Can one request add five nodes?
+shape-rename,drawing,draw-shape draw-rename,Is the newly created shape also named?
+several-arrows,drawing,draw-arrow*2,Do all requested edges exist in the right direction?
+outbound-star,drawing,fan-out,Are multiple distinct endpoints connected from one source?
+inbound-star,drawing,fan-in,Are multiple distinct sources connected to one target?
+ordered-chain,drawing,chain,Do three consecutive edges create an ordered path through four distinct nodes?
+multi-target-set,drawing,many-set,Are properties applied to more than one object?
+multi-attribute,drawing,same-set,Are multiple properties set on a single object?
+two-shifts,drawing,repeat-shift,Does the same object shift twice?
+two-stretches,drawing,repeat-stretch,Does the same object resize twice?
+all-layout,drawing,draw-all draw-layout,Is a layout applied to all nodes?
+pair-layout,drawing,draw-pair draw-layout,Is a layout applied to a chosen subset?
+arrow-return,drawing,draw-complete-link,Does the follow-up complete the arrow?
+arrow-detour,drawing,link-gap draw-complete-link,Does a missing endpoint survive an intervening turn?
+arrow-edit-detour,drawing,edit-gap draw-complete-link,Does the arrow survive an intervening drawing operation?
+one-drawing-with-facts,context,draw has-facts,Are unrelated personal facts left intact?
+one-dialogue-with-drawing,context,nondraw has-nodes,Is an unrelated board left intact?
+switch,context,switch,Does the current program change domain after a previous turn?
+return,context,return,Does a previous domain resume after a one-turn detour?
+after-ten,context,deep,Is there a history of at least ten committed exchanges?
+over-hundred,context,large,Are more than 100 public world wires visible before the request?
+joint,context,large deep,Are both real-world depth requirements met?
+joint-dialogue,context,large deep nondraw,Are dialogue decisions exercised in large persistent worlds?
+joint-drawing,context,large deep draw,Are drawing decisions exercised in large persistent worlds?
+joint-compound,context,large deep compound,Are requests with multiple observable actions covered at depth?
+five-calls,context,more4,Is a program longer than four operations supervised?
+selection-property,proposed,draw-filter draw-many-set,Can all objects matching a property be changed together?
+selection-link,proposed,draw-arrows,Is a complete one-to-many or many-to-one edit requested?
+selection-delete,proposed,draw-near draw-many-delete,Can incident edges be deleted after confirmation?
+list-create,proposed,draw-list draw-nodes,Can the user specify several new names in order?
+list-chain,proposed,draw-chain,Can an ordered selection be connected as a chain?
+oldest,proposed,earlier-open,Is the older of two open issues answered first?
+stale,proposed,stale-question,Does a deleted candidate invalidate an earlier issue?
+unanswered,proposed,question-user,Can an unanswered user question be resumed later?
+resume,proposed,question-resume,Does a short answer continue the right suspended operation?
