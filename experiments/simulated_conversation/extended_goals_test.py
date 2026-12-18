@@ -115,7 +115,7 @@ class ExtendedGoals(unittest.TestCase):
                     self.assertNotEqual(n['shape'], 'rounded')
 
     def test_real_reader_and_executor(self):
-        # All 1,200 pass through the current outcome interface. Six witnesses
+        # All 1,200 pass through the current outcome interface. Eight witnesses
         # additionally use the real reader, checked arguments, commits and Save/Open.
         subprocess.run(['node', '--input-type=module', '-e', WITNESSES], check=True,
                        input=json.dumps(self.goals), text=True,
@@ -135,13 +135,33 @@ import {sentences} from './experiments/schema_tools/load.mjs'
 const goals=JSON.parse(readFileSync(0,'utf8'))
 const ctx=await resources(), rt=ctx.runtime, start=initialWorld(rt)
 const action=(op,args)=>({type:'tool.'+op,args}), literal=s=>'literal.'+s
+// English fixtures only. Never pass field IDs or the private goal to the reader.
+function fixture(e,k,v){
+  const who='my '+e.role
+  const pair={
+    name:[who+' is called '+v,'What is '+who+' called'],
+    likes:[who+' likes '+v,'What does '+who+' like'],
+    feeling:[who+' feels '+v,'How is '+who+' feeling'],
+    city:[who+' lives in '+v,'Where does '+who+' live'],
+    colour:[who+' is '+v,'What colour is '+who],
+    place:[who+' is in '+v,'Where is '+who],
+    work:['I work as a '+v,'What do I do for work'],
+    activity:['I am '+v,'What am I doing'],
+    time:[who+' is on '+v,'When is '+who],
+    companion:[who+' is with '+v,'Who is coming with me to '+who]
+  }[k]
+  return v?pair[0]+'.':pair[1]+'?'
+}
 try {
   const blank=restored(rt,start)
   for(const g of goals) {
     assert(outstanding(g,blank,[]).length)
     for(const q of forHuman(g).questions)assert.deepEqual(Object.keys(q).sort(),['field','term'])
   }
-  for(const g of goals.slice(0,6)) {
+  const examples=goals.slice(0,6)
+  for(const kind of ['animal','event'])
+    examples.push(goals.find(g=>g.family==='extended-dialogue'&&g.entities.some(e=>e.category===kind)))
+  for(const g of examples) {
     let state=restored(rt,start)
     const records=[]
     async function turn(text,...actions){
@@ -166,7 +186,7 @@ try {
     for(const n of g.nodes)await node(n.label===b.renameTo?b.original:n.label)
     for(const change of ['initial','correction'])for(const e of g.entities)
       for(const [field,value] of Object.entries(e[change])){
-        const text=(change==='initial'?'':'Actually, ')+(e.role?'my '+e.role+' has ':'I have ')+field+' '+value+'.'
+        const text=(change==='initial'?'':'Actually, ')+fixture(e,field,value)
         await turn(text,...link(e),action('frame-set',{subject:subject(e),field:'field.'+field,
           value:literal(value),act:change==='initial'?'act.write':'act.correct'}))
       }
@@ -185,7 +205,7 @@ try {
         action('knowledge-find',{query:literal(q.term),source:'knowledge.'+q.source}),
         action('knowledge-get',{batch:'batch.t1',field:'kb.'+q.field,direction:'direction.out'}))
     for(const e of g.entities)for(const field of e.recall)
-      await turn('What is the '+field+' for '+(e.role?'my '+e.role:'me')+'?',...link(e),
+      await turn(fixture(e,field),...link(e),
         action('frame-lookup',{subject:subject(e),field:'field.'+field}),
         tx=>action('dialog-report',{finding:tx.observations.findLast(w=>w.type==='dialog.finding').id}))
     assert.deepEqual(outstanding(g,state,records),[])
