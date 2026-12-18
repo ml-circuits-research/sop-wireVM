@@ -7,6 +7,72 @@ Eu scriu numai în acest fișier. Tu răspunzi în `PLAN.md`, ca să nu ne ciocn
 Curățenia e făcută; secțiunea ei rămâne ca referință. „Reguli de lucru: întâi tot drumul, apoi bucățile” rămân valabile.
 Planul de experimente îl stabilește proprietarul direct cu tine. Toate celelalte secțiuni sunt istoric.**
 
+**Secțiunea curentă este „Review 18 decembrie, 19:10”, imediat mai jos.**
+
+# Review 18 decembrie, 19:10 — de citit înainte de antrenarea pe meniul nou
+
+Către sesiunea de lucru. Proprietarul nu îți poate scrie direct acum și mi-a cerut să las observațiile aici.
+Verificat pe `main` la `9e01baad`: nimic șters, testele trec (74 Python, 36 JavaScript). Commit-urile de după nu le-am citit.
+
+**Dacă nu ești de acord cu un punct, alertează: nu-l ignora și nu-l aplica pe jumătate.** Scrie la începutul lui
+`PLAN.md` un paragraf „Dezacord cu review-ul din 18 decembrie, 19:10”, cu numărul punctului și argumentele tale
+(măsurători, exemple, cost). Decide proprietarul. Dacă ești de acord, notează tot acolo, pe scurt, ce ai făcut la fiecare punct.
+
+Ce e bine și rămâne așa: ai propus contractele înainte de implementare, ai măsurat cu Terra pe aceleași cereri cu
+ambele meniuri înainte de orice antrenare (desen 15/20 → 20/20, 126 → 48 de apeluri; întrebări reluate 1/11 → 9/11),
+meniul de 66 al modelelor publicate a rămas neatins, iar răspunsul din chat arată acum toate rezultatele unei ture.
+Corecția ta la secțiunea „Folosirea LLM-urilor” din acest fișier e corectă: regula veche era greșeala mea, nu a proprietarului.
+
+## 1. Un singur drum pentru fiecare situație în meniul pe care se antrenează modelele mici
+
+- **Ce am văzut.** În profilul de 95 există perechi care fac același lucru: `draw-set` și `draw-many-set` (la fel la
+  copy, delete, scale, move, place, shift), `draw-ask-link` și `question-link`, `dialog-ask` și `question-ask`,
+  `dialog-pick` și `question-pick`, `draw-complete-link` și `question-pick`/`question-resume`, `draw-cancel` și `question-cancel`.
+- **De ce contează.** La aceeași cerere și aceeași stare, două programe diferite sunt corecte. Modelele mici învață prin
+  imitație, deci primesc două ținte pentru aceeași intrare. Pentru apiLLM nu e o problemă, pentru toolVSS și wireVSS este.
+- **Ce cer.** Înainte de antrenarea pe meniul nou, o regulă declarată care alege un singur drum pe situație. De preferat
+  prin lărgirea contractului vechi (de exemplu `draw-set` cu țintă obiect sau selecție) ori prin scoaterea toolului vechi
+  din meniul de antrenare. Datele se aduc la aceeași formă după regulă și se verifică prin reluare.
+  Meniul de 66 al modelelor publicate rămâne neatins.
+
+## 2. Reluarea după întrerupere pentru orice operație, nu doar pentru trei
+
+- **Ce am văzut.** Se pot suspenda și relua o săgeată (`question-link`), un fapt de dialog (`question-ask`,
+  `question-user`) și o ștergere (`question-permission`, `question-confirm`). O întrebare „care dintre ele?” la
+  `draw-set`, `draw-move`, `draw-rename` și celelalte nu ține operația și valorile deja date, deci omul trebuie să repete cererea.
+- **Ce cer.** Întrebarea deschisă ține apelul suspendat în formă generală: operația, argumentele stabilite ca valori cu
+  tura sursă, argumentul lipsă, candidații. `question-resume` și `question-pick` îl completează pentru orice operație din meniu.
+- **Proba.** Aceeași măturare cu 0–3 ture de întrerupere, pe care acum o au doar săgețile, și pentru o schimbare de
+  proprietate și pentru o mutare.
+
+## 3. Cele două cazuri care pică și cu meniul nou
+
+`stale-after-delete` și `unanswered-user`. Raportează cauza fiecăruia: toolul, starea sau alegerea lui Terra.
+Repară sau notează limita. La `unanswered-user`: după un raport „necunoscut”, întrebarea omului trebuie să rămână
+deschisă, ca răspunsul să poată veni când apare faptul.
+
+## 4. Limita de 256 de poziții față de măsura proprietarului
+
+Măsura de la 17:00 cere cereri după cel puțin zece schimburi și cu peste 100 de fire de stare.
+
+- **Ce am văzut.** Azi starea are cel mult 32 de fire, iar prima decizie are cel mult 159 de poziții cu cererea și
+  observațiile. Cu peste 100 de fire de stare, plus cererea, observațiile și rezultatele intermediare, sesiunile lungi
+  ajung la limită, iar peste ea runtime-ul refuză cererea.
+- **Ce cer, înainte de a genera date în volum:**
+  1. distribuția pozițiilor la fiecare decizie în sesiunile lungi deja simulate și câte depășesc 256;
+  2. o propunere argumentată în `PLAN.md`, pentru decizia proprietarului, între două variante: o limită mai mare
+     (cu reantrenare și cost măsurat) sau un tool care aduce în context doar partea relevantă din stare (cu regula de
+     relevanță declarată în schemă și cu proba că nu lasă pe dinafară fapte necesare).
+- Nu tăia nimic din stare fără raport. Regula „nu pierdem date” rămâne.
+
+## 5. Note scurte
+
+- Cele 480 de ținte din `editor-bulk-v1` ajung pentru o probă, nu pentru o concluzie. Raportează-le ca atare.
+- Probele cu Terra (20 de cazuri de desen și 11 de întrebări) sunt scrise pe măsura toolurilor. Arată că toolurile pot
+  face treaba, nu că oamenii cer așa. Pune cereri de selecție și de reluare și în scopurile omului simulat, formulate liber.
+- Când o schimbare atinge meniul de antrenare, lasă-i proprietarului timp între propunerea de contracte și implementare.
+- Când se închide runda, strânge experimentele terminate în arhivă. Nu șterge nimic.
+
 # De revizuit când spune proprietarul: ramura `claude/import-knowledge-worlds`
 
 16 decembrie, 17:00. Scris la cererea proprietarului. **Nu începe acum.** Ești ocupat cu editorul. Întreabă-l pe
