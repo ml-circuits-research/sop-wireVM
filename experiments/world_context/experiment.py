@@ -25,7 +25,7 @@ def load(path):
 
 
 def read_pilot(name):
-    meta=load(HOME/'editor-context-v1'/'edition.json') if name=='pilot' else load(HOME/'supplements.json')
+    meta=load(HOME/'editor-context-v1'/'edition.json') if name=='pilot' else load(HOME/('compound.json' if name=='compound' else 'supplements.json'))
     for f,h in meta.get('code',{}).items():
         require(sha(HERE/f)==h,f'Input builder changed: {f}')
     with np.load(HOME/(name+'.npz'),allow_pickle=False) as data:
@@ -105,7 +105,7 @@ class Pilot:
         yield base,batch[~(long|new)]
         if arm=='original':yield base,batch[long]
         else:yield self.history,self.alternative[batch[long]]
-        if arm=='combined':yield self.extra,self.extra_index[batch[new]]
+        if arm in ('combined','compound'):yield self.extra,self.extra_index[batch[new]]
         else:yield base,batch[new]
 
 
