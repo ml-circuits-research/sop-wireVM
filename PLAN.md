@@ -6,11 +6,22 @@
 
 ## Decizia următoare pe legăturile SOP
 
-Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după șase treceri, 13.358 cereri sunt corecte (72,0% desen și 54,1% dialog), față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
+Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după șapte treceri, 13.711 cereri sunt corecte (74,4% desen și 55,1% dialog), față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
 
 **Experiment separat, fixat înainte de antrenare.** După verificarea rundei cu un pas, încercăm doi pași pe aceleași referințe. Unicul lucru schimbat este distanța direct accesibilă într-un fir. Reutilizăm aceleași ponderi pe ambele treceri prin graf. Nicio listă de cuvinte, etichetă, nouă observație sau regulă de alegere. La fiecare decizie refacem calculul pentru prefixul vizibil. Modelul alege și execută apelurile pe starea proprie.
 
 Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceeași inițializare, pe aceeași ordine, cu aceeași regulă de oprire după o trecere completă fără creștere și păstrăm cel mai bun efect global pe dezvoltare. Raportăm separat desen, dialog, suplimente și controlul cu rotația legăturilor. Verificăm paritatea înainte de lansare. Dacă eticheta ajunge în reprezentarea săgeții, dar alegerea nu urmărește destinația, distanța singură nu explică problema.
+
+### Evaluare autonomă cu un pas pe referințe
+
+[wireVSS, test complet](experiments/references/results/round/linked-wireVSS-731-test.json) · [diferențe pe operație](experiments/references/results/round/linked-vs-separate-wireVSS-test.json) · [metodă](experiments/references/README.md#differences-by-reference-operation). Testul a fost consultat anterior și servește drept diagnostic. Comparăm cu adresele separate. Intervalele sunt calculate în perechi pe sesiuni, pentru o singură inițializare.
+
+| Model | Domeniu | Adrese separate | Un pas pe legături | Diferență în puncte și IC 95% |
+|---|---|---:|---:|---:|
+| wireVSS | Desen | 10.761/14.959 (71,94%) | 11.025/14.959 (73,70%) | +1,76 [0,67, 2,87] |
+| wireVSS | Dialog | 7.036/14.013 (50,21%) | 6.673/14.013 (47,62%) | −2,59 [−3,79, −1,40] |
+
+wireVSS a câștigat 272 de cereri care încep prin deplasare relativă și 144 prin poziționare la coordonate. A pierdut 157 de răspunsuri din catalog și 99 de cereri care încep prin rezolvarea unui pronume. Gruparea după operația așteptată descrie tipul cererii. O eroare poate proveni și din starea anterioară. Nicio sesiune din panoul separat de 240 nu a trecut toți cei 12 pași. Modelul publicat cu indicii rămâne mai bun pe ambele domenii.
 
 ## Merită reîncercată o comandă refuzată?
 
@@ -33,6 +44,8 @@ Am rotit destinațiile între identificatorii celor trei săgeți păstrând des
 
 | Variantă | Efect corect inițial din 1.375 | Efect corect pe 4.125 de rulări | Același ID la toate rotațiile din 1.375 | Urmărește ținta de trei ori din 1.375 |
 |---|---:|---:|---:|---:|
+| [toolVSS publicat cu indicii](experiments/references/results/published-edge-rotation.json) | 551 | 1.341 (32,5%) | 1.367 | 0 |
+| [wireVSS publicat cu indicii](experiments/references/results/published-edge-rotation.json) | 422 | 1.367 (33,1%) | 1.297 | 1 |
 | [toolVSS de control](experiments/references/results/control-edge-rotation.json) | 462 | 1.332 (32,3%) | 1.368 | 0 |
 | [wireVSS de control](experiments/references/results/control-edge-rotation.json) | 461 | 1.382 (33,5%) | 1.316 | 0 |
 | toolVSS cu adrese separate | 473 | 1.334 (32,3%) | 1.367 | 0 |
