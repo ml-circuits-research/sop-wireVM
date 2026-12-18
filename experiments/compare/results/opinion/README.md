@@ -28,3 +28,7 @@ WORKERS=6 python experiments/compare/opinion.py
 ```
 
 Per-turn traces stay under the experiment's external work directory. The script checks both released weight hashes, the complete development control and the two test control totals.
+
+## Outcome
+
+On [28,972 common requests](comparison.json), the rule changed 2,297 decisions. With independent histories, 569 requests changed from failure to success and 766 changed from success to failure. The joint policy solved 18,171 compared with 18,368 for wireVSS alone. The paired change was −0.68 percentage points, with a 95% interval of −1.10 to −0.26. On the 1,392 additional identity and knowledge requests the change was +0.43 points, with an interval of −0.07 to +1.04. Keep this selector out of the demo.
