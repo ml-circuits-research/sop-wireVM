@@ -10,7 +10,7 @@ from domains import category
 
 stage = Path(sys.argv[1])
 r = json.loads((stage/'receipt.json').read_text())
-if r.get('recipe') in ('retained','steps'):
+if r.get('recipe') in ('retained','steps','growth'):
     root=Path(os.environ['R'])/'world-context/runs'
     log=root/r['mode']/r['recipe']/'5/development.jsonl'
     assert r['mode'] in ('wireVSS','toolVSS') and r['epoch']==5

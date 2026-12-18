@@ -11,7 +11,7 @@ import zipfile
 
 home=Path(os.environ['WORKDIR'])
 recipe=sys.argv[1] if len(sys.argv)>1 else 'retained'
-assert recipe in ('retained','steps')
+assert recipe in ('retained','steps','growth')
 original=Path('../nlu-demo').resolve()
 stage=Path(tempfile.mkdtemp(dir=home,prefix='stage-'))
 site=stage/'docs'
@@ -38,6 +38,8 @@ for run in read(home/'runs'/(recipe+'.json')):
     old=home.parent/'seed-731'/prev['name']/str(prev['epoch'])
     if recipe=='steps':
         old=home/'runs'/mode/'retained/5'
+    if recipe=='growth' and mode=='wireVSS':
+        old=home/'runs'/mode/'steps/5'
     assert prev['sha256']==digest(old/'model.zip')==catalog['files'][prev['name']+'.zip']
     score=read(folder/'development.json')
     z=folder/'model.zip'
@@ -63,8 +65,13 @@ for run in read(home/'runs'/(recipe+'.json')):
     promote=(run['best']['archive']==h and sum(after.values())>sum(before.values())
              and all(dev[k][0]>=prev['development'][k][0] for k in ('draw','dialog'))
              and all(not n or after[k] for k,n in before.items()))
-    assert promote==(mode=='wireVSS')
-    label=mode+' · 66 · long contexts'+(' + setup turns' if recipe=='steps' else '')+('' if promote else ' · experimental')
+    if recipe!='growth':
+        assert promote==(mode=='wireVSS')
+    else:
+        # The owner's release threshold is at least one percentage point.
+        promote=promote and 100*(sum(after.values())-sum(before.values()))>=count
+    suffix={'retained':'','steps':' + setup turns','growth':' + growing memory'}[recipe]
+    label=mode+' · 66 · long contexts'+suffix+('' if promote else ' · experimental')
     item=dict(name=name,arm='typed',mode=mode,dataset=prev['dataset'],epoch=5,
               variant='twice',label=label,seed=731,development=dev)
     assert name+'.zip' not in catalog['files'] and not (comp/'build'/(name+'.zip')).exists()
@@ -103,5 +110,5 @@ mainfile.write_text('export default '+dump(main))
 for mode,receipt in receipts.items():
     receipt['release']=release
     (stage/(mode+'.json')).write_text(dump(receipt))
-(stage/'receipt.json').write_text(dump(receipts['wireVSS']))
+(stage/'receipt.json').write_text(dump(receipts['toolVSS' if recipe=='growth' else 'wireVSS']))
 print(stage)
