@@ -14,6 +14,9 @@ WORK=BASE/'work'
 TRIAL=WORK/'compare'
 LABEL='toolLLM - Modified FunctionGemma 270M - WireVM comparison'
 PARTS=4
+# A restart snapshot costs one local write. Only the original quarter-pass
+# boundaries produce scored candidates and affect early stopping.
+RECOVERY_STEPS=100
 
 def rate(step,total):
     warm=min(200,total//10)
@@ -88,23 +91,37 @@ def validate(arm,cp):
     assert result['scores']['all']['total']==20604 and result['sha256']==meta['sha256']
     return dict(cp,validation=result,validation_seconds=time.monotonic()-start)
 
-def checkpoint(m,opt,record):
-    path=BASE/(str(record['step'])+'.safetensors')
+def persist(path,write):
+    """Publish only a complete file, including across a hard power loss."""
+    tmp=path.with_suffix(path.suffix+'.new')
+    write(tmp)
+    with tmp.open('rb') as f:os.fsync(f.fileno())
+    os.replace(tmp,path)
+    fd=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+def checkpoint(m,opt,record,*,score=True):
     weights={k:p.detach().cpu().contiguous() for k,p in m.named_parameters() if p.requires_grad}
-    save_file({k:p.bfloat16() for k,p in weights.items()},str(path))
-    record=dict(record,weights=sha(path))
-    # Only the latest optimizer is needed to continue. Retain every scored export.
-    tmp=BASE/'resume.new'
-    torch.save(dict(record=record,weights=weights,optimizer=opt.state_dict(),
-                    cpu=torch.get_rng_state(),cuda=torch.cuda.get_rng_state()),tmp)
-    os.replace(tmp,BASE/'resume.pt')
+    if score:
+        path=BASE/(str(record['step'])+'.safetensors')
+        persist(path,lambda tmp:save_file({k:p.bfloat16() for k,p in weights.items()},str(tmp)))
+        record=dict(record,weights=sha(path))
+    payload=dict(record=record,weights=weights,optimizer=opt.state_dict(),
+                 cpu=torch.get_rng_state(),cuda=torch.cuda.get_rng_state())
+    persist(BASE/'resume.pt',lambda tmp:torch.save(payload,tmp))
     return record
+
+def needs_validation(cp,rows):
+    return bool(cp and 'weights' in cp and (not rows or rows[-1]['step']!=cp['step']))
 
 def resume(m,opt,implementation):
     saved=torch.load(BASE/'resume.pt',map_location='cpu',weights_only=True)
     cp=saved['record']
     assert cp['implementation']==implementation
-    assert sha(BASE/(str(cp['step'])+'.safetensors'))==cp['weights']
+    pos=(cp['step']-1)%cp['per_pass']+1
+    assert ('weights' in cp)==(pos in stages(cp['per_pass']))
+    if 'weights' in cp:assert sha(BASE/(str(cp['step'])+'.safetensors'))==cp['weights']
     missing,unexpected=m.load_state_dict(saved['weights'],strict=False)
     assert not unexpected and set(missing)=={'model.embed_tokens.weight','lm_head.weight'}
     opt.load_state_dict(saved['optimizer'])
@@ -140,9 +157,9 @@ def train():
     step=cp['step'] if cp else 0
     presentations=cp['presentations'] if cp else 0
     while True:
-        if cp and (not rows or rows[-1]['step']!=step):
+        if needs_validation(cp,rows):
             rows.append(validate(arm,cp))
-            save(history,rows)
+            persist(history,lambda tmp:tmp.write_text(json.dumps(rows,indent=2)+'\n'))
             print('dev',step,rows[-1]['validation']['scores'],flush=True)
         if len(rows)>1:
             prev,now=[r['validation']['scores']['all']['success'] for r in rows[-2:]]
@@ -154,8 +171,14 @@ def train():
         order=batches(data,False,ep)
         assert len(order)==total and sum(map(len,order))==904035
         m.train()
-        t=time.monotonic()
-        nll=tokens=0
+        partial=cp if cp and 'weights' not in cp else {}
+        t=time.monotonic()-partial.get('seconds',0)
+        tokens=partial.get('train_tokens',0)
+        nll=partial.get('train_nll',0)*tokens
+        def record():
+            return dict(arm=arm,step=step,epoch=ep+1,per_pass=total,implementation=implementation,
+                        presentations=presentations,seconds=time.monotonic()-t,
+                        train_tokens=tokens,train_nll=float(nll/tokens))
         for ids in order[start:end]:
             step+=1
             opt.param_groups[0]['lr']=rate(step,total)
@@ -166,11 +189,13 @@ def train():
             nll+=value*n
             tokens+=n
             presentations+=len(ids)
-            if step in (1,5,20) or step%100==0:
+            if (step==5 or step%RECOVERY_STEPS==0) and step<ep*total+end:
+                checkpoint(m,opt,record(),score=False)
+                print('recovery',step,flush=True)
+            if step in (1,5) or step%20==0:
                 print('update',step,presentations,'loss',float(nll/tokens),'norm',float(norm),
                       'seconds',round(time.monotonic()-t,1),flush=True)
-        cp=checkpoint(m,opt,dict(arm=arm,step=step,epoch=ep+1,per_pass=total,implementation=implementation,
-            presentations=presentations,seconds=time.monotonic()-t,train_tokens=tokens,train_nll=float(nll/tokens)))
+        cp=checkpoint(m,opt,record())
         print('saved',step,flush=True)
 
 if __name__=='__main__':
