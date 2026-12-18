@@ -3,10 +3,11 @@ from collections import Counter
 from metrics import ROOT, OUT, sha, read, save, MODES
 import csv
 import json
+import sys
 from statistics import median
 
 
-def main():
+def main(growth=False):
     inputs = [sha(ROOT/p) for p in ('dev.jsonl','multi-dev.json')]
     groups = read(ROOT/'multi-dev.json')
     assert len(groups)==53
@@ -27,9 +28,16 @@ def main():
     assert Counter(i for _,s,_ in panels.values() for i in s)==Counter(range(len(groups)))
     with (OUT/'probes.csv').open() as f:
         archives = {(r['model'],r['arm']):r['archive'] for r in csv.DictReader(f)}
+    if growth:
+        assert read(OUT/'long-inputs.json')==dict(inputs=inputs,panels=attempts)
+        for model in MODES:
+            path=ROOT/'runs'/model/'growth/5'
+            digest=sha(path/'model.zip')
+            assert digest==read(path/'training.json')['archive']==read(path/'development.json')['archive']
+            archives[model,'growth']=digest
     scores,details = [],[]
     for model in MODES:
-        for arm in ('released','steps'):
+        for arm in (('steps','growth') if growth else ('released','steps')):
             rows = {}
             for prefix,(count,selected,stamp) in panels.items():
                 for k in range(count):
@@ -60,10 +68,14 @@ def main():
                     visible=total('visible'),effect=total('global'),own=total('own'),
                     complete=total('complete'),restored=total('restored'),archive=archives[model,arm]))
             print(next(r for r in scores if r['model']==model and r['arm']==arm))
+    if growth:
+        save('long-growth-development.csv',scores)
+        save('long-growth-requests.csv',details)
+        return
     save('long-development.csv',scores)
     save('long-requests.csv',details)
     (OUT/'long-inputs.json').write_text(json.dumps(dict(inputs=inputs,panels=attempts),indent=2)+'\n')
 
 
 if __name__=='__main__':
-    main()
+    main('--growth' in sys.argv)

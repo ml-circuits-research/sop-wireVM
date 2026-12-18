@@ -115,7 +115,7 @@ async function execute(state,row,actions){
 }
 
 async function run(){
-  assert.ok(['wireVSS','toolVSS'].includes(mode)&&['released','steps'].includes(arm))
+  assert.ok(['wireVSS','toolVSS'].includes(mode)&&['released','steps','growth'].includes(arm))
   const {episodes,donors,inputs:stamp}=JSON.parse(read(bank))
   assert.deepEqual(stamp,inputs)
   const dir=arm==='released'?join('..','seed-731',mode==='toolVSS'?'linked-toolVSS/7':'twice-wireVSS/4'):join('runs',mode,arm,'5')

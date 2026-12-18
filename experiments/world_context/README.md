@@ -220,3 +220,55 @@ do
 done
 python -B "$W/long_sessions.py"
 ```
+
+## Growth experiment
+
+This test asks whether an identical training request benefits from exposure while a factual history is still growing. [Training recipes](https://github.com/ml-circuits-research/sop-llm-dataset/tree/92a9f51d/dataset/assistant/editor-history-steps-v1) preserve 84,031 replayed steps. There are 13,066 distinct source texts. The learner sees only the earlier public wires and the current syntax. The source and turn hashes support independent replay. These are deliberately unrelated role introductions. They are unsuitable as a proxy for a real conversation.
+
+Run after the steps experiment, from the environment above. Use a fresh growth directory for each reconstruction. Run the declared job once through PWorker, after inspecting the plan. The job binds to the published data digest, verifies the shared parent weights and optimizer, then checks the order, number of decisions and updates. It leaves the previous model files untouched.
+
+```bash
+python -B "$W/growth_source.py"
+for k in {0..11}
+do
+  node "$W/growth_replay.mjs" "$k" 12 &
+done
+wait
+python -B "$W/growth_data.py"
+cmp "$WORKDIR/growth/supplements.json" ../sop-llm-dataset/dataset/assistant/editor-history-steps-v1/edition.json
+export PWORKER_HOME="$(realpath ../.pworker-home)"
+cli=../external/Ploinky-Worker/bin/pworker.mjs
+params=(--kinds "$PWD/workflows/jobs" --kind wirevm-growth-context --name wirevm-growth-context
+        --param "root=$PWD" --param "venv=$VIRTUAL_ENV")
+node "$cli" gpu-job plan "${params[@]}"
+node "$cli" gpu-job submit "${params[@]}"
+```
+
+The 2,042 matched examples come only from unmodified short steps slots. Select an occurrence by hashing the history and turn identifiers, skipping turn zero and used occurrences. Require identical text, syntax and source program. Leave the board untouched, apply the actual preceding memory to the original board, and validate the effect, all prior claims, the answer and the identity of each pointer after its offset moves. A shorter history is eligible even if it has fewer than 100 wires. The point is to cover intermediate lengths. The experiment preserves 89,893 presentations. It adds 617 to the long-context count. A matching slot is a presentation, not an independent sentence.
+
+### Measuring the effect
+
+```bash
+export PYTHONPATH="experiments/use_cases:$PYTHONPATH"
+for model in toolVSS wireVSS
+do
+  for k in {0..7}
+  do
+    SHARDS=8 SHARD=$k node "$W/local.mjs" "$model" steps
+    SHARDS=8 SHARD=$k node "$W/local.mjs" "$model" growth
+  done
+  for k in {0..3}
+  do
+    SHARDS=4 SHARD=$k node "$W/long_sessions.mjs" "$model" growth
+  done
+  SHARDS=1 SHARD=0 node "$W/long_sessions.mjs" "$model" growth --remaining
+  python -B "$W/transfer_check.py" "$model" --growth
+  cp "$WORKDIR/transfer-growth-$model/scores.json" "$W/results/transfer-growth-$model.json"
+done
+python -B "$W/long_sessions.py" --growth
+python -B "$W/local.py"
+python -B "$W/outcomes.py" dev --growth
+python -B "$W/review.py" --growth
+```
+
+The incremental measure covers exactly 2,184 introductions in the same 53 frozen development sessions. It excludes the 130 setup actions and 53 final requests. The two independent runs must reproduce the same first divergence per session. Each local check follows the assistant's own state and requires the exact owner, role, field, category, value and speaker. Clean additionally requires a new journal entry, preservation of positive facts and unchanged board and focus. It does not check phrasing, topic, or every other latent field. Kept measures how many facts are still correct after the last introduction. Strict compares the whole ordinary effect after each step. A first call difference can still give a correct effect. Seen means that the literal was a role argument in the typed training programs or in the added multipart source. This is a vocabulary split within a synthetic stress test. The same term can occur in several sessions. Actual world depth depends on the predictions. Use session and turn to compare models, since the long subgroup can change membership.
