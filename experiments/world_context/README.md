@@ -291,3 +291,13 @@ python -B "$W/inventory_data.py"
 ```
 
 The [coverage table](results/inventory.csv) counts alternative training inputs, without changing the 89,893 presentations in growth. One prefix without people is assigned by the source and session identifier alone. The recipe hash also distinguishes different boards. The original episode remains available even if the extra prefix makes the target invalid. A single changed effect, claim, answer, topic, clarification or collision invalidates the extension for that entire episode. No new test examples are inferred from these rows.
+
+## How much fits before the next decision
+
+```bash
+PYTHONPATH="experiments/simulated_conversation:$PYTHONPATH" python -B "$W/positions.py"
+```
+
+[Summary](results/simulated-positions.json) · [One row per attempted choice](results/simulated-positions.csv). Includes the five open training modules and three continuations. Public state ends before the current channel.turn. Previous turns count the committed clock, including the upstream session when a continuation starts. Read the initial marker and each additional choose after an accepted action. Include STOP and failed attempts. Check the complete sequence of stored public prefixes, every added result, final encoded length and archive digests. Rebuild the first turn in every session through the JS executor and encoder as a cross-check. To also re-execute all later turns append --replay-all. Only the default check is reported. The maximum for a request counts positions when a prediction is required. The last accepted action of a rolled-back request may publish other wires after its final decision. The cases in committed_requests are successful transactions, including those repaired after a failed attempt. These are available examples before split exclusions or semantic review.
+
+The 256, 384, 448, 512 and 576 cut points are measured capacities. A count of zero above a capacity says nothing about the model's ability to use that much context.
