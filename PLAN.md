@@ -53,11 +53,22 @@ Am înghețat și reluat toate cele 2.880 de cereri ale celor 240 de sesiuni noi
 
 [Verificarea oarbă a 140 de predicții](experiments/references/labels/) a găsit 29 de răspunsuri plauzibile între 40 de ratări de catalog. La 19 dintre cele 40 de ratări ale dialogului structurat, răspunsul era plauzibil, dar starea finală diferea. Cele 24 de editări cu program diferit verificate au fost greșite. Eșantionul a fost stratificat intenționat. Nu extrapolăm aceste proporții la întreaga populație.
 
+### Unde pierdem informație în dialog
+
+[`python experiments/references/role_coverage.py`](experiments/references/results/role-coverage.json) numără termenii folosiți ca argument de rol, inclusiv în modulele suplimentare. Pe dezvoltare, cu modelele publicate `typed`, izolăm cererile obișnuite în care starea de plecare încă e corectă și primul apel cerut este `frame-link`. Fiecare model ajunge aici cu alt istoric.
+
+| Efect corect pe întreaga cerere | Termen văzut ca rol la antrenare | Termen nou | Din cele noi, fără tip univoc în WordNet |
+|---|---:|---:|---:|
+| toolVSS | 1.314 / 1.326 | 176 / 790 | 108 / 716 |
+| wireVSS | 1.438 / 1.449 | 202 / 832 | 177 / 760 |
+
+În toate modulele de dezvoltare, `trainer` apare de 512 ori și `supervisor` de 500 de ori ca rol, fiecare de zero ori ca rol la antrenare. Ambele au sensuri diferite în WordNet. Proiecția existentă reține un tip numai când toate sensurile coincid. Proba evidențiază dependența de vocabular și distribuția dezechilibrată a exemplelor. Pentru a măsura efectul direct, este necesară o intervenție separată. Nu introducem acești termeni în antrenare pe baza erorilor din dezvoltare. În schimb toate cele 263 de tipuri de legătură structurală folosite în calculul mesajelor sunt prezente la antrenare.
+
 ## Rulări active
 
-Codul de reprezentare este în `22b101ce`, iar antrenarea în `cd1560f2`. La proba `gpu-3be8a04ca7f6`, 42 de decizii pe fiecare din cele șase combinații au avut aceleași operații și alegeri permise la export. Diferența maximă pe scoruri a fost sub 0,000002. Prima probă eșuase înainte de calcul, la transferul tensorilor către exportul CPU. Runda de control `gpu-23691994ac2f` pornește de la zero.
+Codul de reprezentare este în `22b101ce`, iar antrenarea în `cd1560f2`. La proba `gpu-3be8a04ca7f6`, 42 de decizii pe fiecare din cele șase combinații au avut aceleași operații și alegeri permise la export. Diferența maximă pe scoruri a fost sub 0,000002. Prima probă eșuase înainte de calcul, la transferul tensorilor către exportul CPU. Runda de control `gpu-23691994ac2f` pornește de la zero. În aceeași coadă exclusivă, `gpu-b23106a51b53` separă adresele și `gpu-49373a3c3132` propagă informația între fire. Comparăm după efectul autonom strict cu etichetele de la începutul rundei.
 
-## Rezultatele de pornire și infrastructura
+## Rezultatele de pornire și infrastructura (istoric)
 
 **Decizie.** Reantrenăm împreună toolVSS și wireVSS la fiecare rundă de modele mici, pe aceleași date verificate. Păstrăm alegerea individuală în demo. Combinarea testată rămâne în afara demo-ului. toolLLM este oprit la cererea proprietarului. Până la oprirea mașinii, jurnalul ajunsese la 600 de actualizări, fără o salvare reluabilă. Am reconstruit intrările meniului ales din datele publice și am verificat amprentele ambelor fișiere și ale meniului. [Modificarea de recuperare](https://github.com/ml-circuits-research/sop-wireVM/commit/28755e21) rămâne separată și neverificată în antrenare.
 
