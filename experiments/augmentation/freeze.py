@@ -47,7 +47,7 @@ def training_source(info):
     return dict(seed=info["seed"], design=info.get("design"), purpose="training")
 
 
-def freeze(repo, names, out):
+def freeze(repo, names, out, evaluation=False):
     src=repo/'dataset/assistant'
     editions=[src/name for name in names]
     reviews=[src/'simulated-reviews-v1'/name for name in names]
@@ -57,7 +57,13 @@ def freeze(repo, names, out):
     for name,module,folder in zip(names,editions,reviews,strict=True):
         require(module.parent==src and module.name.startswith('simulated-conversation-'),'Expected simulation edition')
         require(name not in sources, 'Repeated source edition')
-        sources[name]=training_source(json.loads((module/'edition.json').read_text()))
+        edition=json.loads((module/'edition.json').read_text())
+        if evaluation:
+            require(edition.get('design')=='transfer' and edition.get('purpose')=='evaluation',
+                    'Expected a reserved transfer edition')
+            sources[name]=dict(seed=edition['seed'],design=edition['design'],purpose=edition['purpose'])
+        else:
+            sources[name]=training_source(edition)
         vote=folder/'verdicts.csv.gz'
         info=json.loads((folder/'review.json').read_text())
         require(info['source']==name and info['manifest']==sha(module/'manifest.csv') and
@@ -67,7 +73,7 @@ def freeze(repo, names, out):
             require(not changes,'Commit the reviewed source and votes before freezing')
         votes.append(vote)
     out.mkdir(parents=True,exist_ok=True)
-    args=SimpleNamespace(module=editions,verdicts=votes,judge=['codex-review'],audit_only=False)
+    args=SimpleNamespace(module=editions,verdicts=votes,judge=['codex-review'],audit_only=False,evaluation=evaluation)
     groups=out/'groups.jsonl'
     report=out/'report.json'
     config=out/'inputs.json'
@@ -76,18 +82,22 @@ def freeze(repo, names, out):
         data=curate(args,stream)
     report.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
     variant='twice'
-    base=cpu_layout(variant)
-    bank=AugmentationBank(base,groups,report)
-    frozen=dict(variant=variant,revision=revision,modules=names,training_sources=sources,totals=data['totals'],reasons=data['reasons'],
-                coverage=coverage(groups,base.menu),encoder=bank.metadata)
+    frozen=dict(variant=variant,revision=revision,modules=names,totals=data['totals'],reasons=data['reasons'])
+    if evaluation:
+        frozen.update(purpose="evaluation",evaluation_sources=sources)
+    else:
+        base=cpu_layout(variant)
+        bank=AugmentationBank(base,groups,report)
+        frozen.update(purpose="training",training_sources=sources,coverage=coverage(groups,base.menu),encoder=bank.metadata)
     frozen.update({f.name:sha(f) for f in (groups,report)})
     config.write_text(json.dumps(frozen,indent=2)+'\n')
-    print(data['totals'],{k:v for k,v in frozen['coverage'].items() if k!='operations'})
+    print(data['totals'],{k:v for k,v in frozen.get('coverage',{}).items() if k!='operations'})
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('names',nargs='+')
     p.add_argument('--repo',type=Path,default=Path('../sop-llm-dataset'))
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--evaluation',action='store_true')
     args=p.parse_args()
-    freeze(args.repo,args.names,args.out)
+    freeze(args.repo,args.names,args.out,args.evaluation)

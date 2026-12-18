@@ -24,6 +24,9 @@ You are always the customer. Never ask the assistant what it wants you to do or 
 The board instructions describe goals. When renaming, start with the original label, later request the new label on that same object. Create any temporary node early and remove it later. Make any final selection last. When a relative position is specified ask that the first node sit directly below the anchor. If there is both a board and personal information, switch topics and return to an earlier topic.`
 const observedHuman=variedHuman+`
 Messages under "you" are what you have already sent. Messages under "assistant" are replies to you. The board is what you see right now. Trust it for the current diagram even if a short reply only describes the last operation. Do not request an edit that is already visible. Your private objective is the desired final result. Earlier changes must occur on distinct turns before the final state. If making a copy start with the original only. Never repeat internal data structure names.`
+const transferHuman=`You are the person using this assistant. Only you know your goal. Respond in English with exactly the next message you would send, or DONE when you would stop. No narration, markup, technical field names, internal labels or instructions to yourself.
+Messages under "you" are your own earlier messages. Messages under "assistant" came from the assistant. Never reply as the assistant or ask it what it would like you to do. Look at the board before requesting an edit. Start from the original label of any object you plan to rename. Request a rename later, keeping the object.
+Spread your goals across turns. Combine related details or edits in a single request when natural. Follow the requested conversation style. Introduce initial facts before making corrections in a later turn. For recall, ask what the assistant remembers, without including the answers. React naturally if a change did not work. Do not add requirements outside your goal. Keep the number of messages remaining in mind.`
 const defaults={assistant:'openai:openai-luna:gpt-6-luna',human:'openai:openai-terra:gpt-6.1-terra'}
 const time=()=>new Date().toISOString()
 const usageKeys=['requests','inputTokens','outputTokens','cachedInputTokens','cacheCreationTokens','usd']
@@ -38,7 +41,7 @@ export function save(path,value){
   renameSync(pending,path)
 }
 export function privatePrompt(goal,history,remaining,design,board){
-  if(design==='recheck'||design==='observed'||design==='board')return {system:observedHuman,maxTokens:1024,
+  if(design==='recheck'||design==='observed'||design==='board'||design==='transfer')return {system:design==='transfer'?transferHuman:observedHuman,maxTokens:1024,
     text:JSON.stringify({outcome:forHuman(goal),boardInstructions:goal.changes??goal.board,style:goal.style,conversation:history,board,remaining})}
   if(design==='varied'){
     const conversation=history.map(({user,text})=>({you:user,assistant:text}))
@@ -62,8 +65,8 @@ function parseModel(value){
   return {provider,upstream,model}
 }
 function instructions(ctx,protocol,design){
-  assert(!design||['varied','recheck','observed','board'].includes(design))
-  const prompts={human:!design?HUMAN:design==='varied'?variedHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
+  assert(!design||['varied','recheck','observed','board','transfer'].includes(design))
+  const prompts={human:!design?HUMAN:design==='varied'?variedHuman:design==='transfer'?transferHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){

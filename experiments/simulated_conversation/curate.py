@@ -253,7 +253,8 @@ def write_groups(spool, conflicts, summary, output):
 
 def curate(args, output):
     votes, reviews = verdicts(args.verdicts, args.judge, args.audit_only)
-    report = dict(format="simulated-training-v1", modules=[], judges=args.judge, reviews=reviews, turns=[])
+    evaluation=getattr(args,"evaluation",False)
+    report = dict(format="simulated-evaluation-v1" if evaluation else "simulated-training-v1", modules=[], judges=args.judge, reviews=reviews, turns=[])
     # Keep compact recipes until all modules have been checked for contradictory
     # choices at identical causal inputs. The file contains no world snapshots.
     with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as spool, subprocess.Popen(
@@ -262,6 +263,9 @@ def curate(args, output):
         choices, conflicts, seen, groups = {}, set(), set(), []
         for root in args.module:
             edition = Edition(root)
+            transfer=edition.info.get("design")=="transfer"
+            require(transfer == evaluation and (not transfer or edition.info.get("purpose")=="evaluation"),
+                    "Use the separate evaluation path for transfer editions")
             report["modules"].append(edition.stamp)
             for meta, batch in edition.sessions():
                 sid = meta["session"]
@@ -269,6 +273,10 @@ def curate(args, output):
                 seen.add(sid)
                 checked = replay(child, batch)
                 staged = list(select(meta, batch, checked, root.name, votes, args.judge, args.audit_only))
+                if evaluation:
+                    for entry in staged:
+                        if entry.get("row"):
+                            entry["row"]["split"]="transfer"
                 groups.append(staged)
         child.stdin.close()
         require(child.wait() == 0, "Replay process failed")
@@ -283,6 +291,9 @@ def curate(args, output):
                         conflicts.add(key)
             spool.write(line(staged))
         write_groups(spool, conflicts, report, output)
+    if evaluation:
+        counts=report["totals"]
+        counts["evaluation_sessions"]=counts.pop("training_sessions",0)
     return report
 
 

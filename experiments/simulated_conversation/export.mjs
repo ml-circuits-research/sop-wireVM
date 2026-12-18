@@ -87,7 +87,8 @@ export async function collect(ctx,root){
     for(const k of s.missing)family.misses[k]=(family.misses[k]??0)+1
   }
   const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
-  const report={format:config.format,protocol:config.protocol,status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
+  const purpose=config.design==='transfer'?'evaluation':config.seed==='pilot'||config.design==='recheck'?'calibration':'training'
+  const report={format:config.format,protocol:config.protocol,...(['observed','board','transfer'].includes(config.design)?{purpose}:{}),status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
     ...(config.stopOnRepeatedRefusal?{stopOnRepeatedRefusal:true}:{}),date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
