@@ -63,3 +63,19 @@ Report attempted and retained sessions, lengths, cost per retained session inclu
 For new runs specify `--design recheck` for matched objectives, `--design observed` for varied training scenarios, or `--design board` for board edit outcomes. Never mix a new design with an earlier run directory. Provide the human with its own messages, delivered replies and visible diagram only. Replay each request including refusal termination. Use the [selection procedure](../../../experiments/simulated_conversation/training.md). Exclude duplicates and conflicting supervision. Reserve matched pilot goals for regression and keep evaluation humans and goals distinct from training.
 
 For a held-out cohort use [transfer objectives](../../../experiments/simulated_conversation/transfer.md) with `--design transfer`. Declare the actors and number of attempts before generating. Use a different human model, fresh goals and independent categories on actual turns. Record acceptance per attempted turn, duplicates, conflicts and cost separately. Check interim review packets against final exported rows. Freeze with `--evaluation` and never pass those recipes to the trainer. Keep calibration repeats out of both training and transfer. A recovered answer to the next request does not repair an incomplete response in the current turn.
+
+## Independent actors and next-wire supervision
+
+For parallel simulations, register distinct jobs and seeds for agy and Devin. Check the configured
+upstream IDs and actual models first. The `openai` transport names the pworker chat protocol,
+including for the local CLI adapters. Preserve the actual model name and route in each edition.
+Use the [cross-review procedure](../../../experiments/simulated_conversation/peer.md)
+to have the other actor infer intent before inspecting the actual effects. No actor may grade
+its own turns. A second opinion may be wrong. Review differences against the real public wires.
+
+The observation for a decision is the request and public wires up to that step. A final objective
+is useful for checking a complete session. It does not establish whether a particular call
+or STOP was justified. Export missed objectives to a separate training-only review pool using
+`--unfinished` as described in [training.md](../../../experiments/simulated_conversation/training.md).
+Check the recorded omissions by replay. Never label an incorrect stop as a target. Do not turn
+a local reviewer disagreement into a new requirement for a change in a different domain.

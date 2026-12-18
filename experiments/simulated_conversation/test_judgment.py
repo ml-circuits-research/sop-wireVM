@@ -20,5 +20,23 @@ class JudgmentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_vote(text)
 
+
+
+class PeerReviewTests(unittest.TestCase):
+    def test_vote_binds_to_exact_observation_and_effect(self):
+        from peer_review import bind,digest,line
+        fields="before text syntax public_context program after response".split()
+        row=dict(session="s",turn="2",**dict(zip(fields,fields)))
+        key=dict(session="s",turn=2,prompt="p",judge=dict(model="m",upstream="u"),
+                 evidence=digest(line(fields).strip().encode()))
+        result=dict(key=key,ballot=dict(verdict="accept",reason="verified",expected="lookup"))
+        actor=dict(model="a",upstream="z")
+        self.assertEqual(bind(dict(row=row),result,[actor],"p")[3],"accept")
+        with self.assertRaises(ValueError):
+            bind(dict(row=row),result,[key['judge']],"p")
+        for field in fields:
+            with self.assertRaises(ValueError):
+                bind(dict(row={**row,field:"different"}),result,[actor],"p")
+
 if __name__=="__main__":
     unittest.main()
