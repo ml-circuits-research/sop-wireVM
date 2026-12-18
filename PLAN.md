@@ -4,6 +4,28 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Câtă memorie vede wireVSS la antrenare · 16:55 CET
+
+[Numărătoarea](experiments/augmentation/results/context-depth.json) citește chiar intrarea înainte de prima alegere. [Metoda și comanda](experiments/augmentation/README.md#how-much-state-reaches-training) verifică amprenta datelor și ordinea loturilor din cele patru treceri care au produs `03acabca9d66`.
+
+| Înaintea cererii | Baza, 871.051 cereri | Cu repetări, 3.616.140 prezentări | Adaosul deschis, 937 cereri |
+|---|---:|---:|---:|
+| Cel puțin un schimb anterior | 370.981 | 1.577.040 | 856 |
+| Cel puțin zece schimburi | 18.267 | 89.448 | 167 |
+| Cel puțin un fapt de dialog activ | 275.568 | 1.195.388 | 78 |
+| Fapte și noduri simultan | 265.771 | 1.063.084 | 12 |
+| O întrebare sau o clarificare deschisă | 9.224 | 53.272 | 0 |
+| Programul raportează un fapt dintr-un schimb anterior | 92.254 | 395.396 | 6 |
+| Același caz cu cel puțin un schimb intercalat | 74.532 | 321.241 | 5 |
+
+Baza conține 1.384.311 fire de apel și 871.051 decizii de oprire. Cele 11.885.682 apariții ale firelor de stare includ fapte repetate pe durata sesiunii. Mediana este 12, maximul 32, cel mult patru fapte active. La prima decizie, cu cererea și observațiile incluse, mediana este 35 și maximul 159. Limita de 256 se aplică întregii secvențe cu rezultate intermediare. Controlul folosește starea construită de programele de referință, iar la rulare modelul poartă efectele propriilor alegeri. Analiza separă prezența unui fapt de folosirea lui printr-un rezultat cu sursa într-o tură anterioară. Aceasta este o limită inferioară pentru folosirea memoriei.
+
+Cererile mai lungi și mai multe schimburi nu rezolvă singure lipsa faptelor. Am pornit și un lot de 32 de sesiuni cu până la 24 de schimburi, în care persoana simulată îmbină o poveste personală cu un desen. Păstrăm rezultatele pozitive și negative. Pentru comparații viitoare, 10.000–20.000 de cereri noi care exersează memoria ar acoperi circa 6,7–13,4% dintr-o trecere cu ponderea actuală. Acesta este un ordin de mărime pentru proiectarea experimentului. Măsurăm câștigul la volume intermediare și costul pentru o referire efectivă. Nu există încă un volum demonstrat suficient.
+
+### Formatul intrării în demo
+
+[Setările publicate](https://ml-circuits-research.github.io/nlu-demo/settings.html) la [5a9ee32](https://github.com/ml-circuits-research/nlu-demo/commit/5a9ee32) cer întâi motorul. apiLLM permite NL Direct sau firele rVSS ori brainVSS. La NL Direct cititorul furnizează în continuare valorile copiabile și dovezile. La intrarea sintactică, textul din câmpul cererii este înlocuit de fire. Modelele locale rămân pe fire. Testul Chromium a verificat 27 de cereri interceptate local cu transport simulat, iar verificarea după publicare a confirmat toate cele 15 fișiere. Nicio greutate nu s-a schimbat.
+
 ## Varietatea programelor și ce vede modelul · 16:38 CET
 
 **Separarea datelor.** Cererile și lumea proprietarului au fost folosite doar ca test privat, cu deciziile înregistrate. Excludem aceste conversații din corpus, din cererile către furnizori, din selecție și din exemplele date simulatoarelor. Putem măsura lipsurile generale pe programele de antrenare și putem varia independent situațiile din simulări.

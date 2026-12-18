@@ -64,3 +64,17 @@ python -B "$D/sequence_mix.py" "$OPEN"
 ```
 
 A session length here counts only supervised requests. Each form is the complete ordered list of operation names for one request. Pairs are adjacent supervised requests within one session and can have intervening context. A switch means one list has a drawing operation and the other has none. This comparison counts distinct forms, not unique effects or correct interpretations. Replaying a transition cannot prove that the teacher understood the user.
+
+## How much state reaches training
+
+Use the environment above. Recreate the open-first input with the three training editions recorded in [the active plan](../../PLAN.md). The four order digests in the selected archive log must match before counting presentations.
+
+```bash
+CUDA_VISIBLE_DEVICES='' python -B experiments/augmentation/context_depth.py "$R/augmentation/open-first" > "$R/context-depth.json"
+```
+
+[Counts](results/context-depth.json) refer to the original training arrays and, separately, the additional complete turns. For each row we locate the current user turn, verify the first decision position, and count only the state visible before it. Session roles are stored among input markers and counted with state here. The fixed catalogue and decision markers are excluded. The remaining input count includes syntax, the user envelope, literals, and derived observations. Execution counts include calls and outputs. Occurrences count one wire once per row, even if several later decisions see it.
+
+First means the session clock is zero. A prepopulated board can already have objects. A claim means an active dialog.claim is visible. For an unambiguous lower bound on memory retrieval, follow the actual pointer from tool.dialog-report to a known dialog.finding and compare its source clock with the current clock. The lag histogram starts at one prior committed turn and counts each request once, using its oldest reported fact. Corrections, pronoun resolution, unknown answers, drawing operations and other uses of memory can occur without such a report. Merely having a fact in view does not demonstrate using it.
+
+The drawing and other rows are grouped by the first supervised operation, independently of evaluation labels. Presentations include repeats across four passes in the published wireVSS. Use only fully supervised replay groups for the extra counts.
