@@ -57,13 +57,15 @@ def scores(path,index):
     require(seen==index.keys(),'Missing predictions')
 
 
-def audit(split, steps=False, growth=False, referents=False, returns=False):
-    require(sum((steps,growth,referents,returns))<=1, 'Choose one comparison')
+def audit(split, steps=False, growth=False, referents=False, returns=False, language=False):
+    require(sum((steps,growth,referents,returns,language))<=1, 'Choose one comparison')
     comparison = 'referents' if referents else 'growth' if growth else ''
     if returns:comparison = 'returns'
+    if language:comparison = 'language'
     prefix = comparison+'-' if comparison else 'steps-' if steps else ''
     names = ('steps',comparison) if comparison else ('retained','steps') if steps else ('parent','retained')
     if returns:names=('short-returns','mixed-returns')
+    if language:names=('single-language','joint-language')
     parts = ('dev',) if split=='dev' else ('test','supplement')
     index = reference_index(parts)
     with (CAT/'results/matrix.csv').open() as f:
@@ -71,9 +73,9 @@ def audit(split, steps=False, growth=False, referents=False, returns=False):
     rows = []
     for model in ('toolVSS','wireVSS'):
         control = 'steps' if comparison else 'retained'
-        if returns:control=names[0]
+        if returns or language:control=names[0]
         def job(arm):
-            name='returns' if returns else arm
+            name=comparison if returns or language else arm
             row,=[r for r in json.loads((ROOT/'runs'/(name+'.json')).read_bytes())
                   if r['model']==model and r['arm']==arm]
             return row
@@ -103,6 +105,14 @@ def audit(split, steps=False, growth=False, referents=False, returns=False):
                     require(all(expected[k]==fit[k] for k in ('order','turns','decisions'))
                         and fit['updates']-fit['initial_steps']==expected['batches']
                         and fit['spec']['data']['returns']==expected['inputs'],'Mismatched continuation')
+                require(trial['spec']['optimizer']==record['spec']['optimizer'],'AdamW changed')
+            if language:
+                expected=json.loads((OUT/'language-input.json').read_bytes())
+                for arm,fit in zip(names,(trial,record),strict=True):
+                    require(all(expected[k]==fit[k] for k in ('order','turns'))
+                        and fit['updates']-fit['initial_steps']==expected['batches']
+                        and fit['decisions']==expected['decisions'][arm]
+                        and fit['spec']['data']['language']==expected['inputs'],'Different language bank')
                 require(trial['spec']['optimizer']==record['spec']['optimizer'],'AdamW changed')
             parent,trial = child,record
         for path,archive in ((base,parent['archive']), (candidate,trial['archive'])):
@@ -139,4 +149,4 @@ def audit(split, steps=False, growth=False, referents=False, returns=False):
 
 if __name__=='__main__':
     assert sys.argv[1] in ('dev','test')
-    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv, '--returns' in sys.argv)
+    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv, '--returns' in sys.argv, '--language' in sys.argv)

@@ -83,14 +83,23 @@ async function build(group){
 
 async function network(name){
   const [mode,arm]=name.split('/')
-  const path=join(dir,'runs',mode,arm,'5')
+  let path=join(dir,'runs',mode,arm,'5'),active=runtime
+  if(arm==='roles'){
+    const {referencePolicy}=await import('../role-observations/reference-policy.mjs')
+    const {editionOptions}=await import('../role-observations/replay.mjs')
+    const base=join(dir,'../role-observations/twice-731/roles-twice-'+mode)
+    const chosen=JSON.parse(readFileSync(join(base,'selected.json')))
+    path=join(base,String(chosen.selected))
+    assert.equal(chosen.archive,hash(readFileSync(join(path,'model.zip'))))
+    active=(await referencePolicy(runtime,editionOptions(arm))).runtime
+  }
   const trial=JSON.parse(readFileSync(join(path,'training.json')))
   const bytes=async(p,sha)=>verified(new Uint8Array(readFileSync(p)).buffer,sha)
   const net=await referenceNetwork(await bytes(join(path,'model.zip'),trial.archive),
-    await bytes(join(home,'preview/build/kernels.wasm'),files['kernels.wasm']),lib.config)
-  return {net,mode,arm,archive:trial.archive}
+    await bytes(join(home,'preview/build/kernels.wasm'),files['kernels.wasm']),active.lib.config)
+  return {net,active,mode,arm,archive:trial.archive}
 }
-async function test(group,entry,net,long,diagnose=false){
+async function test(group,entry,net,active,long,diagnose=false){
   let ref=begin(group[0])
   if(long){
     for(const i of entry.ids){
@@ -107,7 +116,7 @@ async function test(group,entry,net,long,diagnose=false){
     const expected=await gold(ref,r)
     const answer=await execute(ref,r,expected.translated)
     if(long)assert.equal(key(answer.session),entry.hashes[t+1])
-    const run=s=>request(runtime,s,sentences(r.syntax),r.text).predict(net)
+    const run=s=>request(active,s,sentences(r.syntax),r.text).predict(net)
     const actual=await run(own)
     if(diagnose){
       const objects=x=>x.scene.objects.length
@@ -139,19 +148,19 @@ try{
     assert.equal(spec.digest,digest)
     assert.deepEqual(idx,spec.rows.map(t=>t.i))
     for(const model of models){
-      const {net,...identity}=await network(model)
+      const {net,active,...identity}=await network(model)
       const rows=[]
       for(const entry of spec.rows){
         const group=groups[entry.i],{source,session}=group[0]
         if(phase==='first'){
-          const long=await test(group,entry,net,true,true)
+          const long=await test(group,entry,net,active,true,true)
           assert(!long.reference.startsWith('tool.draw-'))
           rows.push({source,session,i:entry.i,...long})
           if(rows.length===1)console.log(JSON.stringify(rows[0]))
           continue
         }
-        rows.push({source,session,i:entry.i,short:await test(group,entry,net,false),
-          long:await test(group,entry,net,true)})
+        rows.push({source,session,i:entry.i,short:await test(group,entry,net,active,false),
+          long:await test(group,entry,net,active,true)})
       }
       writeFileSync(file+(phase==='first'?'.initial.':'.')+model.replace('/','-'),JSON.stringify({digest,...identity,rows}),{flag:'wx'})
       console.log(part,model,rows.length)

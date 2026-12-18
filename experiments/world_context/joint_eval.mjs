@@ -5,7 +5,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {join} from 'node:path'
 import {initRuntime,home} from '../api-diagnostic/runtime.mjs'
-import {request,evidence} from '../compare/inference.mjs'
+import {evidence} from '../compare/inference.mjs'
 import {get,serialize} from '../../browser/editor-wires.mjs'
 import {context} from '../../browser/editor-vm.mjs'
 import {restore,activeMemory} from '../../browser/editor-state.mjs'
@@ -21,17 +21,32 @@ const read=p=>JSON.parse(readFileSync(p))
 const rows=readFileSync(join(dir,'input.jsonl'),'utf8').trimEnd().split('\n').map(JSON.parse)
 const root='../nlu-demo/docs/model-comparison/build'
 const {runtime,files}=await initRuntime()
-const manifest=(await import('../../../nlu-demo/docs/build/manifest.mjs')).default
-assert.equal(manifest.release,'ce85e76758bfaa5d')
+const arm=process.argv[4]??''
+assert.ok(['','single-language','joint-language'].includes(arm))
+const manifest=arm?null:(await import('../../../nlu-demo/docs/build/manifest.mjs')).default
+if(!arm)assert.equal(manifest.release,'ce85e76758bfaa5d')
 const exposure=s=>hash(context(runtime.host,s).map(serialize).join('\n'))
 const bytes=async (p,h)=>verified(new Uint8Array(readFileSync(p)).buffer,h)
 const kernels=await bytes(home+'/preview/build/kernels.wasm',files['kernels.wasm'])
 
 async function load(mode){
-  const entry=manifest.active[mode]
+  let entry,path
+  if(arm){
+    const folder=join(process.env.WORKDIR,'runs',mode,arm,'5')
+    const r=read(join(folder,'training.json'))
+    assert.equal(r.spec.arm,arm)
+    assert.equal(r.variant,'twice')
+    assert.equal(r.model,mode)
+    assert.equal(r.epoch,5)
+    entry={sha256:r.archive,dataset:editionOptions('control').sourceMenu}
+    path=join(folder,'model.zip')
+  }else{
+    entry=manifest.active[mode]
+    path=join(root,entry.name+'.zip')
+  }
   const p=await referencePolicy(runtime,editionOptions(entry.roleOptions?'roles':'control'))
   assert.equal(p.version.dataset,entry.dataset)
-  const model=await p.load(await bytes(join(root,entry.name+'.zip'),entry.sha256),kernels)
+  const model=await p.load(await bytes(path,entry.sha256),kernels)
   return async(s,input)=>{
     const tx=p.open(s,sentences(input.syntax),input.text)
     const actual=await tx.predict(model)
@@ -60,7 +75,7 @@ async function load(mode){
 }
 try{
   const policies={toolVSS:await load('toolVSS'),wireVSS:await load('wireVSS')}
-  const out=join(dir,'development')
+  const out=join(dir,arm||'development')
   mkdirSync(out,{recursive:true})
   for(let i=40+Number(process.argv[2]);i<52;i+=Number(process.argv[3])){
     const path=join(dir,'replay',i+'.json')

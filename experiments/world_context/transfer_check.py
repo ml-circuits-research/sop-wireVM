@@ -28,8 +28,8 @@ def model_at(model, arm):
     return dict(variant='twice',dataset=dataset,path=str(path),sha256=record['archive']), record
 
 
-def run(model, steps=False, growth=False, referents=False, returns=False):
-    require(sum((steps,growth,referents,returns))<=1,'Choose one comparison')
+def run(model, steps=False, growth=False, referents=False, returns=False, language=False):
+    require(sum((steps,growth,referents,returns,language))<=1,'Choose one comparison')
     comparison = 'referents' if referents else 'growth' if growth else ''
     replay = steps or bool(comparison)
     require(model in ('toolVSS','wireVSS'), 'Wrong architecture')
@@ -56,11 +56,12 @@ def run(model, steps=False, growth=False, referents=False, returns=False):
     previous = ROOT/(('transfer-steps-' if comparison else 'transfer-')+model)
     out = ROOT/('transfer-'+comparison+'-'+model) if comparison else ROOT/('transfer-steps-'+model) if steps else previous
     if returns:out=ROOT/('transfer-returns-'+model)
+    if language:out=ROOT/('transfer-language-'+model)
     admission = dict(panel=panel.metadata,tags=sha(TAGS),
                      multipart=sha(ROOT/'multi-train.json'),matching_multipart_text=matched)
     arms = ('steps',comparison) if comparison else ('retained','steps') if steps else ('original','retained')
-    if returns:
-        arms=('short-returns','mixed-returns')
+    if returns or language:
+        arms=('single-language','joint-language') if language else ('short-returns','mixed-returns')
         admission['matching_setup_text']=setup_matched
         with (ROOT/'detours/sources.jsonl').open() as f:
             related=set()
@@ -73,6 +74,13 @@ def run(model, steps=False, growth=False, referents=False, returns=False):
         with gzip.open(boards,'rt') as f:
             for row in csv.DictReader(f):
                 if int(row['wires'])>100:related.add(norm(json.loads(edits[int(row['donor'])])))
+        if language:
+            from language_bank import inputs
+            for text in inputs():
+                record=json.loads(text)
+                for t in record['items'].values():
+                    require(t['session'] not in {s for s,_ in panel.original.values()},'Shared source')
+                    related.add(norm(t))
         admission['matching_added_text']=sum(norm(row) in related for row in panel.targets())
     trials = [model_at(model,arm) for arm in arms]
     a,b = [t[1] for t in trials]
@@ -103,7 +111,7 @@ def run(model, steps=False, growth=False, referents=False, returns=False):
         def shard(groups):
             subset = {key(row):keys[key(row)] for g in groups for row in g}
             evaluate(SimpleNamespace(groups=groups),subset,targets,trial,name)
-        workers = 4 if replay or returns else 1
+        workers = 4 if replay or returns or language else 1
         with ThreadPoolExecutor(workers) as pool:
             list(pool.map(shard, [panel.groups[i::workers] for i in range(workers)]))
     verdicts = list(targets.values())
@@ -116,4 +124,4 @@ def run(model, steps=False, growth=False, referents=False, returns=False):
 
 
 if __name__=='__main__':
-    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv, '--returns' in sys.argv)
+    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv, '--returns' in sys.argv, '--language' in sys.argv)

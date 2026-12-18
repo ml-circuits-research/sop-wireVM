@@ -34,7 +34,10 @@ def panel():
 
 
 def load(groups,stats,model,arm):
-    archive=read(ROOT/'runs'/model/arm/'5/training.json')['archive']
+    if arm=='roles':
+        archive=read(ROOT.parent/'role-observations/twice-731'/('roles-twice-'+model)/'selected.json')['archive']
+    else:
+        archive=read(ROOT/'runs'/model/arm/'5/training.json')['archive']
     stats['models'][model+'/'+arm]=archive
     rows={}
     for k in range(parts):
@@ -95,7 +98,8 @@ def compare(results,model,domain,left,right):
 def main():
     experiments='--referents' in sys.argv
     returns='--returns' in sys.argv
-    assert not (returns and experiments)
+    roles='--roles' in sys.argv
+    assert sum((roles,returns,experiments))<=1
     groups,stats=panel()
     results=[]
     stats['models']={}
@@ -109,11 +113,15 @@ def main():
             continue
         public=control if model=='wireVSS' else load(groups,stats,model,'growth')
         compare(results,model,'public-short-to-long',subset(public,'short'),subset(public,'long'))
+        if roles:
+            trial=load(groups,stats,model,'roles')
+            for size in ('short','long'):
+                compare(results,model,'public-to-roles-'+size,subset(public,size),subset(trial,size))
         if experiments:
             trial=load(groups,stats,model,'referents')
             for size in ('short','long'):
                 compare(results,model,'steps-to-referents-'+size,subset(control,size),subset(trial,size))
-    name='panel-returns' if returns else 'panel-referents' if experiments else 'panel-public'
+    name='panel-roles' if roles else 'panel-returns' if returns else 'panel-referents' if experiments else 'panel-public'
     save(name+'.csv',results)
     (OUT/(name+'.json')).write_text(json.dumps(stats,indent=2)+'\n')
 
