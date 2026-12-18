@@ -125,3 +125,16 @@ Run `python -B "$H/retry_safety.py" separate-toolVSS separate-wireVSS`. The repl
 ## Distance in the visible graph
 
 Run `python -B "$H/test_propagation.py"` for structural CPU checks. Write X for the original wire embeddings, and M for one synchronous sum of role-weighted messages in both directions on the visible prefix. A single pass returns X + MX. Two passes return X + M(X + MX) with the same weights. This retains a single copy of each direct message. Messages do not cross requests. The test changes an endpoint in a three-wire path and checks the exact contribution arriving two edges away, gradients through both roles, equality to the previous single pass, isolated wires, and numerical agreement with the JavaScript implementation. Measuring how the policies use this information requires a separate fit.
+
+## Differences by reference operation
+
+Once `final.py` has verified both archives, run from the same environment.
+
+```sh
+for part in dev test; do
+  python -B "$H/transfer.py" control separate "$part"
+  python -B "$H/transfer.py" separate linked "$part"
+done
+```
+
+The two columns for each domain include every scored request in it. The smaller groups use the first operation in the reference program to describe the task. Its name does not identify the cause of failure. Wins and losses compare the strict effects after full autonomous execution, clustered by source and session, with the same 10,000 paired bootstrap draws as `measure.py`. A session in a domain counts as solved when all scored turns of that domain pass. Sessions spanning several domains can appear in several such counts. This excludes the separate 240-session panel. The first-deviation table counts one divergence per missed request, with the number of already completed calls and separate sections for matching or different entry projections. A missed request can have the correct program but an earlier error still visible in the world.
