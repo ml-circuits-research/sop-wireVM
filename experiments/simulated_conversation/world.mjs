@@ -9,10 +9,9 @@ import {catalog} from '../editor/current-catalog.mjs'
 import {combined} from '../schema_tools/combined.mjs'
 import {library} from '../schema_tools/library.mjs'
 import {decode,sentences} from '../schema_tools/load.mjs'
-import {open} from '../schema_tools/frames.mjs'
 import {program} from '../schema_tools/translate.mjs'
 import {request} from '../compare/inference.mjs'
-import {apiRequest,functionsFor} from '../api/engine.mjs'
+import {apiRequest} from '../api/engine.mjs'
 import {dump,restore} from '../../browser/editor-state.mjs'
 import {start,initial} from '../../browser/editor-scene.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
@@ -39,7 +38,7 @@ export async function resources(){
   const reader=await createReader({strategy:rvss,device:'cpu'})
   const runtime={host,lib,parse:decode}
   const stamps={
-    schema:hash(lib.profile),functions:hash(functionsFor(runtime).tools),
+    schema:hash(lib.profile),catalog:digest(lines(config.public)),
     menu:hash([config.ops,config.slots,config.types,config.public]),
     library:digest(readFileSync('worlds/knowledge/build.json')),
     reader:'rvss', readerModel:hash(['model.pt','reading.json'].map(f=>digest(readFileSync(resolve(process.env.SOP_NLU_RVSS_MODEL??installedModel,f))))),
@@ -72,52 +71,66 @@ export function restored(runtime,snapshot){
   return session
 }
 
-export function signature({system,text,tools}){
-  return hash([system,text,tools])
+export function signature({system,text}){
+  return hash([system,text])
 }
 
 // Replay through the exact same policy boundary using a tape of selections.
 // Rejected calls have to be rejected again with the same reason. We compare
 // request hashes at each choice, including visible handles and error feedback.
-export async function replay(ctx,before,turn,history){
+export async function replay(ctx,before,turn){
   const {runtime}=ctx
   const state=restored(runtime,before)
   if(!turn.syntax){
-    assert(turn.readerError && turn.trace.length===0 && turn.error)
+    assert(turn.readerError && turn.trace.length===0 && turn.tape.length===0 && turn.error)
     return {after:before,events:[],publicContext:'',program:'',observations:[],positions:0}
   }
   assert(ctx.validate(turn.text,turn.syntax),'Syntax did not pass soplang-nlu validation')
   const reading=sentences(turn.syntax)
-  const input=open(runtime.host,runtime.lib,runtime.parse,state,reading)
-  const publicContext=lines([...input.state,...input.inputs,...input.markers])
   let index=0
-  const client={async step(prompt){
+  const client={async wire(prompt){
     const decision=turn.tape[index++]
     assert.equal(signature(prompt),decision.hash,'Policy input changed')
-    return {pick:decision.pick,attempted:decision.attempted,usage:decision.usage}
+    return {raw:decision.raw,usage:decision.usage}
   }}
-  const result=await apiRequest(runtime,state,reading,turn.text,{client,history})
+  const result=await apiRequest(runtime,state,reading,turn.text,{client,capture:true})
   assert.equal(index,turn.tape.length)
-  assert.deepEqual(result.trace,turn.trace)
+  assert.deepEqual(structuredClone(result.trace),turn.trace)
   assert.equal(result.response,turn.response)
   assert.equal(result.error??'',turn.error)
   assert.equal(result.repaired,turn.repaired)
+  assert.equal(dump(runtime.host,state),before)
   const after=dump(runtime.host,result.session)
+  if(result.error)assert.equal(after,before)
   restored(runtime,after)
   const tx=request(runtime,state,reading,turn.text)
   const prefix=[],events=[]
-  let j=0
-  for(const step of result.trace){
+  const publicContext=result.trace[0].before
+  assert(publicContext)
+  // Do not project a tentative transaction back into a fabricated saved state.
+  // Each public context comes directly from the common executor's capture hook.
+  let previous=publicContext
+  for(const [j,step] of result.trace.entries()){
     const [action='',...out]=step.result
-    const decision=turn.tape[j++]
-    events.push({before:prefix.join('\n'),action,error:step.error??'',result:out.join('\n'),
-      stop:decision.pick?.name==='stop',prompt:decision.hash,
-      rejected:step.error?JSON.stringify(step.attempted??step.call??null):'',usage:step.usage})
+    const decision=turn.tape[j]
+    const last=j===result.trace.length-1
+    const stop=step.raw.trim()==='STOP'
+    assert.equal(step.raw,decision.raw)
+    assert.equal(step.before,previous)
+    assert.equal(step.after,[step.before,...step.result].join('\n'))
+    if(step.error||stop)assert.equal(step.after,step.before)
+    if(stop&&!step.error)assert(last&&!result.error)
+    if(last&&!result.error)assert(stop&&!step.error)
+    const transaction=last?(result.error?'rollback':'commit'):'open'
+    events.push({before:step.before,after:step.after,prefix:prefix.join('\n'),raw:step.raw,
+      action,error:step.error??'',result:out.join('\n'),stop,prompt:decision.hash,usage:step.usage,
+      afterRejection:j>0&&!!result.trace[j-1].error,transaction})
     if(action){
       prefix.push(...step.result)
       await tx.step(step.call)
       assert.deepEqual(tx.observations.map(serialize),prefix)
     }
+    previous=step.after
   }
   return {after,events,publicContext,
     program:result.error?'':program(result.calls),

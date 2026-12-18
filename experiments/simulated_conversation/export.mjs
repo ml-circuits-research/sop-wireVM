@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {join,resolve} from 'node:path'
 import {parseArgs} from 'node:util'
-import {directory,resources,scenarios} from './world.mjs'
+import {directory,resources,scenarios,digest,lines} from './world.mjs'
 import {read,folder,session,sumUsage} from './run.mjs'
 
 function python(name,data){
@@ -15,6 +15,7 @@ function python(name,data){
 function stats(rows){
   const total=key=>rows.reduce((n,r)=>n+r[key],0)
   return {sessions:rows.length,lengths:rows.map(s=>s.turns),turns:total('turns'),
+    decisions:total('decisions'),refusals:total('refusals'),
     readerErrors:total('readerErrors'),repaired:total('repaired'),rejected:total('rejected'),
     assistant:sumUsage(rows.map(s=>s.assistant)),human:sumUsage(rows.map(s=>s.human)),
     total:sumUsage(rows.map(s=>s.total)),unique:sumUsage(rows.map(s=>s.unique))}
@@ -34,7 +35,7 @@ function goals(id,g){
 export function tables(config,rows){
   const prompts=Object.entries(config.prompts).map(([role,text])=>({
     role,...config[role],text,sha256:config.promptDigest[role]}))
-  const sessions=[],objectives=[],turns=[],steps=[]
+  const sessions=[],objectives=[],turns=[],steps=[],contexts=[]
   for(const {summary,turns:history,goal} of rows){
     if(!summary.retained)continue
     const {id,family,created,unique}=summary
@@ -49,12 +50,17 @@ export function tables(config,rows){
         assistant_usd:sumUsage(t.events.map(e=>e.usage)).usd})
       for(const [step,e] of t.events.entries()){
         const status=e.error?'rejected':t.error?'rolled-back':e.stop?'commit':'accepted'
-        steps.push({...ref,step,prefix:e.before,action:e.action,stop:e.stop,rejected:e.rejected??'',
-          error:e.error,result:e.result,status,prompt:e.prompt,usd:e.usage.usd})
+        steps.push({...ref,step,prefix:e.prefix,raw:e.raw,action:e.action,stop:e.stop,
+          error:e.error,result:e.result,status,after_rejection:e.afterRejection,
+          transaction:e.transaction,prompt:e.prompt,usd:e.usage.usd})
+        // The immutable parent is the saved world until a successful STOP.
+        // Public snapshots include current inputs and tentative observations.
+        contexts.push({...ref,step,public_before:e.before,public_after:e.after,
+          world_before:t.before,world_after:e.transaction==='commit'?t.after:t.before})
       }
     }
   }
-  return {prompts,sessions,objectives,turns,steps}
+  return {prompts,sessions,objectives,turns,steps,contexts}
 }
 
 export async function collect(ctx,root){
@@ -64,8 +70,12 @@ export async function collect(ctx,root){
   for(const [i,goal] of goals.entries())rows.push(await session(ctx,config,goal,folder(root,i)))
   const verified=rows.filter(r=>r.summary.retained)
   const data=tables(config,verified)
+  const declarations=lines(ctx.runtime.lib.config.public)
+  assert.equal(digest(declarations),config.stamps.catalog)
+  data.catalog=declarations.split('\n').map((sop,position)=>({position,sop}))
   const attempted=stats(rows.map(r=>r.summary))
   const retained=stats(verified.map(r=>r.summary))
+  assert.equal(data.contexts.length,retained.decisions)
   const families={}
   for(const {summary:s} of rows){
     const family=families[s.family]??={attempted:0,retained:0,misses:{}}
@@ -74,7 +84,7 @@ export async function collect(ctx,root){
     for(const k of s.missing)family.misses[k]=(family.misses[k]??0)+1
   }
   const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
-  const report={format:config.format,status:'unreviewed-pilot',date,revision,seed:config.seed,
+  const report={format:config.format,protocol:config.protocol,status:'unreviewed-pilot',date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
     attempted,retained,costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,

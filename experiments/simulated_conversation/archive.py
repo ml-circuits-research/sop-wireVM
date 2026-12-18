@@ -68,11 +68,20 @@ def publish(out, report, data):
     allowed = {s["session"] for s in data["sessions"]}
     assert len(allowed) == len(data["sessions"]) == report["retained"]["sessions"]
     assert len(data["turns"]) == report["retained"]["turns"]
+    catalog = "\n".join(record["sop"] for record in data["catalog"])
+    assert sha256(catalog.encode()).hexdigest() == report["stamps"]["catalog"]
+    assert len(data["steps"]) == len(data["contexts"]) == report["retained"]["decisions"]
+    for action, context in zip(data["steps"], data["contexts"], strict=True):
+        assert all(action[k] == context[k] for k in ("session", "turn", "step"))
+        if action["transaction"] != "commit":
+            assert context["world_before"] == context["world_after"]
+        if action["error"] or action["stop"]:
+            assert context["public_before"] == context["public_after"]
     reread(data["turns"])
     manifest = []
     files = {"README.md": Path(__file__).with_name("MODULE.md").read_bytes()}
     for block, rows in data.items():
-        if block != "prompts":
+        if block not in ("prompts", "catalog"):
             assert all(row["session"] in allowed for row in rows)
         for start in range(0, len(rows), 999):
             batch = rows[start:start + 999]

@@ -7,6 +7,8 @@ import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
 import {resources,scenarios} from './world.mjs'
 import {session,specification,providers,save,folder} from './run.mjs'
 import {forHuman} from './outcome.mjs'
+import {singleWireClient,wirePolicy} from '../api/single.mjs'
+import {wire,ref,serialize} from '../../browser/editor-wires.mjs'
 import {tables,pack,collect} from "./export.mjs"
 import {gunzipSync} from "node:zlib"
 
@@ -14,23 +16,28 @@ const ctx=await resources()
 test.after(()=>ctx.close())
 const config=specification(ctx,{history:false,seed:'offline',limit:12})
 const usage={requests:1,inputTokens:5,outputTokens:2,usd:0.025}
-const pick=(name,args={})=>({name,args})
-const stop=pick('stop')
+const action=(type,args)=>index=>serialize(wire('t'+index,'tool.'+type,
+  ...Object.entries(args).map(([key,value])=>ref(key,value))))
+const stop='STOP'
 const empty=family=>({family,entities:[],nodes:[],arrows:[],questions:[]})
 const scratch=()=>mkdtempSync(join(tmpdir(),'simulated-conversation-'))
 function fake(messages,decisions,inspect=()=>{}){
+  let number=0
   return {
     human:{async message(input){
+      number=0
       inspect('human',input)
       assert(messages.length,'Extra human turn')
       return {text:messages.shift(),usage}
     }},
-    assistant:{async step(input){
+    assistant:singleWireClient({async completeWire(input){
+      assert(!Object.hasOwn(input,'tools'))
+      assert.equal(input.system,wirePolicy(ctx.runtime))
       inspect('assistant',input)
       assert(decisions.length,'Extra tool call')
       const choice=decisions.shift()
-      return {pick:choice,attempted:[choice],usage}
-    }}
+      return {raw:typeof choice==='string'?choice:choice(++number),usage}
+    }})
   }
 }
 
@@ -39,9 +46,9 @@ test('two roles remain isolated and a failed call can be repaired without leakin
   const goal={...empty('diagram'),nodes:[{label:'Ion'},{label:'Zane'}],arrows:[['Ion','Zane']]}
   let n=0
   const clients=fake(['Ion','Zane','Link them please'],[
-    pick('draw_node',{name:'literal.Ion'}),stop,
-    pick('draw_node',{name:'literal.Zane'}),stop,
-    pick('draw_arrow',{from:'obj1',to:'obj1'}),pick('draw_arrow',{from:'obj1',to:'obj2'}),stop
+    action('draw-node',{name:'literal.Ion'}),stop,
+    action('draw-node',{name:'literal.Zane'}),stop,
+    action('draw-arrow',{from:'obj1',to:'obj1'})(1),action('draw-arrow',{from:'obj1',to:'obj2'}),stop
   ],(role,prompt)=>{
     if(role==='human'){
       assert.match(prompt.text,/Zane/)
@@ -54,6 +61,12 @@ test('two roles remain isolated and a failed call can be repaired without leakin
   assert.equal(result.summary.total.requests,10)
   const events=result.turns.at(-1).events
   assert(events[0].error)
+  assert.equal(events[0].before,events[0].after)
+  assert.equal(events[0].raw,'@t1 tool.draw-arrow from=$obj1 to=$obj1')
+  assert(events[1].afterRejection)
+  assert.equal(events[1].after,events[2].before)
+  assert.equal(events[2].transaction,'commit')
+  assert.equal(events[2].raw,stop)
   assert.equal(events[0].before,events[1].before)
   assert.match(events[1].action,/tool.draw-arrow/)
   assert.match(events.at(-1).before,/draw.edge/)
@@ -69,21 +82,22 @@ test('two roles remain isolated and a failed call can be repaired without leakin
 test('an aborted multi-step transaction cannot satisfy an outcome',async()=>{
   const goal={...empty('diagram'),nodes:[{label:'Ion'}]}
   const clients=fake(['Ion','DONE'],[
-    pick('draw_node',{name:'literal.Ion'}),pick('draw_node',{name:'literal.NeverSeen'}),stop])
+    action('draw-node',{name:'literal.Ion'}),action('draw-node',{name:'literal.NeverSeen'}),stop])
   const {summary,turns}=await session(ctx,config,goal,scratch(),clients)
   assert(!summary.retained)
   assert.equal(summary.rejected,1)
   assert.equal(summary.total.requests,5)
   assert.equal(turns[0].before,turns[0].after)
   assert.equal(turns[0].program,'')
+  assert.equal(turns[0].events.at(-1).transaction,'rollback')
 })
 
 test('correction and delayed recall have to be published in separate turns',async()=>{
   const goal={...empty('people'),entities:[
     {role:null,category:'person',initial:{city:'Paris',name:'Julia'},correction:{city:'Oslo'},recall:['city','name']}]}
-  const set=(field,value,act='write')=>pick('frame_set',{subject:'party.user',field:'field.'+field,act:'act.'+act,value:'literal.'+value})
-  const lookup=field=>pick('frame_lookup',{subject:'party.user',field:'field.'+field})
-  const report=pick('dialog_report',{finding:'d2'})
+  const set=(field,value,act='write')=>action('frame-set',{subject:'party.user',field:'field.'+field,act:'act.'+act,value:'literal.'+value})
+  const lookup=field=>action('frame-lookup',{subject:'party.user',field:'field.'+field})
+  const report=action('dialog-report',{finding:'d2'})
   const texts=['I live in Paris.','My name is Julia.','Actually, Oslo.','What is my name?','Where do I live?']
   const steps=[set('city','Paris'),stop,set('name','Julia'),stop,set('city','Oslo','correct'),stop,
     lookup('name'),report,stop,lookup('city'),report,stop]
@@ -99,8 +113,8 @@ test('known answer must be backed by the referenced SQLite fact and source',asyn
   const goal={...empty('knowledge'),questions:[fixture]}
   assert(!JSON.stringify(forHuman(goal)).includes(fixture.value))
   const sample=()=>fake(['What is the capital of '+fixture.term+'?','DONE'],[
-    pick('knowledge_find',{query:'literal.'+fixture.term,source:'knowledge.'+fixture.source}),
-    pick('knowledge_get',{batch:'batch.t1',field:'kb.'+fixture.field,direction:'direction.out'}),stop])
+    action('knowledge-find',{query:'literal.'+fixture.term,source:'knowledge.'+fixture.source}),
+    action('knowledge-get',{batch:'batch.t1',field:'kb.'+fixture.field,direction:'direction.out'}),stop])
   const result=await session(ctx,config,goal,scratch(),sample())
   assert(result.summary.retained,JSON.stringify([result.summary,result.turns.map(t=>[t.response,t.error])]))
   const tampered=await session(ctx,config,{...goal,questions:[{...fixture,citation:'unknown'}]},scratch(),sample())
@@ -120,10 +134,10 @@ test('missed syntax is charged and recorded without modifying the world',async()
 test('the five seeded outcomes are attainable, including the two different people',async()=>{
   // These hard-coded decisions are test fixtures only. The generator cannot access them.
   const stopAfter=(...steps)=>[...steps,stop]
-  const node=name=>pick('draw_node',{name:'literal.'+name})
-  const edge=(from,to)=>pick('draw_arrow',{from,to})
-  const colour=(target,value)=>pick('draw_set',{target,property:'p.colour',value:'literal.'+value})
-  const set=(subject,field,value,action)=>pick('frame_set',{subject,field:'field.'+field,act:'act.'+action,value:'literal.'+value})
+  const node=name=>action('draw-node',{name:'literal.'+name})
+  const edge=(from,to)=>action('draw-arrow',{from,to})
+  const colour=(target,value)=>action('draw-set',{target,property:'p.colour',value:'literal.'+value})
+  const set=(subject,field,value,act)=>action('frame-set',{subject,field:'field.'+field,act:'act.'+act,value:'literal.'+value})
   const rows=[],root=scratch(),out=scratch()
   const plan={...config,seed:'pilot'}
   const goals=scenarios(plan.seed,5)
@@ -139,20 +153,20 @@ test('the five seeded outcomes are attainable, including the two different peopl
       edge('obj'+(goal.nodes.findIndex(x=>x.label===a)+1),'obj'+(goal.nodes.findIndex(x=>x.label===b)+1)))
     for(const [i,v] of goal.nodes.entries()){
       if(v.colour)issue('Make '+v.label+' '+v.colour+'.',colour('obj'+(i+1),v.colour))
-      if(v.shape)issue('Make '+v.label+' a '+v.shape+'.',pick('draw_set',{target:'obj'+(i+1),property:'p.shape',value:'literal.'+v.shape}))
+      if(v.shape)issue('Make '+v.label+' a '+v.shape+'.',action('draw-set',{target:'obj'+(i+1),property:'p.shape',value:'literal.'+v.shape}))
     }
     for(const e of goal.entities){
-      const link=e.role?[pick('frame_link',{parent:'party.user',relation:'relation.role',role:'literal.'+e.role,kind:'kind.'+e.category})]:[]
+      const link=e.role?[action('frame-link',{parent:'party.user',relation:'relation.role',role:'literal.'+e.role,kind:'kind.'+e.category})]:[]
       const subject=e.role?'d1':'party.user'
       for(const [action,entries] of [['write',e.initial],['correct',e.correction]]){
         for(const [k,v] of Object.entries(entries))issue('My '+(e.role??'own')+' '+k+' is '+v+'.',...link,set(subject,k,v,action))
       }
       for(const field of e.recall)issue('What is my '+(e.role??'own')+' '+field+'?',...link,
-        pick('frame_lookup',{subject,field:'field.'+field}),pick('dialog_report',{finding:e.role?'d3':'d2'}))
+        action('frame-lookup',{subject,field:'field.'+field}),action('dialog-report',{finding:e.role?'d3':'d2'}))
     }
     for(const q of goal.questions)issue('What is the capital of '+q.term+'?',
-      pick('knowledge_find',{query:'literal.'+q.term,source:'knowledge.'+q.source}),
-      pick('knowledge_get',{batch:'batch.t1',field:'kb.'+q.field,direction:'direction.out'}))
+      action('knowledge-find',{query:'literal.'+q.term,source:'knowledge.'+q.source}),
+      action('knowledge-get',{batch:'batch.t1',field:'kb.'+q.field,direction:'direction.out'}))
     const result=await session(ctx,plan,goal,folder(root,index),fake([...questions,'DONE'],selections))
     rows.push([result.summary.family,result.summary.missing,result.turns.map(t=>t.error||t.response)])
   }
@@ -161,7 +175,12 @@ test('the five seeded outcomes are attainable, including the two different peopl
   assert.equal(report.retained.sessions,5)
   assert.equal(report.attempted.sessions,5)
   const saved=pack(out,report,data)
-  assert.equal(saved.parts,5)
+  assert.equal(saved.parts,7)
+  assert.equal(data.contexts.length,data.steps.length)
+  assert.equal(data.steps.length,report.retained.decisions)
+  assert.equal(data.catalog.length,ctx.runtime.lib.config.public.length)
+  assert.match(gunzipSync(readFileSync(join(out,'contexts/0000.csv.gz'))).toString(),/public_before,public_after,world_before,world_after/)
+  assert.match(gunzipSync(readFileSync(join(out,'catalog/0000.csv.gz'))).toString(),/dialog.predicate/)
   const archive=gunzipSync(readFileSync(join(out,"turns/0000.csv.gz"))).toString()
   assert.equal(archive.trim().split("\n").length,report.retained.turns+1)
   assert.match(archive,/syntax.nominal/)
@@ -178,7 +197,9 @@ test('a transport interruption reuses both roles’ replies and resumes at the m
   const post=t.mock.method(globalThis,'fetch',async(url,options)=>{
     assert(new URL(url).origin==='http://127.0.0.1:18080')
     assert.equal(options.headers['x-pworker-purpose'],'review:wirevm-simulation')
-    const {model}=JSON.parse(options.body)
+    const body=JSON.parse(options.body)
+    assert(!Object.hasOwn(body,'tools')&&!Object.hasOwn(body,'tool_choice'))
+    const {model}=body
     trace.push(model)
     const usage={cost:0.001}
     if(trace.length===1){
@@ -187,9 +208,8 @@ test('a transport interruption reuses both roles’ replies and resumes at the m
     }
     assert.equal(model,config.assistant.model)
     if(trace.length===3)return new Response('',{status:503})
-    const action=trace.length===2?pick('draw_node',{name:'literal.Ion'}):stop
-    const choice={type:'function',function:{name:action.name,arguments:JSON.stringify(action.args)}}
-    return Response.json({usage,choices:[{message:{tool_calls:[choice]}}]})
+    const content=trace.length===2?action('draw-node',{name:'literal.Ion'})(1):stop
+    return Response.json({usage,choices:[{finish_reason:'stop',message:{content}}]})
   })
   try{
     const run=()=>session(ctx,config,goal,root,providers(root,'job-offline',config))
@@ -203,4 +223,38 @@ test('a transport interruption reuses both roles’ replies and resumes at the m
     assert.deepEqual(await run(),result)
     assert.equal(trace.length,4)
   }finally{post.mock.restore()}
+})
+
+test('a retained session preserves aborted turns, malformed wires, retries and exact world boundaries',async()=>{
+  assert.throws(()=>specification(ctx,{history:true}),/transcript/)
+  const goal={...empty('diagram'),nodes:[{label:'Ion'}]}
+  const first='@t1 tool.draw-node name=$literal.Ion'
+  const doubled=first+'\n@t2 tool.draw-node name=$literal.Other'
+  const clients=fake(['Add Ion.','Add Ion, please.'],[
+    first,'@t2 tool.draw-node name=$literal.Other',stop,
+    doubled,'  '+first+'  ',' STOP\n'
+  ])
+  const result=await session(ctx,config,goal,scratch(),clients)
+  assert(result.summary.retained)
+  const {turns,contexts,steps}=tables(config,[result])
+  assert.equal(turns.length,2)
+  assert.deepEqual(steps.map(e=>e.transaction),['open','open','rollback','open','open','commit'])
+  assert.deepEqual(steps.map(e=>e.status),['rolled-back','rejected','rejected','rejected','accepted','commit'])
+  assert.equal(steps[3].raw,doubled)
+  assert.equal(steps[3].action,'')
+  assert.equal(steps[4].raw,'  '+first+'  ')
+  assert.equal(steps[4].action,first)
+  assert.equal(steps[5].raw,' STOP\n')
+  assert.equal(steps[5].prefix,[steps[4].action,steps[4].result].join('\n'))
+  assert.equal(contexts.length,6)
+  for(const [index,row] of contexts.entries()){
+    assert.equal(row.world_before,turns[0].before)
+    assert.equal(row.world_after,index===5?turns[1].after:turns[0].before)
+  }
+  assert.notEqual(turns[1].after,turns[0].before)
+  assert.match(contexts[0].public_after,/draw.node/)
+  assert.equal(contexts[2].public_after,contexts[0].public_after)
+  assert.doesNotMatch(contexts[3].public_before,/draw.node/)
+  assert.equal(contexts[3].public_before,contexts[3].public_after)
+  assert.match(contexts[4].public_after,/draw.node/)
 })

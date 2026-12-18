@@ -6,7 +6,8 @@ import {mkdirSync,readFileSync,writeFileSync,renameSync,existsSync} from 'node:f
 import {randomUUID} from 'node:crypto'
 import {resolve,join} from 'node:path'
 import {parseArgs} from 'node:util'
-import {apiRequest,pworkerClient,POLICY} from '../api/engine.mjs'
+import {apiRequest,pworkerClient} from '../api/engine.mjs'
+import {singleWireClient,wirePolicy} from '../api/single.mjs'
 import {exchange} from '../api-diagnostic/store.mjs'
 import {sentences} from '../schema_tools/load.mjs'
 import {dump} from '../../browser/editor-state.mjs'
@@ -39,7 +40,7 @@ export function providers(dir,job,config){
     return pworkerClient({provider,model,job,upstream,purpose:'review:wirevm-simulation',
       exchange:exchange(join(dir,'cache',role),upstream,model)})
   }
-  return {assistant:create('assistant'),human:create('human')}
+  return {assistant:singleWireClient(create('assistant')),human:create('human')}
 }
 
 function parseModel(value){
@@ -47,14 +48,19 @@ function parseModel(value){
   assert(['anthropic','openai'].includes(provider)&&upstream&&model&&!rest.length,'Expected provider:upstream:model')
   return {provider,upstream,model}
 }
+function instructions(ctx){
+  const prompts={human:HUMAN,assistant:wirePolicy(ctx.runtime)}
+  return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
+}
 export function specification(ctx,args){
+  assert(!args.history,'Only the human sees a transcript')
   return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:Number(args.limit),
-    history:args.history??false,assistant:parseModel(args.assistant??defaults.assistant),
+    protocol:'single-sop-wire',history:false,assistant:parseModel(args.assistant??defaults.assistant),
     human:parseModel(args.human??defaults.human),
-    prompts:{human:HUMAN,assistant:POLICY},promptDigest:{human:digest(HUMAN),assistant:digest(POLICY)}}
+    ...instructions(ctx)}
 }
 
-async function respond(ctx,before,utterance,client,history){
+async function respond(ctx,before,utterance,client){
   const text=utterance.text.trim()
   assert(text)
   const info=await ctx.read(text)
@@ -62,21 +68,28 @@ async function respond(ctx,before,utterance,client,history){
     repaired:false,after:before,date:time()}
   if(turn.readerError)return {...turn,error:turn.readerError}
   const state=restored(ctx.runtime,before)
-  const policy={provider:client.provider,model:client.model,async step(prompt){
-    const {pick,attempted,usage}=await client.step(prompt)
-    turn.tape.push({hash:signature(prompt),pick,attempted,usage})
-    return {pick,attempted,usage}
+  const policy={provider:client.provider,model:client.model,async wire(prompt){
+    assert.equal(prompt.system,wirePolicy(ctx.runtime))
+    const {raw,usage}=await client.wire(prompt)
+    assert.equal(typeof raw,'string')
+    turn.tape.push({hash:signature(prompt),raw,usage})
+    return {raw,usage}
   }}
-  const result=await apiRequest(ctx.runtime,state,sentences(info.syntax),text,{client:policy,history})
-  return {...turn,error:result.error??'',trace:result.trace,response:result.response,
+  const result=await apiRequest(ctx.runtime,state,sentences(info.syntax),text,{client:policy,capture:true})
+  assert.equal(dump(ctx.runtime.host,state),before)
+  return {...turn,error:result.error??'',trace:structuredClone(result.trace),response:result.response,
     repaired:result.repaired,after:dump(ctx.runtime.host,result.session)}
 }
 
 // Identical on resume and on offline export. Restore from SOP on every turn.
-// No previous text is included in the assistant prompt unless explicitly enabled.
+// The human alone receives a transcript. The assistant sees only public state and the current turn.
 export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
-  assert.deepEqual(config.prompts,{human:HUMAN,assistant:POLICY})
+  assert.equal(config.protocol,'single-sop-wire')
+  assert.equal(config.history,false)
+  const frozen=instructions(ctx)
+  assert.deepEqual(config.prompts,frozen.prompts)
+  assert.deepEqual(config.promptDigest,frozen.promptDigest)
   const id=hash([config,goal]).slice(0,24)
   const file=join(dir,'session.json')
   if(clients&&!existsSync(file)){
@@ -92,13 +105,12 @@ export async function session(ctx,config,goal,dir,clients=null){
   let reason
   for(let i=0;i<config.limit&&missing.length;i++){
     const prompt=privatePrompt(goal,history,config.limit-i)
-    const previous=config.history?history:undefined
     if(!data.turns[i]&&!data.end){
       assert(clients,'Incomplete session record')
       const utterance=await clients.human.message(prompt)
       if(utterance.text.trim()==='DONE')data.end={hash:signature(prompt),usage:utterance.usage}
       else {
-        const turn=await respond(ctx,before,utterance,clients.assistant,previous)
+        const turn=await respond(ctx,before,utterance,clients.assistant)
         data.turns.push({...turn,humanPrompt:signature(prompt),before})
       }
       save(file,data)
@@ -112,7 +124,7 @@ export async function session(ctx,config,goal,dir,clients=null){
     const turn=data.turns[i]
     assert.equal(turn.humanPrompt,signature(prompt))
     assert.equal(turn.before,before)
-    const checked=await replay(ctx,before,turn,previous)
+    const checked=await replay(ctx,before,turn)
     assert.equal(checked.after,turn.after,'World diverged on replay')
     const {observations,...fields}=checked
     records.push({clock:restored(ctx.runtime,before).index,observations,response:turn.response})
@@ -131,6 +143,7 @@ export async function session(ctx,config,goal,dir,clients=null){
     reason:missing.length?(reason??'turn-limit'):'verified',turns:turns.length,
     readerErrors:turns.filter(t=>t.readerError).length,repaired:turns.filter(t=>t.repaired).length,
     rejected:turns.filter(t=>t.error&&!t.readerError).length,
+    decisions:assistant.length,refusals:turns.reduce((n,t)=>n+t.events.filter(e=>e.error).length,0),
     human:sumUsage(human),assistant:sumUsage(assistant),total:sumUsage([...human,...assistant]),
     unique:sumUsage([...human,...uniqueAssistant.values()])}
   if(clients)save(join(dir,'result.json'),summary)
@@ -143,7 +156,7 @@ export function folder(root,i){
 }
 async function main(){
   const {values:args}=parseArgs({options:Object.fromEntries([
-    ...['paid','history'].map(k=>[k,{type:'boolean',default:false}]),
+    ['paid',{type:'boolean',default:false}],
     ...Object.entries({root:'',job:'',seed:'pilot',sessions:'5',limit:'12',parallel:'1',...defaults})
       .map(([k,value])=>[k,{type:'string',default:value}])
   ])})
