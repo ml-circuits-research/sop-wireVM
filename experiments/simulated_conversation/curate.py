@@ -343,7 +343,7 @@ def curate(args, output):
                 seen.add(sid)
                 checked = replay(child, batch)
                 staged = list(select(meta, batch, checked, root.name, votes, args.judge, args.audit_only))
-                if approved:
+                if any((sid,i) in approved for i in range(len(staged))):
                     require(edition.info.get("purpose")=="training", "Training sources only")
                     apply_steps(staged,approved,edition.stamp["manifest"])
                 if evaluation:

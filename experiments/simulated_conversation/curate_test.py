@@ -142,6 +142,15 @@ class Filtering(unittest.TestCase):
 
 @unittest.skipUnless(SOURCE.is_dir(), "Check out the separate human Terra pilot to test JS replay")
 class LiveReplay(unittest.TestCase):
+    def test_unrelated_review_does_not_reclassify_older_source(self):
+        # Unmatched steps are rejected at the end. A different edition should
+        # never be asked to authorise a step from a later training source.
+        args = SimpleNamespace(module=[SOURCE], verdicts=[], judge=["judge"], audit_only=False)
+        with patch.object(curate, "verdicts", return_value=({}, [])), patch.object(
+                curate, "reviewed_steps", return_value=({("different-session", 0): {}}, [])):
+            with self.assertRaisesRegex(ValueError, "Call reviews do not match"):
+                curate.curate(args, io.StringIO())
+
     def test_typed_encoder_on_accepted_repaired_and_context_turns(self):
         votes = defaultdict(dict)
         n_rollback = 0
