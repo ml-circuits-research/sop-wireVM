@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {resources,lines,replay} from './world.mjs'
 import {session,specification,privatePrompt} from './run.mjs'
-import {publicPrefixProtocol,teacherStopProtocol as protocol,wirePolicy} from '../api/single.mjs'
+import {publicPrefixProtocol,teacherStopProtocol as protocol,memoryTeacherProtocol,wirePolicy} from '../api/single.mjs'
 import {tables,pack} from './export.mjs'
 import {verify} from './curate.mjs'
 
@@ -124,4 +124,24 @@ test('memory exchanges change only the simulated human and replay from the same 
   const extra=await run([add+stop],'Add Ion.',memory)
   assert.deepEqual(extra.prompts,base.prompts)
   assert.equal(extra.turn.after,base.turn.after)
+})
+
+test('a simulation teacher can preserve a fact and draw within one request',async()=>{
+  const memory=specification(ctx,{...options,protocol:memoryTeacherProtocol,memory:true})
+  const control=specification(ctx,{...options,memory:true})
+  assert.equal(memory.promptDigest.human,control.promptDigest.human)
+  assert.notEqual(memory.promptDigest.assistant,control.promptDigest.assistant)
+  assert(!wirePolicy(ctx.runtime).includes('notebook'))
+  assert(!wirePolicy(ctx.runtime,protocol).includes('notebook'))
+  assert.throws(()=>specification(ctx,{...options,design:'transfer',protocol:memoryTeacherProtocol}),/open training/)
+  const {turn,prompts}=await run([
+    '@t1 tool.frame-set subject=$party.user field=$field.city act=$act.write value=$literal.London',
+    '@t2 tool.draw-shape shape=$literal.circle'+stop
+  ],'I live in London. Draw a circle.',memory)
+  assert.equal(prompts.length,2)
+  assert.match(prompts[1],/dialog.finding/)
+  assert.match(turn.after,/dialog.claim .*value="London"/)
+  assert.match(turn.after,/draw.node /)
+  assert.doesNotMatch(turn.before,/dialog.claim |draw.node /)
+  await assert.rejects(replay(ctx,turn.before,turn,protocol,true),/Policy input changed/)
 })

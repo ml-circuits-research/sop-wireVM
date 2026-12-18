@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto'
 import {resolve,join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {apiRequest,pworkerClient} from '../api/engine.mjs'
-import {singleWireClient,wirePolicy,currentProtocol,teacherStopProtocol} from '../api/single.mjs'
+import {singleWireClient,wirePolicy,currentProtocol,teacherProtocol} from '../api/single.mjs'
 import {checkTeacherScope,teacherDecision} from './teacher-stop.mjs'
 import {exchange} from '../api-diagnostic/store.mjs'
 import {sentences} from '../schema_tools/load.mjs'
@@ -107,7 +107,7 @@ async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusa
   const state=restored(ctx.runtime,before)
   const policy={provider:client.provider,model:client.model,async wire(prompt){
     assert.equal(prompt.system,wirePolicy(ctx.runtime,protocol))
-    const {raw,usage}=await (protocol===teacherStopProtocol?teacherDecision(client,prompt):client.wire(prompt))
+    const {raw,usage}=await (teacherProtocol(protocol)?teacherDecision(client,prompt):client.wire(prompt))
     assert.equal(typeof raw,'string')
     turn.tape.push({hash:signature(prompt),raw,usage})
     return {raw,usage}
@@ -123,7 +123,7 @@ async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusa
 export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
   checkTeacherScope(config)
-  assert([currentProtocol,'single-sop-wire','sop-result-public-prefix',teacherStopProtocol].includes(config.protocol))
+  assert(teacherProtocol(config.protocol)||[currentProtocol,'single-sop-wire','sop-result-public-prefix'].includes(config.protocol))
   assert.equal(config.history,false)
   assert.equal(config.stopOnRepeatedRefusal??false,!!config.design&&config.design!=='varied')
   const frozen=instructions(ctx,config.protocol,config.design,config.memory)

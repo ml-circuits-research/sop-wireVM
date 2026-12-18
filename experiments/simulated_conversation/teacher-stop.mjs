@@ -1,7 +1,7 @@
-import {teacherStopProtocol} from '../api/single.mjs'
+import {teacherProtocol} from '../api/single.mjs'
 
 export function checkTeacherScope({protocol,design,seed}){
-  if(protocol===teacherStopProtocol&&(design!=='open'||!seed||seed==='pilot'))
+  if(teacherProtocol(protocol)&&(design!=='open'||!seed||seed==='pilot'))
     throw Error('Conditional STOP is limited to open training sessions')
 }
 

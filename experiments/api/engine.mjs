@@ -1,5 +1,5 @@
 // Optional external policy only. Local policies never import or consult it.
-import {wirePolicy,nextInput,parseSingle,snapshotter,publicPrefixProtocol,publicPrefix,domainsFor,candidates,teacherStopProtocol,finalWire} from './single.mjs'
+import {wirePolicy,nextInput,parseSingle,snapshotter,publicPrefixProtocol,publicPrefix,domainsFor,candidates,teacherProtocol,finalWire} from './single.mjs'
 import {request} from '../compare/inference.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
@@ -122,7 +122,7 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
   const simple=typeof client.wire==='function'
   if(simple&&history!==undefined)throw Error('Single wire uses only the current request and world')
   const prefix=simple?wirePolicy(runtime,protocol):previous(history)
-  const teacher=simple&&protocol===teacherStopProtocol
+  const teacher=simple&&teacherProtocol(protocol)
   const fixed=simple&&(protocol===publicPrefixProtocol||teacher)?publicPrefix(menu):undefined
   const snapshot=capture?snapshotter(runtime,state,reading):null
   const trace=[],calls=[],usage=emptyUsage()
