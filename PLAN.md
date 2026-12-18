@@ -19,6 +19,19 @@
 
 Rezultatul este efectul strict cu starea proprie pe același test deja consultat. La toolVSS, câștigul pe dezvoltare s-a confirmat mai ales la desen. Cele 240 de conversații cer toate cele 12 etape corecte. Succesul pe cerere nu arată cât de coerent se poartă un dialog complet. Niciunul dintre aceste modele nu a fost antrenat cu SimulatedConversation.
 
+## Unde se pierd conversațiile · măsurare intermediară la 14:44 CET
+
+În runda cu două traversări ale legăturilor SOP, [verificare pe dezvoltare](experiments/references/results/twice-interim-entry.json) cu `python experiments/references/entry_errors.py "$R"/seed-731/twice-toolVSS/4 "$R"/seed-731/twice-wireVSS/3`. La 8.197 cereri de dialog rezultatele sunt provizorii. Datele simulate nu au intrat în aceste antrenări.
+
+| Model | Desen / 11.506 | Dialog / 8.197 | Ratate după o diferență deja prezentă | Ratate de la o stare comparabilă |
+|---|---:|---:|---:|---:|
+| toolVSS trecerea 4 | 9.507 (82,6%) | 4.806 (58,6%) | 1.974 | 1.417 |
+| wireVSS trecerea 3 | 10.388 (90,3%) | 4.797 (58,5%) | 1.981 | 1.419 |
+
+La wireVSS, în 1.364 dintre cele 1.981 de ratări cu diferență la intrare, replica afișată este exact cea așteptată, dar efectul global rămâne greșit. La toolVSS sunt 1.406/1.974. Comparăm proiecția stării folosită de evaluator. Nu putem atribui toate aceste erori exclusiv trecutului. Cu intrare comparabilă, cele mai multe prime abateri de la referință sunt alegerea replicii sociale (768 la wireVSS, 780 la toolVSS) și tipul sau rolul unei entități (603 și 589). O etichetă socială diferită poate fi rezonabilă. La entități, o eroare de tip se poate propaga.
+
+**Risc la publicare.** În supliment, wireVSS trecerea 3 scade la 215/468 de cereri despre identitate față de 468/468 în demo, în timp ce căutarea în bibliotecă rămâne la 244/250. În 27 din 36 de sesiuni există o eroare. De exemplu, pentru „Ted lives in Monaco”, modelul caută persoana cu numele Monaco. După aceea, o întrebare referitoare la Ted rămâne fără informația necesară. Păstrăm vizibil acest cost la comparația de versiuni și accesul la modelul anterior. Nu am înlocuit modelele pe baza acestor rezultate intermediare.
+
 ## Review validat · SimulatedConversation
 
 **Ce este confirmat la 82717b84.** [Recalcularea pe cele trei module originale](experiments/simulated_conversation/legacy-audit.json) se reproduce cu `python experiments/simulated_conversation/legacy_audit.py ../sop-llm-dataset/dataset/assistant`. Sunt cinci obiective repetate cu trei profesori și același utilizator Haiku. Cele 15 încercări au costat estimativ 3,371 USD. Din 157 de cereri încercate au rămas 40 în sesiuni cu scop final atins. Reviewerul a notat 25 bune, 6 ambigue și 9 greșite. Acestea sunt judecățile sale, verificate ca distribuție și confruntate cu urmele. Randamentul inițial este 25/157 (15,9%), 0,135 USD pe cerere bună înainte de deduplicare. Avem 22 de intrări distincte bune. Păstrăm lotul vechi ca regresie, în afara antrenării.
