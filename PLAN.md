@@ -21,6 +21,17 @@ Executorul [apiLLM](experiments/api/engine.mjs) folosește aceleași măști și
 
 În urma cerinței proprietarului, [apiLLM](experiments/api/single.mjs) primește descrierea stării folosită de toolLLM, cererea, valorile de la cititor, contractele și adresele publice permise la acest pas. Întoarce un singur fir SOP sau `STOP`. Executorul face singur modificările și produce răspunsul. Am păstrat vechea interfață cu funcții exclusiv pentru reproducerea comparației. Un prototip omitea referința la mesajul curent (`$user`). Am corectat lista pentru toate tipurile din masca executorului și am păstrat încercările separat. Testele refuză fire viitoare, mai multe apeluri într-un răspuns, răspunsuri trunchiate și publicarea modificărilor după un pas nereparat.
 
+### Unde se pierde rezultatul pe durata conversației
+
+[Reluarea independentă](experiments/turn-audit/README.md) folosește modelele publicate cu 66 de operații și indicii. În ambele condiții modelul alege fiecare apel și argument.
+
+| Dezvoltare · 20.604 cereri | Starea proprie | Starea corectă înainte de cerere | Recuperate cu program și text deja corecte |
+|---|---:|---:|---:|
+| toolVSS | 12.245 (59,43%) | 15.309 (74,30%) | 1.964 din 3.064 |
+| wireVSS | 15.154 (73,55%) | 17.587 (85,36%) | 1.281 din 2.433 |
+
+O eroare veche rămâne în efectul global chiar și când mesajul actual este rezolvat. Pe cele 120 de clarificări din test, restaurarea stării ajută puțin. Pe starea proprie selecția corectă era imposibil de executat în toate cele 120. Cu starea corectă toolVSS rezolvă 11, wireVSS 14. Trebuie reparate atât înregistrarea, cât și selecția. Aceste 120 de cazuri sunt strict pentru diagnostic.
+
 ## Ce au spus cele două modele externe despre etichete
 
 Am păstrat scorul strict și am adăugat [adnotări separate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/71f04626/dataset/assistant/editor-adjudication-v1) exclusiv pe dezvoltare. Sonnet și Luna au judecat în orb răspunsuri amestecate, apoi au ales independent din întregul catalog. Din 2.100 de cereri sociale, ambele au respins eticheta inițială la 149. La 96 există o alternativă susținută, la 53 lipsește. Celelalte dezacorduri rămân explicite. Am păstrat și cazurile fără verdict în numitor.

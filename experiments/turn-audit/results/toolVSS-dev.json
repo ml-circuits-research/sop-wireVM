@@ -1,0 +1,1254 @@
+{
+  "directional_changes": {
+    "corrected_only": {
+      "both_programs_exact": 2637,
+      "both_programs_exact_and_same_answer": 1964,
+      "first_call_changed": 330,
+      "n": 3064,
+      "same_answer": 2077
+    },
+    "observed_only": {
+      "both_programs_exact": 0,
+      "both_programs_exact_and_same_answer": 0,
+      "first_call_changed": 0,
+      "n": 0,
+      "same_answer": 0
+    }
+  },
+  "exact_entry_program_changed": 0,
+  "examples": {
+    "choice_cannot_resolve": {
+      "current": {
+        "delta": [
+          "facts",
+          "entities"
+        ],
+        "expected": "Moscow.",
+        "own": "Choice does not identify one candidate",
+        "reset": "Moscow.",
+        "text": "I mean my trainer."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your trainer lives in Moscow.",
+          "own": "Your my trainer lives in Moscow.",
+          "reset": "Your my trainer lives in Moscow.",
+          "text": "My trainer's home city is Moscow."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your supervisor lives in Athens.",
+          "own": "Your my supervisor lives in Athens.",
+          "reset": "Your my supervisor lives in Athens.",
+          "text": "My supervisor's home city is Athens."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your tablet is silver.",
+          "own": "Your tablet is My tablet.",
+          "reset": "Your silver is My tablet.",
+          "text": "My tablet is silver."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "Which one do you mean?",
+          "reset": "Which one do you mean?",
+          "text": "What is his home city?"
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Selected Stream (rounded, grey, medium, x=1920, y=0).",
+          "own": "Selected Stream (rounded, grey, medium, x=1920, y=0).",
+          "reset": "Selected Stream (rounded, grey, medium, x=1920, y=0).",
+          "text": "Select Stream."
+        }
+      ],
+      "session": "reference-dev-4",
+      "source": "talk-reference-ambiguity",
+      "turn": "5"
+    },
+    "dialog reset only": {
+      "current": {
+        "delta": [
+          "drawing"
+        ],
+        "expected": "Isabel.",
+        "own": "Isabel.",
+        "reset": "Isabel.",
+        "text": "Can you recall my name?"
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "arrow.",
+          "own": "arrow.",
+          "reset": "arrow.",
+          "text": "Connect Link to Bank."
+        },
+        {
+          "delta": [
+            "drawing"
+          ],
+          "expected": "set Process.",
+          "own": "set Process.",
+          "reset": "set Process.",
+          "text": "Label the arrow from Link to Bank as Process."
+        }
+      ],
+      "session": "sessions-7",
+      "source": "studio-sessions",
+      "turn": "5"
+    },
+    "draw reset only": {
+      "current": {
+        "delta": [
+          "pending"
+        ],
+        "expected": "arrow.",
+        "own": "arrow.",
+        "reset": "arrow.",
+        "text": "I mean Ron!"
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Which node should it point to?",
+          "own": "Which node should it point to?",
+          "reset": "Which node should it point to?",
+          "text": "Draw an arrow from Buddy."
+        }
+      ],
+      "session": "38-141",
+      "source": "generated",
+      "turn": "1"
+    },
+    "no_open_question": {
+      "current": {
+        "delta": [
+          "facts",
+          "clarification",
+          "entities"
+        ],
+        "expected": "Dublin.",
+        "own": "Sorry, I misunderstood. Could you say it another way?",
+        "reset": "Selected Bridge (rounded, grey, medium, x=1600, y=0).",
+        "text": "Your supervisor."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "My supervisor lives in Dublin.",
+          "own": "My supervisor lives in Dublin.",
+          "reset": "My supervisor lives in Dublin.",
+          "text": "Your supervisor's home city is Dublin."
+        },
+        {
+          "delta": [
+            "facts"
+          ],
+          "expected": "My trainer lives in Toronto.",
+          "own": "My home lives in Toronto.",
+          "reset": "My trainer lives in Toronto.",
+          "text": "Your trainer's home city is Toronto."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "My tablet is grey.",
+          "own": "My your tablet is grey.",
+          "reset": "My your tablet is grey.",
+          "text": "Your tablet's colour is grey."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "I don’t know that yet.",
+          "reset": "Which one do you mean?",
+          "text": "Which city is she based in?"
+        }
+      ],
+      "session": "reference-dev-14",
+      "source": "talk-reference-ambiguity",
+      "turn": "4"
+    },
+    "restored": {
+      "current": {
+        "delta": [
+          "topic"
+        ],
+        "expected": "Fred.",
+        "own": "Fred.",
+        "reset": "Fred.",
+        "text": "What am I called?"
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Eva.",
+          "own": "Fred.",
+          "reset": "Fred.",
+          "text": "What is my supervisor's name?"
+        },
+        {
+          "delta": [
+            "topic"
+          ],
+          "expected": "arrow.",
+          "own": "arrow.",
+          "reset": "arrow.",
+          "text": "Draw an arrow from Donefu to Boduro."
+        }
+      ],
+      "session": "talk-dev-78",
+      "source": "talk-mixed",
+      "turn": "10"
+    },
+    "same program and text, wrong state": {
+      "current": {
+        "delta": [
+          "drawing"
+        ],
+        "expected": "set Process.",
+        "own": "set Process.",
+        "reset": "set Process.",
+        "text": "Label the arrow from Link to Bank as Process."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "arrow.",
+          "own": "arrow.",
+          "reset": "arrow.",
+          "text": "Connect Link to Header."
+        },
+        {
+          "delta": [],
+          "expected": "arrow.",
+          "own": "arrow.",
+          "reset": "arrow.",
+          "text": "Connect Link to Bank."
+        }
+      ],
+      "session": "sessions-7",
+      "source": "studio-sessions",
+      "turn": "4"
+    },
+    "supplement reset only": {
+      "current": {
+        "delta": [
+          "facts"
+        ],
+        "expected": "Your friend lives in Madrid.",
+        "own": "Your friend lives in Madrid.",
+        "reset": "Your friend lives in Madrid.",
+        "text": "Uma lives in Madrid."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your friend’s name is Uma.",
+          "own": "Your friend’s name is Uma.",
+          "reset": "Your friend’s name is Uma.",
+          "text": "Another friend of mine is Uma."
+        },
+        {
+          "delta": [],
+          "expected": "Your friend lives in Monaco.",
+          "own": "Your friend lives in Ted.",
+          "reset": "Your friend lives in Ted.",
+          "text": "Ted lives in Monaco."
+        }
+      ],
+      "session": "0-0",
+      "source": "identity",
+      "turn": "5"
+    },
+    "valid_choice_missed": {
+      "current": {
+        "delta": [
+          "facts",
+          "entities"
+        ],
+        "expected": "Detroit.",
+        "own": "Choice does not identify one candidate",
+        "reset": "Choice does not identify one candidate",
+        "text": "My supervisor."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your trainer lives in Oslo.",
+          "own": "Your my trainer lives in Oslo.",
+          "reset": "Your my trainer lives in Oslo.",
+          "text": "My trainer is based in Oslo."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your supervisor lives in Detroit.",
+          "own": "Your supervisor lives in Detroit.",
+          "reset": "Your my supervisor lives in Detroit.",
+          "text": "My supervisor lives in Detroit."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your tablet is blue.",
+          "own": "Your tablet is My tablet.",
+          "reset": "Your tablet is My tablet.",
+          "text": "My tablet is blue."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "Which one do you mean?",
+          "reset": "Which one do you mean?",
+          "text": "What is his home city?"
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Selected West (rounded, grey, medium, x=2240, y=0).",
+          "own": "Selected West (rounded, grey, medium, x=2240, y=0).",
+          "reset": "Selected West (rounded, grey, medium, x=2240, y=0).",
+          "text": "Click West."
+        }
+      ],
+      "session": "reference-dev-454",
+      "source": "talk-reference-ambiguity",
+      "turn": "5"
+    }
+  },
+  "inputs": {
+    "count": 20604,
+    "input_jsonl_sha256": "a99149339aa8474ea0527a5de4fa9e950a573e5110b9b75151534f763590b07f",
+    "menu": "073c67869678346144c9e1ffd9c20e2dd921b75c5f49db03ff95c4bf6a8d3f90",
+    "mode": "toolVSS",
+    "model": "df87a48a6680f7581be4ad66d450d22fd4521ab450dbcdce8e963eb5381c2b02",
+    "own_without_elapsed_sha256": "f1a88b2bbce314109c899a83f9e8f0a349652c8aa142c2649a0981ebc93d77d2",
+    "picks": 96,
+    "sessions": 12783,
+    "split": "dev"
+  },
+  "outcomes": {
+    "all": {
+      "both": 12245,
+      "n": 20604,
+      "neither": 5295,
+      "own": 12245,
+      "own_only": 0,
+      "reset": 15309,
+      "reset_only": 3064
+    },
+    "continuation": {
+      "both": 3591,
+      "n": 7821,
+      "neither": 1166,
+      "own": 3591,
+      "own_only": 0,
+      "reset": 6655,
+      "reset_only": 3064
+    },
+    "dialog": {
+      "both": 4235,
+      "n": 8197,
+      "neither": 2236,
+      "own": 4235,
+      "own_only": 0,
+      "reset": 5961,
+      "reset_only": 1726
+    },
+    "dialog continuation": {
+      "both": 1938,
+      "n": 4592,
+      "neither": 928,
+      "own": 1938,
+      "own_only": 0,
+      "reset": 3664,
+      "reset_only": 1726
+    },
+    "dialog different": {
+      "both": 1,
+      "n": 2505,
+      "neither": 778,
+      "own": 1,
+      "own_only": 0,
+      "reset": 1727,
+      "reset_only": 1726
+    },
+    "different": {
+      "both": 1,
+      "n": 3924,
+      "neither": 859,
+      "own": 1,
+      "own_only": 0,
+      "reset": 3065,
+      "reset_only": 3064
+    },
+    "draw": {
+      "both": 7373,
+      "n": 11506,
+      "neither": 2923,
+      "own": 7373,
+      "own_only": 0,
+      "reset": 8583,
+      "reset_only": 1210
+    },
+    "draw continuation": {
+      "both": 1229,
+      "n": 2600,
+      "neither": 161,
+      "own": 1229,
+      "own_only": 0,
+      "reset": 2439,
+      "reset_only": 1210
+    },
+    "draw different": {
+      "both": 0,
+      "n": 1249,
+      "neither": 39,
+      "own": 0,
+      "own_only": 0,
+      "reset": 1210,
+      "reset_only": 1210
+    },
+    "equal": {
+      "both": 12244,
+      "n": 16680,
+      "neither": 4436,
+      "own": 12244,
+      "own_only": 0,
+      "reset": 12244,
+      "reset_only": 0
+    },
+    "first": {
+      "both": 8654,
+      "n": 12783,
+      "neither": 4129,
+      "own": 8654,
+      "own_only": 0,
+      "reset": 8654,
+      "reset_only": 0
+    },
+    "ordinary": {
+      "both": 11608,
+      "n": 19703,
+      "neither": 5159,
+      "own": 11608,
+      "own_only": 0,
+      "reset": 14544,
+      "reset_only": 2936
+    },
+    "supplement": {
+      "both": 637,
+      "n": 901,
+      "neither": 136,
+      "own": 637,
+      "own_only": 0,
+      "reset": 765,
+      "reset_only": 128
+    },
+    "supplement continuation": {
+      "both": 424,
+      "n": 629,
+      "neither": 77,
+      "own": 424,
+      "own_only": 0,
+      "reset": 552,
+      "reset_only": 128
+    },
+    "supplement different": {
+      "both": 0,
+      "n": 170,
+      "neither": 42,
+      "own": 0,
+      "own_only": 0,
+      "reset": 128,
+      "reset_only": 128
+    },
+    "tool.dialog-pending": {
+      "both": 56,
+      "n": 80,
+      "neither": 0,
+      "own": 56,
+      "own_only": 0,
+      "reset": 80,
+      "reset_only": 24
+    },
+    "tool.dialog-pick": {
+      "both": 31,
+      "n": 96,
+      "neither": 22,
+      "own": 31,
+      "own_only": 0,
+      "reset": 74,
+      "reset_only": 43
+    },
+    "tool.dialog-reply": {
+      "both": 1301,
+      "n": 2100,
+      "neither": 799,
+      "own": 1301,
+      "own_only": 0,
+      "reset": 1301,
+      "reset_only": 0
+    },
+    "tool.dialog-resolve": {
+      "both": 135,
+      "n": 680,
+      "neither": 7,
+      "own": 135,
+      "own_only": 0,
+      "reset": 673,
+      "reset_only": 538
+    },
+    "tool.draw-arrow": {
+      "both": 324,
+      "n": 759,
+      "neither": 223,
+      "own": 324,
+      "own_only": 0,
+      "reset": 536,
+      "reset_only": 212
+    },
+    "tool.draw-ask": {
+      "both": 21,
+      "n": 21,
+      "neither": 0,
+      "own": 21,
+      "own_only": 0,
+      "reset": 21,
+      "reset_only": 0
+    },
+    "tool.draw-ask-link": {
+      "both": 180,
+      "n": 189,
+      "neither": 9,
+      "own": 180,
+      "own_only": 0,
+      "reset": 180,
+      "reset_only": 0
+    },
+    "tool.draw-at": {
+      "both": 328,
+      "n": 343,
+      "neither": 15,
+      "own": 328,
+      "own_only": 0,
+      "reset": 328,
+      "reset_only": 0
+    },
+    "tool.draw-bar": {
+      "both": 25,
+      "n": 49,
+      "neither": 24,
+      "own": 25,
+      "own_only": 0,
+      "reset": 25,
+      "reset_only": 0
+    },
+    "tool.draw-bend": {
+      "both": 53,
+      "n": 152,
+      "neither": 99,
+      "own": 53,
+      "own_only": 0,
+      "reset": 53,
+      "reset_only": 0
+    },
+    "tool.draw-cancel": {
+      "both": 17,
+      "n": 17,
+      "neither": 0,
+      "own": 17,
+      "own_only": 0,
+      "reset": 17,
+      "reset_only": 0
+    },
+    "tool.draw-clear": {
+      "both": 14,
+      "n": 15,
+      "neither": 1,
+      "own": 14,
+      "own_only": 0,
+      "reset": 14,
+      "reset_only": 0
+    },
+    "tool.draw-complete-link": {
+      "both": 15,
+      "n": 24,
+      "neither": 2,
+      "own": 15,
+      "own_only": 0,
+      "reset": 22,
+      "reset_only": 7
+    },
+    "tool.draw-copy": {
+      "both": 66,
+      "n": 67,
+      "neither": 1,
+      "own": 66,
+      "own_only": 0,
+      "reset": 66,
+      "reset_only": 0
+    },
+    "tool.draw-count": {
+      "both": 9,
+      "n": 10,
+      "neither": 1,
+      "own": 9,
+      "own_only": 0,
+      "reset": 9,
+      "reset_only": 0
+    },
+    "tool.draw-delete": {
+      "both": 359,
+      "n": 615,
+      "neither": 65,
+      "own": 359,
+      "own_only": 0,
+      "reset": 550,
+      "reset_only": 191
+    },
+    "tool.draw-dimensions": {
+      "both": 97,
+      "n": 100,
+      "neither": 3,
+      "own": 97,
+      "own_only": 0,
+      "reset": 97,
+      "reset_only": 0
+    },
+    "tool.draw-examples": {
+      "both": 108,
+      "n": 108,
+      "neither": 0,
+      "own": 108,
+      "own_only": 0,
+      "reset": 108,
+      "reset_only": 0
+    },
+    "tool.draw-help": {
+      "both": 74,
+      "n": 78,
+      "neither": 4,
+      "own": 74,
+      "own_only": 0,
+      "reset": 74,
+      "reset_only": 0
+    },
+    "tool.draw-inspect": {
+      "both": 73,
+      "n": 74,
+      "neither": 1,
+      "own": 73,
+      "own_only": 0,
+      "reset": 73,
+      "reset_only": 0
+    },
+    "tool.draw-inventory": {
+      "both": 7,
+      "n": 8,
+      "neither": 1,
+      "own": 7,
+      "own_only": 0,
+      "reset": 7,
+      "reset_only": 0
+    },
+    "tool.draw-move": {
+      "both": 478,
+      "n": 563,
+      "neither": 85,
+      "own": 478,
+      "own_only": 0,
+      "reset": 478,
+      "reset_only": 0
+    },
+    "tool.draw-node": {
+      "both": 887,
+      "n": 1094,
+      "neither": 207,
+      "own": 887,
+      "own_only": 0,
+      "reset": 887,
+      "reset_only": 0
+    },
+    "tool.draw-pair": {
+      "both": 26,
+      "n": 730,
+      "neither": 704,
+      "own": 26,
+      "own_only": 0,
+      "reset": 26,
+      "reset_only": 0
+    },
+    "tool.draw-place": {
+      "both": 141,
+      "n": 668,
+      "neither": 527,
+      "own": 141,
+      "own_only": 0,
+      "reset": 141,
+      "reset_only": 0
+    },
+    "tool.draw-reconnect": {
+      "both": 33,
+      "n": 175,
+      "neither": 142,
+      "own": 33,
+      "own_only": 0,
+      "reset": 33,
+      "reset_only": 0
+    },
+    "tool.draw-redirect": {
+      "both": 128,
+      "n": 237,
+      "neither": 109,
+      "own": 128,
+      "own_only": 0,
+      "reset": 128,
+      "reset_only": 0
+    },
+    "tool.draw-redo": {
+      "both": 112,
+      "n": 264,
+      "neither": 0,
+      "own": 112,
+      "own_only": 0,
+      "reset": 264,
+      "reset_only": 152
+    },
+    "tool.draw-remove": {
+      "both": 78,
+      "n": 78,
+      "neither": 0,
+      "own": 78,
+      "own_only": 0,
+      "reset": 78,
+      "reset_only": 0
+    },
+    "tool.draw-rename": {
+      "both": 122,
+      "n": 152,
+      "neither": 30,
+      "own": 122,
+      "own_only": 0,
+      "reset": 122,
+      "reset_only": 0
+    },
+    "tool.draw-reverse": {
+      "both": 126,
+      "n": 191,
+      "neither": 65,
+      "own": 126,
+      "own_only": 0,
+      "reset": 126,
+      "reset_only": 0
+    },
+    "tool.draw-scale": {
+      "both": 333,
+      "n": 359,
+      "neither": 26,
+      "own": 333,
+      "own_only": 0,
+      "reset": 333,
+      "reset_only": 0
+    },
+    "tool.draw-select": {
+      "both": 364,
+      "n": 736,
+      "neither": 101,
+      "own": 364,
+      "own_only": 0,
+      "reset": 635,
+      "reset_only": 271
+    },
+    "tool.draw-set": {
+      "both": 1198,
+      "n": 1811,
+      "neither": 404,
+      "own": 1198,
+      "own_only": 0,
+      "reset": 1407,
+      "reset_only": 209
+    },
+    "tool.draw-shape": {
+      "both": 61,
+      "n": 62,
+      "neither": 1,
+      "own": 61,
+      "own_only": 0,
+      "reset": 61,
+      "reset_only": 0
+    },
+    "tool.draw-shift": {
+      "both": 760,
+      "n": 794,
+      "neither": 9,
+      "own": 760,
+      "own_only": 0,
+      "reset": 785,
+      "reset_only": 25
+    },
+    "tool.draw-stretch": {
+      "both": 545,
+      "n": 552,
+      "neither": 7,
+      "own": 545,
+      "own_only": 0,
+      "reset": 545,
+      "reset_only": 0
+    },
+    "tool.draw-swap": {
+      "both": 21,
+      "n": 78,
+      "neither": 57,
+      "own": 21,
+      "own_only": 0,
+      "reset": 21,
+      "reset_only": 0
+    },
+    "tool.draw-undo": {
+      "both": 121,
+      "n": 264,
+      "neither": 0,
+      "own": 121,
+      "own_only": 0,
+      "reset": 264,
+      "reset_only": 143
+    },
+    "tool.draw-ungroup": {
+      "both": 69,
+      "n": 69,
+      "neither": 0,
+      "own": 69,
+      "own_only": 0,
+      "reset": 69,
+      "reset_only": 0
+    },
+    "tool.frame-confirm": {
+      "both": 45,
+      "n": 64,
+      "neither": 0,
+      "own": 45,
+      "own_only": 0,
+      "reset": 64,
+      "reset_only": 19
+    },
+    "tool.frame-find": {
+      "both": 359,
+      "n": 746,
+      "neither": 20,
+      "own": 359,
+      "own_only": 0,
+      "reset": 726,
+      "reset_only": 367
+    },
+    "tool.frame-link": {
+      "both": 1796,
+      "n": 3735,
+      "neither": 1447,
+      "own": 1796,
+      "own_only": 0,
+      "reset": 2288,
+      "reset_only": 492
+    },
+    "tool.frame-lookup": {
+      "both": 187,
+      "n": 451,
+      "neither": 2,
+      "own": 187,
+      "own_only": 0,
+      "reset": 449,
+      "reset_only": 262
+    },
+    "tool.frame-set": {
+      "both": 770,
+      "n": 874,
+      "neither": 31,
+      "own": 770,
+      "own_only": 0,
+      "reset": 843,
+      "reset_only": 73
+    },
+    "tool.identity-except": {
+      "both": 58,
+      "n": 72,
+      "neither": 0,
+      "own": 58,
+      "own_only": 0,
+      "reset": 72,
+      "reset_only": 14
+    },
+    "tool.knowledge-find": {
+      "both": 134,
+      "n": 200,
+      "neither": 44,
+      "own": 134,
+      "own_only": 0,
+      "reset": 156,
+      "reset_only": 22
+    },
+    "turn 1": {
+      "both": 8654,
+      "n": 12783,
+      "neither": 4129,
+      "own": 8654,
+      "own_only": 0,
+      "reset": 8654,
+      "reset_only": 0
+    },
+    "turn 10": {
+      "both": 137,
+      "n": 300,
+      "neither": 19,
+      "own": 137,
+      "own_only": 0,
+      "reset": 281,
+      "reset_only": 144
+    },
+    "turn 11": {
+      "both": 136,
+      "n": 288,
+      "neither": 10,
+      "own": 136,
+      "own_only": 0,
+      "reset": 278,
+      "reset_only": 142
+    },
+    "turn 12": {
+      "both": 130,
+      "n": 273,
+      "neither": 18,
+      "own": 130,
+      "own_only": 0,
+      "reset": 255,
+      "reset_only": 125
+    },
+    "turn 13": {
+      "both": 42,
+      "n": 65,
+      "neither": 1,
+      "own": 42,
+      "own_only": 0,
+      "reset": 64,
+      "reset_only": 22
+    },
+    "turn 2": {
+      "both": 933,
+      "n": 1641,
+      "neither": 456,
+      "own": 933,
+      "own_only": 0,
+      "reset": 1185,
+      "reset_only": 252
+    },
+    "turn 3": {
+      "both": 526,
+      "n": 1271,
+      "neither": 267,
+      "own": 526,
+      "own_only": 0,
+      "reset": 1004,
+      "reset_only": 478
+    },
+    "turn 4": {
+      "both": 450,
+      "n": 1173,
+      "neither": 179,
+      "own": 450,
+      "own_only": 0,
+      "reset": 994,
+      "reset_only": 544
+    },
+    "turn 5": {
+      "both": 366,
+      "n": 924,
+      "neither": 67,
+      "own": 366,
+      "own_only": 0,
+      "reset": 857,
+      "reset_only": 491
+    },
+    "turn 6": {
+      "both": 345,
+      "n": 791,
+      "neither": 83,
+      "own": 345,
+      "own_only": 0,
+      "reset": 708,
+      "reset_only": 363
+    },
+    "turn 7": {
+      "both": 193,
+      "n": 414,
+      "neither": 29,
+      "own": 193,
+      "own_only": 0,
+      "reset": 385,
+      "reset_only": 192
+    },
+    "turn 8": {
+      "both": 173,
+      "n": 350,
+      "neither": 22,
+      "own": 173,
+      "own_only": 0,
+      "reset": 328,
+      "reset_only": 155
+    },
+    "turn 9": {
+      "both": 160,
+      "n": 331,
+      "neither": 15,
+      "own": 160,
+      "own_only": 0,
+      "reset": 316,
+      "reset_only": 156
+    }
+  },
+  "path_to_pick": {
+    "counts": {
+      "corrected_resolve_same_text": 60,
+      "different_before_pick_at_least_once": 65,
+      "drawing_before_pick": 35,
+      "observed_resolve_same_text": 27,
+      "resolve_before_pick": 60
+    },
+    "first_call_mismatches_on_that_turn": {
+      "tool.frame-find / identical first call": 5,
+      "tool.frame-find / value": 2,
+      "tool.frame-link / kind": 22,
+      "tool.frame-link / kind+role": 9,
+      "tool.frame-link / role": 27
+    },
+    "first_post_state_difference_at_turn": {
+      "1": 49,
+      "2": 10,
+      "3": 1,
+      "5": 5
+    },
+    "preceding_resolve": {
+      "both": 2,
+      "n": 60,
+      "neither": 0,
+      "own": 2,
+      "own_only": 0,
+      "reset": 60,
+      "reset_only": 58
+    }
+  },
+  "persistence": {
+    "component_differences": {
+      "clarification": 59,
+      "drawing": 810,
+      "entities": 2255,
+      "facts": 2314,
+      "focus": 834,
+      "names": 208,
+      "pending": 7,
+      "roles": 22,
+      "topic": 616,
+      "waiting": 15
+    },
+    "n": 3924,
+    "own_exact_text": 2288,
+    "own_same_program": 2671,
+    "persisted": 3923,
+    "reset_program_on_own": {
+      "accepted": 3740,
+      "exact_text": 2888,
+      "strict": 88
+    },
+    "restored": 1
+  },
+  "pick": {
+    "both": 31,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 96
+      },
+      "executable": 96,
+      "executable_matching_field": 96,
+      "open": 96,
+      "open_and_all_shown": 96,
+      "predicted_correct_choice": 74,
+      "predicted_pick": 91,
+      "reason_if_rejected": {},
+      "same_answer": 74,
+      "type_legal": 96
+    },
+    "different_entry": 65,
+    "different_reference_program_exact_answer": 11,
+    "n": 96,
+    "neither": 22,
+    "own": 31,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 31,
+      "n": 42,
+      "neither": 3,
+      "own": 31,
+      "own_only": 0,
+      "reset": 39,
+      "reset_only": 8
+    },
+    "reset": 74,
+    "reset_only": 43,
+    "self": {
+      "counts_of_candidates": {
+        "0": 33,
+        "2": 63
+      },
+      "executable": 42,
+      "executable_matching_field": 42,
+      "open": 63,
+      "open_and_all_shown": 63,
+      "predicted_correct_choice": 65,
+      "predicted_pick": 79,
+      "reason_if_rejected": {
+        "Choice does not identify one candidate": 21,
+        "No open reference": 33
+      },
+      "same_answer": 46,
+      "type_legal": 96
+    }
+  },
+  "pick_drawing_earlier": {
+    "both": 1,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 35
+      },
+      "executable": 35,
+      "executable_matching_field": 35,
+      "open": 35,
+      "open_and_all_shown": 35,
+      "predicted_correct_choice": 19,
+      "predicted_pick": 33,
+      "reason_if_rejected": {},
+      "same_answer": 19,
+      "type_legal": 35
+    },
+    "different_entry": 34,
+    "different_reference_program_exact_answer": 2,
+    "n": 35,
+    "neither": 16,
+    "own": 1,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 1,
+      "n": 3,
+      "neither": 2,
+      "own": 1,
+      "own_only": 0,
+      "reset": 1,
+      "reset_only": 0
+    },
+    "reset": 19,
+    "reset_only": 18,
+    "self": {
+      "counts_of_candidates": {
+        "0": 22,
+        "2": 13
+      },
+      "executable": 3,
+      "executable_matching_field": 3,
+      "open": 13,
+      "open_and_all_shown": 13,
+      "predicted_correct_choice": 12,
+      "predicted_pick": 24,
+      "reason_if_rejected": {
+        "Choice does not identify one candidate": 10,
+        "No open reference": 22
+      },
+      "same_answer": 7,
+      "type_legal": 35
+    }
+  },
+  "pick_no_drawing": {
+    "both": 30,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 61
+      },
+      "executable": 61,
+      "executable_matching_field": 61,
+      "open": 61,
+      "open_and_all_shown": 61,
+      "predicted_correct_choice": 55,
+      "predicted_pick": 58,
+      "reason_if_rejected": {},
+      "same_answer": 55,
+      "type_legal": 61
+    },
+    "different_entry": 31,
+    "different_reference_program_exact_answer": 9,
+    "n": 61,
+    "neither": 6,
+    "own": 30,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 30,
+      "n": 39,
+      "neither": 1,
+      "own": 30,
+      "own_only": 0,
+      "reset": 38,
+      "reset_only": 8
+    },
+    "reset": 55,
+    "reset_only": 25,
+    "self": {
+      "counts_of_candidates": {
+        "0": 11,
+        "2": 50
+      },
+      "executable": 39,
+      "executable_matching_field": 39,
+      "open": 50,
+      "open_and_all_shown": 50,
+      "predicted_correct_choice": 53,
+      "predicted_pick": 55,
+      "reason_if_rejected": {
+        "Choice does not identify one candidate": 11,
+        "No open reference": 11
+      },
+      "same_answer": 39,
+      "type_legal": 61
+    }
+  },
+  "sessions": {
+    "corrected_all": 754,
+    "different_after_turn": 879,
+    "different_before_later_turn": 853,
+    "different_but_exact_at_end": 1,
+    "ever_restored": 1,
+    "multi": 1641,
+    "observed_all": 754
+  }
+}

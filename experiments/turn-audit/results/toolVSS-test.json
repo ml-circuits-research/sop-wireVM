@@ -1,0 +1,305 @@
+{
+  "examples": {
+    "choice_cannot_resolve": {
+      "current": {
+        "delta": [
+          "facts",
+          "entities"
+        ],
+        "expected": "Dublin.",
+        "own": "Not a supported pronoun",
+        "reset": "Selected Bridge (rounded, grey, medium, x=2240, y=0).",
+        "text": "The tutor, please."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your neighbor lives in Miami.",
+          "own": "Your based lives in Miami.",
+          "reset": "Your based lives in Miami.",
+          "text": "My neighbor is based in Miami."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your tutor lives in Dublin.",
+          "own": "Your home lives in Dublin.",
+          "reset": "Your home lives in Dublin.",
+          "text": "My tutor's home city is Dublin."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your scarf is purple.",
+          "own": "Your scarf is purple.",
+          "reset": "Your scarf is purple.",
+          "text": "My scarf is purple."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "Which one do you mean?",
+          "reset": "Which one do you mean?",
+          "text": "In which city does she live?"
+        }
+      ],
+      "session": "reference-test-4",
+      "source": "talk-reference-ambiguity",
+      "turn": "4"
+    },
+    "no_open_question": {
+      "current": {
+        "delta": [
+          "facts",
+          "topic",
+          "clarification",
+          "entities"
+        ],
+        "expected": "Miami.",
+        "own": "No open reference",
+        "reset": "Choice does not identify one candidate",
+        "text": "I was referring to my tutor."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your tutor lives in Miami.",
+          "own": "Your home lives in Miami.",
+          "reset": "Your home lives in Miami.",
+          "text": "My tutor's home city is Miami."
+        },
+        {
+          "delta": [
+            "entities"
+          ],
+          "expected": "Your neighbor lives in Seattle.",
+          "own": "That differs from what I have. Is it a correction?",
+          "reset": "Your home lives in Seattle.",
+          "text": "My neighbor's home city is Seattle."
+        },
+        {
+          "delta": [
+            "facts",
+            "topic",
+            "entities"
+          ],
+          "expected": "Your van is black.",
+          "own": "Your my van is black.",
+          "reset": "Your my van is black.",
+          "text": "My van is black."
+        },
+        {
+          "delta": [
+            "facts",
+            "topic",
+            "entities"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "Miami.",
+          "reset": "Which one do you mean?",
+          "text": "In which city does she live?"
+        }
+      ],
+      "session": "reference-test-14",
+      "source": "talk-reference-ambiguity",
+      "turn": "4"
+    }
+  },
+  "inputs": {
+    "count": 674,
+    "input_jsonl_sha256": "94c4c0ee056729f5cba63e24a7baf3fd4cb6eaa78ccdb450ad75bec65e2f5865",
+    "menu": "073c67869678346144c9e1ffd9c20e2dd921b75c5f49db03ff95c4bf6a8d3f90",
+    "mode": "toolVSS",
+    "model": "df87a48a6680f7581be4ad66d450d22fd4521ab450dbcdce8e963eb5381c2b02",
+    "picks": 120,
+    "sessions": 120,
+    "split": "test"
+  },
+  "path_to_pick": {
+    "counts": {
+      "corrected_resolve_same_text": 120,
+      "different_before_pick_at_least_once": 120,
+      "drawing_before_pick": 74,
+      "observed_resolve_same_text": 39,
+      "resolve_before_pick": 120
+    },
+    "first_call_mismatches_on_that_turn": {
+      "tool.frame-link / different operation": 16,
+      "tool.frame-link / kind+role": 27,
+      "tool.frame-link / role": 77
+    },
+    "first_post_state_difference_at_turn": {
+      "1": 120
+    },
+    "preceding_resolve": {
+      "both": 0,
+      "n": 120,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 120,
+      "reset_only": 120
+    }
+  },
+  "pick": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 120
+      },
+      "executable": 120,
+      "executable_matching_field": 120,
+      "open": 120,
+      "open_and_all_shown": 120,
+      "predicted_correct_choice": 11,
+      "predicted_pick": 76,
+      "reason_if_rejected": {},
+      "same_answer": 11,
+      "type_legal": 120
+    },
+    "different_entry": 120,
+    "different_reference_program_exact_answer": 0,
+    "n": 120,
+    "neither": 109,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 11,
+    "reset_only": 11,
+    "self": {
+      "counts_of_candidates": {
+        "0": 81,
+        "2": 39
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 39,
+      "open_and_all_shown": 39,
+      "predicted_correct_choice": 6,
+      "predicted_pick": 66,
+      "reason_if_rejected": {
+        "Choice does not identify one candidate": 39,
+        "No open reference": 81
+      },
+      "same_answer": 1,
+      "type_legal": 120
+    }
+  },
+  "pick_drawing_earlier": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 74
+      },
+      "executable": 74,
+      "executable_matching_field": 74,
+      "open": 74,
+      "open_and_all_shown": 74,
+      "predicted_correct_choice": 11,
+      "predicted_pick": 50,
+      "reason_if_rejected": {},
+      "same_answer": 11,
+      "type_legal": 74
+    },
+    "different_entry": 74,
+    "different_reference_program_exact_answer": 0,
+    "n": 74,
+    "neither": 63,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 11,
+    "reset_only": 11,
+    "self": {
+      "counts_of_candidates": {
+        "0": 51,
+        "2": 23
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 23,
+      "open_and_all_shown": 23,
+      "predicted_correct_choice": 6,
+      "predicted_pick": 43,
+      "reason_if_rejected": {
+        "Choice does not identify one candidate": 23,
+        "No open reference": 51
+      },
+      "same_answer": 0,
+      "type_legal": 74
+    }
+  },
+  "pick_no_drawing": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 46
+      },
+      "executable": 46,
+      "executable_matching_field": 46,
+      "open": 46,
+      "open_and_all_shown": 46,
+      "predicted_correct_choice": 0,
+      "predicted_pick": 26,
+      "reason_if_rejected": {},
+      "same_answer": 0,
+      "type_legal": 46
+    },
+    "different_entry": 46,
+    "different_reference_program_exact_answer": 0,
+    "n": 46,
+    "neither": 46,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 0,
+    "reset_only": 0,
+    "self": {
+      "counts_of_candidates": {
+        "0": 30,
+        "2": 16
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 16,
+      "open_and_all_shown": 16,
+      "predicted_correct_choice": 0,
+      "predicted_pick": 23,
+      "reason_if_rejected": {
+        "Choice does not identify one candidate": 16,
+        "No open reference": 30
+      },
+      "same_answer": 1,
+      "type_legal": 46
+    }
+  }
+}

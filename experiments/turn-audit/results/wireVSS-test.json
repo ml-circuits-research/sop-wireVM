@@ -1,0 +1,245 @@
+{
+  "examples": {
+    "no_open_question": {
+      "current": {
+        "delta": [
+          "facts",
+          "clarification",
+          "entities"
+        ],
+        "expected": "Dublin.",
+        "own": "There is no open question",
+        "reset": "There is no open question",
+        "text": "The tutor, please."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your neighbor lives in Miami.",
+          "own": "Your based lives in Miami.",
+          "reset": "Your based lives in Miami.",
+          "text": "My neighbor is based in Miami."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Your tutor lives in Dublin.",
+          "own": "Your home lives in Dublin.",
+          "reset": "Your home lives in Dublin.",
+          "text": "My tutor's home city is Dublin."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Your scarf is purple.",
+          "own": "Your scarf is purple.",
+          "reset": "Your scarf is purple.",
+          "text": "My scarf is purple."
+        },
+        {
+          "delta": [
+            "facts",
+            "entities"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "I don’t know that yet.",
+          "reset": "Which one do you mean?",
+          "text": "In which city does she live?"
+        }
+      ],
+      "session": "reference-test-4",
+      "source": "talk-reference-ambiguity",
+      "turn": "4"
+    }
+  },
+  "inputs": {
+    "count": 674,
+    "input_jsonl_sha256": "94c4c0ee056729f5cba63e24a7baf3fd4cb6eaa78ccdb450ad75bec65e2f5865",
+    "menu": "073c67869678346144c9e1ffd9c20e2dd921b75c5f49db03ff95c4bf6a8d3f90",
+    "mode": "wireVSS",
+    "model": "47687e8073aa48383212cc25da748ef47757c10aa1df811aaebc07e1ba436a1a",
+    "picks": 120,
+    "sessions": 120,
+    "split": "test"
+  },
+  "path_to_pick": {
+    "counts": {
+      "corrected_resolve_same_text": 120,
+      "different_before_pick_at_least_once": 120,
+      "drawing_before_pick": 74,
+      "resolve_before_pick": 120
+    },
+    "first_call_mismatches_on_that_turn": {
+      "tool.frame-link / different operation": 4,
+      "tool.frame-link / kind": 7,
+      "tool.frame-link / kind+role": 109
+    },
+    "first_post_state_difference_at_turn": {
+      "1": 90,
+      "2": 30
+    },
+    "preceding_resolve": {
+      "both": 0,
+      "n": 120,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 120,
+      "reset_only": 120
+    }
+  },
+  "pick": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 120
+      },
+      "executable": 120,
+      "executable_matching_field": 120,
+      "open": 120,
+      "open_and_all_shown": 120,
+      "predicted_correct_choice": 14,
+      "predicted_pick": 74,
+      "reason_if_rejected": {},
+      "same_answer": 14,
+      "type_legal": 120
+    },
+    "different_entry": 120,
+    "different_reference_program_exact_answer": 0,
+    "n": 120,
+    "neither": 106,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 14,
+    "reset_only": 14,
+    "self": {
+      "counts_of_candidates": {
+        "0": 120
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 0,
+      "open_and_all_shown": 0,
+      "predicted_correct_choice": 4,
+      "predicted_pick": 50,
+      "reason_if_rejected": {
+        "No open reference": 120
+      },
+      "same_answer": 0,
+      "type_legal": 120
+    }
+  },
+  "pick_drawing_earlier": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 74
+      },
+      "executable": 74,
+      "executable_matching_field": 74,
+      "open": 74,
+      "open_and_all_shown": 74,
+      "predicted_correct_choice": 13,
+      "predicted_pick": 52,
+      "reason_if_rejected": {},
+      "same_answer": 13,
+      "type_legal": 74
+    },
+    "different_entry": 74,
+    "different_reference_program_exact_answer": 0,
+    "n": 74,
+    "neither": 61,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 13,
+    "reset_only": 13,
+    "self": {
+      "counts_of_candidates": {
+        "0": 74
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 0,
+      "open_and_all_shown": 0,
+      "predicted_correct_choice": 4,
+      "predicted_pick": 33,
+      "reason_if_rejected": {
+        "No open reference": 74
+      },
+      "same_answer": 0,
+      "type_legal": 74
+    }
+  },
+  "pick_no_drawing": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 46
+      },
+      "executable": 46,
+      "executable_matching_field": 46,
+      "open": 46,
+      "open_and_all_shown": 46,
+      "predicted_correct_choice": 1,
+      "predicted_pick": 22,
+      "reason_if_rejected": {},
+      "same_answer": 1,
+      "type_legal": 46
+    },
+    "different_entry": 46,
+    "different_reference_program_exact_answer": 0,
+    "n": 46,
+    "neither": 45,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 1,
+    "reset_only": 1,
+    "self": {
+      "counts_of_candidates": {
+        "0": 46
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 0,
+      "open_and_all_shown": 0,
+      "predicted_correct_choice": 0,
+      "predicted_pick": 17,
+      "reason_if_rejected": {
+        "No open reference": 46
+      },
+      "same_answer": 0,
+      "type_legal": 46
+    }
+  }
+}

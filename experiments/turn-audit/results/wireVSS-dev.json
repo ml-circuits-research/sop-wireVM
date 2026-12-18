@@ -1,0 +1,1097 @@
+{
+  "directional_changes": {
+    "corrected_only": {
+      "both_programs_exact": 1861,
+      "both_programs_exact_and_same_answer": 1281,
+      "first_call_changed": 385,
+      "n": 2433,
+      "same_answer": 1648
+    },
+    "observed_only": {
+      "both_programs_exact": 0,
+      "both_programs_exact_and_same_answer": 0,
+      "first_call_changed": 0,
+      "n": 0,
+      "same_answer": 0
+    }
+  },
+  "exact_entry_program_changed": 0,
+  "examples": {
+    "dialog reset only": {
+      "current": {
+        "delta": [
+          "names",
+          "facts"
+        ],
+        "expected": "Buddy.",
+        "own": "Grace.",
+        "reset": "Buddy.",
+        "text": "Can you recall my name?"
+      },
+      "previous": [
+        {
+          "delta": [
+            "names",
+            "facts"
+          ],
+          "expected": "arrow.",
+          "own": "arrow.",
+          "reset": "arrow.",
+          "text": "Connect OutputBox to Reply."
+        },
+        {
+          "delta": [
+            "names",
+            "facts"
+          ],
+          "expected": "set Path.",
+          "own": "set Path.",
+          "reset": "set Path.",
+          "text": "Label the arrow from OutputBox to Reply as Path."
+        }
+      ],
+      "session": "sessions-263",
+      "source": "studio-sessions",
+      "turn": "5"
+    },
+    "draw reset only": {
+      "current": {
+        "delta": [
+          "names",
+          "facts"
+        ],
+        "expected": "shift OutputBox.",
+        "own": "shift OutputBox.",
+        "reset": "shift OutputBox.",
+        "text": "Slide OutputBox 30 pixels to the left."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "My name is Grace.",
+          "own": "My name is Grace.",
+          "reset": "My name is Grace.",
+          "text": "I am called Buddy. You are called Grace."
+        }
+      ],
+      "session": "sessions-263",
+      "source": "studio-sessions",
+      "turn": "1"
+    },
+    "no_open_question": {
+      "current": {
+        "delta": [
+          "facts",
+          "topic",
+          "clarification"
+        ],
+        "expected": "Moscow.",
+        "own": "No open reference",
+        "reset": "Choice does not identify one candidate",
+        "text": "I mean my trainer."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "Your trainer lives in Moscow.",
+          "own": "Your trainer lives in Moscow.",
+          "reset": "Your trainer lives in Moscow.",
+          "text": "My trainer's home city is Moscow."
+        },
+        {
+          "delta": [],
+          "expected": "Your supervisor lives in Athens.",
+          "own": "Your supervisor is in Athens.",
+          "reset": "Your supervisor is in Athens.",
+          "text": "My supervisor's home city is Athens."
+        },
+        {
+          "delta": [
+            "facts"
+          ],
+          "expected": "Your tablet is silver.",
+          "own": "Your tablet is silver.",
+          "reset": "Your tablet is silver.",
+          "text": "My tablet is silver."
+        },
+        {
+          "delta": [
+            "facts"
+          ],
+          "expected": "Which one do you mean?",
+          "own": "Moscow.",
+          "reset": "Which one do you mean?",
+          "text": "What is his home city?"
+        },
+        {
+          "delta": [
+            "facts",
+            "topic",
+            "clarification"
+          ],
+          "expected": "Selected Stream (rounded, grey, medium, x=1920, y=0).",
+          "own": "Selected Stream (rounded, grey, medium, x=1920, y=0).",
+          "reset": "Selected Stream (rounded, grey, medium, x=1920, y=0).",
+          "text": "Select Stream."
+        }
+      ],
+      "session": "reference-dev-4",
+      "source": "talk-reference-ambiguity",
+      "turn": "5"
+    },
+    "restored": {
+      "current": {
+        "delta": [
+          "topic"
+        ],
+        "expected": "Ken.",
+        "own": "Ken.",
+        "reset": "Ken.",
+        "text": "Well, What is my name?"
+      },
+      "previous": [
+        {
+          "delta": [
+            "topic"
+          ],
+          "expected": "arrow.",
+          "own": "arrow.",
+          "reset": "arrow.",
+          "text": "Connect Sidune to Nanefo."
+        },
+        {
+          "delta": [
+            "topic"
+          ],
+          "expected": "delete.",
+          "own": "delete.",
+          "reset": "delete.",
+          "text": "Delete Metake."
+        }
+      ],
+      "session": "talk-dev-246",
+      "source": "talk-mixed",
+      "turn": "11"
+    },
+    "same program and text, wrong state": {
+      "current": {
+        "delta": [
+          "names",
+          "facts"
+        ],
+        "expected": "shift OutputBox.",
+        "own": "shift OutputBox.",
+        "reset": "shift OutputBox.",
+        "text": "Slide OutputBox 30 pixels to the left."
+      },
+      "previous": [
+        {
+          "delta": [],
+          "expected": "My name is Grace.",
+          "own": "My name is Grace.",
+          "reset": "My name is Grace.",
+          "text": "I am called Buddy. You are called Grace."
+        }
+      ],
+      "session": "sessions-263",
+      "source": "studio-sessions",
+      "turn": "1"
+    }
+  },
+  "inputs": {
+    "count": 20604,
+    "input_jsonl_sha256": "a99149339aa8474ea0527a5de4fa9e950a573e5110b9b75151534f763590b07f",
+    "menu": "073c67869678346144c9e1ffd9c20e2dd921b75c5f49db03ff95c4bf6a8d3f90",
+    "mode": "wireVSS",
+    "model": "47687e8073aa48383212cc25da748ef47757c10aa1df811aaebc07e1ba436a1a",
+    "own_without_elapsed_sha256": "b4f515352391fde16c44a2ad60c58403d99eff66118db3445a924d50556eae6b",
+    "picks": 96,
+    "sessions": 12783,
+    "split": "dev"
+  },
+  "outcomes": {
+    "all": {
+      "both": 15154,
+      "n": 20604,
+      "neither": 3017,
+      "own": 15154,
+      "own_only": 0,
+      "reset": 17587,
+      "reset_only": 2433
+    },
+    "continuation": {
+      "both": 4759,
+      "n": 7821,
+      "neither": 629,
+      "own": 4759,
+      "own_only": 0,
+      "reset": 7192,
+      "reset_only": 2433
+    },
+    "dialog": {
+      "both": 4682,
+      "n": 8197,
+      "neither": 1842,
+      "own": 4682,
+      "own_only": 0,
+      "reset": 6355,
+      "reset_only": 1673
+    },
+    "dialog continuation": {
+      "both": 2323,
+      "n": 4592,
+      "neither": 596,
+      "own": 2323,
+      "own_only": 0,
+      "reset": 3996,
+      "reset_only": 1673
+    },
+    "dialog different": {
+      "both": 2,
+      "n": 2116,
+      "neither": 441,
+      "own": 2,
+      "own_only": 0,
+      "reset": 1675,
+      "reset_only": 1673
+    },
+    "different": {
+      "both": 2,
+      "n": 2879,
+      "neither": 444,
+      "own": 2,
+      "own_only": 0,
+      "reset": 2435,
+      "reset_only": 2433
+    },
+    "draw": {
+      "both": 9582,
+      "n": 11506,
+      "neither": 1164,
+      "own": 9582,
+      "own_only": 0,
+      "reset": 10342,
+      "reset_only": 760
+    },
+    "draw continuation": {
+      "both": 1815,
+      "n": 2600,
+      "neither": 25,
+      "own": 1815,
+      "own_only": 0,
+      "reset": 2575,
+      "reset_only": 760
+    },
+    "draw different": {
+      "both": 0,
+      "n": 762,
+      "neither": 2,
+      "own": 0,
+      "own_only": 0,
+      "reset": 760,
+      "reset_only": 760
+    },
+    "equal": {
+      "both": 15152,
+      "n": 17725,
+      "neither": 2573,
+      "own": 15152,
+      "own_only": 0,
+      "reset": 15152,
+      "reset_only": 0
+    },
+    "first": {
+      "both": 10395,
+      "n": 12783,
+      "neither": 2388,
+      "own": 10395,
+      "own_only": 0,
+      "reset": 10395,
+      "reset_only": 0
+    },
+    "ordinary": {
+      "both": 14264,
+      "n": 19703,
+      "neither": 3006,
+      "own": 14264,
+      "own_only": 0,
+      "reset": 16697,
+      "reset_only": 2433
+    },
+    "supplement": {
+      "both": 890,
+      "n": 901,
+      "neither": 11,
+      "own": 890,
+      "own_only": 0,
+      "reset": 890,
+      "reset_only": 0
+    },
+    "supplement continuation": {
+      "both": 621,
+      "n": 629,
+      "neither": 8,
+      "own": 621,
+      "own_only": 0,
+      "reset": 621,
+      "reset_only": 0
+    },
+    "supplement different": {
+      "both": 0,
+      "n": 1,
+      "neither": 1,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "tool.dialog-pending": {
+      "both": 60,
+      "n": 80,
+      "neither": 0,
+      "own": 60,
+      "own_only": 0,
+      "reset": 80,
+      "reset_only": 20
+    },
+    "tool.dialog-pick": {
+      "both": 36,
+      "n": 96,
+      "neither": 18,
+      "own": 36,
+      "own_only": 0,
+      "reset": 78,
+      "reset_only": 42
+    },
+    "tool.dialog-reply": {
+      "both": 1351,
+      "n": 2100,
+      "neither": 749,
+      "own": 1351,
+      "own_only": 0,
+      "reset": 1351,
+      "reset_only": 0
+    },
+    "tool.dialog-resolve": {
+      "both": 104,
+      "n": 680,
+      "neither": 0,
+      "own": 104,
+      "own_only": 0,
+      "reset": 680,
+      "reset_only": 576
+    },
+    "tool.draw-arrow": {
+      "both": 643,
+      "n": 759,
+      "neither": 5,
+      "own": 643,
+      "own_only": 0,
+      "reset": 754,
+      "reset_only": 111
+    },
+    "tool.draw-ask": {
+      "both": 21,
+      "n": 21,
+      "neither": 0,
+      "own": 21,
+      "own_only": 0,
+      "reset": 21,
+      "reset_only": 0
+    },
+    "tool.draw-ask-link": {
+      "both": 187,
+      "n": 189,
+      "neither": 2,
+      "own": 187,
+      "own_only": 0,
+      "reset": 187,
+      "reset_only": 0
+    },
+    "tool.draw-at": {
+      "both": 340,
+      "n": 343,
+      "neither": 3,
+      "own": 340,
+      "own_only": 0,
+      "reset": 340,
+      "reset_only": 0
+    },
+    "tool.draw-bar": {
+      "both": 48,
+      "n": 49,
+      "neither": 1,
+      "own": 48,
+      "own_only": 0,
+      "reset": 48,
+      "reset_only": 0
+    },
+    "tool.draw-bend": {
+      "both": 51,
+      "n": 152,
+      "neither": 101,
+      "own": 51,
+      "own_only": 0,
+      "reset": 51,
+      "reset_only": 0
+    },
+    "tool.draw-cancel": {
+      "both": 17,
+      "n": 17,
+      "neither": 0,
+      "own": 17,
+      "own_only": 0,
+      "reset": 17,
+      "reset_only": 0
+    },
+    "tool.draw-clear": {
+      "both": 13,
+      "n": 15,
+      "neither": 2,
+      "own": 13,
+      "own_only": 0,
+      "reset": 13,
+      "reset_only": 0
+    },
+    "tool.draw-complete-link": {
+      "both": 22,
+      "n": 24,
+      "neither": 2,
+      "own": 22,
+      "own_only": 0,
+      "reset": 22,
+      "reset_only": 0
+    },
+    "tool.draw-copy": {
+      "both": 65,
+      "n": 67,
+      "neither": 2,
+      "own": 65,
+      "own_only": 0,
+      "reset": 65,
+      "reset_only": 0
+    },
+    "tool.draw-count": {
+      "both": 9,
+      "n": 10,
+      "neither": 1,
+      "own": 9,
+      "own_only": 0,
+      "reset": 9,
+      "reset_only": 0
+    },
+    "tool.draw-delete": {
+      "both": 434,
+      "n": 615,
+      "neither": 61,
+      "own": 434,
+      "own_only": 0,
+      "reset": 554,
+      "reset_only": 120
+    },
+    "tool.draw-dimensions": {
+      "both": 100,
+      "n": 100,
+      "neither": 0,
+      "own": 100,
+      "own_only": 0,
+      "reset": 100,
+      "reset_only": 0
+    },
+    "tool.draw-examples": {
+      "both": 108,
+      "n": 108,
+      "neither": 0,
+      "own": 108,
+      "own_only": 0,
+      "reset": 108,
+      "reset_only": 0
+    },
+    "tool.draw-help": {
+      "both": 76,
+      "n": 78,
+      "neither": 2,
+      "own": 76,
+      "own_only": 0,
+      "reset": 76,
+      "reset_only": 0
+    },
+    "tool.draw-inspect": {
+      "both": 73,
+      "n": 74,
+      "neither": 1,
+      "own": 73,
+      "own_only": 0,
+      "reset": 73,
+      "reset_only": 0
+    },
+    "tool.draw-inventory": {
+      "both": 7,
+      "n": 8,
+      "neither": 1,
+      "own": 7,
+      "own_only": 0,
+      "reset": 7,
+      "reset_only": 0
+    },
+    "tool.draw-move": {
+      "both": 553,
+      "n": 563,
+      "neither": 10,
+      "own": 553,
+      "own_only": 0,
+      "reset": 553,
+      "reset_only": 0
+    },
+    "tool.draw-node": {
+      "both": 1080,
+      "n": 1094,
+      "neither": 14,
+      "own": 1080,
+      "own_only": 0,
+      "reset": 1080,
+      "reset_only": 0
+    },
+    "tool.draw-pair": {
+      "both": 658,
+      "n": 730,
+      "neither": 72,
+      "own": 658,
+      "own_only": 0,
+      "reset": 658,
+      "reset_only": 0
+    },
+    "tool.draw-place": {
+      "both": 651,
+      "n": 668,
+      "neither": 17,
+      "own": 651,
+      "own_only": 0,
+      "reset": 651,
+      "reset_only": 0
+    },
+    "tool.draw-reconnect": {
+      "both": 15,
+      "n": 175,
+      "neither": 160,
+      "own": 15,
+      "own_only": 0,
+      "reset": 15,
+      "reset_only": 0
+    },
+    "tool.draw-redirect": {
+      "both": 129,
+      "n": 237,
+      "neither": 108,
+      "own": 129,
+      "own_only": 0,
+      "reset": 129,
+      "reset_only": 0
+    },
+    "tool.draw-redo": {
+      "both": 181,
+      "n": 264,
+      "neither": 0,
+      "own": 181,
+      "own_only": 0,
+      "reset": 264,
+      "reset_only": 83
+    },
+    "tool.draw-remove": {
+      "both": 78,
+      "n": 78,
+      "neither": 0,
+      "own": 78,
+      "own_only": 0,
+      "reset": 78,
+      "reset_only": 0
+    },
+    "tool.draw-rename": {
+      "both": 144,
+      "n": 152,
+      "neither": 8,
+      "own": 144,
+      "own_only": 0,
+      "reset": 144,
+      "reset_only": 0
+    },
+    "tool.draw-reverse": {
+      "both": 84,
+      "n": 191,
+      "neither": 107,
+      "own": 84,
+      "own_only": 0,
+      "reset": 84,
+      "reset_only": 0
+    },
+    "tool.draw-scale": {
+      "both": 346,
+      "n": 359,
+      "neither": 13,
+      "own": 346,
+      "own_only": 0,
+      "reset": 346,
+      "reset_only": 0
+    },
+    "tool.draw-select": {
+      "both": 408,
+      "n": 736,
+      "neither": 31,
+      "own": 408,
+      "own_only": 0,
+      "reset": 705,
+      "reset_only": 297
+    },
+    "tool.draw-set": {
+      "both": 1318,
+      "n": 1811,
+      "neither": 422,
+      "own": 1318,
+      "own_only": 0,
+      "reset": 1389,
+      "reset_only": 71
+    },
+    "tool.draw-shape": {
+      "both": 62,
+      "n": 62,
+      "neither": 0,
+      "own": 62,
+      "own_only": 0,
+      "reset": 62,
+      "reset_only": 0
+    },
+    "tool.draw-shift": {
+      "both": 791,
+      "n": 794,
+      "neither": 0,
+      "own": 791,
+      "own_only": 0,
+      "reset": 794,
+      "reset_only": 3
+    },
+    "tool.draw-stretch": {
+      "both": 552,
+      "n": 552,
+      "neither": 0,
+      "own": 552,
+      "own_only": 0,
+      "reset": 552,
+      "reset_only": 0
+    },
+    "tool.draw-swap": {
+      "both": 60,
+      "n": 78,
+      "neither": 18,
+      "own": 60,
+      "own_only": 0,
+      "reset": 60,
+      "reset_only": 0
+    },
+    "tool.draw-undo": {
+      "both": 189,
+      "n": 264,
+      "neither": 0,
+      "own": 189,
+      "own_only": 0,
+      "reset": 264,
+      "reset_only": 75
+    },
+    "tool.draw-ungroup": {
+      "both": 69,
+      "n": 69,
+      "neither": 0,
+      "own": 69,
+      "own_only": 0,
+      "reset": 69,
+      "reset_only": 0
+    },
+    "tool.frame-confirm": {
+      "both": 58,
+      "n": 64,
+      "neither": 0,
+      "own": 58,
+      "own_only": 0,
+      "reset": 64,
+      "reset_only": 6
+    },
+    "tool.frame-find": {
+      "both": 406,
+      "n": 746,
+      "neither": 3,
+      "own": 406,
+      "own_only": 0,
+      "reset": 743,
+      "reset_only": 337
+    },
+    "tool.frame-link": {
+      "both": 2088,
+      "n": 3735,
+      "neither": 1065,
+      "own": 2088,
+      "own_only": 0,
+      "reset": 2670,
+      "reset_only": 582
+    },
+    "tool.frame-lookup": {
+      "both": 363,
+      "n": 451,
+      "neither": 4,
+      "own": 363,
+      "own_only": 0,
+      "reset": 447,
+      "reset_only": 84
+    },
+    "tool.frame-set": {
+      "both": 841,
+      "n": 874,
+      "neither": 7,
+      "own": 841,
+      "own_only": 0,
+      "reset": 867,
+      "reset_only": 26
+    },
+    "tool.identity-except": {
+      "both": 72,
+      "n": 72,
+      "neither": 0,
+      "own": 72,
+      "own_only": 0,
+      "reset": 72,
+      "reset_only": 0
+    },
+    "tool.knowledge-find": {
+      "both": 193,
+      "n": 200,
+      "neither": 7,
+      "own": 193,
+      "own_only": 0,
+      "reset": 193,
+      "reset_only": 0
+    },
+    "turn 1": {
+      "both": 10395,
+      "n": 12783,
+      "neither": 2388,
+      "own": 10395,
+      "own_only": 0,
+      "reset": 10395,
+      "reset_only": 0
+    },
+    "turn 10": {
+      "both": 215,
+      "n": 300,
+      "neither": 9,
+      "own": 215,
+      "own_only": 0,
+      "reset": 291,
+      "reset_only": 76
+    },
+    "turn 11": {
+      "both": 209,
+      "n": 288,
+      "neither": 4,
+      "own": 209,
+      "own_only": 0,
+      "reset": 284,
+      "reset_only": 75
+    },
+    "turn 12": {
+      "both": 201,
+      "n": 273,
+      "neither": 5,
+      "own": 201,
+      "own_only": 0,
+      "reset": 268,
+      "reset_only": 67
+    },
+    "turn 13": {
+      "both": 58,
+      "n": 65,
+      "neither": 0,
+      "own": 58,
+      "own_only": 0,
+      "reset": 65,
+      "reset_only": 7
+    },
+    "turn 2": {
+      "both": 1037,
+      "n": 1641,
+      "neither": 324,
+      "own": 1037,
+      "own_only": 0,
+      "reset": 1317,
+      "reset_only": 280
+    },
+    "turn 3": {
+      "both": 665,
+      "n": 1271,
+      "neither": 138,
+      "own": 665,
+      "own_only": 0,
+      "reset": 1133,
+      "reset_only": 468
+    },
+    "turn 4": {
+      "both": 605,
+      "n": 1173,
+      "neither": 42,
+      "own": 605,
+      "own_only": 0,
+      "reset": 1131,
+      "reset_only": 526
+    },
+    "turn 5": {
+      "both": 512,
+      "n": 924,
+      "neither": 37,
+      "own": 512,
+      "own_only": 0,
+      "reset": 887,
+      "reset_only": 375
+    },
+    "turn 6": {
+      "both": 499,
+      "n": 791,
+      "neither": 46,
+      "own": 499,
+      "own_only": 0,
+      "reset": 745,
+      "reset_only": 246
+    },
+    "turn 7": {
+      "both": 270,
+      "n": 414,
+      "neither": 9,
+      "own": 270,
+      "own_only": 0,
+      "reset": 405,
+      "reset_only": 135
+    },
+    "turn 8": {
+      "both": 250,
+      "n": 350,
+      "neither": 12,
+      "own": 250,
+      "own_only": 0,
+      "reset": 338,
+      "reset_only": 88
+    },
+    "turn 9": {
+      "both": 238,
+      "n": 331,
+      "neither": 3,
+      "own": 238,
+      "own_only": 0,
+      "reset": 328,
+      "reset_only": 90
+    }
+  },
+  "path_to_pick": {
+    "counts": {
+      "corrected_resolve_same_text": 60,
+      "different_before_pick_at_least_once": 60,
+      "drawing_before_pick": 35,
+      "resolve_before_pick": 60
+    },
+    "first_call_mismatches_on_that_turn": {
+      "tool.frame-link / kind": 59,
+      "tool.frame-link / role": 1
+    },
+    "first_post_state_difference_at_turn": {
+      "1": 40,
+      "2": 20
+    },
+    "preceding_resolve": {
+      "both": 0,
+      "n": 60,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 60,
+      "reset_only": 60
+    }
+  },
+  "persistence": {
+    "component_differences": {
+      "clarification": 95,
+      "drawing": 192,
+      "entities": 893,
+      "facts": 2525,
+      "focus": 240,
+      "names": 31,
+      "topic": 390,
+      "waiting": 22
+    },
+    "n": 2879,
+    "own_exact_text": 1818,
+    "own_same_program": 1874,
+    "persisted": 2877,
+    "reset_program_on_own": {
+      "accepted": 2696,
+      "exact_text": 2092,
+      "strict": 26
+    },
+    "restored": 2
+  },
+  "pick": {
+    "both": 36,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 96
+      },
+      "executable": 96,
+      "executable_matching_field": 96,
+      "open": 96,
+      "open_and_all_shown": 96,
+      "predicted_correct_choice": 78,
+      "predicted_pick": 96,
+      "reason_if_rejected": {},
+      "same_answer": 78,
+      "type_legal": 96
+    },
+    "different_entry": 60,
+    "different_reference_program_exact_answer": 0,
+    "n": 96,
+    "neither": 18,
+    "own": 36,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 36,
+      "n": 36,
+      "neither": 0,
+      "own": 36,
+      "own_only": 0,
+      "reset": 36,
+      "reset_only": 0
+    },
+    "reset": 78,
+    "reset_only": 42,
+    "self": {
+      "counts_of_candidates": {
+        "0": 60,
+        "2": 36
+      },
+      "executable": 36,
+      "executable_matching_field": 36,
+      "open": 36,
+      "open_and_all_shown": 36,
+      "predicted_correct_choice": 66,
+      "predicted_pick": 79,
+      "reason_if_rejected": {
+        "No open reference": 60
+      },
+      "same_answer": 36,
+      "type_legal": 96
+    }
+  },
+  "pick_drawing_earlier": {
+    "both": 0,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 35
+      },
+      "executable": 35,
+      "executable_matching_field": 35,
+      "open": 35,
+      "open_and_all_shown": 35,
+      "predicted_correct_choice": 24,
+      "predicted_pick": 35,
+      "reason_if_rejected": {},
+      "same_answer": 24,
+      "type_legal": 35
+    },
+    "different_entry": 35,
+    "different_reference_program_exact_answer": 0,
+    "n": 35,
+    "neither": 11,
+    "own": 0,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 0,
+      "n": 0,
+      "neither": 0,
+      "own": 0,
+      "own_only": 0,
+      "reset": 0,
+      "reset_only": 0
+    },
+    "reset": 24,
+    "reset_only": 24,
+    "self": {
+      "counts_of_candidates": {
+        "0": 35
+      },
+      "executable": 0,
+      "executable_matching_field": 0,
+      "open": 0,
+      "open_and_all_shown": 0,
+      "predicted_correct_choice": 20,
+      "predicted_pick": 25,
+      "reason_if_rejected": {
+        "No open reference": 35
+      },
+      "same_answer": 0,
+      "type_legal": 35
+    }
+  },
+  "pick_no_drawing": {
+    "both": 36,
+    "correct": {
+      "counts_of_candidates": {
+        "2": 61
+      },
+      "executable": 61,
+      "executable_matching_field": 61,
+      "open": 61,
+      "open_and_all_shown": 61,
+      "predicted_correct_choice": 54,
+      "predicted_pick": 61,
+      "reason_if_rejected": {},
+      "same_answer": 54,
+      "type_legal": 61
+    },
+    "different_entry": 25,
+    "different_reference_program_exact_answer": 0,
+    "n": 61,
+    "neither": 7,
+    "own": 36,
+    "own_only": 0,
+    "predicted_on_own_when_executable": {
+      "both": 36,
+      "n": 36,
+      "neither": 0,
+      "own": 36,
+      "own_only": 0,
+      "reset": 36,
+      "reset_only": 0
+    },
+    "reset": 54,
+    "reset_only": 18,
+    "self": {
+      "counts_of_candidates": {
+        "0": 25,
+        "2": 36
+      },
+      "executable": 36,
+      "executable_matching_field": 36,
+      "open": 36,
+      "open_and_all_shown": 36,
+      "predicted_correct_choice": 46,
+      "predicted_pick": 54,
+      "reason_if_rejected": {
+        "No open reference": 25
+      },
+      "same_answer": 36,
+      "type_legal": 61
+    }
+  },
+  "sessions": {
+    "corrected_all": 961,
+    "different_after_turn": 674,
+    "different_before_later_turn": 663,
+    "different_but_exact_at_end": 2,
+    "ever_restored": 2,
+    "multi": 1641,
+    "observed_all": 961
+  }
+}
