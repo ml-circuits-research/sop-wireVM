@@ -4,6 +4,14 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Date de conversație · 18 decembrie
+
+Proprietarul a aprobat antrenarea pe simulări. Păstrăm separat sesiunile originale și verdictele pe fiecare cerere. Antrenăm numai pe efecte verificate prin reluare, deducibile din informația publică de la acel pas. Excludem obiectivele private, reparațiile dependente de erori ascunse și conceptele rezervate. O corectură la final nu justifică greșelile anterioare.
+
+[Terra ca utilizator și Sol la comenzi](https://github.com/ml-circuits-research/sop-llm-dataset/tree/fe2ac1a7/dataset/assistant/simulated-conversation-human-terra-sol-v1) au atins 4/5 obiective, față de 2/5 când Haiku a jucat utilizatorul. Avem 29 de cereri în cele patru sesiuni, dintre care trei tranzacții anulate. Verificăm separat ce se poate învăța din restul. Măsurăm diversitatea și exemplele lipsă pe operație. Extindem mai întâi dialogurile cu cerințe diferite, inclusiv corecturi și reveniri la subiect. O operație nouă cere o lipsă demonstrată prin executor și păstrarea vechilor contracte.
+
+Comparăm pe ambele arhitecturi două continuări din același checkpoint cu optimizatorul salvat. Aceeași ordine de bază, buget egal de actualizări, exemple obișnuite la control pe locurile simulărilor. Alegem doar pe dezvoltare, raportăm separat dialog și desen. Nu amestecăm în această comparație modificări ale grafului sau ale meniului.
+
 ## Starea rundei la 13:53 CET
 
 Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. În 15/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.

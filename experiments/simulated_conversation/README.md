@@ -2,7 +2,7 @@
 
 This pilot checks whether a simulated human and an external tool policy can achieve a private objective over several turns.
 The offline tests use real rVSS, SQLite and the JS executor with deterministic simulated decisions.
-The owner reviews verified sessions before they can be used for any training. The tests and local policies consume none of the pilot.
+The owner authorized reviewed simulations for training on 18 December 2026. Keep original modules separate. Only replayable, reviewed examples are eligible, exclusively for training.
 
 ## Boundaries
 

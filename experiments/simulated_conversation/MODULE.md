@@ -2,7 +2,7 @@
 
 We tested whether a simulated human and an external tool policy could reach a private goal in a shared SOP world.
 `edition.json` reports attempts, verified sessions, reader errors, cost and diversity.
-Keep this pilot outside training, development and test until the owner approves a separate use.
+Keep raw records separate. The owner authorized reviewed, replayable examples for training on 18 December 2026. Exclude these sessions from development and test.
 
 ## Scope
 

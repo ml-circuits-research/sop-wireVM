@@ -113,3 +113,7 @@ python "$D/paired.py" --partial sonnet-receipt opus-receipt
 ```
 
 În [fișierul de rezultate](experiments/api-diagnostic/results/paired-partial.json), `results` este calculat numai pe intersecție. `coverage` are numitorul fiecărui model și identificatorii sesiunilor lipsă. Când toate sesiunile sunt încheiate, refacem verificarea fără `PARTIAL` și rulăm `python "$D/paired.py"`. Raportul complet are alt nume, pentru a păstra această măsurătoare.
+
+### Aceleași obiective, alt utilizator simulat
+
+[Terra ca utilizator, Sol la tooluri](https://github.com/ml-circuits-research/sop-llm-dataset/tree/fe2ac1a7/dataset/assistant/simulated-conversation-human-terra-sol-v1) au dus la capăt 4/5 conversații (6, 6, 6 și 11 cereri). Cu Haiku în rolul omului, Sol dusese la capăt 2/5. Această probă cu cinci obiective testează producția de exemple. Nu stabilește un clasament general între modele. Generare cu `run.mjs --seed pilot --sessions 5 --limit 12 --protocol sop-result --human openai:openai-terra:gpt-6.1-terra --assistant openai:openai-sol:gpt-6.2-sol` la `3420aa58`, prin pworker, urmată de `export.mjs`. Costul estimat al schimburilor distincte pe sesiune a fost 0,522 USD în total, inclusiv eșecul. În cazul ratat, o corectură de culoare a eșuat, apoi botul a repetat culoarea veche.
