@@ -1,0 +1,15 @@
+# Verificare independentă a replicilor din dezvoltare
+
+Selecția se face pe cele 20.604 cereri de dezvoltare ale fiecărui model publicat cu 66 de operații și indicii despre valorile citite. Este un diagnostic. Nu se schimbă etichete, ponderi, ordinea modelelor sau testele.
+
+Din fiecare model aleg 20 de cereri ratate după efectul strict în fiecare din trei straturi, pentru un total de 120. Cele trei straturi sunt răspunsul de catalog, dialogul obișnuit în afara catalogului și desenul. Mai aleg 10 reușite de catalog per model pentru a detecta și ținte greșite reproduse fidel. Nu includ modulele suplimentare. Selecția uniformă în fiecare strat folosește cea mai mică amprentă SHA-256 a identificatorului de caz cu săruri distincte pentru selecție, ordine și inversarea perechii. Unitatea este o predicție pentru o cerere, astfel că aceeași cerere poate apărea la ambele modele.
+
+Agentul evaluator citește formularea, contextul disponibil și răspunsurile A și B în ordine amestecată. Nu vede modelul, eticheta, codul apelurilor sau scorul automat. Când lipsește o informație vizuală, se poate consulta starea inițială a planșei. Intervențiile anterioare rămân în ordine. În caz de divergență între răspunsurile anterioare, coloanele A și B rămân asociate cu traseul lor. Cazurile SODA sunt oferite modelului ca mesaje izolate. Le judecăm în aceleași condiții.
+
+Judecăm fiecare răspuns independent. **P** înseamnă plauzibil pentru mesajul curent, inclusiv o confirmare generică la o relatare. **I** înseamnă că ignoră cererea explicită, contrazice contextul, introduce gratuit o presupoziție importantă, face altceva ori lipsește. **U** înseamnă că dovezile accesibile nu permit decizia. Un răspuns poate fi vag și plauzibil, dar nu poate înlocui un răspuns concret cerut explicit. Notăm separat cazurile unde mai multe interpretări sunt rezonabile.
+
+După fixarea verdictelor citim cheia și apelurile. Marcăm dacă starea diferă deja înaintea pasului și dacă a rămas diferită după el. Un răspuns plauzibil nu dovedește că informația a fost memorată ori că editarea a reușit. Dacă starea de pornire diferă, aceeași acțiune poate avea alt efect. Nu atribui automat toate erorile din acest grup unei greșeli anterioare. O cerere cu eticheta slabă rămâne de verificat înainte de orice reetichetare.
+
+Un singur agent judecă eșantionul, fără voturi umane. El cunoaște ipoteza și codul. Orbirea ascunde proveniența și scorul, dar formularea, absența răspunsului ori efectele anterioare pot sugera sursa. Frecvențele pe straturi descriu strict eșantionul. Alegerea unui număr egal din populații de dimensiuni diferite nu permite folosirea mediei ca nou scor global.
+
+Separat, după închiderea probei oarbe, citesc toate cele 34 de cereri SODA din dezvoltare cu alegere de catalog din familia `self-*`. Aici verific doar dacă proprietatea vizată este într-adevăr cerută, fără a vedea predicțiile modelelor. Această verificare țintită este deschisă și nu se adună la eșantionul orb. Nu extrapolez rata la restul catalogului.
