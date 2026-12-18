@@ -51,3 +51,16 @@ node ../external/Ploinky-Worker/bin/pworker.mjs gpu-job plan --kinds "$PWD/workf
   --kind wirevm-augmentation --name wirevm-augmented-steps --param "root=$PWD" \
   --param "venv=$VIRTUAL_ENV" --param edition=reviewed-steps
 ```
+
+## Open session coverage before training
+
+The [first open cohort](results/open-first-mix.json) combines the two open training editions and the recorded first-speaker stream at dataset revision `540ad3b1`. No owner conversation is an input. Use the environment in the reproduction section and set `PYTHONPATH` to include the repository root and experiments/compare, experiments/editor and experiments/references.
+
+```bash
+D=experiments/augmentation
+OPEN="$R/augmentation/open-first"
+CUDA_VISIBLE_DEVICES='' python -B "$D/freeze.py" --executor-only --out "$OPEN" simulated-conversation-human-{open-0,open-1,speaker-stream}-v1
+python -B "$D/sequence_mix.py" "$OPEN"
+```
+
+A session length here counts only supervised requests. Each form is the complete ordered list of operation names for one request. Pairs are adjacent supervised requests within one session and can have intervening context. A switch means one list has a drawing operation and the other has none. This comparison counts distinct forms, not unique effects or correct interpretations. Replaying a transition cannot prove that the teacher understood the user.

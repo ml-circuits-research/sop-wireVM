@@ -4,6 +4,35 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Varietatea programelor și ce vede modelul · 16:38 CET
+
+**Separarea datelor.** Cererile și lumea proprietarului au fost folosite doar ca test privat, cu deciziile înregistrate. Excludem aceste conversații din corpus, din cererile către furnizori, din selecție și din exemplele date simulatoarelor. Putem măsura lipsurile generale pe programele de antrenare și putem varia independent situațiile din simulări.
+
+[Numărătoarea programelor](experiments/augmentation/results/open-first-mix.json) folosește aceleași unități pentru ambele ediții. O secvență reține operațiile în ordine, fără argumente. Lungimea unei sesiuni numără numai cererile care oferă ținte. [Reproducere](experiments/augmentation/README.md#open-session-coverage-before-training).
+
+| Ce apare în date | Antrenarea inițială | Terra, primele două loturi deschise și fluxul SODA |
+|---|---:|---:|
+| Cereri cu țintă | 871.051 | 937 |
+| Sesiuni cu cel puțin o țintă | 510.081 | 81 |
+| Sesiuni cu o singură țintă | 421.063 | 1 |
+| Sesiuni cu cel puțin zece ținte | 9.405 | 66 |
+| Secvențe distincte pe cerere | 83 | 230 |
+| Perechi distincte de secvențe consecutive | 265 | 583 |
+| Cel puțin două creări de noduri într-o cerere | 0 | 41 |
+| Cel puțin două săgeți într-o cerere | 2.633 | 28 |
+| Citire de câmp prin frame-lookup | 102.327 | 50 |
+| Căutare în bibliotecă | 1.948 | 1 |
+
+În [edițiile noi](https://github.com/ml-circuits-research/sop-llm-dataset/tree/540ad3b1/dataset/assistant), 359 din 937 de cereri folosesc una dintre cele 193 de secvențe absente în baza veche. Pot exista și pași inutili. Aceste programe au trecut reluarea tehnică, fără verdict semantic. Nu au participat la comparația pe cele 774 de cereri revizuite. În acea comparație, la prima trecere suplimentară, wireVSS a trecut 16.154/20.604 cereri de dezvoltare fără simulări și 16.049 cu simulări. Ambele brațe păstrează modelul inițial de la trecerea 4, cu 16.576/20.604.
+
+### Intrarea apiLLM
+
+[Contractele și formarea mesajului](experiments/api/single.mjs) specifică o operație cu tipurile argumentelor pe fiecare linie. [Starea publică](browser/editor-vm.mjs) conține fire SOP pentru obiecte, proprietăți, selecție, rezumatul istoricului de editare, clarificări și memoria activă. [Intrarea textuală](browser/editor.mjs) include mesajul curent și identificatorii valorilor copiabile din citire. [Adaptorul de scheme](experiments/schema_tools/frames.mjs) include și declarațiile și marcajele. La următoarea decizie se adaugă firele operațiilor executate în această cerere, rezultatele și eventual motivul ultimului refuz. Conversația integrală și arborele sintactic complet nu sunt în acest mesaj. În simulatorul deschis, partea publică fixă se mută în instrucțiunile de sistem pentru reutilizare. Profesorul poate anunța și oprirea după un apel reușit. Omul simulat primește schimburile anterioare și desenul vizibil.
+
+**Verificări separate.** [Proba pe 14 cereri sintetice](experiments/api-diagnostic/sample-board.md) are 12 reușite stricte pentru Terra și câte 7 pentru fiecare politică locală. Un program alternativ al ambelor modele locale obține același desen și aceeași selecție. Acest lot este prea mic pentru o estimare generală. În testul privat am reluat 26 de cereri cu 85 de decizii înregistrate și 24 de gesturi directe. Am verificat efectele și restaurarea lumii. Reluarea deterministă nu măsoară capacitatea modelului de a alege din nou aceiași pași.
+
+**Limită de instrument.** În [schema de acces](worlds/knowledge/access.sop) sunt nouă câmpuri pentru animale, geografie și zile. [Adaptorul](browser/library-acts.mjs) numără rândurile SQLite și publică numai faptele acoperite de aceste declarații. O căutare cu rezultate poate deci oferi zero dovezi modelului. O căutare fără dovezi poate și bloca revenirea la clarificare. Separat, o replică din catalog în formă de întrebare nu creează automat o întrebare activă în memorie. Acestea sunt limite de testat pe intrări independente înaintea schimbării meniului.
+
 ## Ce acoperă demo-ul și testul · 16:30 CET
 
 [Demo-ul publicat](https://ml-circuits-research.github.io/nlu-demo/) la [ad9a459](https://github.com/ml-circuits-research/nlu-demo/commit/ad9a459) păstrează ponderile. Am verificat cele 12 fișiere livrate. Cele patru butoane de fișiere au pictograme, titluri și nume accesibile. [Settings](https://ml-circuits-research.github.io/nlu-demo/settings.html) arată dacă e activ API-ul și permite pornirea explicită cu modelul ales. În chat vezi cine răspunde. O propunere de ștergere a unui obiect de către model cere confirmare, inclusiv pentru săgețile care ar dispărea. La refuz se păstrează lumea inițială. Editarea directă rămâne la fel.
