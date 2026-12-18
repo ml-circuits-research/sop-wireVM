@@ -146,6 +146,10 @@ python -B "$H/edge_rotation.py" twice
 
 The paired fit checks the initial weights and native corpus signatures against the selected one-pass runs. The same causal per-decision graph is reused within each forward call. Its second pass sees only the first pass on that decision's prefix. The two-pass checkpoint carries its own variant in the manifest. Published weights and the product runtime are unchanged.
 
+## First failure across the 240 mixed sessions
+
+After the ordinary test, use `python -B "$H/panel_steps.py" linked-toolVSS linked-wireVSS` or the corresponding selected archive names. The script reloads those exact archives and replays the 12-turn sessions with the common JavaScript scorer. Every session identifier, side and final verdict must match the original frozen trace. At each turn `passed` counts all turns passing the existing strict check, including recovery after an earlier failure. The conditional rate divides `correct_through` by `correct_before` and stays null when no perfect prefix survives. The first failure counts plus the number of complete sessions must equal 240. This panel has a fixed order and remains separate from selection.
+
 ## Differences by reference operation
 
 Once `final.py` has verified both archives, run from the same environment.
