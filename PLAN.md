@@ -1,4 +1,62 @@
-# Continuarea antrenărilor
+# Starea proiectului și următoarea rundă · 18 decembrie 2026
+
+**Decizie.** Reantrenăm împreună toolVSS și wireVSS la fiecare rundă de modele mici, pe aceleași date verificate. Păstrăm alegerea individuală în demo. Combinarea testată rămâne în afara demo-ului. toolLLM este oprit la cererea proprietarului. Până la oprirea mașinii, jurnalul ajunsese la 600 de actualizări, fără o salvare reluabilă. Am reconstruit intrările meniului ales din datele publice și am verificat amprentele ambelor fișiere și ale meniului. [Modificarea de recuperare](https://github.com/ml-circuits-research/sop-wireVM/commit/28755e21) rămâne separată și neverificată în antrenare.
+
+## Unde greșește fiecare
+
+[Demo](https://ml-circuits-research.github.io/nlu-demo/) · [Toate cele șase variante](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) · [Rezultate pe operații](experiments/compare/results/continued/)
+
+Pe cele 28.972 de cereri de test, modelul rulează apelurile și păstrează starea produsă de ele. Grupăm după programul de referință, inclusiv când modelul alege domeniul greșit. Măsurăm efectul strict al cererii întregi. O greșeală veche poate strica și un răspuns ulterior. Proba nu măsoară naturalețea conversației. Niciunul dintre cele șase modele nu a dus la capăt fără eroare vreunul dintre cele 240 de dialoguri mixte de câte 12 pași.
+
+| Meniu | toolVSS desen din 14.959 | wireVSS desen | toolVSS dialog din 14.013 | wireVSS dialog |
+|---|---:|---:|---:|---:|
+| 60 operații | 55,65% | 73,97% | 36,41% | 40,78% |
+| 66 fără indicii despre tipul valorii | 56,45% | 76,13% | 37,07% | 46,28% |
+| 66 cu indicii | 54,72% | 75,47% | 36,94% | 50,52% |
+
+Cu 66 fără indicii, cererile care încep cu adăugarea unui nod reușesc în 87,70% la toolVSS și 98,05% la wireVSS (1.130 cereri). Cele care încep prin alegerea a două noduri ajung la 6,26% și 98,15% (703), iar poziționarea relativă la 27,27% și 97,42% (660). Sunt categorii după primul apel de referință. Ca să localizăm eroarea în alegerea argumentelor trebuie verificată și prima decizie greșită, pornind de la aceeași stare corectă.
+
+Reproducere cu obiectele publicate, după pregătirea din [ghid](experiments/compare/README.md) și `package_selected.py`.
+
+```sh
+DR="$DR/compare/continued/verification" python experiments/compare/domains.py {baseline,plain,typed}-{toolVSS,wireVSS}
+```
+
+## Poate toolVSS să ofere o a doua opinie?
+
+[Cod, comenzi și rezultate](https://github.com/ml-circuits-research/sop-wireVM/tree/2e98459f/experiments/compare/results/opinion). Am folosit variantele publicate cu 66 de operații și indicii. Ambele propun un program pe aceeași stare. La primul dezacord, diferența dintre primele două scoruri pentru operație sau argument decide dacă preluăm programul toolVSS. Regula s-a fixat pe 20.604 cereri de dezvoltare. La test, combinația și wireVSS singur au evoluat în sesiuni independente.
+
+| Test | wireVSS | Împreună | Corectate | Stricate | Diferență în puncte, interval 95% pe sesiuni |
+|---|---:|---:|---:|---:|---|
+| Desen | 11.289 | 11.243 | 414 | 460 | −0,31 [−0,80, +0,18] |
+| Dialog | 7.079 | 6.928 | 155 | 306 | −1,08 [−1,57, −0,59] |
+| Total | 18.368 (63,40%) | 18.171 (62,72%) | 569 | 766 | −0,68 [−1,10, −0,26] |
+
+Pe aceeași stare a combinației, toolVSS a avut singur soluția în 654 de cazuri, iar wireVSS în 3.877. Aceste cifre descriu oportunități la pasul curent. Tabelul include și consecințele schimbărilor anterioare. Pe cele 1.392 de cereri suplimentare, diferența a fost de +0,43 puncte [−0,07, +1,04]. Nu avem un câștig demonstrat. Proba a calculat ambele programe integral, deci nu estimează costul unei implementări selective.
+
+## Ce am aflat despre identificatori
+
+[Cod, comenzi și rezultate](https://github.com/ml-circuits-research/sop-wireVM/tree/a98220af/experiments/compare/results/permuted). Am folosit aceleași trei treceri ca variantele de control cu indicii, cu 904.035 prezentări ponderate pe trecere. Am ascuns declarațiile rezervate la antrenare și am permutat pe sesiune identificatorii și numele din intrarea modelelor. Executorul păstrează catalogul real. Ambele variante experimentale au fost alese la trecerea 3.
+
+| Model | Test obișnuit | Același test, doar numele interne schimbate |
+|---|---:|---:|
+| toolVSS publicat | 46,12% | 28,31% |
+| toolVSS experimental | 19,55% | 23,99% |
+| wireVSS publicat | 63,40% | 36,46% |
+| wireVSS experimental | 29,06% | 37,22% |
+
+Pe testul obișnuit, ambele experimente au rezolvat 0/396 pentru hobby, deși proprietatea era indicată de fiecare dată, în 280 de cazuri singură dacă includem și indiciile de tip. Pentru group, 0/204 aveau marcaj și niciunul dintre modele nu a cerut clarificare. Nu există exemple în celelalte două combinații de concept și prezență a indiciului. Întrebările se numără după starea raportată de tool, fără o evaluare a relevanței.
+
+**Limită măsurată.** Cele cinci declarații reintroduse la test schimbă și adresele tuturor firelor sesiunii. Pe 20.604 cereri de dezvoltare am păstrat greutățile și exact aceleași 170 de opțiuni, apoi am rezervat cinci poziții inaccesibile la capătul catalogului. Doar adresele dinamice și referințele către ele se schimbă. toolVSS scade de la 46,58% la 34,60%, wireVSS de la 66,44% la 51,32%. Encoderul reprezintă legătura prin numărul țintei. Experimentul combinat nu izolează efectul permutării.
+
+## Următoarea rundă propusă
+
+1. Separăm în encoder adresele catalogului de cele ale firelor sesiunii. Legăturile SOP și argumentele executorului rămân intacte. Înainte de antrenare verificăm automat că adăugarea unor poziții inaccesibile nu modifică observațiile, referințele sau țintele existente. Verificăm aceeași reprezentare în simulator și în browser.
+2. Reantrenăm ambele modele prin pworker pe aceleași sesiuni și în aceeași ordine. Comparăm cu același meniu cu indicii, schimbând numai adresarea. Alegem pe dezvoltare după efecte autonome și păstrăm ultima îmbunătățire. Nu modificăm simultan datele, ponderile sau vocabularul.
+3. Repetăm controlul de adresare, testul obișnuit separat pe desen și dialog, cele 240 de dialoguri, conceptele rezervate și redenumirea. Raportăm și prima eroare la cele două referințe de desen, cu starea corectă și cu starea proprie. Dacă adresarea stabilă elimină sensibilitatea dar rămân confuziile, următoarea întrebare este dacă modelele folosesc efectiv legătura dintre marcaj și declarația indicată. Verificăm asta separat înainte să schimbăm datele sau arhitectura.
+4. Nu publicăm variantele experimentale în demo. Un eventual selector nou trebuie validat pe sesiuni întregi. Setul actual a fost deja consultat, deci confirmarea unei îmbunătățiri va necesita și cereri independente de generatoare.
+
+# Istoricul rundei din 17 decembrie 2026
 
 * Fiecare dintre cele șase rulări continuă din greutățile de la trecerea 3. Starea AdamW nu fusese salvată. O reinițializez o singură dată și păstrez rata finală a programului inițial (12% din rata de vârf, 0,000192 pentru toolVSS și 0,000096 pentru wireVSS). Acest nivel e comun finalului rulării și continuării, fără a ghici câte treceri urmează. Păstrez pentru fiecare trecere greutățile, starea optimizatorului și scorul. Datele, ordinea determinată de numărul trecerii, limitele și executorul rămân aceleași.
 * La prima egalitate sau scădere a numărului de cereri rezolvate autonom pe dezvoltare opresc varianta și păstrez trecerea anterioară. Între meniuri aleg pentru fiecare model pe cele 19.703 cereri comune de dezvoltare. La egalitate prefer meniul de 60, apoi 66 fără tip. Pentru toolLLM aleg între cele două meniuri de 66 după suma rezultatelor celor două modele pe toate cele 20.604 cereri de dezvoltare, cu preferință pentru cel fără tip la egalitate.
@@ -38,7 +96,7 @@ Niciun model nu a executat corect toți cei 12 pași ai vreunuia dintre cele 240
 
 `DR="$DR/compare/continued/verification" python experiments/compare/evaluate.py plain-toolVSS 4`
 
-## Salvări toolLLM
+## Salvări toolLLM (rulare întreruptă, în pauză)
 
 Rularea lungă folosește meniul de 66 fără tip, cu prioritate pentru experimentul separat pe modelele mici. Comanda de pornire sau reluare este `python experiments/compare/language.py`. Din 14.126 de actualizări pe trecere (904.035 prezentări), salvez la pașii 3.532, 7.063, 10.594 și 14.126. La viteza anterioară înseamnă circa 6,5 ore între două evaluări. Evaluarea folosește toate cele 20.604 cereri de dezvoltare, cu apeluri proprii, efect strict, 16 sesiuni paralele și exportul Q5 efectiv. Se păstrează maximul anterior la prima stagnare sau scădere. Rata rămâne la 15% din vârf după prima trecere.
 
