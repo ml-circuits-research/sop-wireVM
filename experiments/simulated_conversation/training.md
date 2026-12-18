@@ -39,6 +39,7 @@ The UTF-8 header is `session,turn,judge,verdict,reason`. Additional columns are 
 |---|---|---|
 | `accept` | All executed actions, arguments, effects and reply fit the human request. An alternative must be justified by the public input alone. | Every supplied judge must agree to expose that program as a target. |
 | `context` | The committed world is correct and safe to keep. The reply may be partial or a choice may depend on unavailable information. | Recreate the world through the executor. No supervised decisions. |
+| `error-context` | A reviewed local error in a training conversation. The next inputs remain public and independently interpretable. | Replay the mistake with zero targets. Withhold every subsequent decision unless explicitly cleared on that actual state in `step_reviews.csv`. |
 | `reject` | Unsafe state, role reversal, leaked answer, unrelated edit or unreliable evidence. | Exclude the committed turn and its dependent suffix. Missing required reviews do the same. |
 
 A reader failure or rollback has no state effect. Exclude all its attempts and keep evaluating later turns on the unchanged world. A refusal inside a repaired transaction has no target. The successful actions must still be justified independently. Exact replay alone cannot decide whether a human would find a response appropriate. In particular the executor cannot detect that a simulated human gave away a hidden answer or started speaking as the assistant.
@@ -139,7 +140,13 @@ Turn numbers start at zero. Calls are increasing, space-separated, one-based
 indices into the original committed program, after removing rejected attempts.
 The program must match the original exactly. The manifest column is the SHA-256
 of the original source manifest. The reviewer must be a required independent
-judge with a context vote for that turn. Write `yes` or `no` separately for STOP.
+judge with a context vote for that turn. After an error-context turn an
+accept vote also requires a step review. Explicitly list every later call
+whose inputs and effect do not rely on the false assertion. Include STOP
+only when the request was answered. For instance, the wrong goal of a
+picnic can remain in the simulated world while a later correction to a
+separate course is learned. Suppress any answer relying on the false
+claim. Use reject for goal exposure or when independence is uncertain. Write `yes` or `no` separately for STOP.
 An earlier unrelated but safe action can be omitted while retaining later useful
 decisions. A receipt, social reply or field name alone does not establish correctness.
 

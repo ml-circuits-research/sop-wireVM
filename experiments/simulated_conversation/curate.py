@@ -58,7 +58,7 @@ def verdicts(paths, judges, audit):
             judge, verdict, reason = (row[k].strip() for k in ("judge", "verdict", "reason"))
             key = row["session"], int(row["turn"])
             require(judge and reason and key[1] >= 0, f"Missing judge or reason for {key}")
-            require(verdict in ("accept", "context", "reject"), f"Unknown verdict for {key}")
+            require(verdict in ("accept", "context", "error-context", "reject"), f"Unknown verdict for {key}")
             require(judge not in votes[key], f"Repeated vote by {judge} for {key}")
             votes[key][judge] = dict(verdict=verdict, reason=reason)
     return votes, sources
@@ -154,6 +154,7 @@ def select(meta, batch, checked, source, votes, judges, audit):
     held = any(held_concepts({"calls": t["row"]["program"]}) or held_text(t["row"]["text"])
                for t in batch["turns"])
     blocked = False
+    after_error = False
     for i, (turn, check) in enumerate(zip(batch["turns"], checked, strict=True)):
         r = turn["row"]
         reviews = votes.pop((sid, i), {})
@@ -188,6 +189,14 @@ def select(meta, batch, checked, source, votes, judges, audit):
                 status["structural_problem"] = reason
             if any(v["verdict"] == "context" for v in reviews.values()):
                 reason = "context-review"
+            # A local error may be reproduced but can never be a label.
+            # Every later decision requires explicit review on that actual world.
+            if any(v["verdict"] == "error-context" for v in reviews.values()):
+                after_error = True
+                reason = "error-context"
+            elif after_error:
+                reason = "after-error"
+                status["after_error"] = True
             row = dict(source=source, module="simulated", split="train", session=sid, turn=check["turn"],
                        text=r["text"], syntax=r["syntax"], calls=r["program"], expected=r["response"],
                        example="context" if reason else "target")
@@ -220,9 +229,11 @@ def apply_steps(staged, approved, manifest):
         if check is None:
             continue
         row = entry.get("row")
-        require(row and row["example"]=="context" and status["reason"]=="context-review"
+        require(row and row["example"]=="context" and status["reason"] in ("context-review", "after-error")
                 and not status.get("structural_problem")
-                and status["judges"][check["judge"]]["verdict"]=="context",
+                and check["judge"] in status["judges"]
+                and (status["judges"][check["judge"]]["verdict"]=="context"
+                     or status.get("after_error")),
                 "Only independently reviewed safe context may supply individual decisions")
         require(check["manifest"]==manifest and check["program"]==digest(row["calls"].encode()),
                 "Call review refers to a different program")
@@ -309,6 +320,9 @@ def curate(args, output):
     require(not paths or (not evaluation and not args.audit_only), "No call reviews in evaluation or audit")
     approved, sources=reviewed_steps(paths,args.judge)
     report = dict(format="simulated-evaluation-v1" if evaluation else "simulated-training-v1", modules=[], judges=args.judge, reviews=reviews, turns=[])
+    if evaluation:
+        require(all(v["verdict"] != "error-context" for group in votes.values() for v in group.values()),
+                "Recovery reviews are training only")
     if sources:
         report["call_reviews"]=sources
     # Keep compact recipes until all modules have been checked for contradictory

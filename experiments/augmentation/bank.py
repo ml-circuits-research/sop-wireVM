@@ -38,11 +38,17 @@ def selected(report):
         require(key not in eligible and row["example"] in ("context", "target"), "Repeated or invalid recipe")
         votes = row["judges"]
         partial = row.get("step_review") if row["example"]=="target" else None
+        if row["example"] == "target" and row.get("after_error"):
+            require(partial is not None, "Recovery requires explicit call review")
         if partial is not None:
             require(row["reason"]=="reviewed-steps" and not row.get("structural_problem")
                     and partial["positions"] and max(partial["positions"]) < row["decisions"]-1
-                    and votes[partial["judge"]]["verdict"]=="context", "Invalid partial supervision")
+                    and partial["judge"] in report["judges"]
+                    and (votes[partial["judge"]]["verdict"]=="context" or row.get("after_error")),
+                    "Invalid partial supervision")
         allowed = {"accept"} if row["example"] == "target" and not partial else {"accept", "context"}
+        if row["example"]=="context" and row["reason"]=="error-context":
+            allowed.add("error-context")
         require(votes.keys() >= set(report["judges"]) and
                 all(v["verdict"] in allowed for v in votes.values()), "Unreviewed recipe")
         eligible[key] = row

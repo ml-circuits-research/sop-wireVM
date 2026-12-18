@@ -54,6 +54,21 @@ class Filtering(unittest.TestCase):
         self.assertNotIn("row", rows[2])
         self.assertNotIn("row", rows[3])
 
+    def test_recovery_only_on_separately_reviewed_later_steps(self):
+        self.votes["one", 0]["judge"] = vote("error-context")
+        self.checked[1]["decisions"] = [["call", [0, 1]], ["done", [0, 0]]]
+        self.votes["one", 3]["judge"] = vote("reject")
+        rows = self.selected()
+        self.assertEqual([s["status"]["reason"] for s in rows],
+                         ["error-context", "after-error", "after-error", "rejected-commit"])
+        check = dict(judge="judge",program=curate.digest(b"unused"),manifest="edition",positions=[0],stop=False)
+        with self.assertRaises(ValueError):
+            curate.apply_steps(rows,{("one",0):check},"edition")
+        curate.apply_steps(rows,{("one",1):check},"edition")
+        self.assertEqual([s["row"]["example"] for s in rows[:3]],["context","target","context"])
+        self.assertEqual(rows[1]["row"]["learn_steps"],[0])
+        self.assertNotIn("row",rows[3])
+
     def test_rejected_transaction_preserves_next_target(self):
         self.checked[1] = {"skip": "rollback"}
         self.votes["one", 1]["judge"] = vote("reject")

@@ -30,6 +30,23 @@ class Admission(unittest.TestCase):
         with self.assertRaises(ValueError):
             join(report,groups,True)
 
+    def test_partial_and_recovery_training_never_widen_transfer(self):
+        report,groups=fixture()
+        prior, target = report["turns"][1:]
+        prior.update(reason="error-context")
+        prior["judges"]["review"]["verdict"]="error-context"
+        target.update(reason="reviewed-steps",decisions=3,after_error=True,
+                      step_review=dict(judge="review",positions=[0],stop=False))
+        with self.assertRaises(ValueError):
+            join(report,groups,True)
+        report["format"]="simulated-training-v1"
+        for row in groups[0]:
+            row["split"]="train"
+        self.assertEqual(join(report,groups)[("abc",1)],("abc",2))
+        target.pop("step_review")
+        with self.assertRaises(ValueError):
+            join(report,groups)
+
     def test_coverage_and_exclusive_other(self):
         report,_ = fixture()
         with tempfile.TemporaryDirectory() as tmp:

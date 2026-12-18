@@ -11,7 +11,7 @@ from intervals import TAGS
 
 HERE = Path(__file__).resolve().parent
 sys.path.extend(map(str, (HERE.parent, HERE.parents[1]/'simulated_conversation')))
-from bank import require, sha
+from bank import require, selected, sha
 from curate import Edition
 from archive import string
 
@@ -48,17 +48,22 @@ def join(report,groups,transfer=False):
     split = 'transfer' if transfer else 'train'
     expected = 'simulated-evaluation-v1' if transfer else 'simulated-training-v1'
     require(report['format']==expected and report['judges'],'Expected an independent reviewed selection')
-    eligible = {}
-    for r in report['turns']:
-        if r['example']=='skip':
-            continue
-        k = r['source'],r['session'],r['committed_turn']
-        require(k not in eligible and r['example'] in ('target','context'),'Ambiguous or invalid clock')
-        votes = r['judges']
-        allowed = {'accept'} if r['example']=='target' else {'accept','context'}
-        require(votes.keys()>=set(report['judges']) and all(v['verdict'] in allowed for v in votes.values()),
-                'Missing or invalid review')
-        eligible[k] = r
+    if transfer:
+        require(not any(r.get('step_review') for r in report['turns']),
+                'Transfer requires whole approved requests')
+        eligible = {}
+        for r in report['turns']:
+            if r['example']=='skip':
+                continue
+            k = r['source'],r['session'],r['committed_turn']
+            require(k not in eligible and r['example'] in ('target','context'),'Ambiguous or invalid clock')
+            votes = r['judges']
+            allowed = {'accept'} if r['example']=='target' else {'accept','context'}
+            require(votes.keys()>=set(report['judges']) and all(v['verdict'] in allowed for v in votes.values()),
+                    'Missing or invalid review')
+            eligible[k] = r
+    else:
+        eligible = selected(report)
     require(len({key(r) for r in report['turns']})==len(report['turns']),'Duplicate source turn')
     mapped = {}
     for group in groups:
