@@ -1,5 +1,6 @@
 # Notes for coding agents
 
+- Run training through the workspace **pworker** scheduler. Use the [small-model job and preflight](experiments/compare/README.md#training-through-pworker) and the [Ploinky Workers runbook](https://github.com/AssistOS-AI/Ploinky-Worker/blob/main/docs/training.md). Plan first, submit once, record the ID and monitor the original job through completion. Verify actual recovery checkpoints and input digests before a retry. Keep the language model paused until the owner explicitly resumes it.
 - Commit each verified fix as a focused change and report the commit and test status at each phase. Keep experimental branches separate from published models.
 - Retrain both toolVSS and wireVSS in every small-model round on the same verified inputs. Report drawing and dialogue separately. Run toolLLM at the agreed milestones.
 

@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
-# Run from the repository root, after all checks and menu assembly.
+# A dry run unless the caller explicitly asks to submit. All scheduling is pworker's.
 set -euo pipefail
-here=experiments/compare
-bash "$here/select.sh" "${1:-14}" > "$DR/compare/select.log" 2>&1 &
-selector=$!
-trap 'kill "$selector" 2>/dev/null || true' ERR
-for arm in typed plain baseline; do
-    date
-    test -s "$DR/compare/$arm/prepared.json"
-    python -u "$here/train.py" "$arm" > "$DR/compare/fit-$arm.log" 2>&1
-done
-wait "$selector"
-trap - ERR
-python -u "$here/train.py" language > "$DR/compare/fit-language.log" 2>&1
-python "$here/release.py" language manifest
-date
+cd "$(dirname "$0")/../.."
+action=${1:-plan}
+stage=${2:-probe}
+case "$action" in plan|submit) ;; *) echo 'usage: queue.sh [plan|submit] [probe|check|train|continue]' >&2; exit 2;; esac
+case "$stage" in probe|check|train|continue) ;; *) echo 'Unknown small-model stage.' >&2; exit 2;; esac
+export PWORKER_HOME="${PWORKER_HOME:-$(realpath ../.pworker-home)}"
+cli="${PWORKER_CLI:-../external/Ploinky-Worker/bin/pworker.mjs}"
+venv="${VIRTUAL_ENV:-$HOME/nlp-venv}"
+test -x "$venv/bin/python"
+test -s "$PWORKER_HOME/config.json"
+exec node "$cli" gpu-job "$action" --kinds "$PWD/workflows/jobs" --kind wirevm-small \
+    --name "wirevm-small-$stage" --param "root=$PWD" --param "venv=$venv" --param "stage=$stage"
