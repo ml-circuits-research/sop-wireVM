@@ -14,7 +14,7 @@ import {request} from '../compare/inference.mjs'
 import {translator} from '../schema_tools/translate.mjs'
 import {sentences} from '../schema_tools/load.mjs'
 import {parseProgram} from '../../browser/editor-vm.mjs'
-import {restore} from '../../browser/editor-state.mjs'
+import {restore,openState,readState} from '../../browser/editor-state.mjs'
 import {initial,start} from '../../browser/editor-scene.mjs'
 import {renamed} from './symbols.mjs'
 import {offset} from './positions.mjs'
@@ -45,6 +45,14 @@ function first(want,got){
   }
   return null
 }
+// After a rejected first turn, start() is still the exact committed parent.
+// Materialize its implicit empty world only for the pre-turn diagnostic.
+// The model, the strict scorer and subsequent requests keep the original object.
+function entryEffect(session){
+  if(session.world)return effect(session)
+  const current=openState(runtime.host,session)
+  return effect({...session,...readState(runtime.host,current),current})
+}
 async function inspect(group){
   const ext=!!group[0].module
   const control=ext?{...runtime,projection:null}:{host:runtime.host,parse:runtime.parse}
@@ -71,7 +79,7 @@ async function inspect(group){
     const refs=new Set(input.markers.flatMap(w=>w.slots.filter(([,k])=>k==='ref').map(([, ,v])=>v)))
     const asked=!actual.error&&actual.observations.some(w=>['vm.result','frames.receipt'].includes(w.type)&&w.slots.some(([k,,v])=>k==='status'&&v==='question'))
     rows.push({ok,content:content(gold,expected,actual),elapsed,first:first(want,actual.calls),
-      altered:gold!==state&&!same(effect(gold),effect(state)),stateEqual:!!actual.session.world&&same(effect(expected.session),effect(actual.session)),
+      altered:gold!==state&&!same(entryEffect(gold),entryEffect(state)),stateEqual:!!actual.session.world&&same(effect(expected.session),effect(actual.session)),
       refs:[...refs],asked,error:actual.error??null,response:actual.response,gold_response:expected.response,
       calls:actual.calls,gold_calls:want})
     state=actual.session
