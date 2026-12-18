@@ -11,7 +11,9 @@ flock -n "$lock"
 test "$(cat /proc/self/oom_score_adj)" = 1000
 test -n "$PYTORCH_CUDA_ALLOC_CONF"
 test -s "${SOP_GPU_JOBS:-/tmp/soplang-gpu-jobs}/$PPID"
-if [[ ${2:-} == growth ]]; then
+if [[ ${2:-} == referents ]]; then
+  python -B experiments/world_context/referents.py
+elif [[ ${2:-} == growth ]]; then
   python -B experiments/world_context/growth.py
 elif [[ ${2:-} == steps ]]; then
   python -B experiments/world_context/steps.py

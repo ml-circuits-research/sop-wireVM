@@ -337,3 +337,23 @@ done
 PYTHONPATH="experiments/use_cases:$PYTHONPATH" python -B "$W/outcomes.py" test --growth
 python -B "$W/release_review.py"
 ```
+
+## Matched reference prefixes
+
+Predeclared in PLAN.md at 18da2e6c. Rebuild both training overlays in the previous sections. Keep the original steps continuation and sibling dataset editions available. These 4,882 positions have the same texts, current syntax and desired actions as their steps controls. 4,420 now have a non-person inventory and 462 a connected board. A lookup uses the full recipe digest, including the original board. The drawing precedes the added memory. Its existing node pointers stay fixed. Other dynamic pointers shift by the measured difference in length. Check the type and position of each recorded pointer against the original bank, including STOP. Compare [the resulting array hashes](results/referents-input.json). The original policy's shared fallback for unseen reference roles is preserved on both training and runtime paths. A hash for such an edge in the bank log denotes the role of a wire reference, unrelated to the experiment on lexical evidence for nouns.
+
+```bash
+python -B "$W/referent_source.py"
+for k in {0..4}
+do
+  node "$W/referent_replay.mjs" "$k" 5 > "$WORKDIR/referents/part-$k.jsonl"
+done
+python -B "$W/referent_data.py"
+cmp "$WORKDIR/referents/supplements.json" "$W/results/referents-input.json"
+params=(--kinds "$PWD/workflows/jobs" --kind wirevm-referents-context --name wirevm-referents-context
+        --param "root=$PWD" --param "venv=$VIRTUAL_ENV")
+node "$cli" gpu-job plan "${params[@]}"
+node "$cli" gpu-job submit "${params[@]}"
+```
+
+The CPU preflight reproduced 89,893 training presentations, 245,004 decisions and the same order digest as steps. The new targets contain 2,168 normalized texts, 1,239 programs with dialog-resolve, 139 with dialog-pick and 117 with dialog-correct. These are overlapping counts. The input audit bounds every decision at 208 positions and the largest visible world at 176 wires. The full run checks the order and the same optimizer checkpoint for each model.
