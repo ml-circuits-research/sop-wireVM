@@ -35,7 +35,10 @@ try{
       const entry=histories[k]
       entry.state??=restore(runtime.host,entry.snapshot)
       try{
-        steps=await replay({runtime,...ctx},g,entry.state)
+        // First pass preserves literal answer equality. pack.mjs subsequently
+        // admits only the clock-specific realisation of the same catalogue group.
+        steps=await replay({runtime,...ctx},g,entry.state,undefined,
+          (_,a,b)=>a.svg===b.svg&&a.response===b.response)
         status='long'
       }catch(e){
         if(e instanceof TypeError||e instanceof ReferenceError||e instanceof assert.AssertionError)throw e

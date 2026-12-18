@@ -47,7 +47,7 @@ export function checkState(plain,joined,prior){
   if(!equal(options?[field,options.map(move)]:[],b.clarification))fail('ambiguity change')
 }
 
-export async function replay(ctx,session,prior,inspect=()=>{}){
+export async function replay(ctx,session,prior,inspect=()=>{},accept=delivered){
   const {runtime,gold,begin}=ctx,{host,lib}=runtime
   let plain=begin(session[0]),state=combine(host,plain,prior)
   const steps=[]
@@ -64,7 +64,7 @@ export async function replay(ctx,session,prior,inspect=()=>{}){
     const length=tx.enc.features.length
     if(length>lib.config.positions)fail('position limit')
     const result=tx.finish()
-    if(!delivered(runtime,origin,result,plain,state))fail('answer change')
+    if(!accept(runtime,origin,result,plain,state))fail('answer change')
     checkState(origin.session,result.session,prior)
     if(row.example!=='context'){
       inspect(tx.enc,decisions,row)
