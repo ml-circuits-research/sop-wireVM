@@ -116,13 +116,8 @@ def train_pass(arm,mode,k,c,data):
 
 def choose():
     rows=[json.loads((folder(a,m)/'selection.json').read_text()) for a in ARMS for m in SMALL]
-    main={}
-    for m in SMALL:
-        group=[r for r in rows if r['model']==m]
-        assert {r['common']['total'] for r in group}=={19703}
-        main[m]=max(group,key=lambda r:r['common']['success'])['arm']
-    totals={a:sum(max(r['counts']) for r in rows if r['arm']==a) for a in ('plain','typed')}
-    save(OUT/'choice.json',dict(main=main,language=max(totals,key=totals.get),combined=totals))
+    from selection import on_full_panel
+    save(OUT/'choice.json',on_full_panel(rows))
 
 def main(workers):
     require_fit_checks()
