@@ -77,3 +77,17 @@ done
 ```
 
 The ordinary test has 28,972 scored turns. The 1,392 supplements and 240 complete sessions are separate. Compare the paired domains and the full ordinary set. The selected epoch maximizes total autonomous dev success. The reported two-domain frontier includes epochs not dominated simultaneously on drawing and dialogue. It never changes the selected model.
+
+## Rank the arguments on development
+
+After all three stages have selected both checkpoints, run the following commands from the same environment. The job uses the saved weights and validates their hashes. It does not update them.
+
+```sh
+python -B -m unittest discover -s experiments/references -p 'test_*.py'
+for action in plan submit; do
+  pworker gpu-job "$action" --kinds "$PWD/workflows/jobs" --kind wirevm-selected-audit \
+    --name wirevm-selected-audit --param "root=$PWD" --param "venv=$VIRTUAL_ENV"
+done
+```
+
+`$R/pointer-audit-731.json` records whether the expected tuple is among the top 1, 4 and 8 choices when the operation is given and when the model chooses it. Each decision has the correct prefix. Coverage across these prefixes does not measure success after executing an alternate program. The linked control permutes message destinations within the same decision and type and preserves their multiplicities. Neither that permutation nor the expected calls enter the executor in autonomous evaluation.
