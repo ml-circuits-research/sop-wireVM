@@ -4,6 +4,35 @@
 
 ## Ce se poate încerca și verifica · 18 decembrie 2026
 
+### Modelele din demo · ediția 0603b0aac9ef98fc
+
+| Model public | Desen, 14.959 | Dialog, 14.013 | Sesiuni complete, 240 |
+|---|---:|---:|---:|
+| [wireVSS steps](experiments/world_context/results/test-steps-wireVSS.json) | 12.615 · 84,33% | 8.575 · 61,19% | 0 |
+| [toolVSS growth](experiments/world_context/results/test-growth-toolVSS.json) | 10.662 · 71,27% | 6.443 · 45,98% | 0 |
+
+[Demo](https://ml-circuits-research.github.io/nlu-demo/) · [Modelele anterioare](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) · [Verificare în Chromium](experiments/world_context/results/browser-growth.json) · [Reproducere](experiments/world_context/README.md)
+
+**Alegere pe toate cele 20.604 cereri de dezvoltare.** În comparația steps → growth, [toolVSS](experiments/world_context/results/paired-growth-toolVSS-dev.json) urcă de la 14.706 la 15.177 (+2,29 puncte, interval 95% între +1,60 și +2,97). [wireVSS](experiments/world_context/results/paired-growth-wireVSS-dev.json) scade de la 16.953 la 16.746 (−1,00 puncte, între −1,79 și −0,19). O singură inițializare, reeșantionare pe sesiuni. Doar toolVSS a intrat în demo. Față de toolVSS public anterior, pe testul comun câștigă 512 desene și pierde 774 cereri de dialog. Selecția pe dezvoltare are acest cost. Cele 28.972 de cereri de test comune au fost consultate repetat și niciuna nu începe cu peste 100 de fire de stare.
+
+**Ce s-a schimbat la antrenare.** În [84.031 de introduceri sintetice](https://github.com/ml-circuits-research/sop-llm-dataset/tree/92a9f51d/dataset/assistant/editor-history-steps-v1) am găsit 2.042 de potriviri cu exemple scurte din steps. Păstrăm cererea, sintaxa, desenul, programul și efectul fiecăreia. Adăugăm starea construită de introducerile precedente. În [catalogul growth](experiments/world_context/results/review-growth.csv), 63.548 din 89.893 de prezentări (70,69%) din continuarea de 352 de actualizări au simultan minimum zece ture anterioare și peste 100 de fire. Proporția privește numai această continuare. 70.681 combină fapte și noduri.
+
+**Dialog în afara tiparelor de antrenare.** Cu starea proprie, pe 515 cereri din 152 de sesiuni simulate cu Sol, [wireVSS](experiments/world_context/results/transfer-growth-wireVSS.json) trece de la 53 la 72, iar [toolVSS](experiments/world_context/results/transfer-growth-toolVSS.json) de la 46 la 44. Cu lumea de referință la fiecare cerere, rezultatele scad de la 140 la 132 și de la 154 la 134. Niciunul dintre aceste teste nu dovedește atingerea țintei în conversații libere.
+
+**Unde se rupe o sesiune lungă.** În [53 de sesiuni sintetice](experiments/world_context/results/long-growth-development.csv), nicio sesiune integral corectă. Izolând [cele 2.184 de afirmații noi](experiments/world_context/results/incremental.csv), wireVSS steps a înregistrat corect și fără modificări colaterale 1.501 din 1.610 cu rol întâlnit la antrenare și 182 din 574 cu rol nou. Pentru toolVSS growth sunt 1.295 și 53. Am pornit prin PWorker `gpu-d0a387ace3d7` [comparația cu informații publice despre roluri](experiments/role-observations/role-job.md) pe cele 904.035 de prezentări ale martorului twice, cu selecție pe dezvoltare. Experimentul este separat de schimbările istoricului.
+
+**Candidați pentru antrenare.** [Istorice pentru referințe](https://github.com/ml-circuits-research/sop-llm-dataset/tree/367927f4/dataset/assistant/editor-reference-inventories-v1) · [acoperire](experiments/world_context/results/inventory.csv). Din 25.699 de variante de sesiuni am păstrat 13.386 cu efectul original verificat în întregime. Acoperă 58.068 de cereri existente, cu 9.438 de texte distincte, inclusiv 1.699 de corecturi cu pronume și 1.941 de alegeri dintre candidați. Aceleași formulări de alegere se repetă mult (52 distincte). Nu folosim ca ținte alternative cazurile unde se schimbă persoana sau apare o ambiguitate. Două familii cu pronume amestecate rămân fără istoric lung compatibil. Această ediție nu intră în cifrele de mai sus.
+
+### Răspuns la review-ul din 18 decembrie, 19:10
+
+1. Un program de referință per intrare și efect. Pentru meniul extins propun să păstrăm operația singulară pentru obiecte și varianta pe selecție numai pentru mulțimi. Un singur membru cu identitate disponibilă direct intră la singular. Toate întrebările noi se suspendă și se reiau prin familia comună. Pentru aceeași observație cu același efect alegem programul valid cu cele mai puține apeluri, apoi ordinea stabilă a serializării fără identificatorii locali. Efectele incompatibile rămân în raportul de conflicte. Rejucăm fiecare transformare înainte de antrenare. Profilul public al modelelor mici are în continuare 66 de operații.
+2. **Contract propus pentru reluare.** O întrebare identificabilă păstrează operația și rolul lipsă prin referințe la declarațiile profilului. Fiecare argument legat păstrează rol, tip, valoare sau identitate stabilă, tură și dovadă. O selecție păstrează lista ordonată și identitățile obiectelor. Reluarea prin `question-resume` sau `question-pick` trece din nou prin contractul operației, validarea candidaților, poarta de dovezi și confirmările de ștergere. Nicio referință către o valoare temporară dispărută. O referință expirată se raportează. Începem cu set, move, rename, fiecare după 0–3 întreruperi, inclusiv Save/Open, anulare și două întrebări simultane. Rămâne o propunere separată de profilul antrenat.
+3. În [proba Terra](experiments/expanded/results/terra.json), la `stale-after-delete` profesorul cere permisiune pentru ștergere. Obiectul rămâne pe tablă și întrebarea rămâne valabilă. Este o alegere prudentă care ratează efectul cerut de probă. La `unanswered-user`, `frame-lookup` urmat de `dialog-report` raportează necunoscut fără a salva o întrebare. Ulterior lipsește legătura pentru răspunsul scurt. Trebuie păstrată obligația după raportul necunoscut, inclusiv când utilizatorul revine mai târziu.
+4. [Măsurarea ferestrei](experiments/world_context/results/simulated-positions.json) acoperă 5.706 ture din opt module, inclusiv nouă imposibil de citit. Din 5.697 citite, 1.511 au minimum zece schimburi anterioare, 251 au și peste 100 de fire. Aceste 251 provin din numai șase sesiuni. 169 au depășit 256 la cel puțin o decizie. Dintre cele 182 confirmate în acest grup, 119 depășesc 256, 31 depășesc 384 și două depășesc 448. Propun o comparație la 512. Toate deciziile confirmate încap până la 477, dar încercările anulate ajung la 566. Măsurăm costul înaintea promovării. Alternativa, un tool de recuperare selectivă, cere demonstrarea păstrării referințelor necesare. Nicio tăiere a stării.
+5. Cele 480 de ținte de selecție și probele scrise pentru Terra (20 și 11) sunt verificări ale contractelor. Urmează cereri libere de selecție și de reluare. Arhivarea se face după închiderea experimentelor, păstrând toate datele și versiunile.
+
+### Protocol consemnat înaintea rulării
+
 ### Experimentul growth · învățarea unei afirmații în timpul construirii istoricului
 
 Măsurăm întâi separat fiecare afirmație nouă din cele 53 de sesiuni lungi de dezvoltare. Verificăm proprietarul, rolul, tipul entității, câmpul, valoarea, sursa și eventualele modificări colaterale. Păstrăm în paralel scorul strict al întregii lumi. O afirmație nouă corectă poate coexista cu erori mai vechi.
@@ -20,7 +49,7 @@ Pentru comparația cu steps, schimbăm numai lumea dinaintea introducerilor scur
 |---|---:|---:|---:|
 | [wireVSS înainte de rundă](experiments/references/results/round/twice-wireVSS-731-test.json) | 12.078 · 80,74% | 7.304 · 52,12% | 0 |
 | [wireVSS public acum, steps](experiments/world_context/results/test-steps-wireVSS.json) | 12.615 · 84,33% | 8.575 · 61,19% | 0 |
-| [toolVSS public păstrat](experiments/references/results/release-toolVSS-test.json) | 10.150 · 67,85% | 7.217 · 51,50% | 0 |
+| [toolVSS public înainte de growth](experiments/references/results/release-toolVSS-test.json) | 10.150 · 67,85% | 7.217 · 51,50% | 0 |
 | [toolVSS steps, experiment](experiments/world_context/results/test-steps-toolVSS.json) | 10.352 · 69,20% | 5.935 · 42,35% | 0 |
 
 Până la 90% pentru wireVSS mai lipsesc 849 de cereri corecte de desen și 4.037 de dialog, la aceiași numitori. [Versiunea cb9001d9fe9d6f71](https://github.com/ml-circuits-research/nlu-demo/commit/0d4086de3e8ce9c2c42cb24fc4925a196c9cbdac) încarcă modelul 061e149f3e23 la alegerea wireVSS. Am păstrat celelalte variante în pagina de comparație. [Chromium](experiments/world_context/results/browser-steps.json) a reprodus cele 57 de cereri, 121 de apeluri și 3 tranzacții anulate din eșantionul de dezvoltare. După publicare, toate cele 16 fișiere schimbate față de 1b514d7 au avut aceleași amprente pe Pages și local.
