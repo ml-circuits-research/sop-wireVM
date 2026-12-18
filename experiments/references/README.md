@@ -91,3 +91,17 @@ done
 ```
 
 `$R/pointer-audit-731.json` records whether the expected tuple is among the top 1, 4 and 8 choices when the operation is given and when the model chooses it. Each decision has the correct prefix. Coverage across these prefixes does not measure success after executing an alternate program. The linked control permutes message destinations within the same decision and type and preserves their multiplicities. Neither that permutation nor the expected calls enter the executor in autonomous evaluation.
+
+## Provenance and argument compatibility on development
+
+The [current-literal counts](results/current-literal.json) refer to the eight argument slots covered by the existing [proof declaration](../../worlds/frames/arguments.json) in the 66-operation menu. Seven have samples. Every supervised target in these slots was present among the request values on 415,719 training and 9,461 development decisions. Catalog constants of the same type account for most of the difference between 523,237 type-compatible and 59,648 current-input choices on development. Counts are unweighted and include every eligible reference step. This is a coverage check.
+
+```sh
+python -B "$H/proof_counts.py"
+node --test "$H/alternatives.test.mjs"
+python -B "$H/retries.py" separate-toolVSS separate-wireVSS
+```
+
+The offline replay keeps operation logits, the 12-call program limit and the model unchanged. It uses only development sessions and confirms the original score, calls and rejection per request against the saved trace. With the proof applied, a pointer in a declared slot must be a nonempty value from the current reading. All other slots retain the released type mask. A second condition also tries up to the first eight joint tuples for the chosen operation in descending summed logit order. The first executable tuple wins. Each refusal closes the trial transaction. Its replacement starts from the same committed parent and replays only the accepted prefix. A failure at STOP still fails the request. The limit of eight follows the existing rank diagnostic. It bounds the cost and makes no claim about lower-ranked alternatives.
+
+A successful original path already passed these checks and is shared while the parent is identical. A rejected path can branch, and each arm then continues with its own committed state. The evaluator receives the expected actions after prediction. The report separates the proof effect, the additional compatibility check and their combined effect. Wins and losses include propagation. Intervals use 10,000 paired resamples of whole sessions. None of these trial decoders ships in the demo.
