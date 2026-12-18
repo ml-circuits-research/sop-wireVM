@@ -70,11 +70,28 @@ La toolVSS, pe desen mare, în 536/540 de conversații prima operație a fost ș
 
 Exemplu din 810be855 la tura 25, toate cele cinci etichete au fost scurtate. La turele 17 și 19, numele vechi și cel nou produceau aceeași valoare. Am [corectat păstrarea parantezei](https://github.com/ml-circuits-research/soplang-nlu/commit/b063a72) și am verificat ambele forme de ghilimele pe CPU cu rVSS. Rămâne [fragmentarea citatelor](https://github.com/ml-circuits-research/soplang-nlu/blob/b063a72/known-failures.md). Toate cele 13 teste de sintaxă trec. Testul separat de trimiteri externe eșuează în soplang-nlu, cele 31 de semnalări sunt în fișiere identice cu cele din 3ff239f1.
 
+### Ce schimbă un istoric bogat la antrenare
+
+Primele două rânduri înlocuiesc 4.882 dintre cele 89.893 de prezentări cu referințe pe desene mari. Următoarele două izolează mai bine ipoteza. Schimbăm doar istoricul pentru aceleași 14.736 de cereri din 104.629. Trecem de la 62.931 la 77.667 de prezentări cu cel puțin 10 ture anterioare și peste 100 de fire publice. În fiecare pereche folosim aceiași părinți, ordine și optimizator. Procentele sunt efecte autonome pe dezvoltare. Ultima coloană este un diagnostic separat cu formulări libere Sol.
+
+| Experiment și model | Desen din 11.506 | Dialog din 8.197 | Total din 20.604, inclusiv 901 suplimente | Sol din 515 |
+|---|---:|---:|---:|---:|
+| [Înlocuire toolVSS](experiments/world_context/results/paired-referents-toolVSS-dev.json) | 82,86 → 83,55% | 56,37 → 57,46% | 71,37 → 72,09% | 46 → 43 |
+| [Înlocuire wireVSS](experiments/world_context/results/paired-referents-wireVSS-dev.json) | 92,62 → 91,27% | 67,54 → 60,27% | 82,28 → 78,66% | 53 → 48 |
+| [Istoric toolVSS](experiments/world_context/results/paired-returns-toolVSS-dev.json) | 84,36 → 84,82% | 60,10 → 63,89% | 73,88 → 75,49% | 42 → 47 |
+| [Istoric wireVSS](experiments/world_context/results/paired-returns-wireVSS-dev.json) | 91,10 → 92,88% | 68,46 → 65,82% | 82,05 → 81,94% | 52 → 57 |
+
+Pe dialog, istoricul bogat produce la toolVSS 609 câștiguri și 298 de regresii, iar la wireVSS 387 de câștiguri și 604 regresii. Intervalele de 95% pe sesiuni sunt [+2,50, +5,08] și [−3,95, −1,37] puncte. O singură inițializare. Ambele rămân sub perechea publicată pe dezvoltarea completă. [Tabel pe utilizări](experiments/world_context/results/cases-returns-dev.csv) · [Înlocuiri](experiments/world_context/results/cases-referents-dev.csv) · [Procedură](experiments/world_context/README.md#paired-continuation-after-an-interruption).
+
+### Două cerințe în aceeași replică · protocol fixat înainte de antrenare
+
+[Date publicate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/c40754ac/dataset/assistant) · [reformulări](experiments/world_context/results/return-language.csv) · [cereri duble](experiments/world_context/results/joint-language.csv) · [rezultate publice](experiments/world_context/results/joint-development.csv). AGY și Devin au alternat redactarea și verificarea în PWorker. Executorul verifică rezultatele și ambele surse. Am păstrat refuzurile pentru audit. În 1.536 de încercări simple avem 1.332 de reformulări eligibile, 873 de texte distincte. În 800 de încercări compuse avem 680 eligibile, 570 de texte distincte. Toate au cel puțin 61 de ture anterioare și peste 100 de fire. Ele continuă sesiuni existente. Numărul de istorice independente e mai mic decât numărul de cereri.
+
+Pe 216 cereri compuse din alte sesiuni de dezvoltare, cu starea corectă la intrare, wireVSS public rezolvă ambele părți în 16 cazuri (7,41%), numai prima în 150, numai a doua în 21. toolVSS public rezolvă doar prima în 9 cazuri și ambele în zero. De exemplu, din 58 de întrebări despre numele ambilor participanți, wireVSS dă doar primul nume în 57 de cazuri. Pentru 43/216 formularea normalizată apare și în noul modul de antrenare. Le raportăm separat. Aceste cereri urmăresc patru situații construite, fără conversațiile proprietarului.
+
+Comparația pornește din trecerea 4 cu ambele modele twice. Aceleași 104.629 de cereri mixed-returns și 1.332 de reformulări simple. În ultimele 680 de poziții, controlul repetă întrebarea simplă originală și varianta nouă cere două lucruri în aceeași lume. Aceleași 106.641 prezentări, dintre care 79.679 cu istoric lung, aceeași ordine, aceleași loturi și stări AdamW. Numărul deciziilor de prezis diferă deoarece noile programe sunt mai lungi. Verificăm toate cele 20.604 de cereri de dezvoltare, separat cele 216 și panoul Sol. Păstrăm criteriul de selecție pe dezvoltarea completă. Măsurăm și câte cereri pierdem, inclusiv la desen.
+
 ### Verificări în curs
-
-[Comparația cu reveniri](experiments/world_context/README.md#paired-continuation-after-an-interruption) este în coada PWorker ca `gpu-fe0948f2a283`. Verificarea pe CPU confirmă 104.629 prezentări, 288.908 decizii și 409 actualizări planificate pentru fiecare dintre cele patru rulări. Cele două variante au 62.931 (60,15%) și 77.667 (74,23%) prezentări cu ambele condiții de context. Cele 38 de legături cu tip necunoscut la adăugarea desenului reprezintă poziții în ordinea nodurilor. Păstrăm tratamentul lor din modelul inițial pentru ambele variante.
-
-PWorker execută [observațiile despre roluri](experiments/role-observations/role-job.md) în `gpu-d0a387ace3d7`. După acesta urmează [referințele în lumi lungi](workflows/jobs/wirevm-referents-context.md) în `gpu-005268b90f40`. Am verificat separat că [evaluarea finală](experiments/world_context/role_checkpoint.py) reproduce cele 20 de verdicte de dezvoltare din primul lot pentru fiecare arhitectură, la trecerea 1. Verificarea măsoară acordul evaluatorilor.
 
 [Proba pereche cu 540 de conversații de dezvoltare](experiments/world_context/README.md#per-request-comparisons-for-the-referents-and-role-experiments) separă efectul desenului existent de pierderile acumulate în dialog. Verificăm aceeași cerere cu desenul inițial și după 45 de editări. Păstrăm ambele evaluări, cu starea produsă de model și cu starea restabilită înaintea fiecărei cereri. Nicio alegere de model după această probă.
 
