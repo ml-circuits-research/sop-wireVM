@@ -4,6 +4,14 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Decizia următoare pe legăturile SOP
+
+Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după patru treceri, 13.194 cereri sunt corecte, față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
+
+**Experiment separat, fixat înainte de antrenare.** După verificarea rundei cu un pas, încercăm doi pași pe aceleași referințe. Unicul lucru schimbat este distanța direct accesibilă într-un fir. Reutilizăm aceleași ponderi pe ambele treceri prin graf. Nicio listă de cuvinte, etichetă, nouă observație sau regulă de alegere. La fiecare decizie refacem calculul pentru prefixul vizibil. Modelul alege și execută apelurile pe starea proprie.
+
+Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceeași inițializare, pe aceeași ordine, cu aceeași regulă de oprire după o trecere completă fără creștere și păstrăm cel mai bun efect global pe dezvoltare. Raportăm separat desen, dialog, suplimente și controlul cu rotația legăturilor. Verificăm paritatea înainte de lansare. Dacă eticheta ajunge în reprezentarea săgeții, dar alegerea nu urmărește destinația, distanța singură nu explică problema.
+
 ## Merită reîncercată o comandă refuzată?
 
 **Păstrăm refuzul în produs.** [Am verificat sursa](experiments/references/results/current-literal.json) pentru toate argumentele acoperite de declarația `currentLiteral`. Din 523.237 de poziții admise de tip la 9.461 de decizii de dezvoltare au rămas 59.648 după verificarea sursei. Toate țintele rămân disponibile aici și la cele 415.719 alegeri de antrenare. Aplicat singur, acest filtru nu a schimbat nicio reușită la toolVSS cu adrese separate.
