@@ -16,7 +16,7 @@ def stage(smoke=False,language=None):
     shutil.copytree(DEST/'preview',preview,dirs_exist_ok=True)
     for f in (HERE/'ui').iterdir():shutil.copyfile(f,preview/f.name)
     (preview/'experiments/api').mkdir(parents=True,exist_ok=True)
-    for f in ('engine.mjs','transport.mjs'):
+    for f in ('engine.mjs','single.mjs','transport.mjs'):
         shutil.copyfile(HERE.parent/'api'/f,preview/'experiments/api'/f)
     for f in ('inference.mjs','restore-menu.mjs'):
         shutil.copyfile(HERE/f,preview/'experiments/compare'/f)

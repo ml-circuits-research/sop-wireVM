@@ -22,22 +22,32 @@ function stub(){
     const {headers,body,redirect,credentials,referrerPolicy}=options
     const data=JSON.parse(body)
     const prompt=data.messages.at(-1).content
-    const [stage,status]=prompt.split('\nTransaction\n')
-    const {trace}=JSON.parse(status)
+    const system=native?data.system:data.messages[0].content
+    const current=prompt.match(/\nRequest ([^\n]+)\nSpelling /)?.[1]
+    const accepted=prompt.endsWith('Next @t2 or STOP')
+    const rejected=prompt.includes('\nRejected ')
     const correct=(native?headers['x-api-key']===secret&&headers['anthropic-dangerous-direct-browser-access']==='true':
       endpoint.href==='https://api.openai.com/v1/chat/completions'&&headers.authorization==='Bearer '+secret)
       &&redirect==='error'&&credentials==='omit'&&referrerPolicy==='no-referrer'
-      &&!body.includes('test-key-')&&!body.includes('private feedback')&&data.tools.length===67
-      &&data.model==='browser-'+provider
+      &&!body.includes('test-key-')&&!body.includes('private feedback')&&data.model==='browser-'+provider
+      &&!('tools' in data)&&!('tool_choice' in data)&&!('parallel_tool_calls' in data)&&!('functions' in data)
+      &&system.includes('exactly one SOP wire')&&system.match(/^tool\./gm)?.length===66
+      &&data.messages.length===(native?1:2)&&data.messages.at(-1).role==='user'
+      &&prompt.startsWith('Board\n')&&prompt.includes('Client')&&prompt.includes('Cache')
+      &&prompt.includes('Available references by argument type\n')&&prompt.includes('channel.turn $user')
+      &&(accepted||prompt.endsWith('Next @t1 or STOP'))&&!!current
+      &&!prompt.includes('Previous turns')&&(current==='Hello!'||!prompt.includes('Hello!'))
+    const denied=current==='Denied'
     await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,
-      history:stage.startsWith('Previous turns'),prior:stage.includes('[["Hello!"'),
-      repaired:trace.length===2&&!!trace[0].error&&trace[1].result.length>0})})
-    if(stage.includes('Denied'))return Response.json({error:secret},{status:401})
-    const name=trace.length<2?'dialog_reply':'stop'
-    const args=trace.length>=2?{}:{source:'user',choice:trace.length?'speech.greet':'speech.invalid'}
-    const result=native?{content:[{type:'tool_use',name,input:args}],usage:{input_tokens:11,output_tokens:1}}:
-      {choices:[{message:{tool_calls:[{type:'function',function:{name,arguments:JSON.stringify(args)}}]}}],
-        usage:{prompt_tokens:11,completion_tokens:1}}
+      rollback:denied&&accepted,repaired:!denied&&accepted,feedback:rejected})})
+    if(denied&&(accepted||rejected))return Response.json({error:secret},{status:401})
+    let wire='@t1 tool.dialog-reply source=$user choice=$speech.invalid'
+    if(denied)wire='@t1 tool.draw-select target=$obj2'
+    else if(accepted)wire='STOP'
+    else if(rejected)wire='@t1 tool.dialog-reply source=$user choice=$speech.greet'
+    else if(current==='Hi!')wire='malformed private prose'
+    const result=native?{stop_reason:'end_turn',content:[{type:'text',text:wire}],usage:{input_tokens:11,output_tokens:1}}:
+      {choices:[{finish_reason:'stop',message:{content:wire}}],usage:{prompt_tokens:11,completion_tokens:1}}
     return Response.json(result)
   }
 }
@@ -80,14 +90,14 @@ async function testPage(action){
   function check(ok,reason){if(!ok)throw Error(reason)}
   const select=(node,value)=>{node.value=value;node.dispatchEvent(new Event('change'))}
   const fill=(node,value)=>{node.value=value;node.dispatchEvent(new Event('input'))}
-  const settings=(provider,history)=>{
+  const settings=provider=>{
     el('#api-settings').click()
     const key=el('#api-key')
     check(key.type==='password'&&!key.value,'key must be masked and empty')
     select(el('#api-provider'),provider)
     fill(el('#api-model'),'browser-'+provider)
     fill(key,'test-key-'+provider)
-    el('#api-history').checked=history
+    check(!el('#api-history'),'unexpected transcript switch')
     el('#api-save').click()
     check(!el('dialog')?.open,'settings dialog failed')
   }
@@ -110,27 +120,35 @@ async function testPage(action){
     fill(el('.feedback textarea'),'private feedback')
     el('#export').click()
     const chat=await downloaded
-    for(const text of ['apiLLM','browser-'+provider,'Rejected','Committed after a correction','tool.dialog-reply','speech.greet','[Dislike]','private feedback'])
+    for(const text of ['apiLLM','browser-'+provider,'Rejected','Committed after a correction','Step 1 · @t1 tool.dialog-reply source=$user choice=$speech.invalid','Step 2 · @t1 tool.dialog-reply source=$user choice=$speech.greet','Step 3 · STOP','[invalid response omitted]','[Dislike]','private feedback'])
       check(chat.includes(text),'missing from transcript: '+text)
     check(/@\w+ [\w-]+\.[\w-]+ [^\n]+/.test(chat),'expected SOP lines')
+    check(!chat.includes('malformed private prose'),'provider prose retained')
     check(!chat.includes('test-key-')&&!document.body.textContent.includes('test-key-'),'key visible outside settings')
   }
   if(action==='settings'){
     await wait(()=>el('#api-settings')?.onclick)
     check(el('#mode').value==='toolVSS','local default changed')
-    settings('openai',false)
+    settings('openai')
+    // The previous release may have stored this flag. It must be ignored.
+    const old=JSON.parse(localStorage.getItem('circuit-chat.api.v1'))
+    localStorage.setItem('circuit-chat.api.v1',JSON.stringify({...old,history:true}))
     select(el('#mode'),'apiLLM')
   }else if(action==='main'){
     await wait(()=>el('#state')?.textContent.includes('ready'))
     check(el('#runtime').textContent==='External API'&&!el('#external-notice').hidden,'missing external notice')
     await send('Hello!')
     await send('Hi!')
+    el('#save-world').click()
+    await wait(()=>!el('#save-world').disabled)
+    const before=await downloaded
     await send('Denied')
     check(el('#log').textContent.includes('HTTP 401'),'provider failure suppressed')
     await validate('openai')
     el('#save-world').click()
     await wait(()=>!el('#save-world').disabled)
     check(!(await downloaded).includes('test-key-'),'key in world')
+    check((await downloaded)===before,'provider error left a partial change')
     el('#help').click()
     await wait(()=>!el('#message').readOnly)
     check(all('#log article').length===4,'direct tool failed')
@@ -142,12 +160,12 @@ async function testPage(action){
     window.confirm=()=>false
     select(a,'apiLLM')
     check(a.value==='typed-toolVSS','replay without consent')
-    settings('anthropic',true)
+    settings('anthropic')
     await wait(()=>!el('dialog'))
     window.confirm=()=>true
     select(a,'apiLLM')
     await wait(()=>!el('#send').disabled)
-    check(!el('#api-warning').hidden&&el('#api-warning').textContent.includes('earlier messages'),'missing history notice')
+    check(!el('#api-warning').hidden&&el('#api-warning').textContent.includes('Earlier chat text is excluded'),'missing privacy notice')
     await send('Hi!')
     await validate('anthropic')
     el('#reset').click()
@@ -199,16 +217,16 @@ try{
   await page('/settings.html','settings')
   assert.equal(events.length,0)
   await page('/','main')
-  assert.equal(events.length,7)
-  assert(events.every(e=>e.provider==='openai'&&!e.history&&e.correct))
+  assert.equal(events.length,8)
+  assert(events.every(e=>e.provider==='openai'&&e.correct))
+  assert.equal(events.filter(e=>e.rollback).length,1)
   await page('/model-comparison/','comparison')
-  assert.equal(events.length,16)
-  assert(events.slice(7).every(e=>e.provider==='anthropic'&&e.history&&e.correct))
-  assert(events.slice(10,13).every(e=>e.prior))
-  assert(events.slice(13).every(e=>!e.prior))
+  assert.equal(events.length,17)
+  assert(events.slice(8).every(e=>e.provider==='anthropic'&&e.correct))
+  assert.equal(events.filter(e=>e.feedback).length,5)
   assert.equal(events.filter(e=>e.repaired).length,5)
   await page('/','missing')
-  assert.equal(events.length,16)
+  assert.equal(events.length,17)
 }finally{
   ws?.close()
   chrome.kill()

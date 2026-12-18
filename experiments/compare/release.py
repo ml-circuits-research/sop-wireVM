@@ -24,7 +24,7 @@ def assets():
     for name in ['inference.mjs','restore-menu.mjs']:
         copy(HERE/name,'experiments/compare/'+name)
     for p in (HERE/'ui').iterdir():copy(p,p.name)
-    for name in ('engine.mjs','transport.mjs'):
+    for name in ('engine.mjs','single.mjs','transport.mjs'):
         copy(HERE.parent/'api'/name,'experiments/api/'+name)
     for name in ['soplang-nlu.mjs','soplang-nlu-assets.zip','rvss.zip']:
         copy(ROOT/'demo/dist/build/nlu'/name,'build/nlu/'+name)

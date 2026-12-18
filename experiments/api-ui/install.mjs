@@ -19,7 +19,7 @@ await include('demo/ui','',['chat-preferences.mjs','chat.css','chat.mjs','guide.
   'session.mjs','settings.html','settings.mjs','specifications.html','worker.mjs'])
 await include('experiments/compare/ui','model-comparison/',['api-policy.mjs','api-settings.css',
   'api-settings.mjs','app.mjs','compare.css','index.html','loader.mjs','studio.mjs','worker.mjs'])
-await include('experiments/api','model-comparison/experiments/api/',['engine.mjs','transport.mjs'])
+await include('experiments/api','model-comparison/experiments/api/',['engine.mjs','single.mjs','transport.mjs'])
 const stamp=createHash('sha256').update(await source(import.meta.filename)).update(manifest).update(catalog)
   .update(JSON.stringify([...files])).digest('hex').slice(0,16)
 for(const [name,raw] of files){
