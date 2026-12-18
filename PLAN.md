@@ -46,6 +46,17 @@ Păstrăm numitorii și scorul strict de la pornire. Un efect local corect, o re
 
 În panoul mixt, după șase pași erau încă perfecte 18/240 sesiuni la toolVSS și 98/240 la wireVSS. Săgeata de la pasul 7 le pierde pe toate cele 18 și 93 din cele 98. Ștergerea de la pasul 8 pierde ultimele cinci. Numărate separat cu dovada cerută, întrebările de nume reușesc în 208/480, respectiv 338/480 cazuri. Așadar 0/240 sesiuni perfecte nu dovedește lipsa memoriei numelor.
 
+### Ce permite executorul înainte de alegerea modelului
+
+Am verificat [60 de programe impuse](experiments/dialogue-capabilities/README.md) pe 32 de texte, în memorie și după salvare și redeschidere. Cele opt refuzuri intenționate sunt reflectate în raport. Nicio schimbare la cele 66 de operații din rundă.
+
+- Putem distinge două persoane cu același nume prin rol după întreruperea cu un edit. O clarificare și o întrebare de completare pot coexista.
+- Două întrebări de completare se suprascriu. După întrebări despre nume sau oraș urmate de una despre vârstă, apoi „29”, starea este identică. Pentru „Paris.” continuările corecte pot fi diferite.
+- Când valoarea lipsește, citirea ei pierde câmpul întrebării. După „Where does Ada live?” sau „How old is Ada?”, următorul „And Bea?” poate avea intrări identice pe fire și pe text, deși sunt cerute răspunsuri diferite. Cu un răspuns cunoscut, mențiunea reține câmpul.
+- După corecție, căutarea inversă găsește mulțimea și numărul. Nicio operație nu primește mulțimea pentru a o comunica. Sursa afirmației corectate e în dovadă, dar nu se poate cere explicit printr-un apel de raportare a sursei.
+
+Propun să păstrăm în starea SOP întrebări cu identitate și câmp, inclusiv cererile fără răspuns, apoi să adăugăm consumatorii de mulțimi și surse într-un meniu separat. Nu putem recupera din antrenare o diferență absentă din toate intrările.
+
 ## Înainte de antrenare
 
 | Lucrare | Criteriu verificabil și stare |

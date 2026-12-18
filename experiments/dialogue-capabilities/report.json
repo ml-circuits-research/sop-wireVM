@@ -1,0 +1,983 @@
+{
+  "reader": "rvss-1494a483bc701735-78e55c8bf3a1f84b",
+  "schema": "9d340c698adf1b7fca91c1ba1a4d572e1ed278f0107c638183a98a568da8805d",
+  "menu": "af125fabb37c5758d372f1eeb0596d703f2bc172a6c4822c526fa257619f69ea",
+  "operations": 66,
+  "distinctRequests": 32,
+  "programs": 60,
+  "checkedRefusals": 8,
+  "pointerSlots": {
+    "frames.set": [],
+    "dialog.mention": [],
+    "dialog.question": [],
+    "dialog.claim": [],
+    "dialog.finding": [
+      "tool.dialog-report.finding"
+    ]
+  },
+  "findings": {
+    "clarificationAfterEdit": [
+      "@clarification dialog.clarify field=\"city\" candidate=$entity.6531 candidate=$entity.6532"
+    ],
+    "coexistingTypes": [
+      "@clarification dialog.clarify field=\"city\" candidate=$entity.6531 candidate=$entity.6532",
+      "@open dialog.question subject=$entity.75736572 category=\"person\" field=\"age\""
+    ],
+    "openQuestions": [
+      [
+        [
+          "@open dialog.question subject=$entity.75736572 category=\"person\" field=\"name\""
+        ],
+        [
+          "@open dialog.question subject=$entity.75736572 category=\"person\" field=\"age\""
+        ],
+        []
+      ],
+      [
+        [
+          "@open dialog.question subject=$entity.75736572 category=\"person\" field=\"city\""
+        ],
+        [
+          "@open dialog.question subject=$entity.75736572 category=\"person\" field=\"age\""
+        ],
+        []
+      ]
+    ],
+    "sameStateAfterAnswer": "41fc7af3acfc9548f3649e2c327b8ae523f4393441c3fec53a1826882392a9a2",
+    "sameTextInput": "cf353f104dcb05566b774a7f8364ced2c84a71d70a8e4168f3f825b58bf4f401",
+    "sameWireInput": "cd9062d5aa01d185f1f8cd9e828c73101f787756112007ecb71b74e250218569",
+    "onlyDifferencesBeforeEllipsis": {
+      "city": [
+        "@mention.1 dialog.mention subject=$entity.6531 field=\"city\" turn=8"
+      ],
+      "age": [
+        "@mention.1 dialog.mention subject=$entity.6531 field=\"age\" turn=8"
+      ]
+    },
+    "whenUnknown": {
+      "sameState": "0f607faf90c7f789913917ac57cd63175630cb6fb6104afefed4c6d4984a329a",
+      "sameWireInput": "b944816dcd844871eadb5b2d479439206f3eacbda729dc8f4ece50abc3dce604",
+      "sameTextInput": "87958d5bc0153e7991dd05dddf7eb0df2523025873594bae8a4938e7ff419692",
+      "survivingMentions": [
+        "@mention.0 dialog.mention subject=$entity.6531 field=\"name\" turn=0",
+        "@mention.1 dialog.mention subject=$entity.6532 field=\"age\" turn=4"
+      ]
+    },
+    "savedClaims": [
+      "@claim.0.0 dialog.claim subject=$entity.75736572 speaker=$entity.75736572 category=\"person\" field=\"city\" value=\"Rome\" turn=0 polarity=positive",
+      "@claim.2.0 dialog.claim subject=$entity.75736572 speaker=$entity.75736572 category=\"person\" field=\"city\" value=\"Oslo\" turn=2 polarity=positive"
+    ],
+    "publicClaims": [
+      "@claim.2.0 dialog.claim subject=$entity.75736572 speaker=$entity.75736572 category=\"person\" field=\"city\" value=\"Oslo\" turn=2 polarity=positive"
+    ]
+  },
+  "entries": {
+    "ambiguousName": [
+      {
+        "text": "My friend Ada lives in Rome.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "Your friend lives in Rome.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0",
+          "Session · e1 · city · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\"",
+          "@d6 dialog.finding subject=\"e1\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=0",
+          "@d7 vm.result by=$t3 status=answer text=\"Your friend lives in Rome.\""
+        ]
+      },
+      {
+        "text": "My sister Ada lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.sister kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your sister lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.sister",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister’s name is Ada.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your sister lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Where does Ada live?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-lookup subject=$d1 field=$field.city @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Which one do you mean?",
+        "sources": [
+          "Session · * · city · ambiguous"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"*\" category=\"unknown\" candidate=\"e1\" candidate=\"e2\"",
+          "@d3 dialog.finding subject=\"*\" field=\"city\" status=\"ambiguous\"",
+          "@d4 vm.result by=$t3 status=question text=\"Which one do you mean?\""
+        ]
+      },
+      {
+        "text": "Add a node named Lake.",
+        "sop": "@t1 tool.draw-node name=$literal.Lake",
+        "phase": "committed",
+        "response": "node Lake.",
+        "sources": [
+          "Drawing · tool.draw-node"
+        ],
+        "results": [
+          "@d1 draw.revision number=1 by=$t1",
+          "@obj1 draw.node id=\"obj1\" label=\"Lake\"",
+          "@d2 draw.view object=$obj1 revision=$d1 label=\"Lake\" colour=\"grey\" size=\"medium\" fill=\"\" shape=\"rounded\" style=\"solid\" x=0 y=0 width=156 height=86",
+          "@d3 draw.focus object=$obj1",
+          "@d4 draw.result by=$t1 revision=$d1 status=changed text=\"node Lake.\" object=$obj1"
+        ]
+      },
+      {
+        "text": "Ada.",
+        "sop": "@t1 tool.dialog-pick choice=$literal.Ada @t2 tool.frame-get address=$d2 @t3 tool.dialog-report finding=$d3",
+        "phase": "step",
+        "error": "Choice does not identify one candidate",
+        "sources": [],
+        "results": []
+      },
+      {
+        "text": "My sister.",
+        "sop": "@t1 tool.dialog-pick choice=$literal.sister @t2 tool.frame-get address=$d2 @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Paris.",
+        "sources": [
+          "Session · e2 · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d2 dialog.address subject=$d1 field=$field.city",
+          "@d3 dialog.finding subject=\"e2\" field=\"city\" status=\"known\" content=\"Paris\" turn=2",
+          "@d4 vm.result by=$t3 status=answer text=\"Paris.\""
+        ]
+      }
+    ],
+    "ambiguousRole": [
+      {
+        "text": "My friend Ada lives in Rome.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "Your friend lives in Rome.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0",
+          "Session · e1 · city · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\"",
+          "@d6 dialog.finding subject=\"e1\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=0",
+          "@d7 vm.result by=$t3 status=answer text=\"Your friend lives in Rome.\""
+        ]
+      },
+      {
+        "text": "Another friend, Bea, lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$fresh.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Bea @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your friend lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Bea\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Bea.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your friend lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Where does my friend live?",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-lookup subject=$d1 field=$field.city @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Which one do you mean?",
+        "sources": [
+          "Session · * · city · ambiguous"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"*\" category=\"unknown\" candidate=\"e1\" candidate=\"e2\"",
+          "@d3 dialog.finding subject=\"*\" field=\"city\" status=\"ambiguous\"",
+          "@d4 vm.result by=$t3 status=question text=\"Which one do you mean?\""
+        ]
+      },
+      {
+        "text": "Ask my age first.",
+        "sop": "@t1 tool.frame-address subject=$party.user field=$field.age @t2 tool.dialog-ask address=$d1",
+        "phase": "committed",
+        "response": "How old are you?",
+        "sources": [
+          "Session · tool.frame-address",
+          "Session · tool.dialog-ask"
+        ],
+        "results": [
+          "@d1 dialog.address subject=$party.user field=$field.age",
+          "@d2 vm.result by=$t2 status=question text=\"How old are you?\""
+        ]
+      },
+      {
+        "text": "Bea.",
+        "sop": "@t1 tool.dialog-pick choice=$literal.Bea @t2 tool.frame-get address=$d2 @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Paris.",
+        "sources": [
+          "Session · e2 · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d2 dialog.address subject=$d1 field=$field.city",
+          "@d3 dialog.finding subject=\"e2\" field=\"city\" status=\"known\" content=\"Paris\" turn=2",
+          "@d4 vm.result by=$t3 status=answer text=\"Paris.\""
+        ]
+      },
+      {
+        "text": "I am 29.",
+        "sop": "@t1 tool.dialog-pending source=$user @t2 tool.frame-update address=$d2 act=$act.write value=$literal.29",
+        "phase": "committed",
+        "response": "You are 29 years old.",
+        "sources": [
+          "Session · user · age · introduced · stored turn 10"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"user\" category=\"person\"",
+          "@d2 dialog.address subject=$d1 field=$field.age",
+          "@d3 dialog.finding subject=\"user\" field=\"age\" status=\"introduced\" content=\"29\" turn=10",
+          "@d4 vm.result by=$t2 status=answer text=\"You are 29 years old.\""
+        ]
+      }
+    ],
+    "nameThenAge": [
+      {
+        "text": "Ask me my name.",
+        "sop": "@t1 tool.frame-address subject=$party.user field=$field.name @t2 tool.dialog-ask address=$d1",
+        "phase": "committed",
+        "response": "What is your name?",
+        "sources": [
+          "Session · tool.frame-address",
+          "Session · tool.dialog-ask"
+        ],
+        "results": [
+          "@d1 dialog.address subject=$party.user field=$field.name",
+          "@d2 vm.result by=$t2 status=question text=\"What is your name?\""
+        ]
+      },
+      {
+        "text": "Ask me how old I am first.",
+        "sop": "@t1 tool.frame-address subject=$party.user field=$field.age @t2 tool.dialog-ask address=$d1",
+        "phase": "committed",
+        "response": "How old are you?",
+        "sources": [
+          "Session · tool.frame-address",
+          "Session · tool.dialog-ask"
+        ],
+        "results": [
+          "@d1 dialog.address subject=$party.user field=$field.age",
+          "@d2 vm.result by=$t2 status=question text=\"How old are you?\""
+        ]
+      },
+      {
+        "text": "I am 29.",
+        "sop": "@t1 tool.dialog-pending source=$user @t2 tool.frame-update address=$d2 act=$act.write value=$literal.29",
+        "phase": "committed",
+        "response": "You are 29 years old.",
+        "sources": [
+          "Session · user · age · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"user\" category=\"person\"",
+          "@d2 dialog.address subject=$d1 field=$field.age",
+          "@d3 dialog.finding subject=\"user\" field=\"age\" status=\"introduced\" content=\"29\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"You are 29 years old.\""
+        ]
+      },
+      {
+        "text": "Paris.",
+        "sop": "@t1 tool.dialog-pending source=$user @t2 tool.frame-update address=$d2 act=$act.write value=$literal.Paris",
+        "phase": "step",
+        "error": "There is no open question",
+        "sources": [],
+        "results": []
+      },
+      {
+        "text": "Paris.",
+        "sop": "@t1 tool.frame-set subject=$party.user field=$field.name act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your name is Paris.",
+        "sources": [
+          "Session · user · name · introduced · stored turn 6"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"name\" status=\"introduced\" content=\"Paris\" turn=6",
+          "@d3 vm.result by=$t1 status=answer text=\"Your name is Paris.\""
+        ]
+      }
+    ],
+    "cityThenAge": [
+      {
+        "text": "Ask me which city I live in.",
+        "sop": "@t1 tool.frame-address subject=$party.user field=$field.city @t2 tool.dialog-ask address=$d1",
+        "phase": "committed",
+        "response": "Where do you live?",
+        "sources": [
+          "Session · tool.frame-address",
+          "Session · tool.dialog-ask"
+        ],
+        "results": [
+          "@d1 dialog.address subject=$party.user field=$field.city",
+          "@d2 vm.result by=$t2 status=question text=\"Where do you live?\""
+        ]
+      },
+      {
+        "text": "Ask me how old I am first.",
+        "sop": "@t1 tool.frame-address subject=$party.user field=$field.age @t2 tool.dialog-ask address=$d1",
+        "phase": "committed",
+        "response": "How old are you?",
+        "sources": [
+          "Session · tool.frame-address",
+          "Session · tool.dialog-ask"
+        ],
+        "results": [
+          "@d1 dialog.address subject=$party.user field=$field.age",
+          "@d2 vm.result by=$t2 status=question text=\"How old are you?\""
+        ]
+      },
+      {
+        "text": "I am 29.",
+        "sop": "@t1 tool.dialog-pending source=$user @t2 tool.frame-update address=$d2 act=$act.write value=$literal.29",
+        "phase": "committed",
+        "response": "You are 29 years old.",
+        "sources": [
+          "Session · user · age · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"user\" category=\"person\"",
+          "@d2 dialog.address subject=$d1 field=$field.age",
+          "@d3 dialog.finding subject=\"user\" field=\"age\" status=\"introduced\" content=\"29\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"You are 29 years old.\""
+        ]
+      },
+      {
+        "text": "Paris.",
+        "sop": "@t1 tool.dialog-pending source=$user @t2 tool.frame-update address=$d2 act=$act.write value=$literal.Paris",
+        "phase": "step",
+        "error": "There is no open question",
+        "sources": [],
+        "results": []
+      },
+      {
+        "text": "Paris.",
+        "sop": "@t1 tool.frame-set subject=$party.user field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "You live in Paris.",
+        "sources": [
+          "Session · user · city · introduced · stored turn 6"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=6",
+          "@d3 vm.result by=$t1 status=answer text=\"You live in Paris.\""
+        ]
+      }
+    ],
+    "inverse": [
+      {
+        "text": "My friend Ada lives in Rome.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "Your friend lives in Rome.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0",
+          "Session · e1 · city · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\"",
+          "@d6 dialog.finding subject=\"e1\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=0",
+          "@d7 vm.result by=$t3 status=answer text=\"Your friend lives in Rome.\""
+        ]
+      },
+      {
+        "text": "My sister Bea lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.sister kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Bea @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your sister lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.sister",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Bea\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister’s name is Bea.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your sister lives in Paris.\""
+        ]
+      },
+      {
+        "text": "My colleague Tim lives in Rome.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.colleague kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Tim @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "Your colleague lives in Rome.",
+        "sources": [
+          "Session · e3 · name · introduced · stored turn 4",
+          "Session · e3 · city · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e3\" category=\"person\" parent=$party.user role=$literal.colleague",
+          "@d3 dialog.finding subject=\"e3\" field=\"name\" status=\"introduced\" content=\"Tim\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"Your colleague’s name is Tim.\"",
+          "@d6 dialog.finding subject=\"e3\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=4",
+          "@d7 vm.result by=$t3 status=answer text=\"Your colleague lives in Rome.\""
+        ]
+      },
+      {
+        "text": "Who lives in Rome?",
+        "sop": "@t1 tool.frame-inverse field=$field.city value=$literal.Rome",
+        "phase": "finish",
+        "error": "Use the query result before committing",
+        "sources": [],
+        "results": [
+          "@result.1 frames.set count=2 item=$entity.6531 item=$entity.6533 proof=$claim.0.1 proof=$claim.4.1"
+        ]
+      },
+      {
+        "text": "Actually, Ada now lives in Paris.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-set subject=$d1 field=$field.city act=$act.correct value=$literal.Paris",
+        "phase": "committed",
+        "response": "Thanks for the correction. Your friend lives in Paris.",
+        "sources": [
+          "Session · e1 · city · updated · stored turn 6"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"city\" status=\"updated\" content=\"Paris\" turn=6",
+          "@d4 vm.result by=$t2 status=answer text=\"Thanks for the correction. Your friend lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Who lives in Rome?",
+        "sop": "@t1 tool.frame-inverse field=$field.city value=$literal.Rome",
+        "phase": "finish",
+        "error": "Use the query result before committing",
+        "sources": [],
+        "results": [
+          "@result.1 frames.set count=1 item=$entity.6533 proof=$claim.4.1"
+        ]
+      },
+      {
+        "text": "How many live in Paris?",
+        "sop": "@t1 tool.frame-inverse field=$field.city value=$literal.Paris",
+        "phase": "finish",
+        "error": "Use the query result before committing",
+        "sources": [],
+        "results": [
+          "@result.1 frames.set count=2 item=$entity.6532 item=$entity.6531 proof=$claim.2.1 proof=$claim.6.0"
+        ]
+      },
+      {
+        "text": "How many live in Paris?",
+        "sop": "@t1 tool.frame-inverse field=$field.city value=$literal.Paris @t2 tool.dialog-report finding=$result.1",
+        "phase": "target",
+        "error": "Unreachable pointer tool.dialog-report.finding",
+        "sources": [],
+        "results": [
+          "@result.1 frames.set count=2 item=$entity.6532 item=$entity.6531 proof=$claim.2.1 proof=$claim.6.0"
+        ]
+      },
+      {
+        "text": "How many people do I know?",
+        "sop": "@t1 tool.frame-related subject=$party.user relation=$relation.role direction=$direction.out",
+        "phase": "finish",
+        "error": "Use the query result before committing",
+        "sources": [],
+        "results": [
+          "@result.1 frames.set count=3 item=$entity.6531 item=$entity.6532 item=$entity.6533"
+        ]
+      },
+      {
+        "text": "How many live in Paris?",
+        "sop": "@t1 tool.frame-inverse field=$field.city value=$literal.Paris @t2 tool.dialog-reply choice=$speech.ack source=$user",
+        "phase": "committed",
+        "response": "I see.",
+        "sources": [
+          "Session · tool.frame-inverse",
+          "Reply catalogue · speech.ack"
+        ],
+        "results": [
+          "@result.1 frames.set count=2 item=$entity.6532 item=$entity.6531 proof=$claim.2.1 proof=$claim.6.0",
+          "@reply.u9 channel.turn speaker=assistant listener=user index=9 member=$reply.u9.x0 member=$reply.u9.x1",
+          "@reply.u9.x0 syntax.nominal head=\"I\"",
+          "@reply.u9.x1 syntax.clause form=declarative verb=\"see\" subject=$reply.u9.x0",
+          "@d1 vm.result by=$t2 status=answer text=\"I see.\" utterance=$reply.u9"
+        ]
+      }
+    ],
+    "lastCity": [
+      {
+        "text": "My friend Ada lives in Rome.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "Your friend lives in Rome.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0",
+          "Session · e1 · city · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\"",
+          "@d6 dialog.finding subject=\"e1\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=0",
+          "@d7 vm.result by=$t3 status=answer text=\"Your friend lives in Rome.\""
+        ]
+      },
+      {
+        "text": "My sister Bea lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.sister kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Bea @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your sister lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.sister",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Bea\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister’s name is Bea.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your sister lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Ada is 18.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-set subject=$d1 field=$field.age act=$act.write value=$literal.18",
+        "phase": "committed",
+        "response": "Your friend is 18 years old.",
+        "sources": [
+          "Session · e1 · age · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"age\" status=\"introduced\" content=\"18\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend is 18 years old.\""
+        ]
+      },
+      {
+        "text": "Bea is 27.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-set subject=$d1 field=$field.age act=$act.write value=$literal.27",
+        "phase": "committed",
+        "response": "Your sister is 27 years old.",
+        "sources": [
+          "Session · e2 · age · introduced · stored turn 6"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"age\" status=\"introduced\" content=\"27\" turn=6",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister is 27 years old.\""
+        ]
+      },
+      {
+        "text": "Where does Ada live?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-lookup subject=$d1 field=$field.city @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Rome.",
+        "sources": [
+          "Session · e1 · city · known · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"city\" status=\"known\" content=\"Rome\" turn=0",
+          "@d4 vm.result by=$t3 status=answer text=\"Rome.\""
+        ]
+      },
+      {
+        "text": "And Bea?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-lookup subject=$d1 field=$field.city @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Paris.",
+        "sources": [
+          "Session · e2 · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"city\" status=\"known\" content=\"Paris\" turn=2",
+          "@d4 vm.result by=$t3 status=answer text=\"Paris.\""
+        ]
+      }
+    ],
+    "lastAge": [
+      {
+        "text": "My friend Ada lives in Rome.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "Your friend lives in Rome.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0",
+          "Session · e1 · city · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\"",
+          "@d6 dialog.finding subject=\"e1\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=0",
+          "@d7 vm.result by=$t3 status=answer text=\"Your friend lives in Rome.\""
+        ]
+      },
+      {
+        "text": "My sister Bea lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.sister kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Bea @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your sister lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.sister",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Bea\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister’s name is Bea.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your sister lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Ada is 18.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-set subject=$d1 field=$field.age act=$act.write value=$literal.18",
+        "phase": "committed",
+        "response": "Your friend is 18 years old.",
+        "sources": [
+          "Session · e1 · age · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"age\" status=\"introduced\" content=\"18\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend is 18 years old.\""
+        ]
+      },
+      {
+        "text": "Bea is 27.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-set subject=$d1 field=$field.age act=$act.write value=$literal.27",
+        "phase": "committed",
+        "response": "Your sister is 27 years old.",
+        "sources": [
+          "Session · e2 · age · introduced · stored turn 6"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"age\" status=\"introduced\" content=\"27\" turn=6",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister is 27 years old.\""
+        ]
+      },
+      {
+        "text": "How old is Ada?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-lookup subject=$d1 field=$field.age @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "18.",
+        "sources": [
+          "Session · e1 · age · known · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"age\" status=\"known\" content=\"18\" turn=4",
+          "@d4 vm.result by=$t3 status=answer text=\"18.\""
+        ]
+      },
+      {
+        "text": "And Bea?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-lookup subject=$d1 field=$field.age @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "27.",
+        "sources": [
+          "Session · e2 · age · known · stored turn 6"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"age\" status=\"known\" content=\"27\" turn=6",
+          "@d4 vm.result by=$t3 status=answer text=\"27.\""
+        ]
+      }
+    ],
+    "unknownCity": [
+      {
+        "text": "My friend is named Ada.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada",
+        "phase": "committed",
+        "response": "Your friend’s name is Ada.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\""
+        ]
+      },
+      {
+        "text": "My sister Bea lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.sister kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Bea @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your sister lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.sister",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Bea\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister’s name is Bea.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your sister lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Bea is 27.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-set subject=$d1 field=$field.age act=$act.write value=$literal.27",
+        "phase": "committed",
+        "response": "Your sister is 27 years old.",
+        "sources": [
+          "Session · e2 · age · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"age\" status=\"introduced\" content=\"27\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister is 27 years old.\""
+        ]
+      },
+      {
+        "text": "Where does Ada live?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-lookup subject=$d1 field=$field.city @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "I don’t know that yet.",
+        "sources": [
+          "Session · e1 · city · unknown"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"city\" status=\"unknown\"",
+          "@d4 vm.result by=$t3 status=answer text=\"I don’t know that yet.\""
+        ]
+      },
+      {
+        "text": "And Bea?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-lookup subject=$d1 field=$field.city @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "Paris.",
+        "sources": [
+          "Session · e2 · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"city\" status=\"known\" content=\"Paris\" turn=2",
+          "@d4 vm.result by=$t3 status=answer text=\"Paris.\""
+        ]
+      }
+    ],
+    "unknownAge": [
+      {
+        "text": "My friend is named Ada.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.friend kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Ada",
+        "phase": "committed",
+        "response": "Your friend’s name is Ada.",
+        "sources": [
+          "Session · e1 · name · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\" parent=$party.user role=$literal.friend",
+          "@d3 dialog.finding subject=\"e1\" field=\"name\" status=\"introduced\" content=\"Ada\" turn=0",
+          "@d4 vm.result by=$t2 status=answer text=\"Your friend’s name is Ada.\""
+        ]
+      },
+      {
+        "text": "My sister Bea lives in Paris.",
+        "sop": "@t1 tool.frame-link parent=$party.user relation=$relation.role role=$literal.sister kind=$kind.person @t2 tool.frame-set subject=$d1 field=$field.name act=$act.write value=$literal.Bea @t3 tool.frame-set subject=$d1 field=$field.city act=$act.write value=$literal.Paris",
+        "phase": "committed",
+        "response": "Your sister lives in Paris.",
+        "sources": [
+          "Session · e2 · name · introduced · stored turn 2",
+          "Session · e2 · city · introduced · stored turn 2"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\" parent=$party.user role=$literal.sister",
+          "@d3 dialog.finding subject=\"e2\" field=\"name\" status=\"introduced\" content=\"Bea\" turn=2",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister’s name is Bea.\"",
+          "@d6 dialog.finding subject=\"e2\" field=\"city\" status=\"introduced\" content=\"Paris\" turn=2",
+          "@d7 vm.result by=$t3 status=answer text=\"Your sister lives in Paris.\""
+        ]
+      },
+      {
+        "text": "Bea is 27.",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-set subject=$d1 field=$field.age act=$act.write value=$literal.27",
+        "phase": "committed",
+        "response": "Your sister is 27 years old.",
+        "sources": [
+          "Session · e2 · age · introduced · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"age\" status=\"introduced\" content=\"27\" turn=4",
+          "@d4 vm.result by=$t2 status=answer text=\"Your sister is 27 years old.\""
+        ]
+      },
+      {
+        "text": "How old is Ada?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Ada @t2 tool.frame-lookup subject=$d1 field=$field.age @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "I don’t know that yet.",
+        "sources": [
+          "Session · e1 · age · unknown"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e1\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e1\" field=\"age\" status=\"unknown\"",
+          "@d4 vm.result by=$t3 status=answer text=\"I don’t know that yet.\""
+        ]
+      },
+      {
+        "text": "And Bea?",
+        "sop": "@t1 tool.frame-find field=$field.name value=$literal.Bea @t2 tool.frame-lookup subject=$d1 field=$field.age @t3 tool.dialog-report finding=$d3",
+        "phase": "committed",
+        "response": "27.",
+        "sources": [
+          "Session · e2 · age · known · stored turn 4"
+        ],
+        "results": [
+          "@d1 dialog.subject key=\"e2\" category=\"person\"",
+          "@d3 dialog.finding subject=\"e2\" field=\"age\" status=\"known\" content=\"27\" turn=4",
+          "@d4 vm.result by=$t3 status=answer text=\"27.\""
+        ]
+      }
+    ],
+    "provenance": [
+      {
+        "text": "I live in Rome.",
+        "sop": "@t1 tool.frame-set subject=$party.user field=$field.city act=$act.write value=$literal.Rome",
+        "phase": "committed",
+        "response": "You live in Rome.",
+        "sources": [
+          "Session · user · city · introduced · stored turn 0"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"city\" status=\"introduced\" content=\"Rome\" turn=0",
+          "@d3 vm.result by=$t1 status=answer text=\"You live in Rome.\""
+        ]
+      },
+      {
+        "text": "Actually, I live in Oslo.",
+        "sop": "@t1 tool.frame-set subject=$party.user field=$field.city act=$act.correct value=$literal.Oslo",
+        "phase": "committed",
+        "response": "Thanks for the correction. You live in Oslo.",
+        "sources": [
+          "Session · user · city · updated · stored turn 2"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"city\" status=\"updated\" content=\"Oslo\" turn=2",
+          "@d3 vm.result by=$t1 status=answer text=\"Thanks for the correction. You live in Oslo.\""
+        ]
+      },
+      {
+        "text": "Where do I live?",
+        "sop": "@t1 tool.frame-lookup subject=$party.user field=$field.city @t2 tool.dialog-report finding=$d2",
+        "phase": "committed",
+        "response": "Oslo.",
+        "sources": [
+          "Session · user · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"city\" status=\"known\" content=\"Oslo\" turn=2",
+          "@d3 vm.result by=$t2 status=answer text=\"Oslo.\""
+        ]
+      },
+      {
+        "text": "How do you know?",
+        "sop": "@t1 tool.frame-lookup subject=$party.user field=$field.city @t2 tool.dialog-report finding=$d2",
+        "phase": "committed",
+        "response": "Oslo.",
+        "sources": [
+          "Session · user · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"city\" status=\"known\" content=\"Oslo\" turn=2",
+          "@d3 vm.result by=$t2 status=answer text=\"Oslo.\""
+        ]
+      },
+      {
+        "text": "Where did I live before my correction?",
+        "sop": "@t1 tool.frame-lookup subject=$party.user field=$field.city @t2 tool.dialog-report finding=$d2",
+        "phase": "committed",
+        "response": "Oslo.",
+        "sources": [
+          "Session · user · city · known · stored turn 2"
+        ],
+        "results": [
+          "@d2 dialog.finding subject=\"user\" field=\"city\" status=\"known\" content=\"Oslo\" turn=2",
+          "@d3 vm.result by=$t2 status=answer text=\"Oslo.\""
+        ]
+      },
+      {
+        "text": "What is the capital of Italy?",
+        "sop": "@t1 tool.knowledge-find query=$literal.Italy source=$knowledge.places @t2 tool.knowledge-get batch=$batch.t1 field=$kb.capital direction=$direction.out",
+        "phase": "committed",
+        "response": "Rome [natural-earth 5.1.2]",
+        "sources": [
+          "k.geo.country.ITA · natural-earth 5.1.2"
+        ],
+        "results": [
+          "@batch.t1 knowledge.batch by=$t1 source=$knowledge.places term=\"italy\" matched=\"italy\" basis=\"literal\" more=false total=12",
+          "@fact.t1.1 knowledge.fact batch=$batch.t1 record=\"k.geo.country.ITA\" source=\"natural-earth 5.1.2\" partial=false subject=\"Italy\" field=$kb.population value=\"60297396\"",
+          "@fact.t1.2 knowledge.fact batch=$batch.t1 record=\"k.geo.country.ITA\" source=\"natural-earth 5.1.2\" partial=false subject=\"Italy\" field=$kb.capital value=\"Rome\"",
+          "@fact.t1.3 knowledge.fact batch=$batch.t1 record=\"k.geo.derived.capital_of.Rome.Italy\" source=\"rule k.geo.capital_of\" partial=false subject=\"Rome\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.4 knowledge.fact batch=$batch.t1 record=\"k.geo.city.ITA.Florence\" source=\"natural-earth 5.1.2\" partial=false subject=\"Florence\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.5 knowledge.fact batch=$batch.t1 record=\"k.geo.city.ITA.Milan\" source=\"natural-earth 5.1.2\" partial=false subject=\"Milan\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.6 knowledge.fact batch=$batch.t1 record=\"k.geo.city.ITA.Naples\" source=\"natural-earth 5.1.2\" partial=false subject=\"Naples\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.7 knowledge.fact batch=$batch.t1 record=\"k.geo.city.ITA.Rome\" source=\"natural-earth 5.1.2\" partial=false subject=\"Rome\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.8 knowledge.fact batch=$batch.t1 record=\"k.geo.city.ITA.Turin\" source=\"natural-earth 5.1.2\" partial=false subject=\"Turin\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.9 knowledge.fact batch=$batch.t1 record=\"k.geo.psys2.city.IT.Genoa\" source=\"geonames all-the-cities-3.1.0\" source=\"psys2-worlds 6b63b2ba\" partial=false subject=\"Genoa\" field=$kb.country value=\"Italy\"",
+          "@fact.t1.10 knowledge.fact batch=$batch.t1 record=\"k.geo.psys2.city.IT.Palermo\" source=\"geonames all-the-cities-3.1.0\" source=\"psys2-worlds 6b63b2ba\" partial=false subject=\"Palermo\" field=$kb.country value=\"Italy\"",
+          "@answer.t2 knowledge.answer by=$t2 text=\"Rome [natural-earth 5.1.2]\" proof=$fact.t1.2"
+        ]
+      }
+    ]
+  },
+  "syntax": {
+    "My friend Ada lives in Rome.": "@x0 syntax.nominal dependent=\"My\" head=\"friend\"\n@x2 syntax.nominal head=\"Ada\"\n@x3 syntax.clause form=declarative verb=\"lives\" subject=$x0\n@x4 syntax.relation marker=\"in\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"Rome\"\n@x1 syntax.relation from=$x0 to=$x2",
+    "My sister Ada lives in Paris.": "@x0 syntax.nominal dependent=\"My\" dependent=\"sister\" head=\"Ada\"\n@x1 syntax.clause form=declarative verb=\"lives\" subject=$x0\n@x2 syntax.relation marker=\"in\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Paris\"",
+    "Where does Ada live?": "@x0 syntax.clause form=interrogative modifier=\"Where\" auxiliary=\"does\" verb=\"live\" subject=$x1\n@x1 syntax.nominal head=\"Ada\"",
+    "Add a node named Lake.": "@x0 syntax.clause form=imperative verb=\"Add\" complement=$x1\n@x1 syntax.nominal dependent=\"a\" head=\"node\"\n@x3 syntax.clause form=nonfinite verb=\"named\" complement=$x4\n@x4 syntax.nominal head=\"Lake\"\n@x2 syntax.relation from=$x1 to=$x3",
+    "Ada.": "@x0 syntax.nominal head=\"Ada\"\n@x1 syntax.clause form=fragment complement=$x0",
+    "My sister.": "@x0 syntax.nominal dependent=\"My\" head=\"sister\"\n@x1 syntax.clause form=fragment complement=$x0",
+    "Another friend, Bea, lives in Paris.": "@x0 syntax.nominal dependent=\"Another\" head=\"friend\"\n@x2 syntax.nominal head=\"Bea\"\n@x3 syntax.clause form=declarative verb=\"lives\" subject=$x0\n@x4 syntax.relation marker=\"in\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"Paris\"\n@x1 syntax.relation from=$x0 to=$x2",
+    "Where does my friend live?": "@x0 syntax.clause form=interrogative modifier=\"Where\" auxiliary=\"does\" verb=\"live\" subject=$x1\n@x1 syntax.nominal dependent=\"my\" head=\"friend\"",
+    "Ask my age first.": "@x0 syntax.clause form=imperative verb=\"Ask\" modifier=\"first\" complement=$x1\n@x1 syntax.nominal dependent=\"my\" head=\"age\"",
+    "Bea.": "@x0 syntax.nominal head=\"Bea\"\n@x1 syntax.clause form=fragment complement=$x0",
+    "I am 29.": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"am\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"29\"",
+    "Ask me my name.": "@x0 syntax.clause form=imperative verb=\"Ask\" complement=$x1 complement=$x2\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal dependent=\"my\" head=\"name\"",
+    "Ask me how old I am first.": "@x0 syntax.clause form=imperative verb=\"Ask\" complement=$x1\n@x1 syntax.nominal head=\"me\"\n@x3 syntax.clause form=declarative modifier=\"how\" modifier=\"old\" verb=\"am\" modifier=\"first\" subject=$x4\n@x4 syntax.nominal head=\"I\"\n@x2 syntax.relation from=$x0 to=$x3",
+    "Paris.": "@x0 syntax.nominal head=\"Paris\"\n@x1 syntax.clause form=fragment complement=$x0",
+    "Ask me which city I live in.": "@x0 syntax.clause form=imperative verb=\"Ask\" complement=$x1\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal dependent=\"which\" head=\"city\"\n@x3 syntax.nominal head=\"I\"\n@x5 syntax.clause form=declarative verb=\"live\" subject=$x3\n@x6 syntax.relation marker=\"in\" from=$x5 to=$x2\n@x4 syntax.relation from=$x0 to=$x5",
+    "My sister Bea lives in Paris.": "@x0 syntax.nominal dependent=\"My\" dependent=\"sister\" head=\"Bea\"\n@x1 syntax.clause form=declarative verb=\"lives\" subject=$x0\n@x2 syntax.relation marker=\"in\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Paris\"",
+    "My colleague Tim lives in Rome.": "@x0 syntax.nominal dependent=\"My\" dependent=\"colleague\" head=\"Tim\"\n@x1 syntax.clause form=declarative verb=\"lives\" subject=$x0\n@x2 syntax.relation marker=\"in\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Rome\"",
+    "Who lives in Rome?": "@x0 syntax.nominal head=\"Who\"\n@x1 syntax.clause form=interrogative verb=\"lives\" subject=$x0\n@x2 syntax.relation marker=\"in\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Rome\"",
+    "Actually, Ada now lives in Paris.": "@x0 syntax.clause form=declarative modifier=\"Actually\" modifier=\"now\" verb=\"lives\" subject=$x1\n@x1 syntax.nominal head=\"Ada\"\n@x2 syntax.relation marker=\"in\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"Paris\"",
+    "How many live in Paris?": "@x0 syntax.nominal dependent=\"How\" dependent=\"many\" head=\"live\"\n@x1 syntax.relation marker=\"in\" from=$x0 to=$x2\n@x2 syntax.nominal head=\"Paris\"\n@x3 syntax.clause form=fragment complement=$x0",
+    "How many people do I know?": "@x0 syntax.nominal dependent=\"How\" dependent=\"many\" head=\"people\"\n@x1 syntax.clause form=interrogative auxiliary=\"do\" verb=\"know\" complement=$x0 subject=$x2\n@x2 syntax.nominal head=\"I\"",
+    "Ada is 18.": "@x0 syntax.nominal head=\"Ada\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"18\"",
+    "Bea is 27.": "@x0 syntax.nominal head=\"Bea\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"27\"",
+    "And Bea?": "@x0 syntax.clause form=fragment discourse=\"And\" complement=$x1\n@x1 syntax.nominal head=\"Bea\"",
+    "How old is Ada?": "@x0 syntax.clause form=interrogative modifier=\"How\" modifier=\"old\" verb=\"is\" subject=$x1\n@x1 syntax.nominal head=\"Ada\"",
+    "My friend is named Ada.": "@x0 syntax.nominal dependent=\"My\" head=\"friend\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"named\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Ada\"",
+    "I live in Rome.": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"live\" subject=$x0\n@x2 syntax.relation marker=\"in\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Rome\"",
+    "Actually, I live in Oslo.": "@x0 syntax.clause form=declarative modifier=\"Actually\" verb=\"live\" subject=$x1\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.relation marker=\"in\" from=$x0 to=$x3\n@x3 syntax.nominal head=\"Oslo\"",
+    "Where do I live?": "@x0 syntax.clause form=interrogative modifier=\"Where\" auxiliary=\"do\" verb=\"live\" subject=$x1\n@x1 syntax.nominal head=\"I\"",
+    "How do you know?": "@x0 syntax.clause form=interrogative modifier=\"How\" auxiliary=\"do\" verb=\"know\" subject=$x1\n@x1 syntax.nominal head=\"you\"",
+    "Where did I live before my correction?": "@x0 syntax.clause form=interrogative modifier=\"Where\" auxiliary=\"did\" verb=\"live\" subject=$x1\n@x1 syntax.nominal head=\"I\"\n@x2 syntax.relation marker=\"before\" from=$x0 to=$x3\n@x3 syntax.nominal dependent=\"my\" head=\"correction\"",
+    "What is the capital of Italy?": "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative verb=\"is\" complement=$x0 subject=$x2\n@x2 syntax.nominal dependent=\"the\" head=\"capital\"\n@x3 syntax.relation marker=\"of\" from=$x2 to=$x4\n@x4 syntax.nominal head=\"Italy\""
+  }
+}
