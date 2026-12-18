@@ -12,9 +12,11 @@ Proprietarul a aprobat antrenarea pe simulări. Păstrăm separat sesiunile orig
 
 Comparăm pe ambele arhitecturi două continuări din același checkpoint cu optimizatorul salvat. Aceeași ordine de bază, buget egal de actualizări, exemple obișnuite la control pe locurile simulărilor. Alegem doar pe dezvoltare, raportăm separat dialog și desen. Nu amestecăm în această comparație modificări ale grafului sau ale meniului.
 
-## Starea rundei la 13:53 CET
+La prima verificare manuală a programelor și răspunsurilor am păstrat 23/29 cereri ca ținte (66 decizii cu STOP), din care cinci au avut o încercare nereușită și au trecut apoi reexecuția fără acel feedback. [Verdicte separate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/47647e4a/dataset/assistant/simulated-reviews-v1). Este o inspecție directă a agentului după pilot. Luna nu a emis niciun verdict, întrucât pworker a atins limita locală de apeluri. În trei cereri cu două proprietăți, mentorul a citit ambele valori și doar ultima a ajuns în răspuns. Aceste ture furnizează context. Trei tranzacții anulate sunt excluse. Folosim [procedura de reluare](experiments/simulated_conversation/training.md).
 
-Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. În 15/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
+## Starea rundei la 14:15 CET
+
+Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. Am terminat și cele 18/18 verificări suplimentare (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
 
 | Variantă | Desen dev (11.506) | Dialog dev (8.197) | Desen test (14.959) | Dialog test (14.013) |
 |---|---:|---:|---:|---:|
@@ -39,7 +41,9 @@ Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/res
 
 Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceeași inițializare, pe aceeași ordine, cu aceeași regulă de oprire după o trecere completă fără creștere și păstrăm cel mai bun efect global pe dezvoltare. Raportăm separat desen, dialog, suplimente și controlul cu rotația legăturilor. Verificăm paritatea înainte de lansare. Dacă eticheta ajunge în reprezentarea săgeții, dar alegerea nu urmărește destinația, distanța singură nu explică problema.
 
-**Doi pași în curs.** [Verificarea exportului](experiments/references/results/twice-parity.json), pworker `gpu-b532505d2584`, a dat aceleași alegeri și domenii admise în Python și JavaScript pentru toate cele 42 de decizii pe model. Abaterea maximă între scoruri este sub 0,000002. Antrenarea pereche `gpu-d247d60da378` a pornit după verificarea inițializării și a amprentei datelor. Singurul parametru schimbat este numărul de pași din graf. În timpul verificărilor de adresare cu un pas, calculul mesajelor în JavaScript a trecut într-o funcție comună ambelor variante. Pentru [deplasarea catalogului toolVSS](experiments/references/results/round/linked-toolVSS-731-catalog.json), rezultatele noii implementări la un pas coincid cu traseele dinaintea modificării pe toate cele 20.604 de cereri. Verificarea exclude numai durata. Demo-ul folosește în continuare modelele publicate.
+**Doi pași în curs.** [Verificarea exportului](experiments/references/results/twice-parity.json), pworker `gpu-b532505d2584`, a dat aceleași alegeri și domenii admise în Python și JavaScript pentru toate cele 42 de decizii pe model. Abaterea maximă între scoruri este sub 0,000002. Antrenarea pereche `gpu-d247d60da378` a pornit după verificarea inițializării și a amprentei datelor. Singurul parametru schimbat este numărul de pași din graf. În timpul verificărilor de adresare cu un pas, calculul mesajelor în JavaScript a trecut într-o funcție comună ambelor variante. Pentru [deplasarea catalogului toolVSS](experiments/references/results/round/linked-toolVSS-731-catalog.json), rezultatele noii implementări la un pas coincid cu traseele dinaintea modificării pe toate cele 20.604 de cereri. Verificarea exclude numai durata. La prima trecere, toolVSS a rezolvat 10.200 și wireVSS 14.489 din 20.604 pe dezvoltare, față de 7.990 și 12.662 la prima trecere cu un pas. Pe a doua trecere, toolVSS a urcat la 13.071. Aceste cifre sunt intermediare.
+
+La cele [240 de conversații mixte](experiments/references/results/round/) toate cele șase variante au pierdut toate sesiunile până la pasul opt inclusiv. Cu un pas de propagare, după primele șase cereri rămân perfecte 129/240 la toolVSS și 128/240 la wireVSS. După săgeata de la pasul șapte rămân 8, respectiv 10. Ștergerea de la pasul opt pierde și acele sesiuni. Rapoartele `*-panel.json` separă răspunsurile corecte la fiecare pas de secvențele încă perfecte. Verificarea pe aceleași 240 de sesiuni este strictă.
 
 ### Evaluare autonomă cu un pas pe referințe
 
@@ -100,6 +104,8 @@ Am rotit destinațiile între identificatorii celor trei săgeți păstrând des
 | [wireVSS de control](experiments/references/results/control-edge-rotation.json) | 461 | 1.382 (33,5%) | 1.316 | 0 |
 | toolVSS cu adrese separate | 473 | 1.334 (32,3%) | 1.367 | 0 |
 | wireVSS cu adrese separate | 306 | 1.379 (33,4%) | 1.270 | 0 |
+| [toolVSS cu un pas](experiments/references/results/linked-edge-rotation.json) | 525 | 1.366 (33,1%) | 1.375 | 0 |
+| [wireVSS cu un pas](experiments/references/results/linked-edge-rotation.json) | 491 | 1.369 (33,2%) | 1.361 | 0 |
 
 Ambele modele cu adrese separate au ales operația și ținta corectă în 1.379/4.125 cazuri, aproape de o alegere uniformă între trei săgeți. Discrepanța dintre scorurile inițiale este în mare parte legată de preferința pentru anumite poziții. În graful SOP, `draw.view` indică atât `draw.edge` prin `object`, cât și `draw.node` prin `to`. Un singur schimb de informație între vecini direcți nu transmite eticheta nodului până la reprezentarea locală a săgeții. Rezumatul și atenția pot avea în continuare acces la restul lumii. Merită verificat separat dacă al doilea pas pe aceleași legături ajută la alegere.
 
