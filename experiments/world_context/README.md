@@ -1,0 +1,155 @@
+# Long contexts in toolVSS and wireVSS
+
+Use [full development outcomes](results/development.csv) for the original selection rule. The [stress probes](results/probes.csv) are controlled comparisons on development requests. They do not estimate arbitrary dialogue performance. The [multipart audit](results/multipart.csv) requires every displayed part. [Training and input stamps](results/inputs.json) bind the results to the weights, optimizer, slot order and sources.
+
+## Outcomes by use case
+
+Start with the [autonomous test table](results/cases-test.csv) and [development table](results/cases-dev.csv). Each case ID links conceptually to the [catalogue](../use_cases/README.md). The same request can hit several rows. Each row gives original training examples, normalized distinct training texts, evaluation denominator, successes at the two-hop parent, successes after the retained continuation, wins, losses and joint failures. For a zero denominator we leave the percentage-point difference blank. A row describes the reference task. It does not establish which tool caused the failure. Reviewers can trace examples in [the source index](../use_cases/results/coverage.csv).
+
+The selection rule uses all autonomous development requests. Both held-out reports describe the final **retained** recipe for transparency. For wireVSS it won selection over the parent. For toolVSS it lost, so the test row is descriptive only. Both parent models differ from the original continuation control, which received 352 further updates. The public toolVSS has a different parent architecture. The [wireVSS](results/paired-wireVSS-test.json) and [toolVSS](results/paired-toolVSS-test.json) intervals resample source sessions 10,000 times. They cover variation between these sessions at one seed. This frequently examined test does not establish performance on new human requests.
+
+[Multipart test](results/multipart-test.csv) holds out 54 separate generated sessions. Restored replays the correct initial turns, own uses only model predictions from the empty board. Both require strict final state and every line of the response. ContextOK requires strict reference effects on every setup turn. Complete also requires final success. Both counts final success under both conditions. The 54 are outside the 28,972 common requests and the 240 scripted dialogues.
+
+## Denominators
+
+* The original common training split after holding out whole sessions contains 864,502 target requests in 507,701 sessions. The four older additional modules are outside this denominator. A target is one user message. Prior turns are committed user messages. Prior size is the length of context(host,state) before reading that message. It excludes the catalogue, current syntax, values, private undo stack and results of the current program.
+* [editor-context-v1](https://github.com/ml-circuits-research/sop-llm-dataset/tree/b0cd4123/dataset/assistant/editor-context-v1) stores 2,048 distinct prior histories made from 34–48 unrelated first-person or assistant-related introductions in training. Each introduction was actually executed from the previous saved state. The target's original board is retained. Every combined session must replay and preserve both histories, active claims, identities, references, undo state, SVG and response. The only text variation accepted is a clock-selected realization of the exact same catalogue choice. An attempted pairing that changes the intended answer may try three other histories, then retains the original input. These are synthetic distractors. They are much less diverse than natural conversations. Multiple requests may see the same history.
+* The pilot takes a fixed tenth by source session. Each branch has 84,903 common slots and 4,990 additional slots, 89,893 targets and 352 updates. Each architecture starts with its own epoch 4 two-hop weights and optimizer. Order and training clock are paired within architecture. This is a partial continuation. It does not replace the full training split.
+* Original uses ordinary inputs throughout. History changes 58,430 of the 84,903 inputs by adding an accepted prior world. Combined also replaces the 4,990 extra slots with four open simulation cohorts (4,554 requests) and 436 compound requests. These are executor-validated teacher proposals, with no guarantee of human agreement. The fourth branch, compound, uses the same history intervention and 4,990 multipart presentations. Of 4,554 additional slots 4,501 get a distinct compatible history for that session, 53 keep their short original. This branch changes the training mixture. Its [bindings](https://github.com/ml-circuits-research/sop-llm-dataset/tree/fb9c2102/dataset/assistant/editor-compound-context-v1) contain 337 distinct texts, not 4,990 original intentions.
+* In the first two branches the draw of 4,990 control examples includes just 42 examples from identity, implicit, knowledge and paired. Combined and compound omit these four modules altogether. Retained restores their weighted share of total presentations, replacing 3,931 short common targets (2,042 identity, 471 implicit, 1,091 knowledge and 327 paired) while keeping every long common target and all 4,990 multipart slots. Comparing this branch to original changes several variables. Attribution to just one is unsupported. [Exposure by operation](results/exposure.csv) uses exact training IDs. See the [column guide](../use_cases/README.md).
+* The release rows use the exact demo archive hashes. The published toolVSS uses one propagation step at epoch 7. The pilot uses two steps for both architectures. Compare original against history for an isolated training intervention. Comparisons to the release are descriptive.
+
+## Independent checks on development
+
+The edit probe takes the first 240 distinct eligible development drawing requests in deterministic source order. It has 240 different sentences. The recall probe uses 240 introductions followed by a question about the saved fact. The question bank has 92 distinct texts. In the long condition 34–48 different introductions intervene. All donors come from development. The short and long inputs of each pair share the exact request, reader output and intended effect. The executor verifies the reference in both contexts before a policy runs. The prior world is given to the model at the start of each probe. No correct call is supplied during the request.
+
+Seen and unseen refer to exact text in the original common train split. They do not establish template independence. All 240 drawing requests and 180 of the 240 delayed questions are unseen by this criterion. Development includes repeated roles, questions and shared donor pools. Never sum overlapping rows. Gains and losses compare request IDs against original.
+
+The separate 53 multipart development targets start from correct preconditions after replaying their own context-only rows. The strict column is the existing global scorer. The answer column checks every displayed line against the recorded UI output. The ok column requires both and is intentionally sensitive to phrasing and order. Prefix counts a committed, nonempty and strictly shorter operation sequence matching the beginning of the reference. Bound requires identical argument names and pointers too. A different program can be valid. Failing exact text is insufficient to call every answer wrong.
+
+The [two-question rows](results/double-questions.csv) show all 12 generated development examples for every comparison. Unordered equality is an audit flag. Some requests explicitly specify order. Lookups records only arguments to frame-lookup.
+
+The [independent transfer panel](../augmentation/transfer/README.md) is a separate reporting measure. Compare the original and retained partial continuations at equal update count, irrespective of selection. The same 515 previously reviewed Sol turns in 152 sessions are scored with accumulated predicted state, then with the reference state restored at every turn. Each model chooses all its own calls. Context-only turns also change the session. The restored pass isolates how well it can act given the right starting point. Exact multipart training utterances after case and whitespace normalization and session IDs are checked for overlap. Template independence from the entire pretraining corpus is unknown. These simulations were previously examined. They are not a blind human test.
+
+The [transfer reports for toolVSS](results/transfer-toolVSS.json) and [wireVSS](results/transfer-wireVSS.json) include the actor, module, tags and trace hashes. They compare original with retained, independent of the development selection.
+
+## Rebuild
+
+Use the root environment and [reference round](../references/README.md), the typed input cache, the frozen two-hop reference banks, the four replayed open cohorts and the two released archives. Keep caches in a fresh external directory. The recipe assignments, hashes and source modules are in the sibling dataset repository. The materialized arrays are rebuildable. Execution and validation use the same JavaScript code as browser inference.
+
+```bash
+source ~/nlp-venv/bin/activate
+source experiments/diagram_dialogue/env.sh
+export R="$(realpath "$DR")/references-round" WIREVM_READER=rvss
+export PYTHONPATH="experiments/references:experiments/augmentation:experiments/augmentation/transfer:experiments/compare:experiments/editor:$PYTHONPATH"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 WORKDIR="$R/world-context"
+W=experiments/world_context
+mkdir -p "$WORKDIR"
+set -eo pipefail
+python -B "$W/sources.py"
+for k in 0 512 1024 1536
+do
+  node "$W/history.mjs" 512 "$k"
+done
+python -B "$W/split.py"
+for k in {0..9}
+do
+  node "$W/verify.mjs" "train-$k.gz" "out-$k.json" | gzip -1 > "$WORKDIR/verified-$k.gz"
+  node "$W/pack.mjs" "$k" | gzip -1 > "$WORKDIR/pack-$k.gz"
+  node "$W/pack.mjs" "$k" alternates | gzip -1 > "$WORKDIR/recover-$k.gz"
+done
+python -B "$W/prepare.py"
+python -B "$W/supplements.py" ../sop-llm-dataset/dataset/assistant/editor-multipart-v1
+python -B "$W/requests.py"
+for k in {0..3}
+do
+  node "$W/compound.mjs" "$k" 4 | gzip -1 > "$WORKDIR/compound-$k.gz"
+done
+python -B "$W/compound.py"
+```
+
+Run [wirevm-world-context](../../workflows/jobs/wirevm-world-context.md) through PWorker. After it completes run [wirevm-compound-context](../../workflows/jobs/wirevm-compound-context.md). Finally run [wirevm-retained-context](../../workflows/jobs/wirevm-retained-context.md). The measured job IDs are gpu-9a49b6ddb542, gpu-ef59b2070a8a and gpu-a55236009b83, respectively. The second verifies the original starting weights, optimization step, permutation and update count. The scheduler protects training and refuses a stale source or cache.
+
+```bash
+python -B "$W/dev.py"
+node "$W/panel.mjs"
+python -B "$W/overlap.py"
+for model in toolVSS wireVSS
+do
+  for arm in original history combined released
+  do
+    node "$W/probe.mjs" "$model" "$arm"
+    node "$W/probe.mjs" "$model" "$arm" --parts
+  done
+  node "$W/probe.mjs" "$model" compound --parts
+  for arm in compound retained
+  do
+    for k in {0..5}
+    do
+      SHARDS=6 SHARD=$k node "$W/probe.mjs" "$model" "$arm"
+    done
+  done
+done
+python -B "$W/metrics.py"
+python -B "$W/multipart_report.py" --prepare
+for model in toolVSS wireVSS
+do
+  for arm in original released retained
+  do
+    node "$W/probe.mjs" "$model" "$arm" --test
+  done
+done
+python -B "$W/multipart_report.py"
+python -B "$W/test_exposure.py"
+python -B "$W/exposure.py"
+export PANEL="$R/augmentation/independent-transfer"
+export TAGS=../sop-llm-dataset/dataset/assistant/simulated-reviews-v1/simulated-conversation-human-sol-new-dialogue-transfer-v1/tags.csv
+for model in toolVSS wireVSS
+do
+  python -B "$W/final_check.py" "$model"
+  cp "$WORKDIR/runs/$model/retained/5/test.json" "$W/results/test-$model.json"
+  python -B "$W/transfer_check.py" "$model"
+  cp "$WORKDIR/transfer-$model/scores.json" "$W/results/transfer-$model.json"
+done
+# Build the input cache as described in experiments/use_cases/README.md first.
+for split in dev test
+do
+  PYTHONPATH="experiments/use_cases:$PYTHONPATH" python -B "$W/outcomes.py" "$split"
+done
+```
+
+Run the independent continuation audit with `PYTHONPATH=experiments/simulated_conversation:$PYTHONPATH python -B "$W/depth.py" MODULE`. Its input is a verified continuation archive. This count is separate from training. A candidate still needs the normal curation and replay checks. A session using a withheld concept stays out of this comparison, even if many individual turns are sound.
+
+Reproduce [seven further continuations](results/continuations.json) in source order with the dataset at [b9a533ca](https://github.com/ml-circuits-research/sop-llm-dataset/tree/b9a533ca/dataset/assistant).
+
+```bash
+PYTHONPATH=experiments/simulated_conversation:$PYTHONPATH python -B "$W/depth.py" \
+  ../sop-llm-dataset/dataset/assistant/simulated-conversation-human-continue-2-{0,2,4}-v1
+```
+
+The first pairing pass checks literal equality, including the response. Packing then separately tests equivalent catalogue realizations and alternatives. The original raw pass ran before the catalogue exception was added. Rebuilding the first 50,771 sessions with the explicit two stages reproduced the entire first uncompressed verification shard byte for byte. The saved edition retains the historical builder hashes. Always rebuild in a new work directory after source changes, compare the assignment and pilot array digests and retain the fresh code hashes. Training rejects caches with stale source hashes.
+
+## Supervision of earlier turns
+
+The [separate index](https://github.com/ml-circuits-research/sop-llm-dataset/tree/e8b045fd/dataset/assistant/editor-multipart-steps-v1) identifies all 1,068 earlier requests in the 436 multipart training sessions. For steps, the existing encoder visits each original setup once, using its own prior state. The final target is kept exclusively in the multipart bank. The trial replaces an equal number of short common slots. See [development only](results/setup-dev.csv) and [optimizer and sample digests](results/steps-inputs.json). Do not add these 1,068 to the underlying number of distinct user requests in the parent data.
+
+```bash
+mkdir "$WORKDIR/steps"
+for f in "$WORKDIR"/{recover-*.gz,verified-*.gz,donors.jsonl,histories-*.jsonl}
+do
+  ln -s "$f" "$WORKDIR/steps/"
+done
+WORKDIR="$WORKDIR/steps" python -B "$W/prepare.py"
+python -B "$W/step_data.py"
+# Run workflows/jobs/wirevm-steps-context.md through PWorker after retained.
+for model in toolVSS wireVSS
+do
+  for arm in retained steps
+  do
+    node "$W/probe.mjs" "$model" "$arm" --context
+  done
+done
+python -B "$W/steps_report.py"
+```
+
+The first launch gpu-66b4a0c40097 refused a stale builder hash before training. The metadata loader now reads the chosen directory for both inputs and digests. Repacking all ten partitions reproduced every assignment and array digest. Only builder hashes changed. The replacement launch is gpu-62a2d558dbb9.

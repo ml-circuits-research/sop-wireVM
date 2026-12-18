@@ -2,6 +2,8 @@
 
 Start with [one row per use case](results/matrix.csv), then [the operational definitions](cases.csv) and [detail by split](results/coverage.csv). The [ordered programs](results/programs.csv) count requests once, including different orders. [Sources](results/sources.csv) and [fingerprints](results/manifest.json) identify the inputs. No weights are scored here.
 
+Review the same cases beside the predictions in [development](../world_context/results/cases-dev.csv) and [ordinary and supplemental tests](../world_context/results/cases-test.csv). See the [comparison protocol](../world_context/README.md) for the checkpoints, gains and regressions. The held-out scores are for reporting only.
+
 ## From available examples to actual training
 
 [All 95 tools in one table](../world_context/results/exposure.csv) joins the original data, three supplements and the last paired training continuation. Each row counts supervised user requests containing the named operation. One request can contribute to several rows. Repeated calls in one request count once. Do not sum across operations.
