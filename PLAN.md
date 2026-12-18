@@ -32,6 +32,8 @@ Executorul [apiLLM](experiments/api/engine.mjs) folosește aceleași măști și
 
 O eroare veche rămâne în efectul global chiar și când mesajul actual este rezolvat. Pe cele 120 de clarificări din test, restaurarea stării ajută puțin. Pe starea proprie selecția corectă era imposibil de executat în toate cele 120. Cu starea corectă toolVSS rezolvă 11, wireVSS 14. Trebuie reparate atât înregistrarea, cât și selecția. Aceste 120 de cazuri sunt strict pentru diagnostic.
 
+[Verificarea rolurilor](experiments/role-observations/README.md) a găsit 1.903 cereri cu 35 de cuvinte care nu apăreau ca roluri în antrenare. În 1.612 cazuri biblioteca oferă categoria căutată, dar numai în 312 oferă o singură pereche corectă în întreaga frază. În 388 din 478 de alegeri greșite ale categoriei de către wireVSS, biblioteca are suport pentru categoria necesară și niciun suport pentru cea aleasă. Merită un experiment separat cu o observație SOP publică, cu sursă și toate alternativele. Nu am adăugat-o în această rundă.
+
 ## Ce au spus cele două modele externe despre etichete
 
 Am păstrat scorul strict și am adăugat [adnotări separate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/71f04626/dataset/assistant/editor-adjudication-v1) exclusiv pe dezvoltare. Sonnet și Luna au judecat în orb răspunsuri amestecate, apoi au ales independent din întregul catalog. Din 2.100 de cereri sociale, ambele au respins eticheta inițială la 149. La 96 există o alternativă susținută, la 53 lipsește. Celelalte dezacorduri rămân explicite. Am păstrat și cazurile fără verdict în numitor.
