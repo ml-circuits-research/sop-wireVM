@@ -195,3 +195,28 @@ node experiments/references/release-check.mjs "$stage"
 ```
 
 Release [0d4086d](https://github.com/ml-circuits-research/nlu-demo/commit/0d4086de3e8ce9c2c42cb24fc4925a196c9cbdac) uses the steps wireVSS checkpoint, selected by development. The comparison page keeps the parent and retained variants. toolVSS steps lost on development and is present only in the offline reports.
+
+## From an empty world to the final request
+
+[Per session](results/long-requests.csv) · [Results](results/long-development.csv) · [Input hashes](results/long-inputs.json)
+
+This synthetic development diagnostic runs after release. It exercises all 53 multipart development sessions with 34–48 unrelated fact introductions before the original setup. Every introduction is from development. The program comes from executing the original example and translating it through the standard typed adapter. Session assignment uses a deterministic source ID hash. Every later reference step must preserve the original effect and the added facts. Every displayed line must also match. The first 47 histories passed at fixed length. In the six remaining greetings the clock changed the displayed text. A second pass tried the other lengths in range for those six only. Both passes run without consulting predictions. The code fails if any session disappears, appears twice, or changes its reference answer.
+
+Starting from the empty world, the model handles the entire prefix. It gets no transcript. `prior` counts all requests before the final one, including the original setup. `correct` counts matching global effects on those turns. `first_failed` counts sessions already diverging on the very first introduction. `long_before_last` measures the actual predicted world just before the multipart request. `visible` checks all delivered lines of the last answer. `effect` checks the ordinary strict score, `own` requires both, and `complete` also requires every prefix effect. `restored` repeats only the final request from the correct large world. The prior requests here are deliberately repetitive and the answer comparison is literal. Report these 53 separately from the common test and from the 54 short multipart test sessions.
+
+```bash
+node "$W/long_sessions.mjs" prepare
+node "$W/long_sessions.mjs" prepare --remaining
+for model in toolVSS wireVSS
+do
+  for arm in released steps
+  do
+    for k in {0..3}
+    do
+      SHARDS=4 SHARD=$k node "$W/long_sessions.mjs" "$model" "$arm"
+    done
+    SHARDS=1 SHARD=0 node "$W/long_sessions.mjs" "$model" "$arm" --remaining
+  done
+done
+python -B "$W/long_sessions.py"
+```
