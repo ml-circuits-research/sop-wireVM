@@ -66,6 +66,22 @@ Sol are 33/39, cu șase tranzacții anulate. Terra are 34/34 în conversații se
 * Pentru evaluare rezervăm 176 sesiuni, câte 44 de obiective pentru referințe, corecturi, reveniri și cereri compuse. Sol joacă omul, Terra alege apelurile. La 44 de sesiuni independente, eroarea standard maximă a unei proporții binare este 7,54 puncte, aproximativ ±15 puncte la 95%. Este o alegere de precizie pentru o primă probă. Numărul de sesiuni valide poate fi mai mic. Raportăm intervalele pereche pe sesiuni și câte cereri chiar au exersat fiecare abilitate. Nu le deducem din numele obiectivului.
 * Estimarea inițială pe baza lotului Terra, 0,212 USD/5 sesiuni, dă circa 3,81 USD pentru 90 de sesiuni și 7,45 USD pentru 176 înainte de diferența de tarif pentru Sol în rolul omului. Raportăm costurile efective și întreruperile. Datele de evaluare se țin separat, cu alte nume, scopuri și configurații. Rularea pe dezvoltare rămâne criteriul de selecție. Testul de transfer nu alege trecerea sau ponderea exemplelor.
 
+### Jurnalul colectării · 14:50 CET
+
+| Scop | Identificator pworker | Obiective planificate | Utilizator / profesor |
+|---|---|---:|---|
+| Repetare cu Sol, terminată | `job-e7965222236f` | 5 | Terra / Sol |
+| Repetare cu Terra, terminată | `job-149e1e41e98a` | 5 | Terra / Terra |
+| `actor-conversation` pentru antrenare | `job-5d8ef39a7091` | 60 | Terra / Terra |
+| `actor-board` pentru antrenare | `job-002c7e692315` | 30 | Terra / Terra |
+| `new-dialogue-transfer` pentru evaluare | `job-ce2fc88d59d5` | 176 | Sol / Terra |
+
+Rulările folosesc [codul de la b4a4cdc3](https://github.com/ml-circuits-research/sop-wireVM/tree/b4a4cdc3/experiments/simulated_conversation), trei colecții distincte în stocarea externă și export separat în sop-llm-dataset. Folosim `sop-result`, 12 ture posibile, cel mult 12 operații pe tură, două sesiuni în paralel în fiecare lot, fără GPU. Mai întâi am verificat patru sesiuni de transfer, una per familie, apoi am reluat aceeași rulare până la numărul prestabilit. Toate patru au ajuns la scop. Au apărut și întrebări cu două răspunsuri dintre care doar unul a fost afișat. Se evaluează fiecare dintre aceste cereri, fără a modifica schema sau setul după ce vedem rezultatele.
+
+[Manifestul de transfer](experiments/simulated_conversation/transfer.md) are SHA-256 al obiectivelor `d2e0f8cabfd0c21a0f082e0e2a80144693efca53690e96edf1ba0f4fc10ed84e`. Sunt 176 de obiective distincte dar numai 14 structuri după normalizarea numelor și valorilor. Numele rezervate nu se suprapun cu inventarele declarate pentru simulator. Această separare nu dovedește că fiecare cuvânt este absent din corpusul istoric. [Controlul de admitere](experiments/augmentation/transfer/README.md) verifică și intrările vizibile, sesiunile, actorii și etichetele de categorie.
+
+Programarea locală `wirevm-recheck-sonnet.timer` încearcă cele cinci replicări rămase la 19 decembrie 01:05 CET prin pworker. Presupune că mașina și serviciul sunt disponibile, iar protocoalele nu s-au schimbat. La revenire, verificăm exportul și verdictul înainte să includem rezultatele cu `recheck.py --with-sonnet`. Sonnet avea și alt protocol de ieșire în primul pilot. Costul și randamentul lui se raportează separat.
+
 ### Ordinea după review
 
 1. Înainte de noi loturi, transcript cu roluri explicite pentru utilizatorul simulat, diagrama publică așa cum se vede, răspuns obișnuit la eșec, fără erori interne. Oprim o tură la a doua respingere a aceleiași propuneri pe același prefix. Executorul anulează integral tranzacția. Reluarea istorică păstrează protocolul vechi.
