@@ -15,6 +15,8 @@ Decizia proprietarului din 18 decembrie înlocuiește interdicția istorică din
 | C · Interfață | Proprietarul a extins cerința la ambele pagini. Alegere externă explicită, implicit locală. Chei ale utilizatorului în browser. Export cu apeluri, rezultate și verdict, fără chei. |
 | D · Pilot după B | Un interlocutor cu scop privat și un asistent separat. Date proprii în sop-llm-dataset, cu stări SOP și pași detaliați, acceptate prin verificarea scopului și reluare. Publicăm cost și diversitate. Excluse din test și din antrenare până la decizia proprietarului. |
 
+Executorul [apiLLM](experiments/api/engine.mjs) folosește aceleași măști și același mecanism de revenire la starea inițială. La eroare reexecută local apelurile acceptate înainte să ceară pasul următor. Ambele servicii au produs apeluri reale prin pworker. Cele șase cereri de cost au necesitat 43 de decizii Luna (0,00955 USD) și 36 Haiku (0,05235 USD). Am explicat rolul operațiilor intermediare în definițiile publice înainte de măsurare. Probele de cost sunt excluse. Am fixat un eșantion de 149 de cereri în 60 de sesiuni întregi de dezvoltare, cu acoperire pentru toate cele 47 de familii și 33 de surse. Alegerea sesiunilor scurte reduce costul și favorizează cererile cu puțină istorie. Proporțiile nu reprezintă tot setul. Amprenta este `4afed1296d0dc9f8cd83fbd34a05f5a98b0069a889e1cf637108a516e0cb498a`.
+
 ## Ce au spus cele două modele externe despre etichete
 
 Am păstrat scorul strict și am adăugat [adnotări separate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/71f04626/dataset/assistant/editor-adjudication-v1) exclusiv pe dezvoltare. Sonnet și Luna au judecat în orb răspunsuri amestecate, apoi au ales independent din întregul catalog. Din 2.100 de cereri sociale, ambele au respins eticheta inițială la 149. La 96 există o alternativă susținută, la 53 lipsește. Celelalte dezacorduri rămân explicite. Am păstrat și cazurile fără verdict în numitor.
@@ -103,6 +105,15 @@ Am înghețat și reluat toate cele 2.880 de cereri ale celor 240 de sesiuni noi
 ## Rulări active
 
 Codul de reprezentare este în `22b101ce`, iar antrenarea în `cd1560f2`. La proba `gpu-3be8a04ca7f6`, 42 de decizii pe fiecare din cele șase combinații au avut aceleași operații și alegeri permise la export. Diferența maximă pe scoruri a fost sub 0,000002. Prima probă eșuase înainte de calcul, la transferul tensorilor către exportul CPU. Runda de control `gpu-23691994ac2f` pornește de la zero. În aceeași coadă exclusivă, `gpu-b23106a51b53` separă adresele și `gpu-49373a3c3132` propagă informația între fire. Comparăm după efectul autonom strict cu etichetele de la începutul rundei.
+
+### Control de la zero · selecție încheiată
+
+Au rulat șase treceri fără repornirea optimizatorului. La ambele modele numărul de reușite a scăzut la a șasea trecere. Păstrăm trecerea 5 și toate salvările. Pe fiecare trecere au fost 904.035 prezentări ponderate, din 871.051 cereri de antrenare. Cele 901 de cereri suplimentare de dezvoltare intră în selecție alături de desen și dialog.
+
+| Model | Reușite din 20.604 pe fiecare trecere | Desen la trecerea 5 | Dialog la trecerea 5 | Suplimente |
+|---|---|---:|---:|---:|
+| toolVSS | 9.435, 11.318, 11.903, 12.105, 12.430, 12.270 | 7.458/11.506 (64,8%) | 4.320/8.197 (52,7%) | 652/901 |
+| wireVSS | 13.341, 14.560, 14.714, 14.751, 15.240, 14.677 | 9.508/11.506 (82,6%) | 4.865/8.197 (59,4%) | 867/901 |
 
 ## Rezultatele de pornire și infrastructura (istoric)
 
