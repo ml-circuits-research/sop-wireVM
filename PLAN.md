@@ -4,6 +4,38 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Două traversări ale legăturilor SOP · 15:13 CET
+
+**Concluzie.** Noua variantă wireVSS câștigă 789 de cereri de desen și 225 de dialog pe testul comun față de cea instalată la 14:22. La toolVSS diferența dintre dezvoltare și test este prea mare pentru a considera problema rezolvată. Modelele din tabel au văzut aceleași date ca runda anterioară. Niciunul nu a primit încă datele simulate.
+
+| Versiune | Desen test / 14.959 | Dialog test / 14.013 | Dialog fără replicile de catalog / 11.983 | Mixte integral corecte / 240 |
+|---|---:|---:|---:|---:|
+| [wireVSS, două traversări](experiments/references/results/round/twice-wireVSS-731-test.json) | 12.078 · 80,74% | 7.304 · 52,12% | 6.020 · 50,24% | 0 |
+| [toolVSS, două traversări](experiments/references/results/round/twice-toolVSS-731-test.json) | 10.152 · 67,87% | 5.402 · 38,55% | 4.131 · 34,47% | 0 |
+
+Măsurăm efectul strict la sfârșitul cererii cu starea proprie. Pe același test deja consultat, 90% ar cere cel puțin 13.464 reușite la desen și 12.612 la dialog. Lui wireVSS îi lipsesc 1.386 și 5.308. La conceptele rezervate, wireVSS a rezolvat 48/396 pentru `hobby` și 2/204 pentru `group`. Pe [perechile controlate](experiments/references/results/twice-marker-pairs.json), wireVSS a urmat marcajul în ambele sensuri în 84/84 perechi, iar toolVSS în 65/84. Izolarea legăturii verifică posibilitatea de a o urma. În conversații sunt mai multe variante, iar greșelile se propagă.
+
+### Alegere și verificare înainte de livrare
+
+Job pworker `gpu-d247d60da378`. Aceeași inițializare, ordine și regulă de oprire ca runda precedentă. Din 20.604 cereri de dezvoltare cu stare proprie, inclusiv 901 suplimentare, rezultatele pe treceri sunt următoarele.
+
+| Model | T1 | T2 | T3 | T4 aleasă | T5 | Desen la T4 / 11.506 | Dialog la T4 / 8.197 | Supliment / 901 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [wireVSS](experiments/references/results/round/twice-wireVSS-731-selection.json) | 14.489 | 15.656 | 15.806 | 16.576 | 16.488 | 10.580 | 5.171 | 825 |
+| [toolVSS](experiments/references/results/round/twice-toolVSS-731-selection.json) | 10.200 | 13.071 | 13.507 | 14.897 | 14.689 | 9.507 | 4.806 | 584 |
+
+Ambele treceri 4 trec regula inițială de livrare pe domenii. După examinarea regresiei toolVSS, am adăugat **o verificare suplimentară pentru versiunea implicită**, ulterior selecției. Dacă o sursă întreagă de dezvoltare trece de la reușite la zero, păstrăm modelul precedent în pagina principală. Această decizie de produs este retrospectivă. Scorurile, selecția experimentului și lista de modele din comparație rămân intacte. Nu căutăm altă trecere pe test.
+
+La toolVSS, `talk-reference-unknown` cade de la 78/120 la 0/120, iar `talk-reference-object` de la 42/222 la 0/222 pe dezvoltare, toate domeniile acelei surse incluse. La wireVSS rămân 4/120 și 7/222. În supliment, wireVSS T4 rezolvă 408/468 cereri despre identitate, față de 468/468 anterior. Cele două traversări ajută la unele legături și lasă probleme serioase la identificarea rolului și a persoanei. Investigăm observațiile cu sursă din bibliotecă independent de testul datelor simulate.
+
+## SimulatedConversation · progres după review
+
+[Probele separate cu Terra](experiments/dialogue-capabilities/policy.md) au dat 14/24 reușite. Avem martori executabili pentru 17, inclusiv cele 14. În trei cazuri cu soluție demonstrată alegerea apelurilor a greșit. Celelalte șapte cereri au expus trei răspunsuri parțiale, două mulțimi fără raportor, o proprietate implicită fără referință și o valoare istorică indisponibilă. Interfața profesorului cere oprire după o replică. Chiar când executăm direct cele două raportări, se vede doar ultima. Lacunele rămân distincte de schimbările simulatorului. Job `job-64136b90e1a8`, 89 apeluri, 0,145467 USD.
+
+[Primul lot de desen](https://github.com/ml-circuits-research/sop-llm-dataset/tree/441b34d1/dataset/assistant/simulated-conversation-human-terra-actor-board-v1) a atins 28/30 obiective. Din 102 cereri încercate, în sesiunile păstrate au fost 93. [Evaluarea independentă pe tură](https://github.com/ml-circuits-research/sop-llm-dataset/tree/441b34d1/dataset/assistant/simulated-reviews-v1/simulated-conversation-human-terra-actor-board-v1) și reluarea au produs 91 ținte, 1 context și 1 anulare. Estimare 0,400 USD, 0,0044 USD pe țintă înainte de îmbinarea modulelor. Datele și verdictele sunt separate. O cerere de Undo urmat de Redo în aceeași tranzacție a fost refuzată, iar cele două cereri separate au funcționat.
+
+Jobul de conversații a întâlnit un răspuns HTTP 503 după zece sesiuni și a fost reluat cu același ID și aceleași răspunsuri salvate. Evaluarea independentă cu Sol în rolul utilizatorului continuă în paralel. Reproducerea filtrului se face cu [seal_reviews.py și curate.py](experiments/simulated_conversation/training.md). Urmează compararea controlului cu continuarea pe exemplele verificate, la același buget.
+
 ## Versiune publicată · 14:22 CET
 
 [Demo](https://ml-circuits-research.github.io/nlu-demo/) și [comparație](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) la [3a4296d](https://github.com/ml-circuits-research/nlu-demo/commit/3a4296d), versiunea `d22bdf7ffa39d8d0`. Am verificat direct pe Pages SHA-256 `a8997e1ef1d39951978aa5ac8a90f9f41c4fb89b64769d3c30b5b6afb275ed08` pentru toolVSS, 2.266.735 octeți. wireVSS rămâne varianta cu 66 și indicii. Sunt disponibile și cele șase modele anterioare în comparație.
@@ -134,7 +166,7 @@ Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/res
 
 Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceeași inițializare, pe aceeași ordine, cu aceeași regulă de oprire după o trecere completă fără creștere și păstrăm cel mai bun efect global pe dezvoltare. Raportăm separat desen, dialog, suplimente și controlul cu rotația legăturilor. Verificăm paritatea înainte de lansare. Dacă eticheta ajunge în reprezentarea săgeții, dar alegerea nu urmărește destinația, distanța singură nu explică problema.
 
-**Doi pași în curs.** [Verificarea exportului](experiments/references/results/twice-parity.json), pworker `gpu-b532505d2584`, a dat aceleași alegeri și domenii admise în Python și JavaScript pentru toate cele 42 de decizii pe model. Abaterea maximă între scoruri este sub 0,000002. Antrenarea pereche `gpu-d247d60da378` a pornit după verificarea inițializării și a amprentei datelor. Singurul parametru schimbat este numărul de pași din graf. În timpul verificărilor de adresare cu un pas, calculul mesajelor în JavaScript a trecut într-o funcție comună ambelor variante. Pentru [deplasarea catalogului toolVSS](experiments/references/results/round/linked-toolVSS-731-catalog.json), rezultatele noii implementări la un pas coincid cu traseele dinaintea modificării pe toate cele 20.604 de cereri. Verificarea exclude numai durata. La prima trecere, toolVSS a rezolvat 10.200 și wireVSS 14.489 din 20.604 pe dezvoltare, față de 7.990 și 12.662 la prima trecere cu un pas. Pe a doua trecere, toolVSS a urcat la 13.071. Aceste cifre sunt intermediare.
+**Jurnal anterior, doi pași în curs la 14:15.** [Verificarea exportului](experiments/references/results/twice-parity.json), pworker `gpu-b532505d2584`, a dat aceleași alegeri și domenii admise în Python și JavaScript pentru toate cele 42 de decizii pe model. Abaterea maximă între scoruri este sub 0,000002. Antrenarea pereche `gpu-d247d60da378` a pornit după verificarea inițializării și a amprentei datelor. Singurul parametru schimbat este numărul de pași din graf. În timpul verificărilor de adresare cu un pas, calculul mesajelor în JavaScript a trecut într-o funcție comună ambelor variante. Pentru [deplasarea catalogului toolVSS](experiments/references/results/round/linked-toolVSS-731-catalog.json), rezultatele noii implementări la un pas coincid cu traseele dinaintea modificării pe toate cele 20.604 de cereri. Verificarea exclude numai durata. La prima trecere, toolVSS a rezolvat 10.200 și wireVSS 14.489 din 20.604 pe dezvoltare, față de 7.990 și 12.662 la prima trecere cu un pas. Pe a doua trecere, toolVSS a urcat la 13.071. Aceste cifre sunt intermediare.
 
 La cele [240 de conversații mixte](experiments/references/results/round/) toate cele șase variante au pierdut toate sesiunile până la pasul opt inclusiv. Cu un pas de propagare, după primele șase cereri rămân perfecte 129/240 la toolVSS și 128/240 la wireVSS. După săgeata de la pasul șapte rămân 8, respectiv 10. Ștergerea de la pasul opt pierde și acele sesiuni. Rapoartele `*-panel.json` separă răspunsurile corecte la fiecare pas de secvențele încă perfecte. Verificarea pe aceleași 240 de sesiuni este strictă.
 
