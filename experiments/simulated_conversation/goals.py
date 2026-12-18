@@ -84,6 +84,10 @@ def generate(seed, number):
 if __name__ == "__main__":
     if len(sys.argv)>3 and sys.argv[3]=="board":
         from board_goals import generate
+    elif len(sys.argv)>3 and sys.argv[3]=="extended":
+        from extended_goals import generate
+    elif len(sys.argv)>3 and sys.argv[3]=="soda":
+        from soda_source import generate
     elif len(sys.argv)>3 and sys.argv[3]=="transfer":
         from transfer_goals import generate
     elif len(sys.argv)>3:

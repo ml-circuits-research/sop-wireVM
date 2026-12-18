@@ -80,8 +80,10 @@ def publish(out, report, data):
     reread(data["turns"])
     manifest = []
     protocol = report["protocol"]
-    assert protocol in ("single-sop-wire", "sop-result")
+    assert protocol in ("single-sop-wire", "sop-result", "sop-result-public-prefix")
     template = Path(__file__).with_name("MODULE.md").read_bytes()
+    if report.get("design") == "soda":
+        template = Path(__file__).with_name("SOURCE.md").read_bytes()
     if report.get("partition") == "unfinished":
         template = Path(__file__).with_name("UNFINISHED.md").read_bytes()
     assert template.count(b"protocol=single-sop-wire") == 1

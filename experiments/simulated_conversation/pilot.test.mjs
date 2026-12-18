@@ -317,3 +317,41 @@ test('safe early turns in an unfinished training objective replay separately and
   turn.attempts[0].public_after+=' altered'
   await assert.rejects(verify(ctx,batch))
 })
+
+test('long training runs preserve useful turns even when the customer stops early',async()=>{
+  const cfg=specification(ctx,{seed:'extended-train',limit:20,design:'extended'})
+  const goal={...empty('extended-mixed'),nodes:[{label:'Ion'},{label:'HiddenNode'}]}
+  const dir=scratch()
+  const plans=['@t1 tool.draw-node name=$literal.Ion',stop]
+  const messages=['Add Ion.','DONE']
+  const result=await session(ctx,cfg,goal,dir,fake(messages,plans,(role,input)=>{
+    assert.equal(input.text.includes('HiddenNode'),role==='human')
+    if(role==='human')assert.match(input.system,/no minimum message count/)
+  }))
+  assert.equal(result.summary.retained,false)
+  assert.equal(result.summary.reason,'human-ended')
+  assert.equal(tables(cfg,[result],true).turns.length,1)
+  assert.equal(tables(cfg,[result]).turns.length,0)
+  assert.deepEqual(await session(ctx,cfg,goal,dir),result)
+})
+
+test('recorded input has no final goal, no model playing the human and no future utterances',async()=>{
+  const cfg=specification(ctx,{design:'soda',seed:'offline',limit:1})
+  assert.equal(cfg.limit,null)
+  const source={module:'scale-soda-0000',item:'fixture',split:'train',role:'speaker1'}
+  const goal={family:'soda',source,messages:[{turn:0,text:'Add Ion.'},{turn:2,text:'Add Zane.'}]}
+  const dir=scratch()
+  const result=await session(ctx,cfg,goal,dir,fake([],[
+    '@t1 tool.draw-node name=$literal.Ion',stop,
+    '@t1 tool.draw-node name=$literal.Zane',stop
+  ],(role,prompt)=>{
+    assert.equal(role,'assistant')
+    if(prompt.text.includes('Add Ion.'))assert(!prompt.text.includes('Zane'))
+  }))
+  assert.equal(result.summary.reason,'source-end')
+  assert.equal(result.turns.length,2)
+  assert.equal(result.turns[0].after,result.turns[1].before)
+  assert.equal(result.summary.human.requests,0)
+  assert.deepEqual(tables(cfg,[result]).objectives.map(w=>w.field),['0','2'])
+  assert.deepEqual(await session(ctx,cfg,goal,dir),result)
+})

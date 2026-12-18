@@ -24,6 +24,9 @@ You are always the customer. Never ask the assistant what it wants you to do or 
 The board instructions describe goals. When renaming, start with the original label, later request the new label on that same object. Create any temporary node early and remove it later. Make any final selection last. When a relative position is specified ask that the first node sit directly below the anchor. If there is both a board and personal information, switch topics and return to an earlier topic.`
 const observedHuman=variedHuman+`
 Messages under "you" are what you have already sent. Messages under "assistant" are replies to you. The board is what you see right now. Trust it for the current diagram even if a short reply only describes the last operation. Do not request an edit that is already visible. Your private objective is the desired final result. Earlier changes must occur on distinct turns before the final state. If making a copy start with the original only. Never repeat internal data structure names.`
+const extendedHuman=observedHuman+`
+You have several related things to do. Work through them one at a time in an order that makes sense to you. Introduce people, objects and events before using short references to them. When the subject is clear you can use a pronoun or a brief follow-up. Return to earlier subjects after intervening requests. Give corrections in a later message, then check what the assistant remembers. If an item is frustrating, move to another item rather than repeating it indefinitely. When you have nothing else to do, end naturally. There is no minimum message count.`
+const recorded='Recorded SODA speaker1, training only. Preserve order, join sentence fragments with spaces, omit all other speakers. No human model and no private goal.'
 const transferHuman=`You are the person using this assistant. Only you know your goal. Respond in English with exactly the next message you would send, or DONE when you would stop. No narration, markup, technical field names, internal labels or instructions to yourself.
 Messages under "you" are your own earlier messages. Messages under "assistant" came from the assistant. Never reply as the assistant or ask it what it would like you to do. Look at the board before requesting an edit. Start from the original label of any object you plan to rename. Request a rename later, keeping the object.
 Spread your goals across turns. Combine related details or edits in a single request when natural. Follow the requested conversation style. Introduce initial facts before making corrections in a later turn. For recall, ask what the assistant remembers, without including the answers. React naturally if a change did not work. Do not add requirements outside your goal. Keep the number of messages remaining in mind.`
@@ -41,7 +44,7 @@ export function save(path,value){
   renameSync(pending,path)
 }
 export function privatePrompt(goal,history,remaining,design,board){
-  if(design==='recheck'||design==='observed'||design==='board'||design==='transfer')return {system:design==='transfer'?transferHuman:observedHuman,maxTokens:1024,
+  if(design==='recheck'||design==='observed'||design==='board'||design==='extended'||design==='transfer')return {system:design==='transfer'?transferHuman:design==='extended'?extendedHuman:observedHuman,maxTokens:1024,
     text:JSON.stringify({outcome:forHuman(goal),boardInstructions:goal.changes??goal.board,style:goal.style,conversation:history,board,remaining})}
   if(design==='varied'){
     const conversation=history.map(({user,text})=>({you:user,assistant:text}))
@@ -56,7 +59,7 @@ export function providers(dir,job,config){
     return pworkerClient({provider,model,job,upstream,purpose:'review:wirevm-simulation',
       exchange:exchange(join(dir,'cache',role),upstream,model)})
   }
-  return {assistant:singleWireClient(create('assistant')),human:create('human')}
+  return {assistant:singleWireClient(create('assistant')),human:config.design==='soda'?null:create('human')}
 }
 
 function parseModel(value){
@@ -65,16 +68,17 @@ function parseModel(value){
   return {provider,upstream,model}
 }
 function instructions(ctx,protocol,design){
-  assert(!design||['varied','recheck','observed','board','transfer'].includes(design))
-  const prompts={human:!design?HUMAN:design==='varied'?variedHuman:design==='transfer'?transferHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
+  assert(!design||['varied','recheck','observed','board','extended','soda','transfer'].includes(design))
+  const prompts={human:design==='soda'?recorded:!design?HUMAN:design==='varied'?variedHuman:design==='transfer'?transferHuman:design==='extended'?extendedHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){
   assert(!args.history,'Only the human sees a transcript')
   const protocol=args.protocol??currentProtocol
-  return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:Number(args.limit),
+  return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:args.design==='soda'?null:Number(args.limit),
     protocol,history:false,assistant:parseModel(args.assistant??defaults.assistant),
-    human:parseModel(args.human??defaults.human),
+    human:args.design==='soda'?
+      {provider:'dataset',upstream:'scale-soda',model:'soda-speaker1'}:parseModel(args.human??defaults.human),
     ...(args.design?{design:args.design}:{}),
     ...(args.design&&args.design!=='varied'?{stopOnRepeatedRefusal:true}:{}),...instructions(ctx,protocol,args.design)}
 }
@@ -104,7 +108,7 @@ async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusa
 // The human alone receives a transcript. The assistant sees only public state and the current turn.
 export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
-  assert([currentProtocol,'single-sop-wire'].includes(config.protocol))
+  assert([currentProtocol,'single-sop-wire','sop-result-public-prefix'].includes(config.protocol))
   assert.equal(config.history,false)
   assert.equal(config.stopOnRepeatedRefusal??false,!!config.design&&config.design!=='varied')
   const frozen=instructions(ctx,config.protocol,config.design)
@@ -121,15 +125,19 @@ export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(data.goal,goal)
   const history=[],records=[],turns=[],human=[],assistant=[]
   let before=initialWorld(ctx.runtime)
-  let missing=outstanding(goal,restored(ctx.runtime,before),records)
+  const recordedInput=config.design==='soda'
+  const limit=recordedInput?goal.messages.length:config.limit
+  const check=()=>recordedInput?[]:outstanding(goal,restored(ctx.runtime,before),records)
+  let missing=check()
   let reason
-  for(let i=0;i<config.limit&&missing.length;i++){
+  for(let i=0;i<limit&&(recordedInput||missing.length);i++){
     const board=config.stopOnRepeatedRefusal?display(restored(ctx.runtime,before)):undefined
-    const prompt=privatePrompt(goal,history,config.limit-i,config.design,board)
+    const source=recordedInput?goal.messages[i]:null
+    const prompt=source?{system:recorded,text:source.text}:privatePrompt(goal,history,limit-i,config.design,board)
     if(!data.turns[i]&&!data.end){
       assert(clients,'Incomplete session record')
-      const utterance=await clients.human.message(prompt)
-      if(utterance.text.trim()==='DONE')data.end={hash:signature(prompt),usage:utterance.usage}
+      const utterance=source?{text:source.text,usage:sumUsage([])}:await clients.human.message(prompt)
+      if(!source&&utterance.text.trim()==='DONE')data.end={hash:signature(prompt),usage:utterance.usage}
       else {
         const turn=await respond(ctx,before,utterance,clients.assistant,config.protocol,config.stopOnRepeatedRefusal)
         data.turns.push({...turn,humanPrompt:signature(prompt),before})
@@ -143,6 +151,7 @@ export async function session(ctx,config,goal,dir,clients=null){
       break
     }
     const turn=data.turns[i]
+    if(source)assert.equal(turn.text,source.text)
     assert.equal(turn.humanPrompt,signature(prompt))
     assert.equal(turn.before,before)
     const checked=await replay(ctx,before,turn,config.protocol,config.stopOnRepeatedRefusal)
@@ -155,14 +164,15 @@ export async function session(ctx,config,goal,dir,clients=null){
     if(config.stopOnRepeatedRefusal)history.push({you:turn.text,assistant:visibleReply(turn)})
     else history.push({user:turn.text,text:turn.error||turn.response}) // Frozen historical transcript.
     before=checked.after
-    missing=outstanding(goal,restored(ctx.runtime,before),records)
+    missing=check()
   }
+  if(recordedInput)assert.equal(turns.length,limit)
   assert.equal(data.turns.length,turns.length)
   // The exchange cache is per role and session. An identical assistant
   // request on an unchanged world may be reused. Keep raw and unique usage.
   const uniqueAssistant=new Map(turns.flatMap(t=>t.events.map(e=>[e.prompt,e.usage])))
-  const summary={id,family:goal.family,created:data.created,retained:!missing.length,missing,
-    reason:missing.length?(reason??'turn-limit'):'verified',turns:turns.length,
+  const summary={id,family:goal.family,created:data.created,retained:recordedInput?turns.some(t=>!t.error):!missing.length,missing,
+    reason:recordedInput?'source-end':missing.length?(reason??'turn-limit'):'verified',turns:turns.length,
     readerErrors:turns.filter(t=>t.readerError).length,repaired:turns.filter(t=>t.repaired).length,
     rejected:turns.filter(t=>t.error&&!t.readerError).length,
     decisions:assistant.length,refusals:turns.reduce((n,t)=>n+t.events.filter(e=>e.error).length,0),

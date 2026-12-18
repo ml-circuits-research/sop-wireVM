@@ -24,6 +24,10 @@ function goals(id,g){
   const data=[]
   const emit=(item,kind,field,value,update='',recall=false,record='',source='')=>
     data.push({session:id,item,kind,field,value,update,recall,record,source})
+  if(g.source){
+    for(const {turn,text} of g.messages)emit(g.source.item,'source',String(turn),digest(text),'',false,g.source.module,g.source.role)
+    return data
+  }
   if(g.changes)emit('board','transitions','changes',JSON.stringify(g.changes))
   if(g.style)emit('human','brief','style',g.style)
   for(const [field,value] of Object.entries(g.board??{}))emit('board','objective',field,value)
@@ -39,7 +43,7 @@ function goals(id,g){
 // No change to the published successful editions, transfer set or pilot.
 export function eligible(config,summary,unfinished){
   if(!unfinished)return summary.retained
-  assert(['observed','board'].includes(config.design)&&config.seed!=='pilot',
+  assert(['observed','board','extended'].includes(config.design)&&config.seed!=='pilot',
     'Only new training objectives permit unfinished sessions')
   return !summary.retained&&summary.turns>summary.rejected+summary.readerErrors
 }
@@ -97,7 +101,7 @@ export async function collect(ctx,root,unfinished=false){
   }
   const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
   const purpose=config.design==='transfer'?'evaluation':config.seed==='pilot'||config.design==='recheck'?'calibration':'training'
-  const report={format:config.format,protocol:config.protocol,...(['observed','board','transfer'].includes(config.design)?{purpose}:{}),status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
+  const report={format:config.format,...(config.design==='soda'?{criterion:'any-commit'}:{}),protocol:config.protocol,...(['observed','board','extended','soda','transfer'].includes(config.design)?{purpose}:{}),status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
     ...(config.stopOnRepeatedRefusal?{stopOnRepeatedRefusal:true}:{}),date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
