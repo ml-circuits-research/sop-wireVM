@@ -1,4 +1,32 @@
-# Starea proiectului și următoarea rundă · 18 decembrie 2026
+# Plan activ · 18 decembrie 2026 · referințele dintre fire
+
+**Ținta proprietarului este spre 90% cereri rezolvate autonom de fiecare model, separat pe dialog și pe desen.** Măsurăm efectul după executarea apelurilor cu starea produsă de model, inclusiv greșelile propagate. Raportăm patru procente, numărătorii și numitorii. Un scor global, copierea programului sau succesul cu prefix impus nu pot înlocui aceste măsuri. Verificăm separat cele 240 de dialoguri mixte de 12 pași și verdictul oamenilor.
+
+**Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
+
+## Înainte de antrenare
+
+| Lucrare | Criteriu verificabil și stare |
+|---|---|
+| Ramuri | Am adus doar [controalele de test](experiments/references/) din `experiments/permuted-declarations`, commit `c4916cb0`. Cele două teste trec. Cele 50 de fișiere ale distribuției au aceleași amprente. Păstrăm toate trei ramurile. `second-opinion` rămâne arhivă, `language-recovery` așteaptă. |
+| Selecție pentru demo | Comparăm cele șase variante publicate pe toate cele 20.604 cereri de dezvoltare. Cele 901 imposibile pentru meniul de 60 se numără ca ratări. Folosim greutățile existente. Din jurnale rezultă wireVSS cu 66 și indicii, 15.154 reușite, față de 14.602 cu 60. Verificăm amprentele, apelurile și exportul cu verdict în browser înainte și după publicare. |
+| Suprapunere | Numărăm textele identice cu cele folosite efectiv la antrenare, cu majuscule și punctuație intacte, fără rândurile de context. Recalculăm efectul pe cereri văzute și nevăzute pentru toate șase. Raportăm recomandarea pentru o rundă viitoare. |
+| Confirmare | Înghețăm înainte de antrenare un panou cu alte semințe și nume din aceleași generatoare, cu manifest, amprentă și reluare prin executor. Niciun model pe el până la confirmarea finală. Exporturile reale cu verdictul proprietarului au loc separat și nu intră în antrenare. |
+| Copii retrase | Verificăm istoricul, arhivele și munca locală salvată pe DGX, inclusiv soplang-words-lib. Publicăm ce lipsește separat în arhivă. Pachetul SQLite rămâne identic. |
+| Prima alegere greșită | Cu checkpointurile Python originale pe `typed`, reproducem numărătorile native, apoi numărăm o singură primă abatere pe cerere, după 0, 1, ≥2 apeluri încheiate și separat pe fiecare indice, STOP, operație și argument. Repetăm cu starea proprie, aliniată după sesiune și pas. Separăm desen, dialog, relații, pronume, persoană. La draw-pair.first verificăm masca și scorul alternativei. La frame-link.role și kind separăm disponibilitatea, indiciul și preferința. |
+| Controlul adreselor | Deplasăm separat cu cinci locuri inaccesibile sfârșitul catalogului și începutul spațiului sesiunii. Păstrăm aceleași opțiuni și aceeași ordine. Verificăm caracteristicile, legăturile, țintele, măștile, scorurile și alegerile după revenirea la aceleași identități. Comparăm și perechi valide în care se schimbă ținta unui marcaj și recalculăm efectul corect. |
+
+## Runda de antrenare prin pworker
+
+1. **Control.** Ambele politici native de la zero, pe meniul `typed` cu 66 de operații. Cererea curentă și lumea publică sunt singurul context. Simulatorul și browserul execută aceleași tooluri JavaScript.
+2. **Adresare separată.** Aceleași politici. Catalogul și firele locale au spații de adrese diferite. Pozițiile fizice pot varia. Legăturile SOP și argumentele reale se păstrează. Fără indicii despre sensul câmpurilor.
+3. **Adresare separată și urmărirea referințelor.** Un pas în ambele sensuri pe rolurile declarate, înainte de rezumat și compararea candidaților, fără atenție suplimentară și fără numărul destinației în mesaj. Respectăm limitele fiecărui apel. Implementare și în browser. Amestecarea numelor la antrenare și alegerea succesivă a argumentelor rămân experimente ulterioare distincte.
+4. **Comparabilitate.** Aceleași texte, stări inițiale, domenii de argumente, ponderări, ordine, seed 731, loturi de maximum 256, AdamW, încălzire 300 actualizări, maxime 0,0016 și 0,0008, pierderea nativă pe decizie. Program comun de rată pe mai multe treceri, fără repornirea optimizatorului. Salvăm greutăți, optimizator, pas, semnături și scor autonom la fiecare trecere. Oprire la prima trecere fără creștere pe dezvoltare, păstrăm maximul. Alegerea folosește exclusiv dezvoltarea completă. Directoare separate, plan și lansare prin pworker, verificare înainte de reluare.
+5. **Verificări și raport.** Paritate Python–JavaScript inclusiv export, lipsa accesului la viitor, tranzacții respinse, Save/Open, controlul ambelor deplasări, redenumire, hobby și group cu și fără indicii, efect strict și după conținut, cu și fără catalog, erori inițiale, refuzuri, p50/p95 CPU. Comparații pereche pe sesiuni, intervale 95%, corecții și regresii cu exemple, comenzi și amprente. Repetăm pe alte semințe dacă apare un avantaj. Testele deja văzute sunt diagnostice. Păstrăm confirmarea separată de selecție.
+6. **Memorie suplimentară, condiționată de diagnostic.** Un rezultat anterior poate influența direct doar alegerile ulterioare. Dacă există oportunitate, comparăm politica de bază cu un adaptor care vede ultimul rezultat. Acumularea între apeluri se justifică separat la cel puțin două rezultate precedente. Atunci testăm același adaptor cu stare păstrată, reset la fiecare cerere, poartă inițială zero, verificare cu reset pe aceleași greutăți. Recurența între straturi și recalcularea rămân în afara rundei de referințe. Nicio variantă experimentală în demo.
+7. **toolLLM rămâne oprit.** La reluarea decisă de proprietar, alegem indiciile după wireVSS pe toată dezvoltarea. Verificăm întâi recuperarea pe o rulare scurtă, apoi integrăm ramura și stabilim frecvența salvărilor din costul măsurat al evaluării.
+
+## Rezultatele de pornire și infrastructura
 
 **Decizie.** Reantrenăm împreună toolVSS și wireVSS la fiecare rundă de modele mici, pe aceleași date verificate. Păstrăm alegerea individuală în demo. Combinarea testată rămâne în afara demo-ului. toolLLM este oprit la cererea proprietarului. Până la oprirea mașinii, jurnalul ajunsese la 600 de actualizări, fără o salvare reluabilă. Am reconstruit intrările meniului ales din datele publice și am verificat amprentele ambelor fișiere și ale meniului. [Modificarea de recuperare](https://github.com/ml-circuits-research/sop-wireVM/commit/28755e21) rămâne separată și neverificată în antrenare.
 
@@ -62,14 +90,14 @@ bash experiments/compare/queue.sh submit probe
 
 Jurnalul disponibil nu stabilește cauza blocării mașinii. Am refăcut pe disc ambele intrări temporare pentru `plain` și am verificat amprentele originale. Înainte de o rundă pe toate meniurile trebuie refăcute pe disc și intrările temporare pentru `baseline` și `typed` cu `prepare.py`. Greutățile publicate și rezultatele verificărilor sunt intacte.
 
-## Următoarea rundă propusă
+## Propunerea inițială, înlocuită de planul activ de mai sus
 
 1. Separăm în encoder adresele catalogului de cele ale firelor sesiunii. Legăturile SOP și argumentele executorului rămân intacte. Înainte de antrenare verificăm automat că adăugarea unor poziții inaccesibile nu modifică observațiile, referințele sau țintele existente. Verificăm aceeași reprezentare în simulator și în browser.
 2. Reantrenăm ambele modele prin pworker pe aceleași sesiuni și în aceeași ordine. Comparăm cu același meniu cu indicii, schimbând numai adresarea. Alegem pe dezvoltare după efecte autonome și păstrăm ultima îmbunătățire. Nu modificăm simultan datele, ponderile sau vocabularul.
 3. Repetăm controlul de adresare, testul obișnuit separat pe desen și dialog, cele 240 de dialoguri, conceptele rezervate și redenumirea. Raportăm și prima eroare la cele două referințe de desen, cu starea corectă și cu starea proprie. Dacă adresarea stabilă elimină sensibilitatea dar rămân confuziile, următoarea întrebare este dacă modelele folosesc efectiv legătura dintre marcaj și declarația indicată. Verificăm asta separat înainte să schimbăm datele sau arhitectura.
 4. Nu publicăm variantele experimentale în demo. Un eventual selector nou trebuie validat pe sesiuni întregi. Setul actual a fost deja consultat, deci confirmarea unei îmbunătățiri va necesita și cereri independente de generatoare.
 
-# Istoricul rundei din 17 decembrie 2026
+## Istoricul rundei din 17 decembrie 2026
 
 * Fiecare dintre cele șase rulări continuă din greutățile de la trecerea 3. Starea AdamW nu fusese salvată. O reinițializez o singură dată și păstrez rata finală a programului inițial (12% din rata de vârf, 0,000192 pentru toolVSS și 0,000096 pentru wireVSS). Acest nivel e comun finalului rulării și continuării, fără a ghici câte treceri urmează. Păstrez pentru fiecare trecere greutățile, starea optimizatorului și scorul. Datele, ordinea determinată de numărul trecerii, limitele și executorul rămân aceleași.
 * La prima egalitate sau scădere a numărului de cereri rezolvate autonom pe dezvoltare opresc varianta și păstrez trecerea anterioară. Între meniuri aleg pentru fiecare model pe cele 19.703 cereri comune de dezvoltare. La egalitate prefer meniul de 60, apoi 66 fără tip. Pentru toolLLM aleg între cele două meniuri de 66 după suma rezultatelor celor două modele pe toate cele 20.604 cereri de dezvoltare, cu preferință pentru cel fără tip la egalitate.
