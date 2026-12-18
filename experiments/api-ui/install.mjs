@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {resolve,join,dirname,posix} from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {browserAssets} from './assets.mjs'
 
 const root=resolve(import.meta.dirname,'../..')
 const site=resolve(process.argv[2]||'../nlu-demo/docs')
@@ -19,7 +20,7 @@ await include('demo/ui','',['chat-preferences.mjs','chat.css','chat.mjs','guide.
   'session.mjs','settings.html','settings.mjs','specifications.html','worker.mjs'])
 await include('experiments/compare/ui','model-comparison/',['api-policy.mjs','api-settings.css',
   'api-settings.mjs','app.mjs','committed-replies.mjs','compare.css','index.html','loader.mjs','studio.mjs','worker.mjs','reset-consent.mjs'])
-await include('experiments/api','model-comparison/experiments/api/',['engine.mjs','single.mjs','transport.mjs'])
+browserAssets(files)
 const stamp=createHash('sha256').update(await source(import.meta.filename)).update(manifest).update(catalog)
   .update(JSON.stringify([...files])).digest('hex').slice(0,16)
 for(const [name,raw] of files){

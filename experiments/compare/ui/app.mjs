@@ -1,5 +1,5 @@
 import {answerReset} from './reset-consent.mjs'
-import {apiSettings,configureApi,notice,label,watchApi} from './api-settings.mjs'
+import {apiMenu,apiProfile,apiSettings,configureApi,notice,label,watchApi} from './api-settings.mjs'
 import {addFeedback} from './feedback.mjs'
 import {transcript} from './transcript.mjs'
 const $=q=>document.querySelector(q)
@@ -90,7 +90,7 @@ function open(p){
   const config=external?apiSettings():undefined
   p.inputMode=$('#api-input').value
   const syntax=p.inputMode==='syntax'
-  const model=external?'apiLLM · '+label(config)+' · '+(syntax?'rVSS syntax':'NL Direct')+' · 66 tools':selected
+  const model=external?'apiLLM · '+label(config)+' · '+(syntax?'rVSS syntax':'NL Direct')+' · '+apiMenu:selected
   if(!selected){
     p.node.classList.add('idle')
     set(p.status,'Single model mode')
@@ -146,7 +146,7 @@ function open(p){
         block(steps,'summary','API steps')
         block(steps,'pre',data.apiLines.join('\n'))
       }
-      const digest=external?files['runtime.zip']:files[selected==='toolLLM'?'gemma/model.json':selected+'.zip']
+      const digest=external?apiProfile:files[selected==='toolLLM'?'gemma/model.json':selected+'.zip']
       const key=JSON.stringify([p.letter,p.count,model,digest,reply.textContent,calls,data.evidence,data.apiLines])
       if(!reviews.has(key)){
         const lines=['Model '+p.letter+' · '+model+' · '+digest.slice(0,12)+' · turn '+p.count,
@@ -165,7 +165,7 @@ function open(p){
 }
 function next(p){
   p.busy=p.count<requests.length
-  set(p.status,p.busy?'Processing turn '+(p.count+1)+' of '+requests.length:p.selected==='apiLLM'?label(apiSettings())+' · Ready':'Ready')
+  set(p.status,p.busy?'Processing turn '+(p.count+1)+' of '+requests.length:p.selected==='apiLLM'?label(apiSettings())+' · '+apiMenu+' · Ready':'Ready')
   if(p.busy){
     if(!p.valid())return suspendApi()
     p.worker.postMessage({text:requests[p.count]})

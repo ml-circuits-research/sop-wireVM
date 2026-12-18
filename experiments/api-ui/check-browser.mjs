@@ -34,23 +34,32 @@ function stub(){
       &&redirect==='error'&&credentials==='omit'&&referrerPolicy==='no-referrer'
       &&!body.includes('test-key-')&&!body.includes('private feedback')&&data.model==='browser-'+provider
       &&!('tools' in data)&&!('tool_choice' in data)&&!('parallel_tool_calls' in data)&&!('functions' in data)
-      &&system.includes('exactly one SOP wire')&&system.match(/^tool\./gm)?.length===66
+      &&system.includes('exactly one SOP wire')&&system.match(/^tool\./gm)?.length===95
       &&data.messages.length===(native?1:2)&&data.messages.at(-1).role==='user'
       &&prompt.startsWith('Board\n')&&prompt.includes('Client')&&prompt.includes('Cache')
       &&prompt.includes('Available references by argument type\n')&&prompt.includes('channel.turn $user')
       &&/Next @t\d+ or STOP$/.test(prompt)&&!!current
       &&!prompt.includes('Previous turns')&&(current==='Hello!'||!prompt.includes('Hello!'))
-    const compound=current==='My name is Petra and I live in Porto.'?[
+    const issue=prompt.match(/@(q\d+\.\d+) questions\.issue [^\n]*status=open/)?.[1]
+    const expanded={
+      'Start at Client and ask where the arrow should point.':['@t1 tool.question-link problem=$issue.to anchor=$obj1','STOP'],
+      'Make all nodes blue.':['@t1 tool.draw-kind kind=$draw.kind.node','@t2 tool.draw-many-set members=$bulk.1.selection property=$p.colour value=$literal.blue','STOP'],
+      'Point the arrow at Cache.':['@t1 tool.question-pick question=$'+issue+' choice=$'+issue+'.c1','STOP'],
+      'Delete all nodes.':['@t1 tool.draw-kind kind=$draw.kind.node','@t2 tool.draw-many-delete members=$bulk.1.selection','STOP'],
+      'Ask me to approve deleting Cache.':['@t1 tool.question-permission target=$obj3','STOP'],
+      'Yes, delete Cache.':['@t1 tool.question-confirm question=$'+issue,'STOP']
+    }[current]
+    const compound=expanded??(current==='My name is Petra and I live in Porto.'?[
       '@t1 tool.frame-set subject=$party.user field=$field.name act=$act.write value=$literal.Petra',
       '@t2 tool.frame-set subject=$party.user field=$field.city act=$act.write value=$literal.Porto','STOP'
     ]:current==='What is my name and where do I live?'?[
       '@t1 tool.frame-lookup subject=$party.user field=$field.name',
       '@t2 tool.frame-lookup subject=$party.user field=$field.city',
       '@t3 tool.dialog-report finding=$d2','@t4 tool.dialog-report finding=$d4','STOP'
-    ]:null
+    ]:null)
     const next=+prompt.match(/Next @t(\d+) or STOP$/)?.[1]
     const denied=current==='Denied'
-    await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,syntax,
+    await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,syntax,expanded:!!expanded,
       rollback:denied&&accepted,repaired:!compound&&!denied&&accepted&&current!=='Reset it',feedback:rejected})})
     if(denied&&(accepted||rejected))return Response.json({error:secret},{status:401})
     let wire='@t1 tool.dialog-reply source=$user choice=$speech.invalid'
@@ -154,6 +163,74 @@ async function testPage(action){
       saved.includes('Source · Answer 2 · @t4 tool.dialog-report'),'missing corresponding sources')
     check(!saved.includes('test-key-'),'key in compound transcript')
   }
+  const extensionFlow=async()=>{
+    const world=async()=>{
+      el('#save-world').click()
+      await wait(()=>!el('#save-world').disabled)
+      return downloaded
+    }
+    const approve=window.confirm
+    const restore=async rows=>{
+      window.confirm=()=>true
+      const transfer=new DataTransfer()
+      transfer.items.add(new File([rows],'session.sop'))
+      const file=el('#world-file')
+      file.files=transfer.files
+      file.dispatchEvent(new Event('change'))
+      await wait(()=>el('#log').textContent.includes('World restored.'))
+      window.confirm=approve
+    }
+    if(compare){
+      await send('Make all nodes blue.')
+      const card=el('#panes section:first-child article:first-child')
+      check(card.textContent.includes('draw.changes')&&!card.querySelector('.fail'),'bulk comparison failed')
+      el('#export').click()
+      const transcript=await downloaded
+      check(transcript.includes('95 tools')&&transcript.includes('tool.draw-many-set')&&/Profile SHA-256 · [a-f0-9]{64}/.test(transcript),'API comparison export lost profile')
+      return
+    }
+    check(/^95 tools · [a-f0-9]{12}$/.test(el('#active-build').textContent),'API header missing profile')
+    await send('Start at Client and ask where the arrow should point.')
+    await send('Make all nodes blue.')
+    const saved=await world()
+    check(saved.includes('questions.issue ')&&saved.includes('status=open')&&saved.includes('questions.selection '),'unfinished action missing')
+    check(el('#preview').alt.includes('blue node Cache'),'bulk recolouring lost')
+    el('#export').click()
+    const exported=await downloaded
+    check(exported.includes('95 tools')&&/Profile SHA-256 · [a-f0-9]{64}/.test(exported),'profile digest missing')
+    check(!saved.includes('test-key-')&&!exported.includes('test-key-'),'export leaked credentials')
+    select(el('#objects'),'obj2')
+    await wait(()=>!el('#message').readOnly&&!!el('#properties input[name=label]'))
+    const label=el('#properties input[name=label]')
+    label.value='Relay'
+    label.dispatchEvent(new Event('input',{bubbles:true}))
+    el('#properties button[type=submit]').click()
+    await wait(()=>!el('#message').readOnly)
+    const changed=await world()
+    check(changed.includes('Relay')&&changed.includes('status=stale')&&!changed.includes('questions.selection '),'direct rename did not invalidate offers and selection')
+    el('#undo').click()
+    await wait(()=>!el('#message').readOnly)
+    check((await world()).includes('status=stale'),'Undo reactivated old offering')
+    await restore(saved)
+    check(await world()===saved,'Save/Open changed a pending question')
+    await send('Point the arrow at Cache.')
+    check(el('#preview').alt.includes('Client → Cache'),'previous question could not resume')
+    const before=await world()
+    let asked=[]
+    window.confirm=message=>{asked.push(message);return false}
+    await send('Delete all nodes.')
+    check(asked.length===1&&['obj1','obj2','obj3','obj4'].every(k=>asked[0].includes('['+k+']')),'removed IDs missing from bulk consent')
+    check(await world()===before,'rejected bulk deletion changed the world')
+    await send('Ask me to approve deleting Cache.')
+    const proposal=await world()
+    await send('Yes, delete Cache.')
+    check(asked.length===2&&asked[1].includes('[obj3]')&&asked[1].includes('[obj4]'),'missing confirmation targets')
+    check(await world()===proposal,'user utterance bypassed consent')
+    window.confirm=message=>message===asked[1]
+    await send('Yes, delete Cache.')
+    window.confirm=approve
+    check(!el('#preview').alt.includes('Cache')&&el('#preview').alt.includes('Client'),'accepted exact removal failed')
+  }
   const validate=async provider=>{
     const dislike=el('button[title=Dislike]')
     check(dislike,'no review button')
@@ -235,6 +312,17 @@ async function testPage(action){
     el('#help').click()
     await wait(()=>!el('#message').readOnly)
     check(all('#log article').length===7,'direct tool failed')
+    await extensionFlow()
+  }else if(action.startsWith('local-')){
+    const mode=action.slice(6)
+    await wait(()=>el('#state')?.textContent.includes('ready'))
+    check(el('#external-notice').hidden&&el('#active-mode').textContent.includes(mode),'local model changed')
+    check(!el('#active-build').textContent.includes('95 tools'),'local display claims extended profile')
+    await send('Hello!')
+    el('#export').click()
+    const transcript=await downloaded
+    check(transcript.includes(mode)&&transcript.includes('@t1 tool.')&&!transcript.includes('apiLLM')&&
+      !transcript.includes('test-key-')&&!transcript.includes('Profile SHA-256'),'unexpected local transcript')
   }else if(action==='rekey'){
     await wait(()=>el('#api-settings')?.onclick)
     settings('openai')
@@ -269,6 +357,7 @@ async function testPage(action){
     await validate('anthropic')
     await declineReset()
     await twoReplies()
+    await extensionFlow()
     el('#reset').click()
     await wait(()=>!el('#send').disabled)
     await send('Hi!')
@@ -311,31 +400,36 @@ try{
   const page=async(path,action)=>{
     if(action!=='main'&&!action.startsWith('syntax-'))await invoke('Page.navigate',{url:base+path})
     await delay(300)
-    for(let i=0;i<100&&!await evaluate("document.readyState==='complete'&&location.pathname==="+JSON.stringify(path));i++)await delay(100)
+    for(let i=0;i<100&&!await evaluate("document.readyState==='complete'&&location.pathname==="+JSON.stringify(path.split('?')[0]));i++)await delay(100)
     assert(await evaluate('('+testPage.toString()+')('+JSON.stringify(action)+')'))
     console.log('PASS',action,'·',events.length,'mock provider requests')
   }
   await page('/settings.html','settings')
   assert.equal(events.length,0)
   await page('/','main')
-  assert.equal(events.length,18)
+  assert.equal(events.filter(e=>e.expanded).length,16)
+  assert.equal(events.length,34)
   assert(events.every(e=>e.provider==='openai'&&e.correct))
   assert.equal(events.filter(e=>e.rollback).length,1)
+  for(const mode of ['toolVSS','wireVSS']){
+    await page('/?mode='+mode,'local-'+mode)
+    assert.equal(events.length,34,'A local policy attempted to use external inference')
+  }
   await page('/model-comparison/','comparison')
-  assert.equal(events.length,37)
-  assert(events.slice(18).every(e=>e.provider==='anthropic'&&e.correct))
+  assert.equal(events.length,56)
+  assert(events.slice(34).every(e=>e.provider==='anthropic'&&e.correct))
   assert.equal(events.filter(e=>e.feedback).length,5)
   assert.equal(events.filter(e=>e.repaired).length,5)
   await page('/','missing')
-  assert.equal(events.length,37)
+  assert.equal(events.length,56)
   assert(events.every(e=>!e.syntax))
   await page('/settings.html','rekey')
   for(const reader of ['rvss','brainvss']){
     await page('/settings.html','reader-'+reader)
     await page('/','syntax-'+reader)
   }
-  assert.equal(events.length,43)
-  assert(events.slice(37).every(e=>e.correct&&e.syntax))
+  assert.equal(events.length,62)
+  assert(events.slice(56).every(e=>e.correct&&e.syntax))
 }finally{
   ws?.close()
   chrome.kill()

@@ -2,7 +2,11 @@
 // to the world, the retained transcript, the model manifest or a diagnostic.
 import {apiRequest,browserClient} from './experiments/api/engine.mjs'
 import {singleWireClient} from './experiments/api/single.mjs'
-import {label} from './api-settings.mjs'
+import {label,apiMenu,apiProfile} from './api-settings.mjs'
+import {applyProfile} from './experiments/expanded/profile.mjs'
+import {questionState} from './experiments/questions/provider.mjs'
+import {history} from './experiments/questions/state.mjs'
+import {openState} from './browser/editor-state.mjs'
 import {turn,serialize} from './browser/editor-wires.mjs'
 
 // The executor always derives its available values from the same reading.
@@ -14,12 +18,37 @@ export function visibleRequest(reading,text,syntax){
   return 'SOP syntax for the current user request\n'+wires.map(serialize).join('\n')
 }
 
-export function apiPolicy(config,stage){
+export async function loadApiPolicy(runtime,api,stage){
+  const url=new URL('./experiments/expanded/extensions.json',import.meta.url)
+  url.searchParams.set('v',apiProfile.slice(0,16))
+  try{
+    const response=await fetch(url)
+    if(!response.ok)throw Error('The API tool profile is unavailable.')
+    const bytes=await response.arrayBuffer()
+    const hash=await crypto.subtle.digest('SHA-256',bytes)
+    const hex=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+    if(hex!==apiProfile)throw Error('The API tool profile changed. Reload to retry.')
+    const extensions=JSON.parse(new TextDecoder().decode(bytes))
+    const active=applyProfile(runtime,extensions)
+    if(active.extensions.join(',')!=='bulk,questions'||active.lib.config.ops.length!==96)
+      throw Error('Incompatible API tool profile.')
+    return {runtime:active,model:apiPolicy(api,stage)}
+  }catch(error){await runtime.lib.close?.();throw error}
+}
+
+function apiPolicy(config,stage){
   if(!config?.key)throw Error('Open API settings and save a key and model first.')
   const client=singleWireClient(browserClient({provider:config.provider,model:config.model,key:config.key}))
-  const identity='apiLLM · '+label(config)+(config.syntax?' · SOP syntax':' · NL Direct')
+  const identity='apiLLM · '+label(config)+(config.syntax?' · SOP syntax':' · NL Direct')+' · '+apiMenu
   const clean=text=>String(text).replaceAll(config.key,'[redacted]')
   return {mode:'apiLLM',
+    // History controls rebuild the document projection. Retain the durable
+    // questions, then check all offered identities against the edited board.
+    reconcile(runtime,next,before){
+      let current=openState(runtime.host,next)
+      if(before&&!next.current)current=current.replace('questions',history(before.current))
+      return questionState(runtime,{...next,current})
+    },
     async run(runtime,state,reading,text){
       const attempts=[]
       const onStep=step=>{
@@ -28,7 +57,9 @@ export function apiPolicy(config,stage){
       }
       let result
       try{
-        result=await apiRequest(runtime,state,reading,visibleRequest(reading,text,config.syntax),{client,onStep})
+        // Permission to compute a private proposal only. Neither worker
+        // adopts the resulting world before confirmModelReset returns it.
+        result=await apiRequest({...runtime,approvedDelete:true},state,reading,visibleRequest(reading,text,config.syntax),{client,onStep})
       }catch(error){
         // The transport suppresses provider error bodies and credentials.
         result={error:clean(error.message||'Provider request failed.'),session:state,calls:[],observations:[],trace:attempts}
@@ -42,7 +73,7 @@ export function apiPolicy(config,stage){
         return clean(['Step '+(i+1)+' · '+proposal,
           ...(error?['Rejected · '+error]:[]),...(wires??[])].join('\n'))
       })
-      const lines=[identity,...details]
+      const lines=[identity,'Profile SHA-256 · '+apiProfile,...details]
       if(result.usage){
         const u=result.usage
         lines.push('Provider requests · '+u.requests+' · '+u.inputTokens+' input tokens · '+u.outputTokens+' output tokens')

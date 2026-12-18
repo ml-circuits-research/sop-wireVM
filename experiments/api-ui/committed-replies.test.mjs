@@ -154,3 +154,19 @@ test('API repair replays a private prefix without presenting the first answer tw
   assert.equal(present(out).text,'Oslo.\nIon.')
   assert.equal(present(out).sources.length,2)
 })
+
+test('open questions from different domains remain visible in the same transaction',async()=>{
+  const {expanded}=await import('../expanded/load.mjs')
+  const {expandedRequest}=await import('../expanded/request.mjs')
+  const active=expanded(runtime),s=start(initial([['Pine','blue'],['Fir','red']]))
+  const proposals=plan(['question-link problem=$issue.to anchor=$obj1',
+    'frame-address subject=$party.user field=$field.city','question-ask address=$d3'])
+  const tx=expandedRequest(active,s,sentences(fixtures.Ion),'Ion')
+  for(const item of parseProgram(proposals.join(' ')))await tx.step(item)
+  const r=tx.finish(),out=present(r)
+  const receipts=r.observations.filter(w=>w.type==='draw.result'||w.type==='vm.result')
+  assert.equal(receipts.length,2)
+  assert.deepEqual(out.dialogue,receipts.map(w=>get(w,'text')))
+  assert.match(out.sources[0],/tool.question-link .*@q0.1 open/)
+  assert.match(out.sources[1],/tool.question-ask .*@q0.3 open/)
+})

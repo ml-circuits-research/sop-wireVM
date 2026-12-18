@@ -1,4 +1,7 @@
 // Shared by the comparison and studio. Only the selected API worker receives a key.
+// Exact bytes of experiments/expanded/extensions.json, including the final newline.
+export const apiProfile='68ebcafe4758886d27ff0a168041813452be6f99806d0853cdd62e3dfe5eccd7'
+export const apiMenu='95 tools · '+apiProfile.slice(0,12)
 const storageKey='circuit-chat.api.v1'
 const names={openai:'OpenAI',anthropic:'Anthropic'}
 const presets={

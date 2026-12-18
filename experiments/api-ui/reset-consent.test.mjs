@@ -65,9 +65,42 @@ test('model removal discloses incident edges and discards the full request on re
     const declined=await confirmModelReset(original,result,(...input)=>{asks.push(input);return false})
     assert.equal(declined.session,original)
     assert.match(declined.error,/Removal cancelled/)
-    assert.deepEqual(asks,[[2,type,['Dot','edge']]])
+    assert.deepEqual(asks,[[2,type,['Dot [1]','edge [3]']]])
     assert.equal(await confirmModelReset(original,result,()=>true),result)
     const kept={...result,session:original}
     assert.equal(await confirmModelReset(original,kept,()=>false),kept)
   }
+})
+
+test('expanded controls require exact IDs and all collateral and transient losses',async()=>{
+  const objects=Array.from({length:8},(_,i)=>({id:'obj'+i,label:'Unit '+i}))
+  const prior={scene:{objects,bars:[]}}
+  for(const type of ['tool.draw-many-delete','tool.question-confirm']){
+    const consent={type:'bulk-delete',targets:[objects[1],{id:'obj8',label:'Extra'}]}
+    const action={...proposal,consent,calls:[{type}]}
+    const asked=[]
+    const declined=await confirmModelReset(prior,action,(...args)=>{asked.push(args);return false})
+    const [count,op,names]=asked[0]
+    assert.equal(op,type)
+    assert.equal(count,9)
+    assert.equal(new Set(names).size,9)
+    assert.ok(names.includes('Unit 7 [obj7]')&&names.includes('Extra [obj8]'))
+    assert.equal(declined.session,prior)
+    assert.equal(declined.cancelled,true)
+    assert.deepEqual(declined.observations,[])
+    assert.equal(await confirmModelReset(prior,action,()=>true),action)
+  }
+})
+
+test('approval of the first page cannot commit when the last page was declined',()=>{
+  const original=globalThis.confirm,seen=[],responses=[]
+  globalThis.confirm=text=>{seen.push(text);return seen.length===1}
+  try{
+    const names=Array.from({length:10},(_,i)=>'Block [obj'+i+']')
+    answerReset({action:'tool.draw-many-delete',count:names.length,names,
+      port:{postMessage:answer=>responses.push(answer),close(){}}},'API')
+    assert.equal(seen.length,2)
+    assert.ok(names.every(name=>seen.some(text=>text.includes(name))))
+    assert.deepEqual(responses,[false])
+  }finally{globalThis.confirm=original}
 })

@@ -15,9 +15,7 @@ def stage(smoke=False,language=None):
     if not (reader/'preview').exists():(reader/'preview').symlink_to(preview.resolve())
     shutil.copytree(DEST/'preview',preview,dirs_exist_ok=True)
     for f in (HERE/'ui').iterdir():shutil.copyfile(f,preview/f.name)
-    (preview/'experiments/api').mkdir(parents=True,exist_ok=True)
-    for f in ('engine.mjs','single.mjs','transport.mjs'):
-        shutil.copyfile(HERE.parent/'api'/f,preview/'experiments/api'/f)
+    subprocess.run(['node',HERE.parent/'api-ui/assets.mjs',preview],check=True)
     for f in ('inference.mjs','restore-menu.mjs'):
         shutil.copyfile(HERE/f,preview/'experiments/compare'/f)
     manifest=json.loads((preview/'manifest.json').read_text())
