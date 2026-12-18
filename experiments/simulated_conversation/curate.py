@@ -375,8 +375,14 @@ def curate(args, output):
                 seen.add(sid)
                 if executor:
                     bind_executor_source(batch, report["training_sources"][root.name])
+                    if edition.info['seed'].startswith('continue-'):
+                        from continuation import attach
+                        attach(root.parent,batch,edition.info['seed'])
                 checked = replay(child, batch)
                 staged = list(select(meta, batch, checked, root.name, votes, args.judge, args.audit_only))
+                if batch.get('prior') and any(x.get('row') for x in staged):
+                    from continuation import context_only
+                    staged=list(context_only(root.name,meta,batch))+staged
                 if any((sid,i) in approved for i in range(len(staged))):
                     require(edition.info.get("purpose")=="training", "Training sources only")
                     apply_steps(staged,approved,edition.stamp["manifest"])

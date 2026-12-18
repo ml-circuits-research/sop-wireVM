@@ -22,6 +22,8 @@ export const lines=ws=>ws.map(serialize).join('\n')
 export const directory=import.meta.dirname
 
 export function scenarios(seed,count,design){
+  if(design==='open'&&seed.startsWith('continue-'))
+    return JSON.parse(execFileSync('python3',[resolve(directory,'continuation.py'),seed,String(count)],{maxBuffer:32*1024*1024}))
   return JSON.parse(execFileSync('python3',[resolve(directory,'goals.py'),seed,String(count),...(design&&design!=='recheck'?[design]:[])]))
 }
 

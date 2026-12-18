@@ -80,7 +80,7 @@ def publish(out, report, data):
     reread(data["turns"])
     manifest = []
     protocol = report["protocol"]
-    if protocol == "sop-result-teacher-stop":
+    if protocol in ("sop-result-teacher-stop", "sop-result-teacher-memory"):
         assert report.get("design") == "open" and report.get("purpose") == "training"
         assert report.get("seed") and report["seed"] != "pilot" and report.get("criterion") == "any-commit"
     else:

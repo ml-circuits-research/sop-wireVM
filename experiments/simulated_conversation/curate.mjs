@@ -12,6 +12,7 @@ import {dump} from '../../browser/editor-state.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {resources,initialWorld,restored,hash,lines,digest,signature} from './world.mjs'
 import {outstanding} from './outcome.mjs'
+import {recover} from './continuation.mjs'
 import {checkTeacherScope} from './teacher-stop.mjs'
 
 // The private goal is used only in the final audit, never to select a label.
@@ -152,7 +153,7 @@ async function cleanProgram(runtime,state,reading,row,published){
   return {after,decisions,reason,record:{clock:state.index,observations:tx.observations,response:actual.response}}
 }
 
-export async function verify(ctx,{edition,turns,objectives,missing=[]}){
+export async function verify(ctx,{edition,turns,objectives,missing=[],prior=[]}){
   const {runtime}=ctx
   checkTeacherScope(edition)
   assert.deepEqual(edition.stamps,ctx.stamps,'Pilot requires a different reader, catalogue or menu')
@@ -163,7 +164,14 @@ export async function verify(ctx,{edition,turns,objectives,missing=[]}){
     attribution(edition,turns,objectives)
   }
   const records=[],checked=[]
-  let before=initialWorld(runtime)
+  const continuation=free&&edition.seed?.startsWith('continue-')
+  assert.equal(!!prior.length,!!continuation,'Missing or unsolicited training prefix')
+  if(continuation){
+    const parent=JSON.parse(objectives[0].value).parent
+    assert.equal(parent.end,prior.at(-1).after)
+    assert.equal(parent.turns,prior.length)
+  }
+  let before=prior.length?await recover(ctx,prior):initialWorld(runtime)
   for(const {row,attempts} of turns){
     const state=restored(runtime,before)
     assert.equal(before,row.before,'Turn does not follow its executed predecessor')
