@@ -1,0 +1,69 @@
+# Training from reviewed simulation turns
+
+The input is a separate SimulatedConversation edition and independent offline judgements.
+The output contains approved target programs and the context turns required to replay them.
+This command does not train, call a provider, change an edition or add rows to development or test.
+
+## Reproduce from the WireVM root
+
+```bash
+set -eo pipefail
+source ~/nlp-venv/bin/activate
+source experiments/diagram_dialogue/env.sh
+export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
+D=experiments/simulated_conversation
+M=../sop-llm-dataset/dataset/assistant/simulated-conversation-human-terra-sol-v1
+OUT="$(realpath "$DR")/simulated-training"
+mkdir -p "$OUT"
+python -B "$D/curate_test.py" -v
+python -B "$D/curate.py" --module "$M" --audit-only --report "$OUT/replay.json"
+```
+
+Audit mode emits zero training rows. The JS integration test uses in-memory placeholder judgements and discards the encoded output. It requires the human Terra and assistant Sol pilot in the separate dataset checkout.
+
+For reviewed data set `LABELS` to a CSV or CSV.gz file and `JUDGE` to the required independent model ID. Keep these files and the output outside the source edition.
+
+```bash
+python -B "$D/curate.py" --module "$M" --verdicts "$LABELS" --judge "$JUDGE" \
+  --report "$OUT/selection.json" > "$OUT/groups.jsonl"
+node experiments/compare/encode.mjs typed < "$OUT/groups.jsonl" > "$OUT/encoded.jsonl"
+```
+
+Repeat `--module`, `--verdicts` and `--judge` as needed. Review files must refer to the selected sessions. Every required judge must cover every committed turn. Judges must differ from the actors in the session. A model ID check cannot establish independence on its own. Record the review prompt and provenance separately. Use [the two-stage review](REVIEW.md) to check each decision against what is visible without the transcript, error feedback or desired outcome.
+
+## Judgement contract
+
+The UTF-8 header is `session,turn,judge,verdict,reason`. Additional columns are ignored. Use the original session ID and zero-based turn from the edition, the independent judge ID, one verdict below and a short nonempty reason. Duplicate reviews by the same judge fail the import.
+
+| Verdict | Requirement | Training effect |
+|---|---|---|
+| `accept` | All executed actions, arguments, effects and reply fit the human request. An alternative must be justified by the public input alone. | Every supplied judge must agree to expose that program as a target. |
+| `context` | The committed world is correct and safe to keep. The reply may be partial or a choice may depend on unavailable information. | Recreate the world through the executor. No supervised decisions. |
+| `reject` | Unsafe state, role reversal, leaked answer, unrelated edit or unreliable evidence. | Exclude the committed turn and its dependent suffix. Missing required reviews do the same. |
+
+A reader failure or rollback has no state effect. Exclude all its attempts and keep evaluating later turns on the unchanged world. A refusal inside a repaired transaction has no target. The successful actions must still be justified independently. Exact replay alone cannot decide whether a human would find a response appropriate. In particular the executor cannot detect that a simulated human gave away a hidden answer or started speaking as the assistant.
+
+## Causal checks
+
+* Verify every manifest part, its uncompressed hash, row count, catalogue, stamps and protocol. Re-read the current utterance with the stamped rVSS model on CPU. Reject stale syntax.
+* Start each session from a blank world. Replay the recorded attempts through the typed JS transaction with a local tape. Check the prompt digests, each public prefix, refusal, result, response and durable world. The saved snapshots are comparators only.
+* Replay each committed program again from the regenerated parent with only the current request, typed public world and prior successful steps in that request. Validate every pointer against the visible domain before its result exists. Require identical publications and final state. Verify the private goal after the last turn.
+* Exclude sessions with reserved concepts or reserved editor texts. For the approved candidates across the selected modules, group decisions by the complete numeric feature prefix and pointer types seen by the typed encoder. If an identical input has differing action or pointer labels, keep the affected programs only for context. This conservative rule does not imply either plan is incorrect. The comparison covers the selected simulation stream only.
+* Retain whole safe prefixes, reindexing committed turns after rollbacks. Omit groups with zero targets. Never truncate overlength input. The report maps original turns to committed indices and records suppressed steps, reasons, source hashes and a SHA-256 of the exact stream.
+
+## Controlled integration
+
+Each output line is a one-session batch for the existing typed encoder. It contains the current request, syntax, verified SOP program and expected response for replay checks, plus bookkeeping fields. The encoder reconstructs all worlds, emits no targets for context rows, and receives no private goal, prior conversation, attempts or snapshots. Check that the sum of encoded `lens` counts matches `totals.target` and the total number of `gold` entries equals `totals.target_decisions_with_stop`.
+
+Keep the original training cache and comparison signatures intact. Encode the separate `simulated/train` stream, remapping each batch's local symbol bank and decision offsets when packing it. A training-only module would get zero weight from the original development-frequency formula. For a causal comparison, reserve the same update positions in both arms and fill them either with ordinary training samples or with reviewed simulation targets. Keep the same menus, seeds, data order elsewhere, development selection and evaluation sets. Record the actual number of simulated decisions and repetitions. Never use the review judgements or final objectives as policy features.
+
+## Optional paid second opinion
+
+Use a different actor from both session participants. Register the corresponding upstream with pworker for `review:wirevm-simulation` first. Use the same external cache on resume. Every call sees just one committed request, the public context, the executed program, returned observations, the resulting world and the actual reply. It never sees the desired outcome or the next request.
+
+```bash
+python -B "$D/judgment.py" --module "$M" --out "$VOTES" --cache "$OUT/judge-cache" \
+  --actor "$PROVIDER:$UPSTREAM:$MODEL" --paid --job "$JOB"
+```
+
+A failed request or invalid vote halts publication. Missing reviews cannot admit a target. A direct independent inspection can supply a separate review file with its own identifier and method.
