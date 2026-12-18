@@ -434,3 +434,26 @@ In the table, `all` is the sum of `edit` and `dialog`. `resume` is a subset of d
 For the original drawing the script verifies all 2,429 verdicts per model against the existing autonomous development traces. It groups subsequent failed pronoun turns by the first failure in their session. The columns for same text and identical program are diagnostic. A fact stored under the wrong type or subject can produce a good answer this turn and a wrong answer later. A first divergence in an earlier turn does not on its own establish causality. `no_previous_failure` counts successful pronoun requests before any failure. Its sessions column is zero because it represents no failure. A request with a wrong result still fails the original score.
 
 A separate rerun counts the actual first tool and any change to the drawing for the 540 enlarged-board openings with toolVSS growth. It checks the refusal and success flags against the paired experiment. Scoring executes automatically. The interactive browser [asks before adopting a removal](../compare/ui/reset-consent.mjs). The [test for a deletion followed by a dialogue answer](../../tests/js/model-removal.test.mjs) checks both acceptance and rollback.
+
+### Paired continuation after an interruption
+
+Use the [pinned input report](results/detour-input.json) to check the banks before submitting. Keep the same `WORKDIR`, Python path, data checkout and source shards as in Interleaved returns. The commands below begin after building that edition. Run once on fresh bank destinations.
+
+```bash
+for k in {0..5}
+do
+  node "$W/detours.mjs" "$k" 6 --pairs > "$WORKDIR/detours/bank-$k.jsonl"
+  node "$W/detour_openers.mjs" "$k" 6 > "$WORKDIR/detours/open-$k.jsonl"
+done
+python -B "$W/detour_bank.py"
+python -B "$W/detour_trial.py" --cpu
+git diff --exit-code -- "$W/results/detour-input.json"
+opts=(--kinds "$PWD/workflows/jobs" --kind wirevm-dialogue-returns --name wirevm-dialogue-returns
+      --param "root=$PWD" --param "venv=$VIRTUAL_ENV")
+node "$cli" gpu-job plan "${opts[@]}"
+node "$cli" gpu-job submit "${opts[@]}"
+```
+
+Start from each architecture's epoch 4 weights and AdamW state. The first 89,893 slots have the steps curriculum. Add 6,011 distinct opening turns, 6,027 delayed returns and 2,698 board edits. Each arm presents all 104,629 slots once in identical batches. The sole treatment for the 14,736 additions is the prior state. First actions, exact user text, syntax and semantic arguments are matched. Object pointers can differ because the original board uses different IDs. The original additions have 14,143 distinct encoded prefixes, the mixed additions 14,736. These are slots and can reuse base examples. Original and mixed arms respectively have 62,931 and 77,667 requests with ten earlier turns and over 100 public wires. The original data used to train epochs 1–4 are unchanged.
+
+To check unmatched edge roles, take each many-valued reference slot in schemas/worlds/editor and use `seed('r'+JSON.stringify([type,key,'ref',ordinal]))` from browser/editor-encoder.mjs. All 38 unmatched role codes in the mixed additions map to `draw.layout order`, ordinals 0–37. Its learned forward and inverse messages remain zero with the inherited table. Order wires and their other features remain present. There are no unmatched role codes in the 14,736 original additions.
