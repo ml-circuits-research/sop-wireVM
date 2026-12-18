@@ -94,7 +94,12 @@ def report(mode):
         live=current/('development.jsonl' if dev else 'test.jsonl')
         proposed=best/'development.jsonl' if dev else result
         assert sha(proposed)==(read(best/'development.json')['trace'] if dev else read(root/'selected-test.meta')[1])
-        assert all(sha(p)==read(p.with_suffix('.json'))['trace'] for p in (compare,live))
+        if dev:
+            # control() verified the pinned native dev log. Later continuations
+            # publish both trace hashes in the paired report.
+            assert sha(live)==read(OUT/f'paired-growth-{mode}-dev.json')['trace_sha256'][int(mode=='toolVSS')]
+        else:
+            assert all(sha(p)==read(p.with_suffix('.json'))['trace'] for p in (compare,live))
         counts=defaultdict(Counter)
         sessions=defaultdict(lambda:defaultdict(lambda:[0,0,0]))
         with proposed.open() as file:

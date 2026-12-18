@@ -31,7 +31,20 @@
 
 [Datele](https://github.com/ml-circuits-research/sop-llm-dataset/tree/e5772352/dataset/assistant/editor-interleaved-v1) · [catalog pe situații](experiments/world_context/results/detours.csv) · [reproducere](experiments/world_context/README.md#interleaved-returns). Executorul comun a verificat 6.027 de reveniri la discuție după 1, 2, 3 sau 10 editări, dintre care 812 alegeri după clarificare și 830 de corecturi. Din cele 50.475 de poziții de antrenare posibile, 26.578 sunt dialog și 23.897 desen. Toate îndeplinesc simultan condițiile de istoric, minimum zece cereri anterioare și peste 100 de fire de stare. Sunt recombinări ale cererilor existente. Avem 50.459 de intrări distincte, dar numai 9.099 de texte normalizate, dintre care 621 la revenire. În familia posesivelor sunt două texte la 770 de reveniri. Nu atribuim acestui lot varietatea unor conversații libere.
 
-**Comparație fixată înaintea antrenării.** Păstrăm toate cele 89.893 de poziții din steps. Adăugăm 6.027 de reveniri, câte una pe conversație, și 2.698 de editări, câte una pentru fiecare pas original care trece de 100 de fire din cele 128 de desene. Astfel nu repetăm aceeași editare pentru fiecare dialog în care reapare. Cele 8.725 de poziții adăugate primesc fie starea inițială din date, fie contextul lung. Operațiile, identitățile referite, cererile, sintaxa, ordinea, inițializarea și bugetul rămân identice între variante. Comparația măsoară împreună lungimea, conținutul și intercalarea, fără a atribui rezultatul unei singure componente. Ambele arhitecturi aleg după efectul autonom pe toate cele 20.604 cereri de dezvoltare.
+**Actualizare înaintea antrenării.** Inițial am prevăzut doar 6.027 de reveniri și 2.698 de editări, câte una pentru fiecare pas ce depășește 100 de fire în cele 128 de desene. Repetarea primei erori pe desenul mare justifică adăugarea a 6.011 prime replici distincte, în ambele variante, înainte de a vedea rezultatele antrenării. Am exclus 16 repetări identice. Totalul este 14.736 de poziții noi peste cele 89.893 din steps, adică 104.629 pe variantă. Comparăm starea originală și contextul lung la operații, identități referite, cereri, sintaxă, ordine, inițializare și buget egale. Măsurăm împreună lungimea, conținutul și intercalarea. Alegem pe efectul autonom pe toate cele 20.604 cereri de dezvoltare.
+
+### Ce ratează modelele din demo după 45 de modificări
+
+[Rezultate, inclusiv intervale pe sesiuni](experiments/world_context/results/panel-public.csv) · [primele erori](experiments/world_context/results/first-public.csv) · [tipuri și ștergeri](experiments/world_context/results/first-public.json). Am folosit toate cele 540 de conversații de dezvoltare cu referințe, 2.160 de cereri de dialog și 269 de selecții. Înaintea fiecărei conversații, executorul pornește fie cu 8 noduri, fie cu 53 de noduri obținute prin 45 de editări. Toate răspunsurile de referință au rămas aceleași. Acest experiment privește o configurație anume, cu comenzi reutilizate în ordine diferită.
+
+| Model | Dialog la 8 noduri | Dialog la 53 de noduri | Conversații integral corecte din 540 |
+|---|---:|---:|---:|
+| wireVSS steps | 1.046/2.160 · 48,43% | 1.058/2.160 · 48,98% | 164 → 150 |
+| toolVSS growth | 744/2.160 · 34,44% | 0/2.160 | 88 → 0 |
+
+La wireVSS, cu desenul inițial, cele 600 de cereri cu pronume produc toate răspunsul și starea corectă când restabilim starea înainte de fiecare cerere. În rularea autonomă, doar 164/600. În toate cele 436 de ratări modelul a ales programul cerut, iar în 365 a și afișat răspunsul corect. Starea era deja diferită. Prima greșeală în cele 376 de conversații incomplete privește categoria în 269 și rolul în 107. De exemplu, pentru „Your rehearsal is on Thursday.” modelul a ales obiect în loc de eveniment și a confirmat totuși corect ziua. Cu desen mare același model rezolvă autonom 154/600.
+
+La toolVSS, pe desen mare, în 536/540 de conversații prima operație a fost ștergerea unui nod, deși toate începeau cu dialog. Evaluatorul autonom aplică propunerea. Demo-ul [cere acordul înaintea ștergerii](experiments/compare/ui/reset-consent.mjs). [Testul tranzacției](tests/js/model-removal.test.mjs) verifică păstrarea desenului și a memoriei la refuz chiar dacă modelul adaugă apoi un răspuns.
 
 ### Verificări în curs
 

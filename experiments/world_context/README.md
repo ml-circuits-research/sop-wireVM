@@ -362,7 +362,7 @@ The CPU preflight reproduced 89,893 training presentations, 245,004 decisions an
 
 Run from the repository root with the paths in this guide. Both studies use the policy's own state on the complete development set for selection. Keep the two studies separate. The roles experiment changes observations from the first optimizer update. Referents substitutes 4,882 verified longer worlds at the original positions in the steps continuation.
 
-The extra paired dialogue probe freezes all nine development families named `talk-reference-*`. It pre-executes the same development drawing pool in different orders, skipping incompatible edits. A distinct history need not contain new words or new objects. Before using any model, the probe verifies the original effects, answers, mention timestamps and the intact supplied board. The extra setup is a fixture. The policy then handles the entire original dialogue including any unscored selection detours. In the separate restored condition every request starts from the reference state. A pass requires the ordinary strict effect and the exact delivered response. Report 95% intervals in percentage points by resampling whole sessions in pairs, 10,000 draws with seed 731. Keep these diagnostic scores out of model selection.
+The extra paired dialogue probe freezes all nine development families named `talk-reference-*`. It pre-executes the same development drawing pool in different orders, skipping incompatible edits. A distinct history need not contain new words or new objects. Before using any model, the probe verifies the original effects, answers, mention timestamps and the intact supplied board. The extra setup is a fixture. The policy then handles the entire original dialogue including the 269 scored selection detours. In the separate restored condition every request starts from the reference state. A pass requires the ordinary strict effect and the exact delivered response. Report 95% intervals in percentage points by resampling whole sessions in pairs, 10,000 draws with seed 731. Keep these diagnostic scores out of model selection.
 
 ```bash
 W=experiments/world_context
@@ -372,6 +372,11 @@ do
   node "$W/reference_panel.mjs" score "$k" 8 wireVSS/steps toolVSS/growth toolVSS/steps
 done
 python -B "$W/reference_panel.py"
+for k in {0..7}
+do
+  node "$W/reference_panel.mjs" first "$k" 8 toolVSS/growth
+done
+python -B "$W/first_reference.py"
 # After both scheduled fits complete
 for k in {0..7}
 do
@@ -421,3 +426,11 @@ The sample uses every first occurrence of a pure training session in the six ref
 For each dialogue, the hash of the source and session chooses a gap from 1, 2, 3 and 10 and a compatible training board. The first three settings correspond to short interruptions, the last tests a return after ten intervening user turns. Choose only boards with more than 100 public wires before the gap begins. Run the board up to the cut, execute the opening of the original dialogue, finish the board, then return to the dialogue. For ambiguity this specifically delays the choice until after the edits. After every action check public hashes, true turn numbers, memory, drawing and response. The pre-existing labels may still be semantically noisy. These are recombinations of training utterances. The 50,475 rows are neither new language nor independent human observations.
 
 In the table, `all` is the sum of `edit` and `dialog`. `resume` is a subset of dialogue with one return per session. Its six case rows and its four gap rows are two alternative partitions. Count a unique input by the public state digest and exact current text and syntax. This detects 16 duplicates, with no conflicting source program, state transition or answer. The textual diversity measure folds case and whitespace.
+
+### Finding the first divergence
+
+[Strict effects and delivered text](results/panel-public.csv) · [inputs and archives](results/panel-public.json) · [first error](results/first-public.csv) · [kind mismatches and large-board proposals](results/first-public.json). Of the 2,429 requests, 2,160 concern dialogue and 269 select a node. All count. The 45 prior edits per session are setup. The original board has eight nodes. Each enlarged board reaches 53 nodes. The 540 different prefixes share a pool of commands. This experiment does not sample arbitrary board sizes.
+
+For the original drawing the script verifies all 2,429 verdicts per model against the existing autonomous development traces. It groups subsequent failed pronoun turns by the first failure in their session. The columns for same text and identical program are diagnostic. A fact stored under the wrong type or subject can produce a good answer this turn and a wrong answer later. A first divergence in an earlier turn does not on its own establish causality. `no_previous_failure` counts successful pronoun requests before any failure. Its sessions column is zero because it represents no failure. A request with a wrong result still fails the original score.
+
+A separate rerun counts the actual first tool and any change to the drawing for the 540 enlarged-board openings with toolVSS growth. It checks the refusal and success flags against the paired experiment. Scoring executes automatically. The interactive browser [asks before adopting a removal](../compare/ui/reset-consent.mjs). The [test for a deletion followed by a dialogue answer](../../tests/js/model-removal.test.mjs) checks both acceptance and rollback.

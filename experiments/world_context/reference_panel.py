@@ -51,7 +51,9 @@ def load(groups,stats,model,arm):
                 key=(row['source'],row['session'],a['turn'])
                 assert key not in rows
                 rows[key]=dict(short=a,long=b)
-    assert len(rows)==stats['turns']
+    assert len(rows)==stats['turns']==2429
+    assert not any(u['short']['setup'] for u in rows.values())
+    assert sum(u['short']['operation']=='tool.draw-select' for u in rows.values())==269
     return rows
 
 
@@ -62,7 +64,8 @@ def compare(results,model,domain,left,right):
         b=right[key]
         assert a['operation']==b['operation'] and a['setup']==b['setup']
         if a['setup']:continue
-        for name in ('all',key[0],a['operation']):groups[name].append((key[:2],a,b))
+        area='drawing' if a['operation'].startswith('tool.draw-') else 'dialogue'
+        for name in ('all',area,key[0],a['operation']):groups[name].append((key[:2],a,b))
     for name,pairs in sorted(groups.items()):
         for mode in ('own','restored'):
             sessions=defaultdict(list)

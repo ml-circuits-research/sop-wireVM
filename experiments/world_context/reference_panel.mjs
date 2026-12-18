@@ -90,7 +90,7 @@ async function network(name){
     await bytes(join(home,'preview/build/kernels.wasm'),files['kernels.wasm']),lib.config)
   return {net,mode,arm,archive:trial.archive}
 }
-async function test(group,entry,net,long){
+async function test(group,entry,net,long,diagnose=false){
   let ref=begin(group[0])
   if(long){
     for(const i of entry.ids){
@@ -109,6 +109,13 @@ async function test(group,entry,net,long){
     if(long)assert.equal(key(answer.session),entry.hashes[t+1])
     const run=s=>request(runtime,s,sentences(r.syntax),r.text).predict(net)
     const actual=await run(own)
+    if(diagnose){
+      const objects=x=>x.scene.objects.length
+      return {reference:expected.translated[0].type,first:actual.calls[0]?.type??'stop',
+        calls:actual.calls.map(a=>a.type),before:objects(ref),after:objects(actual.session),
+        changed:JSON.stringify(ref.scene)!==JSON.stringify(actual.session.scene),
+        refused:!!actual.error,ok:success(ref,answer,actual)&&answer.response===actual.response}
+    }
     const restored=t===0?actual:await run(ref)
     const valid=y=>success(ref,answer,y)&&answer.response===y.response
     rows.push({turn:r.turn,setup:r.example==='context',operation:expected.translated[0].type,
@@ -127,7 +134,7 @@ try{
     writeFileSync(file,JSON.stringify({digest,rows}),{flag:'wx'})
     console.log(part,rows.length,Math.min(...rows.map(x=>x.depth)))
   }else{
-    assert.equal(phase,'score')
+    assert(['first','score'].includes(phase))
     const spec=JSON.parse(readFileSync(file))
     assert.equal(spec.digest,digest)
     assert.deepEqual(idx,spec.rows.map(t=>t.i))
@@ -136,10 +143,17 @@ try{
       const rows=[]
       for(const entry of spec.rows){
         const group=groups[entry.i],{source,session}=group[0]
+        if(phase==='first'){
+          const long=await test(group,entry,net,true,true)
+          assert(!long.reference.startsWith('tool.draw-'))
+          rows.push({source,session,i:entry.i,...long})
+          if(rows.length===1)console.log(JSON.stringify(rows[0]))
+          continue
+        }
         rows.push({source,session,i:entry.i,short:await test(group,entry,net,false),
           long:await test(group,entry,net,true)})
       }
-      writeFileSync(file+'.'+model.replace('/','-'),JSON.stringify({digest,...identity,rows}),{flag:'wx'})
+      writeFileSync(file+(phase==='first'?'.initial.':'.')+model.replace('/','-'),JSON.stringify({digest,...identity,rows}),{flag:'wx'})
       console.log(part,model,rows.length)
     }
   }
