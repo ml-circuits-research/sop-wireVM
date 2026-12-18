@@ -4,9 +4,9 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
-## Starea rundei la 13:42 CET
+## Starea rundei la 13:51 CET
 
-Avem 5/6 antrenări selectate și 5/6 evaluări autonome pe testul obișnuit. În 12/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
+Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. În 14/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
 
 | Variantă | Desen dev (11.506) | Dialog dev (8.197) | Desen test (14.959) | Dialog test (14.013) |
 |---|---:|---:|---:|---:|
@@ -17,7 +17,7 @@ Avem 5/6 antrenări selectate și 5/6 evaluări autonome pe testul obișnuit. Î
 | toolVSS publicat, 66 cu indicii | — | — | 54,7% | 36,9% |
 | toolVSS control | 64,8% | 52,7% | 56,4% | 37,7% |
 | toolVSS adrese separate | 63,6% | 50,1% | 56,6% | 40,0% |
-| toolVSS un pas, trecerea 8 provizorie | 76,4% | 52,5% | în curs | în curs |
+| toolVSS un pas pe legături | 76,4% | 52,5% | 69,9% | 47,1% |
 
 [Rezultate pe modele](experiments/references/results/round/) · [protocol și reproducere](experiments/references/README.md). La selecție intră și 901 cereri suplimentare. Cele 240 de dialoguri mixte se măsoară separat. Cifrele pe datele de antrenare din paragraful următor sunt exacte pe program pe parcursul trecerii, cu pașii anteriori corecți, calculate de [funcția de antrenare](experiments/editor/wire_fit.py). Pe dezvoltare și test modelul rulează singur și măsurăm efectul.
 
@@ -25,7 +25,7 @@ La wireVSS cu un pas, între trecerile 2 și 3 potrivirea pe antrenare urcă de 
 
 ## Decizia următoare pe legăturile SOP
 
-Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după opt treceri, 13.762 cereri sunt corecte (76,4% desen și 52,5% dialog), față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
+Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La [toolVSS](experiments/references/results/round/linked-toolVSS-731-selection.json), am păstrat trecerea 8, cu 13.762/20.604, față de 11.972 cu adrese separate. La trecerea 9 a scăzut la 12.092. Nu alegem modele pentru demo pe aceste numere.
 
 **Experiment separat, fixat înainte de antrenare.** După verificarea rundei cu un pas, încercăm doi pași pe aceleași referințe. Unicul lucru schimbat este distanța direct accesibilă într-un fir. Reutilizăm aceleași ponderi pe ambele treceri prin graf. Nicio listă de cuvinte, etichetă, nouă observație sau regulă de alegere. La fiecare decizie refacem calculul pentru prefixul vizibil. Modelul alege și execută apelurile pe starea proprie.
 
@@ -39,8 +39,29 @@ Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceea�
 |---|---|---:|---:|---:|
 | wireVSS | Desen | 10.761/14.959 (71,94%) | 11.025/14.959 (73,70%) | +1,76 [0,67, 2,87] |
 | wireVSS | Dialog | 7.036/14.013 (50,21%) | 6.673/14.013 (47,62%) | −2,59 [−3,79, −1,40] |
+| toolVSS | Desen | 8.461/14.959 (56,56%) | 10.450/14.959 (69,86%) | +13,30 [12,01, 14,58] |
+| toolVSS | Dialog | 5.606/14.013 (40,01%) | 6.603/14.013 (47,12%) | +7,12 [5,76, 8,46] |
 
-wireVSS a câștigat 272 de cereri care încep prin deplasare relativă și 144 prin poziționare la coordonate. A pierdut 157 de răspunsuri din catalog și 99 de cereri care încep prin rezolvarea unui pronume. Gruparea după operația așteptată descrie tipul cererii. O eroare poate proveni și din starea anterioară. Nicio sesiune din panoul separat de 240 nu a trecut toți cei 12 pași. Modelul publicat cu indicii rămâne mai bun pe ambele domenii.
+wireVSS a câștigat 272 de cereri care încep prin deplasare relativă și 144 prin poziționare la coordonate. A pierdut 157 de răspunsuri din catalog și 99 de cereri care încep prin rezolvarea unui pronume. Gruparea după operația așteptată descrie tipul cererii. O eroare poate proveni și din starea anterioară. Nicio sesiune din panoul separat de 240 nu a trecut toți cei 12 pași. wireVSS publicat cu indicii rămâne mai bun pe ambele domenii.
+
+[toolVSS, test complet](experiments/references/results/round/linked-toolVSS-731-test.json) · [diferențe pe operație](experiments/references/results/round/linked-vs-separate-toolVSS-test.json). La selectarea a două noduri urcă de la 20 la 597 din 703. La plasare relativă urcă de la 143 la 612 din 660. La legarea unei relații urcă de la 2.231 la 2.848 din 6.517. În suplimente scade de la 306 la 234 sesiuni integral rezolvate din 397. Pe panoul mixt rămâne la 0/240.
+
+La [redenumirea declarațiilor toolVSS](experiments/references/results/round/linked-toolVSS-731-rename.json) pe dezvoltare, dialogul scade de la 4.302 la 2.524 reușite din 8.197. La [wireVSS](experiments/references/results/round/linked-wireVSS-731-rename.json), după redenumire rămân 2.782/8.197. Modelele încă depind de numele declarațiilor.
+
+### Unde se pierde alegerea
+
+[Audit pe dezvoltare](experiments/references/results/pointer-audit-731.json) cu ponderile alese, pworker `gpu-6d1082a93049`. Toate cele șase exporturi au reprodus amprentele. Pe cele 42 de decizii verificate per model coincid alegerile și măștile Python–JavaScript. La fiecare decizie impunem prefixul corect și lăsăm modelul să aleagă operația. Numărăm cererile pentru care toate operațiile, inclusiv oprirea, coincid și fiecare combinație de argumente corectă se află între primele k. În produs se execută o singură combinație. Acoperirea la k mai mare arată ce alternative merită studiate.
+
+| Model cu un pas | Domeniu | Prima alegere | Primele 4 | Primele 8 | Prima alegere cu destinații permutate |
+|---|---|---:|---:|---:|---:|
+| toolVSS | Desen din 11.506 | 10.024 | 11.450 | 11.470 | 3.754 |
+| toolVSS | Dialog din 8.197 | 5.796 | 6.772 | 7.222 | 1.473 |
+| wireVSS | Desen din 11.506 | 10.290 | 11.415 | 11.426 | 5.616 |
+| wireVSS | Dialog din 8.197 | 6.326 | 7.325 | 7.820 | 1.525 |
+
+Pe dialog, prima abatere apare înainte de orice rezultat intermediar la 2.366/2.401 ratări toolVSS și 1.871/1.871 wireVSS. La wireVSS, 835 sunt alegerea replicii din catalog, 763 tipul entității și 260 rolul ei. O memorie actualizată exclusiv după primul apel nu aduce informație la aceste decizii. În controlul de conectivitate am mutat 4.463.769/6.571.020 destinații între fire de același tip vizibile la aceeași decizie. Scăderea confirmă că ambele modele folosesc legăturile. [Pe 84 de perechi de întrebări despre câmpuri](experiments/references/results/linked-marker-pairs.json), ambele efecte sunt corecte pentru 48 perechi la toolVSS și 84 la wireVSS. Fără marcaje ambele au 0 perechi complet corecte. Această probă restrânsă folosește câmpuri cunoscute.
+
+Pe stări de intrare cu aceeași proiecție, la [toolVSS](experiments/references/results/linked-toolVSS-retry-safety.json) reîncercarea rezolvă 62/99 refuzuri de desen, dar 32 produc editări greșite. La [wireVSS](experiments/references/results/linked-wireVSS-retry-safety.json) rezolvă 35/65, cu 25 de editări și 2 selecții greșite. Un candidat util în primele 8 cere o alegere mai bună înainte de execuție.
 
 ## Merită reîncercată o comandă refuzată?
 

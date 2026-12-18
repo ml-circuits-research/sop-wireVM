@@ -1,0 +1,695 @@
+{
+  "archive": "9130c882b8cdac96a0d47bacc7f198dd904d66717f86095c40d8aab04960b7ce",
+  "dataset": "27c25146270d86f22a2ce1cbd847dc49761b1e277edfd6a4e2f98a85d8292ca5",
+  "split": "test",
+  "workers": 6,
+  "variant": "linked",
+  "control": null,
+  "alpha": 0,
+  "implementation": {
+    "network.mjs": "65b8ef6548adbbd4a231adf41aa0f1089051da76c81b0164cb13c96050d69b5d",
+    "runner.mjs": "b7c3fc239aee1314ab4651c2012bb356a19a0658591a6642f18b493537a346bb",
+    "report.py": "22ea80ae44a39b46d0d2b29053f98b53a128e9d28f8810a243fde3be3fa9f2a0",
+    "space.mjs": "c435332e0db15aaee51613cbe1d9f3003f4d427fbdd736490a4562cddf6836dc",
+    "positions.mjs": "edf4e938011b3307f6cfc9ce364ed0bfbd9700aa932f70fd6a59e106ff7c1d55",
+    "symbols.mjs": "baf5b76bd0b87f985d86cc8f2f7254492f11b36f1c0c88466179b8f2c7ce591f"
+  },
+  "groups": {
+    "dialog": {
+      "total": 14013,
+      "success": 6603,
+      "content": 6603,
+      "clarified": 473,
+      "rejected": 378,
+      "different": 4837,
+      "different_success": 174,
+      "different_content": 174,
+      "different_rejected": 333,
+      "different_state_changed": 3891,
+      "different_late": 519,
+      "identical_failed": 2747
+    },
+    "all": {
+      "total": 30364,
+      "success": 18051,
+      "content": 18051,
+      "clarified": 653,
+      "rejected": 634,
+      "different": 7322,
+      "different_success": 200,
+      "different_content": 200,
+      "different_rejected": 581,
+      "different_state_changed": 6306,
+      "different_late": 661,
+      "identical_failed": 5191
+    },
+    "same_context": {
+      "total": 22518,
+      "success": 18020,
+      "content": 18020,
+      "clarified": 476,
+      "rejected": 251,
+      "different": 4698,
+      "different_success": 200,
+      "different_content": 200,
+      "different_rejected": 251,
+      "different_state_changed": 3693,
+      "different_late": 256
+    },
+    "ordinary": {
+      "total": 28972,
+      "success": 17053,
+      "content": 17053,
+      "clarified": 473,
+      "rejected": 506,
+      "different": 7085,
+      "different_success": 198,
+      "different_content": 198,
+      "different_rejected": 459,
+      "different_state_changed": 6112,
+      "different_late": 632,
+      "identical_failed": 5032
+    },
+    "catalog": {
+      "total": 2030,
+      "success": 1307,
+      "content": 1307,
+      "clarified": 0,
+      "rejected": 0,
+      "different": 723,
+      "different_success": 0,
+      "different_content": 0,
+      "different_rejected": 0,
+      "different_state_changed": 7,
+      "different_late": 0
+    },
+    "draw": {
+      "total": 14959,
+      "success": 10450,
+      "content": 10450,
+      "clarified": 0,
+      "rejected": 128,
+      "different": 2248,
+      "different_success": 24,
+      "different_content": 24,
+      "different_rejected": 126,
+      "different_state_changed": 2221,
+      "different_late": 113,
+      "identical_failed": 2285
+    },
+    "without_catalog": {
+      "total": 26942,
+      "success": 15746,
+      "content": 15746,
+      "clarified": 473,
+      "rejected": 506,
+      "different": 6362,
+      "different_success": 198,
+      "different_content": 198,
+      "different_rejected": 459,
+      "different_state_changed": 6105,
+      "different_late": 632,
+      "identical_failed": 5032
+    },
+    "propagated_context": {
+      "total": 7846,
+      "success": 31,
+      "content": 31,
+      "clarified": 177,
+      "rejected": 383,
+      "different": 2624,
+      "different_success": 0,
+      "different_content": 0,
+      "different_rejected": 330,
+      "different_state_changed": 2613,
+      "different_late": 405,
+      "identical_failed": 5191
+    },
+    "field.hobby": {
+      "total": 396,
+      "success": 19,
+      "content": 19,
+      "clarified": 3,
+      "rejected": 29,
+      "different": 232,
+      "different_success": 0,
+      "different_content": 0,
+      "different_rejected": 26,
+      "different_state_changed": 232,
+      "different_late": 80,
+      "identical_failed": 145
+    },
+    "field.hobby/marked": {
+      "total": 396,
+      "success": 19,
+      "content": 19,
+      "clarified": 3,
+      "rejected": 29,
+      "different": 232,
+      "different_success": 0,
+      "different_content": 0,
+      "different_rejected": 26,
+      "different_state_changed": 232,
+      "different_late": 80,
+      "identical_failed": 145
+    },
+    "kind.group": {
+      "total": 204,
+      "success": 4,
+      "content": 4,
+      "clarified": 0,
+      "rejected": 0,
+      "different": 204,
+      "different_success": 4,
+      "different_content": 4,
+      "different_rejected": 0,
+      "different_state_changed": 200,
+      "different_late": 0
+    },
+    "kind.group/unmarked": {
+      "total": 204,
+      "success": 4,
+      "content": 4,
+      "clarified": 0,
+      "rejected": 0,
+      "different": 204,
+      "different_success": 4,
+      "different_content": 4,
+      "different_rejected": 0,
+      "different_state_changed": 200,
+      "different_late": 0
+    },
+    "supplement": {
+      "total": 1392,
+      "success": 998,
+      "content": 998,
+      "clarified": 180,
+      "rejected": 128,
+      "different": 237,
+      "different_success": 2,
+      "different_content": 2,
+      "different_rejected": 122,
+      "different_state_changed": 194,
+      "different_late": 29,
+      "identical_failed": 159
+    },
+    "paired": {
+      "total": 240,
+      "success": 0
+    }
+  },
+  "first_by_index": {
+    "0/argument": 5561,
+    "0/tool": 1100,
+    "1/argument": 452,
+    "2/argument": 36,
+    "1/stop": 13,
+    "1/tool": 159,
+    "2/stop": 1
+  },
+  "first_by_role": {
+    "tool.dialog-reply.choice": 715,
+    "tool.draw-delete": 1,
+    "tool.draw-clear": 1,
+    "tool.draw-node.name": 11,
+    "tool.draw-arrow.from": 21,
+    "tool.draw-arrow.to": 32,
+    "tool.draw-rename": 2,
+    "tool.draw-rename.target": 5,
+    "tool.draw-rename.name": 1,
+    "tool.draw-set.property": 2,
+    "tool.draw-set.target": 533,
+    "tool.draw-scale": 10,
+    "tool.draw-scale.direction": 3,
+    "tool.draw-scale.target": 1,
+    "tool.draw-set": 57,
+    "tool.draw-arrow": 1,
+    "stop": 1,
+    "tool.draw-pair.second": 34,
+    "tool.draw-group.name": 2,
+    "tool.draw-pair.first": 25,
+    "tool.draw-ask-link.anchor": 26,
+    "tool.draw-ask-link": 1,
+    "tool.draw-complete-link.choice": 22,
+    "tool.draw-count": 2,
+    "tool.draw-inspect": 2,
+    "tool.frame-set": 73,
+    "tool.frame-set.value": 55,
+    "tool.frame-set.subject": 13,
+    "tool.frame-lookup": 111,
+    "tool.dialog-reply": 8,
+    "tool.draw-place.target": 39,
+    "tool.draw-place.anchor": 21,
+    "tool.draw-place": 2,
+    "tool.draw-place.relation": 8,
+    "tool.draw-move": 3,
+    "tool.draw-move.position": 6,
+    "tool.draw-move.target": 15,
+    "tool.draw-swap.target": 16,
+    "tool.draw-swap": 3,
+    "tool.draw-swap.other": 5,
+    "tool.draw-copy.target": 1,
+    "tool.draw-bar.amount": 60,
+    "tool.draw-bar.label": 11,
+    "tool.draw-at.x": 102,
+    "tool.draw-at.y": 21,
+    "tool.draw-at": 1,
+    "tool.draw-dimensions.target": 1,
+    "tool.draw-dimensions.width": 2,
+    "tool.draw-dimensions.height": 2,
+    "tool.draw-at.target": 4,
+    "tool.draw-include.member": 45,
+    "tool.draw-reconnect.edge": 143,
+    "tool.draw-reverse": 163,
+    "tool.draw-bend.edge": 88,
+    "tool.draw-delete.target": 98,
+    "tool.draw-redirect.edge": 144,
+    "tool.draw-reverse.edge": 4,
+    "tool.draw-set.value": 15,
+    "tool.draw-shift.distance": 97,
+    "tool.draw-shift.direction": 57,
+    "tool.draw-shift.target": 10,
+    "tool.draw-stretch.distance": 54,
+    "tool.draw-stretch.change": 3,
+    "tool.draw-stretch.target": 9,
+    "tool.draw-dimensions": 2,
+    "tool.draw-stretch": 3,
+    "tool.frame-link": 406,
+    "tool.frame-link.role": 1771,
+    "tool.draw-select.target": 194,
+    "tool.frame-set.field": 214,
+    "tool.frame-confirm.value": 6,
+    "tool.frame-link.kind": 654,
+    "tool.dialog-owner": 79,
+    "tool.dialog-resolve": 221,
+    "tool.frame-lookup.field": 216,
+    "tool.frame-find.value": 47,
+    "tool.frame-set.act": 32,
+    "tool.frame-find": 13,
+    "tool.frame-confirm": 22,
+    "tool.frame-link.parent": 2,
+    "tool.dialog-resolve.mention": 214,
+    "tool.dialog-pick": 77,
+    "tool.dialog-pick.choice": 23,
+    "tool.frame-get": 8,
+    "tool.identity-except.choice": 1,
+    "tool.knowledge-find.query": 93
+  },
+  "cpu_ms": {
+    "p50": 19.44563400000152,
+    "p95": 45.885485099996
+  },
+  "trace": "4941467ac0700bb1b67d83b7dc81f1c4cc03b339bc6d80c700a50bc61e1e5e68",
+  "vs_control": {
+    "groups": {
+      "dialog": {
+        "base": 5276,
+        "candidate": 6603,
+        "total": 14013,
+        "wins": 2174,
+        "losses": 847,
+        "sessions": 4922,
+        "points": 9.47,
+        "ci95": [
+          8.062,
+          10.84
+        ]
+      },
+      "all": {
+        "base": 14886,
+        "candidate": 18051,
+        "total": 30364,
+        "wins": 5383,
+        "losses": 2218,
+        "sessions": 14719,
+        "points": 10.424,
+        "ci95": [
+          9.271,
+          11.594
+        ]
+      },
+      "ordinary": {
+        "base": 13713,
+        "candidate": 17053,
+        "total": 28972,
+        "wins": 5316,
+        "losses": 1976,
+        "sessions": 14322,
+        "points": 11.528,
+        "ci95": [
+          10.332,
+          12.715
+        ]
+      },
+      "draw": {
+        "base": 8437,
+        "candidate": 10450,
+        "total": 14959,
+        "wins": 3142,
+        "losses": 1129,
+        "sessions": 10947,
+        "points": 13.457,
+        "ci95": [
+          12.145,
+          14.749
+        ]
+      },
+      "supplement": {
+        "base": 1173,
+        "candidate": 998,
+        "total": 1392,
+        "wins": 67,
+        "losses": 242,
+        "sessions": 397,
+        "points": -12.572,
+        "ci95": [
+          -18.346,
+          -7.038
+        ]
+      },
+      "paired": {
+        "base": 0,
+        "candidate": 0,
+        "total": 240,
+        "wins": 0,
+        "losses": 0,
+        "sessions": 120,
+        "points": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "examples": {
+      "fixed": [
+        {
+          "key": [
+            "generated",
+            "0-28",
+            "0"
+          ],
+          "request": "Would you please delete the box called Service",
+          "before": "delete.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": [
+            0,
+            "argument",
+            "tool.draw-delete.target"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "0-780",
+            "0"
+          ],
+          "request": "I want you to taeke Target off the board!",
+          "before": "I left the drawing unchanged.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": [
+            0,
+            "tool",
+            "tool.draw-delete"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "0-1876",
+            "0"
+          ],
+          "request": "I want you to delete Shop for me",
+          "before": "delete.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": [
+            0,
+            "argument",
+            "tool.draw-delete.target"
+          ],
+          "after_first": null
+        }
+      ],
+      "regressed": [
+        {
+          "key": [
+            "generated",
+            "3-31",
+            "0"
+          ],
+          "request": "Clar the board if possible",
+          "before": "clear.",
+          "after": "Ticket (rounded, teal, medium, x=0, y=-320) / Record (rounded, purple, medium, x=320, y=0)",
+          "expected": "clear.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "tool",
+            "tool.draw-clear"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "9-981",
+            "0"
+          ],
+          "request": "Go ahead and can we get a gray oval with label Payment.",
+          "before": "set Payment.",
+          "after": "set a gray oval.",
+          "expected": "set Payment.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "argument",
+            "tool.draw-node.name"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "11-1239",
+            "0"
+          ],
+          "request": "next create a rectangle named Reply pointing to Bot for me",
+          "before": "arrow.",
+          "after": "arrow.",
+          "expected": "arrow.",
+          "before_first": null,
+          "after_first": [
+            2,
+            "argument",
+            "tool.draw-arrow.to"
+          ]
+        }
+      ]
+    },
+    "split": "test",
+    "population": "5ba9167445493914ec16e5f858b17bd2921486457d660fbf2d00034a0cdc93b8",
+    "trace_sha256": [
+      "e68b619fa7162b6f2b8b04e9c8b40e694cfce45d44e863cd7f684436187d334e",
+      "4941467ac0700bb1b67d83b7dc81f1c4cc03b339bc6d80c700a50bc61e1e5e68"
+    ]
+  },
+  "vs_separate": {
+    "groups": {
+      "dialog": {
+        "base": 5606,
+        "candidate": 6603,
+        "total": 14013,
+        "wins": 1967,
+        "losses": 970,
+        "sessions": 4922,
+        "points": 7.115,
+        "ci95": [
+          5.76,
+          8.459
+        ]
+      },
+      "all": {
+        "base": 15129,
+        "candidate": 18051,
+        "total": 30364,
+        "wins": 5305,
+        "losses": 2383,
+        "sessions": 14719,
+        "points": 9.623,
+        "ci95": [
+          8.44,
+          10.813
+        ]
+      },
+      "ordinary": {
+        "base": 14067,
+        "candidate": 17053,
+        "total": 28972,
+        "wins": 5129,
+        "losses": 2143,
+        "sessions": 14322,
+        "points": 10.307,
+        "ci95": [
+          9.107,
+          11.497
+        ]
+      },
+      "draw": {
+        "base": 8461,
+        "candidate": 10450,
+        "total": 14959,
+        "wins": 3162,
+        "losses": 1173,
+        "sessions": 10947,
+        "points": 13.296,
+        "ci95": [
+          12.011,
+          14.585
+        ]
+      },
+      "supplement": {
+        "base": 1062,
+        "candidate": 998,
+        "total": 1392,
+        "wins": 176,
+        "losses": 240,
+        "sessions": 397,
+        "points": -4.598,
+        "ci95": [
+          -12.301,
+          2.859
+        ]
+      },
+      "paired": {
+        "base": 0,
+        "candidate": 0,
+        "total": 240,
+        "wins": 0,
+        "losses": 0,
+        "sessions": 120,
+        "points": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "examples": {
+      "fixed": [
+        {
+          "key": [
+            "clinc",
+            "9689",
+            "0"
+          ],
+          "request": "nice to see you",
+          "before": "Hi!",
+          "after": "Take care!",
+          "expected": "Take care!",
+          "before_first": [
+            0,
+            "argument",
+            "tool.dialog-reply.choice"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "0-1205",
+            "0"
+          ],
+          "request": "next Payment should go away",
+          "before": "delete.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": [
+            0,
+            "argument",
+            "tool.draw-delete.target"
+          ],
+          "after_first": null
+        },
+        {
+          "key": [
+            "generated",
+            "0-1207",
+            "0"
+          ],
+          "request": "Discard the Save ndode",
+          "before": "4.",
+          "after": "delete.",
+          "expected": "delete.",
+          "before_first": [
+            0,
+            "tool",
+            "tool.draw-delete"
+          ],
+          "after_first": null
+        }
+      ],
+      "regressed": [
+        {
+          "key": [
+            "generated",
+            "0-1413",
+            "0"
+          ],
+          "request": "ok remve the OutputBox shape",
+          "before": "delete.",
+          "after": "OutputBox (rounded, orange, medium, x=960, y=0)",
+          "expected": "delete.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "tool",
+            "tool.draw-delete"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "3-31",
+            "0"
+          ],
+          "request": "Clar the board if possible",
+          "before": "clear.",
+          "after": "Ticket (rounded, teal, medium, x=0, y=-320) / Record (rounded, purple, medium, x=320, y=0)",
+          "expected": "clear.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "tool",
+            "tool.draw-clear"
+          ]
+        },
+        {
+          "key": [
+            "generated",
+            "9-981",
+            "0"
+          ],
+          "request": "Go ahead and can we get a gray oval with label Payment.",
+          "before": "set Payment.",
+          "after": "set a gray oval.",
+          "expected": "set Payment.",
+          "before_first": null,
+          "after_first": [
+            0,
+            "argument",
+            "tool.draw-node.name"
+          ]
+        }
+      ]
+    },
+    "split": "test",
+    "population": "5ba9167445493914ec16e5f858b17bd2921486457d660fbf2d00034a0cdc93b8",
+    "trace_sha256": [
+      "ff1071c01cfe40e40bb057c96d8dabedb9c47d291ed35c7f74ac64b7305f198c",
+      "4941467ac0700bb1b67d83b7dc81f1c4cc03b339bc6d80c700a50bc61e1e5e68"
+    ]
+  }
+}
