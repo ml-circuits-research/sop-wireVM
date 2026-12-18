@@ -17,6 +17,8 @@ ROOT = Path(os.environ['R']).resolve(strict=True)
 MODES = ('toolVSS','wireVSS')
 SEED = 731
 sys.path.insert(0,str(REF))
+from consent import install
+from defaults import review, set_defaults
 from final import load, short, verified
 from measure import digest, paired, selected
 
@@ -112,13 +114,12 @@ def stage(work,preview):
     return source,receipts
 
 
-def verify(work,site,receipts,original):
+def verify(work,site,receipts,original,version,defaults):
     catalog = load(site/'docs/model-comparison/manifest.json')
     assert catalog['items'][:len(original['items'])]==original['items']
     assert all(catalog['files'][k]==v for k,v in original['files'].items())
-    assert catalog['main']=={mode:'twice-'+mode for mode in MODES}
+    assert catalog['main']=={mode:defaults[mode]['default'] for mode in MODES}
     assert set(catalog['files'])-set(original['files'])=={f'twice-{mode}.zip' for mode in MODES}
-    version = receipts['wireVSS']['release']
     checks = {}
     for mode in MODES:
         # Both checks serve the final, combined site. Each probe uses only its
@@ -128,7 +129,7 @@ def verify(work,site,receipts,original):
         probe.mkdir()
         for name in ('docs','scripts'):
             (probe/name).symlink_to(site/name,target_is_directory=True)
-        write(probe/'receipt.json',dict(receipts[mode],release=version))
+        write(probe/'receipt.json',dict(receipts[mode],release=version,comparisonOnly=bool(defaults[mode]['complete_losses'])))
         script = area/'sop-wireVM/experiments/references/release-check.mjs'
         result = json.loads(subprocess.check_output(['node',script,probe],text=True))
         assert result['main']==catalog['main'] and result['release']==version
@@ -160,10 +161,14 @@ def main():
     os.environ.update(CUDA_VISIBLE_DEVICES='',PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(scratch),WIREVM_SITE='')
     original = check_demo()
     site,receipts = stage(work,args.preview)
-    checks = verify(work,site,receipts,original)
-    write(site/'combined.json',dict(base=BASE,preview=args.preview,release=receipts['wireVSS']['release'],
+    consent = install(site/'docs')
+    defaults = review(ROOT,receipts)
+    version = set_defaults(site,DEMO,receipts,defaults,consent)
+    consent = {name:digest(site/'docs'/name) for name in consent}
+    checks = verify(work,site,receipts,original,version,defaults)
+    write(site/'combined.json',dict(base=BASE,preview=args.preview,release=version,defaults=defaults,
                                     installer=sha256(Path(__file__).read_bytes()).hexdigest(),
-                                    promotions=receipts,checks=checks))
+                                    promotions=receipts,reset_consent=consent,checks=checks))
     print(site)
 
 

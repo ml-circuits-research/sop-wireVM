@@ -1,8 +1,16 @@
 # Two graph passes in the browser
 
-We checked twice-toolVSS through epoch 4 and twice-wireVSS through epoch 3 against the installed policies at nlu-demo `3a4296d`.
-Both improved drawing, dialogue and total successes on development. Both lost ground on the identity supplement.
-This is a local rehearsal. Rebuild the combined stage after both selections finish and review the identity results before publishing.
+Both small models peaked on the fourth pass. The [final receipt](verified.json) verifies their archives against the selected development traces.
+wireVSS advances to the main page. The new toolVSS lost every request in two development sources, so it is available on the comparison page only.
+Both interfaces ask permission before adopting a model proposal to reset a populated board, clear it, or remove an existing chart.
+
+## Release review
+
+The experiment selects by total autonomous development successes. Both selections also clear the original release comparison with the previous models on drawing and dialogue. During the subsequent regression investigation we noticed that the domain totals hid entire groups with zero remaining successes. We added a retrospective check of coverage per development source before changing a default. No checkpoint was reselected. The [check](defaults.py) requires all 20,604 development IDs and the installed and selected model trace hashes. It compares both models on every available source. The regular test had already been seen when we added this review.
+
+For toolVSS, the previous model solved 78/120 and 42/222 requests in the two affected sources. The new one solved zero in both. The installed toolVSS remains available next to the new wireVSS. The comparison menu preserves the previous seven choices and both new selections. The identity supplement fell from 468/468 to 408/468 for wireVSS.
+
+The release also includes a UI safeguard against unintended resets. The worker evaluates a proposal on an isolated session. Cancellation preserves the previous world and records the proposed calls in chat history. The autonomous metrics count model errors before any human intervention. The staging script checks the previous UI against its source at `fcc8d5d6` and keeps the release-specific model loader. A fresh final run needs the frozen development logs for the published variants as well as both new selections. The rehearsal below describes the earlier snapshot.
 
 ## Development rehearsal
 

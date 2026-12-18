@@ -19,8 +19,14 @@ const receipt=JSON.parse(await text(join(stage,'receipt.json')))
 const {default:main}=await import(join(site,'build/manifest.mjs'))
 const catalog=JSON.parse(await text(join(comparison,'manifest.json')))
 const active=catalog.items.find(x=>x.name===receipt.name)
-assert.equal(main.active[active.mode].sha256,receipt.sha256)
-assert.equal(main.active[active.mode].name,active.name)
+assert.equal(catalog.files[active.name+'.zip'],receipt.sha256)
+if(receipt.comparisonOnly){
+  assert.equal(main.active[active.mode].name,receipt.previous)
+  assert.equal(main.active[active.mode].sha256,receipt.previous_sha256)
+}else{
+  assert.equal(main.active[active.mode].sha256,receipt.sha256)
+  assert.equal(main.active[active.mode].name,active.name)
+}
 assert.equal(active.arm,'typed')
 assert.equal(receipt.release,main.release)
 for(const [file,hash] of Object.entries(receipt.hashes)){
