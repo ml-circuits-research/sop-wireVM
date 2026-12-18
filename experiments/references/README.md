@@ -47,3 +47,16 @@ The [confirmation panel](https://github.com/ml-circuits-research/sop-llm-dataset
 ## Blind review
 
 The [independent audit](labels/) examines 140 anonymized predictions and an additional targeted census. The separate two-provider audit scores each candidate independently, including correct-looking matches to a noisy catalogue reference. Keep its output separate from model selection.
+
+## Independent semantic judgements
+
+Use the [development-only annotations](https://github.com/ml-circuits-research/sop-llm-dataset/tree/71f04626/dataset/assistant/editor-adjudication-v1) beside this checkout. With the two published typed own-state traces under `$R`, rerun the secondary score offline.
+
+```sh
+python "$H/test_semantic.py"
+python "$H/semantic.py"
+```
+
+The frozen, strict evaluation remains the selection criterion. The secondary report allows additional replies and rejects unsupported copies, with unknown answers kept in the denominator. Candidate identities were hidden, order randomised and a second independent pass offered every one of the 42 groups. Direct judgements include outputs of the two published models, so coverage need not be symmetric for new policies. The category study evaluates only failures where the first divergence was the entity category on an unaltered state. This conditional rate cannot estimate prevalence among otherwise correct predictions.
+
+The exact prompts are in `judges.py`, `panel.py` and `entity_votes.py`. Their default mode consumes private cached exchanges. Replaying them in that order followed by `annotations.py` regenerates the tables from the cache. Running with `--paid` requires active PWorker jobs for both providers and separate output paths for a new edition. The original runs used Sonnet and Luna, purpose `review:wirevm-semantics`, and cost about $2.93 over 604 requests, including follow-up batches. No API is used during local policy inference.

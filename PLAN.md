@@ -15,6 +15,17 @@ Decizia proprietarului din 18 decembrie înlocuiește interdicția istorică din
 | C · Interfață | Proprietarul a extins cerința la ambele pagini. Alegere externă explicită, implicit locală. Chei ale utilizatorului în browser. Export cu apeluri, rezultate și verdict, fără chei. |
 | D · Pilot după B | Un interlocutor cu scop privat și un asistent separat. Date proprii în sop-llm-dataset, cu stări SOP și pași detaliați, acceptate prin verificarea scopului și reluare. Publicăm cost și diversitate. Excluse din test și din antrenare până la decizia proprietarului. |
 
+## Ce au spus cele două modele externe despre etichete
+
+Am păstrat scorul strict și am adăugat [adnotări separate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/71f04626/dataset/assistant/editor-adjudication-v1) exclusiv pe dezvoltare. Sonnet și Luna au judecat în orb răspunsuri amestecate, apoi au ales independent din întregul catalog. Din 2.100 de cereri sociale, ambele au respins eticheta inițială la 149. La 96 există o alternativă susținută, la 53 lipsește. Celelalte dezacorduri rămân explicite. Am păstrat și cazurile fără verdict în numitor.
+
+| Model publicat cu 66 de operații | Scor strict pe replici sociale | Acceptate semantic | Alternative acceptate | Copii respinse | Verdict incert pe replică |
+|---|---:|---:|---:|---:|---:|
+| toolVSS | 1.301/2.100 (62,0%) | 1.627/2.100 (77,5%) | 507 | 92 | 237 |
+| wireVSS | 1.351/2.100 (64,3%) | 1.643/2.100 (78,2%) | 494 | 105 | 230 |
+
+La prima eroare de tip al entității, cu starea inițială corectă, ambii evaluatori acceptă tipul așteptat și îl resping pe cel ales în 207/225 cazuri toolVSS și 456/483 wireVSS. În 192, respectiv 369 dintre aceste cazuri replica afișată e totuși identică. O replică bună poate ascunde o lume greșită. Aceste rezultate măsoară un subset de erori și nu schimbă alegerea modelelor. [Protocol](experiments/references/README.md#independent-semantic-judgements) și [numărători](experiments/references/results/semantic.json).
+
 ## Verificări propuse pentru ținta de 90%
 
 Păstrăm numitorii și scorul strict de la pornire. Un efect local corect, o replică acceptabilă și o sesiune integral corectă sunt trei rezultate distincte.
