@@ -1,6 +1,6 @@
 # wirevm-references
 
-Run the checkpoint audit on the verified typed inputs. No language jobs or publication.
+Audit, compare browser parity or run one paired fit on verified typed inputs. No language jobs or publication.
 
 ## parameters
 
@@ -8,7 +8,7 @@ Run the checkpoint audit on the verified typed inputs. No language jobs or publi
 {
   "root": {"type":"path"},
   "venv": {"type":"path"},
-  "stage": {"type":"enum:audit", "default":"audit"}
+  "stage": {"type":"enum:audit|parity|control|separate|linked", "default":"audit"}
 }
 ```
 

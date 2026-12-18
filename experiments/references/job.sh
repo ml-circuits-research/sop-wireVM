@@ -13,5 +13,7 @@ test -n "$PYTORCH_CUDA_ALLOC_CONF"
 test -s "${SOP_GPU_JOBS:-/tmp/soplang-gpu-jobs}/$PPID"
 case "$1" in
     audit) python experiments/references/decision_audit.py ;;
+    parity) python experiments/references/parity.py ;;
+    control|separate|linked) python experiments/references/fit.py "$1" ;;
     *) exit 2 ;;
 esac
