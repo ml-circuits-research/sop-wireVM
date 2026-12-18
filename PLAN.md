@@ -26,6 +26,37 @@
 6. **Memorie suplimentară, condiționată de diagnostic.** Un rezultat anterior poate influența direct doar alegerile ulterioare. Dacă există oportunitate, comparăm politica de bază cu un adaptor care vede ultimul rezultat. Acumularea între apeluri se justifică separat la cel puțin două rezultate precedente. Atunci testăm același adaptor cu stare păstrată, reset la fiecare cerere, poartă inițială zero, verificare cu reset pe aceleași greutăți. Recurența între straturi și recalcularea rămân în afara rundei de referințe. Nicio variantă experimentală în demo.
 7. **toolLLM rămâne oprit.** La reluarea decisă de proprietar, alegem indiciile după wireVSS pe toată dezvoltarea. Verificăm întâi recuperarea pe o rulare scurtă, apoi integrăm ramura și stabilim frecvența salvărilor din costul măsurat al evaluării.
 
+## Rezultate verificate înaintea noii antrenări
+
+[Comenzile și metoda](experiments/references/) · [Fișierele de rezultate](experiments/references/results/) · [Demo](https://ml-circuits-research.github.io/nlu-demo/?mode=wireVSS)
+
+| Dezvoltare cu starea proprie | toolVSS din 20.604 | wireVSS din 20.604 | toolVSS pe texte nevăzute | wireVSS pe texte nevăzute |
+|---|---:|---:|---:|---:|
+| 60 | 11.975 | 14.602 | 9.645 / 16.356 | 11.907 / 16.356 |
+| 66 fără tip | 12.653 | 14.986 | 10.243 / 16.320 | 12.290 / 16.320 |
+| 66 cu tip | 12.245 | 15.154 | 9.917 / 16.320 | 12.356 / 16.320 |
+
+La 66 de operații, 4.284 cereri (20,79%) au textul identic în antrenare. Pe cele 15.609 formulări comune nevăzute, wireVSS cu 60 rezolvă 11.907, cel cu indicii 11.656. Suprapunerea literală nu explică singură inversarea ordinii pe test. Recomand dezvoltarea completă pentru alegere, cu textele nevăzute raportate distinct. Selecția rămâne aceeași și pe formulările nevăzute din întregul set. Demo-ul principal `7833cc31e2e567f5` servește toolVSS fără indicii și wireVSS cu indicii, ambele cu 66 de operații. Modelele sunt identice octet cu octet cu cele deja publicate. Commit demo `97fa2c0`, selecție `9bc6da39`.
+
+Diagnosticul `gpu-92cf40357aef` a reprodus exact numărătorile native pe checkpointurile originale. Numărăm prima diferență de program pe cerere, dat fiind prefixul corect.
+
+| Model | La primul apel | După unul | După două | După trei sau mai multe | Argument după un apel sau mai multe |
+|---|---:|---:|---:|---:|---:|
+| toolVSS | 5.075 | 152 | 145 | 0 | 269 |
+| wireVSS | 3.054 | 76 | 8 | 0 | 79 |
+
+Amânăm memoria suplimentară între apeluri. La ambele politici, primul nod corect era admis de masca de tip în toate cele 730 de alegeri draw-pair.first ajunse la acest argument. toolVSS a ales greșit în 506, wireVSS în 4. Media scorului corect minus cea mai bună alternativă a fost −0,23 respectiv +17,40. Cu 5 adrese suplimentare mascate la granița catalogului de 175, efectele corecte scad de la 12.245 la 8.952 și de la 15.154 la 11.530. În reprezentarea originală, pozițiile goale din cele două părți ale graniței produc aceeași deplasare fizică.
+
+Cu starea proprie și arhivele browserului pe aceleași cereri, toolVSS a dat 5.727 de programe diferite dintre care 38 reușite strict, iar wireVSS 3.594 dintre care 16 reușite. Alte 2.670, respectiv 1.872 de cereri au eșuat cu programul corect și o stare deja diferită. Egalitatea replicii și păstrarea faptelor sunt cerințe distincte. Etichetele de catalog primesc o evaluare semantică separată, fără modificarea comparației înghețate.
+
+Am înghețat și reluat toate cele 2.880 de cereri ale celor 240 de sesiuni noi fără a rula vreun model pe ele. [Date și loc pentru feedback real](https://github.com/ml-circuits-research/sop-llm-dataset/tree/0ba7de4d/dataset/assistant). [Auditul copiilor retrase](archive/retired-dgx/) este în `52907689`. Nicio modificare SQLite.
+
+[Verificarea oarbă a 140 de predicții](experiments/references/labels/) a găsit 29 de răspunsuri plauzibile între 40 de ratări de catalog. La 19 dintre cele 40 de ratări ale dialogului structurat, răspunsul era plauzibil, dar starea finală diferea. Cele 24 de editări cu program diferit verificate au fost greșite. Eșantionul a fost stratificat intenționat. Nu extrapolăm aceste proporții la întreaga populație.
+
+## Rulări active
+
+Codul de reprezentare este în `22b101ce`, iar antrenarea în `cd1560f2`. La proba `gpu-3be8a04ca7f6`, 42 de decizii pe fiecare din cele șase combinații au avut aceleași operații și alegeri permise la export. Diferența maximă pe scoruri a fost sub 0,000002. Prima probă eșuase înainte de calcul, la transferul tensorilor către exportul CPU. Runda de control `gpu-23691994ac2f` pornește de la zero.
+
 ## Rezultatele de pornire și infrastructura
 
 **Decizie.** Reantrenăm împreună toolVSS și wireVSS la fiecare rundă de modele mici, pe aceleași date verificate. Păstrăm alegerea individuală în demo. Combinarea testată rămâne în afara demo-ului. toolLLM este oprit la cererea proprietarului. Până la oprirea mașinii, jurnalul ajunsese la 600 de actualizări, fără o salvare reluabilă. Am reconstruit intrările meniului ales din datele publice și am verificat amprentele ambelor fișiere și ale meniului. [Modificarea de recuperare](https://github.com/ml-circuits-research/sop-wireVM/commit/28755e21) rămâne separată și neverificată în antrenare.
