@@ -184,6 +184,8 @@ def select(meta, batch, checked, source, votes, judges, audit):
             blocked = True
         else:
             reason = check["reason"]
+            if reason:
+                status["structural_problem"] = reason
             if any(v["verdict"] == "context" for v in reviews.values()):
                 reason = "context-review"
             row = dict(source=source, module="simulated", split="train", session=sid, turn=check["turn"],
@@ -193,6 +195,45 @@ def select(meta, batch, checked, source, votes, judges, audit):
                        outcome=digest(line([r.get("after"),r["response"]]).encode()))
             continue
         yield dict(status=dict(status, reason=reason))
+
+
+def reviewed_steps(paths, judges):
+    decisions, sources = {}, []
+    for path in paths:
+        raw = compressed(path)
+        sources.append(dict(name=path.name, sha256=digest(raw)))
+        for x in read_csv(raw):
+            key = x["session"], int(x["turn"])
+            require(x["stop"] in ("yes","no") and key not in decisions and x["judge"] in judges and x["reason"].strip(),
+                    "Invalid or repeated call review")
+            decisions[key] = dict(judge=x["judge"], positions=[int(k)-1 for k in x["calls"].split()], stop=x["stop"]=="yes", reason=x["reason"],
+                                  manifest=x["manifest"], program=digest(x["program"].encode()))
+    return decisions, sources
+
+
+def apply_steps(staged, approved, manifest):
+    # Original replay remains intact for later requests. Only the label stream
+    # changes. STOP must be authorized separately and explicitly.
+    for entry in staged:
+        status = entry["status"]
+        check = approved.pop((status["session"],status["turn"]),None)
+        if check is None:
+            continue
+        row = entry.get("row")
+        require(row and row["example"]=="context" and status["reason"]=="context-review"
+                and not status.get("structural_problem")
+                and status["judges"][check["judge"]]["verdict"]=="context",
+                "Only independently reviewed safe context may supply individual decisions")
+        require(check["manifest"]==manifest and check["program"]==digest(row["calls"].encode()),
+                "Call review refers to a different program")
+        n = len(entry["decisions"])
+        actions = check["positions"]
+        require(n==status["decisions"] and actions and sorted(set(actions))==actions and 0<=actions[0]<=actions[-1]<n-1,
+                "Select valid committed calls once and in order")
+        mask = actions + ([n-1] if check["stop"] else [])
+        status.update(reason="reviewed-steps",step_review=check)
+        row.update(example="target",learn_steps=mask)
+        entry["decisions"] = [entry["decisions"][i] for i in mask]
 
 
 def canonicalize(spool):
@@ -244,7 +285,10 @@ def write_groups(spool, conflicts, summary, output):
             totals["rejected_steps"] += len(status["rejected_steps"])
             totals["rolled_back_steps"] += len(status["rolled_back_steps"])
             if status["example"] == "target":
-                totals["target_decisions_with_stop"] += status["decisions"]
+                totals["target_decisions_with_stop"] += len(entry["decisions"])
+                if "learn_steps" in row:
+                    totals["step_reviewed_requests"] += 1
+                    totals["explicitly_approved_steps"] += len(row["learn_steps"])
                 totals["repaired_targets"] += int(status["repaired"])
         if any(row["example"] == "target" for row in rows):
             require(all(i == row["turn"] for i, row in enumerate(rows)), "Discontinuous session")
@@ -261,7 +305,12 @@ def write_groups(spool, conflicts, summary, output):
 def curate(args, output):
     votes, reviews = verdicts(args.verdicts, args.judge, args.audit_only)
     evaluation=getattr(args,"evaluation",False)
+    paths=getattr(args,"step_reviews",[])
+    require(not paths or (not evaluation and not args.audit_only), "No call reviews in evaluation or audit")
+    approved, sources=reviewed_steps(paths,args.judge)
     report = dict(format="simulated-evaluation-v1" if evaluation else "simulated-training-v1", modules=[], judges=args.judge, reviews=reviews, turns=[])
+    if sources:
+        report["call_reviews"]=sources
     # Keep compact recipes until all modules have been checked for contradictory
     # choices at identical causal inputs. The file contains no world snapshots.
     with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as spool, subprocess.Popen(
@@ -280,6 +329,9 @@ def curate(args, output):
                 seen.add(sid)
                 checked = replay(child, batch)
                 staged = list(select(meta, batch, checked, root.name, votes, args.judge, args.audit_only))
+                if approved:
+                    require(edition.info.get("purpose")=="training", "Training sources only")
+                    apply_steps(staged,approved,edition.stamp["manifest"])
                 if evaluation:
                     for entry in staged:
                         if entry.get("row"):
@@ -288,6 +340,7 @@ def curate(args, output):
         child.stdin.close()
         require(child.wait() == 0, "Replay process failed")
         require(not votes, "Reviews do not match the selected sessions")
+        require(not approved, "Call reviews do not match the selected sessions")
         canonicalize(groups)
         for staged in groups:
             for entry in staged:
@@ -309,10 +362,11 @@ def main():
     parser.add_argument("--module", type=Path, action="append", required=True)
     parser.add_argument("--verdicts", type=Path, action="append", default=[])
     parser.add_argument("--judge", action="append", default=[])
+    parser.add_argument("--step-reviews", type=Path, action="append", default=[])
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--audit-only", action="store_true")
     args = parser.parse_args()
-    require(not any(args.report.resolve().is_relative_to(p.resolve()) for p in args.module + args.verdicts),
+    require(not any(args.report.resolve().is_relative_to(p.resolve()) for p in args.module + args.verdicts + args.step_reviews),
             "Keep the report separate from source editions and judgements")
     report = curate(args, sys.stdout)
     args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")

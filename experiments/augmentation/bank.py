@@ -37,11 +37,26 @@ def selected(report):
         key = row["source"], row["session"], row["committed_turn"]
         require(key not in eligible and row["example"] in ("context", "target"), "Repeated or invalid recipe")
         votes = row["judges"]
-        allowed = {"accept"} if row["example"] == "target" else {"accept", "context"}
+        partial = row.get("step_review") if row["example"]=="target" else None
+        if partial is not None:
+            require(row["reason"]=="reviewed-steps" and not row.get("structural_problem")
+                    and partial["positions"] and max(partial["positions"]) < row["decisions"]-1
+                    and votes[partial["judge"]]["verdict"]=="context", "Invalid partial supervision")
+        allowed = {"accept"} if row["example"] == "target" and not partial else {"accept", "context"}
         require(votes.keys() >= set(report["judges"]) and
                 all(v["verdict"] in allowed for v in votes.values()), "Unreviewed recipe")
         eligible[key] = row
     return eligible
+
+
+def select_decisions(gold, counts, keep):
+    require(np.array_equal(np.bincount(gold[:,0]),counts), "Wrong decision count")
+    require(np.array_equal(gold[:,0],np.repeat(np.arange(len(counts)),counts)), "Unordered decision batch")
+    last=np.cumsum(counts)-1
+    require(np.array_equal(np.flatnonzero(gold[:,2]==0), last),"STOP must terminate each original program")
+    require(len(counts)==len(keep) and all(seq and seq==sorted(set(seq)) and 0<=seq[0]<=seq[-1]<n
+            for seq,n in zip(keep,counts)), "Invalid decision mask")
+    return gold[np.concatenate([start+np.array(seq,dtype=np.int64) for start,seq in zip(last+1-counts,keep)])]
 
 
 def encode(groups, report, menu):
@@ -76,7 +91,7 @@ def encode(groups, report, menu):
                 sid = group[0]["source"], group[0]["session"]
                 require(sid not in seen, "Repeated group")
                 seen.add(sid)
-                target = []
+                target, keep = [], []
                 for i, row in enumerate(group):
                     key = (*sid, i)
                     require((row["source"], row["session"], row["turn"]) == key and
@@ -86,10 +101,17 @@ def encode(groups, report, menu):
                     if row["example"] == "target":
                         examples.append((*sid, checked["turn"]))
                         target.append(checked["decisions"])
+                        partial=checked.get("step_review")
+                        last=checked["decisions"]-1
+                        approved=None if not partial else partial["positions"]+([last] if partial["stop"] else [])
+                        require(row.get("learn_steps")==approved,"Selection disagrees with call review")
+                        require(not partial or partial["program"]==sha256(row["calls"].encode()).hexdigest(),
+                                "Step authorization changed")
+                        keep.append(approved if partial else list(range(last+1)))
                 result = send(raw)
                 require(target and result["parts"] == [["simulated", "train"]] * len(target), "Wrong target count")
                 gold = np.asarray(result["gold"], dtype=np.int32)
-                require(np.array_equal(np.bincount(gold[:, 0]), target), "Wrong decision count")
+                gold=select_decisions(gold,target,keep)
                 gold[:, 0] += len(lengths)
                 mapping = np.array([symbols.setdefault(k, len(symbols)) for k in result["bank"]], dtype=np.int32)
                 labels.append(gold)
@@ -167,7 +189,7 @@ class AugmentationBank(References):
         require(self.gold.shape == (selection["totals"]["target_decisions_with_stop"],
                                     3 + max(map(len, self.menu["slots"]))) and
                 len(self.actions) == len(self.lens) and self.lens.max() <= self.menu["positions"] and
-                self.actions.min() >= 2 and self.lens.sum() == len(self.wire), "Inconsistent training arrays")
+                self.actions.min() >= 1 and self.lens.sum() == len(self.wire), "Inconsistent training arrays")
         features, self.offset, self.edges, unknown = recode(d, self.menu, self.encoding, self.roles)
         # Bind the separate stream directly. Do not present a new corpus as the
         # old signed edition to the base loader or modify its cache.

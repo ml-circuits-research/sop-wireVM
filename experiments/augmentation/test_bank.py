@@ -41,6 +41,19 @@ class BankTest(unittest.TestCase):
         cls.base = cpu_layout("linked")
         torch.set_num_threads(1)
 
+    def test_call_mask_keeps_only_the_reviewed_prefix(self):
+        from bank import select_decisions
+        gold=np.array([[0,10,12],[0,12,13],[0,14,0],[1,11,1],[1,17,0],
+                       [2,10,12],[2,14,15],[2,16,0]],dtype=np.int32)
+        kept=select_decisions(gold,[3,2,3],[[0,1],[0,1],[1]])
+        np.testing.assert_array_equal(kept,gold[[0,1,3,4,6]])
+        for invalid in ([[0],[2],[0]],[[0],[],[0]],[[0],[0]],[[1,1],[0],[0]]):
+            with self.assertRaises(ValueError):
+                select_decisions(gold,[3,2,3],invalid)
+        gold[1,2]=0
+        with self.assertRaises(ValueError):
+            select_decisions(gold,[3,2,3],[[0,1],[0,1],[1]])
+
     def test_three_encodings(self):
         original_as_tensor = torch.as_tensor
 

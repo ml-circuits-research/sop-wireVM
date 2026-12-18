@@ -23,7 +23,8 @@ def coverage(path, catalog):
                 require(row['split']=='train','Non-training session in simulation input')
                 if row['example']!='target':continue
                 words=" ".join(row['text'].casefold().split())
-                program=tuple(w.type for w in parse(row['calls']))
+                full=tuple(w.type for w in parse(row['calls']))
+                program=tuple(op for i,op in enumerate(full) if i in row.get('learn_steps',range(len(full))))
                 require(program,'Missing program')
                 forms.add(program)
                 utterances.add(words)
@@ -52,7 +53,7 @@ def freeze(repo, names, out, evaluation=False):
     editions=[src/name for name in names]
     reviews=[src/'simulated-reviews-v1'/name for name in names]
     revision=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
-    votes=[]
+    votes, step_reviews=[], []
     sources={}
     for name,module,folder in zip(names,editions,reviews,strict=True):
         require(module.parent==src and module.name.startswith('simulated-conversation-'),'Expected simulation edition')
@@ -72,8 +73,11 @@ def freeze(repo, names, out, evaluation=False):
             changes=subprocess.check_output(['git','-C',str(repo),'status','--porcelain','--',str(root.resolve())])
             require(not changes,'Commit the reviewed source and votes before freezing')
         votes.append(vote)
+        if (folder/"step_reviews.csv").exists():
+            require(not evaluation,"Call annotations must never modify transfer scores")
+            step_reviews.append(folder/"step_reviews.csv")
     out.mkdir(parents=True,exist_ok=True)
-    args=SimpleNamespace(module=editions,verdicts=votes,judge=['codex-review'],audit_only=False,evaluation=evaluation)
+    args=SimpleNamespace(module=editions,verdicts=votes,step_reviews=step_reviews,judge=['codex-review'],audit_only=False,evaluation=evaluation)
     groups=out/'groups.jsonl'
     report=out/'report.json'
     config=out/'inputs.json'

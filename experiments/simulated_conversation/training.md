@@ -72,7 +72,7 @@ Deduplication uses the actual initial model input fingerprint. On identical inpu
 
 ## Review while generation continues
 
-After every session in a given range has a result, use the immutable external run directory as `P` and one fresh external directory per packet. The interval is one-based and inclusive. The packet replays each retained session in the shared executor. Failed sessions count in yield statistics but never enter the training stream.
+After every session in a given range has a result, use the immutable external run directory as `P` and one fresh external directory per packet. The interval is one-based and inclusive. The packet replays each retained session in the shared executor. Incomplete training sessions have their own review pool below.
 
 ```bash
 python -B "$D/packets.py" prepare "$P" 1 10 "$PACKETS/first"
@@ -124,3 +124,28 @@ An unjustified write excludes itself and subsequent dependent turns. Independent
 later questions can still be useful after a safe omission if fully answerable
 from the actual, partial world. Never teach the model a rejected attempt or
 provide a private goal to a reviewer. Accounting covers the original run once.
+
+
+## Supervision inside a request
+
+A long dialogue is a source of realistic worlds. A training target is one operation with
+its arguments, or the end of the current request. The simulated user's DONE message
+never becomes a policy target. A complete accepted turn teaches all its committed calls
+and STOP. A safe incomplete turn can supply a subset of them.
+
+Store optional `step_reviews.csv` beside the primary vote archive. Use one row per
+reviewed turn with columns `session,turn,judge,calls,program,manifest,reason,stop`.
+Turn numbers start at zero. Calls are increasing, space-separated, one-based
+indices into the original committed program, after removing rejected attempts.
+The program must match the original exactly. The manifest column is the SHA-256
+of the original source manifest. The reviewer must be a required independent
+judge with a context vote for that turn. Write `yes` or `no` separately for STOP.
+An earlier unrelated but safe action can be omitted while retaining later useful
+decisions. A receipt, social reply or field name alone does not establish correctness.
+
+Pass `--step-reviews FILE` to curate.py for these optional annotations. freeze.py
+locates them in the matching training review directory. All original actions and
+returns are replayed to reconstruct the actual causal input. Only the reviewed
+positions contribute to loss. Rejections, rollbacks, unsafe commits and missing
+reviews remain protected. This selection is unavailable on the transfer split.
+See [a real counterexample and both valid write orders](peer.md).

@@ -28,6 +28,22 @@ class Filtering(unittest.TestCase):
     def selected(self):
         return list(curate.select(self.meta, self.batch, self.checked, "source", self.votes, ["judge"], False))
 
+    def test_safe_prefix_requires_explicit_approval_and_excludes_stop(self):
+        self.votes["one",1]["judge"]=vote("context")
+        self.checked[1]["decisions"]=[["first",[0,1]],["second",[2,3]],["done",[4,0]]]
+        rows=self.selected()
+        review=dict(judge="judge",program=curate.digest(b"unused"),manifest="edition",positions=[0,1],stop=False)
+        for key,x in (("program","wrong"),("manifest","old"),("positions",[]),("positions",[2]),("positions",[0,0]),("positions",[-1])):
+            with self.assertRaises(ValueError):
+                curate.apply_steps(rows,{("one",1):{**review,key:x}},"edition")
+        with self.assertRaises(ValueError):
+            curate.apply_steps(rows,{("one",2):review},"edition")
+        curate.apply_steps(rows,{("one",1):review},"edition")
+        self.assertEqual(rows[1]["row"]["learn_steps"],[0,1])
+        self.assertEqual(rows[1]["decisions"],self.checked[1]["decisions"][:2])
+        self.assertEqual(rows[1]["status"]["decisions"],3)
+        self.assertNotIn("learn_steps",rows[2]["row"])
+
     def test_context_keeps_state_and_unsafe_commit_blocks_suffix(self):
         self.votes["one", 1]["judge"] = vote("context")
         self.votes["one", 2]["judge"] = vote("reject")

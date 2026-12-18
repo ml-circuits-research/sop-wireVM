@@ -40,3 +40,13 @@ Here `base` is an already loaded `References(variant)` with `variant` set to `li
 The native encoder receives committed context turns and targets in session order. Context updates the world and contributes zero decisions. Counts of each target's calls and STOP must agree with the selection report. Each session's dynamic symbols and gold row indices are remapped into a common augmentation table. The padding symbol and immutable catalogue remain first. The original `references/recode.mjs` reconstructs local addresses and sparse edges in a temporary directory. The JS-provided bipolar atoms and normal BIND/BUNDLE implementation produce the vectors. Catalogue symbols must match the existing base tensors before the bank is used. The loader never invokes the original corpus loader and never attributes the new data to its digest.
 
 The linked variants keep the full original role order even when only a few roles appear. A role absent from that table uses ID zero as in `references/propagation.mjs`. The report records its code and count in the unique symbol table. For example, the first three positions of `draw.layout.order` produce such codes in the human Terra pilot. Keep both unknown-role rows of the message embedding neutral at zero in both training arms. A nonzero learned default would influence every previously unseen relation. The separate variant has no message table.
+
+## Incomplete requests
+
+For a reviewed partial request, the JS encoder first verifies the complete replay,
+including the originally issued STOP. The training loader selects the approved
+decision rows by their actual positions before batching. It leaves the wires,
+references, observations and effects available at their original times.
+The causal graph only exposes each decision's past. Loss divides by the selected
+decision count. An entire request can contribute just one useful call. See the
+[annotation format](../simulated_conversation/training.md#supervision-inside-a-request).
