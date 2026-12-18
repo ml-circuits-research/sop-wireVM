@@ -4,6 +4,19 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Alegerea săgeții când se schimbă doar identificatorul intern
+
+[Procedura și comanda](experiments/references/README.md#does-the-pointer-follow-a-connection) · [rezultate cu adrese separate](experiments/references/results/separate-edge-rotation.json). În cele 1.375 de comenzi de dezvoltare cu trei săgeți, ținta inițială apare de 685 de ori prima, de 690 de ori a doua și niciodată a treia. La antrenare ordinea este deja amestecată. În 1.373 de cereri apare în valorile cititorului eticheta unei singure destinații, cea cerută.
+
+Am rotit destinațiile între identificatorii celor trei săgeți păstrând desenul vizibil și cererea. Fiecare cerere a fost executată de trei ori, inclusiv în forma inițială. Executorul a recalculat efectele de referință. Selecția modelelor rămâne cea de pe dezvoltarea completă.
+
+| Adrese separate | Efect corect inițial din 1.375 | Efect corect pe 4.125 de rulări | Același ID la toate rotațiile din 1.375 | Urmărește ținta de trei ori din 1.375 |
+|---|---:|---:|---:|---:|
+| toolVSS | 473 | 1.334 (32,3%) | 1.367 | 0 |
+| wireVSS | 306 | 1.379 (33,4%) | 1.270 | 0 |
+
+Ambele modele au ales operația și ținta corectă în 1.379/4.125 cazuri, aproape de o alegere uniformă între trei săgeți. Discrepanța dintre scorurile inițiale este în mare parte legată de preferința pentru anumite poziții. În graful SOP, `draw.view` indică atât `draw.edge` prin `object`, cât și `draw.node` prin `to`. Un singur schimb de informație între vecini direcți nu transmite eticheta nodului până la reprezentarea locală a săgeții. Rezumatul și atenția pot avea în continuare acces la restul lumii. Merită verificat separat dacă al doilea pas pe aceleași legături ajută la alegere.
+
 ## Comparația pe aceleași cereri · 18 decembrie
 
 [Tabelul și metoda completă](comparation.md) · [numărători](experiments/api-diagnostic/results/paired-partial.json) · [cod și comenzi](experiments/api-diagnostic/README.md) la `f57557d3`.
