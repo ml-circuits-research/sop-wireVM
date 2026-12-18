@@ -1,0 +1,38 @@
+{
+  "stamps": {
+    "schema": "9d340c698adf1b7fca91c1ba1a4d572e1ed278f0107c638183a98a568da8805d",
+    "catalog": "17aaf8401253d15c4088540e093589e655076e6c6fd22ff643295b23863e5c8f",
+    "menu": "af125fabb37c5758d372f1eeb0596d703f2bc172a6c4822c526fa257619f69ea",
+    "library": "42e9f02526a15d79eaa44123e80ff93477d7b8229236416154b0193be7fdef5e",
+    "reader": "rvss",
+    "readerModel": "71d2eb8b5f0f1221f451fc48cedc6667c76b1c4f91a0e62549e977af45759b6f",
+    "nlu": "3ff239f1623f1d8fd6c1b5e6dbb63a859896db19"
+  },
+  "rows": [
+    {
+      "text": "Draw an arrow from Elm to every other node.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Draw\" complement=$x1\n@x1 syntax.nominal dependent=\"an\" head=\"arrow\"\n@x2 syntax.relation marker=\"from\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Elm\"\n@x4 syntax.relation marker=\"to\" from=$x0 to=$x5\n@x5 syntax.nominal dependent=\"every\" dependent=\"other\" head=\"node\"",
+      "readerError": ""
+    },
+    {
+      "text": "Make all red nodes blue.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Make\" modifier=\"blue\" complement=$x1\n@x1 syntax.nominal dependent=\"all\" dependent=\"red\" head=\"nodes\"",
+      "readerError": ""
+    },
+    {
+      "text": "Delete only the arrows that start at Elm.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Delete\" complement=$x1\n@x1 syntax.nominal dependent=\"only\" dependent=\"the\" head=\"arrows\"\n@x2 syntax.relation marker=\"that\" from=$x1 to=$x3\n@x3 syntax.clause form=declarative verb=\"start\"\n@x4 syntax.relation marker=\"at\" from=$x3 to=$x5\n@x5 syntax.nominal head=\"Elm\"",
+      "readerError": ""
+    },
+    {
+      "text": "Add five nodes named Alder, Fern, Birch, Rowan, and Pine.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Add\" complement=$x1\n@x1 syntax.nominal dependent=\"five\" head=\"nodes\"\n@x3 syntax.clause form=nonfinite verb=\"named\" complement=$x8\n@x4 syntax.nominal head=\"Alder\"\n@x5 syntax.nominal head=\"Fern\"\n@x6 syntax.nominal head=\"Birch\"\n@x7 syntax.nominal head=\"Rowan\"\n@x8 syntax.coordination conjunction=\"and\" conjunct=$x4 conjunct=$x5 conjunct=$x6 conjunct=$x7 conjunct=$x9\n@x9 syntax.nominal head=\"Pine\"\n@x2 syntax.relation from=$x1 to=$x3",
+      "readerError": ""
+    },
+    {
+      "text": "Connect Elm, Oak, Ash and Maple in that order with arrows.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Connect\" complement=$x4\n@x1 syntax.nominal head=\"Elm\"\n@x2 syntax.nominal head=\"Oak\"\n@x3 syntax.nominal head=\"Ash\"\n@x4 syntax.coordination conjunction=\"and\" conjunct=$x1 conjunct=$x2 conjunct=$x3 conjunct=$x5\n@x5 syntax.nominal head=\"Maple\"\n@x6 syntax.relation marker=\"in\" from=$x0 to=$x7\n@x7 syntax.nominal dependent=\"that\" head=\"order\"\n@x8 syntax.relation marker=\"with\" from=$x0 to=$x9\n@x9 syntax.nominal head=\"arrows\"",
+      "readerError": ""
+    }
+  ]
+}

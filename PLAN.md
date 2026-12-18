@@ -1179,3 +1179,9 @@ Am reparat păstrarea semnului numerelor întregi în rVSS și categoria numeric
 Din 141 de directoare de experimente rămân două active, editor și diagram_dialogue. Celelalte 139 sunt în [arhivă](archive/README.md), alături de strategiile retrase, teste, modele și documente. [Planul anterior](https://github.com/ml-circuits-research/sop-wireVM/blob/44d8f89d/PLAN.md) și istoricul Git rămân disponibile.
 
 Comanda `npm test` a validat 56 de circuite de editor în SOP World. Cu `python experiments/editor/parity.py` și `node experiments/editor/parity.mjs` am verificat reexecuția și ambele modele pe fire pe 200 de cereri. Rezultatele Python și JavaScript au coincis în toate cazurile, inclusiv refuzurile.
+
+## Operații pe selecții și întrebări întrerupte · rezultate din 18 decembrie
+
+[Comparația pe fiecare caz](experiments/expanded/results/matrix.csv) și [metoda](experiments/expanded/README.md) includ meniul publicat de 66 și extensia de 95. Terra a rezolvat 15/20 (75%) și 20/20 (100%) la desen, respectiv 1/11 (9,1%) și 9/11 (81,8%) la întrebările persistente. O confirmare suplimentară înaintea ștergerii a pierdut proba strictă. La cealaltă ratare a rămas fără întrebare deschisă după un răspuns necunoscut despre oraș. Doar reluarea săgeții are aici toate întârzierile de 0–3 ture. Operațiile suspendabile sunt declarate explicit. Reluarea arbitrară a oricărui tool și istoricul complet al subiectelor rămân deschise.
+
+Am publicat în [demo](https://ml-circuits-research.github.io/nlu-demo/) apiLLM cu 95 de operații (1b514d7). Chromium a verificat ambele pagini, consimțământul, Save/Open și strategiile locale, cu 62 de cereri simulate către furnizor. Cele 28 de fișiere verificate au ajuns în Pages. Modelele locale păstrează meniurile antrenate. Panoul de mai sus este rezervat verificării funcționale.

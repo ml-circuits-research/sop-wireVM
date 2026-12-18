@@ -1,0 +1,118 @@
+{
+  "stamps": {
+    "schema": "9d340c698adf1b7fca91c1ba1a4d572e1ed278f0107c638183a98a568da8805d",
+    "catalog": "17aaf8401253d15c4088540e093589e655076e6c6fd22ff643295b23863e5c8f",
+    "menu": "af125fabb37c5758d372f1eeb0596d703f2bc172a6c4822c526fa257619f69ea",
+    "library": "42e9f02526a15d79eaa44123e80ff93477d7b8229236416154b0193be7fdef5e",
+    "reader": "rvss",
+    "readerModel": "71d2eb8b5f0f1221f451fc48cedc6667c76b1c4f91a0e62549e977af45759b6f",
+    "nlu": "3ff239f1623f1d8fd6c1b5e6dbb63a859896db19"
+  },
+  "rows": [
+    {
+      "text": "Start an arrow at Elm. Ask me which node to point it at.",
+      "syntax": "@w1 syntax.clause form=imperative verb=\"Start\" complement=$w2\n@w2 syntax.nominal dependent=\"an\" head=\"arrow\"\n@w3 syntax.relation marker=\"at\" from=$w2 to=$w4\n@w4 syntax.nominal head=\"Elm\"\n@w5 syntax.clause form=imperative verb=\"Ask\" complement=$w6\n@w6 syntax.nominal head=\"me\"\n@w7 syntax.nominal dependent=\"which\" head=\"node\"\n@w8 syntax.relation marker=\"to\" from=$w5 to=$w9\n@w9 syntax.clause form=nonfinite verb=\"point\" complement=$w10\n@w10 syntax.nominal head=\"it\"\n@w11 syntax.relation marker=\"at\" from=$w9 to=$w7",
+      "readerError": ""
+    },
+    {
+      "text": "Oak. That is where the arrow goes.",
+      "syntax": "@w1 syntax.nominal head=\"Oak\"\n@w2 syntax.clause form=fragment complement=$w1\n@w3 syntax.nominal head=\"That\"\n@w4 syntax.clause form=declarative verb=\"is\" subject=$w3\n@w5 syntax.clause form=declarative modifier=\"where\" verb=\"goes\" subject=$w6\n@w6 syntax.nominal dependent=\"the\" head=\"arrow\"\n@w7 syntax.relation from=$w4 to=$w5",
+      "readerError": ""
+    },
+    {
+      "text": "First make Ash blue.",
+      "syntax": "@x0 syntax.clause form=imperative modifier=\"First\" verb=\"make\" modifier=\"blue\" complement=$x1\n@x1 syntax.nominal head=\"Ash\"",
+      "readerError": ""
+    },
+    {
+      "text": "My name is Mara.",
+      "syntax": "@x0 syntax.nominal dependent=\"My\" head=\"name\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Mara\"",
+      "readerError": ""
+    },
+    {
+      "text": "What is my name?",
+      "syntax": "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative verb=\"is\" complement=$x0 subject=$x2\n@x2 syntax.nominal dependent=\"my\" head=\"name\"",
+      "readerError": ""
+    },
+    {
+      "text": "Ask me which city I live in.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Ask\" complement=$x1\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal dependent=\"which\" head=\"city\"\n@x3 syntax.nominal head=\"I\"\n@x5 syntax.clause form=declarative verb=\"live\" subject=$x3\n@x6 syntax.relation marker=\"in\" from=$x5 to=$x2\n@x4 syntax.relation from=$x0 to=$x5",
+      "readerError": ""
+    },
+    {
+      "text": "Ask me my name too.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Ask\" modifier=\"too\" complement=$x1 complement=$x2\n@x1 syntax.nominal head=\"me\"\n@x2 syntax.nominal dependent=\"my\" head=\"name\"",
+      "readerError": ""
+    },
+    {
+      "text": "For your first question, Oslo.",
+      "syntax": "@x0 syntax.relation marker=\"For\" from=$x3 to=$x1\n@x1 syntax.nominal dependent=\"your\" dependent=\"first\" head=\"question\"\n@x2 syntax.nominal head=\"Oslo\"\n@x3 syntax.clause form=fragment complement=$x2",
+      "readerError": ""
+    },
+    {
+      "text": "My name is Eva.",
+      "syntax": "@x0 syntax.nominal dependent=\"My\" head=\"name\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Eva\"",
+      "readerError": ""
+    },
+    {
+      "text": "Ask for my name as well.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Ask\" modifier=\"as\" modifier=\"well\"\n@x1 syntax.relation marker=\"for\" from=$x0 to=$x2\n@x2 syntax.nominal dependent=\"my\" head=\"name\"",
+      "readerError": ""
+    },
+    {
+      "text": "Forget the question about my name.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Forget\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" head=\"question\"\n@x2 syntax.relation marker=\"about\" from=$x1 to=$x3\n@x3 syntax.nominal dependent=\"my\" head=\"name\"",
+      "readerError": ""
+    },
+    {
+      "text": "Delete Oak instead.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Delete\" modifier=\"instead\" complement=$x1\n@x1 syntax.nominal head=\"Oak\"",
+      "readerError": ""
+    },
+    {
+      "text": "Change the name of Oak to Cedar.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Change\" complement=$x1\n@x1 syntax.nominal dependent=\"the\" head=\"name\"\n@x2 syntax.relation marker=\"of\" from=$x1 to=$x3\n@x3 syntax.nominal head=\"Oak\"\n@x4 syntax.relation marker=\"to\" from=$x0 to=$x5\n@x5 syntax.nominal head=\"Cedar\"",
+      "readerError": ""
+    },
+    {
+      "text": "Check with me before deleting Ash.",
+      "syntax": "@x0 syntax.clause form=imperative verb=\"Check\"\n@x1 syntax.relation marker=\"with\" from=$x0 to=$x2\n@x2 syntax.nominal head=\"me\"\n@x3 syntax.relation marker=\"before\" from=$x0 to=$x4\n@x4 syntax.clause form=nonfinite verb=\"deleting\" complement=$x5\n@x5 syntax.nominal head=\"Ash\"",
+      "readerError": ""
+    },
+    {
+      "text": "Yes, delete it.",
+      "syntax": "@x0 syntax.clause form=imperative discourse=\"Yes\" verb=\"delete\" complement=$x1\n@x1 syntax.nominal head=\"it\"",
+      "readerError": ""
+    },
+    {
+      "text": "My friend is called Eva.",
+      "syntax": "@x0 syntax.nominal dependent=\"My\" head=\"friend\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"called\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Eva\"",
+      "readerError": ""
+    },
+    {
+      "text": "My other friend is called Mara.",
+      "syntax": "@x0 syntax.nominal dependent=\"My\" dependent=\"other\" head=\"friend\"\n@x1 syntax.clause form=declarative auxiliary=\"is\" verb=\"called\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Mara\"",
+      "readerError": ""
+    },
+    {
+      "text": "What is my friend’s name?",
+      "syntax": "@x0 syntax.nominal head=\"What\"\n@x1 syntax.clause form=interrogative verb=\"is\" complement=$x0 subject=$x4\n@x2 syntax.nominal dependent=\"my\" head=\"friend\"\n@x3 syntax.relation marker=\"’s\" from=$x4 to=$x2\n@x4 syntax.nominal head=\"name\"",
+      "readerError": ""
+    },
+    {
+      "text": "I mean the second friend.",
+      "syntax": "@x0 syntax.nominal head=\"I\"\n@x1 syntax.clause form=declarative verb=\"mean\" subject=$x0 complement=$x2\n@x2 syntax.nominal dependent=\"the\" dependent=\"second\" head=\"friend\"",
+      "readerError": ""
+    },
+    {
+      "text": "Do you know my home city?",
+      "syntax": "@x0 syntax.clause form=interrogative auxiliary=\"Do\" verb=\"know\" subject=$x1 complement=$x2\n@x1 syntax.nominal head=\"you\"\n@x2 syntax.nominal dependent=\"my\" dependent=\"home\" head=\"city\"",
+      "readerError": ""
+    },
+    {
+      "text": "It is Oslo.",
+      "syntax": "@x0 syntax.nominal head=\"It\"\n@x1 syntax.clause form=declarative verb=\"is\" subject=$x0 complement=$x2\n@x2 syntax.nominal head=\"Oslo\"",
+      "readerError": ""
+    }
+  ]
+}
