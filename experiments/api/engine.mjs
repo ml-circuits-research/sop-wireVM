@@ -1,5 +1,5 @@
 // Optional external policy only. Local policies never import or consult it.
-import {wirePolicy,nextInput,parseSingle,snapshotter} from './single.mjs'
+import {wirePolicy,nextInput,parseSingle,snapshotter,publicPrefixProtocol,publicPrefix,domainsFor,candidates} from './single.mjs'
 import {request} from '../compare/inference.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
@@ -57,7 +57,7 @@ export function functionsFor(runtime){
   if(!lib?.observeTypes||!lib.library||c.ops.length!==67||c.limit!==12||runtime.projection)
     throw Error('apiLLM requires the unmodified typed 66-operation menu')
   const names=new Map()
-  const domains=new Map()
+  const domains=domainsFor(c)
   const tools=c.ops.slice(1).map((type,i)=>{
     const index=i+1,name=nameOf(type)
     if(names.has(name)||name===stop.name||!/^\w+$/.test(name))throw Error('Invalid function declaration')
@@ -68,25 +68,14 @@ export function functionsFor(runtime){
     if(purpose[name])description.unshift(purpose[name])
     if(effect.writes.length)description.push('writes '+effect.writes.join(' '))
     const required=c.slots[index]
-    const properties=Object.fromEntries(required.map((key,j)=>{
+    const properties=Object.fromEntries(required.map(key=>{
       const target=c.types[index][key]
-      domains.set(target,c.domain[index][j])
       return [key,{type:'string',description:target}]
     }))
     return {name,description:description.join('. '),parameters:{type:'object',properties,
       required:[...required],additionalProperties:false}}
   })
   return {names,domains,tools:[...tools,stop]}
-}
-
-// The contract masks are dynamic. Send one exact table per step rather than
-// repeating the same list for every slot that can point to that type.
-function candidates(domains,enc){
-  const table=Object.create(null)
-  for(const [name,mask] of domains){
-    table[name]=enc.handles.filter((id,i)=>id&&mask[enc.types[i]])
-  }
-  return table
 }
 
 function previous(history){
@@ -133,6 +122,7 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
   const simple=typeof client.wire==='function'
   if(simple&&history!==undefined)throw Error('Single wire uses only the current request and world')
   const prefix=simple?wirePolicy(runtime,protocol):previous(history)
+  const fixed=simple&&protocol===publicPrefixProtocol?publicPrefix(menu):undefined
   const snapshot=capture?snapshotter(runtime,state,reading):null
   const trace=[],calls=[],usage=emptyUsage()
   const metadata={provider:client.provider,model:client.model,withHistory:history!==undefined,trace,usage,raw:''}
@@ -145,7 +135,7 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
     checkAbort(signal)
     const before=snapshot?.(tx)
     const reply=simple?await client.wire({system:prefix,signal,
-      text:nextInput(tx.board,tx.observations,calls,trace,menu.limit-attempted,candidates(contract.domains,tx.enc))}):await client.step({system:POLICY,tools:contract.tools,
+      text:nextInput(tx.board,tx.observations,calls,trace,menu.limit-attempted,candidates(contract.domains,tx.enc),fixed)}):await client.step({system:POLICY,tools:contract.tools,
       text:task(tx,contract,calls,trace,prefix,menu.limit-attempted),signal})
     checkAbort(signal)
     const cost=reply.usage
