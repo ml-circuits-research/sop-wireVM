@@ -10,10 +10,20 @@ from domains import category
 
 stage = Path(sys.argv[1])
 r = json.loads((stage/'receipt.json').read_text())
-record = Path(__file__).parent/'results/round'/f"{r['name']}-{r['seed']}-selection.json"
-log = Path(os.environ['R'])/f"seed-{r['seed']}"/r['name']/str(r['epoch'])/'development.jsonl'
+if r.get('recipe') in ('retained','steps'):
+    root=Path(os.environ['R'])/'world-context/runs'
+    log=root/r['mode']/r['recipe']/'5/development.jsonl'
+    assert r['mode'] in ('wireVSS','toolVSS') and r['epoch']==5
+    run,=[x for x in json.loads((root/(r['recipe']+'.json')).read_bytes()) if x['model']==r['mode']]
+    assert run['curve'][-1]['archive']==r['sha256']
+    report=json.loads(log.with_suffix('.json').read_bytes())
+    selected={k:[v['success'],v['total']] for k,v in report['groups'].items() if k in ('all','ordinary','draw','dialog')}
+    selected['archive']=report['archive']
+else:
+    record = Path(__file__).parent/'results/round'/f"{r['name']}-{r['seed']}-selection.json"
+    log = Path(os.environ['R'])/f"seed-{r['seed']}"/r['name']/str(r['epoch'])/'development.jsonl'
+    selected=next(x for x in json.loads(record.read_text())['curve'] if x['epoch']==r['epoch'])
 assert sha256(log.read_bytes()).hexdigest()==r['trace']
-selected=next(x for x in json.loads(record.read_text())['curve'] if x['epoch']==r['epoch'])
 assert selected['archive']==r['sha256']
 totals,hits=Counter(),Counter()
 counts = Counter()

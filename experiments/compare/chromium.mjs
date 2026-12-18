@@ -23,7 +23,7 @@ async function tab(){
       await new Promise(r=>setTimeout(r,120))
     }
   }
-  const select=()=>document.querySelector('select'),send=()=>document.querySelector('#send')
+  const select=()=>document.querySelector('#panes section:first-child select'),send=()=>document.querySelector('#send')
   await wait(()=>select()&&!send().disabled)
   const results=[]
   const input=document.querySelector('textarea')
@@ -36,7 +36,8 @@ async function tab(){
       select().dispatchEvent(new Event('change'))
     }
     await wait(()=>!send().disabled)
-    const pane=document.querySelector('section')
+    if(select().value!==item.name)throw Error('Policy switch failed for '+item.name)
+    const pane=select().closest('section')
     const article=pane.querySelector('article')
     await pane.querySelector('img').decode()
     if(!article||!article.querySelector('pre')||!pane.querySelector('img').naturalWidth)
