@@ -1,6 +1,6 @@
 # wirevm-augmentation
 
-Resume both local policies with the same slots replaced by reviewed simulation turns or original examples.
+Resume both local policies with the same slots replaced by independently replayed simulation turns or original examples.
 
 ## parameters
 
@@ -8,7 +8,7 @@ Resume both local policies with the same slots replaced by reviewed simulation t
 {
   "root": {"type":"path"},
   "venv": {"type":"path"},
-  "edition": {"type":"enum:terra-pilot|reviewed-steps", "default":"terra-pilot"}
+  "edition": {"type":"enum:terra-pilot|reviewed-steps|open-first", "default":"terra-pilot"}
 }
 ```
 
