@@ -65,9 +65,10 @@ def attach(root,batch,seed):
 
 
 def context_only(source,meta,batch):
+    from wirevm.sop import parse
     sid=meta['session']
     for i,old in enumerate(batch.get('prior',[])):
-        n=len(old['program'].splitlines())+1
+        n=len(parse(old['program']))+1
         # Negative indices distinguish inherited turns from new actor turns.
         yield dict(row=dict(source=source,module='simulated',split='train',session=sid,turn=i,
                             text=old['text'],syntax=old['syntax'],calls=old['program'],
