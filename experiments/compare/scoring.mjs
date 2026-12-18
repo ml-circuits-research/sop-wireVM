@@ -129,3 +129,6 @@ export async function paired(runtime,model,d){
   }
   return results
 }
+
+// External diagnostics use these exact effect checks after policy execution.
+export {success,content,reference,effect}
