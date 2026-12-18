@@ -20,15 +20,16 @@ Use Node 22, the normal rVSS Python environment, the checked-out sibling soplang
 source experiments/diagram_dialogue/env.sh
 export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
 D=experiments/simulated_conversation
-P="$DR/references-round/simulated"
+P="$(realpath "$DR")/references-round/simulated-sol"
 node --test "$D/pilot.test.mjs"
 ```
 
 Start the paid pilot only after the development comparison. Register a pworker job for both upstreams with the purpose `review:wirevm-simulation` and set `JOB` to its ID. Server keys are managed by pworker. The default assistant is `openai:openai-luna:gpt-6-luna` and the default human is `anthropic:anthropic-sonnet:claude-sonnet-5-5`. Override either through `--assistant provider:upstream:model` or `--human provider:upstream:model`.
 
 ```bash
-node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2
-node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-v1
+node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2 \
+  --assistant openai:openai-sol:gpt-6.2-sol --human anthropic:anthropic-haiku:claude-haiku-5-5 --protocol sop-result
+node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-sol-v1
 ```
 
 `--limit` caps user messages per session. Each transaction still has the normal tool limit. The run stops on a verified goal, a human ending the exchange, or the turn cap. The number of sessions can increase with the same configuration. Use a new root for any changed experiment. Never launch two processes on the same root.
@@ -36,3 +37,9 @@ node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simu
 The external directory stores the run manifest, private objectives, individual pworker exchanges, atomic turn records and verification reports. To continue an interrupted run, repeat its command with the same root. Completed turns replay locally, and matching provider requests use the cached replies. Transport failures interrupt the run and require a retry. No credentials, HTTP headers or raw provider logs belong in git.
 
 Export is offline and accepts only replay-verified sessions. A changed existing edition requires a new destination. Function-calling runs from earlier code cannot be resumed as plain SOP runs. See the [module format and metric definitions](MODULE.md). Inspect `edition.json` and the saved turns together, including reader failures, rejected actions, corrections and rollback. Publish totals across all attempts, even when none succeed.
+
+### Matched openings
+
+The Sonnet pilot used `--protocol single-sop-wire`. To replay that historical run, keep the original protocol, assistant and human recorded in its manifest. New sessions use `sop-result`, which explains that an existing reply and a finding emitted together already complete a report. There is no automated argument repair.
+
+For the paired Sol and Terra pilots the seed, goals, human and five initial human messages are identical. The only reused human cache entries have empty conversation histories and an identical request digest. Later turns react to each model's own actions. The per-run estimates include these five messages at their original price. This measures the cost of reproducing each run alone. Do not add the estimates to infer the bill.

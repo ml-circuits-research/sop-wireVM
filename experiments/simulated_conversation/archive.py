@@ -79,7 +79,11 @@ def publish(out, report, data):
             assert context["public_before"] == context["public_after"]
     reread(data["turns"])
     manifest = []
-    files = {"README.md": Path(__file__).with_name("MODULE.md").read_bytes()}
+    protocol = report["protocol"]
+    assert protocol in ("single-sop-wire", "sop-result")
+    template = Path(__file__).with_name("MODULE.md").read_bytes()
+    assert template.count(b"protocol=single-sop-wire") == 1
+    files = {"README.md": template.replace(b"protocol=single-sop-wire", b"protocol=" + protocol.encode())}
     for block, rows in data.items():
         if block not in ("prompts", "catalog"):
             assert all(row["session"] in allowed for row in rows)

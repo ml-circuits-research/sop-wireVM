@@ -20,7 +20,7 @@ source experiments/diagram_dialogue/env.sh
 export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
 export PWORKER_HOME="$(realpath ../.pworker-home)"
 D=experiments/simulated_conversation
-P="$(realpath "$DR")/references-round/simulated"
+P="$(realpath "$DR")/references-round/simulated-sonnet-receipt"
 WORKER=../external/Ploinky-Worker/bin/pworker.mjs
 node --test "$D/pilot.test.mjs"
 ```
@@ -38,8 +38,10 @@ fi
 JOB="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$P/job.json")"
 node "$WORKER" job show "$JOB"
 node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2 \
-  --assistant anthropic:anthropic-sonnet:claude-sonnet-5-5 --human anthropic:anthropic-haiku:claude-haiku-5-5
+  --protocol sop-result --assistant anthropic:anthropic-sonnet:claude-sonnet-5-5 --human anthropic:anthropic-haiku:claude-haiku-5-5
 ```
+
+Use the protocol in the run manifest for replay. The historical pilot needs `--protocol single-sop-wire`. For a paired comparison use separate output directories, matching seeds, and only reuse human prompts with an empty history and matching request digest.
 
 On interruption, inspect the last transaction and retry with the same arguments, job and directory. Leave the response cache intact. Run one writer per directory. Preserve every attempted session for local audit. Close the job with measured progress and failures when finished.
 
@@ -48,7 +50,7 @@ On interruption, inspect the last transaction and retry with the same arguments,
 Run the offline export into a separate, versioned module in sop-llm-dataset. Check the destination before writing.
 
 ```bash
-node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-v1
+node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-sonnet-receipt-v1
 ```
 
 Verify the manifest hashes, model IDs, dates, exact prompts, maximum 1,000 lines per compressed CSV and separation from existing loaders. Only verified goals with identical replay may enter the module. Preserve each turn's before/after wires, syntax, actions, results, rejections and repairs. Do not train on this module without explicit owner review.
