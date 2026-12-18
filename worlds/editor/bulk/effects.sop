@@ -1,0 +1,6 @@
+@bulk.select state.effect call="tool.draw-kind" call="tool.draw-filter" call="tool.draw-near" call="tool.draw-members" call="tool.draw-except" call="tool.draw-named" must="draw.selection" must="draw.result"
+@bulk.list state.effect call="tool.draw-list" must="draw.list"
+@bulk.create state.effect call="tool.draw-nodes" call="tool.draw-many-copy" must="draw.selection" must="draw.changes" must="draw.result" may="draw.revision" may="draw.focus" many="draw.view" writes="document" many="draw.node"
+@bulk.edges state.effect call="tool.draw-arrows" call="tool.draw-chain" must="draw.selection" must="draw.changes" must="draw.result" may="draw.revision" may="draw.focus" many="draw.view" writes="document" many="draw.edge"
+@bulk.bars state.effect call="tool.draw-bars" must="draw.changes" must="draw.result" may="draw.revision" may="draw.focus" many="draw.view" writes="document" many="draw.bar"
+@bulk.edits state.effect call="tool.draw-many-set" call="tool.draw-many-delete" call="tool.draw-many-scale" call="tool.draw-many-move" call="tool.draw-many-place" call="tool.draw-many-shift" call="tool.draw-translate" call="tool.draw-resize-by" must="draw.changes" must="draw.result" may="draw.revision" may="draw.focus" many="draw.view" writes="document"

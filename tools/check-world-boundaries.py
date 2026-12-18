@@ -48,6 +48,23 @@ def ownership(home,editor,index):
                 if t in owners:raise ValueError('Repeated extension '+t)
                 owners[t]=module.get('name')
     extensions={m.parent.name for m in (ROOT/'worlds').glob('*/modules.sop') if m.parent!=editor}
+    profile_paths={}
+    for modules in editor.glob('*/modules.sop'):
+        name=modules.parent.name
+        decisions=json.loads((modules.parent/'families.json').read_text())
+        row,=parse(modules.read_text())
+        owner=row.get('name')
+        if row.type!='core.module' or not owner or not row.all('exports'):
+            raise ValueError('Invalid profile module '+name)
+        for t in row.all('exports'):
+            family=t.split('.')[0]
+            policy=decisions.get(family) or (family=='tool' and decisions.get(owner))
+            if not policy or not policy['purpose'].strip() or not policy['alternatives'].strip() or owner not in policy['owners']:
+                raise ValueError('Unreviewed profile family '+t)
+            if t in owners:raise ValueError('Repeated profile export '+t)
+            owners[t]=owner
+            profile_paths[t]=(f'tools/extensions/{name}/ops.sop' if family=='tool'
+                              else f'worlds/editor/{name}/profile.sop')
     extra={}
     for row in csv.DictReader((home.parent/'owners.csv').open()):
         for t in row['types'].split():
@@ -65,13 +82,16 @@ def ownership(home,editor,index):
             t=wire.get('of')
             if extension and (owners.get(t)!=extension or not t.startswith(extension+'.')):
                 raise ValueError('Wrong extension owner '+t)
-            if key.startswith('tools/') and '/' in key[6:]:
+            if t in profile_paths or key.startswith('tools/extensions/') or key.startswith('worlds/editor/') and key.count('/')>2:
+                if key!=profile_paths.get(t) or (wire.get('extends')=='tool.call')!=key.startswith('tools/'):
+                    raise ValueError('Misplaced profile type '+t)
+            elif key.startswith('tools/') and '/' in key[6:]:
                 if not t.startswith('tool.') or owners.get(t)!=key.split('/')[1] or wire.get('extends')!='tool.call':
                     raise ValueError('Invalid extension tool '+t)
             if t in found or (t not in owners and extra.get(t)!=key):
                 raise ValueError('Undeclared or duplicate live owner '+t)
             found.add(t)
-    missing={t for t,m in owners.items() if m in extensions}-found
+    missing=({t for t,m in owners.items() if m in extensions}|profile_paths.keys())-found
     if missing:raise ValueError('Undeclared extension exports '+str(missing))
     if extra.keys()-found:raise ValueError('Stale owner declaration')
     statuses={}

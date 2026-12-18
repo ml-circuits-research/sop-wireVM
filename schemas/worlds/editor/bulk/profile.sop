@@ -1,0 +1,17 @@
+# Only observations and argument constants for the expanded drawing profile.
+@draw.kind core.type of=draw.kind closed=true
+@draw.kind.name core.slot of=draw.kind key=name enum=node enum=edge enum=group enum=object required=true
+@draw.direction core.type of=draw.direction closed=true
+@draw.direction.name core.slot of=draw.direction key=name enum=in enum=out enum=both required=true
+@draw.list core.type of=draw.list closed=true
+@draw.list.source core.slot of=draw.list key=source kind=ref to=tool.draw-list required=true
+@draw.list.item core.slot of=draw.list key=item kind=ref to=vm.value required=true many=true
+@draw.changes core.type of=draw.changes closed=true
+@draw.changes.by core.slot of=draw.changes key=by kind=ref to=tool.call required=true
+@draw.changes.revision core.slot of=draw.changes key=revision kind=ref to=draw.revision required=true
+@draw.changes.created core.slot of=draw.changes key=created kind=ref to=draw.object many=true
+@draw.changes.updated core.slot of=draw.changes key=updated kind=ref to=draw.object many=true
+@draw.changes.omitted core.slot of=draw.changes key=omitted kind=ref to=draw.object many=true
+@draw.changes.removed core.slot of=draw.changes key=removed kind=string many=true
+@draw.changes.bar core.slot of=draw.changes key=bar kind=ref to=draw.bar many=true
+@draw.changes.skipped core.slot of=draw.changes key=skipped kind=ref to=vm.value many=true

@@ -1,0 +1,41 @@
+@tool.question-link core.type of=tool.question-link extends=tool.call closed=true
+@tool.question-link.problem core.slot of=tool.question-link key=problem kind=ref to=draw.issue required=true
+@tool.question-link.problem.param tool.param twire="tool.question-link" key="problem" position=1 accepts=wire
+@tool.question-link.anchor core.slot of=tool.question-link key=anchor kind=ref to=draw.node required=true
+@tool.question-link.anchor.param tool.param twire="tool.question-link" key="anchor" position=2 accepts=wire
+
+@tool.question-ask core.type of=tool.question-ask extends=tool.call closed=true
+@tool.question-ask.address core.slot of=tool.question-ask key=address kind=ref to=dialog.address required=true
+@tool.question-ask.address.param tool.param twire="tool.question-ask" key="address" position=1 accepts=wire
+
+@tool.question-user core.type of=tool.question-user extends=tool.call closed=true
+@tool.question-user.address core.slot of=tool.question-user key=address kind=ref to=dialog.address required=true
+@tool.question-user.address.param tool.param twire="tool.question-user" key="address" position=1 accepts=wire
+
+@tool.question-resume core.type of=tool.question-resume extends=tool.call closed=true
+@tool.question-resume.question core.slot of=tool.question-resume key=question kind=ref to=questions.issue required=true
+@tool.question-resume.question.param tool.param twire="tool.question-resume" key="question" position=1 accepts=wire
+@tool.question-resume.value core.slot of=tool.question-resume key=value kind=ref to=vm.value required=true
+@tool.question-resume.value.param tool.param twire="tool.question-resume" key="value" position=2 accepts=wire
+
+@tool.question-pick core.type of=tool.question-pick extends=tool.call closed=true
+@tool.question-pick.question core.slot of=tool.question-pick key=question kind=ref to=questions.issue required=true
+@tool.question-pick.question.param tool.param twire="tool.question-pick" key="question" position=1 accepts=wire
+@tool.question-pick.choice core.slot of=tool.question-pick key=choice kind=ref to=questions.argument required=true
+@tool.question-pick.choice.param tool.param twire="tool.question-pick" key="choice" position=2 accepts=wire
+
+@tool.question-permission core.type of=tool.question-permission extends=tool.call closed=true
+@tool.question-permission.target core.slot of=tool.question-permission key=target kind=ref to=draw.object required=true
+@tool.question-permission.target.param tool.param twire="tool.question-permission" key="target" position=1 accepts=wire
+
+@tool.question-confirm core.type of=tool.question-confirm extends=tool.call closed=true
+@tool.question-confirm.question core.slot of=tool.question-confirm key=question kind=ref to=questions.issue required=true
+@tool.question-confirm.question.param tool.param twire="tool.question-confirm" key="question" position=1 accepts=wire
+
+@tool.question-cancel core.type of=tool.question-cancel extends=tool.call closed=true
+@tool.question-cancel.question core.slot of=tool.question-cancel key=question kind=ref to=questions.issue required=true
+@tool.question-cancel.question.param tool.param twire="tool.question-cancel" key="question" position=1 accepts=wire
+
+@tool.session-selection core.type of=tool.session-selection extends=tool.call closed=true
+@tool.session-selection.selection core.slot of=tool.session-selection key=selection kind=ref to=questions.selection required=true
+@tool.session-selection.selection.param tool.param twire="tool.session-selection" key="selection" position=1 accepts=wire

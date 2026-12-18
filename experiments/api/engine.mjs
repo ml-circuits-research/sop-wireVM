@@ -1,6 +1,7 @@
 // Optional external policy only. Local policies never import or consult it.
 import {wirePolicy,nextInput,parseSingle,snapshotter,publicPrefixProtocol,publicPrefix,domainsFor,candidates,teacherProtocol,finalWire} from './single.mjs'
 import {request} from '../compare/inference.mjs'
+import {expandedRequest} from '../expanded/request.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
 import outputs from '../../browser/effect-profile.mjs'
@@ -54,7 +55,8 @@ const purpose={
 }
 export function functionsFor(runtime){
   const lib=runtime.lib,c=lib?.config
-  if(!lib?.observeTypes||!lib.library||c.ops.length!==67||c.limit!==12||runtime.projection)
+  const extended=runtime.extensions?.join(',')==='bulk,questions'&&c?.ops.length===96
+  if(!lib?.observeTypes||!lib.library||!(extended||c.ops.length===67&&!runtime.extensions)||c.limit!==12||runtime.projection)
     throw Error('apiLLM requires the unmodified typed 66-operation menu')
   const names=new Map()
   const domains=domainsFor(c)
@@ -127,7 +129,10 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
   const snapshot=capture?snapshotter(runtime,state,reading):null
   const trace=[],calls=[],usage=emptyUsage()
   const metadata={provider:client.provider,model:client.model,withHistory:history!==undefined,trace,usage,raw:''}
-  const start=()=>request(runtime,state,reading,text)
+  if(runtime.extensions&&(capture||!simple||history!==undefined))
+    throw Error('Expanded mode requires the current world and one SOP wire at a time')
+  const create=runtime.extensions?expandedRequest:request
+  const start=()=>create(runtime,state,reading,text)
   let tx=start(),failed=false,unresolved=false,suppliedStop=false
   const refusals=new Set()
   const reject=error=>({...metadata,session:state,response:'',error,calls,observations:tx.observations,repaired:false})

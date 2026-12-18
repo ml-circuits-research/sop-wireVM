@@ -1,0 +1,34 @@
+# Durable arguments hold stable identities and observed labels, never expired turn handles.
+@questions.argument core.type of=questions.argument closed=true
+@questions.argument.slot core.slot of=questions.argument key=slot kind=string required=true present=true
+@questions.argument.kind core.slot of=questions.argument key=kind kind=string required=true present=true
+@questions.argument.key core.slot of=questions.argument key=key kind=string required=true present=true
+@questions.argument.label core.slot of=questions.argument key=label kind=string required=true
+@questions.argument.turn core.slot of=questions.argument key=turn kind=integer min=0 required=true
+
+@questions.issue core.type of=questions.issue closed=true
+@questions.issue.author core.slot of=questions.issue key=author enum=user enum=assistant required=true
+@questions.issue.turn core.slot of=questions.issue key=turn kind=integer min=0 required=true
+@questions.issue.reason core.slot of=questions.issue key=reason enum=missing enum=clarify enum=confirm required=true
+@questions.issue.operation core.slot of=questions.issue key=operation kind=string required=true present=true
+@questions.issue.missing core.slot of=questions.issue key=missing kind=string required=true present=true
+@questions.issue.argument core.slot of=questions.issue key=argument kind=ref to=questions.argument many=true required=true
+@questions.issue.candidate core.slot of=questions.issue key=candidate kind=ref to=questions.argument many=true
+@questions.issue.status core.slot of=questions.issue key=status enum=open enum=resolved enum=cancelled enum=stale required=true
+@questions.issue.closed core.slot of=questions.issue key=closed kind=integer min=0
+
+@questions.topic core.type of=questions.topic closed=true
+@questions.topic.domain core.slot of=questions.topic key=domain enum=drawing enum=dialogue required=true
+@questions.topic.turn core.slot of=questions.topic key=turn kind=integer min=0 required=true
+@questions.topic.member core.slot of=questions.topic key=member kind=ref to=questions.argument required=true
+
+@questions.selection core.type of=questions.selection closed=true
+@questions.selection.turn core.slot of=questions.selection key=turn kind=integer min=0 required=true
+@questions.selection.ordered core.slot of=questions.selection key=ordered enum=true enum=false required=true
+@questions.selection.member core.slot of=questions.selection key=member kind=ref to=questions.argument required=true many=true
+
+# A receipt refers back to the original question. A mutable status is never published twice under one ID.
+@questions.change core.type of=questions.change closed=true
+@questions.change.by core.slot of=questions.change key=by kind=ref to=tool.call required=true
+@questions.change.question core.slot of=questions.change key=question kind=ref to=questions.issue required=true
+@questions.change.status core.slot of=questions.change key=status enum=open enum=resolved enum=cancelled enum=stale required=true

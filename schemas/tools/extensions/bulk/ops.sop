@@ -1,0 +1,119 @@
+@tool.draw-kind core.type of=tool.draw-kind extends=tool.call closed=true
+@tool.draw-kind.kind core.slot of=tool.draw-kind key=kind kind=ref to=draw.kind required=true present=true
+@tool.draw-kind.kind.accepts tool.param twire="tool.draw-kind" key="kind" position=1 accepts=wire
+
+@tool.draw-filter core.type of=tool.draw-filter extends=tool.call closed=true
+@tool.draw-filter.members core.slot of=tool.draw-filter key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-filter.members.accepts tool.param twire="tool.draw-filter" key="members" position=1 accepts=wire
+@tool.draw-filter.property core.slot of=tool.draw-filter key=property kind=ref to=vm.value required=true present=true
+@tool.draw-filter.property.accepts tool.param twire="tool.draw-filter" key="property" position=2 accepts=wire
+@tool.draw-filter.value core.slot of=tool.draw-filter key=value kind=ref to=vm.value required=true present=true
+@tool.draw-filter.value.accepts tool.param twire="tool.draw-filter" key="value" position=3 accepts=wire
+
+@tool.draw-near core.type of=tool.draw-near extends=tool.call closed=true
+@tool.draw-near.anchor core.slot of=tool.draw-near key=anchor kind=ref to=draw.node required=true present=true
+@tool.draw-near.anchor.accepts tool.param twire="tool.draw-near" key="anchor" position=1 accepts=wire
+@tool.draw-near.direction core.slot of=tool.draw-near key=direction kind=ref to=draw.direction required=true present=true
+@tool.draw-near.direction.accepts tool.param twire="tool.draw-near" key="direction" position=2 accepts=wire
+@tool.draw-near.kind core.slot of=tool.draw-near key=kind kind=ref to=draw.kind required=true present=true
+@tool.draw-near.kind.accepts tool.param twire="tool.draw-near" key="kind" position=3 accepts=wire
+
+@tool.draw-members core.type of=tool.draw-members extends=tool.call closed=true
+@tool.draw-members.group core.slot of=tool.draw-members key=group kind=ref to=draw.group required=true present=true
+@tool.draw-members.group.accepts tool.param twire="tool.draw-members" key="group" position=1 accepts=wire
+
+@tool.draw-except core.type of=tool.draw-except extends=tool.call closed=true
+@tool.draw-except.members core.slot of=tool.draw-except key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-except.members.accepts tool.param twire="tool.draw-except" key="members" position=1 accepts=wire
+@tool.draw-except.target core.slot of=tool.draw-except key=target kind=ref to=draw.object required=true present=true
+@tool.draw-except.target.accepts tool.param twire="tool.draw-except" key="target" position=2 accepts=wire
+
+@tool.draw-list core.type of=tool.draw-list extends=tool.call closed=true
+@tool.draw-list.first core.slot of=tool.draw-list key=first kind=ref to=vm.value required=true present=true
+@tool.draw-list.first.accepts tool.param twire="tool.draw-list" key="first" position=1 accepts=wire
+@tool.draw-list.last core.slot of=tool.draw-list key=last kind=ref to=vm.value required=true present=true
+@tool.draw-list.last.accepts tool.param twire="tool.draw-list" key="last" position=2 accepts=wire
+
+@tool.draw-named core.type of=tool.draw-named extends=tool.call closed=true
+@tool.draw-named.list core.slot of=tool.draw-named key=list kind=ref to=draw.list required=true present=true
+@tool.draw-named.list.accepts tool.param twire="tool.draw-named" key="list" position=1 accepts=wire
+
+@tool.draw-nodes core.type of=tool.draw-nodes extends=tool.call closed=true
+@tool.draw-nodes.list core.slot of=tool.draw-nodes key=list kind=ref to=draw.list required=true present=true
+@tool.draw-nodes.list.accepts tool.param twire="tool.draw-nodes" key="list" position=1 accepts=wire
+
+@tool.draw-bars core.type of=tool.draw-bars extends=tool.call closed=true
+@tool.draw-bars.list core.slot of=tool.draw-bars key=list kind=ref to=draw.list required=true present=true
+@tool.draw-bars.list.accepts tool.param twire="tool.draw-bars" key="list" position=1 accepts=wire
+
+@tool.draw-arrows core.type of=tool.draw-arrows extends=tool.call closed=true
+@tool.draw-arrows.anchor core.slot of=tool.draw-arrows key=anchor kind=ref to=draw.node required=true present=true
+@tool.draw-arrows.anchor.accepts tool.param twire="tool.draw-arrows" key="anchor" position=1 accepts=wire
+@tool.draw-arrows.members core.slot of=tool.draw-arrows key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-arrows.members.accepts tool.param twire="tool.draw-arrows" key="members" position=2 accepts=wire
+@tool.draw-arrows.direction core.slot of=tool.draw-arrows key=direction kind=ref to=draw.direction required=true present=true
+@tool.draw-arrows.direction.accepts tool.param twire="tool.draw-arrows" key="direction" position=3 accepts=wire
+
+@tool.draw-chain core.type of=tool.draw-chain extends=tool.call closed=true
+@tool.draw-chain.members core.slot of=tool.draw-chain key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-chain.members.accepts tool.param twire="tool.draw-chain" key="members" position=1 accepts=wire
+
+@tool.draw-many-set core.type of=tool.draw-many-set extends=tool.call closed=true
+@tool.draw-many-set.members core.slot of=tool.draw-many-set key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-set.members.accepts tool.param twire="tool.draw-many-set" key="members" position=1 accepts=wire
+@tool.draw-many-set.property core.slot of=tool.draw-many-set key=property kind=ref to=vm.value required=true present=true
+@tool.draw-many-set.property.accepts tool.param twire="tool.draw-many-set" key="property" position=2 accepts=wire
+@tool.draw-many-set.value core.slot of=tool.draw-many-set key=value kind=ref to=vm.value required=true present=true
+@tool.draw-many-set.value.accepts tool.param twire="tool.draw-many-set" key="value" position=3 accepts=wire
+
+@tool.draw-many-copy core.type of=tool.draw-many-copy extends=tool.call closed=true
+@tool.draw-many-copy.members core.slot of=tool.draw-many-copy key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-copy.members.accepts tool.param twire="tool.draw-many-copy" key="members" position=1 accepts=wire
+
+@tool.draw-many-delete core.type of=tool.draw-many-delete extends=tool.call closed=true
+@tool.draw-many-delete.members core.slot of=tool.draw-many-delete key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-delete.members.accepts tool.param twire="tool.draw-many-delete" key="members" position=1 accepts=wire
+
+@tool.draw-many-scale core.type of=tool.draw-many-scale extends=tool.call closed=true
+@tool.draw-many-scale.members core.slot of=tool.draw-many-scale key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-scale.members.accepts tool.param twire="tool.draw-many-scale" key="members" position=1 accepts=wire
+@tool.draw-many-scale.direction core.slot of=tool.draw-many-scale key=direction kind=ref to=vm.value required=true present=true
+@tool.draw-many-scale.direction.accepts tool.param twire="tool.draw-many-scale" key="direction" position=2 accepts=wire
+
+@tool.draw-many-move core.type of=tool.draw-many-move extends=tool.call closed=true
+@tool.draw-many-move.members core.slot of=tool.draw-many-move key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-move.members.accepts tool.param twire="tool.draw-many-move" key="members" position=1 accepts=wire
+@tool.draw-many-move.position core.slot of=tool.draw-many-move key=position kind=ref to=vm.value required=true present=true
+@tool.draw-many-move.position.accepts tool.param twire="tool.draw-many-move" key="position" position=2 accepts=wire
+
+@tool.draw-many-place core.type of=tool.draw-many-place extends=tool.call closed=true
+@tool.draw-many-place.members core.slot of=tool.draw-many-place key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-place.members.accepts tool.param twire="tool.draw-many-place" key="members" position=1 accepts=wire
+@tool.draw-many-place.relation core.slot of=tool.draw-many-place key=relation kind=ref to=vm.value required=true present=true
+@tool.draw-many-place.relation.accepts tool.param twire="tool.draw-many-place" key="relation" position=2 accepts=wire
+@tool.draw-many-place.anchor core.slot of=tool.draw-many-place key=anchor kind=ref to=draw.node required=true present=true
+@tool.draw-many-place.anchor.accepts tool.param twire="tool.draw-many-place" key="anchor" position=3 accepts=wire
+
+@tool.draw-many-shift core.type of=tool.draw-many-shift extends=tool.call closed=true
+@tool.draw-many-shift.members core.slot of=tool.draw-many-shift key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-many-shift.members.accepts tool.param twire="tool.draw-many-shift" key="members" position=1 accepts=wire
+@tool.draw-many-shift.direction core.slot of=tool.draw-many-shift key=direction kind=ref to=vm.value required=true present=true
+@tool.draw-many-shift.direction.accepts tool.param twire="tool.draw-many-shift" key="direction" position=2 accepts=wire
+@tool.draw-many-shift.distance core.slot of=tool.draw-many-shift key=distance kind=ref to=vm.value required=true present=true
+@tool.draw-many-shift.distance.accepts tool.param twire="tool.draw-many-shift" key="distance" position=3 accepts=wire
+
+@tool.draw-translate core.type of=tool.draw-translate extends=tool.call closed=true
+@tool.draw-translate.target core.slot of=tool.draw-translate key=target kind=ref to=draw.node required=true present=true
+@tool.draw-translate.target.accepts tool.param twire="tool.draw-translate" key="target" position=1 accepts=wire
+@tool.draw-translate.x core.slot of=tool.draw-translate key=x kind=ref to=vm.value required=true present=true
+@tool.draw-translate.x.accepts tool.param twire="tool.draw-translate" key="x" position=2 accepts=wire
+@tool.draw-translate.y core.slot of=tool.draw-translate key=y kind=ref to=vm.value required=true present=true
+@tool.draw-translate.y.accepts tool.param twire="tool.draw-translate" key="y" position=3 accepts=wire
+
+@tool.draw-resize-by core.type of=tool.draw-resize-by extends=tool.call closed=true
+@tool.draw-resize-by.target core.slot of=tool.draw-resize-by key=target kind=ref to=draw.node required=true present=true
+@tool.draw-resize-by.target.accepts tool.param twire="tool.draw-resize-by" key="target" position=1 accepts=wire
+@tool.draw-resize-by.width core.slot of=tool.draw-resize-by key=width kind=ref to=vm.value required=true present=true
+@tool.draw-resize-by.width.accepts tool.param twire="tool.draw-resize-by" key="width" position=2 accepts=wire
+@tool.draw-resize-by.height core.slot of=tool.draw-resize-by key=height kind=ref to=vm.value required=true present=true
+@tool.draw-resize-by.height.accepts tool.param twire="tool.draw-resize-by" key="height" position=3 accepts=wire
