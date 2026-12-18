@@ -6,7 +6,7 @@ The API option requires a user key and an explicit model selection. Local polici
 
 ## Use
 
-In **Settings → API settings**, choose OpenAI or Anthropic. Enter a model ID available to your account that returns text over Chat Completions or Messages. Save the key and choose **apiLLM** in the response menu. Open a new chat. In **Compare models**, choose **apiLLM** in either pane. The other pane remains local. Switching an existing comparison to an external model requires consent to replay prior requests, each as a separate request.
+In **Settings → API settings**, choose OpenAI or Anthropic. Choose Terra, Sol or Luna on OpenAI and Opus, Sonnet or Haiku on Anthropic. Use **Other model…** to enter a custom ID. Your provider account must offer the model over Chat Completions or Messages. Save the key and choose **apiLLM** in the response menu. Open a new chat. In **Compare models**, choose **apiLLM** in either pane. The other pane remains local. Switching an existing comparison to an external model requires consent to replay prior requests, each as a separate request.
 
 The shared browser setting holds one provider, model ID and key per origin. The key is plain text in local storage and readable by other scripts on that origin. Use a restricted key on a trusted device. Saving a different provider replaces the previous credential. **Clear saved key** removes it. Clearing storage does not revoke a key with the provider.
 

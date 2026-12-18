@@ -4,6 +4,14 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Comparația pe aceleași cereri · 18 decembrie
+
+[Tabelul și metoda completă](comparation.md) · [numărători](experiments/api-diagnostic/results/paired-partial.json) · [cod și comenzi](experiments/api-diagnostic/README.md) la `f57557d3`.
+
+Pe intersecția de 106 cereri din 54 de sesiuni de dezvoltare, Opus a rezolvat 102, Terra 98, Sol 92, wireVSS 67, Sonnet 51, toolVSS 46, Luna 25 și Haiku 12. După reluarea celor 59 de sesiuni disponibile, Opus are 130/136. Sonnet și Opus au atins limitele de cost pe zi ale pworker. Sesiunile neterminate lipsesc din numitor. Pe întregul panou, Sol a rezolvat 123/149, Terra 116/149. Terra a rezolvat 49/60 sesiuni integral, Sol 47/60. Cinci din cele șapte cereri în plus ale lui Sol vin dintr-o singură sesiune de identitate.
+
+În simulare, Sol a încheiat 2/5 sesiuni, Terra 1/5 și Sonnet 2/5 cu prima versiune de instrucțiuni. Am verificat stările și am reprodus apelurile cu același executor. [Edițiile de revizuit](https://github.com/ml-circuits-research/sop-llm-dataset/tree/82717b84/dataset/assistant) rămân separate de antrenare și de evaluare. Contractul `dialog-resolve` acceptă `vm.value`, însă implementarea cere un pronume admis. Sonnet a primit refuzul în 36/106 cereri. Merită declarat explicit în contract și măsurat separat, după comparație.
+
 ## În paralel cu antrenarea · apiLLM și SimulatedConversation
 
 Decizia proprietarului din 18 decembrie înlocuiește interdicția istorică din review. La rulare toolVSS și wireVSS nu cheamă LLM-uri nici în caz de eroare. toolLLM este modelul ajustat local și rămâne oprit. apiLLM declară furnizorul extern. Pentru date și evaluare putem folosi LLM-uri, inclusiv ca profesori. Faptele și modificările cerute se verifică prin execuție.
@@ -153,13 +161,26 @@ Au rulat șase treceri fără repornirea optimizatorului. La ambele modele numă
 | toolVSS | 9.435, 11.318, 11.903, 12.105, 12.430, 12.270 | 7.458/11.506 (64,8%) | 4.320/8.197 (52,7%) | 652/901 |
 | wireVSS | 13.341, 14.560, 14.714, 14.751, 15.240, 14.677 | 9.508/11.506 (82,6%) | 4.865/8.197 (59,4%) | 867/901 |
 
+### Separarea adreselor · verificată
+
+[Rezultate pe treceri și comparații pereche](experiments/references/results/round/) la `cf319e57`. Comanda pentru fiecare variantă este `python experiments/references/final.py NUME test rename catalog session`. Același meniu de 66, aceeași ordine de prezentare, sămânța 731. Modelele cu adrese separate păstrează toate alegerile când deplasăm cu cinci poziții catalogul sau sesiunea. La redenumire sensibilitatea rămâne. La `field.hobby` toate cele patru variante au 0/396, iar pe conversațiile integrale 0/240.
+
+| Model | Control, test din 28.972 | Adrese separate, test din 28.972 | Desen din 14.959, separat | Dialog din 14.013, separat | Dezvoltare la fiecare trecere, separat, din 20.604 |
+|---|---:|---:|---:|---:|---|
+| toolVSS | 13.713 (47,3%) | 14.067 (48,6%) | 8.461 | 5.606 | 9.676, 10.610, 11.148, 11.674, **11.972**, 11.899 |
+| wireVSS | 16.834 (58,1%) | 17.797 (61,4%) | 10.761 | 7.036 | 13.203, 14.415, 14.821, 15.259, 15.264, **15.711**, 15.068 |
+
+Pentru wireVSS, câștigul la dialog este de 7,16 puncte față de controlul reantrenat, interval 95% între 6,02 și 8,28 la reeșantionarea sesiunilor. La desen sunt −0,27 puncte, interval între −1,24 și +0,73. Rezultatul total rămâne sub cel al modelului publicat (18.368/28.972). Nicio schimbare de model local în demo.
+
+Varianta care propagă conținutul între fire rulează prin pworker în `gpu-19c9189ed74a`. O eroare în contorizarea loturilor cu legături a oprit prima încercare înainte de o trecere completă. Corecția `52f130c7` numără cererile după rânduri. Controalele de rang și de destinații permutate din `dbb00bae` se rulează după selecția tuturor celor șase modele.
+
 ### Recalcularea în wireVSS publicat
 
 Pe toate cele 20.604 cereri de dezvoltare, repetarea calculului cu amestec zero a reprodus fiecare decizie. Cu 0,02, am câștigat 14 și am pierdut 10, adică +0,019 puncte procentuale. Cu 0,05, am câștigat 28 și am pierdut 12, adică +0,078 puncte. Intervalele de 95% pe sesiuni sunt [−0,049, +0,078] și [−0,015, +0,190]. Ambele includ zero. Nu introducem această recalculare în produs. Nu am măsurat aici o recurență antrenată. [Comenzi](experiments/references/README.md#frozen-weights-and-final-measurements) și [raport](experiments/references/results/recirculation.json).
 
 ### Versiunea publică pentru comparații
 
-[Demo](https://ml-circuits-research.github.io/nlu-demo/) și [comparație](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) la `a41339d` cu apiLLM opțional. Am verificat șapte fișiere servite efectiv de GitHub Pages, 50 de active locale cu aceleași amprente și ambele interfețe în Chromium cu răspunsuri simulate. Cheia proprie rămâne în localStorage, accesibilă scripturilor de pe aceeași origine. Apelurile reale de măsurare trec prin pworker. [Instalare și limite](experiments/api-ui/README.md). Meniul implicit local și modelele publicate sunt neschimbate.
+[Demo](https://ml-circuits-research.github.io/nlu-demo/) și [comparație](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) la `1cfd82e` cu apiLLM opțional. În Settings → API settings se pot alege cele șase modele externe sau un ID personalizat. Am verificat nouă fișiere servite efectiv de GitHub Pages, 50 de active locale cu aceleași amprente și ambele interfețe în Chromium cu răspunsuri simulate. Cheia proprie rămâne în localStorage, accesibilă scripturilor de pe aceeași origine. Apelurile reale de măsurare trec prin pworker. [Instalare și limite](experiments/api-ui/README.md). Meniul implicit local și modelele publicate sunt neschimbate.
 
 ## Rezultatele de pornire și infrastructura (istoric)
 
