@@ -2,6 +2,15 @@
 
 Start with [one row per use case](results/matrix.csv), then [the operational definitions](cases.csv) and [detail by split](results/coverage.csv). The [ordered programs](results/programs.csv) count requests once, including different orders. [Sources](results/sources.csv) and [fingerprints](results/manifest.json) identify the inputs. No weights are scored here.
 
+## From available examples to actual training
+
+[All 95 tools in one table](../world_context/results/exposure.csv) joins the original data, three supplements and the last paired training continuation. Each row counts supervised user requests containing the named operation. One request can contribute to several rows. Repeated calls in one request count once. Do not sum across operations.
+
+* `pilot_menu` indicates which 66 operations the small models could choose. The remaining 29 belong to the expanded menu.
+* `base_*` columns are the original counts in the matrix. `base_supplement` is a separate **test** partition. `base_simulation` counts the four open cohorts separately. `new_*` columns cover only bulk, questions and multipart. Train and development are separate. Spelling and intent can repeat across examples.
+* `base_replayed_long` counts compatible contexts from the common training overlay, before the pilot sample. `retained_slots` counts actual optimizer presentations in the retained continuation for each architecture. `retained_long` is the subset with at least ten earlier committed requests and over 100 public world wires before reading the next request. `of_which_multipart_long` isolates repeated multipart requests in that subset. These are presentations including repetition, not unique intentions. Only 436 underlying multipart targets supply the 4,990 multipart slots.
+* [Reproduction](../world_context/README.md) binds those counts to the original split, assignment and label digests, replacement quotas, and the actual mapping digest in both training logs. The code rejects evaluation rows and checks counts against the published base matrix.
+
 ## Supplemental data for the next round
 
 Review [per scenario](results/extended.csv), [all 95 operations](results/operations.csv), [source digests and exclusions](results/extended.json) and [reader or effect failures](results/excluded.csv). Rebuild with `python -m experiments.use_cases.extensions` from the repository root, then `python -m unittest experiments.use_cases.test_extensions`. Requires the sibling sop-llm-dataset repository. The loader checks uncompressed shards, schema and menu, split isolation, session continuity and template IDs. Full effect replay instructions are in [bulk](../bulk/training/), [questions](../questions/training/) and [multipart](../multipart/).
