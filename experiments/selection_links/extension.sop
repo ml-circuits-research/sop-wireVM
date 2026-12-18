@@ -1,0 +1,4 @@
+# Adds one export to the existing drawing module, with the same imports.
+@module.drawing core.module name=drawing exports=tool.draw-link-selection
+@link.changed vm.entry category="links" name="changed" content="{links}. Added {count}."
+@link.unchanged vm.entry category="links" name="unchanged" content="The requested links already exist. {links}."

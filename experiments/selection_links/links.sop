@@ -1,0 +1,6 @@
+# Isolated addition to the drawing module. Both references must be live.
+@tool.draw-link-selection core.type of=tool.draw-link-selection extends=tool.call closed=true
+@tool.draw-link-selection.from core.slot of=tool.draw-link-selection key=from kind=ref to=draw.node required=true present=true
+@tool.draw-link-selection.from.accepts tool.param twire="tool.draw-link-selection" key="from" position=1 accepts=wire
+@tool.draw-link-selection.members core.slot of=tool.draw-link-selection key=members kind=ref to=draw.selection required=true present=true
+@tool.draw-link-selection.members.accepts tool.param twire="tool.draw-link-selection" key="members" position=2 accepts=wire
