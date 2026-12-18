@@ -1,0 +1,56 @@
+---
+name: simulated-conversation
+description: Produce and independently replay SimulatedConversation sessions for SOP WireVM using a hidden human goal, an external tool-using assistant through pworker, the soplang-nlu reader and the real JS executor. Use when creating, resuming, auditing or exporting simulated dialogue and diagram data. Keep the pilot isolated from training and test.
+---
+
+# SimulatedConversation
+
+Start in the sop-wireVM root. Read AGENTS.md, the current PLAN.md decision, [the runner](../../../experiments/simulated_conversation/README.md) and [the export contract](../../../experiments/simulated_conversation/MODULE.md). Confirm that the development comparison is complete before starting paid generation. Reuse an existing run when its inputs, actors and prompts match. A new edition needs a new output directory.
+
+## Check the experiment
+
+- Keep the assistant on the real 66-operation typed menu with the normal 12-operation transaction limit. Give it only the current request, the public world and tool feedback. Enable additional transcript input only for an explicitly declared history experiment.
+- Let the simulated user see its private goal and speak freely. Keep the answer key and reference plans out of both model inputs. Take goals from the declarations and library. Include multiple turns, corrections and returns to earlier subjects. Never replace a failed response with a scripted answer.
+- Use the real soplang-nlu reader. Preserve failed readings and record reasons. Never invent syntax, arguments or proof. Restore the serialized SOP world and replay through the same executor used in the browser.
+- Run the offline tests below before sending real data. Use synthetic subjects only. Exclude owner conversations, personal data, keys and provider headers.
+
+```bash
+source ~/nlp-venv/bin/activate
+source experiments/diagram_dialogue/env.sh
+export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
+export PWORKER_HOME="$(realpath ../.pworker-home)"
+D=experiments/simulated_conversation
+P="$(realpath "$DR")/references-round/simulated"
+WORKER=../external/Ploinky-Worker/bin/pworker.mjs
+node --test "$D/pilot.test.mjs"
+```
+
+## Run and recover
+
+Check the authorized budget, available upstreams and job status. For a new run, register exactly one PWorker job with purpose `review:wirevm-simulation` and the required upstreams. Save the job record under external-data. For example, for Sonnet as human and Haiku as assistant, use the following commands after confirming the upstream IDs.
+
+```bash
+mkdir -p "$P"
+if [ ! -e "$P/job.json" ]; then
+  node "$WORKER" job register --purpose review:wirevm-simulation --name wirevm-simulation \
+    --upstream anthropic-sonnet,anthropic-haiku >"$P/job.json"
+fi
+JOB="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$P/job.json")"
+node "$WORKER" job show "$JOB"
+node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2 \
+  --assistant anthropic:anthropic-haiku:claude-haiku-5-5 --human anthropic:anthropic-sonnet:claude-sonnet-5-5
+```
+
+On interruption, inspect the last transaction and retry with the same arguments, job and directory. Leave the response cache intact. Run one writer per directory. Preserve every attempted session for local audit. Close the job with measured progress and failures when finished.
+
+## Export
+
+Run the offline export into a separate, versioned module in sop-llm-dataset. Check the destination before writing.
+
+```bash
+node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-v1
+```
+
+Verify the manifest hashes, model IDs, dates, exact prompts, maximum 1,000 lines per compressed CSV and separation from existing loaders. Only verified goals with identical replay may enter the module. Preserve each turn's before/after wires, syntax, actions, results, rejections and repairs. Do not train on this module without explicit owner review.
+
+Report attempted and retained sessions, lengths, cost per retained session including all attempts, distinct nouns and program shapes against a comparable sample, reader failures and representative errors. Report undefined cost per success if no session qualifies. Distinguish final task completion from the quality of individual turns. Record the command, edition, result and decision in PLAN.md. Commit just the reviewed files and keep raw traffic in external-data.

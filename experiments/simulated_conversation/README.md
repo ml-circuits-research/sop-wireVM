@@ -1,0 +1,38 @@
+# SimulatedConversation
+
+This pilot checks whether a simulated human and an external tool policy can achieve a private objective over several turns.
+The offline tests use real rVSS, SQLite and the JS executor with deterministic simulated decisions.
+The owner reviews verified sessions before they can be used for any training. The tests and local policies consume none of the pilot.
+
+## Boundaries
+
+1. `goals.py` samples private, structured objectives from the active drawing and dialogue catalogs, the imported role inventory, and knowledge facts assigned to training. Five successive sessions cover a diagram, people, objects with a pet, personal memory with cited knowledge, and a mixed domain. The code provides goals only. All actual human utterances come from the human API role.
+2. The human receives the brief without library answers, its own conversation and a remaining message count. The external assistant never sees the brief, success checks, expected answers or an oracle action. Its input matches the declared apiLLM variant. Previous conversation text is off by default. Enabling `--history` applies only to this API policy.
+3. `world.mjs` runs soplang-nlu rVSS on CPU, validates syntax, and restores the SOP snapshot at each turn. The common executor handles a maximum of 12 operations per request. A refusal can be repaired. A failed transaction changes no durable state.
+4. `outcome.mjs` checks the declared graph, roles, active personal facts, corrections in distinct turns, reported knowledge of previous facts and cited library answers backed by the original records. It also rejects unresolved questions. It never chooses an operation. Reaching an objective alone does not demonstrate that every turn was appropriate.
+5. Before export each turn is re-executed from the stored state, including rejected decisions. Prompt hashes, calls, errors, results, response and exact next snapshot must match. The Python training reader independently recomputes retained syntax in a fresh temporary cache. The exporter round-trips the table cells and checks the uncompressed digests.
+
+## Run from the sop-wireVM root
+
+Use Node 22, the normal rVSS Python environment, the checked-out sibling soplang-nlu and sop-llm-dataset repositories, and the built SQLite library. Export also needs the prepared typed training arrays from [the common comparison](../compare/) under `$DR/compare/typed`. No GPU is needed.
+
+```bash
+source experiments/diagram_dialogue/env.sh
+export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
+D=experiments/simulated_conversation
+P="$DR/references-round/simulated"
+node --test "$D/pilot.test.mjs"
+```
+
+Start the paid pilot only after the development comparison. Register a pworker job for both upstreams with the purpose `review:wirevm-simulation` and set `JOB` to its ID. Server keys are managed by pworker. The default assistant is `openai:openai-luna:gpt-6-luna` and the default human is `anthropic:anthropic-sonnet:claude-sonnet-5-5`. Override either through `--assistant provider:upstream:model` or `--human provider:upstream:model`.
+
+```bash
+node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2
+node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-v1
+```
+
+`--limit` caps user messages per session. Each transaction still has the normal tool limit. The run stops on a verified goal, a human ending the exchange, or the turn cap. The number of sessions can increase with the same configuration. Use a new root for any changed experiment. Never launch two processes on the same root.
+
+The external directory stores the run manifest, private plans, individual pworker exchanges, atomic turn records and verification reports. To continue an interrupted run, repeat its command with the same root. Completed turns replay locally, and matching provider requests use the cached replies. Transport failures interrupt the run and require a retry. No credentials, HTTP headers or raw provider logs belong in git.
+
+Export is offline and accepts only replay-verified sessions. A changed existing edition requires a new destination. See the [module format and metric definitions](MODULE.md). Inspect `edition.json` and the saved turns together, including reader failures, rejected actions, corrections and rollback. Publish totals across all attempts, even when none succeed.

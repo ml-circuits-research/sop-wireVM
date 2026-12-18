@@ -1,0 +1,101 @@
+// No transport in this entry point. Recreate policy inputs and run each recorded
+// selection, including refusals, on the original JS machine before publication.
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {join,resolve} from 'node:path'
+import {parseArgs} from 'node:util'
+import {directory,resources,scenarios} from './world.mjs'
+import {read,folder,session,sumUsage} from './run.mjs'
+
+function python(name,data){
+  return JSON.parse(execFileSync('python3',[join(directory,name+'.py')],{
+    input:JSON.stringify(data),encoding:'utf8',maxBuffer:32*1024*1024
+  }))
+}
+function stats(rows){
+  const total=key=>rows.reduce((n,r)=>n+r[key],0)
+  return {sessions:rows.length,lengths:rows.map(s=>s.turns),turns:total('turns'),
+    readerErrors:total('readerErrors'),repaired:total('repaired'),rejected:total('rejected'),
+    assistant:sumUsage(rows.map(s=>s.assistant)),human:sumUsage(rows.map(s=>s.human)),
+    total:sumUsage(rows.map(s=>s.total)),unique:sumUsage(rows.map(s=>s.unique))}
+}
+function goals(id,g){
+  const data=[]
+  const emit=(item,kind,field,value,update='',recall=false,record='',source='')=>
+    data.push({session:id,item,kind,field,value,update,recall,record,source})
+  for(const node of g.nodes)for(const [field,value] of Object.entries(node))emit(node.label,'node',field,value)
+  for(const [a,b] of g.arrows)emit(a,'arrow','to',b)
+  for(const e of g.entities)for(const [field,value] of Object.entries(e.initial)){
+    emit(e.role??'user',e.category,field,value,e.correction[field],e.recall.includes(field))
+  }
+  for(const q of g.questions)emit(q.term,'library',q.field,q.value,'',true,q.record,q.citation)
+  return data
+}
+export function tables(config,rows){
+  const prompts=Object.entries(config.prompts).map(([role,text])=>({
+    role,...config[role],text,sha256:config.promptDigest[role]}))
+  const sessions=[],objectives=[],turns=[],steps=[]
+  for(const {summary,turns:history,goal} of rows){
+    if(!summary.retained)continue
+    const {id,family,created,unique}=summary
+    sessions.push({session:id,family,created,turns:history.length,usd:unique.usd,
+      history:config.history,assistant:config.assistant.model,human:config.human.model})
+    objectives.push(...goals(id,goal))
+    for(const [turn,t] of history.entries()){
+      const ref={session:id,turn}
+      turns.push({...ref,date:t.date,before:t.before,text:t.text,syntax:t.syntax,reader_error:t.readerError,
+        public_context:t.publicContext,program:t.program,response:t.response,error:t.error,repaired:t.repaired,
+        after:t.after,positions:t.positions,human_prompt:t.humanPrompt,human_usd:t.humanUsage.usd,
+        assistant_usd:sumUsage(t.events.map(e=>e.usage)).usd})
+      for(const [step,e] of t.events.entries()){
+        const status=e.error?'rejected':t.error?'rolled-back':e.stop?'commit':'accepted'
+        steps.push({...ref,step,prefix:e.before,action:e.action,stop:e.stop,rejected:e.rejected??'',
+          error:e.error,result:e.result,status,prompt:e.prompt,usd:e.usage.usd})
+      }
+    }
+  }
+  return {prompts,sessions,objectives,turns,steps}
+}
+
+export async function collect(ctx,root){
+  const {config,goals,date,revision}=read(join(root,'run.json'))
+  assert.deepEqual(scenarios(config.seed,goals.length),goals,'Goal generation changed')
+  const rows=[]
+  for(const [i,goal] of goals.entries())rows.push(await session(ctx,config,goal,folder(root,i)))
+  const verified=rows.filter(r=>r.summary.retained)
+  const data=tables(config,verified)
+  const attempted=stats(rows.map(r=>r.summary))
+  const retained=stats(verified.map(r=>r.summary))
+  const families={}
+  for(const {summary:s} of rows){
+    const family=families[s.family]??={attempted:0,retained:0,misses:{}}
+    family.attempted++
+    if(s.retained)family.retained++
+    for(const k of s.missing)family.misses[k]=(family.misses[k]??0)+1
+  }
+  const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
+  const report={format:config.format,status:'unreviewed-pilot',date,revision,seed:config.seed,
+    limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
+    promptDigest:config.promptDigest,stamps:config.stamps,
+    attempted,retained,costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,
+    overPositions:data.turns.filter(r=>r.positions>ctx.runtime.lib.config.positions).length}
+  return {report,data}
+}
+export function pack(out,report,data){
+  return python('archive',{out,report,data})
+}
+
+async function main(){
+  const {values}=parseArgs({options:{root:{type:'string'},out:{type:'string'}}})
+  assert(values.root&&values.out,'Specify --root EXTERNAL_PATH --out DATASET_MODULE')
+  const ctx=await resources()
+  let source
+  try{source=await collect(ctx,resolve(values.root))}
+  finally{await ctx.close()}
+  const {report,data}=source
+  report.comparison=python('compare',{seed:report.seed,stamps:[report.stamps.schema,report.stamps.menu],
+    rows:data.turns.map(({syntax,program})=>({syntax,program}))})
+  const manifest=pack(resolve(values.out),report,data)
+  console.log(JSON.stringify({report,manifest},null,2))
+}
+if(process.argv[1]===import.meta.filename)await main()
