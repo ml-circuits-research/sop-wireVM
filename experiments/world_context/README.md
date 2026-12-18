@@ -323,3 +323,17 @@ cmp "$dir/editor-board-histories-v1/edition.json" ../sop-llm-dataset/dataset/ass
 ```
 
 [Counts by family](results/boards.csv). The number of objects is sampled uniformly from 50–80 so two public wires per object clear 100 while leaving room for the current request and results. The node count is sampled between 18 and half the object count rounded up. A spanning tree is grown before adding cross-links. Property changes are optional, including those rejected at execution. The 128 histories amortize drawing work over 1,600 distinct source sessions. These choices deliberately exercise the window. They are not estimated usage frequencies. We do not teach an old action after a new world has made it invalid. The current version accepts all 1,600 dialogue sessions after this substitution.
+
+## Release 0603b0aac9ef98fc
+
+Run after selecting on development and installing the sibling nlu-demo build at 1bf7820 or its documentation update d17db75. The [public table](results/review-public.csv) combines the actual public defaults, one row per case per model. It checks catalog IDs, split counts, development selection, test counts, scores and SHA-256 against both deployed zip files. Reproduce from the checked-in inputs with the last command alone.
+
+```bash
+for model in toolVSS wireVSS
+do
+  python -B "$W/final_check.py" "$model" growth
+  cp "$WORKDIR/runs/$model/growth/5/test.json" "$W/results/test-growth-$model.json"
+done
+PYTHONPATH="experiments/use_cases:$PYTHONPATH" python -B "$W/outcomes.py" test --growth
+python -B "$W/release_review.py"
+```
