@@ -1,0 +1,94 @@
+{
+  "sources": [
+    {
+      "module": "simulated-conversation-v1",
+      "sessions": 5,
+      "turns": 53,
+      "usd": 2.344109,
+      "manifest": "ec560cfbf8523305a4562e099397e00b2d9959c780b12fc9780804b9c4e1c9bb"
+    },
+    {
+      "module": "simulated-conversation-sol-v1",
+      "sessions": 5,
+      "turns": 47,
+      "usd": 0.6557660000000001,
+      "manifest": "6dff505cac060f094a437c5d8d5e331f39575ebecba8878df2431f7a77946da9"
+    },
+    {
+      "module": "simulated-conversation-terra-v1",
+      "sessions": 5,
+      "turns": 57,
+      "usd": 0.37067600000000006,
+      "manifest": "5570e0cf496b180ee9fe09eb8a6c26ed1b171b7dbed27d135efb93f2be352cfd"
+    }
+  ],
+  "attempted_turns": 157,
+  "retained_turns": 40,
+  "reviewer": {
+    "labels": {
+      "37340887": "GWGGG",
+      "6a5ab884": "GWGG",
+      "a715d35d": "GAWAWGGGGGGG",
+      "8f36fb8c": "GGGGWWAWGGWA",
+      "32211b21": "GAGWGGA"
+    },
+    "counts": {
+      "G": 25,
+      "W": 9,
+      "A": 6
+    },
+    "distinct_good_texts": 22,
+    "distinct_good_inputs": 22
+  },
+  "duplicated_good_inputs": [
+    [
+      {
+        "id": "37340887/T0",
+        "program": "@t1 tool.draw-node name=$literal.Update @t2 tool.draw-set target=$obj1 property=$p.colour value=$literal.black",
+        "world": "77e18a32b1168dcf0feecf5dc08c421cac3ad1fcdef1390044846bc02d9d5001",
+        "response": "set Update."
+      },
+      {
+        "id": "6a5ab884/T0",
+        "program": "@t1 tool.draw-node name=$literal.Update @t2 tool.draw-set target=$obj1 property=$p.colour value=$literal.black",
+        "world": "77e18a32b1168dcf0feecf5dc08c421cac3ad1fcdef1390044846bc02d9d5001",
+        "response": "set Update."
+      },
+      {
+        "id": "a715d35d/T0",
+        "program": "@t1 tool.draw-node name=$literal.Update @t2 tool.draw-set target=$obj1 property=$p.colour value=$literal.black",
+        "world": "77e18a32b1168dcf0feecf5dc08c421cac3ad1fcdef1390044846bc02d9d5001",
+        "response": "set Update."
+      }
+    ],
+    [
+      {
+        "id": "37340887/T2",
+        "program": "@t1 tool.draw-shape shape=$literal.cloud @t2 tool.draw-rename target=$obj2 name=$literal.Process",
+        "world": "2aacd3ddaa6761ed6b38f5dac61a1b3a5f13286fb369d99b8422695ec80bf3ce",
+        "response": "rename Process."
+      },
+      {
+        "id": "6a5ab884/T2",
+        "program": "@t1 tool.draw-node name=$literal.Process @t2 tool.draw-set target=$obj2 property=$p.shape value=$literal.cloud",
+        "world": "dee087338da9526b5f43a899566abf2505a64876df452cd7ed74c4fdc63d9da6",
+        "response": "set Process."
+      }
+    ]
+  ],
+  "decisions": {
+    "executed": 70,
+    "references": 135,
+    "accepted": 69,
+    "after_refusal": 59,
+    "unchanged_after_refusal": 59,
+    "rolled-back": 1
+  },
+  "carpenter_refusals": {
+    "Not a supported pronoun": 30,
+    "Invalid secondary role": 6,
+    "Expected one SOP wire or STOP": 3
+  },
+  "per_attempted_turn": 0.1592356687898089,
+  "usd_per_good_turn": 0.13482204
+}

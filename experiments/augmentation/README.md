@@ -1,0 +1,36 @@
+# Matched training with reviewed conversations
+
+Measure what the simulated requests add to each of the two small policies.
+Both arms continue from the same selected two-pass model and its AdamW state.
+The full autonomous development set determines whether an improvement survives another pass.
+
+## Decision recorded before running
+
+Each policy starts from the checkpoint selected by total autonomous development successes in the two-pass reference round. The newer graph is fixed across arms. The public site uses a separate deployment rule. Neither policy gets dialogue history or private outcomes. Original training, reader, menu and evaluation data remain intact.
+
+Take the same next epoch of the original run and uniformly sample distinct replacement slots before either fit. The control gets the original rows in those slots. The other arm receives independent shuffles of the reviewed requests. The exposure per simulated row equals the average exposure per training row in the four existing supplemental modules. This inherits the scale used for the other small modules, since there is no simulated development split. Repeat counts convey exposure only. No additional optimization steps are granted. Record the actual number of decisions because programs can have different lengths.
+
+Both arms use the same batch boundaries. Inside a batch with replacements, compute two gradients weighted by the number of decisions, then clip once and perform one AdamW update. Keep the original cosine schedule and optimizer clock. Exact reproduction of the original unsplit run is not assumed. Freeze both neutral embedding rows for roles absent from the original graph vocabulary. Report their occurrences to identify information the model cannot use. New roles never borrow an unrelated index.
+
+For each arm preserve the starting point and the first full continuation, then continue while autonomous development successes increase. At matched epochs compare both arms, even on a regression. Compare the selected models separately. Freeze the data before training and keep the ordinary test and the fresh confirmation panel out of all decisions. Short pilot curves cannot establish a small causal effect across random seeds.
+
+## Reproduction
+
+First complete the reference round for `twice` and prepare the input repository at the specified data revision. Use [the selection checks](../simulated_conversation/training.md) and [bank tests](BANK.md).
+
+```bash
+source ~/nlp-venv/bin/activate
+source experiments/diagram_dialogue/env.sh
+export PYTHONPATH="experiments/references:experiments/compare:experiments/editor:$PYTHONPATH"
+export WIREVM_READER=rvss R="$(realpath "$DR")/references-round"
+export PWORKER_HOME="$(realpath ../.pworker-home)"
+D=experiments/augmentation
+CUDA_VISIBLE_DEVICES='' python -B "$D/test_paired.py"
+CUDA_VISIBLE_DEVICES='' python -B "$D/freeze.py" --out "$R/augmentation/terra-pilot" \
+  simulated-conversation-human-terra-{sol,replication,variety}-v1
+node ../external/Ploinky-Worker/bin/pworker.mjs gpu-job plan --kinds "$PWD/workflows/jobs" \
+  --kind wirevm-augmentation --name wirevm-augmented-terra --param "root=$PWD" \
+  --param "venv=$VIRTUAL_ENV" --param edition=terra-pilot
+```
+
+Inspect `inputs.json` and the pworker plan. Change `plan` to `submit` to queue one exclusive job after the two-pass round. Reuse the same inputs and job on interruption. The checkpoint signatures and stream hashes must agree. Scratch files stay under the external run directory. The signed public source and the turn reviews live separately in sop-llm-dataset.
