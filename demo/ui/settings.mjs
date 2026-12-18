@@ -16,13 +16,26 @@ if(manifest.active&&!manifest.active.toolLLM){
 }
 const apiOption=mode.querySelector('[value="apiLLM"]')
 const apiSection=document.getElementById('api-section')
+let showApi=()=>{}
 if(manifest.active){
   const {configureApi,apiSettings,notice,label,watchApi}=await import('./model-comparison/api-settings.mjs')
   apiOption.hidden=false
   apiSection.hidden=false
-  const showApi=()=>{
+  const start=document.getElementById('use-api')
+  start.onclick=()=>{
+    if(!apiSettings()){showApi();return}
+    mode.value='apiLLM'
+    if(save())location.assign('./')
+  }
+  showApi=()=>{
     const config=apiSettings()
     document.getElementById('api-config').textContent=config?label(config):'No key saved'
+    const enabled=mode.value==='apiLLM'
+    start.hidden=!config
+    start.textContent=config?'Start API chat with '+config.model:''
+    document.getElementById('api-in-use').textContent=enabled
+      ?config?'Selected for new chats.':'Save a key to start an API chat.'
+      :'New chats use '+mode.value+'. The API is off.'
     document.getElementById('api-description').textContent=notice(config)
   }
   document.getElementById('api-settings').onclick=()=>configureApi(config=>{
@@ -41,6 +54,7 @@ for(const name of ['toolVSS','wireVSS']){
   document.getElementById(name+'-size').textContent=((manifest.active?.[name]??manifest.files['wire/'+name+'.zip']).bytes/1e6).toFixed(2)+' MB'
 }
 function describe(){
+  showApi()
   apiSection.classList.toggle('selected',mode.value==='apiLLM')
   document.getElementById('language-note').hidden=mode.value!=='toolLLM'
   if(!manifest.gemma)return
@@ -49,9 +63,9 @@ function describe(){
 describe()
 function save() {
   describe()
-  status.textContent = saveChatPreferences({mode: mode.value, reader: reader.value, spelling: spelling.value})
-    ? 'Saved for this browser.'
-    : 'This browser could not save your settings.';
+  const saved=saveChatPreferences({mode:mode.value,reader:reader.value,spelling:spelling.value})
+  status.textContent=saved?'Saved for new chats in this browser.':'This browser could not save your settings.'
+  return saved
 }
 mode.addEventListener('change', save);
 reader.addEventListener('change', save);

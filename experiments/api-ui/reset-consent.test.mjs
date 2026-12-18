@@ -55,3 +55,19 @@ test('clear and clear-chart require consent whenever they could discard data',as
     assert.deepEqual(marked,[[1,type]])
   }
 })
+
+test('model removal discloses incident edges and discards the full request on refusal',async()=>{
+  const scene={objects:[{id:1,label:'Dot'},{id:2,label:'Box'},{id:3,kind:'edge',start:1,end:2}],bars:[]}
+  const original={scene}
+  for(const type of ['tool.draw-delete','tool.draw-remove']){
+    const result={...proposal,session:{scene:{...scene,objects:[scene.objects[1]]}},calls:[{type}]}
+    const asks=[]
+    const declined=await confirmModelReset(original,result,(...input)=>{asks.push(input);return false})
+    assert.equal(declined.session,original)
+    assert.match(declined.error,/Removal cancelled/)
+    assert.deepEqual(asks,[[2,type,['Dot','edge']]])
+    assert.equal(await confirmModelReset(original,result,()=>true),result)
+    const kept={...result,session:original}
+    assert.equal(await confirmModelReset(original,kept,()=>false),kept)
+  }
+})

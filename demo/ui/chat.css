@@ -322,4 +322,28 @@ aside{flex-wrap:wrap}
 #inspector.folded{padding-bottom:0}
 #inspector.folded .inspect-head{margin:0;border:0}
 #inspector .auto-route{display:block;margin:6px 0 0}
-@media(max-width:1020px){.tools{flex-wrap:wrap}}
+.drawing .tools{gap:5px;flex:none}
+.drawing .tools button{display:inline-grid;place-items:center;padding:0;width:35px;height:35px}
+.drawing .tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.drawing .about{min-width:0;overflow-wrap:anywhere}
+.drawing .configuration div:first-child{display:block}
+.drawing .configuration div:nth-child(2) dd:before{content:none}
+.drawing .configuration dd{font-weight:510;color:var(--muted)}
+.drawing #active-mode{color:var(--ink);font-weight:700}
+.drawing .about h2{margin-bottom:1px}
+.drawing aside{padding:9px 12px;gap:10px}
+#changed-settings{padding:8px 0;font-size:.84rem}
+#changed-settings button,#use-api{background:var(--deep);color:#fff;border-color:transparent}
+#changed-settings button:hover,#use-api:hover{background:#22665b}
+#api-section #api-config{font-weight:650}
+#api-section #api-in-use{margin:4px 0 10px}
+#api-section #use-api{display:block;max-width:100%;overflow-wrap:anywhere}
+#api-section #use-api[hidden]{display:none}
+@media(max-width:450px){
+ .drawing .tools{gap:4px}
+ .drawing aside{padding-inline:8px;gap:6px}
+ .drawing .tools button{width:32px;height:34px}
+ .drawing .configuration{font-size:.68rem}
+ .drawing .configuration div:nth-child(2){display:none}
+ .drawing .configuration div:nth-child(3) dd:before{content:none}
+}

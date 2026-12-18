@@ -2,19 +2,21 @@ import {answerReset} from './model-comparison/reset-consent.mjs'
 import {attachDictation} from './dictation.mjs?v=studio5'
 import {addFeedback} from './feedback.mjs?v=studio4'
 import {origin,transcript} from './transcript.mjs?v=studio5'
-import {readChatPreferences} from './chat-preferences.mjs?v=studio4'
+import {readChatPreferences,chatPreferencesKey} from './chat-preferences.mjs?v=studio4'
 import manifest from './build/manifest.mjs?v=state1'
 import {attachBoard} from './board.mjs?v=studio5'
 const el=id=>document.getElementById(id)
-const prefs=readChatPreferences()
+const initialPrefs=readChatPreferences()
+const prefs={...initialPrefs}
 const boardModes=['toolVSS','wireVSS','toolLLM']
 const override=new URL(location.href).searchParams.get('mode')
+// Respect explicit local links, even on reload. Start a fresh URL to apply new settings.
 if(boardModes.includes(override))prefs.mode=override
 const external=!!manifest.active&&prefs.mode==='apiLLM'
 if(!external&&(prefs.mode==='apiLLM'||manifest.active&&!manifest.active[prefs.mode]))prefs.mode='toolVSS'
 const api=external?await import('./model-comparison/api-settings.mjs'):null
 const apiConfig=api?.apiSettings()
-const active=external?{label:'apiLLM · external',name:'apiLLM · '+api.label(apiConfig)}:manifest.active?.[prefs.mode]
+const active=external?{label:'apiLLM · '+(apiConfig?.model??'setup required'),name:'apiLLM · '+api.label(apiConfig)}:manifest.active?.[prefs.mode]
 if(external){
   el('runtime').textContent='External API'
   document.querySelector('.about p').textContent=api.label(apiConfig)
@@ -93,13 +95,13 @@ function fail(message) {
   if(!ready){spoken.length=0;voice.abort()}
   waiting?.container.remove()
   waiting=null
-  if(!ready)el('reset').textContent='Retry loading'
+  if(!ready)resetLabel('Retry loading')
   state(message,!ready,true)
   nextSpoken()
 }
 function show(turn) {
   const block=node('article','','reply')
-  const title=node('div',turn.apiLines?'LLM via API':turn.failure?'No decoded reply':turn.lesson?'Drawing guide':turn.command?'Direct tool':'Circuit Chat','who')
+  const title=node('div',turn.apiLines?active.label:turn.failure?'No decoded reply':turn.lesson?'Drawing guide':turn.command?'Direct tool':prefs.mode,'who')
   block.append(title)
   if(turn.lesson){
     const list=node('div','','lesson')
@@ -145,6 +147,10 @@ function show(turn) {
   block.append(details)
   log.append(block)
 }
+function resetLabel(label){
+  el('reset').title=label
+  el('reset').setAttribute('aria-label',label)
+}
 function start(reload,empty=false) {
   restored=false
   blank=empty
@@ -155,7 +161,7 @@ function start(reload,empty=false) {
   waiting=null
   el('intro').hidden=false
   el('timing').textContent=''
-  el('reset').innerHTML='<span aria-hidden="true">＋</span> New chat'
+  resetLabel('New chat')
   state('Starting…',true)
   if(external&&(!apiConfig||apiChanged)){
     fail('Configure the API in Settings, then reopen this page.')
@@ -197,7 +203,7 @@ function start(reload,empty=false) {
       if(turn.lesson)log.lastElementChild.scrollIntoView({block:'start'})
     }
     ready=true
-    state((external?'apiLLM':language?'toolLLM':readerName)+' ready')
+    state(prefs.mode+' ready')
     nextSpoken()
     if(!busy&&!voice.listening&&matchMedia('(pointer:fine)').matches)input.focus()
   }
@@ -205,7 +211,8 @@ function start(reload,empty=false) {
 }
 function restart(empty){
   voice.abort()
-  if(ready&&(restored||turns.length)&&!confirm('Reset this chat and diagram? Download your SVG first if you want to keep it.'))return
+  if((restored||turns.length)&&!confirm('Reset this chat and diagram? Download your SVG first if you want to keep it.'))return
+  if(settingsChanged||apiChanged){location.replace('./');return}
   spoken.length=0
   input.value=''
   draft='typed'
@@ -277,17 +284,29 @@ function submit(command,label){
   worker.postMessage({type:'ask',text,command})
 }
 for(const b of document.querySelectorAll('.starters button'))b.onclick=()=>useExample(b.textContent)
-let apiChanged=false
+let apiChanged=false,settingsChanged=false
+function checkPreferences(){
+  const next=readChatPreferences()
+  settingsChanged=Object.keys(initialPrefs).some(k=>initialPrefs[k]!==next[k])
+  const panel=el('changed-settings')
+  panel.hidden=!settingsChanged&&!apiChanged
+  el('apply-settings').textContent='Start new chat with '+next.mode
+  if(settingsChanged&&external&&next.mode!=='apiLLM'&&!apiChanged)revokeApi()
+}
+function revokeApi(){
+  apiChanged=true
+  worker?.terminate()
+  ready=false
+  fail('API settings changed. Save chat, then start a new chat.')
+  checkPreferences()
+}
+el('apply-settings').onclick=()=>restart(false)
+addEventListener('storage',e=>{if(e.key===chatPreferencesKey||e.key===null)checkPreferences()})
+addEventListener('pageshow',e=>{if(e.persisted)checkPreferences()})
 if(external){
-  const revoke=()=>{
-    apiChanged=true
-    worker?.terminate()
-    ready=false
-    fail('API settings changed. Save chat, then reload to continue.')
-  }
-  api.watchApi(revoke)
+  api.watchApi(revokeApi)
   addEventListener('pageshow',e=>{
-    if(e.persisted&&JSON.stringify(apiConfig)!==JSON.stringify(api.apiSettings()))revoke()
+    if(e.persisted&&JSON.stringify(apiConfig)!==JSON.stringify(api.apiSettings()))revokeApi()
   })
 }
 start(true)

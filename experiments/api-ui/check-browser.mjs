@@ -165,13 +165,18 @@ async function testPage(action){
       }
     }
     settings('openai')
+    check(!el('#use-api').hidden&&el('#use-api').textContent.includes('browser-openai'),'missing API start action')
+    check(el('#api-in-use').textContent.includes('off'),'saving a key enabled API')
     // The previous release may have stored this flag. It must be ignored.
     const old=JSON.parse(localStorage.getItem('circuit-chat.api.v1'))
     localStorage.setItem('circuit-chat.api.v1',JSON.stringify({...old,history:true}))
-    select(el('#mode'),'apiLLM')
+    // Activate only through the explicit button, after this assertion returns.
+    setTimeout(()=>el('#use-api').click(),100)
   }else if(action==='main'){
     await wait(()=>el('#state')?.textContent.includes('ready'))
     check(el('#runtime').textContent==='External API'&&!el('#external-notice').hidden,'missing external notice')
+    check(el('#active-mode').textContent.includes('browser-openai'),'active provider model missing')
+    check(all('.tools button[aria-label][title] svg').length===4,'missing toolbar icon or accessible name')
     await send('Hello!')
     await send('Hi!')
     el('#save-world').click()
@@ -248,7 +253,7 @@ try{
     return result.result.value
   }
   const page=async(path,action)=>{
-    await invoke('Page.navigate',{url:base+path})
+    if(action!=='main')await invoke('Page.navigate',{url:base+path})
     await delay(300)
     for(let i=0;i<100&&!await evaluate("document.readyState==='complete'&&location.pathname==="+JSON.stringify(path));i++)await delay(100)
     assert(await evaluate('('+testPage.toString()+')('+JSON.stringify(action)+')'))

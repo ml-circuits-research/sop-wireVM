@@ -1,0 +1,33 @@
+// Refresh the chat shell and consent prompt of an installed release. Preserve
+// all model files, the selected reader, loader and unrelated import versions.
+import {createHash} from 'node:crypto'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {join,posix,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+
+const source=fileURLToPath(new URL('../../',import.meta.url))
+if(!process.argv[2])throw Error('Specify the installed docs directory')
+const root=resolve(process.argv[2])
+const ui='model-comparison/'
+const prompt=ui+'reset-consent.mjs'
+const files=new Map()
+const load=f=>readFileSync(join(root,f),'utf8')
+const links=/(\.\/[\w./-]+\.(?:mjs|css))(?:\?v=[\w.-]+)?/g
+const key=(f,url)=>posix.join(posix.dirname(f),url)
+for(const f of ['index.html','chat.css','chat.mjs','settings.html','settings.mjs']){
+  const versions=new Map(Array.from(load(f).matchAll(links),m=>[m[1],m[0]]))
+  const shell=readFileSync(join(source,'demo/ui',f),'utf8')
+  files.set(f,shell.replace(links,(url,path)=>versions.get(path)??url))
+}
+files.set(prompt,readFileSync(join(source,'experiments/compare/ui/reset-consent.mjs'),'utf8'))
+for(const f of ['session.mjs','worker.mjs',...['app.mjs','worker.mjs','studio.mjs','index.html'].map(s=>ui+s)])files.set(f,load(f))
+const normalized=(file,body,version)=>body.replace(links,(url,path)=>
+  files.has(key(file,path))?path+version:url)
+const h=createHash('sha256')
+for(const [file,body] of files)h.update(file).update(normalized(file,body,''))
+const version='?v='+h.digest('hex').slice(0,16)
+for(const [file,body] of files){
+  const text=normalized(file,body,version)
+  if(load(file)!==text)writeFileSync(join(root,file),text)
+}
+console.log('Chat release',version)

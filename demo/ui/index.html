@@ -13,11 +13,19 @@
 </header>
 <main class="workspace">
   <aside>
-    <div class="tools">
-      <button id="reset"><span aria-hidden="true">＋</span> New chat</button>
-      <button id="export" disabled>Save chat</button>
-      <button id="save-world" disabled title="Save the board and conversation facts, including past edits">Save world</button>
-      <button id="load-world" disabled title="Restore from a local SOP file">Open world</button>
+    <div class="tools" role="group" aria-label="Chat and world files">
+      <button id="reset" type="button" aria-label="New chat" title="New chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12v4a3 3 0 0 1-3 3H9l-6 3V6a3 3 0 0 1 3-3h7M18 2v8m-4-4h8"/></svg>
+      </button>
+      <button id="export" type="button" disabled aria-label="Save chat" title="Save chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3H6a3 3 0 0 0-3 3v16l6-3h9a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3ZM12 7v8m-3-3 3 3 3-3"/></svg>
+      </button>
+      <button id="save-world" type="button" disabled aria-label="Save world" title="Save world · diagram, facts and undo history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1ZM7 3v6h9V3M7 21v-7h10v7"/></svg>
+      </button>
+      <button id="load-world" type="button" disabled aria-label="Open world" title="Open world · load a saved SOP file">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h6a2 2 0 0 1 2 2v2M3 18l2.5-7H22l-2.5 7.5A2 2 0 0 1 17.6 20H5a2 2 0 0 1-2-2Z"/></svg>
+      </button>
       <input type="file" id="world-file" hidden accept=".sop">
     </div>
     <section class="about" aria-labelledby="runtime">
@@ -55,6 +63,7 @@
       <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
     </div>
     <div class="footer">
+      <div id="changed-settings" hidden role="status">Settings changed. <button id="apply-settings" type="button">Start a new chat</button></div>
       <div id="external-notice" role="status" hidden></div>
       <div id="manual"><button id="help" disabled>Help &amp; examples</button></div>
       <div class="status"><span id="state" role="status"></span><span id="queued" role="status"></span><span id="timing"></span></div>
