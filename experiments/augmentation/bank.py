@@ -1,4 +1,4 @@
-"""Isolated training-only batches from reviewed SimulatedConversation recipes."""
+"""Isolated training-only batches from verified SimulatedConversation recipes."""
 import argparse
 import base64
 from hashlib import sha256
@@ -16,11 +16,12 @@ HERE = Path(__file__).resolve().parent
 REF = HERE.parent / "references"
 COMPARE = HERE.parent / "compare"
 CURATE = HERE.parent / "simulated_conversation"
-sys.path.extend(map(str, (REF, COMPARE, HERE.parent / "editor", HERE.parents[1])))
+sys.path.extend(map(str, (REF, COMPARE, HERE.parent / "editor", HERE.parents[1], CURATE)))
 from bind import bind
 from model import References
 from recode import BANK, BINS
 from train import source, sha
+from curate import EXECUTOR_FORMAT, executor_source
 
 
 def require(ok, message):
@@ -29,13 +30,35 @@ def require(ok, message):
 
 
 def selected(report):
-    require(report["format"] == "simulated-training-v1" and report["judges"], "A reviewed selection is required")
+    executor = report["format"] == EXECUTOR_FORMAT
+    if executor:
+        sources = report.get("training_sources", {})
+        require(sources and list(sources) == [m["source"] for m in report["modules"]]
+                and report["judges"] == [] and report["reviews"] == [] and "call_reviews" not in report,
+                "Executor-only selection requires explicit training sources and no votes")
+        for source in sources.values():
+            require(executor_source(source) == source, "Invalid executor-only source")
+    else:
+        require(report["format"] == "simulated-training-v1" and report["judges"], "A reviewed selection is required")
     eligible = {}
     for row in report["turns"]:
+        if executor:
+            require(row["source"] in sources and row["judges"] == {} and not row.get("after_error")
+                    and "step_review" not in row, "Unexpected source or review")
         if row["example"] == "skip":
             continue
         key = row["source"], row["session"], row["committed_turn"]
         require(key not in eligible and row["example"] in ("context", "target"), "Repeated or invalid recipe")
+        if executor:
+            require(isinstance(row["committed_turn"], int) and row["committed_turn"] >= 0
+                    and not row["rolled_back_steps"] and row["decisions"] > 0
+                    and row["attempted"] == row["decisions"] + len(row["rejected_steps"]),
+                    "Expected all and only the committed decisions")
+            if row["example"] == "target":
+                require(row["reason"] == "accepted" and not row.get("structural_problem"),
+                        "Invalid executor-only target")
+            eligible[key] = row
+            continue
         votes = row["judges"]
         partial = row.get("step_review") if row["example"]=="target" else None
         if row["example"] == "target" and row.get("after_error"):

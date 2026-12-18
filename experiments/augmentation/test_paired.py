@@ -6,6 +6,20 @@ import torch
 from paired import assignments, update, training_source
 
 class Matched(TestCase):
+    def test_source_requires_explicit_opt_in_and_can_reopen_frozen_inputs(self):
+        for design in ('soda','open'):
+            source = dict(seed="fresh",design=design,purpose="training",criterion="any-commit")
+            self.assertEqual(training_source(source, True),source)
+            self.assertEqual(training_source(source),source)
+            with self.assertRaises(ValueError):
+                training_source(source, False)
+            for invalid in (dict(purpose="evaluation"), dict(design="transfer"), dict(criterion=None),
+                            dict(seed="pilot"), dict(partition="unfinished")):
+                with self.assertRaises(ValueError):
+                    training_source({**source,**invalid})
+        with self.assertRaises(ValueError):
+            training_source(dict(seed="fresh",design="observed"), True)
+
     def test_calibration_and_transfer_are_excluded_with_or_without_votes(self):
         for data in [dict(seed="pilot"),dict(seed="pilot",design="observed"),
                      dict(seed="fresh",design="recheck"),dict(seed="fresh",design="transfer"),

@@ -1,4 +1,20 @@
-# Training from reviewed simulation turns
+# Training from simulation turns
+
+## Open dialogue and SODA editions
+
+On 18 December the owner approved using committed teacher decisions after independent replay for open dialogue and SODA. Each request carries its actual prior world, the current reading, successful calls and observed results. An unfinished conversation can supply valid turns. Failed steps provide no targets. Identical visible histories with incompatible targets are checked by the importer. The executor confirms transitions. It cannot certify the intent behind a request.
+
+Use a fresh directory for each edition. The following command cannot load a reviewed cohort or an evaluation panel.
+
+```bash
+source experiments/diagram_dialogue/env.sh
+export PYTHONPATH=experiments/references:experiments/compare:experiments/editor:experiments/augmentation:experiments/augmentation/transfer:$PYTHONPATH
+python -B experiments/augmentation/freeze.py --executor-only --out "$DR/references-round/augmentation/open-example" simulated-conversation-human-open-0-v1
+```
+
+The manifest binds each source to its design, training purpose, seed and acceptance rule. Keep the resulting training manifest separate from the earlier 774 reviewed requests. Use independent evaluation sessions with real reviews for transfer.
+
+## Reviewed editions
 
 The input is a separate SimulatedConversation edition and independent offline judgements.
 The output contains approved target programs and the context turns required to replay them.

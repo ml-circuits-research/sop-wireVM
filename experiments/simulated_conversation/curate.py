@@ -1,4 +1,4 @@
-"""Check simulation editions and stream complete, reviewed training prefixes to encode.mjs typed."""
+"""Verify simulation traces and stream clean, committed recipes to encode.mjs typed."""
 import argparse
 from collections import Counter, defaultdict
 import csv
@@ -19,10 +19,30 @@ sys.path.extend(map(str, (HERE.parent / "compare", HERE.parent / "editor", HERE.
 from recipes import reserved as held_concepts
 from traces import reserved as held_text
 
+EXECUTOR_FORMAT = "simulated-executor-training-v1"
+
 
 def require(ok, why):
     if not ok:
         raise ValueError(why)
+
+
+def executor_source(info):
+    """The only editions whose admission criterion is execution alone."""
+    require(info.get("design") in ("soda", "open") and info.get("purpose") == "training"
+            and info.get("criterion") == "any-commit" and "partition" not in info
+            and info.get("seed") and info["seed"] != "pilot",
+            "Executor-only admission requires a soda/open training edition with any-commit")
+    return {k: info[k] for k in ("seed", "design", "purpose", "criterion")}
+
+
+def bind_executor_source(batch, source):
+    if source["design"] == "soda":
+        from soda_source import TRAIN
+        allowed = {f"scale-soda-{index:04d}" for index in TRAIN}
+        require(batch["objectives"] and all(r["record"] in allowed for r in batch["objectives"]),
+                "Expected a training SODA source")
+    batch["edition"].update(source)
 
 
 def digest(raw):
@@ -314,12 +334,18 @@ def write_groups(spool, conflicts, summary, output):
 
 
 def curate(args, output):
-    votes, reviews = verdicts(args.verdicts, args.judge, args.audit_only)
     evaluation=getattr(args,"evaluation",False)
+    executor=getattr(args,"executor_only",False)
     paths=getattr(args,"step_reviews",[])
+    if executor:
+        require(not (evaluation or args.audit_only or args.verdicts or args.judge or paths),
+                "Executor-only admission is train-only and cannot use reviews")
+    votes, reviews = verdicts(args.verdicts, args.judge, args.audit_only or executor)
     require(not paths or (not evaluation and not args.audit_only), "No call reviews in evaluation or audit")
     approved, sources=reviewed_steps(paths,args.judge)
     report = dict(format="simulated-evaluation-v1" if evaluation else "simulated-training-v1", modules=[], judges=args.judge, reviews=reviews, turns=[])
+    if executor:
+        report.update(format=EXECUTOR_FORMAT, training_sources={})
     if evaluation:
         require(all(v["verdict"] != "error-context" for group in votes.values() for v in group.values()),
                 "Recovery reviews are training only")
@@ -333,6 +359,12 @@ def curate(args, output):
         choices, conflicts, seen, groups = {}, set(), set(), []
         for root in args.module:
             edition = Edition(root)
+            if executor:
+                require(root.name not in report["training_sources"], "Repeated simulation edition")
+                report["training_sources"][root.name] = executor_source(edition.info)
+            else:
+                require(edition.info.get("design") not in ("soda", "open") and
+                        "criterion" not in edition.info, "Use --executor-only for open and SODA training")
             transfer=edition.info.get("design")=="transfer"
             require(transfer == evaluation and (not transfer or edition.info.get("purpose")=="evaluation"),
                     "Use the separate evaluation path for transfer editions")
@@ -341,6 +373,8 @@ def curate(args, output):
                 sid = meta["session"]
                 require(sid not in seen, f"Repeated session {sid}")
                 seen.add(sid)
+                if executor:
+                    bind_executor_source(batch, report["training_sources"][root.name])
                 checked = replay(child, batch)
                 staged = list(select(meta, batch, checked, root.name, votes, args.judge, args.audit_only))
                 if any((sid,i) in approved for i in range(len(staged))):
@@ -378,7 +412,10 @@ def main():
     parser.add_argument("--judge", action="append", default=[])
     parser.add_argument("--step-reviews", type=Path, action="append", default=[])
     parser.add_argument("--report", type=Path, required=True)
-    parser.add_argument("--audit-only", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--audit-only", action="store_true")
+    modes.add_argument("--executor-only", action="store_true",
+                       help="Replay soda/open training turns without semantic judgements")
     args = parser.parse_args()
     require(not any(args.report.resolve().is_relative_to(p.resolve()) for p in args.module + args.verdicts + args.step_reviews),
             "Keep the report separate from source editions and judgements")

@@ -6,7 +6,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from admission import Cohort, HERE, bind_goals, disjoint, join, objectives, select, tags
+from admission import Cohort, HERE, bind_goals, disjoint, goal_digest, join, objectives, select, tags
 from intervals import compare, summarize
 
 
@@ -21,6 +21,35 @@ def fixture():
 
 
 class Admission(unittest.TestCase):
+    def test_executor_only_sources_do_not_replace_transfer_reviews(self):
+        report,groups = fixture()
+        source = dict(seed='s',purpose='training',design='open',criterion='any-commit')
+        report.update(format='simulated-executor-training-v1',judges=[],reviews=[],modules=[dict(source='mod')],
+                      training_sources={'mod':source})
+        for r in report['turns']:
+            r.update(judges={},attempted=3,decisions=2,rejected_steps=[0],rolled_back_steps=[],reason='accepted')
+        for row in groups[0]:
+            row['split']='train'
+        self.assertEqual(join(report,groups)[('abc',1)],('abc',2))
+        with self.assertRaises(ValueError):
+            join(report,groups,True)
+        for extra in (dict(judges=['x']),dict(reviews=['x']),dict(training_sources={})):
+            with self.assertRaises(ValueError):
+                join({**report,**extra},groups)
+        for change in (dict(rolled_back_steps=[0]),dict(decisions=3),dict(reason='positions-overflow'),
+                       dict(step_review={}),dict(judges={'x':{'verdict':'accept'}})):
+            bad = report['turns'][:-1]+[{**report['turns'][-1],**change}]
+            with self.assertRaises(ValueError):
+                join({**report,'turns':bad},groups)
+        brief = dict(session='a',kind='brief',item='human',field='style',value='topic')
+        obj = objectives([brief])['a']
+        other = objectives([dict(brief,value='new topic')])['a']
+        self.assertNotEqual(goal_digest(obj,'open'),goal_digest(other,'open'))
+        with self.assertRaises(ValueError):
+            goal_digest(obj)
+        with self.assertRaises(ValueError):
+            goal_digest(obj+other,'open')
+
     def test_clock_votes_and_split(self):
         report,groups = fixture()
         self.assertEqual(join(report,groups,True)[('abc',1)],('abc',2))

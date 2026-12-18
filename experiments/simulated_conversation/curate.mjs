@@ -12,6 +12,7 @@ import {dump} from '../../browser/editor-state.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {resources,initialWorld,restored,hash,lines,digest,signature} from './world.mjs'
 import {outstanding} from './outcome.mjs'
+import {checkTeacherScope} from './teacher-stop.mjs'
 
 // The private goal is used only in the final audit, never to select a label.
 function objective(rows){
@@ -39,12 +40,48 @@ function objective(rows){
   return {changes,board,nodes:[...nodes.values()],entities:[...entities.values()],arrows,questions}
 }
 
+// These two designs carry provenance only. Keep it outside request(), the
+// public features and all emissions to the training encoder.
+export function attribution(edition,turns,rows){
+  assert.equal(edition.purpose,'training')
+  assert.equal(edition.criterion,'any-commit')
+  assert(turns.length>0&&rows.length>0)
+  const session=turns[0].row.session
+  for(const row of rows){
+    assert.equal(row.session,session)
+    assert.equal(row.update,'')
+    assert.equal(row.recall,'false')
+  }
+  if(edition.design==='open'){
+    assert.equal(rows.length,1)
+    const {value}=rows[0]
+    assert(value.trim())
+    assert.deepEqual(rows[0],{session,item:'human',kind:'brief',field:'style',value,
+      update:'',recall:'false',record:'',source:''})
+    return
+  }
+  assert.equal(edition.design,'soda')
+  assert.equal(rows.length,turns.length)
+  const {record,item}=rows[0]
+  assert(item.trim()&&record.trim())
+  let previous=-1
+  for(const [i,{row}] of turns.entries()){
+    const field=rows[i].field,number=Number(field)
+    assert(Number.isSafeInteger(number)&&field===String(number)&&number>previous&&(i>0||number===0),
+      'Unexpected source turn order')
+    assert.deepEqual(rows[i],{session,item,kind:'source',field,value:digest(row.text),
+      update:'',recall:'false',record,source:'speaker1'})
+    previous=number
+  }
+}
+
 async function auditAttempts(runtime,state,reading,row,attempts,protocol,stopOnRepeatedRefusal){
   const before=dump(runtime.host,state)
   let pos=0
   const client={async wire(prompt){
     const attempt=attempts[pos++]
     assert.equal(attempt.prompt,signature(prompt),'Changed public policy input')
+    if(prompt.suppliedStop)assert.equal(attempt.usd,'0','A supplied STOP cannot incur a second charge')
     return {raw:attempt.raw,usage:{}}
   }}
   const run=await apiRequest(runtime,state,reading,row.text,{client,protocol,capture:true,stopOnRepeatedRefusal})
@@ -117,8 +154,14 @@ async function cleanProgram(runtime,state,reading,row,published){
 
 export async function verify(ctx,{edition,turns,objectives,missing=[]}){
   const {runtime}=ctx
+  checkTeacherScope(edition)
   assert.deepEqual(edition.stamps,ctx.stamps,'Pilot requires a different reader, catalogue or menu')
   assert.equal(edition.promptDigest.assistant,digest(wirePolicy(runtime,edition.protocol)))
+  const free=edition.criterion==='any-commit'
+  if(free){
+    assert.deepEqual(missing,[])
+    attribution(edition,turns,objectives)
+  }
   const records=[],checked=[]
   let before=initialWorld(runtime)
   for(const {row,attempts} of turns){
@@ -147,7 +190,8 @@ export async function verify(ctx,{edition,turns,objectives,missing=[]}){
     checked.push({turn:state.index/2,decisions:result.decisions,reason:loop?'repeated-refusal':result.reason})
     before=result.after
   }
-  assert.deepEqual(outstanding(objective(objectives),restored(runtime,before),records),missing,
+  if(free)assert(records.length>0,'No committed request in an any-commit session')
+  else assert.deepEqual(outstanding(objective(objectives),restored(runtime,before),records),missing,
     'Replay no longer matches the declared objective outcome')
   return checked
 }

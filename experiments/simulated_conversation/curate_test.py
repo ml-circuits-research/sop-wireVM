@@ -28,6 +28,48 @@ class Filtering(unittest.TestCase):
     def selected(self):
         return list(curate.select(self.meta, self.batch, self.checked, "source", self.votes, ["judge"], False))
 
+    def test_executor_only_cannot_relax_a_reviewed_or_held_out_source(self):
+        source = dict(seed="fresh", design="soda", criterion="any-commit", purpose="training")
+        for change in (dict(seed="pilot"), dict(purpose="evaluation"), dict(design="transfer"),
+                       dict(design="observed"), dict(partition="unfinished"), dict(criterion="")):
+            with self.assertRaises(ValueError):
+                curate.executor_source({**source, **change})
+        with self.assertRaises(ValueError):
+            curate.bind_executor_source(dict(objectives=[dict(record="scale-soda-0120")]),source)
+        defaults = dict(executor_only=True, verdicts=[], judge=[], audit_only=False)
+        for change in (dict(judge=["judge"]),dict(verdicts=["file"]),dict(step_reviews=["file"]),
+                       dict(audit_only=True),dict(evaluation=True)):
+            with self.assertRaises(ValueError):
+                curate.curate(SimpleNamespace(**{**defaults,**change}),io.StringIO())
+
+    def test_provenance_matches_export_format_and_never_labels_a_target(self):
+        script = """
+          import assert from 'node:assert/strict'
+          import {tables} from './experiments/simulated_conversation/export.mjs'
+          import {attribution} from './experiments/simulated_conversation/curate.mjs'
+          const base={purpose:'training',criterion:'any-commit'}
+          const soda={...base,design:'soda'},open={...base,design:'open'}
+          const turns=[{row:{session:'s',text:'First'}},{row:{session:'s',text:'Second'}}]
+          function exported(goal){
+            const config={prompts:{},human:{},assistant:{}}
+            const summary={id:'s',retained:true,unique:{}}
+            return tables(config,[{summary,goal,turns:[]}]).objectives.map(row=>
+              Object.fromEntries(Object.entries(row).map(([k,v])=>[k,String(v)])))
+          }
+          const source={item:'x',module:'scale-soda-0002',role:'speaker1'}
+          const messages=turns.map(({row},i)=>({turn:i*2,text:row.text}))
+          const [a,b]=exported({source,messages})
+          const [brief]=exported({style:'inspiration',nodes:[],entities:[],arrows:[],questions:[]})
+          attribution(soda,turns,[a,b])
+          attribution(open,turns,[brief])
+          for(const variant of [[a],[b,a],[a,{...b,value:a.value}],[a,{...b,field:'0'}],
+                                [a,{...b,item:'y'}],[a,{...b,source:'speaker2'}],[a,brief]])
+            assert.throws(()=>attribution(soda,turns,variant))
+          for(const variant of [[brief,a],[],[a],[{...brief,value:''}],[{...brief,field:'name'}]])
+            assert.throws(()=>attribution(open,turns,variant))
+        """
+        subprocess.run(["node","--input-type=module","-e",script],check=True)
+
     def test_safe_prefix_requires_explicit_approval_and_excludes_stop(self):
         self.votes["one",1]["judge"]=vote("context")
         self.checked[1]["decisions"]=[["first",[0,1]],["second",[2,3]],["done",[4,0]]]
@@ -142,6 +184,39 @@ class Filtering(unittest.TestCase):
 
 @unittest.skipUnless(SOURCE.is_dir(), "Check out the separate human Terra pilot to test JS replay")
 class LiveReplay(unittest.TestCase):
+    def test_executor_only_replay_preserves_committed_repairs_without_any_votes(self):
+        # Reuse real old traces in memory to exercise the two metadata shapes.
+        # This fixture and its mock provenance never become a source edition.
+        editions = {}
+        for (meta,batch),design in zip(list(curate.Edition(SOURCE).sessions())[-2:],("soda","open"),strict=True):
+            sid = meta["session"]
+            row = dict(session=sid,update="",recall="false",record="",source="")
+            if design=="soda":
+                batch["objectives"]=[dict(row,kind="source",record="scale-soda-0001",source="speaker1",
+                                         item="test",field=str(2*i),value=curate.digest(t["row"]["text"].encode()))
+                                     for i,t in enumerate(batch["turns"])]
+            else:
+                meta["human"]=meta["assistant"]
+                batch["objectives"]=[dict(row,kind="brief",item="human",field="style",value="PRIVATE")]
+            info = dict(seed=design,design=design,criterion="any-commit",purpose="training")
+            editions[Path(design)] = SimpleNamespace(info=info,stamp=dict(source=design),
+                                                    sessions=lambda pair=(meta,batch):[pair])
+        args = SimpleNamespace(module=list(editions),verdicts=[],judge=[],executor_only=True,audit_only=False)
+        data = io.StringIO()
+        with patch.object(curate,"Edition",side_effect=editions.get):
+            report = curate.curate(args,data)
+        self.assertEqual(report["format"],curate.EXECUTOR_FORMAT)
+        self.assertEqual(report["judges"],[])
+        self.assertEqual(report["reviews"],[])
+        self.assertGreater(report["reasons"]["rollback"],0)
+        self.assertGreater(report["totals"]["repaired_targets"],0)
+        self.assertNotIn("PRIVATE",data.getvalue()+json.dumps(report))
+        for t in report["turns"]:
+            self.assertEqual(t["judges"],{})
+            if t["example"]=="target":
+                self.assertEqual(t["decisions"]+len(t["rejected_steps"]),t["attempted"])
+                self.assertEqual(t["rolled_back_steps"],[])
+
     def test_unrelated_review_does_not_reclassify_older_source(self):
         # Unmatched steps are rejected at the end. A different edition should
         # never be asked to authorise a step from a later training source.

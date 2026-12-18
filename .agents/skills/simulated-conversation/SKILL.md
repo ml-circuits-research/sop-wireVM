@@ -1,11 +1,15 @@
 ---
 name: simulated-conversation
-description: Produce and independently replay SimulatedConversation sessions for SOP WireVM using a hidden human goal, an external tool-using assistant through pworker, the soplang-nlu reader and the real JS executor. Use when creating, resuming, auditing or exporting simulated dialogue and diagram data. Keep the pilot isolated from training and test.
+description: Produce and independently replay SimulatedConversation sessions for SOP WireVM using open dialogue or a hidden human goal, an external tool-using assistant through pworker, the soplang-nlu reader and the real JS executor. Use when creating, resuming, auditing or exporting simulated dialogue and diagram data. Keep the pilot isolated from training and test.
 ---
 
 # SimulatedConversation
 
 Start in the sop-wireVM root. Read AGENTS.md, the current PLAN.md decision, [the runner](../../../experiments/simulated_conversation/README.md) and [the export contract](../../../experiments/simulated_conversation/MODULE.md). Confirm that the development comparison is complete before starting paid generation. Reuse an existing run when its inputs, actors and prompts match. A new edition needs a new output directory.
+
+## Open dialogue for training
+
+The owner approved a second protocol on 18 December. Use distinct SODA training conversations as seeds for an open exchange. The human sees their own prior turns, assistant replies and the public scene. The teacher receives the current request and public wires at each decision. It never receives a hidden answer. Archive the steps and replay them with the JS executor. Use [executor-only admission](../../../experiments/simulated_conversation/training.md) only for open and SODA training editions. Keep the reviewed comparison and independent transfer sessions separate. The completion and review requirements below apply to the earlier goal-based protocol.
 
 ## Check the experiment
 

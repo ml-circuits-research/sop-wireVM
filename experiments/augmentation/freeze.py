@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from bank import CURATE, AugmentationBank, cpu_layout, require, sha
 import sys
 sys.path.insert(0,str(CURATE))
-from curate import curate, digest
+from curate import curate, digest, executor_source
 from wirevm.sop import parse
 
 
@@ -38,7 +38,12 @@ def coverage(path, catalog):
     return dict(utterances=len(utterances),sequences=len(forms),tools=sum(map(bool,ops.values())),operations=report)
 
 
-def training_source(info):
+def training_source(info, executor_only=None):
+    # paired.py also checks this binding when it reopens immutable inputs.
+    # Only the explicit executor-only path can create it.
+    if executor_only or "criterion" in info:
+        require(executor_only is not False, "Use --executor-only for open and SODA training")
+        return executor_source(info)
     # Only goal draws declared for training. The five paired objectives and
     # independent transfer user must remain outside both arms even with votes.
     require(info.get("seed") and info["seed"] != "pilot", "Calibration seed is not trainable")
@@ -48,7 +53,8 @@ def training_source(info):
     return dict(seed=info["seed"], design=info.get("design"), purpose="training")
 
 
-def freeze(repo, names, out, evaluation=False):
+def freeze(repo, names, out, evaluation=False, executor_only=False):
+    require(not (evaluation and executor_only), "Executor-only admission is training only")
     src=repo/'dataset/assistant'
     editions=[src/name for name in names]
     reviews=[src/'simulated-reviews-v1'/name for name in names]
@@ -64,26 +70,31 @@ def freeze(repo, names, out, evaluation=False):
                     'Expected a reserved transfer edition')
             sources[name]=dict(seed=edition['seed'],design=edition['design'],purpose=edition['purpose'])
         else:
-            sources[name]=training_source(edition)
+            sources[name]=training_source(edition,executor_only)
+        for root in ((module,) if executor_only else (folder,module)):
+            changes=subprocess.check_output(['git','-C',str(repo),'status','--porcelain','--',str(root.resolve())])
+            require(not changes,'Commit the source and any required votes before freezing')
+        if executor_only:
+            continue
         vote=folder/'verdicts.csv.gz'
         info=json.loads((folder/'review.json').read_text())
         require(info['source']==name and info['manifest']==sha(module/'manifest.csv') and
                 info['sha256']==digest(gzip.decompress(vote.read_bytes())),'Unbound review')
-        for root in (folder,module):
-            changes=subprocess.check_output(['git','-C',str(repo),'status','--porcelain','--',str(root.resolve())])
-            require(not changes,'Commit the reviewed source and votes before freezing')
         votes.append(vote)
         if (folder/"step_reviews.csv").exists():
             require(not evaluation,"Call annotations must never modify transfer scores")
             step_reviews.append(folder/"step_reviews.csv")
     out.mkdir(parents=True,exist_ok=True)
-    args=SimpleNamespace(module=editions,verdicts=votes,step_reviews=step_reviews,judge=['codex-review'],audit_only=False,evaluation=evaluation)
+    args=SimpleNamespace(module=editions,verdicts=votes,step_reviews=step_reviews,judge=[] if executor_only else ['codex-review'],
+                         audit_only=False,evaluation=evaluation,executor_only=executor_only)
     groups=out/'groups.jsonl'
     report=out/'report.json'
     config=out/'inputs.json'
     require(not config.exists(),'Use the existing immutable selection or a different directory')
     with groups.open('w') as stream:
         data=curate(args,stream)
+    if executor_only:
+        require(data["training_sources"]==sources, "Executor selection changed during freezing")
     report.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
     variant='twice'
     frozen=dict(variant=variant,revision=revision,modules=names,totals=data['totals'],reasons=data['reasons'])
@@ -102,6 +113,9 @@ if __name__=='__main__':
     p.add_argument('names',nargs='+')
     p.add_argument('--repo',type=Path,default=Path('../sop-llm-dataset'))
     p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--evaluation',action='store_true')
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument('--evaluation',action='store_true')
+    modes.add_argument('--executor-only',action='store_true',
+                       help='Freeze soda/open training programs after technical replay only')
     args=p.parse_args()
-    freeze(args.repo,args.names,args.out,args.evaluation)
+    freeze(args.repo,args.names,args.out,args.evaluation,args.executor_only)

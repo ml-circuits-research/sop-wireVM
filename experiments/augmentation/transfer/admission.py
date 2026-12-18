@@ -10,9 +10,10 @@ import sys
 from intervals import TAGS
 
 HERE = Path(__file__).resolve().parent
-sys.path.extend(map(str, (HERE.parent, HERE.parents[1]/'simulated_conversation')))
+# experiments/editor also has a freeze.py on the usual training PYTHONPATH.
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[1]/'simulated_conversation')]
 from bank import require, selected, sha
-from curate import Edition
+from curate import Edition, EXECUTOR_FORMAT
 from archive import string
 
 
@@ -46,9 +47,9 @@ def tags(path, report):
 def join(report,groups,transfer=False):
     """Join compressed clock to original author/reviewer turn, including earlier skips."""
     split = 'transfer' if transfer else 'train'
-    expected = 'simulated-evaluation-v1' if transfer else 'simulated-training-v1'
-    require(report['format']==expected and report['judges'],'Expected an independent reviewed selection')
     if transfer:
+        require(report['format']=='simulated-evaluation-v1' and report['judges'],
+                'Expected an independent reviewed selection')
         require(not any(r.get('step_review') for r in report['turns']),
                 'Transfer requires whole approved requests')
         eligible = {}
@@ -88,7 +89,15 @@ def objectives(rows):
     return {k:tuple(sorted(v)) for k,v in items.items()}
 
 
-def goal_digest(obj):
+def goal_digest(obj, design=None):
+    if design == 'open':
+        # A free conversation has attribution only. Domain-separate it from
+        # objectives, keeping the independent public-input overlap test below.
+        require(len(obj)==1, 'Expected one open conversation brief')
+        row = dict(obj[0])
+        require(row['kind']=='brief' and row['field']=='style' and row['item']=='human'
+                and row['value'].strip(), 'Invalid open conversation brief')
+        return sha256(b'open-brief\0'+row['value'].casefold().encode()).hexdigest()
     # A change in style alone is not a new goal.
     content = [row for row in obj if dict(row)['kind']!='brief']
     require(content,'No objectives')
@@ -141,6 +150,9 @@ class Cohort:
                 group, = json.loads(line)
                 self.groups.append(group)
         self.original = join(self.report,self.groups,transfer)
+        executor = self.report["format"] == EXECUTOR_FORMAT
+        if executor:
+            require(self.report["training_sources"] == info["training_sources"], "Different executor sources")
         require(self.groups and len(self.groups)==info['totals'][purpose+'_sessions']
                 and len(self.targets())==info['totals']['target']
                 and ('encoder' not in info or info['totals']['target']==info['encoder']['requests']),
@@ -163,7 +175,8 @@ class Cohort:
             self.sessions.update(sessions)
             self.actors.add(actor.casefold())
             self.seeds.add(seed)
-            self.goals.update(goal_digest(obj) for obj in goals.values())
+            design = edition.info['design'] if executor else None
+            self.goals.update(goal_digest(obj,design) for obj in goals.values())
             item = dict(source=name,actor=actor,seed=seed,manifest=entry['manifest'])
             if transfer:
                 require(info['evaluation_sources'][name]==dict(seed=seed,design='transfer',purpose='evaluation'),
@@ -171,7 +184,7 @@ class Cohort:
                 item.update(bind_goals(edition.info,goals,sessions))
             else:
                 from freeze import training_source
-                require(training_source(edition.info)==info['training_sources'][name],
+                require(training_source(edition.info,executor)==info['training_sources'][name],
                         'Transfer set in training selection')
             self.metadata['modules'].append(item)
 
