@@ -95,6 +95,8 @@ async function testPage(action){
     const key=el('#api-key')
     check(key.type==='password'&&!key.value,'key must be masked and empty')
     select(el('#api-provider'),provider)
+    select(el('#api-preset'),'custom')
+    check(!el('#api-custom').hidden,'cannot enter a custom model')
     fill(el('#api-model'),'browser-'+provider)
     fill(key,'test-key-'+provider)
     check(!el('#api-history'),'unexpected transcript switch')
@@ -129,6 +131,27 @@ async function testPage(action){
   if(action==='settings'){
     await wait(()=>el('#api-settings')?.onclick)
     check(el('#mode').value==='toolVSS','local default changed')
+    for(const [provider,choices] of Object.entries({
+      openai:['gpt-6.1-terra','gpt-6.2-sol','gpt-6-luna'],
+      anthropic:['claude-opus-5-5','claude-sonnet-5-5','claude-haiku-5-5']
+    })){
+      for(const [index,model] of choices.entries()){
+        el('#api-settings').click()
+        if(index){
+          check(el('#api-preset').value===choices[index-1],'previous preset lost')
+        }else{
+          select(el('#api-provider'),provider)
+          check(!el('#api-preset').value&&!el('#api-key').value,'provider switch reused selection')
+          fill(el('#api-key'),'test-key-'+provider)
+        }
+        check(all('#api-preset option').map(x=>x.value).join()===['',...choices,'custom'].join(),'wrong presets')
+        select(el('#api-preset'),model)
+        check(el('#api-custom').hidden,'custom input shown for known model')
+        el('#api-save').click()
+        const saved=JSON.parse(localStorage.getItem('circuit-chat.api.v1'))
+        check(saved.model===model&&saved.provider===provider&&saved.key==='test-key-'+provider,'incorrect settings')
+      }
+    }
     settings('openai')
     // The previous release may have stored this flag. It must be ignored.
     const old=JSON.parse(localStorage.getItem('circuit-chat.api.v1'))
