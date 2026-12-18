@@ -74,6 +74,14 @@ class Data:
         return (self.vectors[where],self.terms[where].long(),gpu(self.sizes[keys])),gpu(inv),gpu(kinds),gpu(a),gpu(labels)
 
 
+def exact_requests(types,rows,hit):
+    # types always has one row per request. The model input may instead
+    # be a tuple (wire IDs, reference edges) of unrelated length.
+    failed=rows.new_zeros(len(types))
+    failed.index_add_(0,rows,(~hit).long())
+    return (failed==0).sum()
+
+
 def loss(m,b):
     encoding,ids,types,rows,target=b
     with torch.autocast('cuda',dtype=torch.bfloat16):
@@ -84,9 +92,7 @@ def loss(m,b):
         value=(term+args)/len(rows)
     with torch.no_grad():
         hit=(ops.argmax(-1)==target[:,2]) & ((slots.argmax(-1)==target[:,3:]) | (target[:,3:]<0)).all(-1)
-        failed=torch.zeros(len(ids),device='cuda',dtype=torch.long)
-        failed.index_add_(0,rows,(~hit).long())
-        stats=torch.stack([term.detach().float(),args.detach().float(),hit.sum().float(),(failed==0).sum().float()])
+        stats=torch.stack([term.detach().float(),args.detach().float(),hit.sum().float(),exact_requests(types,rows,hit).float()])
     return value,stats,len(rows)
 
 
