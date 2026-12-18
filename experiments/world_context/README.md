@@ -515,3 +515,32 @@ Use the environment for the paired continuation, rVSS at soplang-nlu b063a72 and
 2. For each phase (write, then check) and actor (agy, devin-swe2), register a PWorker job for that actor and run `node "$W/return_language.mjs" "$actor" "$phase" "$JOB" 24` for singles, or use `26 --joint` for the two-part module. Each actor writes one half and checks the other half. Capture responses once. Outputs from another generation can differ.
 3. Run `node "$W/return_verify.mjs" 0 48` and `python -B "$W/return_edition.py"` for [single results](results/return-language.csv). Run `node "$W/joint_verify.mjs" 0 52` and `python -B "$W/joint_edition.py"` for [compound results](results/joint-language.csv). Each verifier reads the source, restores the before-state, supplies the new syntax from soplang-nlu and executes each target in JavaScript. The final two findings must have both visible replies and sources. We retain unsuccessful attempts with reasons.
 4. Run `node "$W/joint_eval.mjs" 0 1` and `python -B "$W/joint_report.py"` for the [published pair](results/joint-development.csv) at demo release ce85e76758bfaa5d. Use the pinned demo checkout when reproducing. Among 240 dev proposals, 216 were accepted before inference. Each starts at the reference state. Models must produce all their own calls. We count both expected (subject, field, value) findings delivered in visible replies. A separate strict column also requires identical displayed text and public after-state. This is a targeted development probe. It does not estimate whole conversation success. A match of normalized words means an overlap with this training overlay only.
+
+## Matched continuation on joint requests
+
+Use the existing mixed-return input banks and public language CSVs. No development text, future results or reference answers are used as features. Each additional training target is verified again in a newly restored JS transaction. Every pointer is checked at that decision. SOP readouts of state before and after execution must reproduce the published hashes. The original program is repeated in the control for each replaced two-part slot. Both arms see the same prior sessions, including the same single-question paraphrases. This tests exposure to the new intents and their wording together. It is not an ablation of syntax, a test of training from scratch or a gain from extra optimization steps.
+
+```bash
+python -B "$W/language_bank.py" --freeze
+for i in {0..5}; do
+  node "$W/language_pack.mjs" "$i" 6 > "$WORKDIR/language/bank-$i.jsonl"
+done
+python -B "$W/language_bank.py" 6
+python -B "$W/language_trial.py" --cpu
+```
+
+The [CPU check](results/language-input.json) binds arrays and training order for the [PWorker job](../../workflows/jobs/wirevm-joint-language.md). The shared base is twice at epoch 4 for each model. We restore AdamW. We make 417 updates for 106,641 presentations including 79,679 with ten or more previous turns and over 100 state wires. Counted targets include STOP. The 680 replacements increase target decisions from 296,226 to 297,386. No published model or tool menu changes here.
+
+Run the standard PWorker plan and submit commands with kind wirevm-joint-language. Score the two epoch-5 archives per model even when one loses to its parent. Preserve the epoch-4 comparator in the run summary. Use the same panel as the fixed public pair.
+
+```bash
+export PYTHONPATH="experiments/use_cases:$PYTHONPATH"
+python -B "$W/outcomes.py" dev --language
+for arm in single-language joint-language; do
+  node "$W/joint_eval.mjs" 0 1 "$arm"
+done
+python -B "$W/joint_report.py" --paired
+for m in toolVSS wireVSS; do
+  python -B "$W/transfer_check.py" "$m" --language
+done
+```
