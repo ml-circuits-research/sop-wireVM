@@ -4,6 +4,16 @@
 
 ## Ce se poate încerca și verifica · 18 decembrie 2026
 
+### Review disponibil · 21:19 CET
+
+[Catalogul celor două modele publice](experiments/world_context/results/review-ce85e76758bfaa5d.csv) · [definiții și verificare](experiments/use_cases/README.md) · [date noi](https://github.com/ml-circuits-research/sop-llm-dataset/tree/c40754ac/dataset/assistant) · [loturile noii comparații](experiments/world_context/results/language-input.json).
+
+**Ce merită verificat independent.** Din 281 de rânduri suprapuse, inclusiv totalul, 56 lipsesc din baza de antrenare și 56 lipsesc din toate cele trei împărțiri de evaluare. Cele două grupuri au 54 de rânduri în comun. Verificați dacă definițiile măsoară ce îi trebuie omului, în special la corecturi, clarificări și două solicitări simultane. Pentru cererile compuse verificați separat intenția, cele două rezultate vizibile și atribuirea persoanei. În testul obișnuit sunt **zero din 28.972** de cereri cu minimum zece schimburi anterioare și peste 100 de fire. Cele 216 probe noi au lumea corectă la începutul cererii. Rămâne de măsurat ce se întâmplă după ce modelul construiește singur aceste istorice.
+
+**Cât din antrenare respectă ambele cerințe.** În demo, toolVSS roles are 0/4.520.175 prezentări lungi și wireVSS steps are 62.931/3.706.033 (1,70%). Pentru noile variante în curs, 79.679/106.641 (74,72%) în continuarea experimentală și 79.679/3.722.781 (2,14%) cumulat cu cele patru treceri inițiale. Volumul cumulat include repetări. Nu avem încă o antrenare majoritar pe istorice lungi de la început. Nu toate istoricele mari sunt conversații naturale. Unele sunt compuse din editări independente și fapte fără legătură. Cititorul este rVSS. Agentul care scrie enunțul și cel care îl verifică alternează pe ambele împărțiri. Evaluarea nu dovedește transfer la un vorbitor independent.
+
+**Ce nu e în acest review.** PWorker gpu-eded163c8c2a compară cereri simple și duble la ambele modele. Rezultatele finale urmează separat. Noile formulări de desen în pregătire nu sunt numărate ca date acceptate. Versiunea din demo rămâne cea de mai jos.
+
 ### Demo public · ce85e76758bfaa5d
 
 [Demo](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) · [16 modele locale](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) · [versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/915f6d1) · [catalog pe 281 de cazuri pentru fiecare candidat](experiments/world_context/results/review-roles.csv)

@@ -10,7 +10,7 @@ from role_data import schedule
 folder=ROOT.parent/'role-observations'
 def selected(mode):return folder/'twice-731'/('roles-twice-'+mode)
 
-def coverage():
+def coverage(public=False):
     info,menu=source('typed')
     with (CAT/'cases.csv').open() as f:rules=index_cases(csv.DictReader(f))
     names=[row['id'] for row in menu['public']]
@@ -20,6 +20,13 @@ def coverage():
     for mode in MODES:
         path=selected(mode)
         n=read(path/'selected.json')['selected']
+        if public and mode=='wireVSS':
+            path=ROOT.parent/'seed-731'/'twice-wireVSS'
+            parent=read(path/'selected.json')
+            trial,=[r for r in read(OUT/'steps-inputs.json') if r['model']==mode]
+            assert parent['selected']==trial['curve'][0]['epoch']==4
+            assert parent['archive']==trial['curve'][0]['archive']
+            n=parent['selected']
         index=np.zeros(len(raw['dev']),dtype=int)
         for i in range(n):
             order=np.concatenate(schedule(raw,False,i)).astype('<i4')
@@ -56,7 +63,12 @@ def coverage():
     assert set(totals).issubset(r['case'] for r in matrix)
     for r in matrix:assert totals[r['case']]['rows']==int(r['train']),r['case']
     print('Presentations',totals['all'])
-    (ROOT/'roles-coverage.json').write_text(json.dumps(totals))
+    if public:
+        for r in matrix:assert not int(r['long_train'])
+        save('base-exposure.csv',[dict(case=r['case'],train=r['train'],
+            **{mode:totals[r['case']][mode] for mode in MODES}) for r in matrix])
+    else:
+        (ROOT/'roles-coverage.json').write_text(json.dumps(totals))
 
 
 def build():
@@ -112,4 +124,5 @@ if __name__=='__main__':
     import sys
     assert __debug__
     if sys.argv[1:]==['--counts']:coverage()
+    elif sys.argv[1:]==['--public-counts']:coverage(public=True)
     else:build()
