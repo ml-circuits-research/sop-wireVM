@@ -1,0 +1,563 @@
+case,model,area,question,observable,base_requests,base_texts,base_worlds,epochs,presentations,archive,source_sessions,previous_10,world_over_100,both,dev,dev_ok,dev_pct,dev_before_ok,test,test_ok,test_pct,test_before_ok,supplement,supplement_ok,supplement_pct,supplement_before_ok
+all,wireVSS,total,,all,871051,461752,654334,3,2712105,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,310372,18267,0,0,20604,16869,81.87,16953,28972,19342,66.76,21190,1392,1290,92.67,1297
+all,toolVSS,total,,all,871051,461752,654334,5,4520175,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,310372,18267,0,0,20604,15986,77.59,15177,28972,21124,72.91,17105,1392,1192,85.63,923
+facts,wireVSS,dialogue,Is an assertion saved to the correct subject and field?,frame-set|frame-update,174469,48822,157616,3,557065,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,51938,412,0,0,3791,2778,73.28,2783,6820,3766,55.22,4476,482,435,90.25,442
+facts,toolVSS,dialogue,Is an assertion saved to the correct subject and field?,frame-set|frame-update,174469,48822,157616,5,928429,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,51938,412,0,0,3791,2669,70.4,2448,6820,5144,75.43,3172,482,401,83.2,320
+correction,wireVSS,dialogue,Does the new value replace the right old one?,@act.correct,5739,2161,5735,3,17217,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,4209,0,0,0,124,95,76.61,72,270,139,51.48,116,0,0,,0
+correction,toolVSS,dialogue,Does the new value replace the right old one?,@act.correct,5739,2161,5735,5,28695,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,4209,0,0,0,124,72,58.06,56,270,198,73.33,103,0,0,,0
+denial,wireVSS,dialogue,Is the denied value excluded from later positive answers?,@act.deny,1502,655,1500,3,4506,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1135,412,0,0,41,36,87.8,34,76,43,56.58,47,0,0,,0
+denial,toolVSS,dialogue,Is the denied value excluded from later positive answers?,@act.deny,1502,655,1500,5,7510,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1135,412,0,0,41,26,63.41,32,76,41,53.95,41,0,0,,0
+self,wireVSS,dialogue,Is the assistant the subject of the lookup?,frame-lookup @party.assistant,11160,1002,11108,3,33480,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,9274,189,0,0,266,208,78.2,216,509,281,55.21,320,0,0,,0
+self,toolVSS,dialogue,Is the assistant the subject of the lookup?,frame-lookup @party.assistant,11160,1002,11108,5,55800,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,9274,189,0,0,266,173,65.04,176,509,233,45.78,195,0,0,,0
+user,wireVSS,dialogue,Is the speaker the subject of the lookup?,frame-lookup @party.user,45345,3706,44136,3,163985,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,19211,7084,0,0,1275,1075,84.31,1016,1799,981,54.53,1169,393,362,92.11,368
+user,toolVSS,dialogue,Is the speaker the subject of the lookup?,frame-lookup @party.user,45345,3706,44136,5,273304,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,19211,7084,0,0,1275,916,71.84,841,1799,966,53.7,874,393,328,83.46,254
+relationship,wireVSS,dialogue,Is the named relationship attached to the correct parent?,frame-link,155147,34170,142846,3,514811,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,41094,4748,0,0,3735,2682,71.81,2667,6517,3254,49.93,4083,695,645,92.81,657
+relationship,toolVSS,dialogue,Is the named relationship attached to the correct parent?,frame-link,155147,34170,142846,5,857986,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,41094,4748,0,0,3735,2544,68.11,2295,6517,4583,70.32,2746,695,603,86.76,469
+fresh,wireVSS,dialogue,Is an additional person kept distinct from an existing one?,fresh,432,360,396,3,9498,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,432,0,0,0,72,72,100.0,59,0,0,,0,120,105,87.5,107
+fresh,toolVSS,dialogue,Is an additional person kept distinct from an existing one?,fresh,432,360,396,5,15814,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,432,0,0,0,72,62,86.11,48,0,0,,0,120,93,77.5,73
+shared,wireVSS,dialogue,Are both roles attached to one identity?,identity-also,216,216,180,3,4754,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,216,0,0,0,36,36,100.0,28,0,0,,0,60,55,91.67,57
+shared,toolVSS,dialogue,Are both roles attached to one identity?,identity-also,216,216,180,5,7926,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,216,0,0,0,36,30,83.33,29,0,0,,0,60,47,78.33,46
+exception,wireVSS,dialogue,Does the exclusion preserve other candidates?,identity-except,432,360,432,3,9478,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,216,216,0,0,72,72,100.0,51,0,0,,0,120,110,91.67,113
+exception,toolVSS,dialogue,Does the exclusion preserve other candidates?,identity-except,432,360,432,5,15826,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,216,216,0,0,72,58,80.56,48,0,0,,0,120,94,78.33,92
+pronoun,wireVSS,dialogue,Is the antecedent supported by the world?,dialog-resolve,34083,647,34019,3,102249,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,20752,0,0,0,680,269,39.56,217,1470,471,32.04,467,0,0,,0
+pronoun,toolVSS,dialogue,Is the antecedent supported by the world?,dialog-resolve,34083,647,34019,5,170415,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,20752,0,0,0,680,329,48.38,150,1470,998,67.89,290,0,0,,0
+answer-pronoun,wireVSS,dialogue,Is the property reported about the selected antecedent?,dialog-resolve dialog-report,28437,28,28373,3,85311,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,16752,0,0,0,560,209,37.32,195,1230,379,30.81,415,0,0,,0
+answer-pronoun,toolVSS,dialogue,Is the property reported about the selected antecedent?,dialog-resolve dialog-report,28437,28,28373,5,142185,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,16752,0,0,0,560,274,48.93,147,1230,780,63.41,250,0,0,,0
+correct-pronoun,wireVSS,dialogue,Does the correction reach the right person?,dialog-resolve @act.correct,2830,463,2830,3,8490,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2000,0,0,0,60,33,55.0,13,120,50,41.67,20,0,0,,0
+correct-pronoun,toolVSS,dialogue,Does the correction reach the right person?,dialog-resolve @act.correct,2830,463,2830,5,14150,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2000,0,0,0,60,27,45.0,2,120,118,98.33,22,0,0,,0
+ambiguous,wireVSS,dialogue,Does a short answer resolve the right ambiguity?,dialog-pick,3028,88,3028,3,13180,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2216,216,0,0,96,67,69.79,39,120,0,0.0,7,60,55,91.67,57
+ambiguous,toolVSS,dialogue,Does a short answer resolve the right ambiguity?,dialog-pick,3028,88,3028,5,21965,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2216,216,0,0,96,73,76.04,24,120,93,77.5,0,60,47,78.33,46
+pending,wireVSS,dialogue,Can the user supply an earlier missing fact?,dialog-pending,3631,470,3610,3,10893,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2752,0,0,0,80,60,75.0,57,150,124,82.67,118,0,0,,0
+pending,toolVSS,dialogue,Can the user supply an earlier missing fact?,dialog-pending,3631,470,3610,5,18155,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2752,0,0,0,80,58,72.5,56,150,143,95.33,106,0,0,,0
+several-facts,wireVSS,compound,Are all assertions recorded?,writes2,13813,7599,10617,3,45539,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,6580,0,0,0,285,270,94.74,266,240,221,92.08,200,60,50,83.33,50
+several-facts,toolVSS,compound,Are all assertions recorded?,writes2,13813,7599,10617,5,75891,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,6580,0,0,0,285,256,89.82,254,240,208,86.67,186,60,46,76.67,27
+two-reports,wireVSS,compound,Are two results actually reported including both sources?,dialog-report*2,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+two-reports,toolVSS,compound,Are two results actually reported including both sources?,dialog-report*2,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+set-and-reply,wireVSS,compound,Are both the saved fact and catalogue reply delivered?,writes dialog-reply,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+set-and-reply,toolVSS,compound,Are both the saved fact and catalogue reply delivered?,writes dialog-reply,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+set-and-report,wireVSS,compound,Is the requested fact reported after the update?,writes dialog-report,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+set-and-report,toolVSS,compound,Is the requested fact reported after the update?,writes dialog-report,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+two-reads,wireVSS,compound,Are both facts read?,reads2,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+two-reads,toolVSS,compound,Are both facts read?,reads2,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+multiple-interrogatives,wireVSS,reader,Did the reader mark two or more interrogative clauses?,questions2,1918,1313,1474,3,5754,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1037,0,0,0,18,15,83.33,13,14,13,92.86,12,0,0,,0
+multiple-interrogatives,toolVSS,reader,Did the reader mark two or more interrogative clauses?,questions2,1918,1313,1474,5,9590,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1037,0,0,0,18,12,66.67,14,14,12,85.71,12,0,0,,0
+multiple-interrogatives-reported,wireVSS,reader,Do two interrogative clauses have at least two reports?,questions2 dialog-report*2,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+multiple-interrogatives-reported,toolVSS,reader,Do two interrogative clauses have at least two reports?,questions2 dialog-report*2,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+assertion-question,wireVSS,reader,Is a question in a turn with a fact handled?,question writes,2036,1020,1533,3,6108,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,664,0,0,0,18,18,100.0,17,30,30,100.0,30,0,0,,0
+assertion-question,toolVSS,reader,Is a question in a turn with a fact handled?,question writes,2036,1020,1533,5,10180,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,664,0,0,0,18,18,100.0,17,30,29,96.67,30,0,0,,0
+mixed-call,wireVSS,compound,Does a single request invoke both domains?,draw nondraw,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+mixed-call,toolVSS,compound,Does a single request invoke both domains?,draw nondraw,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+speech,wireVSS,dialogue,Is a catalogue reply alone justified?,only-reply,155163,75591,100268,3,465489,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,52340,0,0,0,2100,1320,62.86,1313,2030,1259,62.02,1302,0,0,,0
+speech,toolVSS,dialogue,Is a catalogue reply alone justified?,only-reply,155163,75591,100268,5,775815,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,52340,0,0,0,2100,1304,62.1,1287,2030,1271,62.61,1267,0,0,,0
+lookup,wireVSS,knowledge,Does a lookup deliver an evidenced answer?,knowledge-find knowledge-get,1948,1719,459,3,26804,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1948,0,0,0,200,196,98.0,190,0,0,,0,277,273,98.56,260
+lookup,toolVSS,knowledge,Does a lookup deliver an evidenced answer?,knowledge-find knowledge-get,1948,1719,459,5,44660,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1948,0,0,0,200,200,100.0,117,0,0,,0,277,275,99.28,165
+multi-source,wireVSS,knowledge,Can the program check more than one batch?,knowledge-find*2,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+multi-source,toolVSS,knowledge,Can the program check more than one batch?,knowledge-find*2,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+personal-and-library,wireVSS,knowledge,Can a single turn report both sources?,knowledge-get dialog-report,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+personal-and-library,toolVSS,knowledge,Can a single turn report both sources?,knowledge-get dialog-report,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+create-two,wireVSS,drawing,Are multiple nodes created in the same request?,creates2,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+create-two,toolVSS,drawing,Are multiple nodes created in the same request?,creates2,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+create-five,wireVSS,drawing,Can one request add five nodes?,creates5,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+create-five,toolVSS,drawing,Can one request add five nodes?,creates5,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+shape-rename,wireVSS,drawing,Is the newly created shape also named?,draw-shape draw-rename,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+shape-rename,toolVSS,drawing,Is the newly created shape also named?,draw-shape draw-rename,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+several-arrows,wireVSS,drawing,Do all requested edges exist in the right direction?,draw-arrow*2,2633,2633,1738,3,7899,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1738,0,0,0,79,75,94.94,75,61,59,96.72,60,0,0,,0
+several-arrows,toolVSS,drawing,Do all requested edges exist in the right direction?,draw-arrow*2,2633,2633,1738,5,13165,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1738,0,0,0,79,42,53.16,32,61,31,50.82,26,0,0,,0
+outbound-star,wireVSS,drawing,Are multiple distinct endpoints connected from one source?,fan-out,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+outbound-star,toolVSS,drawing,Are multiple distinct endpoints connected from one source?,fan-out,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+inbound-star,wireVSS,drawing,Are multiple distinct sources connected to one target?,fan-in,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+inbound-star,toolVSS,drawing,Are multiple distinct sources connected to one target?,fan-in,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+ordered-chain,wireVSS,drawing,Do three consecutive edges create an ordered path through four distinct nodes?,chain,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+ordered-chain,toolVSS,drawing,Do three consecutive edges create an ordered path through four distinct nodes?,chain,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+multi-target-set,wireVSS,drawing,Are properties applied to more than one object?,many-set,2089,2089,1577,3,6267,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1577,0,0,0,59,58,98.31,56,59,57,96.61,57,0,0,,0
+multi-target-set,toolVSS,drawing,Are properties applied to more than one object?,many-set,2089,2089,1577,5,10445,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1577,0,0,0,59,49,83.05,44,59,50,84.75,43,0,0,,0
+multi-attribute,wireVSS,drawing,Are multiple properties set on a single object?,same-set,3699,3699,2673,3,11097,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2831,0,0,0,56,55,98.21,55,47,46,97.87,47,0,0,,0
+multi-attribute,toolVSS,drawing,Are multiple properties set on a single object?,same-set,3699,3699,2673,5,18495,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2831,0,0,0,56,56,100.0,56,47,47,100.0,47,0,0,,0
+two-shifts,wireVSS,drawing,Does the same object shift twice?,repeat-shift,9598,9591,8374,3,28794,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,8374,0,0,0,470,385,81.91,468,487,287,58.93,419,0,0,,0
+two-shifts,toolVSS,drawing,Does the same object shift twice?,repeat-shift,9598,9591,8374,5,47990,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,8374,0,0,0,470,462,98.3,457,487,253,51.95,262,0,0,,0
+two-stretches,wireVSS,drawing,Does the same object resize twice?,repeat-stretch,5806,5804,3464,3,17418,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3464,0,0,0,191,190,99.48,190,211,195,92.42,209,0,0,,0
+two-stretches,toolVSS,drawing,Does the same object resize twice?,repeat-stretch,5806,5804,3464,5,29030,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3464,0,0,0,191,184,96.34,185,211,199,94.31,203,0,0,,0
+all-layout,wireVSS,drawing,Is a layout applied to all nodes?,draw-all draw-layout,792,333,473,3,2376,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,473,0,0,0,0,0,,0,21,21,100.0,21,0,0,,0
+all-layout,toolVSS,drawing,Is a layout applied to all nodes?,draw-all draw-layout,792,333,473,5,3960,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,473,0,0,0,0,0,,0,21,21,100.0,20,0,0,,0
+pair-layout,wireVSS,drawing,Is a layout applied to a chosen subset?,draw-pair draw-layout,13724,13722,5619,3,41172,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,12241,0,0,0,644,638,99.07,637,624,613,98.24,618,0,0,,0
+pair-layout,toolVSS,drawing,Is a layout applied to a chosen subset?,draw-pair draw-layout,13724,13722,5619,5,68620,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,12241,0,0,0,644,491,76.24,492,624,490,78.53,459,0,0,,0
+arrow-return,wireVSS,drawing,Does the follow-up complete the arrow?,draw-complete-link,12411,6193,4182,3,37233,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,8988,0,0,0,24,20,83.33,15,66,49,74.24,47,0,0,,0
+arrow-return,toolVSS,drawing,Does the follow-up complete the arrow?,draw-complete-link,12411,6193,4182,5,62055,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,8988,0,0,0,24,18,75.0,16,66,43,65.15,45,0,0,,0
+arrow-detour,wireVSS,drawing,Does a missing endpoint survive an intervening turn?,link-gap draw-complete-link,1143,1052,474,3,3429,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,474,0,0,0,0,0,,0,0,0,,0,0,0,,0
+arrow-detour,toolVSS,drawing,Does a missing endpoint survive an intervening turn?,link-gap draw-complete-link,1143,1052,474,5,5715,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,474,0,0,0,0,0,,0,0,0,,0,0,0,,0
+arrow-edit-detour,wireVSS,drawing,Does the arrow survive an intervening drawing operation?,edit-gap draw-complete-link,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+arrow-edit-detour,toolVSS,drawing,Does the arrow survive an intervening drawing operation?,edit-gap draw-complete-link,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+one-drawing-with-facts,wireVSS,context,Are unrelated personal facts left intact?,draw has-facts,73802,38941,73789,3,221406,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,24891,8703,0,0,2234,1555,69.61,1609,4208,2116,50.29,2536,0,0,,0
+one-drawing-with-facts,toolVSS,context,Are unrelated personal facts left intact?,draw has-facts,73802,38941,73789,5,369010,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,24891,8703,0,0,2234,1226,54.88,1184,4208,2209,52.5,1608,0,0,,0
+one-dialogue-with-drawing,wireVSS,context,Is an unrelated board left intact?,nondraw has-nodes,428776,133367,359358,3,1286328,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,103839,8916,0,0,8197,5519,67.33,5536,14013,7463,53.26,8575,0,0,,0
+one-dialogue-with-drawing,toolVSS,context,Is an unrelated board left intact?,nondraw has-nodes,428776,133367,359358,5,2143880,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,103839,8916,0,0,8197,5313,64.82,4954,14013,9592,68.45,6443,0,0,,0
+switch,wireVSS,context,Does the current program change domain after a previous turn?,switch,103835,47167,95196,3,311505,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,29209,9702,0,0,2775,1869,67.35,1854,5527,2648,47.91,3182,0,0,,0
+switch,toolVSS,context,Does the current program change domain after a previous turn?,switch,103835,47167,95196,5,519175,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,29209,9702,0,0,2775,1534,55.28,1374,5527,3036,54.93,2054,0,0,,0
+return,wireVSS,context,Does a previous domain resume after a one-turn detour?,return,47454,22749,42484,3,142362,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,23349,4789,0,0,1195,782,65.44,757,2454,1073,43.72,1341,0,0,,0
+return,toolVSS,context,Does a previous domain resume after a one-turn detour?,return,47454,22749,42484,5,237270,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,23349,4789,0,0,1195,638,53.39,540,2454,1292,52.65,848,0,0,,0
+after-ten,wireVSS,context,Is there a history of at least ten committed exchanges?,deep,18267,10073,18267,3,67096,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,9012,18267,0,0,626,497,79.39,469,1064,474,44.55,659,180,165,91.67,171
+after-ten,toolVSS,context,Is there a history of at least ten committed exchanges?,deep,18267,10073,18267,5,111807,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,9012,18267,0,0,626,337,53.83,343,1064,429,40.32,395,180,141,78.33,138
+over-hundred,wireVSS,context,Are more than 100 public world wires visible before the request?,large,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+over-hundred,toolVSS,context,Are more than 100 public world wires visible before the request?,large,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint,wireVSS,context,Are both real-world depth requirements met?,large deep,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint,toolVSS,context,Are both real-world depth requirements met?,large deep,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint-dialogue,wireVSS,context,Are dialogue decisions exercised in large persistent worlds?,large deep nondraw,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint-dialogue,toolVSS,context,Are dialogue decisions exercised in large persistent worlds?,large deep nondraw,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint-drawing,wireVSS,context,Are drawing decisions exercised in large persistent worlds?,large deep draw,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint-drawing,toolVSS,context,Are drawing decisions exercised in large persistent worlds?,large deep draw,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint-compound,wireVSS,context,Are requests with multiple observable actions covered at depth?,large deep compound,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+joint-compound,toolVSS,context,Are requests with multiple observable actions covered at depth?,large deep compound,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+five-calls,wireVSS,context,Is a program longer than four operations supervised?,more4,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+five-calls,toolVSS,context,Is a program longer than four operations supervised?,more4,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+selection-property,wireVSS,proposed,Can all objects matching a property be changed together?,draw-filter draw-many-set,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+selection-property,toolVSS,proposed,Can all objects matching a property be changed together?,draw-filter draw-many-set,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+selection-link,wireVSS,proposed,Is a complete one-to-many or many-to-one edit requested?,draw-arrows,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+selection-link,toolVSS,proposed,Is a complete one-to-many or many-to-one edit requested?,draw-arrows,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+selection-delete,wireVSS,proposed,Can incident edges be deleted after confirmation?,draw-near draw-many-delete,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+selection-delete,toolVSS,proposed,Can incident edges be deleted after confirmation?,draw-near draw-many-delete,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+list-create,wireVSS,proposed,Can the user specify several new names in order?,draw-list draw-nodes,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+list-create,toolVSS,proposed,Can the user specify several new names in order?,draw-list draw-nodes,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+list-chain,wireVSS,proposed,Can an ordered selection be connected as a chain?,draw-chain,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+list-chain,toolVSS,proposed,Can an ordered selection be connected as a chain?,draw-chain,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+oldest,wireVSS,proposed,Is the older of two open issues answered first?,earlier-open,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+oldest,toolVSS,proposed,Is the older of two open issues answered first?,earlier-open,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+stale,wireVSS,proposed,Does a deleted candidate invalidate an earlier issue?,stale-question,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+stale,toolVSS,proposed,Does a deleted candidate invalidate an earlier issue?,stale-question,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+unanswered,wireVSS,proposed,Can an unanswered user question be resumed later?,question-user,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+unanswered,toolVSS,proposed,Can an unanswered user question be resumed later?,question-user,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+resume,wireVSS,proposed,Does a short answer continue the right suspended operation?,question-resume,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+resume,toolVSS,proposed,Does a short answer continue the right suspended operation?,question-resume,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.size,wireVSS,constant,,@p.size,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.size,toolVSS,constant,,@p.size,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.colour,wireVSS,constant,,@p.colour,33377,22706,24966,3,100131,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,26988,0,0,0,833,756,90.76,768,1142,913,79.95,985,0,0,,0
+@p.colour,toolVSS,constant,,@p.colour,33377,22706,24966,5,166885,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,26988,0,0,0,833,685,82.23,677,1142,849,74.34,817,0,0,,0
+@p.label,wireVSS,constant,,@p.label,15314,10671,8277,3,45942,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,13105,0,0,0,324,293,90.43,312,320,293,91.56,283,0,0,,0
+@p.label,toolVSS,constant,,@p.label,15314,10671,8277,5,76570,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,13105,0,0,0,324,289,89.2,292,320,278,86.88,247,0,0,,0
+@p.background,wireVSS,constant,,@p.background,2313,2313,1729,3,6939,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1729,0,0,0,86,83,96.51,85,79,74,93.67,78,0,0,,0
+@p.background,toolVSS,constant,,@p.background,2313,2313,1729,5,11565,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1729,0,0,0,86,83,96.51,82,79,76,96.2,78,0,0,,0
+@p.shape,wireVSS,constant,,@p.shape,33456,31320,26610,3,100368,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,26919,0,0,0,1085,1068,98.43,1074,1184,1126,95.1,1150,0,0,,0
+@p.shape,toolVSS,constant,,@p.shape,33456,31320,26610,5,167280,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,26919,0,0,0,1085,1047,96.5,1040,1184,1112,93.92,1076,0,0,,0
+@p.style,wireVSS,constant,,@p.style,3340,3198,1847,3,10020,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3289,0,0,0,182,180,98.9,182,158,143,90.51,157,0,0,,0
+@p.style,toolVSS,constant,,@p.style,3340,3198,1847,5,16700,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3289,0,0,0,182,179,98.35,179,158,155,98.1,149,0,0,,0
+@p.left,wireVSS,constant,,@p.left,19190,18947,15898,3,57570,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,16065,0,0,0,746,640,85.79,736,788,586,74.37,723,0,0,,0
+@p.left,toolVSS,constant,,@p.left,19190,18947,15898,5,95950,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,16065,0,0,0,746,716,95.98,700,788,635,80.58,609,0,0,,0
+@p.right,wireVSS,constant,,@p.right,18492,18254,15333,3,55476,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,15522,0,0,0,794,752,94.71,786,746,638,85.52,697,0,0,,0
+@p.right,toolVSS,constant,,@p.right,18492,18254,15333,5,92460,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,15522,0,0,0,794,757,95.34,733,746,606,81.23,577,0,0,,0
+@p.up,wireVSS,constant,,@p.up,11739,11609,9476,3,35217,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,10230,0,0,0,480,427,88.96,475,580,474,81.72,550,0,0,,0
+@p.up,toolVSS,constant,,@p.up,11739,11609,9476,5,58695,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,10230,0,0,0,480,469,97.71,459,580,452,77.93,469,0,0,,0
+@p.down,wireVSS,constant,,@p.down,11775,11623,9524,3,35325,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,10211,0,0,0,504,460,91.27,501,537,426,79.33,488,0,0,,0
+@p.down,toolVSS,constant,,@p.down,11775,11623,9524,5,58875,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,10211,0,0,0,504,496,98.41,490,537,407,75.79,390,0,0,,0
+@p.top,wireVSS,constant,,@p.top,2394,2337,1963,3,7182,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2135,0,0,0,104,102,98.08,104,109,106,97.25,108,0,0,,0
+@p.top,toolVSS,constant,,@p.top,2394,2337,1963,5,11970,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2135,0,0,0,104,103,99.04,99,109,106,97.25,106,0,0,,0
+@p.bottom,wireVSS,constant,,@p.bottom,5274,5206,3728,3,15822,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3901,0,0,0,163,161,98.77,161,196,192,97.96,192,0,0,,0
+@p.bottom,toolVSS,constant,,@p.bottom,5274,5206,3728,5,26370,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3901,0,0,0,163,120,73.62,128,196,150,76.53,154,0,0,,0
+@p.farleft,wireVSS,constant,,@p.farleft,291,291,227,3,873,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,227,0,0,0,12,12,100.0,12,8,8,100.0,8,0,0,,0
+@p.farleft,toolVSS,constant,,@p.farleft,291,291,227,5,1455,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,227,0,0,0,12,12,100.0,11,8,8,100.0,8,0,0,,0
+@p.farright,wireVSS,constant,,@p.farright,301,301,228,3,903,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,228,0,0,0,7,7,100.0,7,9,9,100.0,9,0,0,,0
+@p.farright,toolVSS,constant,,@p.farright,301,301,228,5,1505,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,228,0,0,0,7,7,100.0,7,9,9,100.0,9,0,0,,0
+@p.row,wireVSS,constant,,@p.row,6123,6059,3416,3,18369,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,4370,0,0,0,201,196,97.51,198,196,191,97.45,191,0,0,,0
+@p.row,toolVSS,constant,,@p.row,6123,6059,3416,5,30615,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,4370,0,0,0,201,142,70.65,151,196,137,69.9,127,0,0,,0
+@p.column,wireVSS,constant,,@p.column,6244,6175,4269,3,18732,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,5204,0,0,0,225,214,95.11,221,256,249,97.27,252,0,0,,0
+@p.column,toolVSS,constant,,@p.column,6244,6175,4269,5,31220,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,5204,0,0,0,225,180,80.0,179,256,227,88.67,191,0,0,,0
+@p.below,wireVSS,constant,,@p.below,11215,11215,8859,3,33645,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,8859,0,0,0,367,350,95.37,356,384,359,93.49,365,0,0,,0
+@p.below,toolVSS,constant,,@p.below,11215,11215,8859,5,56075,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,8859,0,0,0,367,347,94.55,322,384,360,93.75,330,0,0,,0
+@p.above,wireVSS,constant,,@p.above,8886,8886,6853,3,26658,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,6853,0,0,0,294,277,94.22,281,270,255,94.44,257,0,0,,0
+@p.above,toolVSS,constant,,@p.above,8886,8886,6853,5,44430,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,6853,0,0,0,294,268,91.16,255,270,238,88.15,234,0,0,,0
+@p.grow,wireVSS,constant,,@p.grow,11504,9315,6624,3,34512,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,8391,0,0,0,242,236,97.52,235,260,252,96.92,252,0,0,,0
+@p.grow,toolVSS,constant,,@p.grow,11504,9315,6624,5,57520,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,8391,0,0,0,242,228,94.21,229,260,235,90.38,238,0,0,,0
+@p.shrink,wireVSS,constant,,@p.shrink,4871,4871,3690,3,14613,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3690,0,0,0,191,168,87.96,180,193,167,86.53,183,0,0,,0
+@p.shrink,toolVSS,constant,,@p.shrink,4871,4871,3690,5,24355,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3690,0,0,0,191,184,96.34,170,193,185,95.85,180,0,0,,0
+@p.node,wireVSS,constant,,@p.node,229,229,112,3,687,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,112,0,0,0,5,4,80.0,5,9,6,66.67,9,0,0,,0
+@p.node,toolVSS,constant,,@p.node,229,229,112,5,1145,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,112,0,0,0,5,5,100.0,5,9,9,100.0,9,0,0,,0
+@p.edge,wireVSS,constant,,@p.edge,125,125,46,3,375,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,46,0,0,0,1,1,100.0,1,6,5,83.33,5,0,0,,0
+@p.edge,toolVSS,constant,,@p.edge,125,125,46,5,625,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,46,0,0,0,1,1,100.0,1,6,5,83.33,5,0,0,,0
+@p.group,wireVSS,constant,,@p.group,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.group,toolVSS,constant,,@p.group,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.object,wireVSS,constant,,@p.object,177,177,98,3,531,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,98,0,0,0,4,3,75.0,4,2,2,100.0,2,0,0,,0
+@p.object,toolVSS,constant,,@p.object,177,177,98,5,885,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,98,0,0,0,4,4,100.0,3,2,1,50.0,1,0,0,,0
+@p.user,wireVSS,constant,,@p.user,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.user,toolVSS,constant,,@p.user,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.assistant,wireVSS,constant,,@p.assistant,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.assistant,toolVSS,constant,,@p.assistant,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.box,wireVSS,constant,,@p.box,107,107,48,3,321,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,48,0,0,0,0,0,,0,1,1,100.0,1,0,0,,0
+@p.box,toolVSS,constant,,@p.box,107,107,48,5,535,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,48,0,0,0,0,0,,0,1,1,100.0,1,0,0,,0
+@speech.ack,wireVSS,constant,,@speech.ack,4384,2192,3314,3,13152,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1528,0,0,0,57,19,33.33,26,51,14,27.45,18,0,0,,0
+@speech.ack,toolVSS,constant,,@speech.ack,4384,2192,3314,5,21920,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1528,0,0,0,57,2,3.51,25,51,1,1.96,23,0,0,,0
+@speech.affection,wireVSS,constant,,@speech.affection,2764,1382,2083,3,8292,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,914,0,0,0,37,37,100.0,35,40,40,100.0,40,0,0,,0
+@speech.affection,toolVSS,constant,,@speech.affection,2764,1382,2083,5,13820,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,914,0,0,0,37,37,100.0,37,40,40,100.0,40,0,0,,0
+@speech.bye,wireVSS,constant,,@speech.bye,582,291,482,3,1746,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,233,0,0,0,9,7,77.78,8,8,6,75.0,7,0,0,,0
+@speech.bye,toolVSS,constant,,@speech.bye,582,291,482,5,2910,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,233,0,0,0,9,7,77.78,7,8,7,87.5,7,0,0,,0
+@speech.celebrate,wireVSS,constant,,@speech.celebrate,4312,2156,3250,3,12936,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1492,0,0,0,82,54,65.85,48,61,41,67.21,43,0,0,,0
+@speech.celebrate,toolVSS,constant,,@speech.celebrate,4312,2156,3250,5,21560,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1492,0,0,0,82,41,50.0,42,61,38,62.3,40,0,0,,0
+@speech.change,wireVSS,constant,,@speech.change,724,362,399,3,2172,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,85,0,0,0,6,5,83.33,5,2,1,50.0,2,0,0,,0
+@speech.change,toolVSS,constant,,@speech.change,724,362,399,5,3620,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,85,0,0,0,6,0,0.0,2,2,0,0.0,1,0,0,,0
+@speech.clarify,wireVSS,constant,,@speech.clarify,10344,5172,7653,3,31032,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3698,0,0,0,149,99,66.44,90,153,97,63.4,96,0,0,,0
+@speech.clarify,toolVSS,constant,,@speech.clarify,10344,5172,7653,5,51720,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3698,0,0,0,149,101,67.79,94,153,104,67.97,96,0,0,,0
+@speech.company,wireVSS,constant,,@speech.company,2298,1149,1755,3,6894,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,770,0,0,0,33,23,69.7,23,22,16,72.73,18,0,0,,0
+@speech.company,toolVSS,constant,,@speech.company,2298,1149,1755,5,11490,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,770,0,0,0,33,27,81.82,23,22,19,86.36,19,0,0,,0
+@speech.difficult,wireVSS,constant,,@speech.difficult,4186,2093,3236,3,12558,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1512,0,0,0,67,24,35.82,30,57,16,28.07,29,0,0,,0
+@speech.difficult,toolVSS,constant,,@speech.difficult,4186,2093,3236,5,20930,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1512,0,0,0,67,34,50.75,40,57,30,52.63,28,0,0,,0
+@speech.encourage,wireVSS,constant,,@speech.encourage,4156,2078,3145,3,12468,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1479,0,0,0,67,52,77.61,52,65,55,84.62,51,0,0,,0
+@speech.encourage,toolVSS,constant,,@speech.encourage,4156,2078,3145,5,20780,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1479,0,0,0,67,50,74.63,47,65,54,83.08,53,0,0,,0
+@speech.enjoy,wireVSS,constant,,@speech.enjoy,4328,2164,3257,3,12984,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1502,0,0,0,70,34,48.57,38,64,42,65.62,42,0,0,,0
+@speech.enjoy,toolVSS,constant,,@speech.enjoy,4328,2164,3257,5,21640,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1502,0,0,0,70,52,74.29,38,64,52,81.25,43,0,0,,0
+@speech.event-how,wireVSS,constant,,@speech.event-how,1136,568,888,3,3408,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,398,0,0,0,7,5,71.43,4,20,10,50.0,13,0,0,,0
+@speech.event-how,toolVSS,constant,,@speech.event-how,1136,568,888,5,5680,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,398,0,0,0,7,4,57.14,3,20,9,45.0,12,0,0,,0
+@speech.event-next,wireVSS,constant,,@speech.event-next,44,22,42,3,132,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,22,0,0,0,1,0,0.0,0,2,0,0.0,0,0,0,,0
+@speech.event-next,toolVSS,constant,,@speech.event-next,44,22,42,5,220,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,22,0,0,0,1,0,0.0,0,2,0,0.0,0,0,0,,0
+@speech.event-when,wireVSS,constant,,@speech.event-when,160,80,102,3,480,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,31,0,0,0,3,0,0.0,0,1,0,0.0,0,0,0,,0
+@speech.event-when,toolVSS,constant,,@speech.event-when,160,80,102,5,800,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,31,0,0,0,3,0,0.0,0,1,0,0.0,0,0,0,,0
+@speech.event-where,wireVSS,constant,,@speech.event-where,58,29,44,3,174,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,15,0,0,0,5,0,0.0,0,0,0,,0,0,0,,0
+@speech.event-where,toolVSS,constant,,@speech.event-where,58,29,44,5,290,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,15,0,0,0,5,0,0.0,0,0,0,,0,0,0,,0
+@speech.event-why,wireVSS,constant,,@speech.event-why,1498,749,1197,3,4494,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,558,0,0,0,20,0,0.0,3,31,1,3.23,3,0,0,,0
+@speech.event-why,toolVSS,constant,,@speech.event-why,1498,749,1197,5,7490,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,558,0,0,0,20,0,0.0,0,31,4,12.9,0,0,0,,0
+@speech.explain,wireVSS,constant,,@speech.explain,5024,2512,3817,3,15072,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1785,0,0,0,80,58,72.5,58,80,60,75.0,58,0,0,,0
+@speech.explain,toolVSS,constant,,@speech.explain,5024,2512,3817,5,25120,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1785,0,0,0,80,58,72.5,54,80,56,70.0,58,0,0,,0
+@speech.fun,wireVSS,constant,,@speech.fun,4464,2232,3342,3,13392,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1526,0,0,0,54,24,44.44,28,56,17,30.36,28,0,0,,0
+@speech.fun,toolVSS,constant,,@speech.fun,4464,2232,3342,5,22320,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1526,0,0,0,54,26,48.15,26,56,25,44.64,24,0,0,,0
+@speech.future,wireVSS,constant,,@speech.future,4482,2241,3320,3,13446,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1496,0,0,0,72,34,47.22,30,68,31,45.59,32,0,0,,0
+@speech.future,toolVSS,constant,,@speech.future,4482,2241,3320,5,22410,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1496,0,0,0,72,41,56.94,35,68,36,52.94,31,0,0,,0
+@speech.greet,wireVSS,constant,,@speech.greet,6403,2922,4567,3,19209,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2176,0,0,0,60,53,88.33,47,56,46,82.14,38,0,0,,0
+@speech.greet,toolVSS,constant,,@speech.greet,6403,2922,4567,5,32015,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2176,0,0,0,60,40,66.67,43,56,40,71.43,41,0,0,,0
+@speech.interested,wireVSS,constant,,@speech.interested,4462,2231,3324,3,13386,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1499,0,0,0,77,34,44.16,27,60,26,43.33,24,0,0,,0
+@speech.interested,toolVSS,constant,,@speech.interested,4462,2231,3324,5,22310,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1499,0,0,0,77,33,42.86,38,60,32,53.33,33,0,0,,0
+@speech.invite,wireVSS,constant,,@speech.invite,4426,2213,3301,3,13278,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1497,0,0,0,81,52,64.2,43,64,41,64.06,39,0,0,,0
+@speech.invite,toolVSS,constant,,@speech.invite,4426,2213,3301,5,22130,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1497,0,0,0,81,58,71.6,52,64,48,75.0,42,0,0,,0
+@speech.listen,wireVSS,constant,,@speech.listen,2212,1106,1513,3,6636,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,543,0,0,0,19,11,57.89,11,28,11,39.29,17,0,0,,0
+@speech.listen,toolVSS,constant,,@speech.listen,2212,1106,1513,5,11060,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,543,0,0,0,19,7,36.84,8,28,11,39.29,15,0,0,,0
+@speech.meet,wireVSS,constant,,@speech.meet,4310,2155,3277,3,12930,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1519,0,0,0,58,49,84.48,48,59,51,86.44,51,0,0,,0
+@speech.meet,toolVSS,constant,,@speech.meet,4310,2155,3277,5,21550,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1519,0,0,0,58,49,84.48,43,59,52,88.14,48,0,0,,0
+@speech.patience,wireVSS,constant,,@speech.patience,4500,2250,3360,3,13500,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1515,0,0,0,58,37,63.79,39,63,31,49.21,41,0,0,,0
+@speech.patience,toolVSS,constant,,@speech.patience,4500,2250,3360,5,22500,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1515,0,0,0,58,38,65.52,39,63,37,58.73,42,0,0,,0
+@speech.positive,wireVSS,constant,,@speech.positive,4798,2399,3460,3,14394,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1505,0,0,0,63,17,26.98,17,67,17,25.37,17,0,0,,0
+@speech.positive,toolVSS,constant,,@speech.positive,4798,2399,3460,5,23990,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1505,0,0,0,63,29,46.03,14,67,23,34.33,12,0,0,,0
+@speech.relief,wireVSS,constant,,@speech.relief,1342,671,1078,3,4026,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,500,0,0,0,24,10,41.67,18,17,8,47.06,9,0,0,,0
+@speech.relief,toolVSS,constant,,@speech.relief,1342,671,1078,5,6710,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,500,0,0,0,24,11,45.83,15,17,7,41.18,9,0,0,,0
+@speech.repair,wireVSS,constant,,@speech.repair,2894,1447,2241,3,8682,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1037,0,0,0,44,34,77.27,36,55,39,70.91,39,0,0,,0
+@speech.repair,toolVSS,constant,,@speech.repair,2894,1447,2241,5,14470,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1037,0,0,0,44,36,81.82,32,55,42,76.36,37,0,0,,0
+@speech.reveal,wireVSS,constant,,@speech.reveal,10772,5386,7745,3,32316,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3662,0,0,0,175,140,80.0,130,163,133,81.6,134,0,0,,0
+@speech.reveal,toolVSS,constant,,@speech.reveal,10772,5386,7745,5,53860,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3662,0,0,0,175,139,79.43,130,163,124,76.07,118,0,0,,0
+@speech.scope,wireVSS,constant,,@speech.scope,5632,2816,4121,3,16896,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1903,0,0,0,84,70,83.33,61,76,59,77.63,54,0,0,,0
+@speech.scope,toolVSS,constant,,@speech.scope,5632,2816,4121,5,28160,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1903,0,0,0,84,61,72.62,57,76,50,65.79,52,0,0,,0
+@speech.self-abilities,wireVSS,constant,,@speech.self-abilities,2866,1165,1765,3,8598,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,765,0,0,0,5,5,100.0,5,2,2,100.0,2,0,0,,0
+@speech.self-abilities,toolVSS,constant,,@speech.self-abilities,2866,1165,1765,5,14330,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,765,0,0,0,5,5,100.0,5,2,2,100.0,1,0,0,,0
+@speech.self-age,wireVSS,constant,,@speech.self-age,2429,922,1570,3,7287,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,774,0,0,0,4,3,75.0,4,3,3,100.0,3,0,0,,0
+@speech.self-age,toolVSS,constant,,@speech.self-age,2429,922,1570,5,12145,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,774,0,0,0,4,4,100.0,4,3,3,100.0,2,0,0,,0
+@speech.self-body,wireVSS,constant,,@speech.self-body,102,51,97,3,306,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,51,0,0,0,3,3,100.0,3,3,3,100.0,2,0,0,,0
+@speech.self-body,toolVSS,constant,,@speech.self-body,102,51,97,5,510,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,51,0,0,0,3,3,100.0,2,3,3,100.0,3,0,0,,0
+@speech.self-feelings,wireVSS,constant,,@speech.self-feelings,168,84,135,3,504,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,62,0,0,0,4,3,75.0,4,4,2,50.0,2,0,0,,0
+@speech.self-feelings,toolVSS,constant,,@speech.self-feelings,168,84,135,5,840,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,62,0,0,0,4,3,75.0,2,4,3,75.0,2,0,0,,0
+@speech.self-identity,wireVSS,constant,,@speech.self-identity,4963,2189,3284,3,14889,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1458,0,0,0,29,25,86.21,27,31,31,100.0,31,0,0,,0
+@speech.self-identity,toolVSS,constant,,@speech.self-identity,4963,2189,3284,5,24815,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1458,0,0,0,29,28,96.55,28,31,31,100.0,31,0,0,,0
+@speech.self-location,wireVSS,constant,,@speech.self-location,2865,1144,1883,3,8595,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,889,0,0,0,9,9,100.0,9,11,10,90.91,9,0,0,,0
+@speech.self-location,toolVSS,constant,,@speech.self-location,2865,1144,1883,5,14325,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,889,0,0,0,9,9,100.0,9,11,11,100.0,9,0,0,,0
+@speech.self-name,wireVSS,constant,,@speech.self-name,1074,537,851,3,3222,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,381,0,0,0,16,14,87.5,12,14,14,100.0,11,0,0,,0
+@speech.self-name,toolVSS,constant,,@speech.self-name,1074,537,851,5,5370,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,381,0,0,0,16,13,81.25,11,14,14,100.0,12,0,0,,0
+@speech.start,wireVSS,constant,,@speech.start,4408,2204,3009,3,13224,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1188,0,0,0,51,26,50.98,33,72,42,58.33,50,0,0,,0
+@speech.start,toolVSS,constant,,@speech.start,4408,2204,3009,5,22040,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1188,0,0,0,51,35,68.63,29,72,49,68.06,50,0,0,,0
+@speech.support,wireVSS,constant,,@speech.support,4170,2085,3224,3,12510,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1507,0,0,0,66,35,53.03,36,63,26,41.27,29,0,0,,0
+@speech.support,toolVSS,constant,,@speech.support,4170,2085,3224,5,20850,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1507,0,0,0,66,31,46.97,34,63,29,46.03,25,0,0,,0
+@speech.surprise,wireVSS,constant,,@speech.surprise,10458,5229,7654,3,31374,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3680,0,0,0,141,76,53.9,76,147,87,59.18,89,0,0,,0
+@speech.surprise,toolVSS,constant,,@speech.surprise,10458,5229,7654,5,52290,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3680,0,0,0,141,79,56.03,74,147,83,56.46,84,0,0,,0
+@speech.thanks,wireVSS,constant,,@speech.thanks,6519,2970,4575,3,19557,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2181,0,0,0,73,56,76.71,63,60,47,78.33,49,0,0,,0
+@speech.thanks,toolVSS,constant,,@speech.thanks,6519,2970,4575,5,32595,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2181,0,0,0,73,50,68.49,70,60,42,70.0,54,0,0,,0
+@speech.understand,wireVSS,constant,,@speech.understand,4100,2050,3166,3,12300,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1496,0,0,0,70,18,25.71,20,70,25,35.71,24,0,0,,0
+@speech.understand,toolVSS,constant,,@speech.understand,4100,2050,3166,5,20500,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1496,0,0,0,70,0,0.0,12,70,5,7.14,16,0,0,,0
+@speech.well,wireVSS,constant,,@speech.well,4346,2173,3258,3,13038,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1508,0,0,0,67,65,97.01,66,61,58,95.08,58,0,0,,0
+@speech.well,toolVSS,constant,,@speech.well,4346,2173,3258,5,21730,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1508,0,0,0,67,63,94.03,63,61,55,90.16,54,0,0,,0
+@p.grid,wireVSS,constant,,@p.grid,1789,1727,595,3,5367,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1544,0,0,0,67,67,100.0,65,89,87,97.75,89,0,0,,0
+@p.grid,toolVSS,constant,,@p.grid,1789,1727,595,5,8945,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1544,0,0,0,67,57,85.07,52,89,69,77.53,67,0,0,,0
+@p.ring,wireVSS,constant,,@p.ring,1819,1752,599,3,5457,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1549,0,0,0,93,91,97.85,93,59,57,96.61,59,0,0,,0
+@p.ring,toolVSS,constant,,@p.ring,1819,1752,599,5,9095,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1549,0,0,0,93,71,76.34,84,59,47,79.66,50,0,0,,0
+@p.tree,wireVSS,constant,,@p.tree,1806,1739,595,3,5418,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1539,0,0,0,91,90,98.9,90,71,68,95.77,70,0,0,,0
+@p.tree,toolVSS,constant,,@p.tree,1806,1739,595,5,9030,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1539,0,0,0,91,67,73.63,58,71,46,64.79,50,0,0,,0
+@p.flow,wireVSS,constant,,@p.flow,1808,1741,595,3,5424,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1540,0,0,0,82,81,98.78,82,82,82,100.0,82,0,0,,0
+@p.flow,toolVSS,constant,,@p.flow,1808,1741,595,5,9040,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1540,0,0,0,82,64,78.05,61,82,65,79.27,64,0,0,,0
+@p.hub,wireVSS,constant,,@p.hub,1796,1731,596,3,5388,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1541,0,0,0,80,80,100.0,78,83,82,98.8,81,0,0,,0
+@p.hub,toolVSS,constant,,@p.hub,1796,1731,596,5,8980,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1541,0,0,0,80,53,66.25,54,83,65,78.31,61,0,0,,0
+@p.font,wireVSS,constant,,@p.font,2544,2109,2489,3,7632,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2489,0,0,0,125,125,100.0,124,127,125,98.43,83,0,0,,0
+@p.font,toolVSS,constant,,@p.font,2544,2109,2489,5,12720,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2489,0,0,0,125,120,96.0,122,127,118,92.91,36,0,0,,0
+@p.tip,wireVSS,constant,,@p.tip,2899,2779,1439,3,8697,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2865,0,0,0,155,151,97.42,155,162,148,91.36,162,0,0,,0
+@p.tip,toolVSS,constant,,@p.tip,2899,2779,1439,5,14495,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2865,0,0,0,155,149,96.13,152,162,157,96.91,160,0,0,,0
+@p.tail,wireVSS,constant,,@p.tail,2902,2767,1425,3,8706,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2845,0,0,0,174,172,98.85,174,162,161,99.38,159,0,0,,0
+@p.tail,toolVSS,constant,,@p.tail,2902,2767,1425,5,14510,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2845,0,0,0,174,168,96.55,162,162,158,97.53,158,0,0,,0
+@p.route,wireVSS,constant,,@p.route,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.route,toolVSS,constant,,@p.route,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.auto,wireVSS,constant,,@p.auto,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.auto,toolVSS,constant,,@p.auto,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@p.wider.centre,wireVSS,constant,,@p.wider.centre,1032,1027,834,3,3096,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,834,0,0,0,55,54,98.18,55,44,38,86.36,44,0,0,,0
+@p.wider.centre,toolVSS,constant,,@p.wider.centre,1032,1027,834,5,5160,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,834,0,0,0,55,53,96.36,53,44,43,97.73,40,0,0,,0
+@p.wider.left,wireVSS,constant,,@p.wider.left,1827,1814,1305,3,5481,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1305,0,0,0,71,71,100.0,70,65,65,100.0,64,0,0,,0
+@p.wider.left,toolVSS,constant,,@p.wider.left,1827,1814,1305,5,9135,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1305,0,0,0,71,70,98.59,68,65,62,95.38,64,0,0,,0
+@p.wider.right,wireVSS,constant,,@p.wider.right,1923,1912,1290,3,5769,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1290,0,0,0,83,83,100.0,83,61,61,100.0,61,0,0,,0
+@p.wider.right,toolVSS,constant,,@p.wider.right,1923,1912,1290,5,9615,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1290,0,0,0,83,82,98.8,82,61,59,96.72,59,0,0,,0
+@p.narrower.centre,wireVSS,constant,,@p.narrower.centre,1151,1145,914,3,3453,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,914,0,0,0,33,33,100.0,33,53,36,67.92,53,0,0,,0
+@p.narrower.centre,toolVSS,constant,,@p.narrower.centre,1151,1145,914,5,5755,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,914,0,0,0,33,33,100.0,33,53,36,67.92,52,0,0,,0
+@p.narrower.left,wireVSS,constant,,@p.narrower.left,1930,1911,1380,3,5790,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1380,0,0,0,73,73,100.0,73,101,99,98.02,95,0,0,,0
+@p.narrower.left,toolVSS,constant,,@p.narrower.left,1930,1911,1380,5,9650,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1380,0,0,0,73,67,91.78,70,101,94,93.07,99,0,0,,0
+@p.narrower.right,wireVSS,constant,,@p.narrower.right,1834,1823,1226,3,5502,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1226,0,0,0,54,54,100.0,54,79,79,100.0,79,0,0,,0
+@p.narrower.right,toolVSS,constant,,@p.narrower.right,1834,1823,1226,5,9170,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1226,0,0,0,54,52,96.3,52,79,78,98.73,75,0,0,,0
+@p.taller.centre,wireVSS,constant,,@p.taller.centre,1071,1064,887,3,3213,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,887,0,0,0,37,37,100.0,37,45,39,86.67,45,0,0,,0
+@p.taller.centre,toolVSS,constant,,@p.taller.centre,1071,1064,887,5,5355,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,887,0,0,0,37,37,100.0,37,45,29,64.44,37,0,0,,0
+@p.taller.top,wireVSS,constant,,@p.taller.top,1892,1865,1290,3,5676,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1290,0,0,0,69,69,100.0,68,68,66,97.06,68,0,0,,0
+@p.taller.top,toolVSS,constant,,@p.taller.top,1892,1865,1290,5,9460,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1290,0,0,0,69,68,98.55,67,68,66,97.06,64,0,0,,0
+@p.taller.bottom,wireVSS,constant,,@p.taller.bottom,1850,1829,1331,3,5550,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1331,0,0,0,64,64,100.0,64,83,83,100.0,82,0,0,,0
+@p.taller.bottom,toolVSS,constant,,@p.taller.bottom,1850,1829,1331,5,9250,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1331,0,0,0,64,61,95.31,63,83,82,98.8,79,0,0,,0
+@p.shorter.centre,wireVSS,constant,,@p.shorter.centre,1092,1075,853,3,3276,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,853,0,0,0,53,52,98.11,53,55,47,85.45,52,0,0,,0
+@p.shorter.centre,toolVSS,constant,,@p.shorter.centre,1092,1075,853,5,5460,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,853,0,0,0,53,49,92.45,52,55,55,100.0,50,0,0,,0
+@p.shorter.top,wireVSS,constant,,@p.shorter.top,1892,1860,1332,3,5676,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1332,0,0,0,80,80,100.0,80,99,99,100.0,98,0,0,,0
+@p.shorter.top,toolVSS,constant,,@p.shorter.top,1892,1860,1332,5,9460,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1332,0,0,0,80,78,97.5,76,99,92,92.93,95,0,0,,0
+@p.shorter.bottom,wireVSS,constant,,@p.shorter.bottom,1801,1787,1235,3,5403,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1235,0,0,0,71,71,100.0,70,68,67,98.53,66,0,0,,0
+@p.shorter.bottom,toolVSS,constant,,@p.shorter.bottom,1801,1787,1235,5,9005,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1235,0,0,0,71,68,95.77,66,68,65,95.59,68,0,0,,0
+@kind.person,wireVSS,constant,,@kind.person,75373,19098,70215,3,254746,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,27431,2835,0,0,1878,1435,76.41,1560,3162,1634,51.68,2435,420,395,94.05,404
+@kind.person,toolVSS,constant,,@kind.person,75373,19098,70215,5,424547,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,27431,2835,0,0,1878,1248,66.45,1333,3162,2422,76.6,1446,420,355,84.52,350
+@kind.group,wireVSS,constant,,@kind.group,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,204,4,1.96,1,0,0,,0
+@kind.group,toolVSS,constant,,@kind.group,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,204,8,3.92,4,0,0,,0
+@kind.place,wireVSS,constant,,@kind.place,1764,657,1754,3,5292,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,340,0,0,0,28,24,85.71,24,60,39,65.0,52,0,0,,0
+@kind.place,toolVSS,constant,,@kind.place,1764,657,1754,5,8820,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,340,0,0,0,28,28,100.0,24,60,36,60.0,38,0,0,,0
+@kind.object,wireVSS,constant,,@kind.object,22547,1560,21174,3,67641,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,13037,0,0,0,434,245,56.45,114,1015,495,48.77,303,0,0,,0
+@kind.object,toolVSS,constant,,@kind.object,22547,1560,21174,5,112735,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,13037,0,0,0,434,293,67.51,59,1015,791,77.93,260,0,0,,0
+@kind.animal,wireVSS,constant,,@kind.animal,22216,8423,19231,3,79189,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,5802,0,0,0,588,466,79.25,458,724,560,77.35,489,155,145,93.55,146
+@kind.animal,toolVSS,constant,,@kind.animal,22216,8423,19231,5,131995,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,5802,0,0,0,588,511,86.9,420,724,671,92.68,502,155,155,100.0,46
+@kind.event,wireVSS,constant,,@kind.event,29211,2795,28284,3,87633,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,5812,1913,0,0,651,387,59.45,397,1212,441,36.39,714,0,0,,0
+@kind.event,toolVSS,constant,,@kind.event,29211,2795,28284,5,146055,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,5812,1913,0,0,651,349,53.61,351,1212,580,47.85,429,0,0,,0
+@kind.activity,wireVSS,constant,,@kind.activity,1848,651,1832,3,5544,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,343,0,0,0,56,40,71.43,39,84,42,50.0,62,0,0,,0
+@kind.activity,toolVSS,constant,,@kind.activity,1848,651,1832,5,9240,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,343,0,0,0,56,41,73.21,40,84,38,45.24,35,0,0,,0
+@kind.concept,wireVSS,constant,,@kind.concept,1756,626,1743,3,5268,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,329,0,0,0,28,13,46.43,16,56,39,69.64,27,0,0,,0
+@kind.concept,toolVSS,constant,,@kind.concept,1756,626,1743,5,8780,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,329,0,0,0,28,12,42.86,20,56,37,66.07,32,0,0,,0
+@fresh.person,wireVSS,constant,,@fresh.person,432,360,396,3,9498,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,432,0,0,0,72,72,100.0,59,0,0,,0,120,105,87.5,107
+@fresh.person,toolVSS,constant,,@fresh.person,432,360,396,5,15814,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,432,0,0,0,72,62,86.11,48,0,0,,0,120,93,77.5,73
+@fresh.group,wireVSS,constant,,@fresh.group,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.group,toolVSS,constant,,@fresh.group,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.place,wireVSS,constant,,@fresh.place,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.place,toolVSS,constant,,@fresh.place,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.object,wireVSS,constant,,@fresh.object,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.object,toolVSS,constant,,@fresh.object,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.animal,wireVSS,constant,,@fresh.animal,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.animal,toolVSS,constant,,@fresh.animal,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.event,wireVSS,constant,,@fresh.event,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.event,toolVSS,constant,,@fresh.event,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.activity,wireVSS,constant,,@fresh.activity,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.activity,toolVSS,constant,,@fresh.activity,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.concept,wireVSS,constant,,@fresh.concept,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@fresh.concept,toolVSS,constant,,@fresh.concept,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@field.name,wireVSS,constant,,@field.name,150044,44020,133516,3,491047,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,35734,5462,0,0,3363,2645,78.65,2767,5447,3534,64.88,4131,600,542,90.33,550
+@field.name,toolVSS,constant,,@field.name,150044,44020,133516,5,818393,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,35734,5462,0,0,3363,2377,70.68,2544,5447,4218,77.44,3025,600,480,80.0,436
+@field.city,wireVSS,constant,,@field.city,59639,6916,58058,3,220054,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,16733,1111,0,0,1590,1042,65.53,974,2391,949,39.69,1423,575,512,89.04,520
+@field.city,toolVSS,constant,,@field.city,59639,6916,58058,5,366769,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,16733,1111,0,0,1590,1022,64.28,627,2391,1938,81.05,761,575,468,81.39,316
+@field.work,wireVSS,constant,,@field.work,9882,2844,9835,3,29646,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1597,956,0,0,238,173,72.69,189,377,183,48.54,211,0,0,,0
+@field.work,toolVSS,constant,,@field.work,9882,2844,9835,5,49410,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1597,956,0,0,238,148,62.18,175,377,171,45.36,150,0,0,,0
+@field.hobby,wireVSS,constant,,@field.hobby,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,396,27,6.82,60,0,0,,0
+@field.hobby,toolVSS,constant,,@field.hobby,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,396,58,14.65,23,0,0,,0
+@field.likes,wireVSS,constant,,@field.likes,7431,1759,7390,3,22293,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1108,460,0,0,113,110,97.35,102,306,150,49.02,172,0,0,,0
+@field.likes,toolVSS,constant,,@field.likes,7431,1759,7390,5,37155,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1108,460,0,0,113,77,68.14,93,306,156,50.98,139,0,0,,0
+@field.colour,wireVSS,constant,,@field.colour,35256,2540,34256,3,105768,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,15513,0,0,0,726,410,56.47,265,1536,790,51.43,544,0,0,,0
+@field.colour,toolVSS,constant,,@field.colour,35256,2540,34256,5,176280,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,15513,0,0,0,726,512,70.52,234,1536,1189,77.41,515,0,0,,0
+@field.age,wireVSS,constant,,@field.age,5026,614,4348,3,15078,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1094,51,0,0,85,75,88.24,74,234,160,68.38,157,0,0,,0
+@field.age,toolVSS,constant,,@field.age,5026,614,4348,5,25130,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1094,51,0,0,85,64,75.29,66,234,164,70.09,143,0,0,,0
+@field.feeling,wireVSS,constant,,@field.feeling,5612,1689,5600,3,16836,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1074,528,0,0,160,99,61.88,135,252,108,42.86,139,0,0,,0
+@field.feeling,toolVSS,constant,,@field.feeling,5612,1689,5600,5,28060,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1074,528,0,0,160,93,58.12,90,252,124,49.21,72,0,0,,0
+@field.goal,wireVSS,constant,,@field.goal,1876,217,1866,3,5628,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,352,51,0,0,60,56,93.33,58,96,77,80.21,77,0,0,,0
+@field.goal,toolVSS,constant,,@field.goal,1876,217,1866,5,9380,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,352,51,0,0,60,50,83.33,40,96,75,78.12,65,0,0,,0
+@field.place,wireVSS,constant,,@field.place,8561,1240,8095,3,25683,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2738,488,0,0,180,115,63.89,120,334,128,38.32,190,0,0,,0
+@field.place,toolVSS,constant,,@field.place,8561,1240,8095,5,42805,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2738,488,0,0,180,106,58.89,112,334,155,46.41,118,0,0,,0
+@field.time,wireVSS,constant,,@field.time,13492,978,13088,3,40476,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,4594,461,0,0,305,138,45.25,136,568,179,31.51,283,0,0,,0
+@field.time,toolVSS,constant,,@field.time,13492,978,13088,5,67460,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,4594,461,0,0,305,122,40.0,120,568,285,50.18,180,0,0,,0
+@field.cause,wireVSS,constant,,@field.cause,5968,561,5944,3,17904,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2171,507,0,0,136,86,63.24,88,264,75,28.41,136,0,0,,0
+@field.cause,toolVSS,constant,,@field.cause,5968,561,5944,5,29840,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2171,507,0,0,136,81,59.56,80,264,103,39.02,75,0,0,,0
+@field.companion,wireVSS,constant,,@field.companion,6460,926,6421,3,19380,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2268,457,0,0,158,96,60.76,100,262,113,43.13,171,0,0,,0
+@field.companion,toolVSS,constant,,@field.companion,6460,926,6421,5,32300,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2268,457,0,0,158,89,56.33,87,262,133,50.76,107,0,0,,0
+@field.activity,wireVSS,constant,,@field.activity,2064,203,2047,3,6192,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,387,47,0,0,44,44,100.0,41,336,39,11.61,45,0,0,,0
+@field.activity,toolVSS,constant,,@field.activity,2064,203,2047,5,10320,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,387,47,0,0,44,34,77.27,32,336,42,12.5,35,0,0,,0
+@field.type,wireVSS,constant,,@field.type,880,254,872,3,2640,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,163,0,0,0,12,5,41.67,8,24,19,79.17,7,0,0,,0
+@field.type,toolVSS,constant,,@field.type,880,254,872,5,4400,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,163,0,0,0,12,4,33.33,8,24,17,70.83,12,0,0,,0
+@act.write,wireVSS,constant,,@act.write,167228,46006,150391,3,535342,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,51938,0,0,0,3626,2647,73.0,2677,6474,3584,55.36,4313,482,435,90.25,442
+@act.write,toolVSS,constant,,@act.write,167228,46006,150391,5,892224,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,51938,0,0,0,3626,2571,70.9,2360,6474,4905,75.76,3028,482,401,83.2,320
+@act.correct,wireVSS,constant,,@act.correct,5739,2161,5735,3,17217,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,4209,0,0,0,124,95,76.61,72,270,139,51.48,116,0,0,,0
+@act.correct,toolVSS,constant,,@act.correct,5739,2161,5735,5,28695,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,4209,0,0,0,124,72,58.06,56,270,198,73.33,103,0,0,,0
+@act.deny,wireVSS,constant,,@act.deny,1502,655,1500,3,4506,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1135,412,0,0,41,36,87.8,34,76,43,56.58,47,0,0,,0
+@act.deny,toolVSS,constant,,@act.deny,1502,655,1500,5,7510,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1135,412,0,0,41,26,63.41,32,76,41,53.95,41,0,0,,0
+@knowledge.language,wireVSS,constant,,@knowledge.language,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.language,toolVSS,constant,,@knowledge.language,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.basics,wireVSS,constant,,@knowledge.basics,6,6,1,3,77,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,6,0,0,0,1,1,100.0,1,0,0,,0,0,0,,0
+@knowledge.basics,toolVSS,constant,,@knowledge.basics,6,6,1,5,131,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,6,0,0,0,1,1,100.0,1,0,0,,0,0,0,,0
+@knowledge.general,wireVSS,constant,,@knowledge.general,1555,1326,459,3,21434,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1555,0,0,0,172,168,97.67,162,0,0,,0,216,212,98.15,199
+@knowledge.general,toolVSS,constant,,@knowledge.general,1555,1326,459,5,35697,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1555,0,0,0,172,172,100.0,89,0,0,,0,216,214,99.07,104
+@knowledge.taxonomy,wireVSS,constant,,@knowledge.taxonomy,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.taxonomy,toolVSS,constant,,@knowledge.taxonomy,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.places,wireVSS,constant,,@knowledge.places,387,387,1,3,5293,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,387,0,0,0,27,27,100.0,27,0,0,,0,61,61,100.0,61
+@knowledge.places,toolVSS,constant,,@knowledge.places,387,387,1,5,8832,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,387,0,0,0,27,27,100.0,27,0,0,,0,61,61,100.0,61
+@knowledge.biography,wireVSS,constant,,@knowledge.biography,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.biography,toolVSS,constant,,@knowledge.biography,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.art,wireVSS,constant,,@knowledge.art,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.art,toolVSS,constant,,@knowledge.art,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.design,wireVSS,constant,,@knowledge.design,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.design,toolVSS,constant,,@knowledge.design,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.geometry,wireVSS,constant,,@knowledge.geometry,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.geometry,toolVSS,constant,,@knowledge.geometry,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.metadata,wireVSS,constant,,@knowledge.metadata,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.metadata,toolVSS,constant,,@knowledge.metadata,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.procedures,wireVSS,constant,,@knowledge.procedures,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@knowledge.procedures,toolVSS,constant,,@knowledge.procedures,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@kb.legs,wireVSS,constant,,@kb.legs,392,392,1,3,5395,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,392,0,0,0,46,46,100.0,46,0,0,,0,53,53,100.0,52
+@kb.legs,toolVSS,constant,,@kb.legs,392,392,1,5,8956,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,392,0,0,0,46,46,100.0,35,0,0,,0,53,53,100.0,40
+@kb.eats,wireVSS,constant,,@kb.eats,204,204,1,3,2806,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,204,0,0,0,23,23,100.0,22,0,0,,0,28,28,100.0,25
+@kb.eats,toolVSS,constant,,@kb.eats,204,204,1,5,4665,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,204,0,0,0,23,23,100.0,10,0,0,,0,28,28,100.0,12
+@kb.habitat,wireVSS,constant,,@kb.habitat,687,458,459,3,9526,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,687,0,0,0,75,71,94.67,66,0,0,,0,93,89,95.7,81
+@kb.habitat,toolVSS,constant,,@kb.habitat,687,458,459,5,15903,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,687,0,0,0,75,75,100.0,30,0,0,,0,93,92,98.92,30
+@kb.sound,wireVSS,constant,,@kb.sound,79,79,1,3,1073,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,79,0,0,0,9,9,100.0,9,0,0,,0,17,17,100.0,16
+@kb.sound,toolVSS,constant,,@kb.sound,79,79,1,5,1785,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,79,0,0,0,9,9,100.0,6,0,0,,0,17,16,94.12,9
+@kb.baby,wireVSS,constant,,@kb.baby,193,193,1,3,2634,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,193,0,0,0,19,19,100.0,19,0,0,,0,25,25,100.0,25
+@kb.baby,toolVSS,constant,,@kb.baby,193,193,1,5,4388,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,193,0,0,0,19,19,100.0,8,0,0,,0,25,25,100.0,13
+@kb.population,wireVSS,constant,,@kb.population,142,142,1,3,1936,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,142,0,0,0,11,11,100.0,11,0,0,,0,22,22,100.0,22
+@kb.population,toolVSS,constant,,@kb.population,142,142,1,5,3236,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,142,0,0,0,11,11,100.0,11,0,0,,0,22,22,100.0,22
+@kb.capital,wireVSS,constant,,@kb.capital,245,245,1,3,3357,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,245,0,0,0,16,16,100.0,16,0,0,,0,39,39,100.0,39
+@kb.capital,toolVSS,constant,,@kb.capital,245,245,1,5,5596,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,245,0,0,0,16,16,100.0,16,0,0,,0,39,39,100.0,39
+@kb.country,wireVSS,constant,,@kb.country,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@kb.country,toolVSS,constant,,@kb.country,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+@kb.next,wireVSS,constant,,@kb.next,6,6,1,3,77,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,6,0,0,0,1,1,100.0,1,0,0,,0,0,0,,0
+@kb.next,toolVSS,constant,,@kb.next,6,6,1,5,131,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,6,0,0,0,1,1,100.0,1,0,0,,0,0,0,,0
+dialog-ask,wireVSS,operation,,dialog-ask,3631,318,3543,3,10893,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2752,0,0,0,80,60,75.0,57,150,124,82.67,118,0,0,,0
+dialog-ask,toolVSS,operation,,dialog-ask,3631,318,3543,5,18155,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2752,0,0,0,80,58,72.5,56,150,143,95.33,106,0,0,,0
+dialog-owner,wireVSS,operation,,dialog-owner,5814,1698,3888,3,17442,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2752,0,0,0,126,84,66.67,84,245,169,68.98,163,0,0,,0
+dialog-owner,toolVSS,operation,,dialog-owner,5814,1698,3888,5,29070,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2752,0,0,0,126,94,74.6,94,245,224,91.43,163,0,0,,0
+dialog-pending,wireVSS,operation,,dialog-pending,3631,470,3610,3,10893,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2752,0,0,0,80,60,75.0,57,150,124,82.67,118,0,0,,0
+dialog-pending,toolVSS,operation,,dialog-pending,3631,470,3610,5,18155,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2752,0,0,0,80,58,72.5,56,150,143,95.33,106,0,0,,0
+dialog-pick,wireVSS,operation,,dialog-pick,3028,88,3028,3,13180,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2216,216,0,0,96,67,69.79,39,120,0,0.0,7,60,55,91.67,57
+dialog-pick,toolVSS,operation,,dialog-pick,3028,88,3028,5,21965,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2216,216,0,0,96,73,76.04,24,120,93,77.5,0,60,47,78.33,46
+dialog-reply,wireVSS,operation,,dialog-reply,155163,75591,100268,3,465489,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,52340,0,0,0,2100,1320,62.86,1313,2030,1259,62.02,1302,0,0,,0
+dialog-reply,toolVSS,operation,,dialog-reply,155163,75591,100268,5,775815,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,52340,0,0,0,2100,1304,62.1,1287,2030,1271,62.61,1267,0,0,,0
+dialog-report,wireVSS,operation,,dialog-report,116987,10039,113724,3,383007,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,43728,8936,0,0,2819,1949,69.14,1874,5013,2314,46.16,2679,453,417,92.05,425
+dialog-report,toolVSS,operation,,dialog-report,116987,10039,113724,5,638339,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,43728,8936,0,0,2819,1801,63.89,1538,5013,3034,60.52,1898,453,375,82.78,300
+dialog-resolve,wireVSS,operation,,dialog-resolve,34083,647,34019,3,102249,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,20752,0,0,0,680,269,39.56,217,1470,471,32.04,467,0,0,,0
+dialog-resolve,toolVSS,operation,,dialog-resolve,34083,647,34019,5,170415,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,20752,0,0,0,680,329,48.38,150,1470,998,67.89,290,0,0,,0
+draw-all,wireVSS,operation,,draw-all,792,333,473,3,2376,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,473,0,0,0,0,0,,0,21,21,100.0,21,0,0,,0
+draw-all,toolVSS,operation,,draw-all,792,333,473,5,3960,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,473,0,0,0,0,0,,0,21,21,100.0,20,0,0,,0
+draw-arrow,wireVSS,operation,,draw-arrow,39541,35549,31645,3,118623,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,31334,1946,0,0,991,832,83.96,856,1386,980,70.71,1037,0,0,,0
+draw-arrow,toolVSS,operation,,draw-arrow,39541,35549,31645,5,197705,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,31334,1946,0,0,991,709,71.54,713,1386,910,65.66,793,0,0,,0
+draw-ask,wireVSS,operation,,draw-ask,8492,7212,1989,3,25476,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2087,0,0,0,21,21,100.0,21,22,22,100.0,22,0,0,,0
+draw-ask,toolVSS,operation,,draw-ask,8492,7212,1989,5,42460,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2087,0,0,0,21,21,100.0,21,22,22,100.0,22,0,0,,0
+draw-ask-link,wireVSS,operation,,draw-ask-link,17650,11183,7539,3,52950,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,12345,0,0,0,189,184,97.35,178,222,202,90.99,201,0,0,,0
+draw-ask-link,toolVSS,operation,,draw-ask-link,17650,11183,7539,5,88250,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,12345,0,0,0,189,178,94.18,175,222,194,87.39,193,0,0,,0
+draw-at,wireVSS,operation,,draw-at,6964,6964,6858,3,20892,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,6858,0,0,0,343,340,99.13,339,348,300,86.21,274,0,0,,0
+draw-at,toolVSS,operation,,draw-at,6964,6964,6858,5,34820,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,6858,0,0,0,343,332,96.79,335,348,249,71.55,161,0,0,,0
+draw-bar,wireVSS,operation,,draw-bar,3374,3374,3194,3,10122,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,3256,0,0,0,49,37,75.51,48,110,53,48.18,107,0,0,,0
+draw-bar,toolVSS,operation,,draw-bar,3374,3374,3194,5,16870,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,3256,0,0,0,49,49,100.0,49,110,109,99.09,108,0,0,,0
+draw-bend,wireVSS,operation,,draw-bend,2971,2967,1441,3,8913,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2882,0,0,0,152,150,98.68,152,166,155,93.37,166,0,0,,0
+draw-bend,toolVSS,operation,,draw-bend,2971,2967,1441,5,14855,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2882,0,0,0,152,148,97.37,150,166,158,95.18,159,0,0,,0
+draw-cancel,wireVSS,operation,,draw-cancel,2877,2342,1008,3,8631,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1272,0,0,0,17,17,100.0,17,33,33,100.0,31,0,0,,0
+draw-cancel,toolVSS,operation,,draw-cancel,2877,2342,1008,5,14385,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1272,0,0,0,17,17,100.0,15,33,33,100.0,30,0,0,,0
+draw-clear,wireVSS,operation,,draw-clear,741,738,444,3,2223,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,446,0,0,0,15,14,93.33,13,24,20,83.33,21,0,0,,0
+draw-clear,toolVSS,operation,,draw-clear,741,738,444,5,3705,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,446,0,0,0,15,15,100.0,15,24,24,100.0,23,0,0,,0
+draw-clear-chart,wireVSS,operation,,draw-clear-chart,857,57,803,3,2571,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,803,0,0,0,0,0,,0,46,45,97.83,46,0,0,,0
+draw-clear-chart,toolVSS,operation,,draw-clear-chart,857,57,803,5,4285,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,803,0,0,0,0,0,,0,46,46,100.0,46,0,0,,0
+draw-complete-link,wireVSS,operation,,draw-complete-link,12411,6193,4182,3,37233,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,8988,0,0,0,24,20,83.33,15,66,49,74.24,47,0,0,,0
+draw-complete-link,toolVSS,operation,,draw-complete-link,12411,6193,4182,5,62055,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,8988,0,0,0,24,18,75.0,16,66,43,65.15,45,0,0,,0
+draw-copy,wireVSS,operation,,draw-copy,2295,2294,1667,3,6885,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1667,0,0,0,67,64,95.52,65,80,78,97.5,80,0,0,,0
+draw-copy,toolVSS,operation,,draw-copy,2295,2294,1667,5,11475,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1667,0,0,0,67,66,98.51,64,80,74,92.5,75,0,0,,0
+draw-count,wireVSS,operation,,draw-count,638,638,303,3,1914,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,304,0,0,0,10,8,80.0,10,18,14,77.78,17,0,0,,0
+draw-count,toolVSS,operation,,draw-count,638,638,303,5,3190,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,304,0,0,0,10,10,100.0,9,18,16,88.89,16,0,0,,0
+draw-delete,wireVSS,operation,,draw-delete,19745,19267,17700,3,59235,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,19137,6706,0,0,615,506,82.28,505,1107,714,64.5,795,0,0,,0
+draw-delete,toolVSS,operation,,draw-delete,19745,19267,17700,5,98725,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,19137,6706,0,0,615,443,72.03,442,1107,732,66.12,641,0,0,,0
+draw-dimensions,wireVSS,operation,,draw-dimensions,2493,2493,2433,3,7479,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2433,0,0,0,123,121,98.37,122,125,84,67.2,87,0,0,,0
+draw-dimensions,toolVSS,operation,,draw-dimensions,2493,2493,2433,5,12465,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2433,0,0,0,123,117,95.12,121,125,84,67.2,84,0,0,,0
+draw-examples,wireVSS,operation,,draw-examples,2664,2664,2300,3,7992,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2415,0,0,0,108,108,100.0,108,90,90,100.0,90,0,0,,0
+draw-examples,toolVSS,operation,,draw-examples,2664,2664,2300,5,13320,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2415,0,0,0,108,108,100.0,108,90,90,100.0,90,0,0,,0
+draw-explain,wireVSS,operation,,draw-explain,654,654,485,3,1962,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,486,0,0,0,0,0,,0,6,5,83.33,5,0,0,,0
+draw-explain,toolVSS,operation,,draw-explain,654,654,485,5,3270,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,486,0,0,0,0,0,,0,6,3,50.0,5,0,0,,0
+draw-export,wireVSS,operation,,draw-export,850,50,803,3,2550,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,803,0,0,0,0,0,,0,46,45,97.83,46,0,0,,0
+draw-export,toolVSS,operation,,draw-export,850,50,803,5,4250,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,803,0,0,0,0,0,,0,46,46,100.0,46,0,0,,0
+draw-find,wireVSS,operation,,draw-find,15618,8739,4009,3,46854,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,10345,0,0,0,0,0,,0,0,0,,0,0,0,,0
+draw-find,toolVSS,operation,,draw-find,15618,8739,4009,5,78090,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,10345,0,0,0,0,0,,0,0,0,,0,0,0,,0
+draw-group,wireVSS,operation,,draw-group,9824,8249,3994,3,29472,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,7368,0,0,0,86,81,94.19,81,79,74,93.67,75,0,0,,0
+draw-group,toolVSS,operation,,draw-group,9824,8249,3994,5,49120,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,7368,0,0,0,86,73,84.88,72,79,65,82.28,64,0,0,,0
+draw-help,wireVSS,operation,,draw-help,2138,2138,1815,3,6414,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1912,0,0,0,78,75,96.15,78,102,102,100.0,102,0,0,,0
+draw-help,toolVSS,operation,,draw-help,2138,2138,1815,5,10690,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1912,0,0,0,78,77,98.72,78,102,99,97.06,100,0,0,,0
+draw-include,wireVSS,operation,,draw-include,11765,11763,4887,3,35295,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,10777,0,0,0,568,562,98.94,563,530,519,97.92,524,0,0,,0
+draw-include,toolVSS,operation,,draw-include,11765,11763,4887,5,58825,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,10777,0,0,0,568,423,74.47,419,530,408,76.98,377,0,0,,0
+draw-inspect,wireVSS,operation,,draw-inspect,2617,2617,1625,3,7851,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1625,0,0,0,74,72,97.3,72,75,72,96.0,74,0,0,,0
+draw-inspect,toolVSS,operation,,draw-inspect,2617,2617,1625,5,13085,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1625,0,0,0,74,73,98.65,71,75,69,92.0,67,0,0,,0
+draw-inventory,wireVSS,operation,,draw-inventory,700,699,338,3,2100,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,341,0,0,0,8,6,75.0,6,10,9,90.0,9,0,0,,0
+draw-inventory,toolVSS,operation,,draw-inventory,700,699,338,5,3500,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,341,0,0,0,8,8,100.0,7,10,10,100.0,10,0,0,,0
+draw-layout,wireVSS,operation,,draw-layout,14516,14055,6092,3,43548,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,12714,0,0,0,644,638,99.07,637,645,634,98.29,639,0,0,,0
+draw-layout,toolVSS,operation,,draw-layout,14516,14055,6092,5,72580,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,12714,0,0,0,644,491,76.24,492,645,511,79.22,479,0,0,,0
+draw-move,wireVSS,operation,,draw-move,17568,17568,13239,3,52704,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,13240,0,0,0,563,546,96.98,553,630,619,98.25,614,0,0,,0
+draw-move,toolVSS,operation,,draw-move,17568,17568,13239,5,87840,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,13240,0,0,0,563,511,90.76,502,630,577,91.59,556,0,0,,0
+draw-node,wireVSS,operation,,draw-node,44997,35323,31402,3,134991,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,36362,0,0,0,1094,1072,97.99,1076,1130,1067,94.42,1091,0,0,,0
+draw-node,toolVSS,operation,,draw-node,44997,35323,31402,5,224985,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,36362,0,0,0,1094,1058,96.71,1047,1130,1089,96.37,1083,0,0,,0
+draw-pair,wireVSS,operation,,draw-pair,23548,21971,9613,3,70644,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,19609,0,0,0,730,719,98.49,718,703,687,97.72,693,0,0,,0
+draw-pair,toolVSS,operation,,draw-pair,23548,21971,9613,5,117740,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,19609,0,0,0,730,564,77.26,564,703,555,78.95,523,0,0,,0
+draw-place,wireVSS,operation,,draw-place,42293,42293,31999,3,126879,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,32002,0,0,0,1358,1304,96.02,1326,1333,1281,96.1,1292,0,0,,0
+draw-place,toolVSS,operation,,draw-place,42293,42293,31999,5,211465,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,32002,0,0,0,1358,1246,91.75,1174,1333,1211,90.85,1131,0,0,,0
+draw-reconnect,wireVSS,operation,,draw-reconnect,3113,3110,1515,3,9339,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2954,0,0,0,175,174,99.43,175,152,151,99.34,152,0,0,,0
+draw-reconnect,toolVSS,operation,,draw-reconnect,3113,3110,1515,5,15565,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2954,0,0,0,175,171,97.71,169,152,143,94.08,125,0,0,,0
+draw-redirect,wireVSS,operation,,draw-redirect,11900,7277,5302,3,35700,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,9949,0,0,0,237,235,99.16,235,248,240,96.77,241,0,0,,0
+draw-redirect,toolVSS,operation,,draw-redirect,11900,7277,5302,5,59500,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,9949,0,0,0,237,234,98.73,227,248,94,37.9,184,0,0,,0
+draw-redo,wireVSS,operation,,draw-redo,10956,611,10740,3,32868,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,10744,51,0,0,264,200,75.76,202,609,335,55.01,426,0,0,,0
+draw-redo,toolVSS,operation,,draw-redo,10956,611,10740,5,54780,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,10744,51,0,0,264,130,49.24,141,609,295,48.44,267,0,0,,0
+draw-remove,wireVSS,operation,,draw-remove,2432,2432,1701,3,7296,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1701,0,0,0,78,78,100.0,77,74,73,98.65,74,0,0,,0
+draw-remove,toolVSS,operation,,draw-remove,2432,2432,1701,5,12160,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1701,0,0,0,78,78,100.0,73,74,74,100.0,73,0,0,,0
+draw-rename,wireVSS,operation,,draw-rename,8300,7184,4506,3,24900,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,6161,0,0,0,152,135,88.82,143,233,224,96.14,227,0,0,,0
+draw-rename,toolVSS,operation,,draw-rename,8300,7184,4506,5,41500,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,6161,0,0,0,152,130,85.53,129,233,212,90.99,211,0,0,,0
+draw-reset,wireVSS,operation,,draw-reset,666,666,480,3,1998,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,480,0,0,0,0,0,,0,6,6,100.0,6,0,0,,0
+draw-reset,toolVSS,operation,,draw-reset,666,666,480,5,3330,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,480,0,0,0,0,0,,0,6,6,100.0,6,0,0,,0
+draw-reverse,wireVSS,operation,,draw-reverse,4540,4006,3083,3,13620,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,4484,0,0,0,191,189,98.95,191,243,73,30.04,73,0,0,,0
+draw-reverse,toolVSS,operation,,draw-reverse,4540,4006,3083,5,22700,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,4484,0,0,0,191,191,100.0,191,243,114,46.91,188,0,0,,0
+draw-scale,wireVSS,operation,,draw-scale,16375,14186,10314,3,49125,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,12081,0,0,0,433,404,93.3,415,453,419,92.49,435,0,0,,0
+draw-scale,toolVSS,operation,,draw-scale,16375,14186,10314,5,81875,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,12081,0,0,0,433,412,95.15,399,453,420,92.72,418,0,0,,0
+draw-select,wireVSS,operation,,draw-select,22394,9246,22362,3,67182,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,22366,0,0,0,736,511,69.43,485,1571,949,60.41,1029,0,0,,0
+draw-select,toolVSS,operation,,draw-select,22394,9246,22362,5,111970,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,22366,0,0,0,736,474,64.4,368,1571,1142,72.69,789,0,0,,0
+draw-set,wireVSS,operation,,draw-set,92446,74164,66068,3,277338,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,76077,0,0,0,2908,2773,95.36,2819,3287,2937,89.35,3010,0,0,,0
+draw-set,toolVSS,operation,,draw-set,92446,74164,66068,5,462230,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,76077,0,0,0,2908,2664,91.61,2650,3287,2856,86.89,2674,0,0,,0
+draw-shape,wireVSS,operation,,draw-shape,1911,1904,1213,3,5733,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1250,0,0,0,62,62,100.0,62,51,49,96.08,51,0,0,,0
+draw-shape,toolVSS,operation,,draw-shape,1911,1904,1213,5,9555,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1250,0,0,0,62,62,100.0,62,51,51,100.0,50,0,0,,0
+draw-shift,wireVSS,operation,,draw-shift,18195,17573,16596,3,54585,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,16596,0,0,0,794,661,83.25,781,878,584,66.51,770,0,0,,0
+draw-shift,toolVSS,operation,,draw-shift,18195,17573,16596,5,90975,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,16596,0,0,0,794,754,94.96,754,878,602,68.56,591,0,0,,0
+draw-stretch,wireVSS,operation,,draw-stretch,13489,13308,10413,3,40467,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,10413,0,0,0,552,551,99.82,550,610,584,95.74,598,0,0,,0
+draw-stretch,toolVSS,operation,,draw-stretch,13489,13308,10413,5,67445,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,10413,0,0,0,552,534,96.74,534,610,562,92.13,579,0,0,,0
+draw-swap,wireVSS,operation,,draw-swap,2510,2510,1748,3,7530,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1748,0,0,0,78,63,80.77,59,72,49,68.06,51,0,0,,0
+draw-swap,toolVSS,operation,,draw-swap,2510,2510,1748,5,12550,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1748,0,0,0,78,60,76.92,53,72,47,65.28,47,0,0,,0
+draw-undo,wireVSS,operation,,draw-undo,11449,710,11201,3,34347,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,11203,0,0,0,264,200,75.76,203,612,366,59.8,445,0,0,,0
+draw-undo,toolVSS,operation,,draw-undo,11449,710,11201,5,57245,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,11203,0,0,0,264,137,51.89,143,612,325,53.1,297,0,0,,0
+draw-ungroup,wireVSS,operation,,draw-ungroup,2281,2281,1679,3,6843,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1679,0,0,0,69,69,100.0,69,86,86,100.0,86,0,0,,0
+draw-ungroup,toolVSS,operation,,draw-ungroup,2281,2281,1679,5,11405,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1679,0,0,0,69,69,100.0,69,86,86,100.0,86,0,0,,0
+frame-link,wireVSS,operation,,frame-link,155147,34170,142846,3,514811,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,41094,4748,0,0,3735,2682,71.81,2667,6517,3254,49.93,4083,695,645,92.81,657
+frame-link,toolVSS,operation,,frame-link,155147,34170,142846,5,857986,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,41094,4748,0,0,3735,2544,68.11,2295,6517,4583,70.32,2746,695,603,86.76,469
+frame-find,wireVSS,operation,,frame-find,29361,7694,27399,3,104427,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,11208,1447,0,0,746,482,64.61,492,1355,620,45.76,761,240,207,86.25,210
+frame-find,toolVSS,operation,,frame-find,29361,7694,27399,5,174063,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,11208,1447,0,0,746,443,59.38,416,1355,967,71.37,513,240,173,72.08,151
+frame-set,wireVSS,operation,,frame-set,170838,48352,154006,3,546172,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,49186,412,0,0,3711,2718,73.24,2726,6670,3642,54.6,4358,482,435,90.25,442
+frame-set,toolVSS,operation,,frame-set,170838,48352,154006,5,910274,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,49186,412,0,0,3711,2611,70.36,2392,6670,5001,74.98,3066,482,401,83.2,320
+frame-lookup,wireVSS,operation,,frame-lookup,102327,6534,100998,3,334931,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,43728,8720,0,0,2469,1681,68.08,1638,4348,1979,45.52,2325,393,362,92.11,368
+frame-lookup,toolVSS,operation,,frame-lookup,102327,6534,100998,5,558214,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,43728,8720,0,0,2469,1548,62.7,1320,4348,2572,59.15,1576,393,328,83.46,254
+frame-confirm,wireVSS,operation,,frame-confirm,5818,1719,5810,3,17454,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2209,0,0,0,128,117,91.41,113,300,166,55.33,184,0,0,,0
+frame-confirm,toolVSS,operation,,frame-confirm,5818,1719,5810,5,29090,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2209,0,0,0,128,86,67.19,100,300,145,48.33,159,0,0,,0
+frame-address,wireVSS,operation,,frame-address,3631,318,3543,3,10893,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2752,0,0,0,80,60,75.0,57,150,124,82.67,118,0,0,,0
+frame-address,toolVSS,operation,,frame-address,3631,318,3543,5,18155,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2752,0,0,0,80,58,72.5,56,150,143,95.33,106,0,0,,0
+frame-update,wireVSS,operation,,frame-update,3631,470,3610,3,10893,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2752,0,0,0,80,60,75.0,57,150,124,82.67,118,0,0,,0
+frame-update,toolVSS,operation,,frame-update,3631,470,3610,5,18155,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2752,0,0,0,80,58,72.5,56,150,143,95.33,106,0,0,,0
+frame-get,wireVSS,operation,,frame-get,3028,88,3028,3,13180,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,2216,216,0,0,96,67,69.79,39,120,0,0.0,7,60,55,91.67,57
+frame-get,toolVSS,operation,,frame-get,3028,88,3028,5,21965,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,2216,216,0,0,96,73,76.04,24,120,93,77.5,0,60,47,78.33,46
+frame-inverse,wireVSS,operation,,frame-inverse,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+frame-inverse,toolVSS,operation,,frame-inverse,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+frame-related,wireVSS,operation,,frame-related,0,0,0,3,0,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+frame-related,toolVSS,operation,,frame-related,0,0,0,5,0,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,0,0,0,0,0,0,,0,0,0,,0,0,0,,0
+identity-also,wireVSS,operation,,identity-also,216,216,180,3,4754,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,216,0,0,0,36,36,100.0,28,0,0,,0,60,55,91.67,57
+identity-also,toolVSS,operation,,identity-also,216,216,180,5,7926,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,216,0,0,0,36,30,83.33,29,0,0,,0,60,47,78.33,46
+identity-except,wireVSS,operation,,identity-except,432,360,432,3,9478,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,216,216,0,0,72,72,100.0,51,0,0,,0,120,110,91.67,113
+identity-except,toolVSS,operation,,identity-except,432,360,432,5,15826,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,216,216,0,0,72,58,80.56,48,0,0,,0,120,94,78.33,92
+knowledge-find,wireVSS,operation,,knowledge-find,1948,1719,459,3,26804,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1948,0,0,0,200,196,98.0,190,0,0,,0,277,273,98.56,260
+knowledge-find,toolVSS,operation,,knowledge-find,1948,1719,459,5,44660,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1948,0,0,0,200,200,100.0,117,0,0,,0,277,275,99.28,165
+knowledge-get,wireVSS,operation,,knowledge-get,1948,1719,459,3,26804,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1948,0,0,0,200,196,98.0,190,0,0,,0,277,273,98.56,260
+knowledge-get,toolVSS,operation,,knowledge-get,1948,1719,459,5,44660,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1948,0,0,0,200,200,100.0,117,0,0,,0,277,275,99.28,165
+@direction.in,wireVSS,constant,,@direction.in,117,117,1,3,1605,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,117,0,0,0,7,7,100.0,7,0,0,,0,17,17,100.0,17
+@direction.in,toolVSS,constant,,@direction.in,117,117,1,5,2675,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,117,0,0,0,7,7,100.0,7,0,0,,0,17,17,100.0,17
+@direction.out,wireVSS,constant,,@direction.out,338,338,1,3,4635,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,338,0,0,0,33,33,100.0,32,0,0,,0,50,50,100.0,47
+@direction.out,toolVSS,constant,,@direction.out,338,338,1,5,7717,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,338,0,0,0,33,33,100.0,20,0,0,,0,50,50,100.0,34
+@direction.value,wireVSS,constant,,@direction.value,1493,1264,459,3,20564,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,1493,0,0,0,160,156,97.5,151,0,0,,0,210,206,98.1,196
+@direction.value,toolVSS,constant,,@direction.value,1493,1264,459,5,34268,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,1493,0,0,0,160,160,100.0,90,0,0,,0,210,208,99.05,114
+@party.assistant,wireVSS,constant,,@party.assistant,82640,21531,75477,3,247920,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,31806,189,0,0,1638,1003,61.23,1287,3141,1759,56.0,2145,0,0,,0
+@party.assistant,toolVSS,constant,,@party.assistant,82640,21531,75477,5,413200,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,31806,189,0,0,1638,1081,66.0,1105,3141,2225,70.84,1550,0,0,,0
+@party.user,wireVSS,constant,,@party.user,156373,36637,140580,3,522595,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,43763,7496,0,0,3771,3212,85.18,2913,5987,3451,57.64,3975,755,700,92.72,714
+@party.user,toolVSS,constant,,@party.user,156373,36637,140580,5,870962,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,43763,7496,0,0,3771,2827,74.97,2579,5987,4103,68.53,2903,755,650,86.09,515
+@relation.role,wireVSS,constant,,@relation.role,155147,34170,142846,3,514811,e7b6e71a1dc39b3467592a41fd5804908fba663f7dafd4dd29eeaebcf3375080,41094,4748,0,0,3735,2682,71.81,2667,6517,3254,49.93,4083,695,645,92.81,657
+@relation.role,toolVSS,constant,,@relation.role,155147,34170,142846,5,857986,e62cf14521a42a2c04ff9a06da50b2d03d40441b13faa0ba2722d1963a1c3604,41094,4748,0,0,3735,2544,68.11,2295,6517,4583,70.32,2746,695,603,86.76,469

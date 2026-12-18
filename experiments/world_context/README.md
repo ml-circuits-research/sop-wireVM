@@ -467,3 +467,26 @@ Run `PYTHONPATH="experiments/simulated_conversation:$PYTHONPATH" python -B "$W/c
 One qualitative review compared each committed sequence and its visible effect with the requested changes. P means plausible coverage, allowing small wording differences such as a preserved article in an unquoted name and either arrow direction for an unspecified connection. M marks missing or incorrect effects. U records uncertainty. The notes are editable in continuation_audit.py. Reader failures and rolled-back transactions are separate. Do not estimate general accuracy from two source conversations. Six plausible turns both fit and exceed the context thresholds. None of these new turns are part of the interrupted-dialogue study.
 
 For the matched return study, wait for the completed PWorker record before computing the pairing. Run `python -B "$W/outcomes.py" dev --returns` with experiments/use_cases on PYTHONPATH. Reuse the frozen 540 development worlds by scoring each model with arms short-returns and mixed-returns using reference_panel.mjs in all eight shards, then run `reference_panel.py --returns` and `first_reference.py --returns`. Run `transfer_check.py MODEL --returns` for each architecture. Its admission report counts identical normalized current texts in the added training cohort, independently of the earlier multipart inputs. Freeze the decision from full development before `final_check.py MODEL ARM`, then `outcomes.py test --returns`. Keep both arms and the same session pairs for wins and regressions.
+
+## Which role decision did the model see?
+
+[Case coverage and effects](results/review-roles.csv) pairs the two development-selected role policies with the previous live pair, release `0603b0aac9ef98fc`. Each case has one row per policy, including cases with zero targets. Each split has its own denominator. A request may contribute to several cases. Empty percentages have zero denominator. The `*_before_ok` columns count previous live successes on these same IDs.
+
+`base_requests`, text and world counts, `previous_10`, `world_over_100` and `both` refer to the 871,051 distinct row positions of the shared training corpus before weighting. They use public world wires only. A role observation about the current sentence adds no prior context. `presentations` counts exposure through the selected epoch, with the training weights and every repeated presentation. The audit reconstructs every minibatch index and compares each epoch's order digest with the saved optimizer run. The underlying training data contain zero contexts meeting both conditions. The [separate history trial](results/review-public.csv) counts its last continuation separately.
+
+[toolVSS](results/roles-toolVSS.json) and [wireVSS](results/roles-wireVSS.json) report candidate, matched native control and previous live effects. The matched control isolates the observation experiment better. The live models used different continuations. Each interval resamples whole sessions at fixed training seed. The independent Sol cohort is scored separately, without resampling or editing its questions.
+
+After the [role job](../role-observations/role-job.md), use the comparison environment and the same frozen coverage cache and `WORKDIR` as above.
+
+```sh
+export PYTHONPATH="experiments/role-observations:experiments/use_cases:$PYTHONPATH"
+W=experiments/world_context
+for m in toolVSS wireVSS
+do
+  python -B "$W/role_checkpoint.py" "$m"
+done
+python -B "$W/role_review.py" --counts
+python -B "$W/role_review.py"
+```
+
+`role_checkpoint.py` reads the stable development selection and verifies the archived weights. Each reference session and prediction evolve separately. The paired 12-turn panel contributes 240 session verdicts outside the ordinary 28,972 requests. Supplement results have another 1,392 requests.
