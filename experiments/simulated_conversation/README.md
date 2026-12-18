@@ -48,3 +48,9 @@ For the paired Sol and Terra pilots the seed, goals, human and five initial huma
 ### Varying the human only
 
 For the actor comparison, the assistant is Sol in both runs. Use the same seed, goal order, limit, instructions and `sop-result` protocol. The earlier `simulated-sol` run used `--human anthropic:anthropic-haiku:claude-haiku-5-5`. The new run uses Terra. Keep independent caches for the two actors, including the opening turn. Check that the two `run.json` files have identical goals and identical configuration after removing only `config.human`. The users can choose different words, order or lengths. Compare role consistency and the outcome for each goal. A solved task cannot certify all its turns. See [the independent review procedure](REVIEW.md).
+
+## More varied private objectives
+
+Pass `--design varied` with a new root and seed. Each cycle of `variety.csv` attempts twenty different outcomes once. These rows deliberately cover ten conversational goals, six diagrams and four interleaved scenarios. This is a coverage probe, without estimates of real traffic. Each row specifies private state and separate recall obligations. The actor independently samples an instruction from `styles.txt`. There are no example user sentences or correct calls in either file. Names, roles and knowledge use training pools only. The assistant does not see the design, goal, style, remaining turns or transcript.
+
+Board checks include edge direction, relative location, selection and active layout. To certify a rename, the node must have had the original label under the same ID at an earlier committed revision. Temporary nodes must be present in an earlier revision and absent at the end. The original pilot remains reproducible without the design flag. Completion by itself does not approve any target.

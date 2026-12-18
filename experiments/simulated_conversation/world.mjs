@@ -21,8 +21,8 @@ export const hash=value=>digest(JSON.stringify(value))
 export const lines=ws=>ws.map(serialize).join('\n')
 export const directory=import.meta.dirname
 
-export function scenarios(seed,count){
-  return JSON.parse(execFileSync('python3',[resolve(directory,'goals.py'),seed,String(count)]))
+export function scenarios(seed,count,design){
+  return JSON.parse(execFileSync('python3',[resolve(directory,'goals.py'),seed,String(count),...(design?[design]:[])]))
 }
 
 export async function resources(){

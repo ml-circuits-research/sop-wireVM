@@ -18,6 +18,9 @@ export const HUMAN=`Play one human using an assistant in English. You alone know
 You start with a blank diagram. Spread your tasks over the conversation, addressing one request or fact at a time. For a diagram use the specified labels and directions. Ask for the visual details as follow-up edits. For personal facts, introduce each initial fact, bring up a different topic or fact, then make any correction in a later turn. For each recall goal ask what the assistant remembers, without giving away the answer. Ask each knowledge question separately. Return to earlier details after other topics.
 Have a natural conversation in your own style. Respond to actual replies. Clarify or rephrase if the assistant gets stuck. Respect the number of messages left. When all tasks have been met or you would give up, return DONE alone.`
 
+const variedHuman=HUMAN+`
+You are always the customer. Never ask the assistant what it wants you to do or answer on its behalf. Ask for just ONE remembered property at a time, leaving the other for a later message. Do not use technical field names or refer to the brief. If a request fails, try saying it another way.
+The board instructions describe goals. When renaming, start with the original label, later request the new label on that same object. Create any temporary node early and remove it later. Make any final selection last. When a relative position is specified ask that the first node sit directly below the anchor. If there is both a board and personal information, switch topics and return to an earlier topic.`
 const defaults={assistant:'openai:openai-luna:gpt-6-luna',human:'openai:openai-terra:gpt-6.1-terra'}
 const time=()=>new Date().toISOString()
 const usageKeys=['requests','inputTokens','outputTokens','cachedInputTokens','cacheCreationTokens','usd']
@@ -31,7 +34,12 @@ export function save(path,value){
   writeFileSync(pending,JSON.stringify(value,null,2)+'\n',{mode:0o600,flush:true})
   renameSync(pending,path)
 }
-export function privatePrompt(goal,history,remaining){
+export function privatePrompt(goal,history,remaining,design){
+  if(design==='varied'){
+    const conversation=history.map(({user,text})=>({you:user,assistant:text}))
+    return {system:variedHuman,text:JSON.stringify({outcome:forHuman(goal),board:goal.board,
+      style:goal.style,conversation,remaining}),maxTokens:1024}
+  }
   return {system:HUMAN,text:JSON.stringify({outcome:forHuman(goal),conversation:history,remaining}),maxTokens:1024}
 }
 export function providers(dir,job,config){
@@ -48,8 +56,9 @@ function parseModel(value){
   assert(['anthropic','openai'].includes(provider)&&upstream&&model&&!rest.length,'Expected provider:upstream:model')
   return {provider,upstream,model}
 }
-function instructions(ctx,protocol){
-  const prompts={human:HUMAN,assistant:wirePolicy(ctx.runtime,protocol)}
+function instructions(ctx,protocol,design){
+  assert(!design||design==='varied')
+  const prompts={human:design?variedHuman:HUMAN,assistant:wirePolicy(ctx.runtime,protocol)}
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){
@@ -58,7 +67,7 @@ export function specification(ctx,args){
   return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:Number(args.limit),
     protocol,history:false,assistant:parseModel(args.assistant??defaults.assistant),
     human:parseModel(args.human??defaults.human),
-    ...instructions(ctx,protocol)}
+    ...(args.design?{design:args.design}:{}),...instructions(ctx,protocol,args.design)}
 }
 
 async function respond(ctx,before,utterance,client,protocol){
@@ -88,7 +97,7 @@ export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
   assert([currentProtocol,'single-sop-wire'].includes(config.protocol))
   assert.equal(config.history,false)
-  const frozen=instructions(ctx,config.protocol)
+  const frozen=instructions(ctx,config.protocol,config.design)
   assert.deepEqual(config.prompts,frozen.prompts)
   assert.deepEqual(config.promptDigest,frozen.promptDigest)
   const id=hash([config,goal]).slice(0,24)
@@ -105,7 +114,7 @@ export async function session(ctx,config,goal,dir,clients=null){
   let missing=outstanding(goal,restored(ctx.runtime,before),records)
   let reason
   for(let i=0;i<config.limit&&missing.length;i++){
-    const prompt=privatePrompt(goal,history,config.limit-i)
+    const prompt=privatePrompt(goal,history,config.limit-i,config.design)
     if(!data.turns[i]&&!data.end){
       assert(clients,'Incomplete session record')
       const utterance=await clients.human.message(prompt)
@@ -158,14 +167,14 @@ export function folder(root,i){
 async function main(){
   const {values:args}=parseArgs({options:Object.fromEntries([
     ['paid',{type:'boolean',default:false}],
-    ...Object.entries({root:'',job:'',seed:'pilot',sessions:'5',limit:'12',parallel:'1',protocol:currentProtocol,...defaults})
+    ...Object.entries({root:'',job:'',design:'',seed:'pilot',sessions:'5',limit:'12',parallel:'1',protocol:currentProtocol,...defaults})
       .map(([k,value])=>[k,{type:'string',default:value}])
   ])})
   assert(args.paid&&args.root&&args.job,'Specify --paid --job job-… --root EXTERNAL_PATH')
   const root=resolve(args.root),count=Number(args.sessions),parallel=Number(args.parallel)
   assert(!root.startsWith(process.cwd()+'/')&&root!==process.cwd(),'Use external storage')
   assert([parallel,count,Number(args.limit)].every(v=>Number.isSafeInteger(v)&&v>0))
-  const goals=scenarios(args.seed,count)
+  const goals=scenarios(args.seed,count,args.design)
   const ctx=await resources()
   try{
     const config=specification(ctx,args)

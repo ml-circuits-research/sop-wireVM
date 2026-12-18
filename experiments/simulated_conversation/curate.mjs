@@ -15,8 +15,10 @@ import {outstanding} from './outcome.mjs'
 
 // The private goal is used only in the final audit, never to select a label.
 function objective(rows){
-  const nodes=new Map(),entities=new Map(),arrows=[],questions=[]
+  const board={},nodes=new Map(),entities=new Map(),arrows=[],questions=[]
   for(const {item,kind,field,value,update,recall,record,source} of rows){
+    if(kind==='brief')continue
+    if(kind==='objective'){board[field]=value;continue}
     if(kind==='node'){
       if(!nodes.has(item))nodes.set(item,{})
       nodes.get(item)[field]=value
@@ -32,7 +34,7 @@ function objective(rows){
     }
   }
   assert(rows.length>0)
-  return {nodes:[...nodes.values()],entities:[...entities.values()],arrows,questions}
+  return {board,nodes:[...nodes.values()],entities:[...entities.values()],arrows,questions}
 }
 
 async function auditAttempts(runtime,state,reading,row,attempts,protocol){

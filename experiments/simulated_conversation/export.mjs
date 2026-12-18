@@ -24,6 +24,8 @@ function goals(id,g){
   const data=[]
   const emit=(item,kind,field,value,update='',recall=false,record='',source='')=>
     data.push({session:id,item,kind,field,value,update,recall,record,source})
+  if(g.style)emit('human','brief','style',g.style)
+  for(const [field,value] of Object.entries(g.board??{}))emit('board','objective',field,value)
   for(const node of g.nodes)for(const [field,value] of Object.entries(node))emit(node.label,'node',field,value)
   for(const [a,b] of g.arrows)emit(a,'arrow','to',b)
   for(const e of g.entities)for(const [field,value] of Object.entries(e.initial)){
@@ -65,7 +67,7 @@ export function tables(config,rows){
 
 export async function collect(ctx,root){
   const {config,goals,date,revision}=read(join(root,'run.json'))
-  assert.deepEqual(scenarios(config.seed,goals.length),goals,'Goal generation changed')
+  assert.deepEqual(scenarios(config.seed,goals.length,config.design),goals,'Goal generation changed')
   const rows=[]
   for(const [i,goal] of goals.entries())rows.push(await session(ctx,config,goal,folder(root,i)))
   const verified=rows.filter(r=>r.summary.retained)
@@ -84,7 +86,7 @@ export async function collect(ctx,root){
     for(const k of s.missing)family.misses[k]=(family.misses[k]??0)+1
   }
   const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
-  const report={format:config.format,protocol:config.protocol,status:'unreviewed-pilot',date,revision,seed:config.seed,
+  const report={format:config.format,protocol:config.protocol,status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
     attempted,retained,costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,

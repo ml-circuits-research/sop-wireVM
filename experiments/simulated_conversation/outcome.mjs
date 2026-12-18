@@ -28,6 +28,25 @@ function diagram(goal,scene){
     arrows.some(e=>actual.get(e.start)?.label===a&&actual.get(e.end)?.label===b))
 }
 
+// Temporal goals require proof from different committed board revisions.
+// A matching final board alone cannot certify a rename or a removal.
+export function boardResult(board,{scene,back,focus}){
+  if(!board)return true
+  const find=(s,name)=>s.objects.find(o=>o.kind==='node'&&o.label===name)
+  if(board.layout&&(scene.layout?.axis!==board.layout||scene.layout.manual))return false
+  if(board.finalSelection&&find(scene,board.finalSelection)?.id!==focus)return false
+  if(board.original){
+    const current=find(scene,board.renameTo)
+    if(!current||!back.some(([s])=>find(s,board.original)?.id===current.id))return false
+  }
+  if(board.temporary&&(find(scene,board.temporary)||!back.some(([s])=>find(s,board.temporary))))return false
+  if(board.below){
+    const from=find(scene,board.anchor),to=find(scene,board.below)
+    if(!from||!to||from.x!==to.x||from.y>=to.y)return false
+  }
+  return true
+}
+
 function known(records,fact){
   return records.some(({observations,response,clock})=>{
     const report=observations.at(-1)
@@ -56,7 +75,7 @@ function sourced(rows,q){
 export function outstanding(goal,session,records){
   const errors=[]
   const {world,scene,pending}=session
-  if(!diagram(goal,scene))errors.push('diagram')
+  if(!diagram(goal,scene)||!boardResult(goal.board,session))errors.push('diagram')
   if(pending||world.waiting.length||world.clarification.length)errors.push('unresolved')
   const {facts}=view(world)
   const expected=goal.entities.reduce((n,e)=>n+Object.keys(e.initial).length,0)
