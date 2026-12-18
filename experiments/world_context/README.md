@@ -272,3 +272,22 @@ python -B "$W/review.py" --growth
 ```
 
 The incremental measure covers exactly 2,184 introductions in the same 53 frozen development sessions. It excludes the 130 setup actions and 53 final requests. The two independent runs must reproduce the same first divergence per session. Each local check follows the assistant's own state and requires the exact owner, role, field, category, value and speaker. Clean additionally requires a new journal entry, preservation of positive facts and unchanged board and focus. It does not check phrasing, topic, or every other latent field. Kept measures how many facts are still correct after the last introduction. Strict compares the whole ordinary effect after each step. A first call difference can still give a correct effect. Seen means that the literal was a role argument in the typed training programs or in the added multipart source. This is a vocabulary split within a synthetic stress test. The same term can occur in several sessions. Actual world depth depends on the predictions. Use session and turn to compare models, since the long subgroup can change membership.
+
+## Training candidates for corrections and clarifications
+
+Rebuild from the original train groups and donors in a fresh working directory. Use the same environment as the base experiment. The inventory subtree must be absent on the first run. The output goes under WORKDIR/inventory/editor-reference-inventories-v1. Check the two uncompressed CSV digests against the [published module](https://github.com/ml-circuits-research/sop-llm-dataset/tree/367927f4/dataset/assistant/editor-reference-inventories-v1).
+
+```bash
+python -B "$W/inventory_source.py"
+for k in 0 128 256 384
+do
+  WORKDIR="$WORKDIR/inventory" node "$W/history.mjs" 128 "$k"
+done
+for k in {0..7}
+do
+  node "$W/inventory.mjs" "$k" >"$WORKDIR/inventory/replay-$k.jsonl"
+done
+python -B "$W/inventory_data.py"
+```
+
+The [coverage table](results/inventory.csv) counts alternative training inputs, without changing the 89,893 presentations in growth. One prefix without people is assigned by the source and session identifier alone. The recipe hash also distinguishes different boards. The original episode remains available even if the extra prefix makes the target invalid. A single changed effect, claim, answer, topic, clarification or collision invalidates the extension for that entire episode. No new test examples are inferred from these rows.
