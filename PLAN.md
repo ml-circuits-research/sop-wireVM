@@ -4,6 +4,29 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## În paralel cu antrenarea · apiLLM și SimulatedConversation
+
+Decizia proprietarului din 18 decembrie înlocuiește interdicția istorică din review. La rulare toolVSS și wireVSS nu cheamă LLM-uri nici în caz de eroare. toolLLM este modelul ajustat local și rămâne oprit. apiLLM declară furnizorul extern. Pentru date și evaluare putem folosi LLM-uri, inclusiv ca profesori. Faptele și modificările cerute se verifică prin execuție.
+
+| Etapă | Criteriu și stare |
+|---|---|
+| A · Executor comun | Un pas, un apel din cele 66 cu indicii, apoi rezultat sau eroare. Maximum 12 încercări. O singură tranzacție, aceleași dovezi. Istoricul e opțional numai la apiLLM. Serverul folosește pworker. |
+| B · Dezvoltare | Măsurăm costul inițial și fixăm eșantionul înainte de scor. Aceleași sesiuni pentru wireVSS publicat și apiLLM cu și fără istoric. Efecte autonome, suprapunerea reușitelor, reparații, cost și cauze la eșecurile comune. Fără test. |
+| C · Interfață | Proprietarul a extins cerința la ambele pagini. Alegere externă explicită, implicit locală. Chei ale utilizatorului în browser. Export cu apeluri, rezultate și verdict, fără chei. |
+| D · Pilot după B | Un interlocutor cu scop privat și un asistent separat. Date proprii în sop-llm-dataset, cu stări SOP și pași detaliați, acceptate prin verificarea scopului și reluare. Publicăm cost și diversitate. Excluse din test și din antrenare până la decizia proprietarului. |
+
+## Verificări propuse pentru ținta de 90%
+
+Păstrăm numitorii și scorul strict de la pornire. Un efect local corect, o replică acceptabilă și o sesiune integral corectă sunt trei rezultate distincte.
+
+| Ordine | Ce verificăm | Ce decidem din rezultat |
+|---|---|---|
+| Acum, fără antrenare | Test negativ cu două raportări, ultimul producător și dovada sa, continuări după Save/Open, cele 120 de alegeri după clarificare din panoul istoric. Comparăm starea proprie cu pornirea fiecărei ture din starea de referință. Măsurăm efectul local, cazurile nealiniabile, prima deteriorare, durata și revenirea, inclusiv contextul. | O greșeală anterioară poate strica mai multe ture. Verificăm separat ce se vede și ce se păstrează. O eventuală corecție a notei se aplică ambelor modele, cu ambele note publicate. |
+| În paralel | Candidați înainte și după masca de tip, proveniență și compatibilitate. Rangul tuplei corecte între primele 1, 4 și 8 cu operație impusă și liberă. Cazuri cu două ținte, ancoră și inversarea capetelor. Coliziuni la intrări cu prefix identic, variație de nume, legături amestecate doar în proiecție, cauzalitate. | Ținte absente cer revizuirea contractelor sau a observațiilor. Ținte disponibile dar clasate slab motivează alegerea argumentelor pe rând. Dacă predomină efectele propagate, încercăm recuperarea din stări proprii. |
+| La finalul rundei | Pe panoul de 240, pas, prefix corect, prima eroare și sesiune întreagă. Separăm suplimentele. Raportăm și trecerile nedominate pe desen și dialog. Păstrăm selecția pe dezvoltarea completă. | Nu folosim testul la alegere. Orice variantă nouă se încearcă separat. Pentru următoarea rundă discutăm alegerea după domeniul mai slab, cu departajare prin total. |
+| După diagnostic | Perechi de dialog cu o singură schimbare relevantă sau irelevantă. Acoperire pe concepte cu și fără indicii. Adnotare oarbă stratificată pe sursă și validarea datelor. Curbă pe 10%, 30%, 60% și 100% cu buget constant doar dacă rezultatele justifică o nouă rundă. Separăm transferul pe cereri umane de șabloane. | Nu mărim volumul pentru a corecta un contract sau o etichetă greșită. |
+| Dialog extins | Probe executabile înainte de orice tool nou. Clarificări întrerupte și simultane, mulțimi și numărare inclusiv zero, elipsă, sursa unei afirmații corectate, ordine variată și dialog fără desen. | Un meniu ulterior separat doar pentru ce nu se poate exprima sau păstra acum. Păstrăm cele 66 de operații pentru runda actuală. |
+
 ## Înainte de antrenare
 
 | Lucrare | Criteriu verificabil și stare |
@@ -63,6 +86,8 @@ Am înghețat și reluat toate cele 2.880 de cereri ale celor 240 de sesiuni noi
 | wireVSS | 1.438 / 1.449 | 202 / 832 | 177 / 760 |
 
 În toate modulele de dezvoltare, `trainer` apare de 512 ori și `supervisor` de 500 de ori ca rol, fiecare de zero ori ca rol la antrenare. Ambele au sensuri diferite în WordNet. Proiecția existentă reține un tip numai când toate sensurile coincid. Proba evidențiază dependența de vocabular și distribuția dezechilibrată a exemplelor. Pentru a măsura efectul direct, este necesară o intervenție separată. Nu introducem acești termeni în antrenare pe baza erorilor din dezvoltare. În schimb toate cele 263 de tipuri de legătură structurală folosite în calculul mesajelor sunt prezente la antrenare.
+
+[Întrebări în perechi](experiments/references/results/published-marker-pairs.json) din dezvoltare. Am înregistrat două proprietăți diferite ale aceluiași subiect, în ambele ordini, apoi am pus două întrebări pornind de la exact aceeași stare. Recalculăm ambele rezultate în executor. Cu marcajele de câmp publicate, wireVSS a reușit ambele întrebări în 84/84 de perechi ordonate, toolVSS în 39/84. Când am ascuns numai firele `frames.match`, rezultatele au fost 4/84 și 12/84. Sunt 14 întrebări distincte reutilizate, cu câmpuri cunoscute. Eliminarea firelor schimbă și lungimea intrării. Proba nu dovedește generalizare la un câmp nou.
 
 ## Rulări active
 

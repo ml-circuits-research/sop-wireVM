@@ -492,7 +492,11 @@ Nu optimiza pentru un domeniu îngust și repetitiv. Proprietarul nu a cerut nic
 acolo ne-ar păcăli. Contează serviciile noi, formulările variate și învățarea unui tool din puține exemple. Primul
 serviciu e doar primul. În orice tabel, rândul care contează este cel cu servicii și formulări nevăzute la antrenare.
 
-## 3. Fără LLM profesor
+## 3. Folosirea LLM-urilor · corecția proprietarului din 18 decembrie
+
+Un LLM poate genera date, preda și evalua rezultate. toolVSS și wireVSS rămân independente de LLM-uri la rulare. Strategiile declarate toolLLM și apiLLM sunt permise. [Regula actuală](AGENTS.md) și [planul](PLAN.md) înlocuiesc mențiunile istorice contrare din acest fișier.
+
+### Propunere istorică retrasă · Fără LLM profesor
 
 *Corectat la 07:55: un model mare ca etalon, în rolul asistentului, rămâne dorit; vezi sus.*
 
