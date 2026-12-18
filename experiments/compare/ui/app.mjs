@@ -1,3 +1,4 @@
+import {answerReset} from './reset-consent.mjs'
 import {apiSettings,configureApi,notice,label,watchApi} from './api-settings.mjs'
 import {addFeedback} from './feedback.mjs'
 import {transcript} from './transcript.mjs'
@@ -104,6 +105,7 @@ function open(p){
   p.valid=()=>!external||JSON.stringify(apiSettings())===JSON.stringify(config)
   worker.onmessage=({data})=>{
     if(p.worker!==worker)return
+    if(data.type==='confirmDiagramReset'){answerReset(data,p.select.selectedOptions[0].textContent);return}
     if(data.booted){worker.postMessage({start:selected,api:config});return}
     if(data.stage){set(p.status,data.stage);return}
     if(data.error&&!p.initialized){fail(data.error);return}

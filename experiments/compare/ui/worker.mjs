@@ -1,3 +1,4 @@
+import {confirmModelReset} from './reset-consent.mjs'
 import {loadPolicy} from './loader.mjs'
 import * as nlu from './build/nlu/soplang-nlu.mjs'
 import {verified} from './browser/knowledge-context.mjs'
@@ -29,12 +30,15 @@ async function run(text){
   const syntax=await engine.propose(text)
   if(!syntax.candidates?.length)throw Error(syntax.error||'No valid syntax reading.')
   const inputs=[reading(nlu.parseCircuit,syntax.candidates[0].sop)]
-  const result=model.mode==='apiLLM'?await model.run(runtime,state,inputs,text)
+  const before=state
+  const proposal=model.mode==='apiLLM'?await model.run(runtime,state,inputs,text)
     :await request(runtime,state,inputs,text).predict(model)
+  const result=await confirmModelReset(before,proposal)
+  if(before!==state)return
   state=result.session
   const calls=result.calls.map(({type,args},i)=>'@t'+(i+1)+' '+type+' '+Object.entries(args).map(([k,v])=>k+'=$'+v).join(' '))
   postMessage({done:true,answer:result.error||result.response,failed:!!result.error,
-    calls:result.error&&result.raw?result.raw:calls.join('\n'),evidence:evidence(result),
+    calls:result.error&&result.raw?result.raw:calls.join('\n'),evidence:result.cancelled?['Cancelled before applying any changes.']:evidence(result),
     apiLines:result.apiLines,events:result.observations.map(serialize).join('\n'),elapsed:Math.round(performance.now()-now),svg:board()})
 }
 onmessage=async({data})=>{

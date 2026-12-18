@@ -39,11 +39,12 @@ function stub(){
       &&!prompt.includes('Previous turns')&&(current==='Hello!'||!prompt.includes('Hello!'))
     const denied=current==='Denied'
     await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,
-      rollback:denied&&accepted,repaired:!denied&&accepted,feedback:rejected})})
+      rollback:denied&&accepted,repaired:!denied&&accepted&&current!=='Reset it',feedback:rejected})})
     if(denied&&(accepted||rejected))return Response.json({error:secret},{status:401})
     let wire='@t1 tool.dialog-reply source=$user choice=$speech.invalid'
     if(denied)wire='@t1 tool.draw-select target=$obj2'
     else if(accepted)wire='STOP'
+    else if(current==='Reset it')wire='@t1 tool.draw-reset revision=$rev'
     else if(rejected)wire='@t1 tool.dialog-reply source=$user choice=$speech.greet'
     else if(current==='Hi!')wire='malformed private prose'
     const result=native?{stop_reason:'end_turn',content:[{type:'text',text:wire}],usage:{input_tokens:11,output_tokens:1}}:
@@ -115,6 +116,17 @@ async function testPage(action){
     if(compare)await wait(()=>!el('#send').disabled)
     else await wait(()=>!el('#message').readOnly)
   }
+  const declineReset=async()=>{
+    let asked=0
+    const confirm=window.confirm
+    window.confirm=message=>{if(message.includes('initial state'))asked++;return false}
+    await send('Reset it')
+    window.confirm=confirm
+    check(asked===1&&el(compare?'#panes section:first-child':'#log').textContent.includes('Diagram reset cancelled'),'reset not declined')
+    el('#export').click()
+    const chat=await downloaded
+    check(chat.includes('tool.draw-reset')&&chat.includes('Diagram reset cancelled'),'missing cancelled proposal')
+  }
   const validate=async provider=>{
     const dislike=el('button[title=Dislike]')
     check(dislike,'no review button')
@@ -172,9 +184,13 @@ async function testPage(action){
     await wait(()=>!el('#save-world').disabled)
     check(!(await downloaded).includes('test-key-'),'key in world')
     check((await downloaded)===before,'provider error left a partial change')
+    await declineReset()
+    el('#save-world').click()
+    await wait(()=>!el('#save-world').disabled)
+    check((await downloaded)===before,'reset affected the saved session')
     el('#help').click()
     await wait(()=>!el('#message').readOnly)
-    check(all('#log article').length===4,'direct tool failed')
+    check(all('#log article').length===5,'direct tool failed')
   }else if(action==='comparison'){
     await wait(()=>all('.pick select').length===2&&!el('#send').disabled)
     const [a,b]=all('.pick select')
@@ -191,6 +207,7 @@ async function testPage(action){
     check(!el('#api-warning').hidden&&el('#api-warning').textContent.includes('Earlier chat text is excluded'),'missing privacy notice')
     await send('Hi!')
     await validate('anthropic')
+    await declineReset()
     el('#reset').click()
     await wait(()=>!el('#send').disabled)
     await send('Hi!')
@@ -240,16 +257,16 @@ try{
   await page('/settings.html','settings')
   assert.equal(events.length,0)
   await page('/','main')
-  assert.equal(events.length,8)
+  assert.equal(events.length,10)
   assert(events.every(e=>e.provider==='openai'&&e.correct))
   assert.equal(events.filter(e=>e.rollback).length,1)
   await page('/model-comparison/','comparison')
-  assert.equal(events.length,17)
-  assert(events.slice(8).every(e=>e.provider==='anthropic'&&e.correct))
+  assert.equal(events.length,21)
+  assert(events.slice(10).every(e=>e.provider==='anthropic'&&e.correct))
   assert.equal(events.filter(e=>e.feedback).length,5)
   assert.equal(events.filter(e=>e.repaired).length,5)
   await page('/','missing')
-  assert.equal(events.length,17)
+  assert.equal(events.length,21)
 }finally{
   ws?.close()
   chrome.kill()

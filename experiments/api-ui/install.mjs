@@ -18,7 +18,7 @@ async function include(folder,target,paths){
 await include('demo/ui','',['chat-preferences.mjs','chat.css','chat.mjs','guide.html','index.html',
   'session.mjs','settings.html','settings.mjs','specifications.html','worker.mjs'])
 await include('experiments/compare/ui','model-comparison/',['api-policy.mjs','api-settings.css',
-  'api-settings.mjs','app.mjs','compare.css','index.html','loader.mjs','studio.mjs','worker.mjs'])
+  'api-settings.mjs','app.mjs','compare.css','index.html','loader.mjs','studio.mjs','worker.mjs','reset-consent.mjs'])
 await include('experiments/api','model-comparison/experiments/api/',['engine.mjs','single.mjs','transport.mjs'])
 const stamp=createHash('sha256').update(await source(import.meta.filename)).update(manifest).update(catalog)
   .update(JSON.stringify([...files])).digest('hex').slice(0,16)

@@ -1,3 +1,4 @@
+import {answerReset} from './model-comparison/reset-consent.mjs'
 import {attachDictation} from './dictation.mjs?v=studio5'
 import {addFeedback} from './feedback.mjs?v=studio4'
 import {origin,transcript} from './transcript.mjs?v=studio5'
@@ -166,6 +167,7 @@ function start(reload,empty=false) {
   worker=new Worker(new URL('./worker.mjs?v=state1',import.meta.url),{type:'module'})
   worker.onerror=e=>{ready=false;fail(e.message||'Cannot open the local worker. Reload to retry.')}
   worker.onmessage=({data})=>{
+    if(data.type==='confirmDiagramReset'){answerReset(data,prefs.mode);return}
     if(data.type==='error'){fail(data.message);return}
     if(data.type==='stage'){state(data.message+'…',true);return}
     if(data.type==='saved')download(new Blob([data.sop],{type:'text/plain;charset=utf-8'}),'world-'+Date.now()+'.sop')
