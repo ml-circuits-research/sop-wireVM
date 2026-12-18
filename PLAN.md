@@ -40,6 +40,12 @@ Păstrăm numitorii și scorul strict de la pornire. Un efect local corect, o re
 | După diagnostic | Perechi de dialog cu o singură schimbare relevantă sau irelevantă. Acoperire pe concepte cu și fără indicii. Adnotare oarbă stratificată pe sursă și validarea datelor. Curbă pe 10%, 30%, 60% și 100% cu buget constant doar dacă rezultatele justifică o nouă rundă. Separăm transferul pe cereri umane de șabloane. | Nu mărim volumul pentru a corecta un contract sau o etichetă greșită. |
 | Dialog extins | Probe executabile înainte de orice tool nou. Clarificări întrerupte și simultane, mulțimi și numărare inclusiv zero, elipsă, sursa unei afirmații corectate, ordine variată și dialog fără desen. | Un meniu ulterior separat doar pentru ce nu se poate exprima sau păstra acum. Păstrăm cele 66 de operații pentru runda actuală. |
 
+### Auditul răspunsului livrat și cele 240 de conversații
+
+[Opt teste și reluarea a 41.208 decizii de dezvoltare](experiments/effect-audit/README.md) confirmă că evaluatorul inițial poate credita prima dovadă chiar dacă răspunsul final e altul. A doua verificare urmărește din ultimul mesaj apelul și dovada lui. Pe predicțiile publicate ambele dau aceleași verdicte pentru fiecare cerere. Dintre succese, 14 la fiecare model diferă la cel puțin un detaliu de continuare precum ultima mențiune. Nicio diferență de sursă sau de stivă Undo între succese. Păstrăm protocolul original de selecție.
+
+În panoul mixt, după șase pași erau încă perfecte 18/240 sesiuni la toolVSS și 98/240 la wireVSS. Săgeata de la pasul 7 le pierde pe toate cele 18 și 93 din cele 98. Ștergerea de la pasul 8 pierde ultimele cinci. Numărate separat cu dovada cerută, întrebările de nume reușesc în 208/480, respectiv 338/480 cazuri. Așadar 0/240 sesiuni perfecte nu dovedește lipsa memoriei numelor.
+
 ## Înainte de antrenare
 
 | Lucrare | Criteriu verificabil și stare |
