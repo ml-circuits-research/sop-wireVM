@@ -94,19 +94,26 @@ def compare(results,model,domain,left,right):
 
 def main():
     experiments='--referents' in sys.argv
+    returns='--returns' in sys.argv
+    assert not (returns and experiments)
     groups,stats=panel()
     results=[]
     stats['models']={}
     for model in ('toolVSS','wireVSS'):
-        control=load(groups,stats,model,'steps')
+        control=load(groups,stats,model,'short-returns' if returns else 'steps')
         def subset(d,k):return {u:row[k] for u,row in d.items()}
+        if returns:
+            trial=load(groups,stats,model,'mixed-returns')
+            for size in ('short','long'):
+                compare(results,model,'returns-'+size,subset(control,size),subset(trial,size))
+            continue
         public=control if model=='wireVSS' else load(groups,stats,model,'growth')
         compare(results,model,'public-short-to-long',subset(public,'short'),subset(public,'long'))
         if experiments:
             trial=load(groups,stats,model,'referents')
             for size in ('short','long'):
                 compare(results,model,'steps-to-referents-'+size,subset(control,size),subset(trial,size))
-    name='panel-referents' if experiments else 'panel-public'
+    name='panel-returns' if returns else 'panel-referents' if experiments else 'panel-public'
     save(name+'.csv',results)
     (OUT/(name+'.json')).write_text(json.dumps(stats,indent=2)+'\n')
 

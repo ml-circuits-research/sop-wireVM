@@ -11,7 +11,8 @@ def diagnose(groups,stats,model,arm):
     meta=read(folder/'development.json')
     trace=folder/'development.jsonl'
     pair='referents' if arm=='referents' else 'growth'
-    pin=read(OUT/f'paired-{pair}-{model}-dev.json')['trace_sha256'][int(arm!='steps')]
+    if arm.endswith('-returns'):pair='returns'
+    pin=read(OUT/f'paired-{pair}-{model}-dev.json')['trace_sha256'][int(arm not in ('steps','short-returns'))]
     assert pin==sha(trace) and meta['archive']==stats['models'][model+'/'+arm]
     with trace.open() as f:
         traces=[r for r in map(json.loads,f) if (r['source'] or '').startswith('talk-reference-')]
@@ -99,12 +100,16 @@ if __name__=='__main__':
     reports=[];summary=[]
     trial='--referents' in sys.argv
     selection=[('wireVSS','steps'),('toolVSS','growth')]
+    returns='--returns' in sys.argv
+    assert not (returns and trial)
+    if returns:
+        selection=[(model,arm) for model in ('toolVSS','wireVSS') for arm in ('short-returns','mixed-returns')]
     if trial:selection.extend([('toolVSS','steps'),('wireVSS','referents'),('toolVSS','referents')])
     for model,arm in selection:
         report,tally=diagnose(groups,stats,model,arm)
         if arm=='growth':report['first_on_large_boards']=destructive_probe(groups,stats)
         reports.append(report)
         summary.extend(tally)
-    name='first-referents' if trial else 'first-public'
+    name='first-returns' if returns else 'first-referents' if trial else 'first-public'
     save(name+'.csv',summary)
     (OUT/(name+'.json')).write_text(json.dumps(reports,indent=2)+'\n')

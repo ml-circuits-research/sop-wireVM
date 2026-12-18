@@ -57,11 +57,13 @@ def scores(path,index):
     require(seen==index.keys(),'Missing predictions')
 
 
-def audit(split, steps=False, growth=False, referents=False):
-    require(sum((steps,growth,referents))<=1, 'Choose one comparison')
+def audit(split, steps=False, growth=False, referents=False, returns=False):
+    require(sum((steps,growth,referents,returns))<=1, 'Choose one comparison')
     comparison = 'referents' if referents else 'growth' if growth else ''
+    if returns:comparison = 'returns'
     prefix = comparison+'-' if comparison else 'steps-' if steps else ''
     names = ('steps',comparison) if comparison else ('retained','steps') if steps else ('parent','retained')
+    if returns:names=('short-returns','mixed-returns')
     parts = ('dev',) if split=='dev' else ('test','supplement')
     index = reference_index(parts)
     with (CAT/'results/matrix.csv').open() as f:
@@ -69,6 +71,12 @@ def audit(split, steps=False, growth=False, referents=False):
     rows = []
     for model in ('toolVSS','wireVSS'):
         control = 'steps' if comparison else 'retained'
+        if returns:control=names[0]
+        def job(arm):
+            name='returns' if returns else arm
+            row,=[r for r in json.loads((ROOT/'runs'/(name+'.json')).read_bytes())
+                  if r['model']==model and r['arm']==arm]
+            return row
         folder = ROOT/'runs'/model/control/'5'
         if split=='dev':
             base = R/'seed-731'/('twice-'+model)/'4/development.jsonl'
@@ -77,18 +85,25 @@ def audit(split, steps=False, growth=False, referents=False):
             base = R/'final-731'/('twice-'+model+'-test.jsonl')
             candidate = folder/'test.jsonl'
         trial = json.loads((folder/'training.json').read_bytes())
-        run, = [r for r in json.loads((ROOT/'runs'/(control+'.json')).read_bytes()) if r['model']==model]
+        run = job(control)
         parent,child = run['curve']
         require(child['archive']==trial['archive'] and parent['epoch']==4, 'Starting checkpoint mismatch')
         if steps or comparison:
             base = candidate
             candidate = ROOT/'runs'/model/names[1]/'5'/base.name
             record = json.loads((candidate.parent/'training.json').read_bytes())
-            run, = [r for r in json.loads((ROOT/'runs'/(names[1]+'.json')).read_bytes()) if r['model']==model]
+            run = job(names[1])
             start,final = run['curve']
             require(start['archive']==parent['archive'] and final['archive']==record['archive'] and
                     all(trial[k]==record[k] for k in ('initial','initial_steps','order','turns','updates')),
                     'Not a paired continuation')
+            if returns:
+                expected=json.loads((OUT/'detour-input.json').read_bytes())
+                for fit in trial,record:
+                    require(all(expected[k]==fit[k] for k in ('order','turns','decisions'))
+                        and fit['updates']-fit['initial_steps']==expected['batches']
+                        and fit['spec']['data']['returns']==expected['inputs'],'Mismatched continuation')
+                require(trial['spec']['optimizer']==record['spec']['optimizer'],'AdamW changed')
             parent,trial = child,record
         for path,archive in ((base,parent['archive']), (candidate,trial['archive'])):
             meta = json.loads(path.with_suffix('.json').read_bytes())
@@ -124,4 +139,4 @@ def audit(split, steps=False, growth=False, referents=False):
 
 if __name__=='__main__':
     assert sys.argv[1] in ('dev','test')
-    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv)
+    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv, '--returns' in sys.argv)

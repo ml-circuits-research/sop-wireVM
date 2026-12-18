@@ -28,8 +28,8 @@ def model_at(model, arm):
     return dict(variant='twice',dataset=dataset,path=str(path),sha256=record['archive']), record
 
 
-def run(model, steps=False, growth=False, referents=False):
-    require(sum((steps,growth,referents))<=1,'Choose one comparison')
+def run(model, steps=False, growth=False, referents=False, returns=False):
+    require(sum((steps,growth,referents,returns))<=1,'Choose one comparison')
     comparison = 'referents' if referents else 'growth' if growth else ''
     replay = steps or bool(comparison)
     require(model in ('toolVSS','wireVSS'), 'Wrong architecture')
@@ -55,9 +55,25 @@ def run(model, steps=False, growth=False, referents=False):
             len({r['session'] for r in targets.values()})==152, 'Panel changed')
     previous = ROOT/(('transfer-steps-' if comparison else 'transfer-')+model)
     out = ROOT/('transfer-'+comparison+'-'+model) if comparison else ROOT/('transfer-steps-'+model) if steps else previous
+    if returns:out=ROOT/('transfer-returns-'+model)
     admission = dict(panel=panel.metadata,tags=sha(TAGS),
                      multipart=sha(ROOT/'multi-train.json'),matching_multipart_text=matched)
     arms = ('steps',comparison) if comparison else ('retained','steps') if steps else ('original','retained')
+    if returns:
+        arms=('short-returns','mixed-returns')
+        admission['matching_setup_text']=setup_matched
+        with (ROOT/'detours/sources.jsonl').open() as f:
+            related=set()
+            for record in map(json.loads,f):
+                for i in (0,record['point']):
+                    related.add(norm(record['group'][i]))
+        import csv,gzip
+        boards=Path('../sop-llm-dataset/dataset/assistant/editor-board-histories-v1/edits.csv.gz')
+        edits=(ROOT/'boards-v1/edits.jsonl').read_bytes().splitlines()
+        with gzip.open(boards,'rt') as f:
+            for row in csv.DictReader(f):
+                if int(row['wires'])>100:related.add(norm(json.loads(edits[int(row['donor'])])))
+        admission['matching_added_text']=sum(norm(row) in related for row in panel.targets())
     trials = [model_at(model,arm) for arm in arms]
     a,b = [t[1] for t in trials]
     require(a['spec']['base']==b['spec']['base'] and
@@ -87,7 +103,7 @@ def run(model, steps=False, growth=False, referents=False):
         def shard(groups):
             subset = {key(row):keys[key(row)] for g in groups for row in g}
             evaluate(SimpleNamespace(groups=groups),subset,targets,trial,name)
-        workers = 4 if replay else 1
+        workers = 4 if replay or returns else 1
         with ThreadPoolExecutor(workers) as pool:
             list(pool.map(shard, [panel.groups[i::workers] for i in range(workers)]))
     verdicts = list(targets.values())
@@ -100,4 +116,4 @@ def run(model, steps=False, growth=False, referents=False):
 
 
 if __name__=='__main__':
-    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv)
+    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv, '--returns' in sys.argv)
