@@ -29,3 +29,14 @@ The training projection uses a deterministic permutation per session. It remaps 
 The public table has 170 entries in training. Five unseen declarations and links return at evaluation. This changes more than eligibility. The encoder starts numbering all state, input and result wires immediately after the public table. To isolate this effect, the development diagnostic keeps the same 170 choices in the same order and reserves either zero or five ineligible slots **after** them. No additional observation enters the model. Only the address features for session wires and references to those wires change. Both runs use the same weights. The counts include downstream effects on later requests.
 
 In each test file, `strata` groups the held-out requests by whether the desired field or kind appears among references in `frames.match` or `frames.value-kind`. The count `unique` includes both kinds of observation. A question means the tool returned a question status. Its relevance has not been graded. The 240 complete conversations are counted separately from the 28,972 individual requests.
+
+## Results
+
+| Model | Development successes by pass, out of 20,604 | Ordinary test | Renamed test | 170 choices, no offset | Same choices, offset +5 |
+|---|---|---|---|---|---|
+| toolVSS | 3,694 / 4,828 / 5,146 | 5,663 | 6,949 | 9,597 | 7,129 |
+| wireVSS | 6,760 / 7,745 / 7,952 | 8,418 | 10,782 | 13,690 | 10,574 |
+
+Both test columns use 28,972 requests. Both address columns use the 20,604 development requests. The joint intervention failed on ordinary test for both models. All 396 hobby requests were marked, 280 uniquely, and neither experimental model solved any on the unchanged test. Of the 204 group requests, none was marked and neither model asked a clarifying question. See the separate test and renamed files for questions and correct effects in each stratum.
+
+The address comparison changes only the five reserved positions for wires generated at run time. It establishes sensitivity to numbering. Reintroducing the full set of unseen declarations changes both the options and the positions of public and dynamic wires. The experiment cannot isolate the effect of training with renamed fields alone. Keep it separate from the browser release.
