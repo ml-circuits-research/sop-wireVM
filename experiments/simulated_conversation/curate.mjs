@@ -2,7 +2,7 @@
 // Training gets a second transaction built exclusively from committed calls.
 import assert from 'node:assert/strict'
 import {createInterface} from 'node:readline'
-import {apiRequest} from '../api/engine.mjs'
+import {apiRequest,repeatedRefusal} from '../api/engine.mjs'
 import {wirePolicy} from '../api/single.mjs'
 import {request} from '../compare/inference.mjs'
 import {sentences} from '../schema_tools/load.mjs'
@@ -15,8 +15,10 @@ import {outstanding} from './outcome.mjs'
 
 // The private goal is used only in the final audit, never to select a label.
 function objective(rows){
+  let changes
   const board={},nodes=new Map(),entities=new Map(),arrows=[],questions=[]
   for(const {item,kind,field,value,update,recall,record,source} of rows){
+    if(kind==='transitions'){assert(!changes);changes=JSON.parse(value);continue}
     if(kind==='brief')continue
     if(kind==='objective'){board[field]=value;continue}
     if(kind==='node'){
@@ -34,10 +36,10 @@ function objective(rows){
     }
   }
   assert(rows.length>0)
-  return {board,nodes:[...nodes.values()],entities:[...entities.values()],arrows,questions}
+  return {changes,board,nodes:[...nodes.values()],entities:[...entities.values()],arrows,questions}
 }
 
-async function auditAttempts(runtime,state,reading,row,attempts,protocol){
+async function auditAttempts(runtime,state,reading,row,attempts,protocol,stopOnRepeatedRefusal){
   const before=dump(runtime.host,state)
   let pos=0
   const client={async wire(prompt){
@@ -45,7 +47,7 @@ async function auditAttempts(runtime,state,reading,row,attempts,protocol){
     assert.equal(attempt.prompt,signature(prompt),'Changed public policy input')
     return {raw:attempt.raw,usage:{}}
   }}
-  const run=await apiRequest(runtime,state,reading,row.text,{client,protocol,capture:true})
+  const run=await apiRequest(runtime,state,reading,row.text,{client,protocol,capture:true,stopOnRepeatedRefusal})
   assert.equal(pos,attempts.length)
   assert.equal(run.trace.length,attempts.length)
   assert.equal(run.trace[0].before,row.public_context)
@@ -57,9 +59,12 @@ async function auditAttempts(runtime,state,reading,row,attempts,protocol){
   const after=dump(runtime.host,run.session)
   assert.equal(after,row.after,'Saved world mismatch')
   if(run.error)assert.equal(after,before)
-  const prefix=[]
+  const prefix=[],seen=new Set()
+  let loop=false,accepted=0
   for(const [j,step] of run.trace.entries()){
     const a=attempts[j]
+    if(repeatedRefusal(seen,accepted,step))loop=true
+    if(!step.error&&step.call)accepted++
     const terminal=j===pos-1
     const stop=step.raw.trim()==='STOP'
     const transaction=terminal?(run.error?'rollback':'commit'):'open'
@@ -79,7 +84,7 @@ async function auditAttempts(runtime,state,reading,row,attempts,protocol){
     if(step.error||stop)assert.equal(step.after,step.before)
     prefix.push(...step.result)
   }
-  return prefix.join('\n')
+  return {published:prefix.join('\n'),loop}
 }
 
 async function cleanProgram(runtime,state,reading,row,published){
@@ -129,7 +134,7 @@ export async function verify(ctx,{edition,turns,objectives}){
     }
     assert(!row.reader_error)
     const reading=sentences(syntax)
-    const published=await auditAttempts(runtime,state,reading,row,attempts,edition.protocol)
+    const {published,loop}=await auditAttempts(runtime,state,reading,row,attempts,edition.protocol,edition.stopOnRepeatedRefusal)
     if(row.error){
       assert(!row.program&&!row.response)
       checked.push({skip:'rollback'})
@@ -139,7 +144,7 @@ export async function verify(ctx,{edition,turns,objectives}){
     assert.equal(dump(runtime.host,state),before)
     assert.equal(restored(runtime,result.after).index,state.index+2)
     records.push(result.record)
-    checked.push({turn:state.index/2,decisions:result.decisions,reason:result.reason})
+    checked.push({turn:state.index/2,decisions:result.decisions,reason:loop?'repeated-refusal':result.reason})
     before=result.after
   }
   assert.deepEqual(outstanding(objective(objectives),restored(runtime,before),records),[],

@@ -1,4 +1,5 @@
 // Assessment only. These private predicates never run inside a provider or model.
+import {boardCheck} from './board-goals.mjs'
 import {view} from '../../browser/editor-dialogue.mjs'
 import {get,all} from '../../browser/editor-wires.mjs'
 
@@ -75,7 +76,7 @@ function sourced(rows,q){
 export function outstanding(goal,session,records){
   const errors=[]
   const {world,scene,pending}=session
-  if(!diagram(goal,scene)||!boardResult(goal.board,session))errors.push('diagram')
+  if(goal.changes?!boardCheck(goal,session,records):!diagram(goal,scene)||!boardResult(goal.board,session))errors.push('diagram')
   if(pending||world.waiting.length||world.clarification.length)errors.push('unresolved')
   const {facts}=view(world)
   const expected=goal.entities.reduce((n,e)=>n+Object.keys(e.initial).length,0)

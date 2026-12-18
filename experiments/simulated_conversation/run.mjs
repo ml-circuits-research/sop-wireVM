@@ -12,6 +12,7 @@ import {exchange} from '../api-diagnostic/store.mjs'
 import {sentences} from '../schema_tools/load.mjs'
 import {dump} from '../../browser/editor-state.mjs'
 import {resources,scenarios,hash,digest,signature,initialWorld,restored,replay} from './world.mjs'
+import {display,visibleReply} from './human.mjs'
 import {forHuman,outstanding} from './outcome.mjs'
 
 export const HUMAN=`Play one human using an assistant in English. You alone know the desired outcome. Return only the next message you would actually send. No narration, planning, hidden brief, role labels, data formats or markup. Invent no extra requirements.
@@ -21,6 +22,8 @@ Have a natural conversation in your own style. Respond to actual replies. Clarif
 const variedHuman=HUMAN+`
 You are always the customer. Never ask the assistant what it wants you to do or answer on its behalf. Ask for just ONE remembered property at a time, leaving the other for a later message. Do not use technical field names or refer to the brief. If a request fails, try saying it another way.
 The board instructions describe goals. When renaming, start with the original label, later request the new label on that same object. Create any temporary node early and remove it later. Make any final selection last. When a relative position is specified ask that the first node sit directly below the anchor. If there is both a board and personal information, switch topics and return to an earlier topic.`
+const observedHuman=variedHuman+`
+Messages under "you" are what you have already sent. Messages under "assistant" are replies to you. The board is what you see right now. Trust it for the current diagram even if a short reply only describes the last operation. Do not request an edit that is already visible. Your private objective is the desired final result. Earlier changes must occur on distinct turns before the final state. If making a copy start with the original only. Never repeat internal data structure names.`
 const defaults={assistant:'openai:openai-luna:gpt-6-luna',human:'openai:openai-terra:gpt-6.1-terra'}
 const time=()=>new Date().toISOString()
 const usageKeys=['requests','inputTokens','outputTokens','cachedInputTokens','cacheCreationTokens','usd']
@@ -34,7 +37,9 @@ export function save(path,value){
   writeFileSync(pending,JSON.stringify(value,null,2)+'\n',{mode:0o600,flush:true})
   renameSync(pending,path)
 }
-export function privatePrompt(goal,history,remaining,design){
+export function privatePrompt(goal,history,remaining,design,board){
+  if(design==='recheck'||design==='observed'||design==='board')return {system:observedHuman,maxTokens:1024,
+    text:JSON.stringify({outcome:forHuman(goal),boardInstructions:goal.changes??goal.board,style:goal.style,conversation:history,board,remaining})}
   if(design==='varied'){
     const conversation=history.map(({user,text})=>({you:user,assistant:text}))
     return {system:variedHuman,text:JSON.stringify({outcome:forHuman(goal),board:goal.board,
@@ -57,8 +62,8 @@ function parseModel(value){
   return {provider,upstream,model}
 }
 function instructions(ctx,protocol,design){
-  assert(!design||design==='varied')
-  const prompts={human:design?variedHuman:HUMAN,assistant:wirePolicy(ctx.runtime,protocol)}
+  assert(!design||['varied','recheck','observed','board'].includes(design))
+  const prompts={human:!design?HUMAN:design==='varied'?variedHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){
@@ -67,10 +72,11 @@ export function specification(ctx,args){
   return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:Number(args.limit),
     protocol,history:false,assistant:parseModel(args.assistant??defaults.assistant),
     human:parseModel(args.human??defaults.human),
-    ...(args.design?{design:args.design}:{}),...instructions(ctx,protocol,args.design)}
+    ...(args.design?{design:args.design}:{}),
+    ...(args.design&&args.design!=='varied'?{stopOnRepeatedRefusal:true}:{}),...instructions(ctx,protocol,args.design)}
 }
 
-async function respond(ctx,before,utterance,client,protocol){
+async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusal){
   const text=utterance.text.trim()
   assert(text)
   const info=await ctx.read(text)
@@ -85,7 +91,7 @@ async function respond(ctx,before,utterance,client,protocol){
     turn.tape.push({hash:signature(prompt),raw,usage})
     return {raw,usage}
   }}
-  const result=await apiRequest(ctx.runtime,state,sentences(info.syntax),text,{client:policy,capture:true,protocol})
+  const result=await apiRequest(ctx.runtime,state,sentences(info.syntax),text,{client:policy,capture:true,protocol,stopOnRepeatedRefusal})
   assert.equal(dump(ctx.runtime.host,state),before)
   return {...turn,error:result.error??'',trace:structuredClone(result.trace),response:result.response,
     repaired:result.repaired,after:dump(ctx.runtime.host,result.session)}
@@ -97,6 +103,7 @@ export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
   assert([currentProtocol,'single-sop-wire'].includes(config.protocol))
   assert.equal(config.history,false)
+  assert.equal(config.stopOnRepeatedRefusal??false,!!config.design&&config.design!=='varied')
   const frozen=instructions(ctx,config.protocol,config.design)
   assert.deepEqual(config.prompts,frozen.prompts)
   assert.deepEqual(config.promptDigest,frozen.promptDigest)
@@ -114,13 +121,14 @@ export async function session(ctx,config,goal,dir,clients=null){
   let missing=outstanding(goal,restored(ctx.runtime,before),records)
   let reason
   for(let i=0;i<config.limit&&missing.length;i++){
-    const prompt=privatePrompt(goal,history,config.limit-i,config.design)
+    const board=config.stopOnRepeatedRefusal?display(restored(ctx.runtime,before)):undefined
+    const prompt=privatePrompt(goal,history,config.limit-i,config.design,board)
     if(!data.turns[i]&&!data.end){
       assert(clients,'Incomplete session record')
       const utterance=await clients.human.message(prompt)
       if(utterance.text.trim()==='DONE')data.end={hash:signature(prompt),usage:utterance.usage}
       else {
-        const turn=await respond(ctx,before,utterance,clients.assistant,config.protocol)
+        const turn=await respond(ctx,before,utterance,clients.assistant,config.protocol,config.stopOnRepeatedRefusal)
         data.turns.push({...turn,humanPrompt:signature(prompt),before})
       }
       save(file,data)
@@ -134,14 +142,15 @@ export async function session(ctx,config,goal,dir,clients=null){
     const turn=data.turns[i]
     assert.equal(turn.humanPrompt,signature(prompt))
     assert.equal(turn.before,before)
-    const checked=await replay(ctx,before,turn,config.protocol)
+    const checked=await replay(ctx,before,turn,config.protocol,config.stopOnRepeatedRefusal)
     assert.equal(checked.after,turn.after,'World diverged on replay')
     const {observations,...fields}=checked
     records.push({clock:restored(ctx.runtime,before).index,observations,response:turn.response})
     turns.push({...turn,...fields})
     human.push(turn.humanUsage)
     assistant.push(...turn.trace.map(s=>s.usage))
-    history.push({user:turn.text,text:turn.error||turn.response})
+    if(config.stopOnRepeatedRefusal)history.push({you:turn.text,assistant:visibleReply(turn)})
+    else history.push({user:turn.text,text:turn.error||turn.response}) // Frozen historical transcript.
     before=checked.after
     missing=outstanding(goal,restored(ctx.runtime,before),records)
   }

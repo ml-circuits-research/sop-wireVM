@@ -22,7 +22,7 @@ export const lines=ws=>ws.map(serialize).join('\n')
 export const directory=import.meta.dirname
 
 export function scenarios(seed,count,design){
-  return JSON.parse(execFileSync('python3',[resolve(directory,'goals.py'),seed,String(count),...(design?[design]:[])]))
+  return JSON.parse(execFileSync('python3',[resolve(directory,'goals.py'),seed,String(count),...(design&&design!=='recheck'?[design]:[])]))
 }
 
 export async function resources(){
@@ -78,7 +78,7 @@ export function signature({system,text}){
 // Replay through the exact same policy boundary using a tape of selections.
 // Rejected calls have to be rejected again with the same reason. We compare
 // request hashes at each choice, including visible handles and error feedback.
-export async function replay(ctx,before,turn,protocol){
+export async function replay(ctx,before,turn,protocol,stopOnRepeatedRefusal=false){
   const {runtime}=ctx
   const state=restored(runtime,before)
   if(!turn.syntax){
@@ -93,7 +93,7 @@ export async function replay(ctx,before,turn,protocol){
     assert.equal(signature(prompt),decision.hash,'Policy input changed')
     return {raw:decision.raw,usage:decision.usage}
   }}
-  const result=await apiRequest(runtime,state,reading,turn.text,{client,capture:true,protocol})
+  const result=await apiRequest(runtime,state,reading,turn.text,{client,capture:true,protocol,stopOnRepeatedRefusal})
   assert.equal(index,turn.tape.length)
   assert.deepEqual(structuredClone(result.trace),turn.trace)
   assert.equal(result.response,turn.response)

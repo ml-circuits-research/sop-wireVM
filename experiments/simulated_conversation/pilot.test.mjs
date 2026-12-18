@@ -269,3 +269,29 @@ test('a retained session preserves aborted turns, malformed wires, retries and e
   assert.equal(contexts[3].public_before,contexts[3].public_after)
   assert.match(contexts[4].public_after,/draw.node/)
 })
+
+test('observed human sees the committed board and plain failure, repeated refusal rolls back exactly once',async()=>{
+  const config=specification(ctx,{seed:'pilot',limit:3,design:'recheck'})
+  const goal={...empty('diagram'),nodes:[{label:'Ion'},{label:'Zane'}]}
+  const root=scratch(),human=[]
+  const duplicate=action('draw-arrow',{from:'obj1',to:'obj1'})(2)
+  const bad=action('draw-arrow',{from:'obj2',to:'obj2'})(2)
+  const clients=fake(['Ion','Zane','Zane'],[
+    action('draw-node',{name:'literal.Ion'}),stop,
+    action('draw-node',{name:'literal.Zane'}),duplicate,bad,duplicate,
+    action('draw-node',{name:'literal.Zane'}),stop
+  ],(role,prompt)=>{if(role==='human')human.push(JSON.parse(prompt.text))})
+  const result=await session(ctx,config,goal,root,clients)
+  assert.equal(result.summary.retained,true)
+  const failed=result.turns[1]
+  assert.equal(failed.error,'Repeated refused action')
+  assert.equal(failed.before,failed.after)
+  assert.equal(failed.events.length,4)
+  assert.deepEqual(human[0].board.objects,[])
+  assert.deepEqual(human[2].board.objects.map(x=>x.label),['Ion'])
+  assert.equal(human[2].conversation[1].you,'Zane')
+  assert.match(human[2].conversation[1].assistant,/Nothing changed/)
+  assert.doesNotMatch(JSON.stringify(human[2]),/user"|refused|obj1|tool\.|revision|journal|turns/)
+  const verified=await session(ctx,config,goal,root)
+  assert.deepEqual(verified.summary,result.summary)
+})

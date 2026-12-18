@@ -24,6 +24,7 @@ function goals(id,g){
   const data=[]
   const emit=(item,kind,field,value,update='',recall=false,record='',source='')=>
     data.push({session:id,item,kind,field,value,update,recall,record,source})
+  if(g.changes)emit('board','transitions','changes',JSON.stringify(g.changes))
   if(g.style)emit('human','brief','style',g.style)
   for(const [field,value] of Object.entries(g.board??{}))emit('board','objective',field,value)
   for(const node of g.nodes)for(const [field,value] of Object.entries(node))emit(node.label,'node',field,value)
@@ -86,7 +87,8 @@ export async function collect(ctx,root){
     for(const k of s.missing)family.misses[k]=(family.misses[k]??0)+1
   }
   const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
-  const report={format:config.format,protocol:config.protocol,status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),date,revision,seed:config.seed,
+  const report={format:config.format,protocol:config.protocol,status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
+    ...(config.stopOnRepeatedRefusal?{stopOnRepeatedRefusal:true}:{}),date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
     attempted,retained,costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,

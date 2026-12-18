@@ -34,3 +34,13 @@ test('board goals require exact identity, previous revisions and spatial directi
   assert(!boardResult({below:'End',anchor:'B'},state))
   assert(!boardResult({finalSelection:'End'},state))
 })
+
+test('matched goals survive the simulator repair and board outcomes stay private',()=>{
+  assert.deepEqual(scenarios('pilot',5,'recheck'),scenarios('pilot',5))
+  const goals=scenarios('board-baseline',15,'board')
+  assert.equal(new Set(goals.map(g=>g.family)).size,15)
+  for(const g of goals){
+    assert(g.changes)
+    assert.deepEqual(JSON.parse(privatePrompt(g,[],12,'board',{objects:[]}).text).boardInstructions,g.changes)
+  }
+})

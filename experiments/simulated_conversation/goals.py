@@ -82,8 +82,10 @@ def generate(seed, number):
 
 
 if __name__ == "__main__":
-    if len(sys.argv)>3:
-        if sys.argv[3] != "varied":
+    if len(sys.argv)>3 and sys.argv[3]=="board":
+        from board_goals import generate
+    elif len(sys.argv)>3:
+        if sys.argv[3] not in ("varied", "observed"):
             raise ValueError("unknown scenario design")
         from variety import varied as generate
     print(json.dumps(list(generate(sys.argv[1], int(sys.argv[2]))), ensure_ascii=False))

@@ -118,7 +118,16 @@ function checkAbort(signal){
   if(signal?.aborted)throw new DOMException('API request cancelled','AbortError')
 }
 
-export async function apiRequest(runtime,state,reading,text,{client,history,signal,onStep,capture=false,protocol}={}){
+export function repeatedRefusal(seen,prefix,{call,raw,error}){
+  if(!error)return false
+  const action=call?[call.type,Object.entries(call.args).sort(([a],[b])=>a.localeCompare(b))]:raw?.trim()
+  const key=JSON.stringify([prefix,action])
+  if(seen.has(key))return true
+  seen.add(key)
+  return false
+}
+
+export async function apiRequest(runtime,state,reading,text,{client,history,signal,onStep,capture=false,protocol,stopOnRepeatedRefusal=false}={}){
   checkAbort(signal)
   const contract=functionsFor(runtime),menu=runtime.lib.config
   const simple=typeof client.wire==='function'
@@ -129,6 +138,7 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
   const metadata={provider:client.provider,model:client.model,withHistory:history!==undefined,trace,usage,raw:''}
   const start=()=>request(runtime,state,reading,text)
   let tx=start(),failed=false,unresolved=false
+  const refusals=new Set()
   const reject=error=>({...metadata,session:state,response:'',error,calls,observations:tx.observations,repaired:false})
   // Stop is a policy decision, not a thirteenth executor operation.
   for(let attempted=0;attempted<=menu.limit;attempted++){
@@ -174,6 +184,10 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
     if(finished)return {...finished,...metadata,calls,observations:tx.observations,repaired:failed}
     if(attempted===menu.limit||error&&(!call&&(simple?reply.raw.trim()==='STOP':reply.pick?.name===stop.name)&&trace.at(-2)?.error))
       return reject(error??'Operation limit exceeded')
+    if(error&&stopOnRepeatedRefusal){
+      // Retrying the same rejected action on the same accepted prefix cannot change the world.
+      if(repeatedRefusal(refusals,calls.length,step))return reject('Repeated refused action')
+    }
     if(error){
       // A rejected call invalidates a transaction. Replay only accepted
       // calls on the same immutable parent, with no intermediate commits.

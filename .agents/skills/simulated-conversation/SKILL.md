@@ -37,7 +37,7 @@ if [ ! -e "$P/job.json" ]; then
 fi
 JOB="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$P/job.json")"
 node "$WORKER" job show "$JOB"
-node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2 \
+node "$D/run.mjs" --paid --root "$P" --job "$JOB" --design recheck --seed pilot --sessions 5 --limit 12 --parallel 2 \
   --protocol sop-result --assistant openai:openai-sol:gpt-6.2-sol --human openai:openai-terra:gpt-6.1-terra
 ```
 
@@ -56,3 +56,8 @@ node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simu
 Verify the manifest hashes, model IDs, dates, exact prompts, maximum 1,000 lines per compressed CSV and separation from existing loaders. Only verified goals with identical replay may enter the module. Preserve each turn's before/after wires, syntax, actions, results, rejections and repairs. The owner authorized training on reviewed turns on 18 December 2026. Keep source modules separate. Require semantic review, independent replay from visible inputs, conflict and held-out checks before training. Report distinct sessions, utterances and programs per operation. Do not put any simulated training sessions into development or test.
 
 Report attempted and retained sessions, lengths, cost per retained session including all attempts, distinct nouns and program shapes against a comparable sample, reader failures and representative errors. Report undefined cost per success if no session qualifies. Distinguish final task completion from the quality of individual turns. Record the command, edition, result and decision in PLAN.md. Commit just the reviewed files and keep raw traffic in external-data.
+
+
+## Human-visible protocol
+
+For new runs specify `--design recheck` for matched objectives, `--design observed` for varied training scenarios, or `--design board` for board edit outcomes. Never mix a new design with an earlier run directory. Provide the human with its own messages, delivered replies and visible diagram only. Replay each request including refusal termination. Use the [selection procedure](../../../experiments/simulated_conversation/training.md). Exclude duplicates and conflicting supervision. Reserve matched pilot goals for regression and keep evaluation humans and goals distinct from training.

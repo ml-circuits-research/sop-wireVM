@@ -127,7 +127,7 @@ class Edition:
                 turns[k]["attempts"].append({**step, **context})
             counts.update(sessions=1, turns=len(turns), decisions=len(blocks["steps"]))
             yield meta, dict(turns=turns, objectives=blocks["objectives"],
-                             edition={k: self.info[k] for k in ("protocol", "promptDigest", "stamps")})
+                             edition={k: self.info[k] for k in ("protocol", "promptDigest", "stamps", "stopOnRepeatedRefusal") if k in self.info})
         require(all(next(it, None) is None for it in ordered.values()), "Orphaned traces")
         require(all(counts[k] == self.info["retained"][k] for k in ("sessions", "turns", "decisions")),
                 "Edition totals differ from traces")
@@ -182,9 +182,35 @@ def select(meta, batch, checked, source, votes, judges, audit):
             row = dict(source=source, module="simulated", split="train", session=sid, turn=check["turn"],
                        text=r["text"], syntax=r["syntax"], calls=r["program"], expected=r["response"],
                        example="context" if reason else "target")
-            yield dict(status=dict(status, reason=reason or "accepted"), row=row, decisions=decisions)
+            yield dict(status=dict(status, reason=reason or "accepted"), row=row, decisions=decisions,
+                       outcome=digest(line([r.get("after"),r["response"]]).encode()))
             continue
         yield dict(status=dict(status, reason=reason))
+
+
+def canonicalize(spool):
+    """One approved recipe per exact model input. Divergent effects stay unsupervised."""
+    winners, ambiguous = {}, set()
+    for group in spool:
+        for entry in group:
+            if entry.get("row", {}).get("example") != "target":
+                continue
+            key = entry["decisions"][0][0]
+            row = entry["row"]
+            candidate = (len(entry["decisions"]),row["calls"],row["source"],row["session"],row["turn"])
+            if key in winners and winners[key][0] != entry.get("outcome"):
+                ambiguous.add(key)
+            if key not in winners or candidate < winners[key][1]:
+                winners[key] = entry.get("outcome"),candidate
+    for group in spool:
+        for entry in group:
+            row=entry.get("row", {})
+            if row.get("example")!="target":
+                continue
+            key=entry["decisions"][0][0]
+            if key in ambiguous or winners[key][1][2:] != (row["source"],row["session"],row["turn"]):
+                row["example"]="context"
+                entry["status"]["reason"]="different-effects" if key in ambiguous else "duplicate-input"
 
 
 def write_groups(spool, conflicts, summary, output):
@@ -233,7 +259,7 @@ def curate(args, output):
     with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as spool, subprocess.Popen(
             ["node", str(HERE / "curate.mjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             text=True, encoding="utf-8") as child:
-        choices, conflicts, seen = {}, set(), set()
+        choices, conflicts, seen, groups = {}, set(), set(), []
         for root in args.module:
             edition = Edition(root)
             report["modules"].append(edition.stamp)
@@ -243,16 +269,19 @@ def curate(args, output):
                 seen.add(sid)
                 checked = replay(child, batch)
                 staged = list(select(meta, batch, checked, root.name, votes, args.judge, args.audit_only))
-                for entry in staged:
-                    if entry.get("row", {}).get("example") != "target":
-                        continue
-                    for key, label in entry["decisions"]:
-                        if choices.setdefault(key, label) != label:
-                            conflicts.add(key)
-                spool.write(line(staged))
+                groups.append(staged)
         child.stdin.close()
         require(child.wait() == 0, "Replay process failed")
         require(not votes, "Reviews do not match the selected sessions")
+        canonicalize(groups)
+        for staged in groups:
+            for entry in staged:
+                if entry.get("row", {}).get("example") != "target":
+                    continue
+                for key, label in entry["decisions"]:
+                    if choices.setdefault(key, label) != label:
+                        conflicts.add(key)
+            spool.write(line(staged))
         write_groups(spool, conflicts, report, output)
     return report
 

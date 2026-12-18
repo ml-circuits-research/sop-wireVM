@@ -60,6 +60,22 @@ class Filtering(unittest.TestCase):
         self.batch["turns"][3]["row"]["program"] = "@t1 tool.frame-lookup field=$field.hobby"
         self.assertTrue(all(row["status"]["reason"] == "held-session" for row in self.selected()))
 
+    def test_shortest_canonical_or_no_target_if_state_diverges(self):
+        rows = self.selected()
+        for r in rows:
+            r["decisions"][0][0] = "same"
+        rows[0]["decisions"].append(["extra",[1]])
+        rows[1]["row"]["calls"]="z"
+        rows[2]["row"]["calls"]="a"
+        rows[3]["row"]["calls"]="a"
+        curate.canonicalize([rows])
+        self.assertEqual([r["row"]["example"] for r in rows],["context","context","target","context"])
+        for r in rows:
+            r["row"]["example"]="target"
+        rows[2]["outcome"]="different"
+        curate.canonicalize([rows])
+        self.assertTrue(all(r["status"]["reason"]=="different-effects" for r in rows))
+
     def test_conflict_at_a_later_choice_never_labels_either_alternative(self):
         rows = self.selected()
         rows[2]["decisions"].append(["disputed", [1, 7]])

@@ -67,3 +67,5 @@ python -B "$D/judgment.py" --module "$M" --out "$VOTES" --cache "$OUT/judge-cach
 ```
 
 A failed request or invalid vote halts publication. Missing reviews cannot admit a target. A direct independent inspection can supply a separate review file with its own identifier and method.
+
+Deduplication uses the actual initial model input fingerprint. On identical inputs require the same independently approved final snapshot and answer, then choose the shortest program with serialized SOP as the deterministic tie-break and source, session and turn for exact duplicates. Retain other safe actions only to reconstruct their sessions. Incompatible results or later conflicting labels at any observation cannot supervise either choice. The check is intentionally conservative when identical drawings differ in history. Historical loops of a rejected action at the same prefix also become context only.
