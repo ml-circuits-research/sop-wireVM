@@ -37,14 +37,27 @@ def coverage(path, catalog):
     return dict(utterances=len(utterances),sequences=len(forms),tools=sum(map(bool,ops.values())),operations=report)
 
 
+def training_source(info):
+    # Only goal draws declared for training. The five paired objectives and
+    # independent transfer user must remain outside both arms even with votes.
+    require(info.get("seed") and info["seed"] != "pilot", "Calibration seed is not trainable")
+    require(info.get("design") in (None, "varied", "observed", "board"),
+            "Unapproved or evaluation-only goal generator")
+    require(info.get("purpose", "training")=="training", "Wrong edition purpose")
+    return dict(seed=info["seed"], design=info.get("design"), purpose="training")
+
+
 def freeze(repo, names, out):
     src=repo/'dataset/assistant'
     editions=[src/name for name in names]
     reviews=[src/'simulated-reviews-v1'/name for name in names]
     revision=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
     votes=[]
+    sources={}
     for name,module,folder in zip(names,editions,reviews,strict=True):
         require(module.parent==src and module.name.startswith('simulated-conversation-'),'Expected simulation edition')
+        require(name not in sources, 'Repeated source edition')
+        sources[name]=training_source(json.loads((module/'edition.json').read_text()))
         vote=folder/'verdicts.csv.gz'
         info=json.loads((folder/'review.json').read_text())
         require(info['source']==name and info['manifest']==sha(module/'manifest.csv') and
@@ -65,7 +78,7 @@ def freeze(repo, names, out):
     variant='twice'
     base=cpu_layout(variant)
     bank=AugmentationBank(base,groups,report)
-    frozen=dict(variant=variant,revision=revision,modules=names,totals=data['totals'],reasons=data['reasons'],
+    frozen=dict(variant=variant,revision=revision,modules=names,training_sources=sources,totals=data['totals'],reasons=data['reasons'],
                 coverage=coverage(groups,base.menu),encoder=bank.metadata)
     frozen.update({f.name:sha(f) for f in (groups,report)})
     config.write_text(json.dumps(frozen,indent=2)+'\n')

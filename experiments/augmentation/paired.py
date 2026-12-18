@@ -11,6 +11,7 @@ import torch
 from safetensors.torch import load_file, save_file
 
 from bank import AugmentationBank, References, require
+from freeze import training_source
 from fit import Fit, ROOT, durable, rate, signature_for, save, pack, validate
 from train import SMALL, checksum, require_fit_checks, source, sha, loss
 
@@ -170,6 +171,10 @@ def run():
     config=json.loads((folder/'inputs.json').read_text())
     for k in ('groups.jsonl','report.json'):
         require(config[k]==sha(folder/k),'Input digest mismatch')
+    require(config.get('training_sources') and list(config['training_sources'])==config['modules'],
+            'Rebuild the input manifest with explicit training sources')
+    for info in config['training_sources'].values():
+        training_source(info)
     variant=config['variant']
     require(variant=='twice','Expected the registered two-pass design')
     base=References(variant)

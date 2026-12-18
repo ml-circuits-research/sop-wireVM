@@ -3,9 +3,18 @@ from unittest import TestCase,main
 from unittest.mock import patch
 import numpy as np
 import torch
-from paired import assignments, update
+from paired import assignments, update, training_source
 
 class Matched(TestCase):
+    def test_calibration_and_transfer_are_excluded_with_or_without_votes(self):
+        for data in [dict(seed="pilot"),dict(seed="pilot",design="observed"),
+                     dict(seed="fresh",design="recheck"),dict(seed="fresh",design="transfer"),
+                     dict(seed="fresh",purpose="evaluation"),{}]:
+            with self.assertRaises(ValueError):
+                training_source(data)
+        for design in [None,"observed","board","varied"]:
+            self.assertEqual(training_source(dict(seed="fresh",design=design))["purpose"],"training")
+
     def test_budget_and_replacement(self):
         modules=dict(common=[61,4,1.], a=[5,1,2.], b=[6,1,3.])
         groups=np.array_split(np.arange(89),7)
