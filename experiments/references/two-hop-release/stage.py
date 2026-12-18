@@ -83,19 +83,10 @@ def mirror(work):
     for target in ('browser','node_modules','experiments/turn-audit',
                    'experiments/schema_tools','experiments/api-ui'):
         (work/'sop-wireVM'/target).symlink_to(VM/target,target_is_directory=True)
-    # The controls become interactive before a blob-backed SVG necessarily
-    # finishes decoding. Wait for the actual image, retain every assertion,
-    # and report Chromium exceptions even when their serialized value is {}.
-    smoke = (REF.parent/'compare/chromium.mjs').read_text()
-    width = "    if(!article||!article.querySelector('pre')||!pane.querySelector('img').naturalWidth)"
-    failure = "  if(!result.result?.result?.value)throw Error("
-    assert smoke.count(width)==smoke.count(failure)==1
-    smoke = smoke.replace(width,"    await pane.querySelector('img').decode()\n"+width)
-    smoke = smoke.replace(failure,"  if(result.result?.exceptionDetails||!result.result?.result?.value)throw Error(")
     compare = ref.parent/'compare'
     compare.mkdir()
     (compare/'results').symlink_to(REF.parent/'compare/results',target_is_directory=True)
-    (compare/'chromium.mjs').write_text(smoke)
+    shutil.copyfile(REF.parent/'compare/chromium.mjs',compare/'chromium.mjs')
     (work/'external-data').symlink_to(VM.parent/'external-data',target_is_directory=True)
     return ref
 

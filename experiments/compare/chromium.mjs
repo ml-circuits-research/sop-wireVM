@@ -38,6 +38,7 @@ async function tab(){
     await wait(()=>!send().disabled)
     const pane=document.querySelector('section')
     const article=pane.querySelector('article')
+    await pane.querySelector('img').decode()
     if(!article||!article.querySelector('pre')||!pane.querySelector('img').naturalWidth)
       throw Error(item.name+' failed to render '+pane.textContent.slice(-300))
     if(!results.length){
@@ -187,6 +188,6 @@ try{
   const expr=test?'('+test.toString()+')()':'('+bench.toString()+')('+JSON.stringify(JSON.parse(readFileSync(path))[kind])+')'
   const result=await invoke('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true,timeout:800000})
   ws.close()
-  if(!result.result?.result?.value)throw Error(result.result?.exceptionDetails?.exception?.description??JSON.stringify(result).slice(0,900))
+  if(result.result?.exceptionDetails||!result.result?.result?.value)throw Error(result.result?.exceptionDetails?.exception?.description??JSON.stringify(result).slice(0,900))
   console.log(JSON.stringify(result.result.result.value,null,2))
 }finally{processChrome.kill()}
