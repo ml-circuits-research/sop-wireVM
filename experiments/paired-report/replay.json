@@ -1,0 +1,82 @@
+{
+  "operations": 67,
+  "source": "e8856a3fb82dca52786f19201f27f6eabf0f1a415c10fe3dcf93af8cd5aa14da",
+  "patch": "0e790c31f45bb64a3cbff199e006e7f58758ccb1d735a9fa6a4ac14d916cf776",
+  "cases": [
+    {
+      "session": "2725c264a21411237780b422",
+      "turn": 3,
+      "code": "@t1 tool.dialog-resolve mention=$literal.she @t2 tool.frame-lookup subject=$d1 field=$field.name @t3 tool.frame-lookup subject=$d1 field=$field.city @t4 tool.dialog-report-pair first=$d4 second=$d6",
+      "receipt": "@pair.t4 dialog.paired-report by=$t4 status=answer text=\"Name — Julia. Home city — Oslo.\" first=$claim.0.0 second=$claim.4.0",
+      "proof": [
+        "@claim.0.0 dialog.claim subject=$entity.6531 speaker=$entity.75736572 category=\"person\" field=\"name\" value=\"Julia\" turn=0 polarity=positive",
+        "@claim.4.0 dialog.claim subject=$entity.6531 speaker=$entity.75736572 category=\"person\" field=\"city\" value=\"Oslo\" turn=4 polarity=positive"
+      ],
+      "before": "78bea880b08aa86cd2d03ebb950c4aa475065461c87104d914bfd919b49187ca",
+      "after": "f3f86e6c5b2c390c15650a432257485d762504ce36aab6dd7f27fe5253134f1f",
+      "response": "Name — Julia. Home city — Oslo.",
+      "reversed": "Home city — Oslo. Name — Julia.",
+      "continued": [
+        {
+          "turn": 4,
+          "response": "Boston."
+        },
+        {
+          "turn": 5,
+          "response": "Julia."
+        }
+      ],
+      "positions": 64
+    },
+    {
+      "session": "67f46b268dd453404c1ef574",
+      "turn": 4,
+      "code": "@t1 tool.frame-lookup subject=$party.user field=$field.name @t2 tool.frame-lookup subject=$party.user field=$field.city @t3 tool.dialog-report-pair first=$d2 second=$d4",
+      "receipt": "@pair.t3 dialog.paired-report by=$t3 status=answer text=\"Name — Ion. Home city — Boston.\" first=$claim.0.0 second=$claim.6.0",
+      "proof": [
+        "@claim.0.0 dialog.claim subject=$entity.75736572 speaker=$entity.75736572 category=\"person\" field=\"name\" value=\"Ion\" turn=0 polarity=positive",
+        "@claim.6.0 dialog.claim subject=$entity.75736572 speaker=$entity.75736572 category=\"person\" field=\"city\" value=\"Boston\" turn=6 polarity=positive"
+      ],
+      "before": "868c103a0321bdb68ebba72301b0447a2d5d8bcba49269de899d872ee77dfe32",
+      "after": "a4123b9211cfd41f3ff32f624cdcf4ac862f0bad2a8a3752e2c827904800be7a",
+      "response": "Name — Ion. Home city — Boston.",
+      "reversed": "Home city — Boston. Name — Ion.",
+      "continued": [
+        {
+          "turn": 5,
+          "response": "Ion."
+        }
+      ],
+      "positions": 49
+    },
+    {
+      "session": "7c62b9c4848f3c2d98b8c9a9",
+      "turn": 7,
+      "code": "@t1 tool.dialog-resolve mention=$literal.he @t2 tool.frame-lookup subject=$d1 field=$field.name @t3 tool.frame-lookup subject=$d1 field=$field.city @t4 tool.dialog-report-pair first=$d4 second=$d6",
+      "receipt": "@pair.t4 dialog.paired-report by=$t4 status=answer text=\"Name — Axel. Home city — Oslo.\" first=$claim.6.0 second=$claim.10.0",
+      "proof": [
+        "@claim.6.0 dialog.claim subject=$entity.6531 speaker=$entity.75736572 category=\"person\" field=\"name\" value=\"Axel\" turn=6 polarity=positive",
+        "@claim.10.0 dialog.claim subject=$entity.6531 speaker=$entity.75736572 category=\"person\" field=\"city\" value=\"Oslo\" turn=10 polarity=positive"
+      ],
+      "before": "777623a3730ac2fb240129c5eb2550e3af0b6e98767d1d0c05919cca50482823",
+      "after": "c77da7440f4ab9be427c8d66cd99f02f51e9d8646e21a1e620f8554900e55d15",
+      "response": "Name — Axel. Home city — Oslo.",
+      "reversed": "Home city — Oslo. Name — Axel.",
+      "continued": [
+        {
+          "turn": 8,
+          "originalRollback": true
+        },
+        {
+          "turn": 9,
+          "originalRollback": true
+        },
+        {
+          "turn": 10,
+          "response": "Axel."
+        }
+      ],
+      "positions": 74
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# One terminal answer with two cited findings. The finding and proof pairs
+# map ordinally through the two named arguments on the producing call.
+@dialog.paired-report core.type of=dialog.paired-report closed=true
+@dialog.paired-report.by core.slot of=dialog.paired-report key=by kind=ref to=tool.dialog-report-pair required=true
+@dialog.paired-report.status core.slot of=dialog.paired-report key=status kind=atom enum=answer required=true
+@dialog.paired-report.text core.slot of=dialog.paired-report key=text kind=string required=true
+@dialog.paired-report.first core.slot of=dialog.paired-report key=first kind=ref to=dialog.claim required=true
+@dialog.paired-report.second core.slot of=dialog.paired-report key=second kind=ref to=dialog.claim required=true

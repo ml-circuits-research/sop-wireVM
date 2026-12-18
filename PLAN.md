@@ -14,6 +14,12 @@ Comparăm pe ambele arhitecturi două continuări din același checkpoint cu opt
 
 La prima verificare manuală a programelor și răspunsurilor am păstrat 23/29 cereri ca ținte (66 decizii cu STOP), din care cinci au avut o încercare nereușită și au trecut apoi reexecuția fără acel feedback. [Verdicte separate](https://github.com/ml-circuits-research/sop-llm-dataset/tree/47647e4a/dataset/assistant/simulated-reviews-v1). Este o inspecție directă a agentului după pilot. Luna nu a emis niciun verdict, întrucât pworker a atins limita locală de apeluri. În trei cereri cu două proprietăți, mentorul a citit ambele valori și doar ultima a ajuns în răspuns. Aceste ture furnizează context. Trei tranzacții anulate sunt excluse. Folosim [procedura de reluare](experiments/simulated_conversation/training.md).
 
+### Două rezultate verificate separat
+
+[Raportarea mai multor valori](experiments/paired-report/README.md) a pierdut prima valoare în toate cele 18 controale cu nume și oraș. Singurul raportor de constatări din meniul de 66 operează cu o singură constatare. Într-o copie izolată, `tool.dialog-report-pair` a publicat răspunsurile complete în cele trei cazuri din primul pilot, cu legături către faptele corecte. Stările și continuările s-au păstrat. Meniul actual rămâne reproductibil. O nouă ediție trebuie să păstreze operațiile și exemplele vechi, să verifice dovezile ambelor afirmații și să aibă exemple pozitive și de contrast înainte de antrenare.
+
+[Observațiile despre categoria unui rol](experiments/role-observations/README.md) provenite din bibliotecă încap pe toate cele 871.051 de cereri brute de antrenare și 20.604 de dezvoltare. Maximul este 202, respectiv 164, din 256 de poziții. Măsurarea verifică spațiul și proveniența. Efectul asupra învățării rămâne de măsurat separat.
+
 ## Starea rundei la 14:15 CET
 
 Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. Am terminat și cele 18/18 verificări suplimentare (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
