@@ -34,6 +34,25 @@ Un agent a citit cererile și stările publice înaintea programelor, fără acc
 
 Cele [șase dezacorduri](experiments/simulated_conversation/legacy-audit.json) contează. La `8f36fb8c/T3`, „based in Dublin” nu stabilește domiciliul fără echivoc. La `32211b21/T4` întrebarea despre Taiwan este corect rezolvată, dar utilizatorul inversează mai întâi identitățile. La `a715d35d/T3`, inspecția nodului este potrivită, însă cererea repetă o eroare tehnică transmisă omului. Toate cele 40 rămân excluse de la antrenare. Pentru materialul nou, punem verdictul pe cererea întreagă, inclusiv rolul și răspunsul vizibil.
 
+### Rezultat după corecțiile simulatorului · 14:38 CET
+
+[Codul verificării](experiments/simulated_conversation/recheck.py) și [numărătorile](experiments/simulated_conversation/recheck-pairs.json) se reproduc prin `python -B experiments/simulated_conversation/recheck.py ../sop-llm-dataset/dataset/assistant`. [Date și verdicte](https://github.com/ml-circuits-research/sop-llm-dataset/tree/24d6c085/dataset/assistant) pentru aceleași cinci obiective cu Sol și Terra drept asistenți. Identitatea celor cinci obiective s-a verificat și direct pe fișierele de rulare. Sonnet este blocat de pworker până la 19 decembrie 01:00 CET. Îl raportăm separat când este disponibil.
+
+| Utilizator simulat | Sesiuni cu scop atins | Cereri acceptate / încercate | Refuzuri | Cost estimat total | USD / acceptată |
+|---|---:|---:|---:|---:|---:|
+| Haiku în pilotul inițial | 3/10 | 15/104 · 14,4% | 194 | 1,026 | 0,0684 |
+| Terra după modificări | 10/10 | 67/73 · 91,8% | 39 | 0,663 | 0,0099 |
+
+**Acesta este randamentul producerii de exemple.** Modelele locale nu au fost implicate. Am schimbat rolurile, vizibilitatea, oprirea refuzurilor și instrucțiunile. Evaluatorii diferă între ediții. Sumele includ cererile eșuate și exclud evaluarea offline. Niciuna din aceste diferențe nu poate fi atribuită izolat unui model. Nu au apărut inversări de rol. Instrucțiunea de a cere câte o proprietate a eliminat întrebările duble, deci nu demonstrează că problema ultimului răspuns a dispărut.
+
+Sol are 33/39, cu șase tranzacții anulate. Terra are 34/34 în conversații separate cu același model și la utilizator. Pe 18 intrări inițiale identice, ambele au reușit la 15 și doar Terra la trei. De exemplu, la „What do you remember my carpenter’s name is?” Terra a răspuns „Julia.”, Sol a repetat același apel refuzat. Toate tranzacțiile au fost reluate. După deduplicare, cele 52 de exemple conțin 155 decizii cu STOP și rămân numai pentru verificări. [Blocarea la pregătire și la antrenare](experiments/augmentation/freeze.py) refuză întregul pilot, inclusiv repetările lui.
+
+### Următoarea măsurare, fixată înainte de generare
+
+* Pentru antrenare folosim separat două loturi istorice cu alte obiective (147 exemple după controlul complet), apoi 60 de sesiuni noi cu câte trei scopuri din fiecare dintre cele 20 de familii și 30 de sesiuni pentru 15 familii de editare. La fiecare rulare, Terra simulează utilizatorul și profesorul în conversații independente. Validarea de către un al treilea evaluator este obligatorie. Măsurăm acoperirea celor 66 de operații după filtrare. Un obiectiv ratat rămâne în numitor.
+* Pentru evaluare rezervăm 176 sesiuni, câte 44 de obiective pentru referințe, corecturi, reveniri și cereri compuse. Sol joacă omul, Terra alege apelurile. La 44 de sesiuni independente, eroarea standard maximă a unei proporții binare este 7,54 puncte, aproximativ ±15 puncte la 95%. Este o alegere de precizie pentru o primă probă. Numărul de sesiuni valide poate fi mai mic. Raportăm intervalele pereche pe sesiuni și câte cereri chiar au exersat fiecare abilitate. Nu le deducem din numele obiectivului.
+* Estimarea inițială pe baza lotului Terra, 0,212 USD/5 sesiuni, dă circa 3,81 USD pentru 90 de sesiuni și 7,45 USD pentru 176 înainte de diferența de tarif pentru Sol în rolul omului. Raportăm costurile efective și întreruperile. Datele de evaluare se țin separat, cu alte nume, scopuri și configurații. Rularea pe dezvoltare rămâne criteriul de selecție. Testul de transfer nu alege trecerea sau ponderea exemplelor.
+
 ### Ordinea după review
 
 1. Înainte de noi loturi, transcript cu roluri explicite pentru utilizatorul simulat, diagrama publică așa cum se vede, răspuns obișnuit la eșec, fără erori interne. Oprim o tură la a doua respingere a aceleiași propuneri pe același prefix. Executorul anulează integral tranzacția. Reluarea istorică păstrează protocolul vechi.
