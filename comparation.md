@@ -117,3 +117,24 @@ python "$D/paired.py" --partial sonnet-receipt opus-receipt
 ### Aceleași obiective, alt utilizator simulat
 
 [Terra ca utilizator, Sol la tooluri](https://github.com/ml-circuits-research/sop-llm-dataset/tree/fe2ac1a7/dataset/assistant/simulated-conversation-human-terra-sol-v1) au dus la capăt 4/5 conversații (6, 6, 6 și 11 cereri). Cu Haiku în rolul omului, Sol dusese la capăt 2/5. Această probă cu cinci obiective testează producția de exemple. Nu stabilește un clasament general între modele. Generare cu `run.mjs --seed pilot --sessions 5 --limit 12 --protocol sop-result --human openai:openai-terra:gpt-6.1-terra --assistant openai:openai-sol:gpt-6.2-sol` la `3420aa58`, prin pworker, urmată de `export.mjs`. Costul estimat al schimburilor distincte pe sesiune a fost 0,522 USD în total, inclusiv eșecul. În cazul ratat, o corectură de culoare a eșuat, apoi botul a repetat culoarea veche.
+
+### Aceleași 24 de cereri, trei modele la alegerea apelurilor
+
+Am păstrat starea inițială, cele 66 de operații, cititorul și verificarea efectului. Fiecare model primește rezultatul apelului înaintea deciziei următoare. Sumele sunt estimări din consumul raportat prin pworker pentru toate cele 24 de cereri.
+
+| Model și rezultate | Rezolvate | Cu refuz urmat de reparație | Tranzacții anulate | USD |
+|---|---:|---:|---:|---:|
+| [Terra](experiments/dialogue-capabilities/policy-results.json) | 14/24 · 58,3% | 8 | 4 | 0,145 |
+| [Sol](experiments/dialogue-capabilities/sol-results.json) | 13/24 · 54,2% | 6 | 6 | 0,290 |
+| [Opus](experiments/dialogue-capabilities/opus-results.json) | 15/24 · 62,5% | 11 | 4 | 2,049 |
+
+Opus rezolvă în plus față de Terra cazul în care culoarea era deja cea cerută. Cele șapte cereri fără program de control validat au rămas nerezolvate de toate trei. Printre ele sunt răspunsurile cu mai multe informații, unde utilizatorul vede doar ultima. O diferență de o cerere pe acest lot ales pentru diagnostic spune puțin despre conversațiile libere.
+
+Reluare pe mașina cu răspunsurile API salvate, în mediul descris mai sus.
+
+```bash
+C=experiments/dialogue-capabilities
+node "$C/run.mjs" --root "$R/dialogue-capabilities" --replay
+node "$C/run.mjs" --root "$R/dialogue-capabilities-sol" --assistant openai:openai-sol:gpt-6.2-sol --replay
+node "$C/run.mjs" --root "$R/dialogue-capabilities-opus" --assistant anthropic:anthropic-opus:claude-opus-5-5 --replay
+```

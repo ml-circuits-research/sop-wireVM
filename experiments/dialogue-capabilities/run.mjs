@@ -15,8 +15,10 @@ import {controls} from './checks.mjs'
 import {assess} from './assess.mjs'
 
 const {values:args}=parseArgs({options:{paid:{type:'boolean'},job:{type:'string'},
-  replay:{type:'boolean'},root:{type:'string'}}})
-const upstream='openai-terra',model='gpt-6.1-terra'
+  replay:{type:'boolean'},root:{type:'string'},assistant:{type:'string',default:'openai:openai-terra:gpt-6.1-terra'}}})
+const [provider,upstream,model,...extra]=args.assistant.split(':')
+assert((provider==='anthropic'||provider==='openai')&&upstream&&model&&!extra.length,
+  'Expected --assistant provider:upstream:model')
 const purpose='review:wirevm-simulation'
 
 async function run(ctx){
@@ -37,7 +39,7 @@ async function run(ctx){
     assert(args.paid&&args.job)
     save(manifest,config)
   }
-  const client=args.paid?singleWireClient(pworkerClient({provider:'openai',upstream,model,
+  const client=args.paid?singleWireClient(pworkerClient({provider,upstream,model,
     job:args.job,purpose,exchange:exchange(join(dir,'cache'),upstream,model)})):null
   const results=[],usages=[]
   for(const [i,row] of rows.entries()){
