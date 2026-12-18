@@ -95,7 +95,9 @@ def paired(base,candidate,split='dev',identity=False):
         if identity:
             assert {k:v for k,v in a.items() if k!='elapsed'}=={k:v for k,v in b.items() if k!='elapsed'},key(a)
         delta=int(b['ok'])-int(a['ok'])
-        for d in ['paired'] if a['domain']=='paired' else [a['domain'],'all']:
+        parts=['paired'] if a['domain']=='paired' else [a['domain'],'all']
+        if a['domain'] in ('draw','dialog'):parts.append('ordinary')
+        for d in parts:
             c=counts[d]
             c['base']+=int(a['ok'])
             c['candidate']+=int(b['ok'])

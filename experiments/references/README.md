@@ -60,3 +60,20 @@ python "$H/semantic.py"
 The frozen, strict evaluation remains the selection criterion. The secondary report allows additional replies and rejects unsupported copies, with unknown answers kept in the denominator. Candidate identities were hidden, order randomised and a second independent pass offered every one of the 42 groups. Direct judgements include outputs of the two published models, so coverage need not be symmetric for new policies. The category study evaluates only failures where the first divergence was the entity category on an unaltered state. This conditional rate cannot estimate prevalence among otherwise correct predictions.
 
 The exact prompts are in `judges.py`, `panel.py` and `entity_votes.py`. Their default mode consumes private cached exchanges. Replaying them in that order followed by `annotations.py` regenerates the tables from the cache. Running with `--paid` requires active PWorker jobs for both providers and separate output paths for a new edition. The original runs used Sonnet and Luna, purpose `review:wirevm-semantics`, and cost about $2.93 over 604 requests, including follow-up batches. No API is used during local policy inference.
+
+## Frozen weights and final measurements
+
+Recompute the published wireVSS block feedback control on development using `MEASURE_CPU=6 python "$H/measure.py" recirculate`. Alpha zero must reproduce every logged field except time. The paired interval resamples whole sessions 10,000 times. Elapsed times come from concurrent CPU workers and are load-dependent.
+
+For each completed stage use its existing `selected.json`. Run the stages in order so each paired comparison can check the preceding archive. The test evaluator never writes a selection or optimizer. It checks stored optimizer, weights, order and archive hashes for every pass. The two padding controls run on dev and require identical decisions on the new address spaces. The old representation is allowed to be sensitive.
+
+```bash
+for variant in control separate linked; do
+  for family in toolVSS wireVSS; do
+    nice -n 10 python "$H/final.py" "$variant-$family" test rename catalog session
+  done
+  python "$H/marker_pairs.py" "$variant"
+done
+```
+
+The ordinary test has 28,972 scored turns. The 1,392 supplements and 240 complete sessions are separate. Compare the paired domains and the full ordinary set. The selected epoch maximizes total autonomous dev success. The reported two-domain frontier includes epochs not dominated simultaneously on drawing and dialogue. It never changes the selected model.

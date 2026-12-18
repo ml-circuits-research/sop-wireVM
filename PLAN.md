@@ -121,6 +121,14 @@ Au rulat șase treceri fără repornirea optimizatorului. La ambele modele numă
 | toolVSS | 9.435, 11.318, 11.903, 12.105, 12.430, 12.270 | 7.458/11.506 (64,8%) | 4.320/8.197 (52,7%) | 652/901 |
 | wireVSS | 13.341, 14.560, 14.714, 14.751, 15.240, 14.677 | 9.508/11.506 (82,6%) | 4.865/8.197 (59,4%) | 867/901 |
 
+### Recalcularea în wireVSS publicat
+
+Pe toate cele 20.604 cereri de dezvoltare, repetarea calculului cu amestec zero a reprodus fiecare decizie. Cu 0,02, am câștigat 14 și am pierdut 10, adică +0,019 puncte procentuale. Cu 0,05, am câștigat 28 și am pierdut 12, adică +0,078 puncte. Intervalele de 95% pe sesiuni sunt [−0,049, +0,078] și [−0,015, +0,190]. Ambele includ zero. Nu introducem această recalculare în produs. Nu am măsurat aici o recurență antrenată. [Comenzi](experiments/references/README.md#frozen-weights-and-final-measurements) și [raport](experiments/references/results/recirculation.json).
+
+### Versiunea publică pentru comparații
+
+[Demo](https://ml-circuits-research.github.io/nlu-demo/) și [comparație](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) la `a41339d` cu apiLLM opțional. Am verificat șapte fișiere servite efectiv de GitHub Pages, 50 de active locale cu aceleași amprente și ambele interfețe în Chromium cu răspunsuri simulate. Cheia proprie rămâne în localStorage, accesibilă scripturilor de pe aceeași origine. Apelurile reale de măsurare trec prin pworker. [Instalare și limite](experiments/api-ui/README.md). Meniul implicit local și modelele publicate sunt neschimbate.
+
 ## Rezultatele de pornire și infrastructura (istoric)
 
 **Decizie.** Reantrenăm împreună toolVSS și wireVSS la fiecare rundă de modele mici, pe aceleași date verificate. Păstrăm alegerea individuală în demo. Combinarea testată rămâne în afara demo-ului. toolLLM este oprit la cererea proprietarului. Până la oprirea mașinii, jurnalul ajunsese la 600 de actualizări, fără o salvare reluabilă. Am reconstruit intrările meniului ales din datele publice și am verificat amprentele ambelor fișiere și ale meniului. [Modificarea de recuperare](https://github.com/ml-circuits-research/sop-wireVM/commit/28755e21) rămâne separată și neverificată în antrenare.
