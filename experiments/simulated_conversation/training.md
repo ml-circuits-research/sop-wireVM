@@ -69,3 +69,21 @@ python -B "$D/judgment.py" --module "$M" --out "$VOTES" --cache "$OUT/judge-cach
 A failed request or invalid vote halts publication. Missing reviews cannot admit a target. A direct independent inspection can supply a separate review file with its own identifier and method.
 
 Deduplication uses the actual initial model input fingerprint. On identical inputs require the same independently approved final snapshot and answer, then choose the shortest program with serialized SOP as the deterministic tie-break and source, session and turn for exact duplicates. Retain other safe actions only to reconstruct their sessions. Incompatible results or later conflicting labels at any observation cannot supervise either choice. The check is intentionally conservative when identical drawings differ in history. Historical loops of a rejected action at the same prefix also become context only.
+
+## Review while generation continues
+
+After every session in a given range has a result, use the immutable external run directory as `P` and one fresh external directory per packet. The interval is one-based and inclusive. The packet replays each retained session in the shared executor. Failed sessions count in yield statistics but never enter the training stream.
+
+```bash
+python -B "$D/packets.py" prepare "$P" 1 10 "$PACKETS/first"
+```
+
+Read `requests.jsonl` before opening `effects.jsonl`. Record expected effects before seeing the actual calls. Each packet excludes provider names, prompts, private goals, future target values and generated policy scores. For every committed turn write `verdicts.csv` with the header defined above and judge `codex-review`. In a transfer edition also mark the categories actually observed, as specified by [the transfer protocol](../augmentation/transfer/README.md). A completed private objective does not justify an incomplete response.
+
+After the final export, join all packets against the source CSVs and require exact coverage before using any provisional reviews.
+
+```bash
+python -B "$D/packets.py" verify "$MODULE" "$PACKETS"/* --with-votes
+```
+
+The check rejects overlaps, missing turns, changes to the public request or outcome, and missing or surplus votes. Never train from a packet. Freeze only the final reviewed editions in the dataset repository. For the held-out user use `freeze.py --evaluation`.
