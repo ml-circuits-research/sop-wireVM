@@ -28,9 +28,10 @@ def model_at(model, arm):
     return dict(variant='twice',dataset=dataset,path=str(path),sha256=record['archive']), record
 
 
-def run(model, steps=False, growth=False):
-    require(not (steps and growth),'Choose one comparison')
-    replay = steps or growth
+def run(model, steps=False, growth=False, referents=False):
+    require(sum((steps,growth,referents))<=1,'Choose one comparison')
+    comparison = 'referents' if referents else 'growth' if growth else ''
+    replay = steps or bool(comparison)
     require(model in ('toolVSS','wireVSS'), 'Wrong architecture')
     panel = Cohort(PANEL, Path('../sop-llm-dataset'), transfer=True)
     labels = tags(TAGS,panel.report)
@@ -52,18 +53,18 @@ def run(model, steps=False, growth=False):
         targets[idx] = dict(session=sid,turn=turn,categories=labels[(sid,turn)])
     require(len(targets)==len({keys[k] for k in targets})==515 and
             len({r['session'] for r in targets.values()})==152, 'Panel changed')
-    previous = ROOT/(('transfer-steps-' if growth else 'transfer-')+model)
-    out = ROOT/('transfer-growth-'+model) if growth else ROOT/('transfer-steps-'+model) if steps else previous
+    previous = ROOT/(('transfer-steps-' if comparison else 'transfer-')+model)
+    out = ROOT/('transfer-'+comparison+'-'+model) if comparison else ROOT/('transfer-steps-'+model) if steps else previous
     admission = dict(panel=panel.metadata,tags=sha(TAGS),
                      multipart=sha(ROOT/'multi-train.json'),matching_multipart_text=matched)
-    arms = ('steps','growth') if growth else ('retained','steps') if steps else ('original','retained')
+    arms = ('steps',comparison) if comparison else ('retained','steps') if steps else ('original','retained')
     trials = [model_at(model,arm) for arm in arms]
     a,b = [t[1] for t in trials]
     require(a['spec']['base']==b['spec']['base'] and
             all(a[k]==b[k] for k in ('initial','initial_steps','turns','order','updates')),
             'Runs are not paired')
     if replay:
-        if growth:
+        if comparison:
             admission['matching_setup_text'] = setup_matched
         prior = read(Path(__file__).parent/'results'/(previous.name+'.json'))
         require(prior['admission']==json.loads(json.dumps(admission)) and
@@ -99,4 +100,4 @@ def run(model, steps=False, growth=False):
 
 
 if __name__=='__main__':
-    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv)
+    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv)

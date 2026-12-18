@@ -357,3 +357,37 @@ node "$cli" gpu-job submit "${params[@]}"
 ```
 
 The CPU preflight reproduced 89,893 training presentations, 245,004 decisions and the same order digest as steps. The new targets contain 2,168 normalized texts, 1,239 programs with dialog-resolve, 139 with dialog-pick and 117 with dialog-correct. These are overlapping counts. The input audit bounds every decision at 208 positions and the largest visible world at 176 wires. The full run checks the order and the same optimizer checkpoint for each model.
+
+### Per-request comparisons for the referents and role experiments
+
+Run from the repository root with the paths in this guide. Both studies use the policy's own state on the complete development set for selection. Keep the two studies separate. The roles experiment changes observations from the first optimizer update. Referents substitutes 4,882 verified longer worlds at the original positions in the steps continuation.
+
+The extra paired dialogue probe freezes all nine development families named `talk-reference-*`. It pre-executes the same development drawing pool in different orders, skipping incompatible edits. A distinct history need not contain new words or new objects. Before using any model, the probe verifies the original effects, answers, mention timestamps and the intact supplied board. The extra setup is a fixture. The policy then handles the entire original dialogue including any unscored selection detours. In the separate restored condition every request starts from the reference state. A pass requires the ordinary strict effect and the exact delivered response. Report 95% intervals in percentage points by resampling whole sessions in pairs, 10,000 draws with seed 731. Keep these diagnostic scores out of model selection.
+
+```bash
+W=experiments/world_context
+for k in {0..7}
+do
+  node "$W/reference_panel.mjs" freeze "$k" 8
+  node "$W/reference_panel.mjs" score "$k" 8 wireVSS/steps toolVSS/growth toolVSS/steps
+done
+python -B "$W/reference_panel.py"
+# After both scheduled fits complete
+for k in {0..7}
+do
+  node "$W/reference_panel.mjs" score "$k" 8 wireVSS/referents toolVSS/referents
+done
+python -B "$W/reference_panel.py" --referents
+PYTHONPATH="experiments/use_cases:$PYTHONPATH" python -B "$W/outcomes.py" dev --referents
+```
+
+The same transfer and final checks as growth accept `--referents` and `referents`, respectively. Both compare with the original steps archive. The already frozen independent panel contributes no training examples.
+
+The role classifier observes sourced noun types through the same JS policy used to prepare the training bank. The following parity check reruns only the first batch of development at epoch 1. Without `--check` the script requires a completed, development-selected fit and scores the selected checkpoint only. The native comparison isolates the observation change. The public comparison uses the later continuations, so it mixes interventions.
+
+```bash
+for m in toolVSS wireVSS
+do
+  PYTHONPATH="experiments/role-observations:$PYTHONPATH" python -B "$W/role_checkpoint.py" "$m" --check
+done
+```

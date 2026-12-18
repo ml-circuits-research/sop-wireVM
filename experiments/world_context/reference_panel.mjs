@@ -1,0 +1,146 @@
+// A paired development probe. Each history is built before loading a predictor.
+// Keep original ids and all original objects, even in the selection detours.
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {hash} from './pair.mjs'
+import {initRuntime,home} from '../api-diagnostic/runtime.mjs'
+import {context,parseProgram} from '../../browser/editor-vm.mjs'
+import {serialize} from '../../browser/editor-wires.mjs'
+import {sentences} from '../schema_tools/load.mjs'
+import {request} from '../compare/inference.mjs'
+import {success} from '../compare/scoring.mjs'
+import {referenceNetwork} from '../references/network.mjs'
+import {verified} from '../../browser/knowledge-context.mjs'
+
+const dir=process.env.WORKDIR
+const [phase,part,parts,...models]=process.argv.slice(2)
+const raw=readFileSync(join(dir,'dev.jsonl'),'utf8'),digest=hash(raw)
+const {begin,gold,runtime,files}=await initRuntime()
+const {host,lib}=runtime
+const groups=[],edits=[]
+for(const line of raw.trim().split('\n')){
+  const g=JSON.parse(line)
+  assert(g.every(r=>r.split==='dev'))
+  if(g[0].source.startsWith('talk-reference-')){
+    groups.push(g)
+    continue
+  }
+  for(const row of g){
+    const calls=parseProgram(row.calls)
+    if(calls.length===1&&['tool.draw-shape','tool.draw-node'].includes(calls[0].type))edits.push(row)
+  }
+}
+assert.equal(groups.length,540)
+const key=s=>hash(context(host,s).map(serialize).join('\n'))
+const file=join(dir,'referents','dev-'+part+'-'+parts+'.json')
+async function execute(s,r,calls){
+  const tx=request(runtime,s,sentences(r.syntax),r.text)
+  for(const a of calls)await tx.step(a)
+  assert.ok(tx.enc.features.length<=lib.config.positions)
+  return {...tx.finish(),calls,actions:calls,observations:tx.observations}
+}
+async function build(group){
+  const r=group[0],ids=[],errors={}
+  let s=begin(r)
+  const order=edits.map((v,i)=>[hash(JSON.stringify([r.source,r.session,i])),i]).sort()
+  for(const [,i] of order){
+    const edit=edits[i]
+    try{
+      const out=await execute(s,edit,parseProgram(edit.calls))
+      assert.equal(out.session.scene.objects.length,s.scene.objects.length+1)
+      assert.deepEqual(out.session.scene.objects.slice(0,-1),s.scene.objects)
+      assert.equal(out.session.index,s.index+2)
+      s=out.session
+      ids.push(i)
+    }catch(e){
+      if(e.message!=='Duplicate name'&&!e.message.endsWith(' would overlap.'))throw e
+      errors[e.message]=(errors[e.message]??0)+1
+    }
+  }
+  assert.ok(s.index/2>=10)
+  const depth=context(host,s).length
+  const hashes=[key(s)]
+  let plain=begin(r)
+  for(const t of group){
+    const original=await gold(plain,t)
+    const allowed=original.actions.every(a=>a.type.startsWith('tool.dialog-')||a.type==='tool.draw-select')
+    assert.ok(allowed)
+    const out=await execute(s,t,original.translated)
+    assert.equal(out.response,original.response)
+    assert.deepEqual(out.session.scene,s.scene)
+    const world=structuredClone(original.session.world)
+    for(const c of world.journal)c.turn+=2*ids.length
+    for(const m of world.mentions)m[2]+=2*ids.length
+    assert.deepEqual(out.session.world,world)
+    if(original.actions.some(a=>a.type==='tool.draw-select'))assert.equal(out.session.focus,original.session.focus)
+    plain=original.session
+    s=out.session
+    hashes.push(key(s))
+  }
+  return {ids,depth,hashes,errors}
+}
+
+async function network(name){
+  const [mode,arm]=name.split('/')
+  const path=join(dir,'runs',mode,arm,'5')
+  const trial=JSON.parse(readFileSync(join(path,'training.json')))
+  const bytes=async(p,sha)=>verified(new Uint8Array(readFileSync(p)).buffer,sha)
+  const net=await referenceNetwork(await bytes(join(path,'model.zip'),trial.archive),
+    await bytes(join(home,'preview/build/kernels.wasm'),files['kernels.wasm']),lib.config)
+  return {net,mode,arm,archive:trial.archive}
+}
+async function test(group,entry,net,long){
+  let ref=begin(group[0])
+  if(long){
+    for(const i of entry.ids){
+      const edit=edits[i]
+      ref=(await execute(ref,edit,parseProgram(edit.calls))).session
+    }
+    assert.equal(key(ref),entry.hashes[0])
+  }
+  // The supplied drawing is part of the task. Own from here includes all
+  // dialogue turns, all detours, all calls and any persistent mistakes.
+  let own=ref
+  const rows=[]
+  for(const [t,r] of group.entries()){
+    const expected=await gold(ref,r)
+    const answer=await execute(ref,r,expected.translated)
+    if(long)assert.equal(key(answer.session),entry.hashes[t+1])
+    const run=s=>request(runtime,s,sentences(r.syntax),r.text).predict(net)
+    const actual=await run(own)
+    const restored=t===0?actual:await run(ref)
+    const valid=y=>success(ref,answer,y)&&answer.response===y.response
+    rows.push({turn:r.turn,setup:r.example==='context',operation:expected.translated[0].type,
+      prior:own.index/2,wires:context(host,own).length,own:valid(actual),restored:valid(restored),
+      refused:!!actual.error,expectedWires:context(host,ref).length})
+    own=actual.session
+    ref=answer.session
+  }
+  return rows
+}
+try{
+  const idx=groups.map((g,i)=>i).filter(i=>i%Number(parts)===Number(part))
+  if(phase==='freeze'){
+    const rows=[]
+    for(const i of idx)rows.push({i,...await build(groups[i])})
+    writeFileSync(file,JSON.stringify({digest,rows}),{flag:'wx'})
+    console.log(part,rows.length,Math.min(...rows.map(x=>x.depth)))
+  }else{
+    assert.equal(phase,'score')
+    const spec=JSON.parse(readFileSync(file))
+    assert.equal(spec.digest,digest)
+    assert.deepEqual(idx,spec.rows.map(t=>t.i))
+    for(const model of models){
+      const {net,...identity}=await network(model)
+      const rows=[]
+      for(const entry of spec.rows){
+        const group=groups[entry.i],{source,session}=group[0]
+        rows.push({source,session,i:entry.i,short:await test(group,entry,net,false),
+          long:await test(group,entry,net,true)})
+      }
+      writeFileSync(file+'.'+model.replace('/','-'),JSON.stringify({digest,...identity,rows}),{flag:'wx'})
+      console.log(part,model,rows.length)
+    }
+  }
+}finally{await lib.close()}

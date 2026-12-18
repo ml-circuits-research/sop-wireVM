@@ -57,17 +57,18 @@ def scores(path,index):
     require(seen==index.keys(),'Missing predictions')
 
 
-def audit(split, steps=False, growth=False):
-    require(not (steps and growth), 'Choose one comparison')
-    prefix = 'growth-' if growth else 'steps-' if steps else ''
-    names = ('steps','growth') if growth else ('retained','steps') if steps else ('parent','retained')
+def audit(split, steps=False, growth=False, referents=False):
+    require(sum((steps,growth,referents))<=1, 'Choose one comparison')
+    comparison = 'referents' if referents else 'growth' if growth else ''
+    prefix = comparison+'-' if comparison else 'steps-' if steps else ''
+    names = ('steps',comparison) if comparison else ('retained','steps') if steps else ('parent','retained')
     parts = ('dev',) if split=='dev' else ('test','supplement')
     index = reference_index(parts)
     with (CAT/'results/matrix.csv').open() as f:
         matrix = list(csv.DictReader(f))
     rows = []
     for model in ('toolVSS','wireVSS'):
-        control = 'steps' if growth else 'retained'
+        control = 'steps' if comparison else 'retained'
         folder = ROOT/'runs'/model/control/'5'
         if split=='dev':
             base = R/'seed-731'/('twice-'+model)/'4/development.jsonl'
@@ -79,7 +80,7 @@ def audit(split, steps=False, growth=False):
         run, = [r for r in json.loads((ROOT/'runs'/(control+'.json')).read_bytes()) if r['model']==model]
         parent,child = run['curve']
         require(child['archive']==trial['archive'] and parent['epoch']==4, 'Starting checkpoint mismatch')
-        if steps or growth:
+        if steps or comparison:
             base = candidate
             candidate = ROOT/'runs'/model/names[1]/'5'/base.name
             record = json.loads((candidate.parent/'training.json').read_bytes())
@@ -123,4 +124,4 @@ def audit(split, steps=False, growth=False):
 
 if __name__=='__main__':
     assert sys.argv[1] in ('dev','test')
-    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv)
+    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv, '--referents' in sys.argv)
