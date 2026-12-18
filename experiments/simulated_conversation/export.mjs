@@ -103,7 +103,7 @@ export async function collect(ctx,root,unfinished=false){
   const purpose=config.design==='transfer'?'evaluation':config.seed==='pilot'||config.design==='recheck'?'calibration':'training'
   const report={format:config.format,...(['open','soda'].includes(config.design)?{criterion:'any-commit'}:{}),protocol:config.protocol,...(['observed','board','extended','soda','open','transfer'].includes(config.design)?{purpose}:{}),status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
     ...(config.stopOnRepeatedRefusal?{stopOnRepeatedRefusal:true}:{}),date,revision,seed:config.seed,
-    limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
+    ...(config.memory?{memory:true}:{}),limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
     ...(unfinished?{partition:'unfinished',completedGoals:rows.filter(r=>r.summary.retained).length}:{}),
     attempted,retained,costPerRetainedUSD:unfinished?null:costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,

@@ -172,3 +172,9 @@ returns are replayed to reconstruct the actual causal input. Only the reviewed
 positions contribute to loss. Rejections, rollbacks, unsafe commits and missing
 reviews remain protected. This selection is unavailable on the transfer split.
 See [a real counterexample and both valid write orders](peer.md).
+
+### Open conversations with persistent facts
+
+For a fresh SODA training shard, add `--memory` to `run.mjs --design open` and give the user room for a longer exchange with `--limit 24`. The optional instruction asks only the simulated human to develop a personal story alongside a changing drawing, interrupt it and return to earlier details. It imposes no command sequence or final objective. The teacher has the same menu and current world as before. It sees neither the private instruction nor earlier messages. The edition records the option and both prompt digests. Replays of earlier editions keep their original digests.
+
+After export and independent replay, count facts, people, simultaneous diagram and fact state, and open questions before the first decision with [context_depth.py](../augmentation/context_depth.py). Length by itself cannot establish memory use. Keep the failed attempts for diagnosing missing observations or tools.

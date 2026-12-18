@@ -5,7 +5,7 @@ import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {resources,lines,replay} from './world.mjs'
-import {session,specification} from './run.mjs'
+import {session,specification,privatePrompt} from './run.mjs'
 import {publicPrefixProtocol,teacherStopProtocol as protocol,wirePolicy} from '../api/single.mjs'
 import {tables,pack} from './export.mjs'
 import {verify} from './curate.mjs'
@@ -111,4 +111,17 @@ test('multiple wires cannot execute and a premature supplied STOP goes through n
   assert(k.repaired)
   assert.match(k.response,/^4 \[hand-core 1\]/)
   assert.deepEqual(k.events.map(e=>e.usage.requests),[1,0,1,0])
+})
+
+test('memory exchanges change only the simulated human and replay from the same public request',async()=>{
+  const memory=specification(ctx,{...options,memory:true})
+  assert.equal(memory.promptDigest.assistant,config.promptDigest.assistant)
+  assert.notEqual(memory.promptDigest.human,config.promptDigest.human)
+  assert.equal(memory.prompts.human,privatePrompt(goal,[],1,'open',{},true).system)
+  assert.equal(config.prompts.human,privatePrompt(goal,[],1,'open',{}).system)
+  assert.throws(()=>specification(ctx,{...options,design:'transfer',protocol:publicPrefixProtocol,memory:true}),/open training/)
+  const base=await run([add+stop])
+  const extra=await run([add+stop],'Add Ion.',memory)
+  assert.deepEqual(extra.prompts,base.prompts)
+  assert.equal(extra.turn.after,base.turn.after)
 })
