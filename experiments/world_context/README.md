@@ -401,3 +401,23 @@ PYTHONPATH="experiments/simulated_conversation:$PYTHONPATH" python -B experiment
 [Raw timings](results/window.json) use the 8 frozen training modules in [the length audit](results/simulated-positions.json). Pick the longest successful STOP prefix below or at each multiple of 64 through 512, keeping the first on ties. Rebuild each public SOP prefix, including all call groups and their actual results. Check the size against the archived encoder measurement. All eight prefixes represent distinct requests. Only one prefix represents each size. These are timings on those requests, without an estimate for the entire distribution.
 
 The runner uses Node and the portable Wasm kernel on the DGX CPU while training and concurrent scoring are active. It times one cold decision with the whole visible prefix, after model load, parsing and warmup. The 25 samples per prefix rotate through sizes. Scheduling adds substantial variation. The timing says little about a different user's browser. The toolVSS weights can be used unchanged. For wireVSS a scratch archive adds randomly initialised positional embeddings from index 256 onwards. It is never shipped. The old 256-position models reject the longer requests. For all eight in-range model/input combinations the script requires exactly identical logits, argument scores and actions. Nothing in this measurement establishes accuracy on new positions.
+
+### Interleaved returns
+
+[Training recipes](https://github.com/ml-circuits-research/sop-llm-dataset/tree/e5772352/dataset/assistant/editor-interleaved-v1) and [audit by family and length](results/detours.csv). Rebuild boards-v1 first, then run the following commands on an unused output directory. Shards 0–5 are independent.
+
+```bash
+W=experiments/world_context
+python -B "$W/detour_source.py"
+for k in {0..5}
+do
+  node "$W/detours.mjs" "$k" 6 > "$WORKDIR/detours/replay-$k.jsonl"
+done
+python -B "$W/detour_data.py"
+```
+
+The sample uses every first occurrence of a pure training session in the six reference families listed in detour_source.py. Inserting a drawing immediately before a question about an object could change what “it” means. Object and mixed person/event pronouns are outside this experiment. Unknown referents have no previously established person to resume. Sessions with existing drawing edits are out of scope here. The earlier board overlay covers mixed person and object references separately.
+
+For each dialogue, the hash of the source and session chooses a gap from 1, 2, 3 and 10 and a compatible training board. The first three settings correspond to short interruptions, the last tests a return after ten intervening user turns. Choose only boards with more than 100 public wires before the gap begins. Run the board up to the cut, execute the opening of the original dialogue, finish the board, then return to the dialogue. For ambiguity this specifically delays the choice until after the edits. After every action check public hashes, true turn numbers, memory, drawing and response. The pre-existing labels may still be semantically noisy. These are recombinations of training utterances. The 50,475 rows are neither new language nor independent human observations.
+
+In the table, `all` is the sum of `edit` and `dialog`. `resume` is a subset of dialogue with one return per session. Its six case rows and its four gap rows are two alternative partitions. Count a unique input by the public state digest and exact current text and syntax. This detects 16 duplicates, with no conflicting source program, state transition or answer. The textual diversity measure folds case and whitespace.
