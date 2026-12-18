@@ -30,7 +30,7 @@ async function compare(){
     e.add([wire('new','vm.value',str('text','arbitrary')),wire('later','frames.match',ref('value','new'),ref('field','field.name'))])
     calls.push(invoke())
     const mask=c.domain[target[1]].map(slot=>e.handles.filter((h,i)=>slot[e.types[i]]))
-    const features=e.features.map(x=>convert(x)[variant])
+    const features=e.features.map(x=>convert(x)[variant==='twice'?'linked':variant])
     results.push({target:target.slice(2).map(i=>e.handles[i]),mask,features,calls,info})
   }
   assert.deepEqual(results[0],results[2])

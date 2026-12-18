@@ -54,7 +54,7 @@ def trial_run(folder,name,trial,split='dev',workers=6):
     meta=folder/(name+'.json')
     spec=dict(archive=trial['sha256'],dataset=trial['dataset'],split=split,workers=workers,
               variant=trial['variant'],control=trial.get('control'),alpha=trial.get('alpha',0),
-              implementation={p:digest(OUT.parent/p) for p in ('network.mjs','runner.mjs','report.py','space.mjs','positions.mjs','symbols.mjs')})
+              implementation={p:digest(OUT.parent/p) for p in ('propagation.mjs','network.mjs','runner.mjs','report.py','space.mjs','positions.mjs','symbols.mjs')})
     if meta.exists():
         r=json.loads(meta.read_text())
         assert all(r[k]==v for k,v in spec.items()) and digest(trace)==r['trace']

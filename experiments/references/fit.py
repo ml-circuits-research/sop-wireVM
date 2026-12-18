@@ -12,7 +12,7 @@ from parity import pack
 from report import stream,summarize
 
 def signature_for(variant,seed):
-    inputs=['model.py','recode.py','space.mjs','recode.mjs','fit.py','network.mjs','parity.py','runner.mjs','report.py']
+    inputs=['propagation.py','propagation.mjs','model.py','recode.py','space.mjs','recode.mjs','fit.py','network.mjs','parity.py','runner.mjs','report.py']
     return dict(seed=seed,variant=variant,native=signature('typed'),source={k:sha(HERE/k) for k in inputs},
                 replay=sha(DEST/'typed/prepared.json'),bank=sha(BANK/'verified.json'),
                 scorer={k:sha(HERE.parent/'compare'/k) for k in ('scoring.mjs','inference.mjs','evaluate.py')})
@@ -141,8 +141,15 @@ def run(variant,seed=731):
     require_fit_checks()
     checks=json.loads((ROOT/'parity.json').read_text())
     assert {(x['variant'],x['mode']) for x in checks}=={(v,m) for v in ['control','separate','linked'] for m in SMALL}
+    if variant=='twice':
+        more=json.loads((ROOT/'twice-parity.json').read_text())
+        assert {(x['variant'],x['mode']) for x in more}=={('twice',m) for m in SMALL}
     data=References(variant)
     fits=[Fit(mode,variant,seed,data) for mode in SMALL]
+    if variant=='twice':
+        for fit in fits:
+            prior=json.loads((fit.root.parent/('linked-'+fit.mode)/'selected.json').read_text())
+            assert prior['initial']==fit.init and prior['spec']['native']==fit.spec['native']
     # At most one CPU farm evaluates while the other model uses the GPU.
     with ThreadPoolExecutor(1) as pool:
         while not all(f.done for f in fits):

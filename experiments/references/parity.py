@@ -63,12 +63,13 @@ def check(model,data,folder):
     assert max(errors)<1e-3, max(errors)
     return dict(mode=mode,variant=data.variant,decisions=len(t),masks=masks,max_error=float(max(errors)),export=sha(weights))
 
-def main():
+def main(variant_only=None):
     from model import References
     from train import SMALL
     import gc
     stats=[]
-    for variant in ('control','separate','linked'):
+    if variant_only not in (None,'twice'):raise ValueError(variant_only)
+    for variant in ([variant_only] if variant_only else ('control','separate','linked')):
         dataset=References(variant)
         for mode in SMALL:
             torch.manual_seed(731)
@@ -78,5 +79,7 @@ def main():
             del m
         del dataset
         gc.collect()
-    save(ROOT/'parity.json',stats)
-if __name__=='__main__':main()
+    save(ROOT/('twice-parity.json' if variant_only else 'parity.json'),stats)
+if __name__=='__main__':
+    import sys
+    main(*sys.argv[1:])

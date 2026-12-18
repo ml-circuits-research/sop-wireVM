@@ -3,6 +3,7 @@
 import {argumentWidth} from '../../browser/policy-contract.mjs'
 import {constantFeatures,bundle} from '../../browser/editor-encoder.mjs'
 import {unpack} from '../../browser/editor-network.mjs'
+import {messages} from './propagation.mjs'
 import {space} from './space.mjs'
 const vector=n=>new Float32Array(n)
 const add=(a,b)=>{for(let i=0;i<a.length;++i)a[i]+=b[i];return a}
@@ -92,31 +93,15 @@ export async function referenceNetwork(zip,wasm,config,{trace,alpha=0}={}){
   }
   const rolesByCode=new Map(roles.map((k,i)=>[k,i+1]))
   const transform=space(config)
+  const encoding=variant==='twice'?'linked':variant
   const convert=f=>variant==='control'?{x:embed(f),edges:[]}:(()=>{
     const z=transform(f)
-    return {x:embed(z[variant]),edges:variant==='linked'?z.edges:[]}
+    return {x:embed(z[encoding]),edges:encoding==='linked'?z.edges:[]}
   })()
   const items=constantFeatures(config).map(convert)
   const constants=items.map(r=>mat('keys',r.x))
   const layers=Object.keys(index).filter(k=>k.endsWith('.attn.weight')).length
   if(alpha&&layers!==5)throw Error('Recirculation requires the five-block policy')
-  function messages(input){
-    const delta=new Map()
-    function send(i,j,k){
-      if(!delta.has(i))delta.set(i,vector(width))
-      const dst=delta.get(i),src=input[j]?.x,m=row('messages',k)
-      if(!src)throw Error('Reference outside visible prefix')
-      for(let l=0;l<width;l++)dst[l]+=src[l]*m[l]
-    }
-    for(const [i,v] of input.entries()){
-      for(const [j,role] of v.edges){
-        const k=2*(rolesByCode.get(role)??0)
-        send(i,j,k)
-        send(j,i,k+1)
-      }
-    }
-    return delta
-  }
   return {mode,begin(){
     const keys=constants.slice(),input=items.slice()
     const kv=Array.from({length:layers},()=>[])
@@ -126,13 +111,13 @@ export async function referenceNetwork(zip,wasm,config,{trace,alpha=0}={}){
       if(rep.features.length>config.positions)throw Error('Context limit')
       while(input.length<items.length+rep.features.length)input.push(convert(rep.features[input.length-items.length]))
       let delta
-      if(variant==='linked'){
+      if(encoding==='linked'){
         // The incoming neighbourhood may have changed. Recompute the prefix
         // with the currently visible wires only, just as in the training batch.
         step=0
         for(const layer of kv)layer.length=0
         sum.fill(0)
-        delta=messages(input)
+        delta=messages(input,rolesByCode,k=>row('messages',k),variant==='twice'?2:1)
         keys.length=items.length
         for(let i=0;i<items.length;i++)keys[i]=delta.has(i)?mat('keys',add(input[i].x.slice(),delta.get(i))):constants[i]
       }

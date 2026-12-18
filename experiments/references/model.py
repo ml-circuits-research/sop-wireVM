@@ -1,4 +1,4 @@
-"""Policies share the native operation and pointer heads. One synchronous graph pass."""
+"""Policies share the native operation and pointer heads. Tied, synchronous graph passes."""
 from pathlib import Path
 import json
 import numpy as np
@@ -7,22 +7,24 @@ from torch import nn
 from policies import EditorPolicy,WIDTH
 from train import Comparison,arrays,sha,DEST
 from recode import BANK,HERE
+from propagation import propagate
 
 class References(Comparison):
     def __init__(self,variant):
         self.menu,raw=arrays('typed','wire')
         self.variant=variant
+        self.encoding='linked' if variant=='twice' else variant
         self.roles=[]
         if variant!='control':
-            assert variant in ('separate','linked')
+            assert self.encoding in ('separate','linked')
             meta=json.loads((BANK/'verified.json').read_text())
             assert sha(DEST/'typed/wire.npz')==meta['input']
             for name,h in meta['source'].items():assert sha(HERE/name)==h
             def load(name):
                 assert sha(BANK/name)==meta['arrays'][name]
                 return np.fromfile(BANK/name,dtype='<u4')
-            raw['features']=load(variant).reshape(-1,3)
-            if variant=='linked':
+            raw['features']=load(self.encoding).reshape(-1,3)
+            if self.encoding=='linked':
                 self.offset=load('starts').astype(np.int64)
                 edge=load('edge').reshape(-1,2)
                 self.roles,role=np.unique(edge[:,1],return_inverse=True)
@@ -32,7 +34,7 @@ class References(Comparison):
 
     def batch(self,idx):
         base=super().batch(idx)
-        if self.variant!='linked':return base
+        if self.encoding!='linked':return base
         # A separate snapshot for each choose position. Include only the
         # existing prefix. No incoming edges from calls not yet executed.
         encoded,ids,types,batch,t=base
@@ -58,7 +60,8 @@ class References(Comparison):
         return encoded,(ids,graph),types,batch,t
 
 class LinkedPolicy(EditorPolicy):
-    def __init__(self,mode,catalog,roles):
+    def __init__(self,mode,catalog,roles,passes=1):
+        self.passes=passes
         super().__init__(mode,catalog=catalog)
         # Two diagonal maps per ordered SOP role. An unseen role uses the
         # neutral fallback row. No extra attention or domain vocabulary.
@@ -66,18 +69,10 @@ class LinkedPolicy(EditorPolicy):
         nn.init.normal_(self.messages.weight,std=WIDTH**-.5)
         nn.init.zeros_(self.messages.weight[:2])
 
-    def propagate(self,original,graph):
-        src,dest,role=graph
-        x=original.flatten(0,1)
-        updates=torch.zeros_like(x)
-        updates.index_add_(0,src,x[dest]*self.messages(2*role))
-        updates.index_add_(0,dest,x[src]*self.messages(2*role+1))
-        return (x+updates).view_as(original)
-
     def forward(self,table,inputs,types,batch,steps,actions=None):
         ids,graph=inputs
         constants=table[1:self.constants+1].expand(len(batch),-1,-1)
-        x=self.propagate(torch.cat((constants,table[ids[batch]]),dim=1),graph)
+        x=propagate(torch.cat((constants,table[ids[batch]]),dim=1),graph,self.messages,self.passes)
         # Reuse the two native policies with a decision-specific embedding table.
         rep=x[:,self.constants:]
         local=torch.arange(rep.shape[0]*rep.shape[1],device=rep.device).view(rep.shape[:2])
@@ -95,5 +90,5 @@ class LinkedPolicy(EditorPolicy):
         return ops,scores.masked_fill(~(allowed&available[:,None,:]),-1e4)
 
 def make(mode,data):
-    if data.variant=='linked':return LinkedPolicy(mode,data.menu,data.roles)
+    if data.encoding=='linked':return LinkedPolicy(mode,data.menu,data.roles,2 if data.variant=='twice' else 1)
     return EditorPolicy(mode,catalog=data.menu)

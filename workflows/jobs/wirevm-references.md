@@ -8,7 +8,7 @@ Audit, compare browser parity or run one paired fit on verified typed inputs. No
 {
   "root": {"type":"path"},
   "venv": {"type":"path"},
-  "stage": {"type":"enum:audit|parity|control|separate|linked", "default":"audit"}
+  "stage": {"type":"enum:audit|parity|control|separate|linked|twice-parity|twice", "default":"audit"}
 }
 ```
 

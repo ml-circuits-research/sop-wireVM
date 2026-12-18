@@ -126,6 +126,26 @@ Run `python -B "$H/retry_safety.py" separate-toolVSS separate-wireVSS`. The repl
 
 Run `python -B "$H/test_propagation.py"` for structural CPU checks. Write X for the original wire embeddings, and M for one synchronous sum of role-weighted messages in both directions on the visible prefix. A single pass returns X + MX. Two passes return X + M(X + MX) with the same weights. This retains a single copy of each direct message. Messages do not cross requests. The test changes an endpoint in a three-wire path and checks the exact contribution arriving two edges away, gradients through both roles, equality to the previous single pass, isolated wires, and numerical agreement with the JavaScript implementation. Measuring how the policies use this information requires a separate fit.
 
+Use the same verified feature bank and seed as the single pass. After both single-pass selections are present, queue the [export check](results/twice-parity.json) and wait for pworker to report success before submitting the paired run.
+
+```sh
+bash "$H/queue.sh" plan twice-parity
+bash "$H/queue.sh" submit twice-parity
+# After the export check finishes
+bash "$H/queue.sh" plan twice
+bash "$H/queue.sh" submit twice
+# After selection, one invocation per model
+for mode in toolVSS wireVSS; do
+  python -B "$H/final.py" "twice-$mode" test rename catalog session
+  for part in dev test; do
+    python -B "$H/transfer.py" linked twice "$part" "$mode"
+  done
+done
+python -B "$H/edge_rotation.py" twice
+```
+
+The paired fit checks the initial weights and native corpus signatures against the selected one-pass runs. The same causal per-decision graph is reused within each forward call. Its second pass sees only the first pass on that decision's prefix. The two-pass checkpoint carries its own variant in the manifest. Published weights and the product runtime are unchanged.
+
 ## Differences by reference operation
 
 Once `final.py` has verified both archives, run from the same environment.

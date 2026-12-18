@@ -4,9 +4,9 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
-## Starea rundei la 13:51 CET
+## Starea rundei la 13:53 CET
 
-Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. În 14/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
+Avem 6/6 antrenări selectate și 6/6 evaluări autonome pe testul obișnuit. În 15/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
 
 | Variantă | Desen dev (11.506) | Dialog dev (8.197) | Desen test (14.959) | Dialog test (14.013) |
 |---|---:|---:|---:|---:|
@@ -30,6 +30,8 @@ Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/res
 **Experiment separat, fixat înainte de antrenare.** După verificarea rundei cu un pas, încercăm doi pași pe aceleași referințe. Unicul lucru schimbat este distanța direct accesibilă într-un fir. Reutilizăm aceleași ponderi pe ambele treceri prin graf. Nicio listă de cuvinte, etichetă, nouă observație sau regulă de alegere. La fiecare decizie refacem calculul pentru prefixul vizibil. Modelul alege și execută apelurile pe starea proprie.
 
 Comparația este cu modelul cu un pas din aceeași familie. Antrenăm din aceeași inițializare, pe aceeași ordine, cu aceeași regulă de oprire după o trecere completă fără creștere și păstrăm cel mai bun efect global pe dezvoltare. Raportăm separat desen, dialog, suplimente și controlul cu rotația legăturilor. Verificăm paritatea înainte de lansare. Dacă eticheta ajunge în reprezentarea săgeții, dar alegerea nu urmărește destinația, distanța singură nu explică problema.
+
+**Doi pași în curs.** [Verificarea exportului](experiments/references/results/twice-parity.json), pworker `gpu-b532505d2584`, a dat aceleași alegeri și domenii admise în Python și JavaScript pentru toate cele 42 de decizii pe model. Abaterea maximă între scoruri este sub 0,000002. Antrenarea pereche `gpu-d247d60da378` a pornit după verificarea inițializării și a amprentei datelor. Singurul parametru schimbat este numărul de pași din graf. În timpul verificărilor de adresare cu un pas, calculul mesajelor în JavaScript a trecut într-o funcție comună ambelor variante. Pentru [deplasarea catalogului toolVSS](experiments/references/results/round/linked-toolVSS-731-catalog.json), rezultatele noii implementări la un pas coincid cu traseele dinaintea modificării pe toate cele 20.604 de cereri. Verificarea exclude numai durata. Demo-ul folosește în continuare modelele publicate.
 
 ### Evaluare autonomă cu un pas pe referințe
 
@@ -113,6 +115,8 @@ Decizia proprietarului din 18 decembrie înlocuiește interdicția istorică din
 | D · Pilot după B | Un interlocutor cu scop privat și un asistent separat. Date proprii în sop-llm-dataset, cu stări SOP și pași detaliați, acceptate prin verificarea scopului și reluare. Publicăm cost și diversitate. Excluse din test și din antrenare până la decizia proprietarului. |
 
 Executorul [apiLLM](experiments/api/engine.mjs) folosește aceleași măști și același mecanism de revenire la starea inițială. La eroare reexecută local apelurile acceptate înainte să ceară pasul următor. Ambele servicii au produs apeluri reale prin pworker. Cele șase cereri de cost au necesitat 43 de decizii Luna (0,00955 USD) și 36 Haiku (0,05235 USD). Am explicat rolul operațiilor intermediare în definițiile publice înainte de măsurare. Probele de cost sunt excluse. Am fixat un eșantion de 149 de cereri în 60 de sesiuni întregi de dezvoltare, cu acoperire pentru toate cele 47 de familii și 33 de surse. Alegerea sesiunilor scurte reduce costul și favorizează cererile cu puțină istorie. Proporțiile nu reprezintă tot setul. Amprenta este `4afed1296d0dc9f8cd83fbd34a05f5a98b0069a889e1cf637108a516e0cb498a`.
+
+[Review independent al pilotului](experiments/simulated_conversation/REVIEW.md). Pe cele 40 de cereri păstrate din cele cinci sesiuni, avem 35 de combinații de text și stare publică inițială. Cele 33 de tranzacții confirmate includ patru reparații. Restul de șapte cereri au fost anulate chiar dacă scopurile finale au fost îndeplinite. Datele de simulare rămân separate de antrenare, selecție și test. La verificarea de către reviewer, prima vedere conține doar textul, catalogul și firele publice. A doua leagă fiecare cerere de traseele corespunzătoare.
 
 ### Un fir pe decizie
 

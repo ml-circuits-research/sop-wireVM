@@ -53,7 +53,7 @@ def run(stem,seed,workers,checks):
         if split=='dev':
             results['vs_unperturbed']=paired(reference,path,identity=variant!='control' and check in ('catalog','session'))
         else:
-            for prior in ['control','separate'][:['control','separate','linked'].index(variant)]:
+            for prior in ['control','separate','linked'][:['control','separate','linked','twice'].index(variant)]:
                 old=where/(prior+'-'+model+'-test.jsonl')
                 assert load(old.with_suffix('.json'))['archive']==selected(prior+'-'+model,seed)[0]['sha256']
                 results['vs_'+prior]=paired(old,path,split)
@@ -62,7 +62,7 @@ def run(stem,seed,workers,checks):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('model',choices=[v+'-'+m for v in ['control','separate','linked'] for m in ['toolVSS','wireVSS']])
+    p.add_argument('model',choices=[v+'-'+m for v in ['control','separate','linked','twice'] for m in ['toolVSS','wireVSS']])
     p.add_argument('checks',nargs='+',choices=['test','rename','catalog','session'])
     p.add_argument('--seed',default=731,type=int)
     p.add_argument('--workers',default=6,type=int)
