@@ -49,6 +49,19 @@ Pe testul obișnuit, ambele experimente au rezolvat 0/396 pentru hobby, deși pr
 
 **Limită măsurată.** Cele cinci declarații reintroduse la test schimbă și adresele tuturor firelor sesiunii. Pe 20.604 cereri de dezvoltare am păstrat greutățile și exact aceleași 170 de opțiuni, apoi am rezervat cinci poziții inaccesibile la capătul catalogului. Doar adresele dinamice și referințele către ele se schimbă. toolVSS scade de la 46,58% la 34,60%, wireVSS de la 66,44% la 51,32%. Encoderul reprezintă legătura prin numărul țintei. Experimentul combinat nu izolează efectul permutării.
 
+## Antrenarea prin pworker
+
+Am trecut lansarea perechii toolVSS și wireVSS prin [pworker](https://github.com/AssistOS-AI/Ploinky-Worker/blob/d3ded20/docs/training.md). [Procedura](experiments/compare/README.md#training-through-pworker) cere acces exclusiv la GPU, verifică resursele, urmărește progresul și validează fișierele produse. Recomandarea este în `AGENTS.md` din ambele depozite de antrenare, inclusiv [soplang-nlu](https://github.com/ml-circuits-research/soplang-nlu/blob/3ff239f/AGENTS.md).
+
+Pe codul `36b2bcfb`, [proba gpu-9aa2c66cc041](experiments/compare/results/continued/worker-probe.json) a trecut același lot real de 256 de cereri prin ambele arhitecturi inițializate de la zero. Am verificat protecțiile procesului, ieșirea cu cod 0 și amprente identice ale greutăților înainte și după. Au fost zero actualizări. Pentru celelalte etape am verificat comenzile și validarea artefactelor existente. Cele șase modele publicate au fost antrenate înainte de integrarea pworker.
+
+```sh
+bash experiments/compare/queue.sh plan probe
+bash experiments/compare/queue.sh submit probe
+```
+
+Jurnalul disponibil nu stabilește cauza blocării mașinii. Am refăcut pe disc ambele intrări temporare pentru `plain` și am verificat amprentele originale. Înainte de o rundă pe toate meniurile trebuie refăcute pe disc și intrările temporare pentru `baseline` și `typed` cu `prepare.py`. Greutățile publicate și rezultatele verificărilor sunt intacte.
+
 ## Următoarea rundă propusă
 
 1. Separăm în encoder adresele catalogului de cele ale firelor sesiunii. Legăturile SOP și argumentele executorului rămân intacte. Înainte de antrenare verificăm automat că adăugarea unor poziții inaccesibile nu modifică observațiile, referințele sau țintele existente. Verificăm aceeași reprezentare în simulator și în browser.
