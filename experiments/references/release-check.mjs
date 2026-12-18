@@ -36,7 +36,10 @@ for(const [file,hash] of Object.entries(receipt.hashes)){
 }
 const check=await exec(process.execPath,[join(stage,'scripts/build.mjs')],{env:{...process.env,WIREVM_SITE:''}})
 assert(check.stdout.includes(receipt.release))
-const cases=JSON.parse((await exec('python3',[join(here,'release-cases.py'),stage])).stdout)
+const roleModel=receipt.recipe==='roles'
+const sample=roleModel?'../world_context/role_cases.py':'release-cases.py'
+const panel=JSON.parse((await exec('python3',[join(here,sample),stage],{maxBuffer:16*1024*1024})).stdout)
+const cases=roleModel?await (await import('../world_context/role_cases.mjs')).roleCases(stage,receipt,panel):panel
 // Stored reader circuits are single-line SOP. Browser parseCircuit expects
 // a newline per wire. Keep every slot and its order via the shared codec.
 const samples=cases.map(({inputs,world})=>({world,inputs:inputs.map(({text,syntax})=>({

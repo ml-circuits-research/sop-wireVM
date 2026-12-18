@@ -490,3 +490,15 @@ python -B "$W/role_review.py"
 ```
 
 `role_checkpoint.py` reads the stable development selection and verifies the archived weights. Each reference session and prediction evolve separately. The paired 12-turn panel contributes 240 session verdicts outside the ordinary 28,972 requests. Supplement results have another 1,392 requests.
+
+The role delivery starts from [nlu-demo at d17db75](https://github.com/ml-circuits-research/nlu-demo/tree/d17db75). The previous release stays available in the comparison menu. Promotion depends only on matched development IDs, with at least one percentage point overall, neither domain down and no previously solved source completely lost. The extra provider is loaded only for archives bound to its observation contract. The reader and the 66 operations are unchanged. The site contains no extra training examples or reference labels.
+
+```sh
+stage=$(python -B "$W/stage_roles.py")
+node experiments/references/release-check.mjs "$stage"
+cp "$stage/wireVSS.json" "$stage/receipt.json"
+node experiments/references/release-check.mjs "$stage"
+node ../nlu-demo/scripts/build.mjs "$stage/docs"
+```
+
+The two browser runs compare all calls, replies and refusals on the same 15 development groups to the JavaScript evaluator for each selected ZIP. They also load all 16 comparison entries, open and export sessions, check both main strategies and run the API UI with a local mock. The second receipt for this release was checked on byte-identical preview files after verifying both selected archive hashes.
