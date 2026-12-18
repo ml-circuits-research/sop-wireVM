@@ -15,6 +15,12 @@ import {gunzipSync} from "node:zlib"
 const ctx=await resources()
 test.after(()=>ctx.close())
 const config=specification(ctx,{history:false,seed:'offline',limit:12})
+test('Terra plays the human by default and older manifests can specify a different human',()=>{
+  assert.deepEqual(config.human,{provider:'openai',upstream:'openai-terra',model:'gpt-6.1-terra'})
+  const old=specification(ctx,{seed:'offline',limit:12,human:'anthropic:anthropic-haiku:claude-haiku-5-5'})
+  assert.equal(old.human.model,'claude-haiku-5-5')
+  assert.deepEqual({...old,human:config.human},config)
+})
 const usage={requests:1,inputTokens:5,outputTokens:2,usd:0.025}
 const action=(type,args)=>index=>serialize(wire('t'+index,'tool.'+type,
   ...Object.entries(args).map(([key,value])=>ref(key,value))))
@@ -190,7 +196,9 @@ test('the five seeded outcomes are attainable, including the two different peopl
   assert.deepEqual(tables(plan,[{summary:{retained:false}}]).turns,[])
 })
 
-test('a transport interruption reuses both roles’ replies and resumes at the missing decision',async t=>{
+for(const selected of [config,specification(ctx,{seed:'offline',limit:12,human:'anthropic:anthropic-haiku:claude-haiku-5-5'})]){
+test('a transport interruption resumes at the missing decision for '+selected.human.model,async t=>{
+  const config=selected
   const root=scratch()
   const goal={...empty('diagram'),nodes:[{label:'Ion'}]}
   const trace=[]
@@ -204,6 +212,8 @@ test('a transport interruption reuses both roles’ replies and resumes at the m
     const usage={cost:0.001}
     if(trace.length===1){
       assert.equal(model,config.human.model)
+      assert(new URL(url).pathname.startsWith('/u/'+config.human.upstream+'/'))
+      if(config.human.provider==='openai')return Response.json({usage,choices:[{finish_reason:'stop',message:{content:'Ion'}}]})
       return Response.json({usage,content:[{type:'text',text:'Ion'}]})
     }
     assert.equal(model,config.assistant.model)
@@ -224,6 +234,7 @@ test('a transport interruption reuses both roles’ replies and resumes at the m
     assert.equal(trace.length,4)
   }finally{post.mock.restore()}
 })
+}
 
 test('a retained session preserves aborted turns, malformed wires, retries and exact world boundaries',async()=>{
   assert.throws(()=>specification(ctx,{history:true}),/transcript/)

@@ -18,7 +18,7 @@ export const HUMAN=`Play one human using an assistant in English. You alone know
 You start with a blank diagram. Spread your tasks over the conversation, addressing one request or fact at a time. For a diagram use the specified labels and directions. Ask for the visual details as follow-up edits. For personal facts, introduce each initial fact, bring up a different topic or fact, then make any correction in a later turn. For each recall goal ask what the assistant remembers, without giving away the answer. Ask each knowledge question separately. Return to earlier details after other topics.
 Have a natural conversation in your own style. Respond to actual replies. Clarify or rephrase if the assistant gets stuck. Respect the number of messages left. When all tasks have been met or you would give up, return DONE alone.`
 
-const defaults={assistant:'openai:openai-luna:gpt-6-luna',human:'anthropic:anthropic-sonnet:claude-sonnet-5-5'}
+const defaults={assistant:'openai:openai-luna:gpt-6-luna',human:'openai:openai-terra:gpt-6.1-terra'}
 const time=()=>new Date().toISOString()
 const usageKeys=['requests','inputTokens','outputTokens','cachedInputTokens','cacheCreationTokens','usd']
 export function sumUsage(values){

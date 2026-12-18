@@ -20,16 +20,16 @@ Use Node 22, the normal rVSS Python environment, the checked-out sibling soplang
 source experiments/diagram_dialogue/env.sh
 export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
 D=experiments/simulated_conversation
-P="$(realpath "$DR")/references-round/simulated-sol"
+P="$(realpath "$DR")/references-round/simulated-human-terra-sol"
 node --test "$D/pilot.test.mjs"
 ```
 
-Start the paid pilot only after the development comparison. Register a pworker job for both upstreams with the purpose `review:wirevm-simulation` and set `JOB` to its ID. Server keys are managed by pworker. The default assistant is `openai:openai-luna:gpt-6-luna` and the default human is `anthropic:anthropic-sonnet:claude-sonnet-5-5`. Override either through `--assistant provider:upstream:model` or `--human provider:upstream:model`.
+Start the paid pilot only after the development comparison. Register a pworker job for both upstreams with the purpose `review:wirevm-simulation` and set `JOB` to its ID. Server keys are managed by pworker. The default assistant is `openai:openai-luna:gpt-6-luna` and the default human is `openai:openai-terra:gpt-6.1-terra`. Override either through `--assistant provider:upstream:model` or `--human provider:upstream:model`.
 
 ```bash
 node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2 \
-  --assistant openai:openai-sol:gpt-6.2-sol --human anthropic:anthropic-haiku:claude-haiku-5-5 --protocol sop-result
-node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-sol-v1
+  --assistant openai:openai-sol:gpt-6.2-sol --human openai:openai-terra:gpt-6.1-terra --protocol sop-result
+node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-human-terra-sol-v1
 ```
 
 `--limit` caps user messages per session. Each transaction still has the normal tool limit. The run stops on a verified goal, a human ending the exchange, or the turn cap. The number of sessions can increase with the same configuration. Use a new root for any changed experiment. Never launch two processes on the same root.
@@ -43,3 +43,8 @@ Export is offline and accepts only replay-verified sessions. A changed existing 
 The Sonnet pilot used `--protocol single-sop-wire`. To replay that historical run, keep the original protocol, assistant and human recorded in its manifest. New sessions use `sop-result`, which explains that an existing reply and a finding emitted together already complete a report. There is no automated argument repair.
 
 For the paired Sol and Terra pilots the seed, goals, human and five initial human messages are identical. The only reused human cache entries have empty conversation histories and an identical request digest. Later turns react to each model's own actions. The per-run estimates include these five messages at their original price. This measures the cost of reproducing each run alone. Do not add the estimates to infer the bill.
+
+
+### Varying the human only
+
+For the actor comparison, the assistant is Sol in both runs. Use the same seed, goal order, limit, instructions and `sop-result` protocol. The earlier `simulated-sol` run used `--human anthropic:anthropic-haiku:claude-haiku-5-5`. The new run uses Terra. Keep independent caches for the two actors, including the opening turn. Check that the two `run.json` files have identical goals and identical configuration after removing only `config.human`. The users can choose different words, order or lengths. Compare role consistency and the outcome for each goal. A solved task cannot certify all its turns. See [the independent review procedure](REVIEW.md).

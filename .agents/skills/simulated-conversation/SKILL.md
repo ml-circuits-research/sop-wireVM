@@ -20,28 +20,28 @@ source experiments/diagram_dialogue/env.sh
 export PYTHONPATH="experiments/compare:experiments/editor:$PYTHONPATH"
 export PWORKER_HOME="$(realpath ../.pworker-home)"
 D=experiments/simulated_conversation
-P="$(realpath "$DR")/references-round/simulated-sonnet-receipt"
+P="$(realpath "$DR")/references-round/simulated-human-terra-sol"
 WORKER=../external/Ploinky-Worker/bin/pworker.mjs
 node --test "$D/pilot.test.mjs"
 ```
 
 ## Run and recover
 
-Check the authorized budget, available upstreams and job status. For a new run, register exactly one PWorker job with purpose `review:wirevm-simulation` and the required upstreams. Save the job record under external-data. For example, for Haiku as human and Sonnet as assistant, use the following commands after confirming the upstream IDs.
+Check the authorized budget, available upstreams and job status. For a new run, register exactly one PWorker job with purpose `review:wirevm-simulation` and the required upstreams. Save the job record under external-data. For example, for Terra as human and Sol as assistant, use the following commands after confirming the upstream IDs.
 
 ```bash
 mkdir -p "$P"
 if [ ! -e "$P/job.json" ]; then
   node "$WORKER" job register --purpose review:wirevm-simulation --name wirevm-simulation \
-    --upstream anthropic-sonnet,anthropic-haiku >"$P/job.json"
+    --upstream openai-sol,openai-terra >"$P/job.json"
 fi
 JOB="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$P/job.json")"
 node "$WORKER" job show "$JOB"
 node "$D/run.mjs" --paid --root "$P" --job "$JOB" --seed pilot --sessions 5 --limit 12 --parallel 2 \
-  --protocol sop-result --assistant anthropic:anthropic-sonnet:claude-sonnet-5-5 --human anthropic:anthropic-haiku:claude-haiku-5-5
+  --protocol sop-result --assistant openai:openai-sol:gpt-6.2-sol --human openai:openai-terra:gpt-6.1-terra
 ```
 
-Use the protocol in the run manifest for replay. The historical pilot needs `--protocol single-sop-wire`. For a paired comparison use separate output directories, matching seeds, and only reuse human prompts with an empty history and matching request digest.
+Use Terra as the simulated human for new runs. Use the actors and protocol in the run manifest for replay. When comparing two humans, keep the assistant and all five private goals identical and verify that only the human setting changed. Never copy openings between different actors. The historical pilot needs `--protocol single-sop-wire`. For a paired comparison use separate output directories, matching seeds, and only reuse human prompts with an empty history and matching request digest.
 
 On interruption, inspect the last transaction and retry with the same arguments, job and directory. Leave the response cache intact. Run one writer per directory. Preserve every attempted session for local audit. Close the job with measured progress and failures when finished.
 
@@ -50,7 +50,7 @@ On interruption, inspect the last transaction and retry with the same arguments,
 Run the offline export into a separate, versioned module in sop-llm-dataset. Check the destination before writing.
 
 ```bash
-node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-sonnet-receipt-v1
+node "$D/export.mjs" --root "$P" --out ../sop-llm-dataset/dataset/assistant/simulated-conversation-human-terra-sol-v1
 ```
 
 Verify the manifest hashes, model IDs, dates, exact prompts, maximum 1,000 lines per compressed CSV and separation from existing loaders. Only verified goals with identical replay may enter the module. Preserve each turn's before/after wires, syntax, actions, results, rejections and repairs. Do not train on this module without explicit owner review.
