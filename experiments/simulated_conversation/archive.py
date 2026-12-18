@@ -129,5 +129,12 @@ def publish(out, report, data):
 
 
 if __name__ == "__main__":
-    payload = json.load(sys.stdin)
+    if sys.argv[1:] == ["--rows"]:
+        payload = json.loads(next(sys.stdin))
+        blocks = payload["data"] = {key: [] for key in payload.pop("blocks")}
+        for line in sys.stdin:
+            key, row = json.loads(line)
+            blocks[key].append(row)
+    else:
+        payload = json.load(sys.stdin)
     print(json.dumps(publish(Path(payload["out"]), payload["report"], payload["data"])))

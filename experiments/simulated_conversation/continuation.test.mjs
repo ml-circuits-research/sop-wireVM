@@ -35,6 +35,21 @@ test('inherit a real training session, replay from scratch, hide transcript and 
     assert.equal(state.index,goal.prior.length*2)
     assert(context(ctx.runtime.host,state).length>2)
     assert.deepEqual(await session(ctx,cfg,goal,dir),row)
+    const stopped=mkdtempSync(join(tmpdir(),'wirevm-stopped-'))
+    const interrupted={...cfg,limit:2}
+    let replies=0
+    const player={message(prompt){
+      if(replies++)throw Error('offline')
+      return human.message(prompt)
+    }}
+    await assert.rejects(session(ctx,interrupted,goal,stopped,{human:player,assistant}),/offline/)
+    await assert.rejects(session(ctx,interrupted,goal,stopped),/Incomplete session/)
+    const partial=await session(ctx,interrupted,goal,stopped,null,true)
+    assert.equal(partial.summary.reason,'budget-checkpoint')
+    assert.equal(partial.turns.length,1)
+    assert.equal(partial.turns[0].after,row.turns[0].after)
+    await assert.rejects(session(ctx,{...cfg,design:'transfer'},goal,stopped,null,true))
+    await assert.rejects(session(ctx,cfg,goal,stopped,{human,assistant},true))
     const data=tables(cfg,[row])
     data.catalog=lines(ctx.runtime.lib.config.public).split('\n').map((sop,position)=>({position,sop}))
     const edition={...cfg,purpose:'training',criterion:'any-commit',retained:{sessions:1,turns:1,decisions:2}}

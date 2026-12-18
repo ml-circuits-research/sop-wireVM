@@ -126,7 +126,8 @@ async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusa
 
 // Identical on resume and on offline export. Restore from SOP on every turn.
 // The human alone receives a transcript. The assistant sees only public state and the current turn.
-export async function session(ctx,config,goal,dir,clients=null){
+export async function session(ctx,config,goal,dir,clients=null,checkpoint=false){
+  if(checkpoint)assert(!clients&&config.design==='open'&&config.seed.startsWith('continue-'))
   assert.deepEqual(config.stamps,ctx.stamps)
   checkTeacherScope(config)
   assert(teacherProtocol(config.protocol)||[currentProtocol,'single-sop-wire','sop-result-public-prefix'].includes(config.protocol))
@@ -165,6 +166,11 @@ export async function session(ctx,config,goal,dir,clients=null){
     const source=recordedInput?goal.messages[i]:null
     const prompt=source?{system:recorded,text:source.text}:privatePrompt(goal,history,limit-i,config.design,board,config.memory)
     if(!data.turns[i]&&!data.end){
+      if(checkpoint){
+        assert(i>0&&!existsSync(join(dir,'result.json')),'Unexpected empty or completed record')
+        reason='budget-checkpoint'
+        break
+      }
       assert(clients,'Incomplete session record')
       const utterance=source?{text:source.text,usage:sumUsage([])}:await clients.human.message(prompt)
       if(!source&&utterance.text.trim()==='DONE')data.end={hash:signature(prompt),usage:utterance.usage}
@@ -209,7 +215,8 @@ export async function session(ctx,config,goal,dir,clients=null){
     human:sumUsage(human),assistant:sumUsage(assistant),total:sumUsage([...human,...assistant]),
     unique:sumUsage([...human,...uniqueAssistant.values()])}
   if(clients)save(join(dir,'result.json'),summary)
-  else assert.deepEqual(read(join(dir,'result.json')),summary)
+  else if(!checkpoint||existsSync(join(dir,'result.json')))assert.deepEqual(read(join(dir,'result.json')),summary)
+  else assert(reason==='budget-checkpoint'||data.end||turns.length===limit)
   return {summary,turns,goal}
 }
 

@@ -1,6 +1,9 @@
 // No transport in this entry point. Recreate policy inputs and run each recorded
 // selection, including refusals, on the original JS machine before publication.
 import assert from 'node:assert/strict'
+import {existsSync,openSync,closeSync,unlinkSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {randomUUID} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {join,resolve} from 'node:path'
 import {parseArgs} from 'node:util'
@@ -79,11 +82,16 @@ export function tables(config,rows,unfinished=false){
   return {prompts,sessions,objectives,turns,steps,contexts}
 }
 
-export async function collect(ctx,root,unfinished=false){
+export async function collect(ctx,root,unfinished=false,checkpoint=false){
   const {config,goals,date,revision}=read(join(root,'run.json'))
   assert.deepEqual(scenarios(config.seed,goals.length,config.design),goals,'Goal generation changed')
   const rows=[]
-  for(const [i,goal] of goals.entries())rows.push(await session(ctx,config,goal,folder(root,i)))
+  if(checkpoint)assert(!unfinished&&config.design==='open'&&config.seed.startsWith('continue-'))
+  for(const [i,goal] of goals.entries()){
+    if(checkpoint&&!existsSync(join(folder(root,i),'session.json')))continue
+    rows.push(await session(ctx,config,goal,folder(root,i),null,checkpoint))
+  }
+  if(checkpoint)assert(rows.length,'No saved turns')
   const verified=rows.filter(r=>eligible(config,r.summary,unfinished))
   const data=tables(config,verified,unfinished)
   const declarations=lines(ctx.runtime.lib.config.public)
@@ -108,18 +116,38 @@ export async function collect(ctx,root,unfinished=false){
     ...(unfinished?{partition:'unfinished',completedGoals:rows.filter(r=>r.summary.retained).length}:{}),
     attempted,retained,costPerRetainedUSD:unfinished?null:costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,
     overPositions:data.turns.filter(r=>r.positions>ctx.runtime.lib.config.positions).length}
+  if(checkpoint)report.checkpoint={planned:goals.length,notStarted:goals.length-rows.length,
+    sessions:rows.map(({summary:{id,reason,turns}})=>({id,reason,turns}))}
   return {report,data}
 }
 export function pack(out,report,data){
-  return python('archive',{out,report,data})
+  // Repeated snapshots in a long session can exceed the V8 string limit.
+  // Two independent offsets on the same anonymous file avoid a giant JSON string.
+  const path=join(tmpdir(),'wirevm-'+randomUUID())
+  const sink=openSync(path,'wx',0o600)
+  let source
+  try{
+    source=openSync(path,'r')
+    unlinkSync(path)
+    writeFileSync(sink,JSON.stringify({out,report,blocks:Object.keys(data)})+'\n')
+    for(const [key,rows] of Object.entries(data)){
+      for(const row of rows)writeFileSync(sink,JSON.stringify([key,row])+'\n')
+    }
+    return JSON.parse(execFileSync('python3',[join(directory,'archive.py'),'--rows'],{
+      stdio:[source,'pipe','pipe'],encoding:'utf8'
+    }))
+  }finally{
+    closeSync(sink)
+    if(source!==undefined)closeSync(source)
+  }
 }
 
 async function main(){
-  const {values}=parseArgs({options:{root:{type:'string'},out:{type:'string'},unfinished:{type:'boolean'}}})
+  const {values}=parseArgs({options:{root:{type:'string'},out:{type:'string'},unfinished:{type:'boolean'},checkpoint:{type:'boolean'}}})
   assert(values.root&&values.out,'Specify --root EXTERNAL_PATH --out DATASET_MODULE')
   const ctx=await resources()
   let source
-  try{source=await collect(ctx,resolve(values.root),values.unfinished)}
+  try{source=await collect(ctx,resolve(values.root),values.unfinished,values.checkpoint)}
   finally{await ctx.close()}
   const {report,data}=source
   report.comparison=python('compare',{seed:report.seed,stamps:[report.stamps.schema,report.stamps.menu],
