@@ -4,6 +4,14 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Ce contează la următoarea antrenare · decizia proprietarului, 17:00 CET
+
+**Măsura principală pentru date este numărul de cereri de învățat care vin după minimum zece schimburi confirmate și au peste 100 de fire publice de stare înaintea lor.** Numărăm intersecția, procentul și sesiunile distincte, separat pentru dialog, desen și folosirea ambelor. Măsurăm la începutul cererii, fără catalog, text, sintaxă, valori ale cererii, rezultate viitoare sau istoric privat. Păstrăm rolurile deja înregistrate. O eroare anulată de executor nu avansează ceasul. Nu umplem artificial contextul. Numărul de exemple în această categorie măsoară acoperirea, nu succesul modelului.
+
+În [antrenarea publicată](experiments/augmentation/results/context-depth.json) sunt **0/871.051** exemple care întrunesc ambele condiții. În primul adaos deschis sunt **0/937**. Baza are 13.813 cereri cu mai multe scrieri frame-set. Are zero cu două dialog-report, zero cu frame-set împreună cu dialog-report și zero cu frame-set împreună cu dialog-reply. Aceasta măsoară acoperirea unor forme de program. Nu stabilește singură dacă fiecare clauză din text a fost rezolvată.
+
+Continuăm sesiuni din edițiile de antrenare deja publicate. Refacem din comenzile lor lumea și legăturile prin executor, păstrând originea și separând prefixul de noile ținte. Persoana simulată vede conversația și desenul, profesorul doar starea publică și cererea. Alternăm activități reale, persoane, corecții, întrebări despre ceva discutat mai devreme și intervenții pe diagramă. Verificăm distinct afirmațiile păstrate, fiecare răspuns livrat și fiecare editare. Omiterea unei cerințe de către model și suprascrierea de către executor a unui răspuns corect sunt defecte diferite. Exemplele proprietarului rămân exclusiv probe private.
+
 ## Câtă memorie vede wireVSS la antrenare · 16:55 CET
 
 [Numărătoarea](experiments/augmentation/results/context-depth.json) citește chiar intrarea înainte de prima alegere. [Metoda și comanda](experiments/augmentation/README.md#how-much-state-reaches-training) verifică amprenta datelor și ordinea loturilor din cele patru treceri care au produs `03acabca9d66`.

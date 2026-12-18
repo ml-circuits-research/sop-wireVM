@@ -5,6 +5,15 @@ description: Produce and independently replay SimulatedConversation sessions for
 
 # SimulatedConversation
 
+## Persistent training objective
+
+Owner decision on 18 December. Count **supervised requests in real prior worlds**. The main long-context count is the intersection of at least ten earlier committed user turns and strictly more than 100 visible session wires BEFORE the current request. Report each marginal, the intersection fraction and unique sessions. Also count turns with both active facts and a board, actual recall across a detour, corrections, and multiple independent effects. Exclude catalogue, current syntax, current literals, current inference markers, undos on disk and future results from world size. Include previously committed session roles. Never inflate context by padding, unrelated history or hidden transcripts. Extend existing verified training sessions from their actual JS state and preserve lineage, previous turns as context only. Keep previous training targets and original splits intact. Measure coverage of every requested effect AND every delivered answer. A final success, long sequence, or many operations does not establish completeness. Owner chat examples are private tests only. See [SimulatedConversation](.agents/skills/simulated-conversation/SKILL.md) and [the plan](PLAN.md).
+
+Report the density of long contexts among usable new turns as well as the counts over the existing corpus. Ten previous exchanges means the eleventh request can qualify. Count in the same public world the model actually reads, at the start of that request. A roll-back never advances the world clock. The 256-position policy budget still has to fit the whole request and all intermediate decisions. Preserve rejected turns and overflows separately. If you vary the teacher prompt, record its version and rerun the old tapes under their original policy.
+
+A useful continuation can include several named entities and active facts, references, interrupted questions, corrections and a growing diagram, in varied order. Count what was committed. Evaluate multipart requests by independently specified user-visible changes, facts and answers. A transcript that contains multiple operations can still omit a question or overwrite an earlier answer. Retain examples of both failure modes for testing. Never reuse a held-out or owner-authored turn as a prompt or source for training.
+
+
 Start in the sop-wireVM root. Read AGENTS.md, the current PLAN.md decision, [the runner](../../../experiments/simulated_conversation/README.md) and [the export contract](../../../experiments/simulated_conversation/MODULE.md). Confirm that the development comparison is complete before starting paid generation. Reuse an existing run when its inputs, actors and prompts match. A new edition needs a new output directory.
 
 ## Open dialogue for training

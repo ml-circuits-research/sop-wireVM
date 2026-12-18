@@ -92,6 +92,14 @@ def audit(d, menu):
     pending=count('dialog.clarify')+count('dialog.question')
     mentions=count('dialog.mention')
     decisions=np.bincount(d['gold'][:,0])
+    def calls_of(op):
+        return np.bincount(d['gold'][d['gold'][:,2]==menu['ops'].index(op),0],minlength=len(state))
+    writes=calls_of('tool.frame-set')
+    reports=calls_of('tool.dialog-report')
+    social=calls_of('tool.dialog-reply')
+    visible=count('draw.node')>0
+    large=(state+roles)>100
+    deep=idx>=10
     first_ops=d['gold'][np.r_[True,np.diff(d['gold'][:,0])!=0]]
     require(np.array_equal(first_ops[:,0],np.arange(len(lengths))) and
             np.array_equal(first_ops[:,1],initial),'Expected complete first targets')
@@ -104,7 +112,11 @@ def audit(d, menu):
             return dict(zip(('min','median','p90','p99','max'),np.quantile(array[mask],[0,.5,.9,.99,1],method='nearest').tolist()))
         def total(array):
             return int(array[mask].sum())
-        return dict(rows=len(mask),state_wire_occurrences=total(state+roles),
+        return dict(rows=len(mask),above_100=n(large),after_ten_and_above_100=n(deep&large),
+                    large_mixed_after_ten=n(deep&large&visible&(claims>0)),
+                    multiple_frame_sets=n(writes>=2),multiple_reports=n(reports>=2),
+                    set_and_report=n((writes>0)&(reports>0)),set_and_reply=n((writes>0)&(social>0)),
+                    state_wire_occurrences=total(state+roles),
                     input_wires_excluding_roles=total(initial-state-roles),
                     execution_wires=total(lengths-initial-decisions),tool_calls=total(decisions-1),
                     first=n(idx==0),after_one_or_more=n(idx>0),
