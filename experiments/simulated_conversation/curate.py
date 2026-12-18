@@ -114,6 +114,14 @@ class Edition:
                     "Prompt content changed")
 
     def rows(self, table):
+        if table=="contexts" and "snapshots" in self.info:
+            from snapshots import FORMAT, contexts
+            require(self.info["snapshots"]==FORMAT, "Unknown snapshot encoding")
+            yield from contexts(self.stored("turns"),self.stored("steps"),self.stored(table))
+        else:
+            yield from self.stored(table)
+
+    def stored(self, table):
         for part in self.parts[table]:
             data = compressed(self.root / part["part"])
             n = int(part["rows"])

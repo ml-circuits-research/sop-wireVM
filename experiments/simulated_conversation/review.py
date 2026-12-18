@@ -12,7 +12,12 @@ from archive import original
 
 
 def read_pilot(root):
-    stamps = json.loads((root / "edition.json").read_text())["stamps"]
+    info = json.loads((root / "edition.json").read_text())
+    if "snapshots" in info:
+        from curate import Edition
+        edition=Edition(root)
+        return {t:list(edition.rows(t)) for t in ("catalog","turns","steps","contexts")}
+    stamps=info["stamps"]
     tables = defaultdict(list)
     with (root / "manifest.csv").open(newline="") as stream:
         for part in csv.DictReader(stream):
