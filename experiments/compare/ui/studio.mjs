@@ -1,3 +1,4 @@
+import {committedReplies} from './committed-replies.mjs'
 import {confirmModelReset} from './reset-consent.mjs'
 // UI adapter for the full editor. The same request() drives tests and the
 // side-by-side page. Direct gestures bypass prediction and still use the VM.
@@ -9,8 +10,8 @@ import {direct} from './browser/editor-controls.mjs'
 import {compareGesture} from './browser/editor-intent.mjs'
 import {guide,shortcut} from './browser/editor-guide.mjs'
 import {begin,control} from './browser/editor-vm.mjs'
-import {reading,serialize} from './browser/editor-wires.mjs'
-import {dump,restore,clock,openState} from './browser/editor-state.mjs'
+import {get,reading,serialize} from './browser/editor-wires.mjs'
+import {activeMemory,dump,restore,clock,openState} from './browser/editor-state.mjs'
 
 export async function createStudio({active,parse,stage,seed,api}){
   const {runtime,model}=await loadPolicy(active.name,parse,stage,active.sha256,api)
@@ -64,6 +65,7 @@ export async function createStudio({active,parse,stage,seed,api}){
       if(s!==before)throw Error("Session changed during this request.")
       calls=result.calls.map(({type,args},i)=>'@t'+(i+1)+' '+type+' '+Object.entries(args).map(([k,v])=>k+'=$'+v).join(' ')).join('\n')
       if(result.error)throw Error(result.error)
+      const {text:answer,dialogue,sources,speech}=committedReplies(result,{get,activeMemory,evidence,catalog:c.public})
       if(!command)s=result.session
       else if(result.changed||['select','cancel'].includes(command.kind)){
         s={...result.session,index:before.index}
@@ -73,11 +75,11 @@ export async function createStudio({active,parse,stage,seed,api}){
       const lesson=op==='tool.draw-help'||op==='tool.draw-examples'?guide(s.scene,text,command?.topic):null
       const output=result.reply?[result.reply]:[]
       const status=result.changed?'changed':result.reply?'chat':s.pending?'question':'answer'
-      const sources=evidence(result)
-      return {text:lesson?lesson.parts.map(p=>p.body).join('\n'):result.response,rawResponse:result.response,
+      if(lesson&&dialogue.length)lesson.parts.unshift(...dialogue.map(body=>({body})))
+      return {text:lesson?lesson.parts.map(p=>p.body).join('\n'):answer,rawResponse:result.response,
         apiLines:result.apiLines,program:calls,bindings:result.bindings??[],sources,status,lesson,board:snapshot(),output,
         trace:result.observations.map(w=>({action:serialize(w)})),
-        sentences:output.length?[result.response]:[],wires:result.calls.length}
+        sentences:output.length?[speech]:[],wires:result.calls.length}
     }catch(error){
       if(command)s=before
       return {text:'No change. '+error.message,status:'refused',program:result?.raw||calls,

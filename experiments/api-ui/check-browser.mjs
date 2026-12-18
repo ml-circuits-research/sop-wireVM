@@ -38,14 +38,24 @@ function stub(){
       &&data.messages.length===(native?1:2)&&data.messages.at(-1).role==='user'
       &&prompt.startsWith('Board\n')&&prompt.includes('Client')&&prompt.includes('Cache')
       &&prompt.includes('Available references by argument type\n')&&prompt.includes('channel.turn $user')
-      &&(accepted||prompt.endsWith('Next @t1 or STOP'))&&!!current
+      &&/Next @t\d+ or STOP$/.test(prompt)&&!!current
       &&!prompt.includes('Previous turns')&&(current==='Hello!'||!prompt.includes('Hello!'))
+    const compound=current==='My name is Petra and I live in Porto.'?[
+      '@t1 tool.frame-set subject=$party.user field=$field.name act=$act.write value=$literal.Petra',
+      '@t2 tool.frame-set subject=$party.user field=$field.city act=$act.write value=$literal.Porto','STOP'
+    ]:current==='What is my name and where do I live?'?[
+      '@t1 tool.frame-lookup subject=$party.user field=$field.name',
+      '@t2 tool.frame-lookup subject=$party.user field=$field.city',
+      '@t3 tool.dialog-report finding=$d2','@t4 tool.dialog-report finding=$d4','STOP'
+    ]:null
+    const next=+prompt.match(/Next @t(\d+) or STOP$/)?.[1]
     const denied=current==='Denied'
     await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,syntax,
-      rollback:denied&&accepted,repaired:!denied&&accepted&&current!=='Reset it',feedback:rejected})})
+      rollback:denied&&accepted,repaired:!compound&&!denied&&accepted&&current!=='Reset it',feedback:rejected})})
     if(denied&&(accepted||rejected))return Response.json({error:secret},{status:401})
     let wire='@t1 tool.dialog-reply source=$user choice=$speech.invalid'
-    if(denied)wire='@t1 tool.draw-select target=$obj2'
+    if(compound)wire=compound[next-1]
+    else if(denied)wire='@t1 tool.draw-select target=$obj2'
     else if(accepted)wire='STOP'
     else if(current==='Reset it')wire='@t1 tool.draw-reset revision=$rev'
     else if(rejected)wire='@t1 tool.dialog-reply source=$user choice=$speech.greet'
@@ -130,6 +140,20 @@ async function testPage(action){
     const chat=await downloaded
     check(chat.includes('tool.draw-reset')&&chat.includes('Diagram reset cancelled'),'missing cancelled proposal')
   }
+  const twoReplies=async()=>{
+    const last=()=>el(compare?'#panes section:first-child article:first-child h2':'#log article:last-child > p')
+    await send('My name is Petra and I live in Porto.')
+    check(last()?.textContent==='Your name is Petra.\nYou live in Porto.','missing write receipts: '+last()?.textContent)
+    await send('What is my name and where do I live?')
+    check(last()?.textContent==='Petra.\nPorto.','missing reported answers: '+last()?.textContent)
+    check(getComputedStyle(last()).whiteSpace==='pre-wrap','reply lines collapsed')
+    el('#export').click()
+    const saved=await downloaded
+    check(saved.includes('Bot: Petra.\n  Porto.'),'missing answers in Save chat')
+    check(saved.includes('Source · Answer 1 · @t3 tool.dialog-report')&&
+      saved.includes('Source · Answer 2 · @t4 tool.dialog-report'),'missing corresponding sources')
+    check(!saved.includes('test-key-'),'key in compound transcript')
+  }
   const validate=async provider=>{
     const dislike=el('button[title=Dislike]')
     check(dislike,'no review button')
@@ -207,9 +231,10 @@ async function testPage(action){
     el('#save-world').click()
     await wait(()=>!el('#save-world').disabled)
     check((await downloaded)===before,'reset affected the saved session')
+    await twoReplies()
     el('#help').click()
     await wait(()=>!el('#message').readOnly)
-    check(all('#log article').length===5,'direct tool failed')
+    check(all('#log article').length===7,'direct tool failed')
   }else if(action==='rekey'){
     await wait(()=>el('#api-settings')?.onclick)
     settings('openai')
@@ -243,6 +268,7 @@ async function testPage(action){
     await send('Hi!')
     await validate('anthropic')
     await declineReset()
+    await twoReplies()
     el('#reset').click()
     await wait(()=>!el('#send').disabled)
     await send('Hi!')
@@ -292,24 +318,24 @@ try{
   await page('/settings.html','settings')
   assert.equal(events.length,0)
   await page('/','main')
-  assert.equal(events.length,10)
+  assert.equal(events.length,18)
   assert(events.every(e=>e.provider==='openai'&&e.correct))
   assert.equal(events.filter(e=>e.rollback).length,1)
   await page('/model-comparison/','comparison')
-  assert.equal(events.length,21)
-  assert(events.slice(10).every(e=>e.provider==='anthropic'&&e.correct))
+  assert.equal(events.length,37)
+  assert(events.slice(18).every(e=>e.provider==='anthropic'&&e.correct))
   assert.equal(events.filter(e=>e.feedback).length,5)
   assert.equal(events.filter(e=>e.repaired).length,5)
   await page('/','missing')
-  assert.equal(events.length,21)
+  assert.equal(events.length,37)
   assert(events.every(e=>!e.syntax))
   await page('/settings.html','rekey')
   for(const reader of ['rvss','brainvss']){
     await page('/settings.html','reader-'+reader)
     await page('/','syntax-'+reader)
   }
-  assert.equal(events.length,27)
-  assert(events.slice(21).every(e=>e.correct&&e.syntax))
+  assert.equal(events.length,43)
+  assert(events.slice(37).every(e=>e.correct&&e.syntax))
 }finally{
   ws?.close()
   chrome.kill()

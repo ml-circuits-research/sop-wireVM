@@ -1,10 +1,12 @@
+import {activeMemory} from './browser/editor-state.mjs'
+import {committedReplies} from './committed-replies.mjs'
 import {confirmModelReset} from './reset-consent.mjs'
 import {loadPolicy} from './loader.mjs'
 import * as nlu from './build/nlu/soplang-nlu.mjs'
 import {verified} from './browser/knowledge-context.mjs'
 import {initial,start} from './browser/editor-scene.mjs'
 import {render} from './browser/editor-svg.mjs'
-import {reading,serialize} from './browser/editor-wires.mjs'
+import {get,reading,serialize} from './browser/editor-wires.mjs'
 import {request,evidence} from './experiments/compare/inference.mjs'
 
 const stage=message=>postMessage({stage:message})
@@ -35,11 +37,13 @@ async function run(text){
     :await request(runtime,state,inputs,text).predict(model)
   const result=await confirmModelReset(before,proposal)
   if(before!==state)return
+  const presented=committedReplies(result,{get,activeMemory,evidence,catalog:runtime.host.public})
   state=result.session
   const calls=result.calls.map(({type,args},i)=>'@t'+(i+1)+' '+type+' '+Object.entries(args).map(([k,v])=>k+'=$'+v).join(' '))
-  postMessage({done:true,answer:result.error||result.response,failed:!!result.error,
-    calls:result.error&&result.raw?result.raw:calls.join('\n'),evidence:result.cancelled?['Cancelled before applying any changes.']:evidence(result),
-    apiLines:result.apiLines,events:result.observations.map(serialize).join('\n'),elapsed:Math.round(performance.now()-now),svg:board()})
+  postMessage({done:true,answer:result.error||presented.text,failed:!!result.error,
+    calls:result.error&&result.raw?result.raw:calls.join('\n'),
+    evidence:result.cancelled?['Cancelled before applying any changes.']:result.error?evidence(result):presented.sources,
+    apiLines:result.apiLines,events:result.error?'':result.observations.map(serialize).join('\n'),elapsed:Math.round(performance.now()-now),svg:board()})
 }
 onmessage=async({data})=>{
   try{
