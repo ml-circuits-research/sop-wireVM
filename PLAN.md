@@ -4,9 +4,28 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Starea rundei la 13:42 CET
+
+Avem 5/6 antrenări selectate și 5/6 evaluări autonome pe testul obișnuit. În 12/18 verificări suplimentare avem deja și raportul final (redenumire, deplasare catalog, deplasare sesiune). Aceste proporții măsoară lucrările terminate în runda cu un singur pas pe legături. Ținta de 90% rămâne deschisă.
+
+| Variantă | Desen dev (11.506) | Dialog dev (8.197) | Desen test (14.959) | Dialog test (14.013) |
+|---|---:|---:|---:|---:|
+| wireVSS publicat, 66 cu indicii | — | — | 75,5% | 50,5% |
+| wireVSS control | 82,6% | 59,4% | 72,2% | 43,1% |
+| wireVSS adrese separate | 83,8% | 63,9% | 71,9% | 50,2% |
+| wireVSS un pas pe legături | 83,2% | 61,4% | 73,7% | 47,6% |
+| toolVSS publicat, 66 cu indicii | — | — | 54,7% | 36,9% |
+| toolVSS control | 64,8% | 52,7% | 56,4% | 37,7% |
+| toolVSS adrese separate | 63,6% | 50,1% | 56,6% | 40,0% |
+| toolVSS un pas, trecerea 8 provizorie | 76,4% | 52,5% | în curs | în curs |
+
+[Rezultate pe modele](experiments/references/results/round/) · [protocol și reproducere](experiments/references/README.md). La selecție intră și 901 cereri suplimentare. Cele 240 de dialoguri mixte se măsoară separat. Cifrele pe datele de antrenare din paragraful următor sunt exacte pe program pe parcursul trecerii, cu pașii anteriori corecți, calculate de [funcția de antrenare](experiments/editor/wire_fit.py). Pe dezvoltare și test modelul rulează singur și măsurăm efectul.
+
+La wireVSS cu un pas, între trecerile 2 și 3 potrivirea pe antrenare urcă de la 804.261 la 825.473 din 904.035 prezentări, în timp ce succesul autonom pe dezvoltare cade de la 15.473 la 14.837 din 20.604. Dintre cele 636 de pierderi nete, 451 sunt la dialog. Este un semn că potrivirea mai bună pe exemple nu se transferă uniform. Oprirea după prima scădere, o singură inițializare și lipsa unei comparații pe volume diferite nu permit concluzia că am atins limita datelor sau a modelului.
+
 ## Decizia următoare pe legăturile SOP
 
-Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după șapte treceri, 13.711 cereri sunt corecte (74,4% desen și 55,1% dialog), față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
+Prin pworker, `gpu-19c9189ed74a`, [wireVSS cu un pas](experiments/references/results/round/linked-wireVSS-731-selection.json) a rezolvat 12.662, 15.473 și 14.837 din 20.604 cereri de dezvoltare. Am oprit la prima scădere și am păstrat trecerea a doua. Comparativ cu adresele separate (15.711), pierde 60 de cereri de desen și 197 de dialog și câștigă 19 din suplimente. La toolVSS, după opt treceri, 13.762 cereri sunt corecte (76,4% desen și 52,5% dialog), față de 11.972 în cea mai bună trecere cu adrese separate. Rularea toolVSS continuă. Nu alegem modele pentru demo pe aceste numere.
 
 **Experiment separat, fixat înainte de antrenare.** După verificarea rundei cu un pas, încercăm doi pași pe aceleași referințe. Unicul lucru schimbat este distanța direct accesibilă într-un fir. Reutilizăm aceleași ponderi pe ambele treceri prin graf. Nicio listă de cuvinte, etichetă, nouă observație sau regulă de alegere. La fiecare decizie refacem calculul pentru prefixul vizibil. Modelul alege și execută apelurile pe starea proprie.
 
