@@ -1,4 +1,5 @@
 // Optional external policy only. Local policies never import or consult it.
+import {wirePolicy,nextInput,parseSingle,snapshotter} from './single.mjs'
 import {request} from '../compare/inference.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
@@ -117,10 +118,13 @@ function checkAbort(signal){
   if(signal?.aborted)throw new DOMException('API request cancelled','AbortError')
 }
 
-export async function apiRequest(runtime,state,reading,text,{client,history,signal,onStep}={}){
+export async function apiRequest(runtime,state,reading,text,{client,history,signal,onStep,capture=false}={}){
   checkAbort(signal)
   const contract=functionsFor(runtime),menu=runtime.lib.config
-  const prefix=previous(history)
+  const simple=typeof client.wire==='function'
+  if(simple&&history!==undefined)throw Error('Single wire uses only the current request and world')
+  const prefix=simple?wirePolicy(runtime):previous(history)
+  const snapshot=capture?snapshotter(runtime,state,reading):null
   const trace=[],calls=[],usage=emptyUsage()
   const metadata={provider:client.provider,model:client.model,withHistory:history!==undefined,trace,usage,raw:''}
   const start=()=>request(runtime,state,reading,text)
@@ -129,7 +133,9 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
   // Stop is a policy decision, not a thirteenth executor operation.
   for(let attempted=0;attempted<=menu.limit;attempted++){
     checkAbort(signal)
-    const reply=await client.step({system:POLICY,tools:contract.tools,
+    const before=snapshot?.(tx)
+    const reply=simple?await client.wire({system:prefix,signal,
+      text:nextInput(tx.board,tx.observations,calls,trace,menu.limit-attempted,candidates(contract.domains,tx.enc))}):await client.step({system:POLICY,tools:contract.tools,
       text:task(tx,contract,calls,trace,prefix,menu.limit-attempted),signal})
     checkAbort(signal)
     const cost=reply.usage
@@ -139,7 +145,7 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
     }
     let call=null,result=[],error=null,finished
     try{
-      call=decode(reply.pick,contract.names)
+      call=simple?parseSingle(reply.raw,calls):decode(reply.pick,contract.names)
       if(!call){
         if(unresolved)throw Error('The failed step has not been repaired')
         finished=tx.finish()
@@ -159,12 +165,14 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
       failed=unresolved=true
     }
     const step={call,result,error,usage:cost}
+    if(simple)step.raw=reply.raw
+    if(snapshot)Object.assign(step,{before,after:error?before:snapshot(tx)})
     if(error&&reply.attempted)step.attempted=reply.attempted
     trace.push(step)
     await onStep?.(structuredClone(step))
     checkAbort(signal)
     if(finished)return {...finished,...metadata,calls,observations:tx.observations,repaired:failed}
-    if(attempted===menu.limit||error&&(!call&&reply.pick?.name===stop.name&&trace.at(-2)?.error))
+    if(attempted===menu.limit||error&&(!call&&(simple?reply.raw.trim()==='STOP':reply.pick?.name===stop.name)&&trace.at(-2)?.error))
       return reject(error??'Operation limit exceeded')
     if(error){
       // A rejected call invalidates a transaction. Replay only accepted

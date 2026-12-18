@@ -10,12 +10,16 @@ Decizia proprietarului din 18 decembrie înlocuiește interdicția istorică din
 
 | Etapă | Criteriu și stare |
 |---|---|
-| A · Executor comun | Un pas, un apel din cele 66 cu indicii, apoi rezultat sau eroare. Maximum 12 încercări. O singură tranzacție, aceleași dovezi. Istoricul e opțional numai la apiLLM. Serverul folosește pworker. |
+| A · Executor comun | Un pas, un apel din cele 66 cu indicii, apoi rezultat sau eroare. Maximum 12 încercări. O singură tranzacție, aceleași dovezi. În proba inițială am măsurat separat istoricul. Strategia curentă primește exclusiv cererea, starea publică și rezultatele curente. Serverul folosește pworker. |
 | B · Dezvoltare | Măsurăm costul inițial și fixăm eșantionul înainte de scor. Aceleași sesiuni pentru wireVSS publicat și apiLLM cu și fără istoric. Efecte autonome, suprapunerea reușitelor, reparații, cost și cauze la eșecurile comune. Fără test. |
 | C · Interfață | Proprietarul a extins cerința la ambele pagini. Alegere externă explicită, implicit locală. Chei ale utilizatorului în browser. Export cu apeluri, rezultate și verdict, fără chei. |
 | D · Pilot după B | Un interlocutor cu scop privat și un asistent separat. Date proprii în sop-llm-dataset, cu stări SOP și pași detaliați, acceptate prin verificarea scopului și reluare. Publicăm cost și diversitate. Excluse din test și din antrenare până la decizia proprietarului. |
 
 Executorul [apiLLM](experiments/api/engine.mjs) folosește aceleași măști și același mecanism de revenire la starea inițială. La eroare reexecută local apelurile acceptate înainte să ceară pasul următor. Ambele servicii au produs apeluri reale prin pworker. Cele șase cereri de cost au necesitat 43 de decizii Luna (0,00955 USD) și 36 Haiku (0,05235 USD). Am explicat rolul operațiilor intermediare în definițiile publice înainte de măsurare. Probele de cost sunt excluse. Am fixat un eșantion de 149 de cereri în 60 de sesiuni întregi de dezvoltare, cu acoperire pentru toate cele 47 de familii și 33 de surse. Alegerea sesiunilor scurte reduce costul și favorizează cererile cu puțină istorie. Proporțiile nu reprezintă tot setul. Amprenta este `4afed1296d0dc9f8cd83fbd34a05f5a98b0069a889e1cf637108a516e0cb498a`.
+
+### Un fir pe decizie
+
+În urma cerinței proprietarului, [apiLLM](experiments/api/single.mjs) primește descrierea stării folosită de toolLLM, cererea, valorile de la cititor, contractele și adresele publice permise la acest pas. Întoarce un singur fir SOP sau `STOP`. Executorul face singur modificările și produce răspunsul. Am păstrat vechea interfață cu funcții exclusiv pentru reproducerea comparației. Un prototip omitea referința la mesajul curent (`$user`). Am corectat lista pentru toate tipurile din masca executorului și am păstrat încercările separat. Testele refuză fire viitoare, mai multe apeluri într-un răspuns, răspunsuri trunchiate și publicarea modificărilor după un pas nereparat.
 
 ## Ce au spus cele două modele externe despre etichete
 

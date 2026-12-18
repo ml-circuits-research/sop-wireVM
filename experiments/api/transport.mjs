@@ -82,11 +82,15 @@ function create({provider,model,maxTokens=1024},post,key){
   if(!Object.hasOwn(routes,provider)||typeof model!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:/-]*$/.test(model)||
     (key&&model.includes(key)))throw Error('Invalid API provider or model ID')
   const native=provider==='anthropic'
-  async function invoke({system,text,tools,signal,maxTokens:limit=maxTokens}){
+  async function invoke({system,text,tools,signal,maxTokens:limit=maxTokens,wire=false}){
     if(!Number.isSafeInteger(limit)||limit<1)throw Error('Invalid API output limit')
     const messages=[{role:'user',content:text}]
     const body=native?{model,system,messages,max_tokens:limit}:
       {model,messages:[{role:'system',content:system},...messages],max_completion_tokens:limit}
+    if(wire){
+      if(native)body.thinking={type:model==='claude-sonnet-5-5'?'between_tools':'disabled'}
+      else if(model==='gpt-6-luna')body.reasoning_effort='none'
+    }
     if(tools){
       if(native){
         body.tools=tools.map(({name,description,parameters})=>({name,description,input_schema:parameters}))
@@ -115,11 +119,17 @@ function create({provider,model,maxTokens=1024},post,key){
     }
     const value=native?data.content?.filter(c=>c.type==='text').map(c=>c.text).join('\n'):
       data.choices?.[0]?.message?.content
+    if(wire){
+      const complete=native?data.stop_reason==='end_turn':data.choices?.length===1&&data.choices[0].finish_reason==='stop'
+      const raw=complete&&typeof value==='string'?value:''
+      protect(raw)
+      return {raw,usage:cost}
+    }
     if(typeof value!=='string'||!value.trim())throw Error('Empty API response')
     protect(value)
     return {text:value,usage:cost}
   }
-  const client={provider,model,step:invoke}
+  const client={provider,model,step:invoke,completeWire:({system,text,signal})=>invoke({system,text,signal,wire:true,maxTokens:256})}
   if(!key)client.message=({system,text,signal,maxTokens})=>invoke({system,text,signal,maxTokens})
   return Object.freeze(client)
 }
