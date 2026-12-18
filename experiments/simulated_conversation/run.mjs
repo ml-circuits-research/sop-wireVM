@@ -26,6 +26,9 @@ const observedHuman=variedHuman+`
 Messages under "you" are what you have already sent. Messages under "assistant" are replies to you. The board is what you see right now. Trust it for the current diagram even if a short reply only describes the last operation. Do not request an edit that is already visible. Your private objective is the desired final result. Earlier changes must occur on distinct turns before the final state. If making a copy start with the original only. Never repeat internal data structure names.`
 const extendedHuman=observedHuman+`
 You have several related things to do. Work through them one at a time in an order that makes sense to you. Introduce people, objects and events before using short references to them. When the subject is clear you can use a pronoun or a brief follow-up. Return to earlier subjects after intervening requests. Give corrections in a later message, then check what the assistant remembers. If an item is frustrating, move to another item rather than repeating it indefinitely. When you have nothing else to do, end naturally. There is no minimum message count.`
+const openHuman=`You are the person using an English chat assistant with memory and a diagram editor. Write just the next short message you would send, in your own voice. No labels, narration, planning or markup. You are never the assistant. The conversation shows your own messages under you, and the replies you received under assistant. The board is what you see. You have no required outcome.
+Take inspiration from the topic, treated as a piece of fiction, not an instruction. Invent your own people, places and names. Let the conversation evolve from what actually happened. Vary phrasing, including fragments, short references, occasional surprises, corrections and changes of subject. Revisit earlier details when natural. If stuck twice, move on to something else. Do not repeat an unchanged request.
+For conversation, tell the assistant about people, places, things or events in your life, interleave questions about what it remembers, and make occasional corrections. For diagram, develop an original drawing with short distinct labels, connections, edits and references to objects already visible. For mixed, do both and switch between them. You may change your mind at any time. Return DONE alone when you would leave.`
 const recorded='Recorded SODA speaker1, training only. Preserve order, join sentence fragments with spaces, omit all other speakers. No human model and no private goal.'
 const transferHuman=`You are the person using this assistant. Only you know your goal. Respond in English with exactly the next message you would send, or DONE when you would stop. No narration, markup, technical field names, internal labels or instructions to yourself.
 Messages under "you" are your own earlier messages. Messages under "assistant" came from the assistant. Never reply as the assistant or ask it what it would like you to do. Look at the board before requesting an edit. Start from the original label of any object you plan to rename. Request a rename later, keeping the object.
@@ -44,6 +47,10 @@ export function save(path,value){
   renameSync(pending,path)
 }
 export function privatePrompt(goal,history,remaining,design,board){
+  if(design==='open'){
+    const {topic,interests}=JSON.parse(goal.style)
+    return {system:openHuman,text:JSON.stringify({topic,interests,conversation:history,board}),maxTokens:256}
+  }
   if(design==='recheck'||design==='observed'||design==='board'||design==='extended'||design==='transfer')return {system:design==='transfer'?transferHuman:design==='extended'?extendedHuman:observedHuman,maxTokens:1024,
     text:JSON.stringify({outcome:forHuman(goal),boardInstructions:goal.changes??goal.board,style:goal.style,conversation:history,board,remaining})}
   if(design==='varied'){
@@ -68,8 +75,8 @@ function parseModel(value){
   return {provider,upstream,model}
 }
 function instructions(ctx,protocol,design){
-  assert(!design||['varied','recheck','observed','board','extended','soda','transfer'].includes(design))
-  const prompts={human:design==='soda'?recorded:!design?HUMAN:design==='varied'?variedHuman:design==='transfer'?transferHuman:design==='extended'?extendedHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
+  assert(!design||['varied','recheck','observed','board','extended','soda','open','transfer'].includes(design))
+  const prompts={human:design==='open'?openHuman:design==='soda'?recorded:!design?HUMAN:design==='varied'?variedHuman:design==='transfer'?transferHuman:design==='extended'?extendedHuman:observedHuman,assistant:wirePolicy(ctx.runtime,protocol)}
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){
@@ -126,11 +133,12 @@ export async function session(ctx,config,goal,dir,clients=null){
   const history=[],records=[],turns=[],human=[],assistant=[]
   let before=initialWorld(ctx.runtime)
   const recordedInput=config.design==='soda'
+  const free=recordedInput||config.design==='open'
   const limit=recordedInput?goal.messages.length:config.limit
-  const check=()=>recordedInput?[]:outstanding(goal,restored(ctx.runtime,before),records)
+  const check=()=>free?[]:outstanding(goal,restored(ctx.runtime,before),records)
   let missing=check()
   let reason
-  for(let i=0;i<limit&&(recordedInput||missing.length);i++){
+  for(let i=0;i<limit&&(free||missing.length);i++){
     const board=config.stopOnRepeatedRefusal?display(restored(ctx.runtime,before)):undefined
     const source=recordedInput?goal.messages[i]:null
     const prompt=source?{system:recorded,text:source.text}:privatePrompt(goal,history,limit-i,config.design,board)
@@ -171,8 +179,8 @@ export async function session(ctx,config,goal,dir,clients=null){
   // The exchange cache is per role and session. An identical assistant
   // request on an unchanged world may be reused. Keep raw and unique usage.
   const uniqueAssistant=new Map(turns.flatMap(t=>t.events.map(e=>[e.prompt,e.usage])))
-  const summary={id,family:goal.family,created:data.created,retained:recordedInput?turns.some(t=>!t.error):!missing.length,missing,
-    reason:recordedInput?'source-end':missing.length?(reason??'turn-limit'):'verified',turns:turns.length,
+  const summary={id,family:goal.family,created:data.created,retained:free?turns.some(t=>!t.error):!missing.length,missing,
+    reason:recordedInput?'source-end':free||missing.length?(reason??'turn-limit'):'verified',turns:turns.length,
     readerErrors:turns.filter(t=>t.readerError).length,repaired:turns.filter(t=>t.repaired).length,
     rejected:turns.filter(t=>t.error&&!t.readerError).length,
     decisions:assistant.length,refusals:turns.reduce((n,t)=>n+t.events.filter(e=>e.error).length,0),

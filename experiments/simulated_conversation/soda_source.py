@@ -76,6 +76,9 @@ def generate(seed,count):
     """Select whole streams by length and seeded order, without inspecting tool results."""
     if count<1:
         raise ValueError('Expected a positive conversation count')
+    if seed.startswith("soda-"):
+        yield from cohort(seed,count)
+        return
     def rank(value):
         return sha256(f'{seed}/{value}'.encode()).digest()
     seen=set()
@@ -90,3 +93,38 @@ def generate(seed,count):
             if len(seen)==count:
                 return
     raise ValueError('The long source cohort is exhausted')
+
+
+def cohort(seed,count,*,interactive=False):
+    """One train shard per batch. Draw disjoint speakers for recorded and open streams."""
+    code, index=seed.rsplit('-',1)
+    if code not in ('open','soda') or interactive != (code=='open') or not index.isdigit() or count<1:
+        raise ValueError('Expected a positive count and the seed design-shard')
+    shard=int(index)
+    if shard in (73,88):
+        raise ValueError('The two pilot shards are reserved')
+    def rank(s):
+        return sha256(f"streams/{s['source']['item']}".encode()).digest()
+    pool=[s for s in streams(shard) if bool(rank(s)[0]&1)==interactive and
+          (interactive or len(s['messages'])>=6)]
+    if len(pool)<count:
+        raise ValueError('Not enough distinct source conversations')
+    for s in sorted(pool,key=rank)[:count]:
+        if not interactive:
+            yield s
+            continue
+        origin=s['source']
+        # This is a source of topics, never a sequence of tasks or an answer key.
+        family=modalities()[rank(s)[1]%len(modalities())]
+        style=dict(module=origin['module'],item=origin['item'],topic=s['messages'][0]['text'],
+                   interests=family)
+        yield dict(family='open-'+family,style=json.dumps(style,ensure_ascii=False),
+                   nodes=[],entities=[],arrows=[],questions=[])
+
+
+def modalities():
+    return ('conversation','diagram','mixed')
+
+
+def interactive(seed,count):
+    yield from cohort(seed,count,interactive=True)

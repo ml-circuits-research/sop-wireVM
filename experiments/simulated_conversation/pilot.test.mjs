@@ -355,3 +355,22 @@ test('recorded input has no final goal, no model playing the human and no future
   assert.deepEqual(tables(cfg,[result]).objectives.map(w=>w.field),['0','2'])
   assert.deepEqual(await session(ctx,cfg,goal,dir),result)
 })
+
+test('open conversation continues from the actual board with no required outcome',async()=>{
+  const cfg=specification(ctx,{design:'open',seed:'open-0',limit:4})
+  const goal={...empty('open-mixed'),style:JSON.stringify({topic:'unseen brief',interests:'mixed'})}
+  const dir=scratch(),seen=[]
+  const row=await session(ctx,cfg,goal,dir,fake(['Add Ion.','Add Zane.','DONE'],[
+    action('draw-node',{name:'literal.Ion'}),stop,action('draw-node',{name:'literal.Zane'}),stop
+  ],(role,prompt)=>{
+    if(role==='human')seen.push(JSON.parse(prompt.text))
+    else assert(!prompt.text.includes('unseen brief'))
+  }))
+  assert.equal(row.summary.reason,'human-ended')
+  assert.deepEqual(seen[1].board.objects.map(o=>o.label),['Ion'])
+  assert.equal(seen[2].conversation[0].you,'Add Ion.')
+  assert.equal(row.turns[1].before,row.turns[0].after)
+  assert.deepEqual(tables(cfg,[row]).objectives.map(r=>r.kind),['brief'])
+  assert.equal(tables(cfg,[row]).turns.length,2)
+  assert.deepEqual(await session(ctx,cfg,goal,dir),row)
+})

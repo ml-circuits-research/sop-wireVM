@@ -86,6 +86,8 @@ if __name__ == "__main__":
         from board_goals import generate
     elif len(sys.argv)>3 and sys.argv[3]=="extended":
         from extended_goals import generate
+    elif len(sys.argv)>3 and sys.argv[3]=="open":
+        from soda_source import interactive as generate
     elif len(sys.argv)>3 and sys.argv[3]=="soda":
         from soda_source import generate
     elif len(sys.argv)>3 and sys.argv[3]=="transfer":

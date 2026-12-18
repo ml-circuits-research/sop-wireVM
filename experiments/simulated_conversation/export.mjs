@@ -101,7 +101,7 @@ export async function collect(ctx,root,unfinished=false){
   }
   const costPerRetainedUSD=retained.sessions&&attempted.unique.usd!=null?attempted.unique.usd/retained.sessions:null
   const purpose=config.design==='transfer'?'evaluation':config.seed==='pilot'||config.design==='recheck'?'calibration':'training'
-  const report={format:config.format,...(config.design==='soda'?{criterion:'any-commit'}:{}),protocol:config.protocol,...(['observed','board','extended','soda','transfer'].includes(config.design)?{purpose}:{}),status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
+  const report={format:config.format,...(['open','soda'].includes(config.design)?{criterion:'any-commit'}:{}),protocol:config.protocol,...(['observed','board','extended','soda','open','transfer'].includes(config.design)?{purpose}:{}),status:'unreviewed-pilot',...(config.design?{design:config.design}:{}),
     ...(config.stopOnRepeatedRefusal?{stopOnRepeatedRefusal:true}:{}),date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,

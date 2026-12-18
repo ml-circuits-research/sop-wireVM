@@ -84,6 +84,8 @@ def publish(out, report, data):
     template = Path(__file__).with_name("MODULE.md").read_bytes()
     if report.get("design") == "soda":
         template = Path(__file__).with_name("SOURCE.md").read_bytes()
+    if report.get("design") == "open":
+        template = Path(__file__).with_name("OPEN.md").read_bytes()
     if report.get("partition") == "unfinished":
         template = Path(__file__).with_name("UNFINISHED.md").read_bytes()
     assert template.count(b"protocol=single-sop-wire") == 1
