@@ -24,8 +24,8 @@ def restore_mix(module,dev,slots,n,modules):
 
 
 class Retained(Pilot):
-    def __init__(self,base,modules):
-        super().__init__(base)
+    def __init__(self,base,modules,history_dir=HOME):
+        super().__init__(base,history_dir)
         addition=Bank(base,'compound')
         require(len(addition.lens)==len(self.extra.lens)==4990,'Changed slot count')
         self.extra=addition

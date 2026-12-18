@@ -24,11 +24,11 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def read_pilot(name):
+def read_pilot(name,folder=HOME):
     meta=load(HOME/'editor-context-v1'/'edition.json') if name=='pilot' else load(HOME/('compound.json' if name=='compound' else 'supplements.json'))
     for f,h in meta.get('code',{}).items():
         require(sha(HERE/f)==h,f'Input builder changed: {f}')
-    with np.load(HOME/(name+'.npz'),allow_pickle=False) as data:
+    with np.load(folder/(name+'.npz'),allow_pickle=False) as data:
         d=dict(data)
     expected=meta['pilot' if name=='pilot' else 'arrays']
     require({k:sha256(v.tobytes()).hexdigest() for k,v in d.items()}==expected,'Pilot arrays changed')
@@ -36,8 +36,8 @@ def read_pilot(name):
 
 
 class Bank(References):
-    def __init__(self,base,name):
-        d,self.metadata=read_pilot(name)
+    def __init__(self,base,name,folder=HOME):
+        d,self.metadata=read_pilot(name,folder)
         self.variant,self.encoding,self.roles='twice','linked',list(base.roles)
         self.menu=base.menu
         self.constants=len(self.menu['public'])
@@ -69,8 +69,8 @@ class Bank(References):
 
 
 class Pilot:
-    def __init__(self,base):
-        self.history=Bank(base,'pilot')
+    def __init__(self,base,history_dir=HOME):
+        self.history=Bank(base,'pilot',history_dir)
         self.extra=Bank(base,'supplement')
         self.selection=self.history.selection
         self.metadata=dict(history=self.history.metadata,combined=self.extra.metadata,

@@ -11,7 +11,9 @@ flock -n "$lock"
 test "$(cat /proc/self/oom_score_adj)" = 1000
 test -n "$PYTORCH_CUDA_ALLOC_CONF"
 test -s "${SOP_GPU_JOBS:-/tmp/soplang-gpu-jobs}/$PPID"
-if [[ ${2:-} == retained ]]; then
+if [[ ${2:-} == steps ]]; then
+  python -B experiments/world_context/steps.py
+elif [[ ${2:-} == retained ]]; then
   python -B experiments/world_context/retention.py
 elif [[ ${2:-} == compound ]]; then
   python -B experiments/world_context/continue_compound.py

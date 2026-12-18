@@ -48,7 +48,7 @@ def streams(counts,manifests):
         yield seq
 
 
-def freeze():
+def freeze(builder=streams,destination=home):
     counts=Counter()
     manifests={}
     menu=source('typed')[1]
@@ -67,7 +67,7 @@ def freeze():
         for symbol in config['constants']:
             bank[base64.b64decode(symbol)]=len(bank)
         require(len(bank)==len(menu['public'])+1,'Column collision')
-        iterator=streams(counts,manifests)
+        iterator=builder(counts,manifests)
         while batch:=list(islice(iterator,8)):
             expected=0
             for group in batch:
@@ -87,10 +87,10 @@ def freeze():
                 features=np.frombuffer(b''.join(x[1:] for x in bank),dtype='<u4').reshape(-1,3),
                 lens=np.array(lens,np.int32),gold=np.array(labels,np.int32))
     require(len(lens)==sum(counts.values()) and max(lens)<=menu['positions'],'Incomplete replay')
-    np.savez(home/'supplement.npz',**arrays)
+    np.savez(destination/'supplement.npz',**arrays)
     report=dict(sources=manifests,counts=counts,presentation='once per pass in both arms',
                 arrays={k:sha256(v.tobytes()).hexdigest() for k,v in arrays.items()})
-    (home/'supplements.json').write_text(json.dumps(report,indent=2)+'\n')
+    (destination/'supplements.json').write_text(json.dumps(report,indent=2)+'\n')
     print(counts)
 
 
