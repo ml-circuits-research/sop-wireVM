@@ -1,0 +1,282 @@
+case,area,question,base_train,slots,distinct_text,source_sessions,ten_prior,over_100,both,facts_and_nodes,recall_gap,dev,dev_wireVSS_ok,dev_wireVSS_pct,dev_toolVSS_ok,dev_toolVSS_pct
+all,total,,871051,89893,55858,31834,65350,63548,63548,70681,11357,20604,16746,81.28,15177,73.66
+facts,dialogue,Is an assertion saved to the correct subject and field?,174469,19808,10015,6011,11876,10944,10944,13692,1682,3791,2659,70.14,2448,64.57
+correction,dialogue,Does the new value replace the right old one?,5739,770,340,385,475,475,475,461,288,124,63,50.81,56,45.16
+denial,dialogue,Is the denied value excluded from later positive answers?,1502,143,96,111,127,118,118,138,0,41,38,92.68,32,78.05
+self,dialogue,Is the assistant the subject of the lookup?,11160,2712,326,1013,2346,2342,2342,1027,2115,266,209,78.57,176,66.17
+user,dialogue,Is the speaker the subject of the lookup?,45345,9815,1349,2638,7728,7446,7446,5198,7170,1275,1045,81.96,841,65.96
+relationship,dialogue,Is the named relationship attached to the correct parent?,155147,16130,7862,4744,9522,8355,8355,12655,3506,3735,2586,69.24,2295,61.45
+fresh,dialogue,Is an additional person kept distinct from an existing one?,432,306,270,306,0,0,0,0,0,72,63,87.5,48,66.67
+shared,dialogue,Are both roles attached to one identity?,216,161,161,161,0,0,0,0,0,36,33,91.67,29,80.56
+exception,dialogue,Does the exclusion preserve other candidates?,432,316,276,203,158,0,0,0,0,72,58,80.56,48,66.67
+pronoun,dialogue,Is the antecedent supported by the world?,34083,2822,264,1870,548,548,548,2709,1567,680,166,24.41,150,22.06
+answer-pronoun,dialogue,Is the property reported about the selected antecedent?,28437,2390,28,1550,548,548,548,2301,1567,560,157,28.04,147,26.25
+correct-pronoun,dialogue,Does the correction reach the right person?,2830,221,130,161,0,0,0,210,0,60,3,5.0,2,3.33
+ambiguous,dialogue,Does a short answer resolve the right ambiguity?,3028,373,87,329,154,0,0,209,373,96,40,41.67,24,25.0
+pending,dialogue,Can the user supply an earlier missing fact?,3631,373,201,284,299,299,299,292,0,80,64,80.0,56,70.0
+several-facts,compound,Are all assertions recorded?,13813,2568,1050,868,2064,2064,2064,1048,818,285,275,96.49,254,89.12
+two-reports,compound,Are two results actually reported including both sources?,0,1460,56,124,1329,1329,1329,308,1460,0,0,,0,
+set-and-reply,compound,Are both the saved fact and catalogue reply delivered?,0,792,61,72,700,700,700,0,0,0,0,,0,
+set-and-report,compound,Is the requested fact reported after the update?,0,2474,194,216,2219,2219,2219,0,1682,0,0,,0,
+two-reads,compound,Are both facts read?,0,1460,56,124,1329,1329,1329,308,1460,0,0,,0,
+multiple-interrogatives,reader,Did the reader mark two or more interrogative clauses?,1918,1115,183,179,1005,1005,1005,304,900,18,15,83.33,14,77.78
+multiple-interrogatives-reported,reader,Do two interrogative clauses have at least two reports?,0,900,32,76,819,819,819,132,900,0,0,,0,
+assertion-question,reader,Is a question in a turn with a fact handled?,2036,2633,277,276,2348,2348,2348,119,1682,18,17,94.44,17,94.44
+mixed-call,compound,Does a single request invoke both domains?,0,1320,111,120,1193,1193,1193,1320,1320,0,0,,0,
+speech,dialogue,Is a catalogue reply alone justified?,155163,14748,7658,5159,12378,12378,12378,11727,0,2100,1285,61.19,1287,61.29
+lookup,knowledge,Does a lookup deliver an evidenced answer?,1948,899,854,899,0,0,0,0,0,200,200,100.0,117,58.5
+multi-source,knowledge,Can the program check more than one batch?,0,0,0,0,0,0,0,0,0,0,0,,0,
+personal-and-library,knowledge,Can a single turn report both sources?,0,0,0,0,0,0,0,0,0,0,0,,0,
+create-two,drawing,Are multiple nodes created in the same request?,0,0,0,0,0,0,0,0,0,0,0,,0,
+create-five,drawing,Can one request add five nodes?,0,0,0,0,0,0,0,0,0,0,0,,0,
+shape-rename,drawing,Is the newly created shape also named?,0,0,0,0,0,0,0,0,0,0,0,,0,
+several-arrows,drawing,Do all requested edges exist in the right direction?,2633,219,219,163,182,182,182,182,0,79,76,96.2,32,40.51
+outbound-star,drawing,Are multiple distinct endpoints connected from one source?,0,0,0,0,0,0,0,0,0,0,0,,0,
+inbound-star,drawing,Are multiple distinct sources connected to one target?,0,0,0,0,0,0,0,0,0,0,0,,0,
+ordered-chain,drawing,Do three consecutive edges create an ordered path through four distinct nodes?,0,0,0,0,0,0,0,0,0,0,0,,0,
+multi-target-set,drawing,Are properties applied to more than one object?,2089,199,199,153,162,162,162,162,0,59,55,93.22,44,74.58
+multi-attribute,drawing,Are multiple properties set on a single object?,3699,320,320,274,265,265,265,265,0,56,56,100.0,56,100.0
+two-shifts,drawing,Does the same object shift twice?,9598,938,938,823,817,817,817,817,0,470,460,97.87,457,97.23
+two-stretches,drawing,Does the same object resize twice?,5806,512,512,334,420,420,420,420,0,191,191,100.0,185,96.86
+all-layout,drawing,Is a layout applied to all nodes?,792,75,44,43,69,69,69,69,0,0,0,,0,
+pair-layout,drawing,Is a layout applied to a chosen subset?,13724,1267,1267,1163,1047,1047,1047,1047,0,644,638,99.07,492,76.4
+arrow-return,drawing,Does the follow-up complete the arrow?,12411,1263,1003,897,1057,1057,1057,1057,0,24,20,83.33,16,66.67
+arrow-detour,drawing,Does a missing endpoint survive an intervening turn?,1143,156,154,61,118,118,118,118,0,0,0,,0,
+arrow-edit-detour,drawing,Does the arrow survive an intervening drawing operation?,0,0,0,0,0,0,0,0,0,0,0,,0,
+one-drawing-with-facts,context,Are unrelated personal facts left intact?,73802,35213,29063,18969,33121,32910,32910,35113,1320,2234,1566,70.1,1184,53.0
+one-dialogue-with-drawing,context,Is an unrelated board left intact?,428776,40285,18971,10257,28512,27436,27436,36888,7688,8197,5289,64.52,4954,60.44
+switch,context,Does the current program change domain after a previous turn?,103835,31729,26062,19199,28531,28316,28316,31219,3403,2775,1790,64.5,1374,49.51
+return,context,Does a previous domain resume after a one-turn detour?,47454,4813,3175,2201,3377,3287,3287,4656,1342,1195,729,61.0,540,45.19
+after-ten,context,Is there a history of at least ten committed exchanges?,18267,65350,42936,25130,65350,63548,63548,60440,7929,626,475,75.88,343,54.79
+over-hundred,context,Are more than 100 public world wires visible before the request?,0,63548,41911,24048,63548,63548,63548,59153,7601,0,0,,0,
+joint,context,Are both real-world depth requirements met?,0,63548,41911,24048,63548,63548,63548,59153,7601,0,0,,0,
+joint-dialogue,context,Are dialogue decisions exercised in large persistent worlds?,0,31831,13808,7772,31831,31831,31831,27436,7601,0,0,,0,
+joint-drawing,context,Are drawing decisions exercised in large persistent worlds?,0,32910,28215,17917,32910,32910,32910,32910,1193,0,0,,0,
+joint-compound,context,Are requests with multiple observable actions covered at depth?,0,5775,1171,1067,5775,5775,5775,2463,3801,0,0,,0,
+five-calls,context,Is a program longer than four operations supervised?,0,1124,93,100,1003,1003,1003,308,860,0,0,,0,
+selection-property,proposed,Can all objects matching a property be changed together?,0,0,0,0,0,0,0,0,0,0,0,,0,
+selection-link,proposed,Is a complete one-to-many or many-to-one edit requested?,0,0,0,0,0,0,0,0,0,0,0,,0,
+selection-delete,proposed,Can incident edges be deleted after confirmation?,0,0,0,0,0,0,0,0,0,0,0,,0,
+list-create,proposed,Can the user specify several new names in order?,0,0,0,0,0,0,0,0,0,0,0,,0,
+list-chain,proposed,Can an ordered selection be connected as a chain?,0,0,0,0,0,0,0,0,0,0,0,,0,
+oldest,proposed,Is the older of two open issues answered first?,0,0,0,0,0,0,0,0,0,0,0,,0,
+stale,proposed,Does a deleted candidate invalidate an earlier issue?,0,0,0,0,0,0,0,0,0,0,0,,0,
+unanswered,proposed,Can an unanswered user question be resumed later?,0,0,0,0,0,0,0,0,0,0,0,,0,
+resume,proposed,Does a short answer continue the right suspended operation?,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.size,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.colour,constant,,33377,3361,2311,2551,2744,2744,2744,2927,264,833,757,90.88,677,81.27
+@p.label,constant,,15314,1499,1285,1291,1261,1261,1261,1305,0,324,317,97.84,292,90.12
+@p.background,constant,,2313,218,218,162,181,181,181,181,0,86,85,98.84,82,95.35
+@p.shape,constant,,33456,3056,3039,2509,2460,2460,2460,2460,0,1085,1071,98.71,1040,95.85
+@p.style,constant,,3340,352,352,352,278,278,278,278,0,182,182,100.0,179,98.35
+@p.left,constant,,19190,2199,1959,1569,1884,1884,1884,1930,264,746,735,98.53,700,93.83
+@p.right,constant,,18492,1732,1728,1439,1475,1475,1475,1496,0,794,789,99.37,733,92.32
+@p.up,constant,,11739,1165,1164,1019,975,975,975,975,0,480,464,96.67,459,95.62
+@p.down,constant,,11775,1070,1068,945,892,892,892,892,0,504,497,98.61,490,97.22
+@p.top,constant,,2394,217,217,197,194,194,194,194,0,104,103,99.04,99,95.19
+@p.bottom,constant,,5274,511,510,389,432,432,432,432,0,163,161,98.77,128,78.53
+@p.farleft,constant,,291,42,42,24,27,27,27,27,0,12,12,100.0,11,91.67
+@p.farright,constant,,301,29,29,22,26,26,26,26,0,7,7,100.0,7,100.0
+@p.row,constant,,6123,561,558,416,459,459,459,459,0,201,200,99.5,151,75.12
+@p.column,constant,,6244,538,536,497,447,447,447,447,0,225,221,98.22,179,79.56
+@p.below,constant,,11215,963,963,846,769,769,769,769,0,367,352,95.91,322,87.74
+@p.above,constant,,8886,814,814,645,671,671,671,671,0,294,283,96.26,255,86.73
+@p.grow,constant,,11504,1163,1098,853,978,978,978,978,0,242,235,97.11,229,94.63
+@p.shrink,constant,,4871,444,444,352,385,385,385,385,0,191,181,94.76,170,89.01
+@p.node,constant,,229,22,22,14,16,16,16,16,0,5,5,100.0,5,100.0
+@p.edge,constant,,125,27,27,5,26,26,26,26,0,1,1,100.0,1,100.0
+@p.group,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.object,constant,,177,10,10,10,10,10,10,10,0,4,4,100.0,3,75.0
+@p.user,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.assistant,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.box,constant,,107,7,7,7,6,6,6,6,0,0,0,,0,
+@speech.ack,constant,,4384,386,196,153,350,350,350,332,0,57,16,28.07,25,43.86
+@speech.affection,constant,,2764,250,127,99,222,222,222,208,0,37,35,94.59,37,100.0
+@speech.bye,constant,,582,41,21,21,36,36,36,35,0,9,7,77.78,7,77.78
+@speech.celebrate,constant,,4312,307,158,125,270,270,270,252,0,82,44,53.66,42,51.22
+@speech.change,constant,,724,74,38,8,54,54,54,52,0,6,3,50.0,2,33.33
+@speech.clarify,constant,,10344,997,513,363,814,814,814,776,0,149,90,60.4,94,63.09
+@speech.company,constant,,2298,272,143,74,196,196,196,178,0,33,24,72.73,23,69.7
+@speech.difficult,constant,,4186,296,154,132,230,230,230,219,0,67,26,38.81,40,59.7
+@speech.encourage,constant,,4156,365,191,144,304,304,304,291,0,67,49,73.13,47,70.15
+@speech.enjoy,constant,,4328,382,194,145,338,338,338,326,0,70,36,51.43,38,54.29
+@speech.event-how,constant,,1136,106,57,38,76,76,76,73,0,7,3,42.86,3,42.86
+@speech.event-next,constant,,44,4,2,2,4,4,4,3,0,1,0,0.0,0,0.0
+@speech.event-when,constant,,160,3,2,2,2,2,2,2,0,3,0,0.0,0,0.0
+@speech.event-where,constant,,58,34,17,3,34,34,34,33,0,5,0,0.0,0,0.0
+@speech.event-why,constant,,1498,160,81,59,146,146,146,135,0,20,2,10.0,0,0.0
+@speech.explain,constant,,5024,519,271,191,446,446,446,420,0,80,48,60.0,54,67.5
+@speech.fun,constant,,4464,453,231,148,398,398,398,372,0,54,27,50.0,26,48.15
+@speech.future,constant,,4482,365,189,147,308,308,308,288,0,72,37,51.39,35,48.61
+@speech.greet,constant,,6403,1434,400,287,1287,1287,1287,565,0,60,39,65.0,43,71.67
+@speech.interested,constant,,4462,344,179,147,286,286,286,276,0,77,26,33.77,38,49.35
+@speech.invite,constant,,4426,290,150,136,212,212,212,203,0,81,32,39.51,52,64.2
+@speech.listen,constant,,2212,290,150,57,258,258,258,248,0,19,9,47.37,8,42.11
+@speech.meet,constant,,4310,360,189,146,280,280,280,270,0,58,49,84.48,43,74.14
+@speech.patience,constant,,4500,367,188,146,310,310,310,296,0,58,38,65.52,39,67.24
+@speech.positive,constant,,4798,482,246,152,407,407,407,386,0,63,21,33.33,14,22.22
+@speech.relief,constant,,1342,136,69,49,98,98,98,95,0,24,15,62.5,15,62.5
+@speech.repair,constant,,2894,211,108,97,180,180,180,170,0,44,36,81.82,32,72.73
+@speech.reveal,constant,,10772,994,511,363,842,842,842,793,0,175,136,77.71,130,74.29
+@speech.scope,constant,,5632,544,279,212,468,468,468,445,0,84,61,72.62,57,67.86
+@speech.self-abilities,constant,,2866,214,122,81,183,183,183,177,0,5,5,100.0,5,100.0
+@speech.self-age,constant,,2429,209,113,73,172,172,172,168,0,4,3,75.0,4,100.0
+@speech.self-body,constant,,102,12,6,6,10,10,10,10,0,3,2,66.67,2,66.67
+@speech.self-feelings,constant,,168,11,6,6,8,8,8,8,0,4,3,75.0,2,50.0
+@speech.self-identity,constant,,4963,631,331,150,566,566,566,540,0,29,28,96.55,28,96.55
+@speech.self-location,constant,,2865,335,186,94,293,293,293,280,0,9,9,100.0,9,100.0
+@speech.self-name,constant,,1074,86,44,34,76,76,76,73,0,16,15,93.75,11,68.75
+@speech.start,constant,,4408,517,263,127,468,468,468,437,0,51,36,70.59,29,56.86
+@speech.support,constant,,4170,402,207,135,346,346,346,325,0,66,39,59.09,34,51.52
+@speech.surprise,constant,,10458,1024,538,347,774,774,774,723,0,141,83,58.87,74,52.48
+@speech.thanks,constant,,6519,694,365,223,576,576,576,532,0,73,66,90.41,70,95.89
+@speech.understand,constant,,4100,395,201,141,356,356,356,336,0,70,24,34.29,12,17.14
+@speech.well,constant,,4346,544,286,168,394,394,394,376,0,67,63,94.03,63,94.03
+@p.grid,constant,,1789,154,145,142,126,126,126,126,0,67,66,98.51,52,77.61
+@p.ring,constant,,1819,170,166,155,134,134,134,134,0,93,90,96.77,84,90.32
+@p.tree,constant,,1806,160,155,141,140,140,140,140,0,91,91,100.0,58,63.74
+@p.flow,constant,,1808,169,166,149,150,150,150,150,0,82,82,100.0,61,74.39
+@p.hub,constant,,1796,208,203,160,177,177,177,177,0,80,79,98.75,54,67.5
+@p.font,constant,,2544,253,251,253,215,215,215,215,0,125,124,99.2,122,97.6
+@p.tip,constant,,2899,281,280,277,228,228,228,228,0,155,155,100.0,152,98.06
+@p.tail,constant,,2902,258,258,258,228,228,228,228,0,174,172,98.85,162,93.1
+@p.route,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.auto,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@p.wider.centre,constant,,1032,97,97,84,83,83,83,83,0,55,55,100.0,53,96.36
+@p.wider.left,constant,,1827,161,161,125,134,134,134,134,0,71,71,100.0,68,95.77
+@p.wider.right,constant,,1923,213,213,125,170,170,170,170,0,83,82,98.8,82,98.8
+@p.narrower.centre,constant,,1151,135,135,90,107,107,107,107,0,33,33,100.0,33,100.0
+@p.narrower.left,constant,,1930,189,189,142,152,152,152,152,0,73,72,98.63,70,95.89
+@p.narrower.right,constant,,1834,108,108,103,96,96,96,96,0,54,54,100.0,52,96.3
+@p.taller.centre,constant,,1071,96,96,84,69,69,69,69,0,37,37,100.0,37,100.0
+@p.taller.top,constant,,1892,134,134,116,117,117,117,117,0,69,69,100.0,67,97.1
+@p.taller.bottom,constant,,1850,164,163,127,131,131,131,131,0,64,64,100.0,63,98.44
+@p.shorter.centre,constant,,1092,97,97,80,85,85,85,85,0,53,53,100.0,52,98.11
+@p.shorter.top,constant,,1892,167,167,134,144,144,144,144,0,80,80,100.0,76,95.0
+@p.shorter.bottom,constant,,1801,184,184,116,165,165,165,165,0,71,71,100.0,66,92.96
+@kind.person,constant,,75373,8469,4035,2992,4834,4009,4009,6279,1910,1878,1464,77.96,1333,70.98
+@kind.group,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@kind.place,constant,,1764,185,120,36,161,157,157,185,93,28,24,85.71,24,85.71
+@kind.object,constant,,22547,1883,784,1158,828,594,594,1765,109,434,100,23.04,59,13.59
+@kind.animal,constant,,22216,2502,1523,892,1547,1503,1503,1774,308,588,478,81.29,420,71.43
+@kind.event,constant,,29211,2474,923,506,1886,1829,1829,2352,931,651,390,59.91,351,53.92
+@kind.activity,constant,,1848,206,125,39,182,180,180,196,102,56,40,71.43,40,71.43
+@kind.concept,constant,,1756,105,82,24,84,83,83,104,53,28,27,96.43,20,71.43
+@fresh.person,constant,,432,306,270,306,0,0,0,0,0,72,63,87.5,48,66.67
+@fresh.group,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@fresh.place,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@fresh.object,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@fresh.animal,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@fresh.event,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@fresh.activity,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@fresh.concept,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@field.name,constant,,150044,18618,7789,4170,12452,11876,11876,12746,5969,3363,2643,78.59,2544,75.65
+@field.city,constant,,59639,9364,2867,2567,4009,3602,3602,5018,3657,1590,913,57.42,627,39.43
+@field.work,constant,,9882,3017,623,392,2415,2385,2385,1099,1965,238,186,78.15,175,73.53
+@field.hobby,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@field.likes,constant,,7431,609,275,99,494,481,481,582,184,113,108,95.58,93,82.3
+@field.colour,constant,,35256,3039,1100,1424,1466,1234,1234,2909,408,726,252,34.71,234,32.23
+@field.age,constant,,5026,1466,266,214,1182,1179,1179,740,1006,85,80,94.12,66,77.65
+@field.feeling,constant,,5612,490,263,104,335,320,320,474,251,160,123,76.88,90,56.25
+@field.goal,constant,,1876,151,47,27,117,116,116,145,77,60,54,90.0,40,66.67
+@field.place,constant,,8561,841,311,259,713,695,695,792,342,180,116,64.44,112,62.22
+@field.time,constant,,13492,1115,349,403,552,543,543,1065,494,305,137,44.92,120,39.34
+@field.cause,constant,,5968,514,208,188,440,423,423,494,234,136,87,63.97,80,58.82
+@field.companion,constant,,6460,514,218,177,433,417,417,490,237,158,98,62.03,87,55.06
+@field.activity,constant,,2064,207,60,40,147,144,144,183,104,44,37,84.09,32,72.73
+@field.type,constant,,880,72,52,15,55,55,55,71,36,12,12,100.0,8,66.67
+@act.write,constant,,167228,18895,9579,5999,11274,10351,10351,13093,1394,3626,2558,70.55,2360,65.09
+@act.correct,constant,,5739,770,340,385,475,475,475,461,288,124,63,50.81,56,45.16
+@act.deny,constant,,1502,143,96,111,127,118,118,138,0,41,38,92.68,32,78.05
+@knowledge.language,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.basics,constant,,6,3,3,3,0,0,0,0,0,1,1,100.0,1,100.0
+@knowledge.general,constant,,1555,705,660,705,0,0,0,0,0,172,172,100.0,89,51.74
+@knowledge.taxonomy,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.places,constant,,387,191,191,191,0,0,0,0,0,27,27,100.0,27,100.0
+@knowledge.biography,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.art,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.design,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.geometry,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.metadata,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@knowledge.procedures,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@kb.legs,constant,,392,182,182,182,0,0,0,0,0,46,46,100.0,35,76.09
+@kb.eats,constant,,204,98,98,98,0,0,0,0,0,23,23,100.0,10,43.48
+@kb.habitat,constant,,687,308,263,308,0,0,0,0,0,75,75,100.0,30,40.0
+@kb.sound,constant,,79,37,37,37,0,0,0,0,0,9,9,100.0,6,66.67
+@kb.baby,constant,,193,80,80,80,0,0,0,0,0,19,19,100.0,8,42.11
+@kb.population,constant,,142,74,74,74,0,0,0,0,0,11,11,100.0,11,100.0
+@kb.capital,constant,,245,117,117,117,0,0,0,0,0,16,16,100.0,16,100.0
+@kb.country,constant,,0,0,0,0,0,0,0,0,0,0,0,,0,
+@kb.next,constant,,6,3,3,3,0,0,0,0,0,1,1,100.0,1,100.0
+dialog-ask,operation,,3631,379,179,286,299,299,299,292,0,80,64,80.0,56,70.0
+dialog-owner,operation,,5814,549,376,270,371,371,371,537,400,126,84,66.67,94,74.6
+dialog-pending,operation,,3631,373,201,284,299,299,299,292,0,80,64,80.0,56,70.0
+dialog-pick,operation,,3028,373,87,329,154,0,0,209,373,96,40,41.67,24,25.0
+dialog-reply,operation,,155163,15540,7719,5231,13078,13078,13078,11727,0,2100,1285,61.19,1287,61.29
+dialog-report,operation,,116987,16439,2935,4967,10930,10429,10429,11177,11357,2819,1822,64.63,1538,54.56
+dialog-resolve,operation,,34083,2822,264,1870,548,548,548,2709,1567,680,166,24.41,150,22.06
+draw-all,operation,,792,75,44,43,69,69,69,69,0,0,0,,0,
+draw-arrow,operation,,39541,3840,3571,2882,3166,3118,3118,3492,264,991,872,87.99,713,71.95
+draw-ask,operation,,8492,893,762,219,709,709,709,709,0,21,21,100.0,21,100.0
+draw-ask-link,operation,,17650,1831,1553,1234,1522,1522,1522,1522,0,189,180,95.24,175,92.59
+draw-at,operation,,6964,716,716,716,591,591,591,591,0,343,340,99.13,335,97.67
+draw-bar,operation,,3374,356,356,324,292,292,292,292,0,49,48,97.96,49,100.0
+draw-bend,operation,,2971,284,284,284,240,240,240,240,0,152,152,100.0,150,98.68
+draw-cancel,operation,,2877,243,231,117,193,193,193,193,0,17,17,100.0,15,88.24
+draw-clear,operation,,741,52,52,40,44,44,44,44,0,15,13,86.67,15,100.0
+draw-clear-chart,operation,,857,84,2,84,65,65,65,65,0,0,0,,0,
+draw-complete-link,operation,,12411,1263,1003,897,1057,1057,1057,1057,0,24,20,83.33,16,66.67
+draw-copy,operation,,2295,253,253,161,199,199,199,199,0,67,65,97.01,64,95.52
+draw-count,operation,,638,66,66,36,58,58,58,58,0,10,10,100.0,9,90.0
+draw-delete,operation,,19745,1822,1820,1742,1567,1406,1406,1702,0,615,507,82.44,442,71.87
+draw-dimensions,operation,,2493,232,232,232,202,202,202,202,0,123,123,100.0,121,98.37
+draw-examples,operation,,2664,246,246,236,198,198,198,198,0,108,108,100.0,108,100.0
+draw-explain,operation,,654,56,56,50,47,47,47,47,0,0,0,,0,
+draw-export,operation,,850,85,2,85,65,65,65,65,0,0,0,,0,
+draw-find,operation,,15618,1529,1276,1005,1320,1320,1320,1320,0,0,0,,0,
+draw-group,operation,,9824,1048,1020,757,825,825,825,825,0,86,81,94.19,72,83.72
+draw-help,operation,,2138,229,229,207,186,186,186,186,0,78,77,98.72,78,100.0
+draw-include,operation,,11765,1090,1090,1039,891,891,891,891,0,568,563,99.12,419,73.77
+draw-inspect,operation,,2617,263,263,152,215,215,215,215,0,74,72,97.3,71,95.95
+draw-inventory,operation,,700,60,60,35,49,49,49,49,0,8,6,75.0,7,87.5
+draw-layout,operation,,14516,1342,1311,1206,1116,1116,1116,1116,0,644,638,99.07,492,76.4
+draw-move,operation,,17568,1710,1710,1266,1406,1406,1406,1406,0,563,549,97.51,502,89.17
+draw-node,operation,,44997,4663,3880,3501,3673,3673,3673,3793,264,1094,1075,98.26,1047,95.7
+draw-pair,operation,,23548,2315,2287,1920,1872,1872,1872,1872,0,730,719,98.49,564,77.26
+draw-place,operation,,42293,3858,3858,3025,3181,3181,3181,3181,0,1358,1327,97.72,1174,86.45
+draw-reconnect,operation,,3113,293,293,293,244,244,244,244,0,175,174,99.43,169,96.57
+draw-redirect,operation,,11900,1120,946,911,951,951,951,951,0,237,237,100.0,227,95.78
+draw-redo,operation,,10956,943,46,933,714,712,712,909,0,264,193,73.11,141,53.41
+draw-remove,operation,,2432,194,194,151,170,170,170,170,0,78,76,97.44,73,93.59
+draw-rename,operation,,8300,1051,796,626,923,923,923,947,264,152,145,95.39,129,84.87
+draw-reset,operation,,666,83,83,49,72,72,72,72,0,0,0,,0,
+draw-reverse,operation,,4540,422,414,414,353,353,353,353,0,191,191,100.0,191,100.0
+draw-scale,operation,,16375,1607,1542,1205,1363,1363,1363,1363,0,433,416,96.07,399,92.15
+draw-select,operation,,22394,1935,893,1935,1019,1019,1019,1742,0,736,452,61.41,368,50.0
+draw-set,operation,,92446,8958,7674,7236,7330,7330,7330,7557,264,2908,2807,96.53,2650,91.13
+draw-shape,operation,,1911,143,143,110,116,116,116,116,0,62,62,100.0,62,100.0
+draw-shift,operation,,18195,2031,1784,1616,1762,1762,1762,1829,264,794,779,98.11,754,94.96
+draw-stretch,operation,,13489,1233,1232,992,1033,1033,1033,1033,0,552,550,99.64,534,96.74
+draw-swap,operation,,2510,233,233,163,166,166,166,166,0,78,62,79.49,53,67.95
+draw-undo,operation,,11449,989,73,964,759,759,759,934,0,264,194,73.48,143,54.17
+draw-ungroup,operation,,2281,241,241,156,195,195,195,195,0,69,69,100.0,69,100.0
+frame-link,operation,,155147,16130,7862,4744,9522,8355,8355,12655,3506,3735,2586,69.24,2295,61.45
+frame-find,operation,,29361,3353,1768,1352,1465,1404,1404,2377,1262,746,458,61.39,416,55.76
+frame-set,operation,,170838,19435,9814,5727,11577,10645,10645,13400,1682,3711,2595,69.93,2392,64.46
+frame-lookup,operation,,102327,14999,2179,4936,9983,9636,9636,9933,10584,2469,1580,63.99,1320,53.46
+frame-confirm,operation,,5818,518,293,205,422,422,422,498,0,128,118,92.19,100,78.12
+frame-address,operation,,3631,379,179,286,299,299,299,292,0,80,64,80.0,56,70.0
+frame-update,operation,,3631,373,201,284,299,299,299,292,0,80,64,80.0,56,70.0
+frame-get,operation,,3028,373,87,329,154,0,0,209,373,96,40,41.67,24,25.0
+frame-inverse,operation,,0,0,0,0,0,0,0,0,0,0,0,,0,
+frame-related,operation,,0,0,0,0,0,0,0,0,0,0,0,,0,
+identity-also,operation,,216,161,161,161,0,0,0,0,0,36,33,91.67,29,80.56
+identity-except,operation,,432,316,276,203,158,0,0,0,0,72,58,80.56,48,66.67
+knowledge-find,operation,,1948,899,854,899,0,0,0,0,0,200,200,100.0,117,58.5
+knowledge-get,operation,,1948,899,854,899,0,0,0,0,0,200,200,100.0,117,58.5
+@direction.in,constant,,117,61,61,61,0,0,0,0,0,7,7,100.0,7,100.0
+@direction.out,constant,,338,157,157,157,0,0,0,0,0,33,33,100.0,20,60.61
+@direction.value,constant,,1493,681,636,681,0,0,0,0,0,160,160,100.0,90,56.25
+@party.assistant,constant,,82640,9171,3914,3218,6314,5896,5896,6693,2115,1638,1238,75.58,1105,67.46
+@party.user,constant,,156373,21365,7954,5327,14699,13899,13899,13929,7170,3771,2889,76.61,2579,68.39
+@relation.role,constant,,155147,16130,7862,4744,9522,8355,8355,12655,3506,3735,2586,69.24,2295,61.45

@@ -57,16 +57,18 @@ def scores(path,index):
     require(seen==index.keys(),'Missing predictions')
 
 
-def audit(split, steps=False):
-    prefix = 'steps-' if steps else ''
-    names = ('retained','steps') if steps else ('parent','retained')
+def audit(split, steps=False, growth=False):
+    require(not (steps and growth), 'Choose one comparison')
+    prefix = 'growth-' if growth else 'steps-' if steps else ''
+    names = ('steps','growth') if growth else ('retained','steps') if steps else ('parent','retained')
     parts = ('dev',) if split=='dev' else ('test','supplement')
     index = reference_index(parts)
     with (CAT/'results/matrix.csv').open() as f:
         matrix = list(csv.DictReader(f))
     rows = []
     for model in ('toolVSS','wireVSS'):
-        folder = ROOT/'runs'/model/'retained/5'
+        control = 'steps' if growth else 'retained'
+        folder = ROOT/'runs'/model/control/'5'
         if split=='dev':
             base = R/'seed-731'/('twice-'+model)/'4/development.jsonl'
             candidate = folder/'development.jsonl'
@@ -74,14 +76,14 @@ def audit(split, steps=False):
             base = R/'final-731'/('twice-'+model+'-test.jsonl')
             candidate = folder/'test.jsonl'
         trial = json.loads((folder/'training.json').read_bytes())
-        run, = [r for r in json.loads((ROOT/'runs/retained.json').read_bytes()) if r['model']==model]
+        run, = [r for r in json.loads((ROOT/'runs'/(control+'.json')).read_bytes()) if r['model']==model]
         parent,child = run['curve']
         require(child['archive']==trial['archive'] and parent['epoch']==4, 'Starting checkpoint mismatch')
-        if steps:
+        if steps or growth:
             base = candidate
-            candidate = ROOT/'runs'/model/'steps/5'/base.name
+            candidate = ROOT/'runs'/model/names[1]/'5'/base.name
             record = json.loads((candidate.parent/'training.json').read_bytes())
-            run, = [r for r in json.loads((ROOT/'runs/steps.json').read_bytes()) if r['model']==model]
+            run, = [r for r in json.loads((ROOT/'runs'/(names[1]+'.json')).read_bytes()) if r['model']==model]
             start,final = run['curve']
             require(start['archive']==parent['archive'] and final['archive']==record['archive'] and
                     all(trial[k]==record[k] for k in ('initial','initial_steps','order','turns','updates')),
@@ -121,4 +123,4 @@ def audit(split, steps=False):
 
 if __name__=='__main__':
     assert sys.argv[1] in ('dev','test')
-    audit(sys.argv[1], '--steps' in sys.argv)
+    audit(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv)

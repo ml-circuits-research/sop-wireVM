@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 import csv
 import gzip
+import sys
 from hashlib import sha256
 import numpy as np
 
@@ -24,7 +25,8 @@ def index(folder, stem, stamps, menu):
     return d, get
 
 
-def review():
+def review(growth=False):
+    variant='growth' if growth else 'steps'
     info, menu = source('typed')
     table = by_case(CAT/'matrix.csv')
     with (CAT.parent/'cases.csv').open() as f:
@@ -53,12 +55,21 @@ def review():
             texts[tag].add(norm)
             sources[tag].add(src)
 
-    spec = read(ROOT/'runs/wireVSS/steps/5/training.json')['spec']['data']
+    spec = read(ROOT/f'runs/wireVSS/{variant}/5/training.json')['spec']['data']
     pilot, augmented = index(ROOT/'steps','pilot',spec['history'],menu)
     _, compound = index(ROOT,'compound',spec['compound'],menu)
     _, setup = index(ROOT/'steps','supplement',spec['setup'],menu)
     selection = pilot['selection']
     overlay = {v:i for i,v in enumerate(pilot['ids'])}
+    changed = {}
+    added = 0
+    if growth:
+        meta = ROOT/'growth/supplements.json'
+        require(sha256(meta.read_bytes()).hexdigest()==spec['growth'], 'Changed history steps')
+        bank, growing = index(ROOT/'growth','supplement',read(meta)['arrays'],menu)
+        changed = {v:i for i,v in enumerate(bank['ids'])}
+        added = read(meta)['counts']['matched_both']
+        require(not overlay.keys() & changed.keys(), 'Replaced a long history')
     with np.load(DEST/'typed/wire.npz',allow_pickle=False) as f:
         dev, module = f['dev'], f['module']
     short = selection[~np.isin(selection,pilot['ids'])]
@@ -68,6 +79,7 @@ def review():
         require(sha256(mapping.astype('<i4').tobytes()).hexdigest()==spec[k], 'Wrong '+k)
     active = set(remap[selection[ids[selection]<0]])
     require(len(active)==83835 and overlay.keys()<=active, 'Wrong slot count')
+    require(changed.keys()<=active,'Not a presented request')
     for i,(part,row) in enumerate(workbook(ROOT.parent/'coverage',info,())):
         if i==len(dev):
             break
@@ -78,7 +90,12 @@ def review():
         require(len(prior)==clock and (part=='dev')==dev[i], 'Source misalignment')
         if i in active:
             require(part=='train', 'Evaluation exposure')
-            if i in overlay:
+            if i in changed:
+                args = growing(changed[i])
+                require(clock==0 and 0<args[1]<48 and args[2]>n and args[4]==nodes,
+                        'Invalid prefix or changed board')
+                history = [('other',False)]*args[1]
+            elif i in overlay:
                 args = augmented(overlay[i])
                 require([r[1] for r in args[0]]==[r[1] for r in targets], 'Changed operations')
                 # All history donors execute frame-link followed by frame-set.
@@ -106,20 +123,22 @@ def review():
                 tag_prior(history,[x['calls'] for x in group[:t]])
                 visit((row['source'],r['session']),row['text'],row['syntax'].count('form=interrogative'),
                       history,*args)
-    require(counts['all']['slots']==89893 and counts['all']['both']==62931, 'Wrong training population')
+    require(counts['all']['slots']==89893 and counts['all']['both']==62931+added, 'Wrong training population')
     results = HERE/'results'
     with (results/'exposure.csv').open() as f:
         for op in csv.DictReader(f):
             c = counts[op['operation'][5:]]
-            require(c['slots']==int(op['steps_slots']) and c['both']==int(op['steps_long']),
+            extra = added if op['operation'] in ('tool.frame-link','tool.frame-set') else 0
+            require(c['slots']==int(op['steps_slots']) and c['both']==int(op['steps_long'])+extra,
                     'Independent operation check failed for '+op['operation'])
     scores = {}
-    for split in ('dev','test'):
-        with (results/f'cases-steps-{split}.csv').open() as f:
+    parts = ('dev',) if growth else ('dev','test','supplement')
+    for split in (('dev',) if growth else ('dev','test')):
+        with (results/f'cases-{variant}-{split}.csv').open() as f:
             for row in csv.DictReader(f):
                 k = row['case'],row['split'],row['model']
                 require(k not in scores and row['requests']==table[k[0]][k[1]], 'Wrong evaluation row')
-                scores[k] = int(row['steps'])
+                scores[k] = int(row[variant])
     rows = []
     for label,r in table.items():
         rule = cases.get(label,{})
@@ -130,7 +149,7 @@ def review():
                     slots=c['slots'],distinct_text=len(texts[label]),source_sessions=len(sources[label]),
                     ten_prior=c['ten_prior'],over_100=c['over_100'],both=c['both'],
                     facts_and_nodes=c['facts_and_nodes'],recall_gap=c['recall_gap'])
-        for part in ('dev','test','supplement'):
+        for part in parts:
             n = int(r[part])
             item[part] = n
             for m in ('wireVSS','toolVSS'):
@@ -139,7 +158,7 @@ def review():
                 item[part+'_'+m+'_ok'] = hits
                 item[part+'_'+m+'_pct'] = round(100*hits/n,2) if n else ''
         rows.append(item)
-    with (results/'review.csv').open('w') as f:
+    with (results/('review-growth.csv' if growth else 'review.csv')).open('w') as f:
         w = csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
         w.writeheader()
         w.writerows(rows)
@@ -147,4 +166,4 @@ def review():
 
 
 if __name__=='__main__':
-    review()
+    review('--growth' in sys.argv)

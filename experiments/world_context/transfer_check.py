@@ -28,7 +28,9 @@ def model_at(model, arm):
     return dict(variant='twice',dataset=dataset,path=str(path),sha256=record['archive']), record
 
 
-def run(model, steps=False):
+def run(model, steps=False, growth=False):
+    require(not (steps and growth),'Choose one comparison')
+    replay = steps or growth
     require(model in ('toolVSS','wireVSS'), 'Wrong architecture')
     panel = Cohort(PANEL, Path('../sop-llm-dataset'), transfer=True)
     labels = tags(TAGS,panel.report)
@@ -50,18 +52,20 @@ def run(model, steps=False):
         targets[idx] = dict(session=sid,turn=turn,categories=labels[(sid,turn)])
     require(len(targets)==len({keys[k] for k in targets})==515 and
             len({r['session'] for r in targets.values()})==152, 'Panel changed')
-    previous = ROOT/('transfer-'+model)
-    out = ROOT/('transfer-steps-'+model) if steps else previous
+    previous = ROOT/(('transfer-steps-' if growth else 'transfer-')+model)
+    out = ROOT/('transfer-growth-'+model) if growth else ROOT/('transfer-steps-'+model) if steps else previous
     admission = dict(panel=panel.metadata,tags=sha(TAGS),
                      multipart=sha(ROOT/'multi-train.json'),matching_multipart_text=matched)
-    arms = ('retained','steps') if steps else ('original','retained')
+    arms = ('steps','growth') if growth else ('retained','steps') if steps else ('original','retained')
     trials = [model_at(model,arm) for arm in arms]
     a,b = [t[1] for t in trials]
     require(a['spec']['base']==b['spec']['base'] and
             all(a[k]==b[k] for k in ('initial','initial_steps','turns','order','updates')),
             'Runs are not paired')
-    if steps:
-        prior = read(Path(__file__).parent/'results'/f'transfer-{model}.json')
+    if replay:
+        if growth:
+            admission['matching_setup_text'] = setup_matched
+        prior = read(Path(__file__).parent/'results'/(previous.name+'.json'))
         require(prior['admission']==json.loads(json.dumps(admission)) and
                 prior['models']['candidate']['archive']==a['archive'] and
                 prior['turns_sha256']==sha(previous/'turns.json'), 'Unmatched earlier evaluation')
@@ -76,13 +80,13 @@ def run(model, steps=False):
     meta = {}
     for name,(trial,record) in zip(('base','candidate'),trials,strict=True):
         meta[name] = dict(model=model,arm=record['spec']['arm'],archive=record['archive'])
-        if steps and name=='base':
+        if replay and name=='base':
             continue
         # Distribute only whole sessions. No prediction crosses the group boundary.
         def shard(groups):
             subset = {key(row):keys[key(row)] for g in groups for row in g}
             evaluate(SimpleNamespace(groups=groups),subset,targets,trial,name)
-        workers = 4 if steps else 1
+        workers = 4 if replay else 1
         with ThreadPoolExecutor(workers) as pool:
             list(pool.map(shard, [panel.groups[i::workers] for i in range(workers)]))
     verdicts = list(targets.values())
@@ -95,4 +99,4 @@ def run(model, steps=False):
 
 
 if __name__=='__main__':
-    run(sys.argv[1], '--steps' in sys.argv)
+    run(sys.argv[1], '--steps' in sys.argv, '--growth' in sys.argv)
