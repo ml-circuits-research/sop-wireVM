@@ -1,0 +1,19 @@
+family,before,after
+send,askTo,pickTo
+receive,askFrom,pickFrom
+older,askCity askName,resumeCity resumeName
+newer,askName askCity,resumeCity resumeName
+mixed,askFrom askCity,pickFrom cancelCity
+twoLinks,askTo askBack,pickBack pickTo
+staleDelete,askCity askTo,erase resumeCity
+staleRename,askTo,rename
+approve,offer,confirm
+refuse,offer,cancelOffer
+cancelOlder,offer askName,cancelOffer resumeName
+user,queryCity,resumeCity readCity
+clarifyFirst,friend other clarify,first
+clarifySecond,friend other clarify,second
+ordered,pair,join
+recall,pair,recall
+mixedSession,askTo askCity pickTo resumeCity offer cancelOffer askName resumeName readCity friend other clarify,first
+twoAtOnce,askBoth,resumeCity resumeName readBoth
