@@ -4,6 +4,14 @@
 
 ## Ce se poate încerca și verifica · 18 decembrie 2026
 
+### Experimentul growth · învățarea unei afirmații în timpul construirii istoricului
+
+Măsurăm întâi separat fiecare afirmație nouă din cele 53 de sesiuni lungi de dezvoltare. Verificăm proprietarul, rolul, tipul entității, câmpul, valoarea, sursa și eventualele modificări colaterale. Păstrăm în paralel scorul strict al întregii lumi. O afirmație nouă corectă poate coexista cu erori mai vechi.
+
+Rejucăm toate cele 2.048 de istorice sintetice de antrenare. Publicăm separat secvențele, amprentele stării înainte și după fiecare pas și legătura cu replica sursă. Sunt exerciții de înregistrare a unor fapte succesive. Diversitatea dialogurilor libere rămâne o problemă separată.
+
+Pentru comparația cu steps, schimbăm numai lumea dinaintea introducerilor scurte eligibile. Cerem același text, aceeași sintaxă, același program, aceeași tablă inițială și același efect al cererii. Adăugăm strict faptele anterioare dintr-o apariție a aceleiași replici în istorice. Ordinea este deterministă, fără repetiția aceleiași perechi. Păstrăm toate exemplele lungi, celelalte cereri și cazurile fără potrivire sigură. Ambele modele pornesc din aceleași salvări ca la steps, cu același optimizator, loturi și 352 de actualizări. Alegerea rămâne pe toate cele 20.604 cereri autonome de dezvoltare. Raportăm și rezultatele celor 53 de sesiuni. Testul și conversațiile proprietarului nu participă la selecție.
+
 [Demo wireVSS](https://ml-circuits-research.github.io/nlu-demo/?mode=wireVSS) · [Comparație directă](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) · [Catalog pentru review](experiments/world_context/results/review.csv) · [Definiții](experiments/use_cases/README.md) · [Reproducere](experiments/world_context/README.md)
 
 **wireVSS s-a îmbunătățit pe testul comun. Conversațiile mai libere rămân dificile.** Cei 28.972 de pași de test au fost consultați în mai multe runde. Niciunul nu are peste 100 de fire în lumea inițială. Nu folosim aceste rezultate ca promisiune despre conversațiile oamenilor. Procentul cere ca efectul să fie corect în lumea produsă autonom, inclusiv ce a rămas greșit de la o cerere anterioară.
