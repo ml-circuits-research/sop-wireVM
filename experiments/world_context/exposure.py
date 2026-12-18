@@ -11,6 +11,7 @@ import numpy as np
 from bank import require
 from train import DEST, source, sha
 from retention import restore_mix
+from steps import schedule
 
 ROOT = Path(os.environ['WORKDIR'])
 HERE = Path(__file__).resolve().parent
@@ -83,16 +84,36 @@ def main():
     require([int(r['slot']) for r in bindings] == list(range(4990)), 'Invalid slots')
     long_add = np.array([int(r['prior_turns']) >= 10 and int(r['prior_wires']) > 100 for r in bindings])
     require(longer[keep].sum() + long_add.sum() == 62931, 'Long exposure mismatch')
+    setup = read(DATA/'editor-multipart-steps-v1/edition.json')
+    raw = gzip.decompress((DATA/'editor-multipart-steps-v1/prefix-targets.csv.gz').read_bytes())
+    require(sha256(raw).hexdigest()==setup['sources']['selection'], 'Setup selection changed')
+    turns = list(csv.DictReader(io.StringIO(raw.decode())))
+    require(len(turns)==setup['counts']['setup']==1068 and
+            all(int(r['turn']) < 10 for r in turns), 'Unexpected long setup history')
+    with np.load(ROOT/'steps/supplement.npz', allow_pickle=False) as f:
+        earlier = f['gold']
+    require(sha256(earlier.tobytes()).hexdigest()==setup['arrays']['gold'], 'Setup targets changed')
+    short = selection[~longer[selection]]
+    ids = schedule(short[remap[short]==short],len(turns),len(dev))
+    removed = ids >= 0
+    require(keep[removed].all() and not longer[removed].any(), 'Replaced a long or unused turn')
     for model in ('toolVSS', 'wireVSS'):
         trace = read(ROOT/'runs'/model/'retained/5/training.json')
         data = trace['spec']['data']
         require(trace['turns'] == keep.sum()+len(bindings) and data['quota'] == quota and
                 data['mapping'] == sha256(remap.astype('<i4').tobytes()).hexdigest(), 'Wrong training run')
+        trial = read(ROOT/'runs'/model/'steps/5/training.json')
+        config = trial['spec']['data']
+        require(trial['turns']==trace['turns'] and config['setup']==setup['arrays'] and
+                config['setup_mapping']==sha256(ids.astype('<i4').tobytes()).hexdigest() and
+                all(data[k]==config[k] for k in ('mapping','quota','history','compound')), 'Wrong setup run')
     all_base = counts(gold, ~dev, ops)
     all_long = counts(gold, longer, ops)
     native, native_long = counts(gold, keep, ops), counts(gold, keep & longer, ops)
     presented = counts(add, np.ones(len(bindings), dtype=bool), ops)
     repeat_long = counts(add, long_add, ops)
+    lost = counts(gold, removed, ops)
+    new = counts(earlier, np.ones(len(turns), dtype=bool), ops)
     rows = []
     for op, r in extra.items():
         b = base.get(op.removeprefix('tool.'), {})
@@ -107,6 +128,9 @@ def main():
                    retained_slots=native.get(op, 0)+presented.get(op, 0),
                    retained_long=native_long.get(op, 0)+repeat_long.get(op, 0),
                    of_which_multipart_long=repeat_long.get(op, 0))
+        row.update(short_replaced=lost.get(op,0), earlier_turns=new.get(op,0),
+                   steps_slots=row['retained_slots']-lost.get(op,0)+new.get(op,0),
+                   steps_long=row['retained_long'])
         rows.append(row)
     with (HERE/'results/exposure.csv').open('w') as out:
         writer = csv.DictWriter(out, fieldnames=rows[0], lineterminator='\n')

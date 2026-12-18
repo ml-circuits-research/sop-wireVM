@@ -153,3 +153,45 @@ python -B "$W/steps_report.py"
 ```
 
 The first launch gpu-66b4a0c40097 refused a stale builder hash before training. The metadata loader now reads the chosen directory for both inputs and digests. Repacking all ten partitions reproduced every assignment and array digest. Only builder hashes changed. The replacement launch is gpu-62a2d558dbb9.
+
+## Second comparison and release
+
+The [review table](results/review.csv) joins case definitions to the inputs of steps and to both models after 352 updates. [Exposure by operation](results/exposure.csv) independently checks every operation count. The [case guide](../use_cases/README.md) defines the counts and their limits. The predictions in [development](results/cases-steps-dev.csv) and [test](results/cases-steps-test.csv) compare two independent continuations of epoch 4. They share initialization, optimizer, number of updates and order of slots. The treatment replaces short common examples. It changes both the supervision of earlier turns and the operation mix.
+
+The transfer runs reuse the earlier retained verdicts after binding the source report, full verdict digest, checkpoint, panel and category per request. Each new model runs independently from the beginning of every session, and again with prior state restored. The [wireVSS](results/transfer-steps-wireVSS.json) and [toolVSS](results/transfer-steps-toolVSS.json) results include overlap with the earlier requests added to training. No normalized text matches these 515 supervised evaluation requests. Prior use of this panel for reporting makes it unsuitable as a blind confirmation.
+
+After the preceding rebuild commands, including the first transfer pass and the frozen use case cache, run the following.
+
+```bash
+for model in toolVSS wireVSS
+do
+  for k in {0..5}
+  do
+    SHARDS=6 SHARD=$k node "$W/probe.mjs" "$model" steps
+  done
+  node "$W/probe.mjs" "$model" steps --test
+  python -B "$W/final_check.py" "$model" steps
+  cp "$WORKDIR/runs/$model/steps/5/test.json" "$W/results/test-steps-$model.json"
+  python -B "$W/transfer_check.py" "$model" --steps
+  cp "$WORKDIR/transfer-steps-$model/scores.json" "$W/results/transfer-steps-$model.json"
+done
+python -B "$W/metrics.py" --steps
+python -B "$W/multipart_report.py" --steps
+python -B "$W/exposure.py"
+export PYTHONPATH="experiments/use_cases:$PYTHONPATH"
+for split in dev test
+do
+  python -B "$W/outcomes.py" "$split" --steps
+done
+python -B "$W/review.py"
+```
+
+[First release check](results/browser-retained.json) used nlu-demo at 1b514d7. [Second release check](results/browser-steps.json) used ae94ed0. From a workspace containing that exact sibling revision, run the matching recipe. The stage is a new directory outside the repositories. Verification serves the staged demo locally and compares browser traces against the selected development archive. Provider requests in this browser check are mocks.
+
+```bash
+recipe=steps  # or retained for the earlier build
+stage=$(python -B "$W/stage.py" "$recipe")
+node experiments/references/release-check.mjs "$stage"
+```
+
+Release [0d4086d](https://github.com/ml-circuits-research/nlu-demo/commit/0d4086de3e8ce9c2c42cb24fc4925a196c9cbdac) uses the steps wireVSS checkpoint, selected by development. The comparison page keeps the parent and retained variants. toolVSS steps lost on development and is present only in the offline reports.
