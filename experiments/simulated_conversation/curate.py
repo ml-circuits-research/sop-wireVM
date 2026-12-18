@@ -112,6 +112,13 @@ class Edition:
             sid = meta["session"]
             require(meta["history"] == "false" and all(meta[r] == self.info[r]["model"] for r in ("human", "assistant")),
                     "Session actors differ from edition")
+            missing = json.loads(meta.get("missing","[]"))
+            require(isinstance(missing, list) and bool(missing) == (self.info.get("partition") == "unfinished"),
+                    "Session outcome differs from edition purpose")
+            if missing:
+                require(self.info["purpose"] == "training" and self.info["design"] in ("observed","board")
+                        and self.info["seed"] != "pilot" and meta["termination"] in ("turn-limit","human-ended"),
+                        "Unfinished objectives must be separate from evaluation and calibration")
             blocks = {}
             for table, it in ordered.items():
                 key, rows = next(it, (None, ()))
@@ -126,7 +133,7 @@ class Edition:
                         all(step[f] == context[f] for f in ("session", "turn", "step")), f"Unpaired step in {sid}")
                 turns[k]["attempts"].append({**step, **context})
             counts.update(sessions=1, turns=len(turns), decisions=len(blocks["steps"]))
-            yield meta, dict(turns=turns, objectives=blocks["objectives"],
+            yield meta, dict(turns=turns, objectives=blocks["objectives"], missing=missing,
                              edition={k: self.info[k] for k in ("protocol", "promptDigest", "stamps", "stopOnRepeatedRefusal") if k in self.info})
         require(all(next(it, None) is None for it in ordered.values()), "Orphaned traces")
         require(all(counts[k] == self.info["retained"][k] for k in ("sessions", "turns", "decisions")),

@@ -82,6 +82,8 @@ def publish(out, report, data):
     protocol = report["protocol"]
     assert protocol in ("single-sop-wire", "sop-result")
     template = Path(__file__).with_name("MODULE.md").read_bytes()
+    if report.get("partition") == "unfinished":
+        template = Path(__file__).with_name("UNFINISHED.md").read_bytes()
     assert template.count(b"protocol=single-sop-wire") == 1
     files = {"README.md": template.replace(b"protocol=single-sop-wire", b"protocol=" + protocol.encode())}
     for block, rows in data.items():

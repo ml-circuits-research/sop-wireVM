@@ -18,9 +18,9 @@ def views(row, steps):
     return public,result
 
 
-def packet(root,start,end,folder):
+def packet(root,start,end,folder,unfinished=False):
     require(not folder.exists(),'Never overwrite a review')
-    replay=subprocess.run(['node',str(HERE/'packets.mjs'),str(root),str(start),str(end)],
+    replay=subprocess.run(['node',str(HERE/'packets.mjs'),str(root),str(start),str(end),*(['--unfinished'] if unfinished else [])],
                           capture_output=True,text=True)
     require(not replay.returncode,replay.stderr)
     pairs=[]
@@ -71,6 +71,7 @@ if __name__=='__main__':
     a.add_argument('start',type=int)
     a.add_argument('end',type=int)
     a.add_argument('folder',type=Path)
+    a.add_argument('--unfinished',action='store_true')
     a.set_defaults(fn=packet)
     a=mode.add_parser('verify')
     a.add_argument('source',type=Path)

@@ -35,14 +35,23 @@ function goals(id,g){
   for(const q of g.questions)emit(q.term,'library',q.field,q.value,'',true,q.record,q.citation)
   return data
 }
-export function tables(config,rows){
+// Keep a separate review pool for sessions which missed a private objective.
+// No change to the published successful editions, transfer set or pilot.
+export function eligible(config,summary,unfinished){
+  if(!unfinished)return summary.retained
+  assert(['observed','board'].includes(config.design)&&config.seed!=='pilot',
+    'Only new training objectives permit unfinished sessions')
+  return !summary.retained&&summary.turns>summary.rejected+summary.readerErrors
+}
+export function tables(config,rows,unfinished=false){
   const prompts=Object.entries(config.prompts).map(([role,text])=>({
     role,...config[role],text,sha256:config.promptDigest[role]}))
   const sessions=[],objectives=[],turns=[],steps=[],contexts=[]
   for(const {summary,turns:history,goal} of rows){
-    if(!summary.retained)continue
+    if(!eligible(config,summary,unfinished))continue
     const {id,family,created,unique}=summary
     sessions.push({session:id,family,created,turns:history.length,usd:unique.usd,
+      ...(unfinished?{missing:JSON.stringify(summary.missing),termination:summary.reason}:{}),
       history:config.history,assistant:config.assistant.model,human:config.human.model})
     objectives.push(...goals(id,goal))
     for(const [turn,t] of history.entries()){
@@ -66,13 +75,13 @@ export function tables(config,rows){
   return {prompts,sessions,objectives,turns,steps,contexts}
 }
 
-export async function collect(ctx,root){
+export async function collect(ctx,root,unfinished=false){
   const {config,goals,date,revision}=read(join(root,'run.json'))
   assert.deepEqual(scenarios(config.seed,goals.length,config.design),goals,'Goal generation changed')
   const rows=[]
   for(const [i,goal] of goals.entries())rows.push(await session(ctx,config,goal,folder(root,i)))
-  const verified=rows.filter(r=>r.summary.retained)
-  const data=tables(config,verified)
+  const verified=rows.filter(r=>eligible(config,r.summary,unfinished))
+  const data=tables(config,verified,unfinished)
   const declarations=lines(ctx.runtime.lib.config.public)
   assert.equal(digest(declarations),config.stamps.catalog)
   data.catalog=declarations.split('\n').map((sop,position)=>({position,sop}))
@@ -92,7 +101,8 @@ export async function collect(ctx,root){
     ...(config.stopOnRepeatedRefusal?{stopOnRepeatedRefusal:true}:{}),date,revision,seed:config.seed,
     limit:config.limit,history:config.history,human:config.human,assistant:config.assistant,
     promptDigest:config.promptDigest,stamps:config.stamps,
-    attempted,retained,costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,
+    ...(unfinished?{partition:'unfinished',completedGoals:rows.filter(r=>r.summary.retained).length}:{}),
+    attempted,retained,costPerRetainedUSD:unfinished?null:costPerRetainedUSD,families,positions:ctx.runtime.lib.config.positions,
     overPositions:data.turns.filter(r=>r.positions>ctx.runtime.lib.config.positions).length}
   return {report,data}
 }
@@ -101,11 +111,11 @@ export function pack(out,report,data){
 }
 
 async function main(){
-  const {values}=parseArgs({options:{root:{type:'string'},out:{type:'string'}}})
+  const {values}=parseArgs({options:{root:{type:'string'},out:{type:'string'},unfinished:{type:'boolean'}}})
   assert(values.root&&values.out,'Specify --root EXTERNAL_PATH --out DATASET_MODULE')
   const ctx=await resources()
   let source
-  try{source=await collect(ctx,resolve(values.root))}
+  try{source=await collect(ctx,resolve(values.root),values.unfinished)}
   finally{await ctx.close()}
   const {report,data}=source
   report.comparison=python('compare',{seed:report.seed,stamps:[report.stamps.schema,report.stamps.menu],

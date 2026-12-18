@@ -295,3 +295,25 @@ test('observed human sees the committed board and plain failure, repeated refusa
   const verified=await session(ctx,config,goal,root)
   assert.deepEqual(verified.summary,result.summary)
 })
+
+test('safe early turns in an unfinished training objective replay separately and never enter transfer',async()=>{
+  const {verify}=await import('./curate.mjs')
+  const actor=specification(ctx,{seed:'independent',design:'observed',limit:3})
+  const goal={...empty('diagram'),nodes:[{label:'Ion'},{label:'Zane'}]}
+  const row=await session(ctx,actor,goal,scratch(),fake(['Ion','DONE'],[
+    action('draw-node',{name:'literal.Ion'}),stop]))
+  assert.deepEqual(row.summary.missing,['diagram'])
+  assert.equal(tables(actor,[row]).turns.length,0)
+  const data=tables(actor,[row],true)
+  assert.equal(data.sessions[0].termination,'human-ended')
+  assert.equal(data.turns.length,1)
+  const csv=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v??'')]))
+  const turn={row:csv(data.turns[0]),attempts:data.steps.map((s,i)=>csv({...s,...data.contexts[i]}))}
+  const batch={turns:[turn],objectives:data.objectives.map(csv),edition:actor,
+    missing:JSON.parse(data.sessions[0].missing)}
+  assert.equal((await verify(ctx,batch))[0].decisions.length,2)
+  await assert.rejects(verify(ctx,{...batch,missing:[]}),/objective outcome/)
+  for(const design of ['transfer','recheck'])assert.throws(()=>tables({...actor,design},[row],true))
+  turn.attempts[0].public_after+=' altered'
+  await assert.rejects(verify(ctx,batch))
+})

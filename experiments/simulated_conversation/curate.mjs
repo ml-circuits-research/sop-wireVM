@@ -115,7 +115,7 @@ async function cleanProgram(runtime,state,reading,row,published){
   return {after,decisions,reason,record:{clock:state.index,observations:tx.observations,response:actual.response}}
 }
 
-export async function verify(ctx,{edition,turns,objectives}){
+export async function verify(ctx,{edition,turns,objectives,missing=[]}){
   const {runtime}=ctx
   assert.deepEqual(edition.stamps,ctx.stamps,'Pilot requires a different reader, catalogue or menu')
   assert.equal(edition.promptDigest.assistant,digest(wirePolicy(runtime,edition.protocol)))
@@ -147,8 +147,8 @@ export async function verify(ctx,{edition,turns,objectives}){
     checked.push({turn:state.index/2,decisions:result.decisions,reason:loop?'repeated-refusal':result.reason})
     before=result.after
   }
-  assert.deepEqual(outstanding(objective(objectives),restored(runtime,before),records),[],
-    'Pilot no longer reaches its independently checked objective')
+  assert.deepEqual(outstanding(objective(objectives),restored(runtime,before),records),missing,
+    'Replay no longer matches the declared objective outcome')
   return checked
 }
 

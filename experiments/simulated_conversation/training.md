@@ -101,3 +101,26 @@ python -B experiments/simulated_conversation/seal_reviews.py "$module" "$R"/revi
 The archive under `simulated-reviews-v1` binds the uncompressed vote digest to the source manifest. Only committed requests receive votes. For transfer editions every committed turn also needs one or more independent categories before policy evaluation. A reference requires an anaphoric link. A correction revises a fact. A return resumes a topic after an intervening topic. Multipart requests include multiple facts, edits or questions. Use other alone when none apply.
 
 The human sees a board change, so a short truthful confirmation may suffice. A write can acknowledge the last fact if the executor stored every requested fact and the speaker did not request a readback. A question about multiple facts needs all the answers. Incomplete replies can provide safe context for a later request. An unsupported change makes the turn ineligible and the dependent prefix unsafe.
+
+## Correct actions before an unfinished objective
+
+A goal is an audit of a whole session. A supervised example is a justified next
+decision given public wires. Review committed turns independently, including ones
+which precede a missed objective. From an existing training run with the observed
+or board design, export its disjoint unfinished partition with the following command.
+
+```bash
+node "$D/export.mjs" --root "$P" --out "$OUT_UNFINISHED" --unfinished
+python -B "$D/packets.py" prepare "$P" 1 "$COUNT" "$REVIEW" --unfinished
+```
+
+Choose a new module name and review directory. Neither calibration nor transfer
+editions may use this path. Retain only sessions with at least one commit. The
+common executor must reconstruct the original outstanding predicates, every
+step's public input and output, every full saved world, rejected action and reply.
+The reviewer sees the current request and public state first, then checks the
+committed program against the intention. A safe but incomplete update is context.
+An unjustified write excludes itself and subsequent dependent turns. Independent
+later questions can still be useful after a safe omission if fully answerable
+from the actual, partial world. Never teach the model a rejected attempt or
+provide a private goal to a reviewer. Accounting covers the original run once.
