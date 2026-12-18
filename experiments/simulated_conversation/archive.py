@@ -80,7 +80,11 @@ def publish(out, report, data):
     reread(data["turns"])
     manifest = []
     protocol = report["protocol"]
-    assert protocol in ("single-sop-wire", "sop-result", "sop-result-public-prefix")
+    if protocol == "sop-result-teacher-stop":
+        assert report.get("design") == "open" and report.get("purpose") == "training"
+        assert report.get("seed") and report["seed"] != "pilot" and report.get("criterion") == "any-commit"
+    else:
+        assert protocol in ("single-sop-wire", "sop-result", "sop-result-public-prefix")
     template = Path(__file__).with_name("MODULE.md").read_bytes()
     if report.get("design") == "soda":
         template = Path(__file__).with_name("SOURCE.md").read_bytes()

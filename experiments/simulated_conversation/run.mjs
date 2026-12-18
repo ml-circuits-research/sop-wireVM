@@ -7,7 +7,8 @@ import {randomUUID} from 'node:crypto'
 import {resolve,join} from 'node:path'
 import {parseArgs} from 'node:util'
 import {apiRequest,pworkerClient} from '../api/engine.mjs'
-import {singleWireClient,wirePolicy,currentProtocol} from '../api/single.mjs'
+import {singleWireClient,wirePolicy,currentProtocol,teacherStopProtocol} from '../api/single.mjs'
+import {checkTeacherScope,teacherDecision} from './teacher-stop.mjs'
 import {exchange} from '../api-diagnostic/store.mjs'
 import {sentences} from '../schema_tools/load.mjs'
 import {dump} from '../../browser/editor-state.mjs'
@@ -80,6 +81,7 @@ function instructions(ctx,protocol,design){
   return {prompts,promptDigest:{human:digest(prompts.human),assistant:digest(prompts.assistant)}}
 }
 export function specification(ctx,args){
+  checkTeacherScope(args)
   assert(!args.history,'Only the human sees a transcript')
   const protocol=args.protocol??currentProtocol
   return {format:'simulated-conversation-v1',stamps:ctx.stamps,seed:args.seed,limit:args.design==='soda'?null:Number(args.limit),
@@ -100,7 +102,7 @@ async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusa
   const state=restored(ctx.runtime,before)
   const policy={provider:client.provider,model:client.model,async wire(prompt){
     assert.equal(prompt.system,wirePolicy(ctx.runtime,protocol))
-    const {raw,usage}=await client.wire(prompt)
+    const {raw,usage}=await (protocol===teacherStopProtocol?teacherDecision(client,prompt):client.wire(prompt))
     assert.equal(typeof raw,'string')
     turn.tape.push({hash:signature(prompt),raw,usage})
     return {raw,usage}
@@ -115,7 +117,8 @@ async function respond(ctx,before,utterance,client,protocol,stopOnRepeatedRefusa
 // The human alone receives a transcript. The assistant sees only public state and the current turn.
 export async function session(ctx,config,goal,dir,clients=null){
   assert.deepEqual(config.stamps,ctx.stamps)
-  assert([currentProtocol,'single-sop-wire','sop-result-public-prefix'].includes(config.protocol))
+  checkTeacherScope(config)
+  assert([currentProtocol,'single-sop-wire','sop-result-public-prefix',teacherStopProtocol].includes(config.protocol))
   assert.equal(config.history,false)
   assert.equal(config.stopOnRepeatedRefusal??false,!!config.design&&config.design!=='varied')
   const frozen=instructions(ctx,config.protocol,config.design)

@@ -1,5 +1,5 @@
 // Optional external policy only. Local policies never import or consult it.
-import {wirePolicy,nextInput,parseSingle,snapshotter,publicPrefixProtocol,publicPrefix,domainsFor,candidates} from './single.mjs'
+import {wirePolicy,nextInput,parseSingle,snapshotter,publicPrefixProtocol,publicPrefix,domainsFor,candidates,teacherStopProtocol,finalWire} from './single.mjs'
 import {request} from '../compare/inference.mjs'
 import {wireTarget} from '../../browser/policy-contract.mjs'
 import {serialize} from '../../browser/editor-wires.mjs'
@@ -122,22 +122,29 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
   const simple=typeof client.wire==='function'
   if(simple&&history!==undefined)throw Error('Single wire uses only the current request and world')
   const prefix=simple?wirePolicy(runtime,protocol):previous(history)
-  const fixed=simple&&protocol===publicPrefixProtocol?publicPrefix(menu):undefined
+  const teacher=simple&&protocol===teacherStopProtocol
+  const fixed=simple&&(protocol===publicPrefixProtocol||teacher)?publicPrefix(menu):undefined
   const snapshot=capture?snapshotter(runtime,state,reading):null
   const trace=[],calls=[],usage=emptyUsage()
   const metadata={provider:client.provider,model:client.model,withHistory:history!==undefined,trace,usage,raw:''}
   const start=()=>request(runtime,state,reading,text)
-  let tx=start(),failed=false,unresolved=false
+  let tx=start(),failed=false,unresolved=false,suppliedStop=false
   const refusals=new Set()
   const reject=error=>({...metadata,session:state,response:'',error,calls,observations:tx.observations,repaired:false})
   // Stop is a policy decision, not a thirteenth executor operation.
   for(let attempted=0;attempted<=menu.limit;attempted++){
     checkAbort(signal)
     const before=snapshot?.(tx)
-    const reply=simple?await client.wire({system:prefix,signal,
-      text:nextInput(tx.board,tx.observations,calls,trace,menu.limit-attempted,candidates(contract.domains,tx.enc),fixed)}):await client.step({system:POLICY,tools:contract.tools,
+    // Bind a prepaid STOP to the complete post-call view, separately from
+    // an ordinary decision on that same view. This input stays on the tape.
+    const reply=simple?await client.wire({system:prefix,signal,...(suppliedStop?{suppliedStop:true}:{}),
+      text:nextInput(tx.board,tx.observations,calls,trace,menu.limit-attempted,candidates(contract.domains,tx.enc),fixed)+
+        (suppliedStop?'\nSTOP supplied with the preceding wire':'')}):await client.step({system:POLICY,tools:contract.tools,
       text:task(tx,contract,calls,trace,prefix,menu.limit-attempted),signal})
     checkAbort(signal)
+    if(suppliedStop&&(reply.raw!=='STOP'||Object.values(reply.usage).some(n=>n!==0)))
+      throw Error('Expected the supplied STOP at zero cost')
+    suppliedStop=false
     const cost=reply.usage
     for(const key of Object.keys(usage)){
       if(key==='usd'&&(usage[key]==null||cost[key]==null))usage[key]=null
@@ -145,7 +152,8 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
     }
     let call=null,result=[],error=null,finished
     try{
-      call=simple?parseSingle(reply.raw,calls):decode(reply.pick,contract.names)
+      const final=teacher?finalWire(reply.raw):undefined
+      call=simple?parseSingle(final??reply.raw,calls):decode(reply.pick,contract.names)
       if(!call){
         if(unresolved)throw Error('The failed step has not been repaired')
         finished=tx.finish()
@@ -159,6 +167,7 @@ export async function apiRequest(runtime,state,reading,text,{client,history,sign
         result=tx.observations.slice(at).map(serialize)
         calls.push(call)
         unresolved=false
+        suppliedStop=final!==undefined
       }
     }catch(e){
       error=e.message
