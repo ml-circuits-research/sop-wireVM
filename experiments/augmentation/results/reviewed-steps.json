@@ -1,0 +1,678 @@
+{
+  "variant": "twice",
+  "revision": "01f13515eee51d7134284ccd3b51382a7643f6cf",
+  "modules": [
+    "simulated-conversation-human-terra-replication-v1",
+    "simulated-conversation-human-terra-variety-v1",
+    "simulated-conversation-human-terra-actor-board-v1",
+    "simulated-conversation-human-terra-actor-board-unfinished-v1",
+    "simulated-conversation-human-terra-actor-conversation-v1",
+    "simulated-conversation-human-terra-actor-conversation-unfinished-v1",
+    "simulated-conversation-human-partner-agy-observed-terra-v1",
+    "simulated-conversation-human-partner-agy-observed-terra-unfinished-v1",
+    "simulated-conversation-human-partner-agy-observed-opus-v1",
+    "simulated-conversation-human-partner-agy-observed-opus-unfinished-v1",
+    "simulated-conversation-human-partner-devin-observed-terra-v1",
+    "simulated-conversation-human-partner-devin-observed-terra-unfinished-v1",
+    "simulated-conversation-human-partner-devin-observed-opus-v1",
+    "simulated-conversation-human-partner-devin-observed-opus-unfinished-v1"
+  ],
+  "totals": {
+    "target": 774,
+    "attempted_steps": 3065,
+    "rejected_steps": 633,
+    "rolled_back_steps": 46,
+    "target_decisions_with_stop": 2147,
+    "repaired_targets": 196,
+    "training_sessions": 166,
+    "emitted_context": 40,
+    "replayed_sessions": 168,
+    "context": 45,
+    "skip": 78,
+    "step_reviewed_requests": 42,
+    "explicitly_approved_steps": 84
+  },
+  "reasons": {
+    "accepted": 732,
+    "context-review": 39,
+    "rollback": 69,
+    "duplicate-input": 4,
+    "reviewed-steps": 42,
+    "error-context": 2,
+    "rejected-commit": 1,
+    "held-session": 8
+  },
+  "purpose": "training",
+  "training_sources": {
+    "simulated-conversation-human-terra-replication-v1": {
+      "seed": "replication",
+      "design": null,
+      "purpose": "training"
+    },
+    "simulated-conversation-human-terra-variety-v1": {
+      "seed": "variety",
+      "design": "varied",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-terra-actor-board-v1": {
+      "seed": "actor-board",
+      "design": "board",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-terra-actor-board-unfinished-v1": {
+      "seed": "actor-board",
+      "design": "board",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-terra-actor-conversation-v1": {
+      "seed": "actor-conversation",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-terra-actor-conversation-unfinished-v1": {
+      "seed": "actor-conversation",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-agy-observed-terra-v1": {
+      "seed": "partner-agy-observed-terra",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-agy-observed-terra-unfinished-v1": {
+      "seed": "partner-agy-observed-terra",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-agy-observed-opus-v1": {
+      "seed": "partner-agy-observed-opus",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-agy-observed-opus-unfinished-v1": {
+      "seed": "partner-agy-observed-opus",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-devin-observed-terra-v1": {
+      "seed": "partner-devin-observed-terra",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-devin-observed-terra-unfinished-v1": {
+      "seed": "partner-devin-observed-terra",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-devin-observed-opus-v1": {
+      "seed": "partner-devin-observed-opus",
+      "design": "observed",
+      "purpose": "training"
+    },
+    "simulated-conversation-human-partner-devin-observed-opus-unfinished-v1": {
+      "seed": "partner-devin-observed-opus",
+      "design": "observed",
+      "purpose": "training"
+    }
+  },
+  "coverage": {
+    "utterances": 758,
+    "sequences": 52,
+    "tools": 35,
+    "operations": {
+      "tool.dialog-ask": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.dialog-owner": {
+        "calls": 1,
+        "sessions": 1,
+        "requests": 1,
+        "utterances": 1,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.dialog-pending": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.dialog-pick": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.dialog-reply": {
+        "calls": 14,
+        "sessions": 13,
+        "requests": 14,
+        "utterances": 14,
+        "sequences": 3,
+        "programs": 8
+      },
+      "tool.dialog-report": {
+        "calls": 190,
+        "sessions": 95,
+        "requests": 190,
+        "utterances": 179,
+        "sequences": 5,
+        "programs": 120
+      },
+      "tool.dialog-resolve": {
+        "calls": 52,
+        "sessions": 27,
+        "requests": 52,
+        "utterances": 51,
+        "sequences": 5,
+        "programs": 41
+      },
+      "tool.draw-all": {
+        "calls": 10,
+        "sessions": 10,
+        "requests": 10,
+        "utterances": 9,
+        "sequences": 2,
+        "programs": 6
+      },
+      "tool.draw-arrow": {
+        "calls": 36,
+        "sessions": 32,
+        "requests": 36,
+        "utterances": 36,
+        "sequences": 3,
+        "programs": 11
+      },
+      "tool.draw-ask": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-ask-link": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-at": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-bar": {
+        "calls": 6,
+        "sessions": 2,
+        "requests": 4,
+        "utterances": 4,
+        "sequences": 2,
+        "programs": 4
+      },
+      "tool.draw-bend": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-cancel": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-clear": {
+        "calls": 1,
+        "sessions": 1,
+        "requests": 1,
+        "utterances": 1,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-clear-chart": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-complete-link": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-copy": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-count": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-delete": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-dimensions": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 2
+      },
+      "tool.draw-examples": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-explain": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-export": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-find": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-group": {
+        "calls": 4,
+        "sessions": 4,
+        "requests": 4,
+        "utterances": 4,
+        "sequences": 2,
+        "programs": 4
+      },
+      "tool.draw-help": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-include": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-inspect": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-inventory": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-layout": {
+        "calls": 10,
+        "sessions": 10,
+        "requests": 10,
+        "utterances": 9,
+        "sequences": 2,
+        "programs": 6
+      },
+      "tool.draw-move": {
+        "calls": 1,
+        "sessions": 1,
+        "requests": 1,
+        "utterances": 1,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-node": {
+        "calls": 194,
+        "sessions": 90,
+        "requests": 188,
+        "utterances": 186,
+        "sequences": 10,
+        "programs": 107
+      },
+      "tool.draw-pair": {
+        "calls": 4,
+        "sessions": 4,
+        "requests": 4,
+        "utterances": 4,
+        "sequences": 2,
+        "programs": 4
+      },
+      "tool.draw-place": {
+        "calls": 18,
+        "sessions": 17,
+        "requests": 18,
+        "utterances": 18,
+        "sequences": 2,
+        "programs": 18
+      },
+      "tool.draw-reconnect": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 2
+      },
+      "tool.draw-redirect": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 2
+      },
+      "tool.draw-redo": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-remove": {
+        "calls": 10,
+        "sessions": 9,
+        "requests": 10,
+        "utterances": 10,
+        "sequences": 1,
+        "programs": 2
+      },
+      "tool.draw-rename": {
+        "calls": 9,
+        "sessions": 9,
+        "requests": 9,
+        "utterances": 9,
+        "sequences": 1,
+        "programs": 9
+      },
+      "tool.draw-reset": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-reverse": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-scale": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-select": {
+        "calls": 12,
+        "sessions": 12,
+        "requests": 12,
+        "utterances": 12,
+        "sequences": 1,
+        "programs": 2
+      },
+      "tool.draw-set": {
+        "calls": 53,
+        "sessions": 39,
+        "requests": 53,
+        "utterances": 53,
+        "sequences": 2,
+        "programs": 36
+      },
+      "tool.draw-shape": {
+        "calls": 1,
+        "sessions": 1,
+        "requests": 1,
+        "utterances": 1,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-shift": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-stretch": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.draw-swap": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-undo": {
+        "calls": 4,
+        "sessions": 4,
+        "requests": 4,
+        "utterances": 4,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.draw-ungroup": {
+        "calls": 2,
+        "sessions": 2,
+        "requests": 2,
+        "utterances": 2,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.frame-link": {
+        "calls": 258,
+        "sessions": 81,
+        "requests": 258,
+        "utterances": 252,
+        "sequences": 5,
+        "programs": 228
+      },
+      "tool.frame-find": {
+        "calls": 25,
+        "sessions": 13,
+        "requests": 25,
+        "utterances": 25,
+        "sequences": 6,
+        "programs": 24
+      },
+      "tool.frame-set": {
+        "calls": 241,
+        "sessions": 94,
+        "requests": 203,
+        "utterances": 201,
+        "sequences": 8,
+        "programs": 196
+      },
+      "tool.frame-lookup": {
+        "calls": 192,
+        "sessions": 95,
+        "requests": 192,
+        "utterances": 181,
+        "sequences": 7,
+        "programs": 120
+      },
+      "tool.frame-confirm": {
+        "calls": 1,
+        "sessions": 1,
+        "requests": 1,
+        "utterances": 1,
+        "sequences": 1,
+        "programs": 1
+      },
+      "tool.frame-address": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.frame-update": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.frame-get": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.frame-inverse": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.frame-related": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.identity-also": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.identity-except": {
+        "calls": 0,
+        "sessions": 0,
+        "requests": 0,
+        "utterances": 0,
+        "sequences": 0,
+        "programs": 0
+      },
+      "tool.knowledge-find": {
+        "calls": 20,
+        "sessions": 16,
+        "requests": 20,
+        "utterances": 20,
+        "sequences": 1,
+        "programs": 20
+      },
+      "tool.knowledge-get": {
+        "calls": 20,
+        "sessions": 16,
+        "requests": 20,
+        "utterances": 20,
+        "sequences": 1,
+        "programs": 20
+      }
+    }
+  },
+  "encoder": {
+    "variant": "twice",
+    "requests": 774,
+    "decisions": 2147,
+    "sessions": 166,
+    "roles": 263,
+    "role_digest": "14becb336a3ebeceeb5a364bf2388c790e248bd97b25eda052fff20f6657037f",
+    "unknown_edges_in_symbol_table": {
+      "3000323243": 13,
+      "3000867696": 8,
+      "4141348430": 15
+    },
+    "selection": "7a80885a1ef337728e7cb7c88a3bf8f97271a9227f766825d13467efbb35d980",
+    "stream": "09e875bdc6b3777138ea4ebab887ed0f2f259f7e44e8c51134eb13249bee0eee",
+    "implementation": {
+      "bank.py": "f6ef3919825c7249580b75d2e25b1ba56f94f40bbf157840781fbfbb28f66b3e",
+      "encode.mjs": "6635f4b35ab96296a72610d23e51763d0fbbe96e0b1800aef783ba95f55a8203",
+      "recode.mjs": "8cc6210f53431902354b18db81f787c7d1c937e077998da2c8d7859285409cd0",
+      "space.mjs": "c435332e0db15aaee51613cbe1d9f3003f4d427fbdd736490a4562cddf6836dc",
+      "curate.py": "4a04c90f2bd02f9f3d8bfba3de4cc8216ca1cc2c70d09c5c47ed3096998446ec",
+      "curate.mjs": "26ac245b9bb3f5115b2713bc5f34c68480dd11d371216ffc11c8707af049feb3"
+    }
+  },
+  "groups.jsonl": "09e875bdc6b3777138ea4ebab887ed0f2f259f7e44e8c51134eb13249bee0eee",
+  "report.json": "7a80885a1ef337728e7cb7c88a3bf8f97271a9227f766825d13467efbb35d980"
+}

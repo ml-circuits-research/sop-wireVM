@@ -4,6 +4,22 @@
 
 **Ipoteză de verificat.** Schimbarea adreselor fără schimbarea problemei afectează ambele modele. toolVSS rezumă firele printr-o sumă și poate pierde informația despre cine indică pe cine. Încă nu știm cât explică asta din diferența față de wireVSS. Controlăm separat numerotarea, propagarea conținutului și folosirea rezultatelor intermediare.
 
+## Câte exemple folosim · 15:57 CET
+
+[Numărătoarea](experiments/augmentation/results/reviewed-steps-volume.json) folosește intrările reale pentru meniul cu 66 de operații. O cerere este un mesaj împreună cu lumea de la acel moment. Numărul formulărilor distincte ignoră diferențele de majuscule și spații. Același text poate cere alte acțiuni în altă stare.
+
+| Date disponibile | Cereri | Formulări distincte | Apeluri cu argumente | Încheieri de cerere | Total decizii |
+|---|---:|---:|---:|---:|---:|
+| Baza inițială | 871.051 | 461.752 | 1.384.311 | 871.051 | 2.255.362 |
+| Simulări revizuite | 774 | 758 | 1.403 | 744 | 2.147 |
+| Împreună | 871.825 | 462.474 | 1.385.714 | 871.795 | 2.257.509 |
+
+[Sursele](https://github.com/ml-circuits-research/sop-llm-dataset/tree/01f13515/dataset/assistant) sunt păstrate separat. [Selecția](experiments/augmentation/results/reviewed-steps.json) are 166 de sesiuni utile din 168 reluate, cu 722 de formulări care lipsesc din baza inițială. Au rămas 732 de cereri aprobate integral și 42 cu decizii aprobate individual. În 30 dintre cele 42 am omis încheierea. Simulările acoperă 35 de operații din 66 și 52 de secvențe distincte de operații. La trei coduri de relație absente din vocabularul de antrenare inițial, encoderul folosește contribuția neutră, identic în ambele modele.
+
+În varianta cu simulări, o trecere cuprinde 899.363 de prezentări din bază și 4.672 din simulări (0,52%). Martorul folosește 904.035 din bază. Toate cele patru continuări pornesc din trecerea a patra a arhitecturii corespunzătoare. Comparația pornește de la aceeași variantă cu două traversări în ambele familii. Pentru toolVSS, versiunea publică are în continuare o singură traversare. Job pworker `gpu-28bb6fcdc0bb`, pornit la 15:56. Cifrele din tabel descriu datele disponibile anterior repetărilor. Rezultatele se măsoară separat.
+
+Comenzile de pregătire sunt în [ghid](experiments/augmentation/README.md). În acel mediu, `TRAIN="$R/augmentation/reviewed-steps" python -B experiments/augmentation/volume.py` reface tabelul pe CPU verificând numărul de etichete din fișierul efectiv de antrenare.
+
 ## Ce învață fiecare model dintr-o conversație · 15:49 CET
 
 O conversație de zece cereri poate furniza zece stări de pornire și mai multe decizii la fiecare cerere. La fiecare alegere, politica primește firele cererii curente, lumea vizibilă și rezultatele deja publicate. Executorul produce lumea următoare. Politica învață apelul și argumentele. Încheierea unei cereri este o decizie separată. Scopul privat, terminarea întregii conversații și replicile viitoare rămân în afara intrării și a țintelor.
