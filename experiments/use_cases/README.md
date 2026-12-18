@@ -11,7 +11,7 @@ The matrix then includes the static values, fields, kinds, choices and operation
 ## Data and interpretation
 
 * Train and dev are exactly the supervised rows in the published 66-operation typed arrays before weighting. Entire sessions containing the reserved hobby field or group kind are excluded as in the trainer. Distinguish these intentional holdouts from missing coverage. The common test keeps these cases. Supplemental test rows are separate. The 240 scripted 12-turn sessions and private owner messages are outside these splits.
-* Simulation is an independent candidate pool. This snapshot covers open-first and open-second, after actual replay and admission by the executor. Neither is part of the base training counts. These are **not** human quality labels. Other cohorts are left out until replayed and versioned. Retain incomplete and failed traces as diagnostics outside targets.
+* Simulation is an independent candidate pool. This snapshot covers open-first through open-fourth, after actual replay and admission by the executor. None is part of the base training counts. These are **not** human quality labels. Other cohorts are left out until replayed and versioned. Retain incomplete and failed traces as diagnostics outside targets.
 * A request ends at one STOP. Earlier context still advances the session. Repetitions from sampling do not increase coverage. Normalized text folds case and collapses whitespace. A source session is a (source, session) key, shared by variants. An example locator identifies a source family and turn. Several variations can share it. Distinct worlds use SHA-256 over the exact ordered per-wire structural features before the first call, including prior role wires and excluding current literals, syntax and static catalogue. This representation distinguishes physical order, IDs, times and layout differences. It does not count semantic diversity directly.
 * The columns previous_10 and world_over_100 are marginals. Both requires ten previous committed exchanges and strictly more than 100 public world wires before the request. The simulator has the same clock convention. Inputs are never shortened. Seen counts are row counts against normalized training texts or the exact pair with an encoded world. They are not training-set self-overlaps.
 * scenario_lower_bound counts only talk-* and studio-* sources with complete scenario checks in the separate [semantic audit](../editor/circuits/semantic-check.json). It intentionally omits partially covered sources. Compare this minimum to the total. Replay alone checks contract legality, not whether a program covers the entire intent. No label is changed by this measurement.
@@ -31,11 +31,11 @@ export PYTHONPATH="experiments/compare:experiments/editor:experiments/augmentati
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=''
 python -B "$U/test_cache.py" "$C/test.jsonl"
 python -B "$U/training_cache.py" "$C"
-for name in open-first open-second
+for name in open-first open-second open-third open-fourth
 do
   python -B "$U/training_cache.py" "$C" "$R/augmentation/$name"
 done
-python -B "$U/catalog.py" "$C" "$U/results" open-first open-second
+python -B "$U/catalog.py" "$C" "$U/results" open-first open-second open-third open-fourth
 python -B "$U/test_catalog.py"
 ```
 

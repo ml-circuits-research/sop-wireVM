@@ -10,17 +10,20 @@ Deschideți [tabelul de acoperire](experiments/use_cases/results/matrix.csv), [d
 
 | Situație observabilă | Antrenare | Texte distincte la antrenare | Dezvoltare | Test comun | Test suplimentar | Simulări separate |
 |---|---:|---:|---:|---:|---:|---:|
-| Cereri | 871.051 | 461.752 | 20.604 | 28.972 | 1.392 | 2.087 |
-| Pronume urmat de raportarea unui fapt | 28.437 | 28 | 560 | 1.230 | 0 | 12 |
-| Mai multe scrieri de fapte | 13.813 | 7.599 | 285 | 240 | 60 | 3 |
+| Cereri | 871.051 | 461.752 | 20.604 | 28.972 | 1.392 | 4.554 |
+| Pronume urmat de raportarea unui fapt | 28.437 | 28 | 560 | 1.230 | 0 | 26 |
+| Mai multe scrieri de fapte | 13.813 | 7.599 | 285 | 240 | 60 | 10 |
 | Două raportări | 0 | 0 | 0 | 0 | 0 | 1 |
-| Scriere și replică din catalog | 0 | 0 | 0 | 0 | 0 | 1 |
-| Desen și alt domeniu în aceeași cerere | 0 | 0 | 0 | 0 | 0 | 55 |
-| Crearea mai multor noduri | 0 | 0 | 0 | 0 | 0 | 107 |
+| Scriere și replică din catalog | 0 | 0 | 0 | 0 | 0 | 5 |
+| Desen și alt domeniu în aceeași cerere | 0 | 0 | 0 | 0 | 0 | 101 |
+| Crearea mai multor noduri | 0 | 0 | 0 | 0 | 0 | 217 |
 | Reluarea unei săgeți după intervenție | 1.143 | 1.052 | 0 | 0 | 0 | 0 |
 | Cel puțin zece ture anterioare și peste 100 de fire de stare | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Cele 560 de cereri de dezvoltare cu rezolvare de pronume și raportare au toate formulări întâlnite la antrenare. Pe testul comun sunt 100/1.230. Lumile sunt diferite. Primele două loturi libere, open-first și open-second, sunt coloana separată de simulări. Un program executabil poate fi incomplet sau greșit semantic. Verificarea manuală trebuie să distingă aceste situații, inclusiv la rândurile cu succes la executor. Exemplele proprietarului rămân exclusiv pentru test individual.
+Cele 560 de cereri de dezvoltare cu rezolvare de pronume și raportare au toate formulări întâlnite la antrenare. Pe testul comun sunt 100/1.230. Lumile sunt diferite. Cele patru loturi libere, open-first până la open-fourth, sunt coloana separată de simulări. Un program executabil poate fi incomplet sau greșit semantic. Verificarea manuală trebuie să distingă aceste situații, inclusiv la rândurile cu succes la executor. Exemplele proprietarului rămân exclusiv pentru test individual.
+
+Din cele 4.554 de cereri executabile în simulări, 1.023 vin după cel puțin zece ture, însă niciuna nu are peste 100 de fire de stare. Am găsit 267 cu două propoziții interogative conform cititorului, însă niciuna cu două raportări. Acest semnal cere control semantic. Unele întrebări primesc alt tip de răspuns. [Pilotul separat pe selecții](experiments/bulk/training/README.md) are 480 de ținte de antrenare, 59 de dezvoltare și 60 de test. [Datele](https://github.com/ml-circuits-research/sop-llm-dataset/tree/89adfabb/dataset/assistant/editor-bulk-v1) păstrează în diagnostic cazul cu al șaselea nod «and».
+
 
 ## Următoarea versiune · selecții și reluări înainte de multiplicarea datelor
 
