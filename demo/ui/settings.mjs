@@ -6,7 +6,23 @@ const reader = document.getElementById('reader');
 const spelling = document.getElementById('spell');
 const status = document.getElementById('settings-status');
 const preferences = readChatPreferences();
-reader.value = preferences.reader;
+const direct=reader.querySelector('[value="direct"]')
+let localReader=preferences.reader,apiSyntax=!!preferences.apiSyntax
+const readerName=()=>localReader==='brainvss'?'brainVSS':'rVSS'
+function formats(){
+  const external=mode.value==='apiLLM'
+  if(external)reader.prepend(direct)
+  else direct.remove()
+  reader.value=external&&!apiSyntax?'direct':localReader
+  const name=readerName()
+  document.getElementById('reader-note').textContent=external
+    ?apiSyntax
+      ?'The provider receives '+name+' syntax wires in place of your sentence. The wires include words from your request.'
+      :'The provider receives your message as text. '+name+' still supplies the allowed values for tool calls.'
+    :mode.value==='toolLLM'?'The model reads text. '+name+' supplies the allowed values for tool calls.'
+    :'The local model reads '+name+' syntax wires and the current world.'
+  document.getElementById('local-sizes').hidden=external
+}
 if(manifest.active&&!manifest.active.toolLLM){
   const option=mode.querySelector('[value="toolLLM"]')
   option.disabled=true
@@ -20,7 +36,7 @@ let showApi=()=>{}
 if(manifest.active){
   const {configureApi,apiSettings,notice,label,watchApi}=await import('./model-comparison/api-settings.mjs')
   apiOption.hidden=false
-  apiSection.hidden=false
+  apiSection.hidden=mode.value!=='apiLLM'
   const start=document.getElementById('use-api')
   start.onclick=()=>{
     if(!apiSettings()){showApi();return}
@@ -54,6 +70,8 @@ for(const name of ['toolVSS','wireVSS']){
   document.getElementById(name+'-size').textContent=((manifest.active?.[name]??manifest.files['wire/'+name+'.zip']).bytes/1e6).toFixed(2)+' MB'
 }
 function describe(){
+  formats()
+  apiSection.hidden=mode.value!=='apiLLM'
   showApi()
   apiSection.classList.toggle('selected',mode.value==='apiLLM')
   document.getElementById('language-note').hidden=mode.value!=='toolLLM'
@@ -63,10 +81,14 @@ function describe(){
 describe()
 function save() {
   describe()
-  const saved=saveChatPreferences({mode:mode.value,reader:reader.value,spelling:spelling.value})
+  const saved=saveChatPreferences({mode:mode.value,reader:localReader,apiSyntax,spelling:spelling.value})
   status.textContent=saved?'Saved for new chats in this browser.':'This browser could not save your settings.'
   return saved
 }
 mode.addEventListener('change', save);
-reader.addEventListener('change', save);
+reader.addEventListener('change',()=>{
+  if(reader.value!=='direct')localReader=reader.value
+  if(mode.value==='apiLLM')apiSyntax=reader.value!=='direct'
+  save()
+})
 spelling.addEventListener('change', save);

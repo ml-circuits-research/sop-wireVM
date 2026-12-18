@@ -5,6 +5,7 @@ const spellingModes = ['off', 'browser', 'symbolic'];
 
 function checked(preferences) {
   return {
+    ...(preferences?.apiSyntax===true?{apiSyntax:true}:{}),
     mode: ['toolVSS','wireVSS','toolLLM','apiLLM'].includes(preferences?.mode) ? preferences.mode : defaults.mode,
     reader: readers.includes(preferences?.reader) ? preferences.reader : defaults.reader,
     spelling: spellingModes.includes(preferences?.spelling) ? preferences.spelling : defaults.spelling,

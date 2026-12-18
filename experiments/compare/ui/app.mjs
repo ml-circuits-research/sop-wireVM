@@ -25,6 +25,8 @@ function refresh(){
   $('.local').classList.toggle('external',!!api)
   set($('.local'),api?'External API selected':'Runs in this browser')
   $('#api-warning').hidden=!api
+  $('#api-input-group').hidden=!api
+  $('#api-input').disabled=busy
   if(api){
     set($('#api-warning'),'Model '+api.letter+' · '+notice(apiSettings()))
     if(!api.worker)button.disabled=true
@@ -50,6 +52,7 @@ function switchModel(p){
     }
     if(requests.length&&!confirm('Replay all '+requests.length+' previous requests through '+label(config)+'? This sends their content and may incur API charges.')){
       p.select.value=p.selected
+      if(p.inputMode)$('#api-input').value=p.inputMode
       return
     }
   }
@@ -64,6 +67,10 @@ function suspendApi(){
     set(p.status,'API settings changed. Choose another model or reopen API settings.')
   }
   refresh()
+}
+$('#api-input').onchange=()=>{
+  const pane=panes.find(p=>p.selected==='apiLLM')
+  if(pane)switchModel(pane)
 }
 watchApi(suspendApi)
 $('#api-settings').onclick=()=>configureApi(config=>{
@@ -81,7 +88,9 @@ function open(p){
   const selected=p.selected=p.select.value
   const external=selected==='apiLLM'
   const config=external?apiSettings():undefined
-  const model=external?'apiLLM · '+label(config)+' · 66 tools':selected
+  p.inputMode=$('#api-input').value
+  const syntax=p.inputMode==='syntax'
+  const model=external?'apiLLM · '+label(config)+' · '+(syntax?'rVSS syntax':'NL Direct')+' · 66 tools':selected
   if(!selected){
     p.node.classList.add('idle')
     set(p.status,'Single model mode')
@@ -106,7 +115,7 @@ function open(p){
   worker.onmessage=({data})=>{
     if(p.worker!==worker)return
     if(data.type==='confirmDiagramReset'){answerReset(data,p.select.selectedOptions[0].textContent);return}
-    if(data.booted){worker.postMessage({start:selected,api:config});return}
+    if(data.booted){worker.postMessage({start:selected,api:config?{...config,syntax}:undefined});return}
     if(data.stage){set(p.status,data.stage);return}
     if(data.error&&!p.initialized){fail(data.error);return}
     if(data.svg){
@@ -169,7 +178,7 @@ for(const [i,letter] of ['A','B'].entries()){
   set(node.querySelector('b'),letter)
   const p={node,letter,select:node.querySelector('select'),log:node.querySelector('.results'),status:node.querySelector('.status')}
   p.select.setAttribute('aria-label','Model '+letter)
-  for(const m of items)p.select.add(new Option(m.mode+' · '+describe[m.arm],m.name))
+  for(const m of items)p.select.add(new Option(m.label??m.mode+' · '+describe[m.arm],m.name))
   p.select.add(new Option('apiLLM · LLM via API (external)','apiLLM'))
   if(i)p.select.add(new Option('Compare later',''))
   p.select.value=items.find(m=>m.mode===(i?'wireVSS':'toolVSS')&&m.arm==='typed')?.name??items[i]?.name??''

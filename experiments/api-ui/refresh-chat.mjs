@@ -14,13 +14,14 @@ const files=new Map()
 const load=f=>readFileSync(join(root,f),'utf8')
 const links=/(\.\/[\w./-]+\.(?:mjs|css))(?:\?v=[\w.-]+)?/g
 const key=(f,url)=>posix.join(posix.dirname(f),url)
-for(const f of ['index.html','chat.css','chat.mjs','settings.html','settings.mjs']){
+for(const f of ['index.html','chat.css','chat.mjs','settings.html','settings.mjs','chat-preferences.mjs',
+    ui+'api-policy.mjs',ui+'index.html',ui+'app.mjs']){
   const versions=new Map(Array.from(load(f).matchAll(links),m=>[m[1],m[0]]))
-  const shell=readFileSync(join(source,'demo/ui',f),'utf8')
+  const shell=readFileSync(f.startsWith(ui)?join(source,'experiments/compare/ui',f.slice(ui.length)):join(source,'demo/ui',f),'utf8')
   files.set(f,shell.replace(links,(url,path)=>versions.get(path)??url))
 }
 files.set(prompt,readFileSync(join(source,'experiments/compare/ui/reset-consent.mjs'),'utf8'))
-for(const f of ['session.mjs','worker.mjs',...['app.mjs','worker.mjs','studio.mjs','index.html'].map(s=>ui+s)])files.set(f,load(f))
+for(const f of ['session.mjs','worker.mjs',...['loader.mjs','worker.mjs','studio.mjs'].map(s=>ui+s)])files.set(f,load(f))
 const normalized=(file,body,version)=>body.replace(links,(url,path)=>
   files.has(key(file,path))?path+version:url)
 const h=createHash('sha256')

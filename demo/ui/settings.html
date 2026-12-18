@@ -13,8 +13,13 @@
   <nav><a href="./guide.html">Guide</a><a href="./settings.html">Settings</a></nav>
 </header>
 <main class="page"><a href="./">← Chat</a><h1>Settings</h1><section>
-<label for="mode">Response mode</label>
-<select id="mode"><option value="toolVSS">toolVSS · chat and drawing</option><option value="wireVSS">wireVSS · chat and drawing</option><option value="toolLLM">toolLLM · FunctionGemma 270M</option><option value="apiLLM" hidden>apiLLM · LLM via API (external)</option></select>
+<div class="model-choice">
+<div><label for="mode">Engine</label>
+<select id="mode"><option value="wireVSS">wireVSS</option><option value="toolVSS">toolVSS</option><option value="apiLLM" hidden>apiLLM · External</option><option value="toolLLM">toolLLM</option></select></div>
+<div><label for="reader">Input format</label>
+<select id="reader" aria-describedby="reader-note"><option value="direct">NL Direct</option><option value="rvss">rVSS · syntax wires</option><option value="brainvss">brainVSS · syntax wires</option></select></div>
+</div>
+<p id="reader-note"></p>
 <div id="api-section" hidden>
   <p id="api-description"></p>
   <button type="button" id="api-settings">API settings</button>
@@ -23,11 +28,8 @@
   <button type="button" id="use-api" hidden></button>
   <a href="./model-comparison/">Compare models</a>
 </div>
-<p>toolVSS (<span id="toolVSS-size"></span>, default), wireVSS (<span id="wireVSS-size"></span>)<span id="language-mention"> and toolLLM</span> handle chat and drawing. Each can perform several edits in one turn. Only your selected model downloads. The reader loads separately.</p>
+<p id="local-sizes">toolVSS (<span id="toolVSS-size"></span>, default), wireVSS (<span id="wireVSS-size"></span>)<span id="language-mention"> and toolLLM</span> handle chat and drawing. The selected engine and reader run in this browser.</p>
 <p id="language-note" hidden>toolLLM downloads <strong id="model-size"></strong> of weights and a 10 MB runtime on first use. It reads your current message and the saved facts and drawing. The editor uses the syntax reader to verify values. This is a <a href="./build/gemma/Notice.txt">modified FunctionGemma model</a>. The <a href="./build/gemma/Terms.txt">Gemma Terms of Use</a>, including section 3.2 and the <a href="./build/gemma/Prohibited-Use.txt">Prohibited Use Policy</a>, apply to all use and distribution.</p>
-<label for="reader">Syntax reader</label>
-<select id="reader"><option value="rvss">rVSS</option><option value="brainvss">brainVSS</option></select>
-<p>rVSS is the default. Only the selected reader loads when you open a conversation.</p>
 <label for="spell">Spelling</label>
 <select id="spell"><option value="browser" selected>Browser</option><option value="symbolic">Hybrid · symbolic-spell</option><option value="off">Off</option></select>
 <p>Browser uses native English spelling suggestions. Accept corrections before sending. Hybrid applies local corrections automatically. Open the details under the reply to see corrections. Off disables both.</p>

@@ -23,10 +23,13 @@ function stub(){
     const data=JSON.parse(body)
     const prompt=data.messages.at(-1).content
     const system=native?data.system:data.messages[0].content
-    const current=prompt.match(/\nRequest ([^\n]+)\nSpelling /)?.[1]
+    const current=prompt.match(/\nRequest (.+?)\nSpelling /s)?.[1]
+    const syntax=prompt.includes('Request SOP syntax for the current user request\n')
+    const inputOK=syntax?prompt.includes(' syntax.')&&prompt.includes('Pine')&&prompt.includes('Oak')&&
+      !body.includes('Link Pine to Oak.')&&!body.includes('Link Pine to Oak'):!prompt.includes('Request SOP syntax')
     const accepted=prompt.endsWith('Next @t2 or STOP')
     const rejected=prompt.includes('\nRejected ')
-    const correct=(native?headers['x-api-key']===secret&&headers['anthropic-dangerous-direct-browser-access']==='true':
+    const correct=inputOK&&(native?headers['x-api-key']===secret&&headers['anthropic-dangerous-direct-browser-access']==='true':
       endpoint.href==='https://api.openai.com/v1/chat/completions'&&headers.authorization==='Bearer '+secret)
       &&redirect==='error'&&credentials==='omit'&&referrerPolicy==='no-referrer'
       &&!body.includes('test-key-')&&!body.includes('private feedback')&&data.model==='browser-'+provider
@@ -38,7 +41,7 @@ function stub(){
       &&(accepted||prompt.endsWith('Next @t1 or STOP'))&&!!current
       &&!prompt.includes('Previous turns')&&(current==='Hello!'||!prompt.includes('Hello!'))
     const denied=current==='Denied'
-    await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,
+    await local('/probe',{method:'POST',body:JSON.stringify({correct,provider,syntax,
       rollback:denied&&accepted,repaired:!denied&&accepted&&current!=='Reset it',feedback:rejected})})
     if(denied&&(accepted||rejected))return Response.json({error:secret},{status:401})
     let wire='@t1 tool.dialog-reply source=$user choice=$speech.invalid'
@@ -143,6 +146,16 @@ async function testPage(action){
   if(action==='settings'){
     await wait(()=>el('#api-settings')?.onclick)
     check(el('#mode').value==='toolVSS','local default changed')
+    check(!el('#reader option[value=direct]'),'local strategies expose raw language')
+    select(el('#mode'),'apiLLM')
+    check(el('#reader').value==='direct','API must default to natural language')
+    select(el('#reader'),'brainvss')
+    select(el('#mode'),'wireVSS')
+    check(el('#reader').value==='brainvss'&&!el('#reader option[value=direct]'),'local reader changed')
+    select(el('#mode'),'apiLLM')
+    check(el('#reader').value==='brainvss','syntax choice was lost')
+    select(el('#reader'),'rvss')
+    select(el('#reader'),'direct')
     for(const [provider,choices] of Object.entries({
       openai:['gpt-6.1-terra','gpt-6.2-sol','gpt-6-luna'],
       anthropic:['claude-opus-5-5','claude-sonnet-5-5','claude-haiku-5-5']
@@ -166,7 +179,7 @@ async function testPage(action){
     }
     settings('openai')
     check(!el('#use-api').hidden&&el('#use-api').textContent.includes('browser-openai'),'missing API start action')
-    check(el('#api-in-use').textContent.includes('off'),'saving a key enabled API')
+    check(el('#api-in-use').textContent.includes('Selected'),'wrong provider status')
     // The previous release may have stored this flag. It must be ignored.
     const old=JSON.parse(localStorage.getItem('circuit-chat.api.v1'))
     localStorage.setItem('circuit-chat.api.v1',JSON.stringify({...old,history:true}))
@@ -174,6 +187,7 @@ async function testPage(action){
     setTimeout(()=>el('#use-api').click(),100)
   }else if(action==='main'){
     await wait(()=>el('#state')?.textContent.includes('ready'))
+    check(el('#active-reader').textContent.includes('NL Direct'),'direct mode not identified')
     check(el('#runtime').textContent==='External API'&&!el('#external-notice').hidden,'missing external notice')
     check(el('#active-mode').textContent.includes('browser-openai'),'active provider model missing')
     check(all('.tools button[aria-label][title] svg').length===4,'missing toolbar icon or accessible name')
@@ -196,6 +210,22 @@ async function testPage(action){
     el('#help').click()
     await wait(()=>!el('#message').readOnly)
     check(all('#log article').length===5,'direct tool failed')
+  }else if(action==='rekey'){
+    await wait(()=>el('#api-settings')?.onclick)
+    settings('openai')
+  }else if(action.startsWith('reader-')){
+    await wait(()=>el('#use-api')?.onclick)
+    const formalizer=action.slice(7)
+    select(el('#reader'),formalizer)
+    setTimeout(()=>el('#use-api').click(),100)
+  }else if(action.startsWith('syntax-')){
+    await wait(()=>el('#state')?.textContent.includes('ready'))
+    const name=action==='syntax-rvss'?'rVSS':'brainVSS'
+    check(el('#active-reader').textContent===name+' · syntax','syntax not active')
+    await send('Link Pine to Oak.')
+    el('#export').click()
+    const chat=await downloaded
+    check(chat.includes('SOP syntax · '+name)&&!chat.includes('test-key-'),'format not saved')
   }else if(action==='comparison'){
     await wait(()=>all('.pick select').length===2&&!el('#send').disabled)
     const [a,b]=all('.pick select')
@@ -253,7 +283,7 @@ try{
     return result.result.value
   }
   const page=async(path,action)=>{
-    if(action!=='main')await invoke('Page.navigate',{url:base+path})
+    if(action!=='main'&&!action.startsWith('syntax-'))await invoke('Page.navigate',{url:base+path})
     await delay(300)
     for(let i=0;i<100&&!await evaluate("document.readyState==='complete'&&location.pathname==="+JSON.stringify(path));i++)await delay(100)
     assert(await evaluate('('+testPage.toString()+')('+JSON.stringify(action)+')'))
@@ -272,6 +302,14 @@ try{
   assert.equal(events.filter(e=>e.repaired).length,5)
   await page('/','missing')
   assert.equal(events.length,21)
+  assert(events.every(e=>!e.syntax))
+  await page('/settings.html','rekey')
+  for(const reader of ['rvss','brainvss']){
+    await page('/settings.html','reader-'+reader)
+    await page('/','syntax-'+reader)
+  }
+  assert.equal(events.length,27)
+  assert(events.slice(21).every(e=>e.correct&&e.syntax))
 }finally{
   ws?.close()
   chrome.kill()

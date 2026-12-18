@@ -11,6 +11,8 @@
 <main>
 <div class="intro"><div><h1>Compare models</h1><p>Send one English request to both models. Each keeps its own diagram and conversation.</p></div>
 <div class="controls"><button id="api-settings">API settings</button><button id="export" disabled>Save chat</button><button id="reset">Start over</button></div></div>
+<label id="api-input-group" hidden>API input
+<select id="api-input"><option value="direct">NL Direct</option><option value="syntax">rVSS · syntax wires</option></select></label>
 <p id="api-warning" class="api-warning" role="status" hidden></p>
 <form><label for="request">Your request</label><div class="send"><textarea id="request" rows="2" placeholder="Type a message or a diagram command…" required></textarea><button id="send">Send to both <span>↗</span></button></div></form>
 <div id="panes"></div>
