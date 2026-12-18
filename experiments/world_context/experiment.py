@@ -25,7 +25,7 @@ def load(path):
 
 
 def read_pilot(name,folder=HOME):
-    meta=load(HOME/'editor-context-v1'/'edition.json') if name=='pilot' else load(HOME/('compound.json' if name=='compound' else 'supplements.json'))
+    meta=load(folder/'editor-context-v1'/'edition.json') if name=='pilot' else load(folder/('compound.json' if name=='compound' else 'supplements.json'))
     for f,h in meta.get('code',{}).items():
         require(sha(HERE/f)==h,f'Input builder changed: {f}')
     with np.load(folder/(name+'.npz'),allow_pickle=False) as data:
