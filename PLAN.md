@@ -4,7 +4,25 @@
 
 ## Ce se poate încerca și verifica · 18 decembrie 2026
 
-### Modelele din demo · ediția 0603b0aac9ef98fc
+### Demo public · ce85e76758bfaa5d
+
+[Demo](https://ml-circuits-research.github.io/nlu-demo/?mode=toolVSS) · [16 modele locale](https://ml-circuits-research.github.io/nlu-demo/model-comparison/) · [versiunea publicată](https://github.com/ml-circuits-research/nlu-demo/commit/915f6d1) · [catalog pe 281 de cazuri pentru fiecare candidat](experiments/world_context/results/review-roles.csv)
+
+| Model | Desen din 14.959 | Dialog din 14.013 | Toate cele 12 ture din 240 | Cereri libere Sol din 515 |
+|---|---:|---:|---:|---:|
+| [toolVSS roles, public](experiments/world_context/results/roles-toolVSS.json) | 11.532 · 77,09% | 9.592 · 68,45% | 0 | [52 · 10,10%](experiments/world_context/results/transfer-roles-toolVSS.json) |
+| [wireVSS steps, public](experiments/world_context/results/test-steps-wireVSS.json) | 12.615 · 84,33% | 8.575 · 61,19% | 0 | [53 · 10,29%](experiments/world_context/results/transfer-steps-wireVSS.json) |
+| [wireVSS roles, doar comparație](experiments/world_context/results/roles-wireVSS.json) | 11.879 · 79,41% | 7.463 · 53,26% | 0 | [65 · 12,62%](experiments/world_context/results/transfer-roles-wireVSS.json) |
+
+**Decizie pe dezvoltare.** Pe aceleași 20.604 cereri, toolVSS roles a ajuns la 15.986 față de 15.177 pentru growth, cu +212 cereri de desen și +359 de dialog. WireVSS roles a ajuns la 16.869 față de 16.953 pentru steps. Păstrăm steps. Pe testul obișnuit diferența toolVSS față de growth e de +5,82 puncte la desen și +22,47 la dialog. Comparația cu modelele publicate include și diferențe de antrenare. Rezultatele `native` din ambele fișiere JSON sunt martorii cu aceeași schemă de antrenare, fără observații de rol. Niciun model nu atinge 90% în ambele domenii.
+
+**Ce s-a schimbat.** La fiecare cerere, tool.observe-types poate publica prin fire o legătură între o valoare citită și o categorie posibilă, împreună cu sursa ei. [Contractul](experiments/role-observations/role-job.md) lasă toate alegerile modelului. Meniul are aceleași 66 de operații. PWorker `gpu-d0a387ace3d7` a rulat 904.035 prezentări pe trecere. Curbele autonome sunt toolVSS 11.261 → 15.415 → 15.488 → 15.647 → **15.986** → 15.736 și wireVSS 14.847 → 15.920 → **16.869** → 15.983. Alegem trecerea dinaintea scăderii, cu optimizatorul continuu. Niciunul dintre cele 871.051 de exemple de bază nu trece simultan de 100 de fire de stare și de pragul de zece ture anterioare. Acest experiment izolează indiciul despre rol.
+
+**Limita de generalizare.** Pe 515 cereri din 152 de sesiuni independente generate cu Sol, la toolVSS 44 → 52 și la wireVSS 53 → 65. Ambele intervale de 95% pentru schimbarea pe starea proprie includ zero. Cu starea de referință redată înainte de fiecare cerere, rezultatele sunt 134 → 154 și 140 → 162. Dialogul liber rămâne problema majoră. Refolosirea unor panouri deja consultate nu permite o concluzie despre utilizatori noi.
+
+**Verificare.** [toolVSS](experiments/world_context/results/browser-roles.json) și [wireVSS](experiments/world_context/results/browser-roles-wireVSS.json) coincid cu evaluatorul în Chromium pe câte 54 de cereri în 15 grupuri. Am verificat separat pe GitHub Pages pagina, ambele manifeste, încărcătorul, biblioteca de observații și cele două arhive. În sop-wireVM trec 74 de teste Python, 37 JavaScript și 2 controale de adresare.
+
+### Ediție anterioară · 0603b0aac9ef98fc
 
 | Model public | Desen, 14.959 | Dialog, 14.013 | Sesiuni complete, 240 |
 |---|---:|---:|---:|

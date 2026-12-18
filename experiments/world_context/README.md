@@ -502,3 +502,5 @@ node ../nlu-demo/scripts/build.mjs "$stage/docs"
 ```
 
 The two browser runs compare all calls, replies and refusals on the same 15 development groups to the JavaScript evaluator for each selected ZIP. They also load all 16 comparison entries, open and export sessions, check both main strategies and run the API UI with a local mock. The second receipt for this release was checked on byte-identical preview files after verifying both selected archive hashes.
+
+For the separate Sol panel use the verified `PANEL` and `TAGS` paths from the transfer recipe. Run `python -B experiments/world_context/role_transfer.py toolVSS` and the same with `wireVSS`. One process verifies the original visible keys in each reference state before adding the candidate observations. It carries a separate copy of the autonomous state for every complete session. Both arms use identical 515 target IDs. Local per-turn files stay in `WORKDIR/transfer-roles-<mode>`, with only scores.json copied here as `results/transfer-roles-<mode>.json`.
